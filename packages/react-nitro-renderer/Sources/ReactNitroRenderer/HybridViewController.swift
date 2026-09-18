@@ -22,6 +22,16 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
                                 completion: completion)
   }
   
+  func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: @escaping () -> Void) throws -> ListenerSubscription {
+    let command = UIKeyCommand(input: key,
+                               modifierFlags: modifiers.toUIKeyModifierFlags(),
+                               action: <#T##Selector#>)
+    self.viewController.addKeyCommand(command)
+    return ListenerSubscription {
+      self.viewController.removeKeyCommand(command)
+    }
+  }
+  
   func removeAllChildren() throws {
     for subview in viewController.view.subviews {
       subview.removeFromSuperview()

@@ -17,11 +17,19 @@
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::renderer { struct ListenerSubscription; }
+// Forward declaration of `ModifierKey` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ModifierKey; }
 
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
 #include <functional>
+#include "ListenerSubscription.hpp"
+#include <string>
+#include "ModifierKey.hpp"
+#include <vector>
 
 namespace margelo::nitro::renderer {
 
@@ -57,6 +65,7 @@ namespace margelo::nitro::renderer {
       virtual void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const std::function<void()>& completion) = 0;
       virtual void dismiss(bool animated, const std::function<void()>& completion) = 0;
       virtual void removeAllChildren() = 0;
+      virtual ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const std::function<void()>& onPress) = 0;
 
     protected:
       // Hybrid Setup

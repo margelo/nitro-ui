@@ -24,6 +24,10 @@ namespace margelo::nitro::renderer { class HybridViewSpec; }
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::renderer { struct ListenerSubscription; }
+// Forward declaration of `ModifierKey` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ModifierKey; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
@@ -52,6 +56,8 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include "HybridViewSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
 #include "HybridWindowSpec.hpp"
+#include "ListenerSubscription.hpp"
+#include "ModifierKey.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <exception>
 #include <functional>
@@ -283,6 +289,26 @@ namespace margelo::nitro::renderer::bridge::swift {
   Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
   inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
     return Func_void_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::vector<ModifierKey>
+  /**
+   * Specialized version of `std::vector<ModifierKey>`.
+   */
+  using std__vector_ModifierKey_ = std::vector<ModifierKey>;
+  inline std::vector<ModifierKey> create_std__vector_ModifierKey_(size_t size) noexcept {
+    std::vector<ModifierKey> vector;
+    vector.reserve(size);
+    return vector;
+  }
+  
+  // pragma MARK: Result<ListenerSubscription>
+  using Result_ListenerSubscription_ = Result<ListenerSubscription>;
+  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const ListenerSubscription& value) noexcept {
+    return Result<ListenerSubscription>::withValue(value);
+  }
+  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
+    return Result<ListenerSubscription>::withError(error);
   }
   
   // pragma MARK: std::vector<std::shared_ptr<HybridWindowSpec>>

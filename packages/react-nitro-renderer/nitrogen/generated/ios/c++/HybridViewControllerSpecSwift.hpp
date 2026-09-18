@@ -16,11 +16,19 @@ namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::renderer { struct ListenerSubscription; }
+// Forward declaration of `ModifierKey` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ModifierKey; }
 
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridViewControllerSpec.hpp"
 #include <functional>
+#include "ListenerSubscription.hpp"
+#include <string>
+#include "ModifierKey.hpp"
+#include <vector>
 
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 
@@ -92,6 +100,14 @@ namespace margelo::nitro::renderer {
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
+    }
+    inline ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const std::function<void()>& onPress) override {
+      auto __result = _swiftPart.addOnKeyPressedListener(key, modifiers, onPress);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      auto __value = std::move(__result.value());
+      return __value;
     }
 
   private:
