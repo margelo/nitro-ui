@@ -8,5 +8,6 @@
 import UIKit
 
 public protocol ViewController {
-  var viewController: UIViewController { get }
+  associatedtype ViewControllerType: UIViewController
+  var viewController: ViewControllerType { get }
 }
