@@ -8,6 +8,9 @@ import { App } from "./App";
 Application.registerRoot((scene) => {
   const viewController = Application.createViewController();
 
+  viewController.addOnKeyPressedListener('g', ['command'], () => {
+    console.log('CMD + G pressed!')
+  })
   viewController.view.setBackgroundColor(0xffffffff);
 
   renderRoot(<App />, viewController);

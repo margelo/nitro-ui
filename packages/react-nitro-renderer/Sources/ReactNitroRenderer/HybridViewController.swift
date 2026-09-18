@@ -3,7 +3,8 @@ import UIKit
 
 class HybridViewController: HybridViewControllerSpec, ViewController {
   let viewController = UIViewController()
-  
+  private var onKeyPressedListeners: [UIKeyCommand: () -> Void] = [:]
+
   var view: any HybridViewSpec {
     return HybridView(view: viewController.view)
   }
@@ -25,11 +26,18 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: @escaping () -> Void) throws -> ListenerSubscription {
     let command = UIKeyCommand(input: key,
                                modifierFlags: modifiers.toUIKeyModifierFlags(),
-                               action: <#T##Selector#>)
+                               action: #selector(handleKeyCommand(_:)))
+    self.onKeyPressedListeners[command] = onPress
     self.viewController.addKeyCommand(command)
     return ListenerSubscription {
       self.viewController.removeKeyCommand(command)
+      self.onKeyPressedListeners.removeValue(forKey: command)
     }
+  }
+  
+  @objc func handleKeyCommand(_ command: UIKeyCommand) {
+    guard let listener = onKeyPressedListeners[command] else { return }
+    listener()
   }
   
   func removeAllChildren() throws {
