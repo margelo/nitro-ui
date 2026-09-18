@@ -31,7 +31,10 @@ export interface SwiftCxxHelper {
   }
   funcName: string
   specializationName: string
+  /** The original C++ type used by native implementations and container elements. */
   cxxType: string
+  /** A distinct C++ wrapper exposed to Swift, when a type alias is insufficient. */
+  cxxBridgeType?: string
   dependencies: SwiftCxxHelper[]
 }
 
@@ -500,6 +503,7 @@ inline ${t.getCode('c++')} get_${i}() const noexcept {
   })
   return {
     cxxType: actualType,
+    cxxBridgeType: `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${name}`,
     funcName: `create_${name}`,
     specializationName: name,
     cxxHeader: {

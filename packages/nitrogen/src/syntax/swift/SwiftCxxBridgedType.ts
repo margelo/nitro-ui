@@ -251,7 +251,9 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
           case 'swift':
             return `bridge.${bridge.specializationName}`
           case 'c++':
-            return bridge.cxxType
+            return this.isBridgingToDirectCppTarget
+              ? bridge.cxxType
+              : (bridge.cxxBridgeType ?? bridge.cxxType)
           default:
             return this.type.getCode(language)
         }
@@ -572,6 +574,10 @@ case ${i}:
           })
           .join('\n')
         switch (language) {
+          case 'c++':
+            return this.isBridgingToDirectCppTarget
+              ? cppParameterName
+              : `${this.getTypeCode('c++')}(${cppParameterName})`
           case 'swift':
             return `
 { () -> ${variant.getCode('swift')} in
@@ -613,10 +619,7 @@ case ${i}:
   }
 }()`.trim()
             } else {
-              const resultBridged = new SwiftCxxBridgedType(
-                funcType.returnType,
-                true
-              )
+              const resultBridged = new SwiftCxxBridgedType(funcType.returnType)
               return `
 { () -> ${swiftClosureType} in
   let __wrappedFunction = bridge.wrap_${bridge.specializationName}(${cppParameterName})
@@ -817,6 +820,10 @@ case ${i}:
         const bridge = this.getBridgeOrThrow()
         const variant = getTypeAs(this.type, VariantType)
         switch (language) {
+          case 'c++':
+            return this.isBridgingToDirectCppTarget
+              ? swiftParameterName
+              : `${swiftParameterName}.variant`
           case 'swift':
             const cases = variant.cases
               .map(([label, v]) => {
