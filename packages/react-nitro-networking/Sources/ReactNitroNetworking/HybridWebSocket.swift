@@ -2,11 +2,10 @@ import Darwin
 import Foundation
 import NitroModulesAppleSwift
 
-// Mutable state belongs to queue; URLSessionWebSocketTask supports concurrent API calls.
 final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private let task: URLSessionWebSocketTask
   private let delegate = WebSocketTaskDelegate()
-  private let queue = DispatchQueue(label: "com.react-nitro.networking.websocket")
+  private let queue = DispatchQueue(label: "com.margelo.nitro.websocket")
   private let openedListeners: WebSocketListeners<Void>
   private let messageListeners: WebSocketListeners<Variant_ArrayBuffer_String>
   private let closedListeners: WebSocketListeners<Void>
@@ -18,12 +17,6 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private var hasMessageListener = false
   private var pendingMessages: [URLSessionWebSocketTask.Message] = []
   private var pendingByteCount = 0
-
-  var memorySize: Int {
-    // Report known native allocations; URLSession's private buffers are not exposed.
-    return malloc_size(Unmanaged.passUnretained(self).toOpaque())
-      + malloc_size(Unmanaged.passUnretained(task).toOpaque())
-  }
 
   init(session: URLSession, url: URL) {
     task = session.webSocketTask(with: url)
@@ -47,8 +40,7 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     let message: URLSessionWebSocketTask.Message
     switch data {
     case .first(let buffer):
-      // Snapshot JS-owned memory before leaving the calling thread.
-      message = .data(Data(bytes: buffer.data, count: buffer.size))
+      message = .data(buffer.toData(copyIfNeeded: true))
     case .second(let text):
       message = .string(text)
     }
