@@ -35,8 +35,8 @@ let package = Package(
             ],
             path: ".",
             exclude: [
-                "node_modules", "src",
-                "package.json", "nitro.json", "nitrogen/generated/shared",
+                "node_modules", "src", "README.md",
+                "package.json", "nitro.json", "tsconfig.json", "nitrogen/generated/shared",
                 "Sources/ReactNitroNetworkingAppleCxx",
                 "nitrogen/generated/ios/c++",
                 "nitrogen/generated/ios/ReactNitroNetworking-Swift-Cxx-Bridge.cpp",

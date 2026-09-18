@@ -15,6 +15,7 @@ namespace margelo::nitro::networking {
     // load custom methods/properties
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridMethod("fetch", &HybridNetworkingSpec::fetch);
+      prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpec::createWebSocket);
     });
   }
 

@@ -14,16 +14,24 @@ namespace NitroModules { class ArrayBufferHolder; }
 namespace margelo::nitro::networking { class HybridNetworkingSpec; }
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
+// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridWebSocketSpec; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace margelo::nitro::networking { struct ListenerSubscription; }
 
 // Forward declarations of Swift defined types
 // Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 // Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
+// Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 
 // Include C++ defined types
 #include "HybridNetworkingSpec.hpp"
 #include "HybridResponseSpec.hpp"
+#include "HybridWebSocketSpec.hpp"
+#include "ListenerSubscription.hpp"
 #include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
@@ -34,6 +42,7 @@ namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <variant>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -109,6 +118,18 @@ namespace margelo::nitro::networking::bridge::swift {
     return Func_void_std__exception_ptr_Wrapper(std::move(value));
   }
   
+  // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
+  /**
+   * Specialized version of `std::shared_ptr<HybridWebSocketSpec>`.
+   */
+  using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
+  std::shared_ptr<HybridWebSocketSpec> create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL swiftUnsafePointer) noexcept;
+  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(std__shared_ptr_HybridWebSocketSpec_ cppType);
+  
+  // pragma MARK: std::weak_ptr<HybridWebSocketSpec>
+  using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
+  inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std::shared_ptr<HybridWebSocketSpec>& strong) noexcept { return strong; }
+  
   // pragma MARK: std::shared_ptr<HybridNetworkingSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridNetworkingSpec>`.
@@ -128,6 +149,15 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<HybridWebSocketSpec>>
+  using Result_std__shared_ptr_HybridWebSocketSpec__ = Result<std::shared_ptr<HybridWebSocketSpec>>;
+  inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::shared_ptr<HybridWebSocketSpec>& value) noexcept {
+    return Result<std::shared_ptr<HybridWebSocketSpec>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<HybridWebSocketSpec>>::withError(error);
   }
   
   // pragma MARK: std::unordered_map<std::string, std::string>
@@ -239,6 +269,118 @@ namespace margelo::nitro::networking::bridge::swift {
   }
   inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
+  }
+  
+  // pragma MARK: std::shared_ptr<Promise<void>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<void>>`.
+   */
+  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
+  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
+    return Promise<void>::create();
+  }
+  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
+    return PromiseHolder<void>(std::move(promise));
+  }
+  
+  // pragma MARK: std::function<void()>
+  /**
+   * Specialized version of `std::function<void()>`.
+   */
+  using Func_void = std::function<void()>;
+  /**
+   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
+   */
+  class Func_void_Wrapper final {
+  public:
+    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
+    inline void call() const noexcept {
+      _function->operator()();
+    }
+  private:
+    std::unique_ptr<std::function<void()>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
+    return Func_void_Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: std::variant<std::shared_ptr<ArrayBuffer>, std::string>
+  /**
+   * Wrapper struct for `std::variant<std::shared_ptr<ArrayBuffer>, std::string>`.
+   * std::variant cannot be used in Swift because of a Swift bug.
+   * Not even specializing it works. So we create a wrapper struct.
+   */
+  struct std__variant_std__shared_ptr_ArrayBuffer___std__string_ final {
+    std::variant<std::shared_ptr<ArrayBuffer>, std::string> variant;
+    std__variant_std__shared_ptr_ArrayBuffer___std__string_(std::variant<std::shared_ptr<ArrayBuffer>, std::string> variant): variant(variant) { }
+    operator std::variant<std::shared_ptr<ArrayBuffer>, std::string>() const noexcept {
+      return variant;
+    }
+    inline size_t index() const noexcept {
+      return variant.index();
+    }
+    inline std::shared_ptr<ArrayBuffer> get_0() const noexcept {
+      return std::get<0>(variant);
+    }
+    inline std::string get_1() const noexcept {
+      return std::get<1>(variant);
+    }
+  };
+  inline std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const std::shared_ptr<ArrayBuffer>& value) noexcept {
+    return std__variant_std__shared_ptr_ArrayBuffer___std__string_(value);
+  }
+  inline std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const std::string& value) noexcept {
+    return std__variant_std__shared_ptr_ArrayBuffer___std__string_(value);
+  }
+  
+  // pragma MARK: std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
+  /**
+   * Specialized version of `std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>&)>`.
+   */
+  using Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>;
+  /**
+   * Wrapper class for a `std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& / * data * /)>`, this can be used from Swift.
+   */
+  class Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper final {
+  public:
+    explicit Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper(std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>&& func): _function(std::make_unique<std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>>(std::move(func))) {}
+    inline void call(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) const noexcept {
+      _function->operator()(data.variant);
+    }
+  private:
+    std::unique_ptr<std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>> _function;
+  } SWIFT_NONCOPYABLE;
+  Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(void* NON_NULL swiftClosureWrapper) noexcept;
+  inline Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper wrap_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ value) noexcept {
+    return Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper(std::move(value));
+  }
+  
+  // pragma MARK: Result<std::shared_ptr<Promise<void>>>
+  using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::shared_ptr<Promise<void>>& value) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withValue(value);
+  }
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withError(error);
+  }
+  
+  // pragma MARK: Result<void>
+  using Result_void_ = Result<void>;
+  inline Result_void_ create_Result_void_() noexcept {
+    return Result<void>::withValue();
+  }
+  inline Result_void_ create_Result_void_(const std::exception_ptr& error) noexcept {
+    return Result<void>::withError(error);
+  }
+  
+  // pragma MARK: Result<ListenerSubscription>
+  using Result_ListenerSubscription_ = Result<ListenerSubscription>;
+  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const ListenerSubscription& value) noexcept {
+    return Result<ListenerSubscription>::withValue(value);
+  }
+  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
+    return Result<ListenerSubscription>::withError(error);
   }
 
 } // namespace margelo::nitro::networking::bridge::swift
