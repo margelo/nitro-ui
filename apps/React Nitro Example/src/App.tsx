@@ -1,6 +1,15 @@
-import { View } from "react-nitro-renderer";
+import { useEffect, useState } from "react";
+import { View, Text } from "react-nitro-renderer";
 
 export function App() {
+  const [text, setText] = useState("Yoga");
+
+  useEffect(() => {
+    setTimeout(() => {
+      setText("Yoga :)");
+    }, 1000);
+  }, []);
+
   return (
     <View
       layout={{
@@ -17,10 +26,18 @@ export function App() {
         style={{
           backgroundColor: 0xff0000ff,
         }}
-      />
-      {/* <Text frame={{ x: 0, y: 0, width: 354, height: 40 }}>
-        Yoga FFI: row
-      </Text> */}
+      >
+        <Text
+          layout={{
+            alignSelf: "flex-start",
+          }}
+          style={{
+            backgroundColor: 0x0000ff20,
+          }}
+        >
+          {text}
+        </Text>
+      </View>
     </View>
   );
 }

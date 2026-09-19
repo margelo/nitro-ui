@@ -9,16 +9,6 @@ import UIKit
 import NitroModulesAppleSwift
 import yoga
 
-public struct YGNode: ~Copyable {
-  public let ref: YGNodeRef
-  init() {
-    ref = YGNodeNew()
-  }
-  deinit {
-    YGNodeFree(ref)
-  }
-}
-
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
   var view: ViewType { get }
