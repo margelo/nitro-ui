@@ -65,8 +65,16 @@ public:
     return Callback(std::move(function));
   }
 public:
-  Callback(const Callback& other) = delete;
-  Callback(Callback&& other) = delete;
+  Callback(const Callback&) {
+    // TODO: We should delete the copy constructor, but then Swift cannot import this type...
+    assert(false && "Callback is non-copyable!");
+    std::abort();
+  }
+  Callback(Callback&&) {
+    // TODO: We should delete the move constructor, but then Swift cannot import this type...
+    assert(false && "Callback is non-movable!");
+    std::abort();
+  }
   ~Callback() = default;
 private:
   explicit Callback(std::variant<NativeCallback, JSCallback>&& impl): _impl(std::move(impl)) {}
@@ -132,7 +140,7 @@ private:
     jsi::Function _function;
   };
   std::variant<NativeCallback, JSCallback> _impl;
-};
+} SWIFT_NONCOPYABLE SWIFT_NONESCAPABLE;
 
 /**
  * A synchronous escaped Callback to either JS (`jsi::Function`) or native (`std::function`).
