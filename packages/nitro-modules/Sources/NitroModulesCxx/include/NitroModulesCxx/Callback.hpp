@@ -57,8 +57,10 @@ private:
 public:
   [[nodiscard]] R call(Args... args) const {
     if (auto* jsCallback = std::get_if<JSCallback>(&_impl)) {
+      // It holds a JS Callback (`jsi::Function`)
       return (*jsCallback)(std::forward<Args>(args)...);
     }
+    // It holds a native Callback (`std::function`)
     return std::get<NativeCallback>(_impl)(std::forward<Args>(args)...);
   }
 
