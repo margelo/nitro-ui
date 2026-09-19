@@ -6,50 +6,9 @@ The JavaScript package exports the native `Application` instance for creating vi
 view controllers, and windows and registering the app's root callback:
 
 ```ts
-import 'react-nitro-runtime'
-import { Application } from 'react-nitro-renderer'
+import "react-nitro-runtime";
+import { Application } from "react-nitro-renderer";
 ```
-
-## Yoga FFI layout example
-
-`calculateFlexLayout(size, children, direction)` uses the generated Yoga FFI to
-return native `Frame` values for a fixed-size row or column. It creates a Yoga
-tree per calculation and frees it in `finally`, so no native nodes survive the
-call. The example app uses the returned frames for its colored views.
-
-```ts
-import 'react-nitro-runtime'
-import { calculateFlexLayout } from 'react-nitro-renderer'
-
-const frames = calculateFlexLayout(
-  { width: 200, height: 60 },
-  [{ width: 80, height: 40 }, { width: 120, height: 60 }],
-  'row',
-)
-// [{ x: 0, y: 0, width: 80, height: 40 },
-//  { x: 80, y: 0, width: 120, height: 60 }]
-```
-
-`react-nitro-runtime` calls the renderer's native `initializeRuntime` function
-when creating each Hermes VM. The renderer evaluates `sh_export_yoga` before
-application JavaScript runs. The compiled unit installs `globalThis.yoga`.
-The renderer uses the generated `api.d.ts` for
-its types; its ordinary JavaScript bundle contains no native FFI declarations.
-
-From the repository root, regenerate the bindings and bundle the app:
-
-```sh
-bun run build:yoga
-bun run bundle:example
-```
-
-Then build and run **React Nitro Example** in Xcode. It shows the same three
-children in a row and a column, labeled with their Yoga-calculated coordinates.
-The `HermesYoga` Swift package compiles the checked-in generated C and upstream
-Yoga for the selected device/simulator.
-
-This is an explicit frame calculation example. Automatic layout of the React
-tree, text measurement, flex style props, and window resizing remain future work.
 
 ## Native renderer
 
