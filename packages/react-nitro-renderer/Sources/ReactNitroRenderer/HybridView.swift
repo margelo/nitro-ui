@@ -1,6 +1,5 @@
 import NitroModulesAppleSwift
 import UIKit
-import yoga
 
 class HybridView: HybridViewSpec, View {
   let yogaNode = YGNode()
