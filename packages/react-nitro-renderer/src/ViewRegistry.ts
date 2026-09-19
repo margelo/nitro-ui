@@ -43,12 +43,14 @@ export const yogaStylePropKeys = new Set<keyof YogaStyleProps>([
   "height",
 ]);
 
+type InternalProps = "frame" | "yogaNodePtr"
+
 type HostComponent<HybridView extends View> = ComponentType<
   // - omit everything from a hybrid object itself in the props
   Omit<
     // - props exposed to react should only be the hybrid object's properties
     PropertiesOnly<HybridView>,
-    keyof HybridObject<{}>
+    keyof HybridObject<{}> | InternalProps
   > &
     YogaStyleProps &
     // The ref is basically the hybrid object
