@@ -8,6 +8,7 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <hermes/hermes.h>
 #include <jsi/jsi.h>
 #include <memory>
 #include <string>
@@ -39,7 +40,7 @@ private:
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
 
 private:
-  std::unique_ptr<jsi::Runtime> _runtime;
+  std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
 } SWIFT_NONCOPYABLE;
 
 } // namespace margelo::nitro

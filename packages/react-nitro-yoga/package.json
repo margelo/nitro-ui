@@ -1,5 +1,19 @@
 {
   "name": "react-nitro-yoga",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./Generated/api.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "bun ../react-nitro-ffigen/src/build.ts ffi.config.ts",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "react-nitro-ffigen": "workspace:*",
+    "react-nitro-hermes": "workspace:*"
+  }
 }

@@ -1,5 +1,17 @@
 # Static Hermes FFI generator
 
+```mermaid
+flowchart TD
+    A["Yoga C headers"] -->|ffigen| B["native.ts — FFI wrappers"]
+    B -->|"shermes -emit-c"| C["yoga.c — wrappers translated into C"]
+    C -->|"C compiler"| D["Compiled bridge"]
+
+    E["Yoga C++ implementation"] -->|"C++ compiler"| F["Compiled Yoga"]
+
+    D --> G["Link into the app with the Hermes runtime"]
+    F --> G
+```
+
 A small Bun/TypeScript generator for selected functions in public C headers.
 Clang parses the header with the library's include paths, defines, and target
 flags. The generator emits TypeScript native bindings and public declarations.
@@ -108,6 +120,107 @@ and how native storage is managed. Struct values currently remain unsupported;
 opaque struct pointers already work. Add a separate adapter when an API requires
 it, using the enum module as the first concrete implementation.
 
+## Compile and consume
+
+Check the native source separately from the application declarations:
+
+```sh
+bun tsc --ignoreConfig --noEmit --strict --target ES2020 generated/native.ts
+```
+
+Compile it using the pinned Hermes compiler:
+
+```sh
+packages/react-nitro-hermes/.build/hermes-cmake/bin/shermes \
+  -typed -parse-flow -O -emit-c -exported-unit=layout \
+  -o generated/layout.c generated/native.ts
+```
+
+Compile that C with the generated directory, library headers, and matching Hermes
+headers on the include path. Link it with the native library and Hermes, then
+load it with `evaluateSHUnit(sh_export_layout)`, as the Yoga integration does.
+
+Include only `api.d.ts` in the app's TypeScript project (for example with a
+triple-slash reference). The loaded unit supplies the runtime object:
+
+```ts
+/// <reference path="./generated/api.d.ts" />
+const node = globalThis.layout.YGNodeNew();
+globalThis.layout.YGNodeStyleSetWidth(node, 50);
+globalThis.layout.YGNodeFreeRecursive(node);
+```
+
+Do not include `native.ts` or `native.d.ts` in that app project, or send the native
+source through a bundler that erases its annotations. The generated source uses
+the shared TypeScript/Flow syntax supported by the pinned compiler. Ambient
+declarations are separate because `shermes` does not execute them.
+
+Use the same library version, target, SDK, and preprocessor flags for generation
+and native compilation. Generate separately for different target ABIs; typedefs
+such as `size_t` are resolved for the target passed to Clang. `clang` can be
+overridden in the config.
+
+This is a low-level API: ownership and freeing remain explicit. Handles are opaque
+native values, not JS objects with fields or numeric addresses to manipulate.
+No nullability, error-code, lifetime, or garbage-collection policy is inferred.
+Integer values use JS numbers and Hermes' conversions, so full-range 64-bit
+integers are not supported. Enums accept their declared values; arbitrary bitmask
+combinations need a future API-specific policy. No struct layout offsets or
+general macro constants are generated.
+
+## Yoga package (macOS)
+
+The shared builder in `src/build.ts` generates and checks bindings, builds a
+native CMake target, and emits an exported Static Hermes C unit. A target's
+`ffi.config.ts` uses the `TargetConfig` type from `react-nitro-ffigen/build` and
+extends the binding config with its native build settings:
+
+```ts
+native: {
+  sourceDir: 'yoga/yoga',
+  target: 'yogacore',
+},
+```
+
+Paths are relative to the config directory. Invoke the builder with any config:
+
+```sh
+bun packages/react-nitro-ffigen/src/build.ts packages/react-nitro-yoga/ffi.config.ts
+```
+
+The [React Nitro Yoga package](../react-nitro-yoga/README.md) owns its pinned
+`yoga` submodule, `ffi.config.ts`, Swift package, and generated bindings. New
+libraries can use this generator from their own packages.
+
+Initialize the submodules and build from the repository root:
+
+```sh
+git submodule update --init --recursive
+bun install
+```
+
+The root postinstall runs workspace builds in dependency order, building the
+pinned compiler in `react-nitro-hermes` before generating and compiling Yoga
+in `react-nitro-yoga`. To rebuild only Yoga, run
+`bun run --cwd packages/react-nitro-yoga build`. Native builds are incremental;
+standalone target builds require an existing compiler.
+Yoga outputs are under `packages/react-nitro-yoga/Generated/`, with the host
+native library at `packages/react-nitro-yoga/.build/yoga/libyogacore.a`.
+
+Import Yoga's public types from `react-nitro-yoga`:
+
+```ts
+import type { YGNodeRef } from "react-nitro-yoga";
+
+const node: YGNodeRef = globalThis.yoga.YGNodeNew();
+globalThis.yoga.YGNodeFreeRecursive(node);
+```
+
+Declare `react-nitro-yoga` as a dependency of consumers. Its Swift package
+exposes native `Yoga` separately from `HermesYoga`, which initializes the
+compiled unit in each runtime. The renderer consumes native Yoga and the public
+types; runtime creation calls the initializer in `react-nitro-yoga`.
+
 ## Checks
 
 ```sh
@@ -128,44 +241,3 @@ separately because they declare different types for the same runtime globals.
 Tests check public pointer/const/enum types, compile multiple targets using the
 shared Hermes declarations, execute C enum adapters under `-fshort-enums`, and
 verify that unsupported APIs and Clang errors are reported.
-
-Compile generated native.ts with Static Hermes using the typed Flow parser;
-ambient declarations stay in the separate .d.ts files. Compile the resulting C
-with matching Hermes and library headers, then link it into the native app.
-
-Pointers are opaque and ownership remains explicit. JS numbers cannot preserve
-all 64-bit integers. Enum types accept their declared values; arbitrary bitmask
-combinations need an API-specific policy.
-
-## Build native targets
-
-The root `bun install` builds the pinned host compiler through
-`react-nitro-hermes`'s `build` script. To rebuild only the compiler, run:
-
-```sh
-bun run --cwd packages/react-nitro-hermes build
-```
-
-The shared builder accepts a target configuration extending BindingConfig with
-its native CMake source directory and target name:
-
-```ts
-native: {
-  sourceDir: "path/to/native/source",
-  target: "library",
-},
-```
-
-Run a configured target from the repository root:
-
-```sh
-bun packages/react-nitro-ffigen/src/build.ts path/to/ffi.config.ts
-```
-
-This configures and compiles the native library, generates and typechecks its
-TypeScript bindings, and uses shermes to emit an exported C unit. Compile and
-link that generated C in the application platform build.
-
-Target builds require an existing shermes compiler and fail if it is missing.
-Rerun the Hermes package build after changing the Hermes pin or compiler build settings.
-The build needs Bun, Clang, CMake, and Ninja.
