@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../nitro-modules"),
+        .package(path: "../react-nitro-yoga"),
     ],
     targets: [
         .target(
@@ -26,7 +27,10 @@ let package = Package(
         ),
         .target(
             name: "ReactNitroRendererAppleCxx",
-            dependencies: ["ReactNitroRendererCxx"],
+            dependencies: [
+                "ReactNitroRendererCxx",
+                .product(name: "Yoga", package: "react-nitro-yoga"),
+            ],
             cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
         ),
         .target(

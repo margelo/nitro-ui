@@ -90,6 +90,9 @@
         "react-nitro-networking": "workspace:*",
       },
     },
+    "packages/react-nitro-yoga": {
+      "name": "react-nitro-yoga",
+    },
   },
   "packages": {
     "@oxc-project/types": ["@oxc-project/types@0.150.0", "", {}, "sha512-rDS5/31E9HfPl/CIzGrn0DOlvBbXFseQ5URJ9sYMfstbKLD/c6Gm9vmRzRGDdAXyOIL4zmO37lc9RIwYqVruZw=="],
@@ -231,6 +234,8 @@
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
+
+    "react-nitro-yoga": ["react-nitro-yoga@workspace:packages/react-nitro-yoga"],
 
     "react-reconciler": ["react-reconciler@0.34.0", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.0" } }, "sha512-eVibvB1fc9j5Qf1KRkiM3GzRPBdjg2P6G6QV2f3P6Eb3OGMxRBhdg2rrUwjbV5JrQaJj8nOa8uajmmJA5tJWjQ=="],
 
