@@ -26,12 +26,13 @@ namespace margelo::nitro {
 class JSCallback final {
   friend JSIConverter<JSCallback>;
 public:
-  JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
-    _impl = std::make_shared<JSImpl>(runtime, std::move(function));
+  static JSCallback makeJS(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
+    return JSCallback(runtime, std::move(function));
   }
-  JSCallback(std::function<void()>&& function) {
-    _impl = std::make_shared<NativeImpl>(std::move(function));
+  static JSCallback makeNative(std::function<void()>&& function) {
+    return JSCallback(std::move(function));
   }
+public:
   JSCallback(const JSCallback& other): _impl(other._impl) {
       _impl->escape();
   }
@@ -39,6 +40,13 @@ public:
     _impl->escape();
   }
   ~JSCallback() = default;
+private:
+  JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
+    _impl = std::make_shared<JSImpl>(runtime, std::move(function));
+  }
+  JSCallback(std::function<void()>&& function) {
+    _impl = std::make_shared<NativeImpl>(std::move(function));
+  }
   
 public:
   [[nodiscard]] void callSync() const {
