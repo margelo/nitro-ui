@@ -19,6 +19,7 @@ struct JSIConverter;
 #include <NitroModulesCxx/Promise.hpp>
 #include <functional>
 #include <jsi/jsi.h>
+#include <type_traits>
 
 namespace margelo::nitro {
 
@@ -126,9 +127,9 @@ private:
       }
       MicrotaskScope scope(_runtime, _hasEscaped);
       if constexpr (std::is_void_v<R>) {
-        _function->call(_runtime, JSIConverter<Args>::toJSI(_runtime, std::forward<Args>(args))...);
+        _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
       } else {
-        jsi::Value result = _function->call(_runtime, JSIConverter<Args>::toJSI(_runtime, std::forward<Args>(args))...);
+        jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
         return JSIConverter<R>::fromJSI(_runtime, result);
       }
     }
@@ -152,9 +153,9 @@ private:
           Logger::log(LogLevel::Error, "JSCallback", "Failed to call %s - the Dispatcher has already been destroyed!", typeName.c_str());
           return;
         }
-        MicrotaskScope scope(runtime, hasEscaped);
+        MicrotaskScope scope(runtime, true);
         try {
-          function->call(runtime, JSIConverter<Args>::toJSI(runtime, std::forward<Args>(args))...);
+          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
         } catch (...) {
           // ignore errors
         }
