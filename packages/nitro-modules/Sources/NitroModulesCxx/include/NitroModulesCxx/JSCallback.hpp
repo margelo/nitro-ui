@@ -55,6 +55,7 @@ public:
   
 private:
   class Impl;
+  friend JSIConverter<JSCallback>;
   std::shared_ptr<Impl> _impl;
   
   
@@ -113,7 +114,8 @@ private:
         if (function == nullptr) {
           // JS Runtime has probably been destroyed because our function is now null.
           // Warning: `runtime` might also be null here!
-          std::runtime_error error("The JS Runtime has already been destroyed!");
+          std::string typeName = TypeInfo::getFriendlyTypename<JSCallback>(true);
+          std::runtime_error error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been deleted!");
           promise->reject(std::make_exception_ptr(error));
           return;
         }
@@ -135,6 +137,8 @@ private:
         if (function == nullptr) {
           // JS Runtime has probably been destroyed because our function is now null.
           // Warning: `runtime` might also be null here!
+          std::string typeName = TypeInfo::getFriendlyTypename<JSCallback>(true);
+          Logger::log(LogLevel::Error, "AsyncJSCallback", "Failed to call %s - the Dispatcher has already been destroyed!", typeName.c_str());
           return;
         }
         MicrotaskScope(runtime, hasEscaped);
@@ -167,6 +171,7 @@ private:
     }
 
   private:
+    friend JSIConverter<JSCallback>;
     jsi::Runtime& _runtime;
     BorrowingReference<jsi::Function> _function;
     std::weak_ptr<Dispatcher> _dispatcher;
@@ -195,15 +200,6 @@ private:
     std::function<void()> _function;
   };
 };
-
-
-
-
-
-
-
-
-
 
 
 
