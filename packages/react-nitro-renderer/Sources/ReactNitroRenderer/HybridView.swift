@@ -3,7 +3,7 @@ import UIKit
 import yoga
 
 class HybridView: HybridViewSpec, View {
-  let yogaNode: YGNodeRef
+  let yogaNode = YGNode()
   
   let view: UIView
   
@@ -14,10 +14,5 @@ class HybridView: HybridViewSpec, View {
   
   init(view: UIView) {
     self.view = view
-    self.yogaNode = YGNodeNew();
-  }
-  
-  deinit {
-    YGNodeFree(self.yogaNode)
   }
 }

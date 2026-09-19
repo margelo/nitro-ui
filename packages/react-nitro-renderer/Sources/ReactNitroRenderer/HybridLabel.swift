@@ -4,7 +4,7 @@ import yoga
 
 class HybridLabel: HybridLabelSpec, View {
   let view = UILabel()
-  let yogaNode: YGNodeRef = YGNodeNew()
+  let yogaNode = YGNode()
   
   var text: String? {
     get {
