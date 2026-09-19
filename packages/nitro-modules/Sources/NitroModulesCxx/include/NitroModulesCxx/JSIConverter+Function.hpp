@@ -20,6 +20,8 @@ class JSCallback;
 #include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <jsi/jsi.h>
+#include <type_traits>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -54,7 +56,7 @@ struct JSIConverter<JSCallback<R(Args...)>> final {
         throw jsi::JSError(runtime, "Function expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
                                         std::to_string(count) + "!");
       }
-      return callback.callSync(JSIConverter<std::decay_t<Args>>(runtime, args)...);
+      return callCallback(runtime, callback, args, std::index_sequence_for<Args...>{});
     };
     return jsi::Function::createFromHostFunction(runtime,                                       //
                                                  PropNameIDCache::get(runtime, "hostFunction"), //
@@ -73,6 +75,21 @@ struct JSIConverter<JSCallback<R(Args...)>> final {
       return object.isFunction(runtime);
     }
     return false;
+  }
+
+private:
+  template <size_t... Is>
+  static inline jsi::Value callCallback(jsi::Runtime& runtime,
+                                        const JSCallback<R(Args...)>& callback,
+                                        const jsi::Value* args,
+                                        std::index_sequence<Is...>) {
+    if constexpr (std::is_void_v<R>) {
+      callback.callSync(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, args[Is])...);
+      return jsi::Value::undefined();
+    } else {
+      R result = callback.callSync(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, args[Is])...);
+      return JSIConverter<std::decay_t<R>>::toJSI(runtime, std::forward<R>(result));
+    }
   }
 };
 
