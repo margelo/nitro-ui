@@ -141,7 +141,7 @@ private:
 
     std::shared_ptr<Promise<R>> callAsync(Args&&... args) override {
       std::shared_ptr<Dispatcher> dispatcher = getDispatcher();
-      return dispatcher->runAsyncAwaitable<R>([self = this->shared_from_this(), ...args = std::forward<Args>(args)]() mutable {
+      return dispatcher->runAsyncAwaitable([self = this->shared_from_this(), ...args = std::forward<Args>(args)]() mutable {
         return self->callSync(std::forward<Args>(args)...);
       });
     }
