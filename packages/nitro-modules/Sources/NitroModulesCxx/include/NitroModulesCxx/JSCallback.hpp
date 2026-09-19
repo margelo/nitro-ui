@@ -29,10 +29,10 @@ template <typename R, typename... Args>
 class JSCallback<R(Args...)> final {
   friend JSIConverter<JSCallback>;
 public:
-  static JSCallback makeJS(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
+  static JSCallback make(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
     return JSCallback(runtime, std::move(function));
   }
-  static JSCallback makeNative(std::function<void()>&& function) {
+  static JSCallback make(std::function<void()>&& function) {
     return JSCallback(std::move(function));
   }
 public:
@@ -50,7 +50,7 @@ private:
   JSCallback(std::function<void()>&& function) {
     _impl = std::make_shared<NativeImpl>(std::move(function));
   }
-  
+
 public:
   [[nodiscard]] R callSync(Args... args) const {
     return _impl->callSync(std::forward<Args>(args)...);
@@ -61,16 +61,16 @@ public:
   void callAsyncAndForget(Args... args) const {
     return _impl->callAsyncAndForget(std::forward<Args>(args)...);
   }
-  
+
 public:
   // TODO: Implement operator(), `Promise<void>` becomes callAsyncAndForget(), `Promise<T>` becomes callAsync().
-  
-  
+
+
 private:
   class Impl;
   std::shared_ptr<Impl> _impl;
-  
-  
+
+
 private:
   class Impl {
   public:
@@ -93,7 +93,7 @@ private:
     JSImpl(const JSImpl&) = delete;
     JSImpl(JSImpl&&) = delete;
     ~JSImpl() = default;
-    
+
   private:
     struct MicrotaskScope {
       MicrotaskScope(jsi::Runtime& runtime, bool drainMicrotasksAfterCall):
@@ -109,8 +109,8 @@ private:
       jsi::Runtime& _runtime;
       bool _drainMicrotasksAfterCall;
     };
-    
-    
+
+
     R callSync(Args... args) override {
 #ifdef NITRO_DEBUG
       if (_hasEscaped) [[unlikely]] {
@@ -132,7 +132,7 @@ private:
         return JSIConverter<R>::fromJSI(_runtime, result);
       }
     }
-    
+
     std::shared_ptr<Promise<R>> callAsync(Args... args) override {
       std::shared_ptr<Dispatcher> dispatcher = getDispatcher();
       JSCallback<R(Args...)> self = *this;
@@ -140,7 +140,7 @@ private:
         return self.callSync(std::forward<Args>(args)...);
       });
     }
-    
+
     void callAsyncAndForget(Args... args) override {
       std::shared_ptr<Dispatcher> dispatcher = getDispatcher();
       jsi::Runtime& runtime = _runtime;
@@ -160,7 +160,7 @@ private:
         }
       });
     }
-    
+
     void escape() override {
       if (_hasEscaped) {
         // We are already escaped
@@ -171,7 +171,7 @@ private:
       _hasEscaped = true;
       _dispatcher = Dispatcher::getRuntimeGlobalDispatcher(_runtime);
     }
-    
+
   private:
     std::shared_ptr<Dispatcher> getDispatcher() const {
       auto dispatcher = _dispatcher.lock();
@@ -198,7 +198,7 @@ private:
     NativeImpl(const NativeImpl&) = delete;
     NativeImpl(NativeImpl&&) = delete;
     ~NativeImpl() = default;
-    
+
   public:
     R callSync(Args... args) override {
       return _function(std::forward<Args>(args)...);
@@ -214,7 +214,7 @@ private:
     void callAsyncAndForget(Args... args) override {
       _function(std::forward<Args>(args)...);
     }
-    
+
   private:
     std::function<void()> _function;
   };

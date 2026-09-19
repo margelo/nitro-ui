@@ -31,7 +31,7 @@ struct JSIConverter<JSCallback<R(Args...)>> final {
   // TODO: Implement `JSCallback` caching via `jsi::NativeState` on the JS object?
   //       In fromJSI() we can try unwrapping JSCallback from the JS Object's NativeState
   //       In toJSI() we can pass a JSI Function directly to JS instead of wrapping it in a jsi::HostFunction
-  
+
   static inline JSCallback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     jsi::Function function = arg.asObject(runtime).asFunction(runtime);
     BorrowingReference<jsi::Function> sharedFunction;
@@ -40,7 +40,7 @@ struct JSIConverter<JSCallback<R(Args...)>> final {
       JSICacheReference cache = JSICache::getOrCreateCache(runtime);
       sharedFunction = cache.makeShared(std::move(function));
     }
-    return JSCallback<R(Args...)>::makeJS(runtime, std::move(sharedFunction));
+    return JSCallback<R(Args...)>::make(runtime, std::move(sharedFunction));
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, JSCallback<R(Args...)>&& callback) {
