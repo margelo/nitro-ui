@@ -139,7 +139,10 @@ public:
   static EscapedSyncCallback make(const std::function<R(Args...)>& function) {
     return EscapedSyncCallback(function);
   }
-  
+public:
+  EscapedSyncCallback(const EscapedSyncCallback& other) = default;
+  EscapedSyncCallback(EscapedSyncCallback&& other) = default;
+  ~EscapedSyncCallback() = default;
 private:
   EscapedSyncCallback(const std::function<R(Args...)>& function): _impl(function) { }
   
