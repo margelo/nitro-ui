@@ -3,7 +3,7 @@ import createReconciler from "react-reconciler";
 import type { ReactNitroReconcilerHostConfig } from "./types/shared";
 import { DefaultEventPriority } from 'react-reconciler/constants'
 import type { View } from "./specs/View.nitro";
-import { viewRegistry } from "./ViewRegistry";
+import { viewRegistry, yogaStylePropKeys } from "./ViewRegistry";
 import { HybridLabelConstructor } from "./specs/Label.nitro";
 
 let currentUpdatePriority = DefaultEventPriority;
@@ -26,6 +26,10 @@ const HostConfig: ReactNitroReconcilerHostConfig = {
       throw new Error(`No view registered for type: ${type}`);
     }
     const viewInstance = viewFactory(props);
+    // create the yoga node on it, or would i do that in swift hm
+    const nodeRef = globalThis.yoga.YGNodeNew();
+    console.log("node ref is", nodeRef);
+
     updatePropsOnView(viewInstance, props);
     return viewInstance;
   },
@@ -210,6 +214,10 @@ function updatePropsOnView(view: View, props: Record<string, unknown>) {
         view.text = props.children;
       }
       continue;
+    }
+
+    if (key in yogaStylePropKeys) {
+
     }
 
     // @ts-expect-error

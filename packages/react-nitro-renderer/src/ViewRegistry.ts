@@ -10,6 +10,69 @@ type PropertiesOnly<T> = {
     : K]: T[K];
 };
 
+export interface YogaStyleProps {
+  flex?: number;
+  flexDirection?: "row" | "column";
+  justifyContent?:
+    | "flex-start"
+    | "flex-end"
+    | "center"
+    | "space-between"
+    | "space-around";
+  alignItems?: "flex-start" | "flex-end" | "center" | "stretch";
+  alignSelf?: "flex-start" | "flex-end" | "center" | "stretch";
+  position?: "relative" | "absolute";
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+  margin?: number;
+  marginTop?: number;
+  marginRight?: number;
+  marginBottom?: number;
+  padding?: number;
+  marginLeft?: number;
+  paddingTop?: number;
+  paddingRight?: number;
+  paddingBottom?: number;
+  paddingLeft?: number;
+  width?: number | "auto" | `${number}%`;
+  height?: number | "auto" | `${number}%`;
+  minWidth?: number | "auto" | `${number}%`;
+  minHeight?: number | "auto" | `${number}%`;
+  maxWidth?: number | "auto" | `${number}%`;
+  maxHeight?: number | "auto" | `${number}%`;
+}
+
+export const yogaStylePropKeys = new Set([
+  "flex",
+  "flexDirection",
+  "justifyContent",
+  "alignItems",
+  "alignSelf",
+  "position",
+  "top",
+  "right",
+  "bottom",
+  "left",
+  "margin",
+  "marginTop",
+  "marginRight",
+  "marginBottom",
+  "marginLeft",
+  "padding",
+  "paddingTop",
+  "paddingRight",
+  "paddingBottom",
+  "paddingLeft",
+  "width",
+  "height",
+  "minWidth",
+  "minHeight",
+  "maxWidth",
+  "maxHeight",
+]);
+
 type HostComponent<HybridView extends View> = ComponentType<
   // - omit everything from a hybrid object itself in the props
   Omit<
@@ -17,6 +80,7 @@ type HostComponent<HybridView extends View> = ComponentType<
     PropertiesOnly<HybridView>,
     keyof HybridObject<{}>
   > &
+    YogaStyleProps &
     // The ref is basically the hybrid object
     RefAttributes<HybridView>
 >;

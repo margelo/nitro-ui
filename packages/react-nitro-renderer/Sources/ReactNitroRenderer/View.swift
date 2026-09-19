@@ -7,13 +7,21 @@
 
 import UIKit
 import NitroModulesAppleSwift
+import yoga
 
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
   var view: ViewType { get }
+  var yogaNode: YGNodeRef { get }
+  var yogaNodePtr: UInt64 { get }
 }
 
 public extension View {
+  var yogaNodePtr: UInt64 {
+    let address = UInt(bitPattern: yogaNode)
+    return UInt64(address)
+  }
+  
   var backgroundColor: Double? {
     guard let color = view.backgroundColor else {
       return 0

@@ -68,6 +68,9 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
+    inline uint64_t getYogaNodePtr() noexcept override {
+      return _swiftPart.getYogaNodePtr();
+    }
     inline std::optional<double> getBackgroundColor() noexcept override {
       auto __result = _swiftPart.getBackgroundColor();
       return __result;

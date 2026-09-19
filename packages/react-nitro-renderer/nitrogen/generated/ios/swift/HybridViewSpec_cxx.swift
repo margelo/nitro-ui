@@ -123,6 +123,13 @@ open class HybridViewSpec_cxx {
   }
 
   // Properties
+  public final var yogaNodePtr: UInt64 {
+    @inline(__always)
+    get {
+      return self.__implementation.yogaNodePtr
+    }
+  }
+  
   public final var backgroundColor: bridge.std__optional_double_ {
     @inline(__always)
     get {
