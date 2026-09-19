@@ -22,6 +22,142 @@ struct JSIConverter;
 
 namespace margelo::nitro {
 
+
+class JSCallback {
+public:
+  JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
+    _impl = std::make_shared<JSImpl>(runtime, std::move(function));
+  }
+  JSCallback(std::function<void()>&& function) {
+    _impl = std::make_shared<NativeImpl>(std::move(function));
+  }
+  JSCallback(const JSCallback& other): _impl(other._impl) {
+      _impl->escape();
+  }
+  JSCallback(JSCallback&& other): _impl(std::move(other._impl)) {
+    _impl->escape();
+  }
+  
+public:
+  void callSync() {
+    return _impl->callSync();
+  }
+  std::shared_ptr<Promise<void>> callAsync() {
+    return _impl->callAsync();
+  }
+  void callAsyncAndForget() {
+    return _impl->callAsyncAndForget();
+  }
+  
+public:
+  // TODO: Implement operator(), `Promise<void>` becomes callAsyncAndForget(), `Promise<T>` becomes callAsync().
+  
+  
+private:
+  class Impl;
+  std::shared_ptr<Impl> _impl;
+  
+  
+private:
+  class Impl {
+  public:
+    virtual void callSync() = 0;
+    virtual std::shared_ptr<Promise<void>> callAsync() = 0;
+    virtual void callAsyncAndForget() = 0;
+    virtual void escape() {
+      // does nothing by default
+    }
+  };
+  /**
+   * A callback from JS
+   */
+  class JSImpl: public Impl {
+  public:
+    JSImpl(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function):
+      _runtime(runtime), _function(std::move(function)) {
+    }
+    
+    void callSync() override {
+#ifdef NITRO_DEBUG
+    // In debug, ensure we are calling callSync() on the correct Thread.
+    auto dispatcher = getDispatcher();
+    assert(dispatcher->isOnDispatcher() && "callSync() must run on the JS runtime's Dispatcher");
+#endif
+    }
+    
+    std::shared_ptr<Promise<void>> callAsync() override {
+      auto dispatcher = getDispatcher();
+    }
+    
+    void callAsyncAndForget() override {
+      auto dispatcher = getDispatcher();
+    }
+    
+    void escape() override {
+      if (_hasEscaped) {
+        // We are already escaped
+        return;
+      }
+      // Capture the Dispatcher to jump back to our JS Runtime.
+      // `escape()` has to be called on the JS Runtime otherwise this fails.
+      _hasEscaped = true;
+      _dispatcher = Dispatcher::getRuntimeGlobalDispatcher(_runtime);
+    }
+    
+  private:
+    std::shared_ptr<Dispatcher> getDispatcher() const {
+      auto dispatcher = _dispatcher.lock();
+      if (!dispatcher) [[unlikely]] {
+        throw std::runtime_error("The JS Runtime's Dispatcher has already been destroyed!");
+      }
+      return dispatcher;
+    }
+
+  private:
+    jsi::Runtime& _runtime;
+    BorrowingReference<jsi::Function> _function;
+    std::weak_ptr<Dispatcher> _dispatcher;
+    bool _hasEscaped;
+  };
+  /**
+   * A native callback (`std::function`)
+   */
+  class NativeImpl: public Impl {
+  public:
+    NativeImpl(std::function<void()>&& function): _function(function) { }
+    
+  public:
+    void callSync() override {
+      return _function();
+    }
+    std::shared_ptr<Promise<void>> callAsync() override {
+      /* auto result = */ _function();
+      return Promise<void>::resolved();
+    }
+    void callAsyncAndForget() override {
+      _function();
+    }
+    
+  private:
+    std::function<void()> _function;
+  };
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // -------- SyncJSCallback --------
 
 template <typename Signature>

@@ -40,6 +40,14 @@ public:
    * Run the given void function asynchronously on the Thread this Dispatcher is managing.
    */
   virtual void runAsync(std::function<void()>&& function) = 0;
+  
+  /**
+   * Returns whether the current caller is currently on the Dispatcher's environment.
+   *
+   * For a Dispatcher backed by a Thread, this returns true if called on that exact Thread,
+   * and false otherwise.
+   */
+  virtual bool isOnDispatcher() = 0;
 
   /**
    * Run the given function asynchronously on the Thread this Dispatcher is managing,
