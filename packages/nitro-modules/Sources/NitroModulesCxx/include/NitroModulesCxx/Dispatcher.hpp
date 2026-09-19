@@ -54,23 +54,32 @@ public:
 
   /**
    * Run the given function asynchronously on the Thread this Dispatcher is managing,
-   * and return a `Promise<T>` that will hold the result of the function.
+   * and return a `Promise<T>`, with `T` inferred from the callable's return type.
+   * The callable is copied or moved into the queued task and must be copy-constructible.
    */
-  template <typename T>
-  std::shared_ptr<Promise<T>> runAsyncAwaitable(std::function<T()>&& function) {
+  template <typename Func>
+    requires std::invocable<std::decay_t<Func>&>
+  auto runAsyncAwaitable(Func&& function) {
+    using T = std::invoke_result_t<std::decay_t<Func>&>;
+
     // 1. Create Promise that can be shared between this and dispatcher thread
     auto promise = Promise<T>::create();
 
-    runAsync([function = std::move(function), promise]() {
+    runAsync([function = std::forward<Func>(function), promise]() mutable {
       try {
+        if constexpr (std::is_pointer_v<std::decay_t<Func>>) {
+          if (function == nullptr) {
+            throw std::bad_function_call();
+          }
+        }
         if constexpr (std::is_void_v<T>) {
           // 4. Call the actual function on the new Thread
-          function();
+          std::invoke(function);
           // 5.a. Resolve the Promise if we succeeded
           promise->resolve();
         } else {
           // 4. Call the actual function on the new Thread
-          T result = function();
+          T result = std::invoke(function);
           // 5.a. Resolve the Promise if we succeeded
           promise->resolve(std::move(result));
         }
@@ -82,16 +91,6 @@ public:
 
     // 3. Return an open `Promise<T>` that gets resolved later by the dispatcher Thread
     return promise;
-  }
-
-  /**
-   * Infers the Promise's result type from the given callable.
-   */
-  template <typename Func>
-    requires std::invocable<std::decay_t<Func>&>
-  std::shared_ptr<Promise<std::invoke_result_t<std::decay_t<Func>&>>> runAsyncAwaitable(Func&& function) {
-    using T = std::invoke_result_t<std::decay_t<Func>&>;
-    return runAsyncAwaitable<T>(std::function<T()>(std::forward<Func>(function)));
   }
 
 private:

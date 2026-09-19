@@ -38,8 +38,7 @@ struct JSIConverter<Callback<R(Args...)>> final {
 
   static inline Callback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     jsi::Function function = arg.asObject(runtime).asFunction(runtime);
-    // return Callback<R(Args)...>::make(runtime, std::move(function));
-    throw "what";
+    return Callback<R(Args...)>::make(runtime, std::move(function));
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, Callback<R(Args...)>&& callback) {
