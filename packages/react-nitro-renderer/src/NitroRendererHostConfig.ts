@@ -62,6 +62,7 @@ export function createNitroRenderer(rootView: View) {
   const yogaNodeToViewMap = new Map<YGNodeRef, View>();
   const yogaRootNode = getViewYogaNode(rootView);
   yogaNodeToViewMap.set(yogaRootNode, rootView);
+  // TODO: i guess the root node can change its dimensions (e.g. iPhone Duo / landscape orientation)
   yoga.YGNodeStyleSetWidth(yogaRootNode, rootView.frame.width);
   yoga.YGNodeStyleSetHeight(yogaRootNode, rootView.frame.height);
 
