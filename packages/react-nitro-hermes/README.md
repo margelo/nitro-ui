@@ -143,4 +143,5 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-On launch, the app evaluates JavaScript and displays `Hermes V1: 42 · 1,234`.
+On launch, the app evaluates JavaScript and displays Yoga-calculated row and
+column layouts through the renderer.
