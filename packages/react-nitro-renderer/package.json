@@ -22,6 +22,7 @@
     "specs": "bun run --bun nitrogen"
   },
   "dependencies": {
-    "react": "^19.3.0"
+    "react": "^19.3.0",
+    "react-nitro-yoga": "workspace:*"
   }
 }

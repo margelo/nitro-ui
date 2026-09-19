@@ -1,4 +1,10 @@
 import createReconciler from "react-reconciler";
+import type {
+  YGAlign,
+  YGFlexDirection,
+  YGJustify,
+  YGNodeRef,
+} from "react-nitro-yoga";
 
 import type { ReactNitroReconcilerHostConfig } from "./types/shared";
 import { DefaultEventPriority } from "react-reconciler/constants";
@@ -16,7 +22,7 @@ type YogaStyleValues = Required<YogaStyleProps>;
 // These constants are generated from the pinned Yoga headers.
 const flexDirectionMap: Record<
   YogaStyleValues["flexDirection"],
-  yogaTypes.YGFlexDirection
+  YGFlexDirection
 > = {
   column: yoga.YGFlexDirectionColumn,
   "column-reverse": yoga.YGFlexDirectionColumnReverse,
@@ -24,7 +30,7 @@ const flexDirectionMap: Record<
   "row-reverse": yoga.YGFlexDirectionRowReverse,
 };
 
-const alignItemsMap: Record<YogaStyleValues["alignItems"], yogaTypes.YGAlign> = {
+const alignItemsMap: Record<YogaStyleValues["alignItems"], YGAlign> = {
   "flex-start": yoga.YGAlignFlexStart,
   center: yoga.YGAlignCenter,
   "flex-end": yoga.YGAlignFlexEnd,
@@ -33,14 +39,14 @@ const alignItemsMap: Record<YogaStyleValues["alignItems"], yogaTypes.YGAlign> = 
 };
 
 // Only alignSelf supports inheriting the parent's alignItems through "auto".
-const alignSelfMap: Record<YogaStyleValues["alignSelf"], yogaTypes.YGAlign> = {
+const alignSelfMap: Record<YogaStyleValues["alignSelf"], YGAlign> = {
   auto: yoga.YGAlignAuto,
   ...alignItemsMap,
 };
 
 const justifyContentMap: Record<
   YogaStyleValues["justifyContent"],
-  yogaTypes.YGJustify
+  YGJustify
 > = {
   "flex-start": yoga.YGJustifyFlexStart,
   center: yoga.YGJustifyCenter,
@@ -53,7 +59,7 @@ const justifyContentMap: Record<
 export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
 
-  const yogaNodeToViewMap = new Map<yogaTypes.YGNodeRef, View>();
+  const yogaNodeToViewMap = new Map<YGNodeRef, View>();
   const yogaRootNode = getViewYogaNode(rootView);
   yogaNodeToViewMap.set(yogaRootNode, rootView);
   yoga.YGNodeStyleSetWidth(yogaRootNode, rootView.frame.width);
@@ -313,7 +319,7 @@ export function createNitroRenderer(rootView: View) {
     //#endregion
   };
 
-  function applyLayout(node: yogaTypes.YGNodeRef): void {
+  function applyLayout(node: YGNodeRef): void {
     const hasNewLayout = yoga.YGNodeGetHasNewLayout(node);
     if (hasNewLayout === false) {
       return;
