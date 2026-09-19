@@ -13,6 +13,8 @@ struct JSIConverter;
 
 template <typename Signature>
 class Callback;
+template <typename Signature>
+class EscapedSyncCallback;
 } // namespace margelo::nitro
 
 #include <NitroModulesCxx/Dispatcher.hpp>
@@ -36,14 +38,15 @@ struct JSIConverter<Callback<R(Args...)>> final {
 
   static inline Callback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     jsi::Function function = arg.asObject(runtime).asFunction(runtime);
-    return Callback<R(Args)...>::make(runtime, std::move(function));
+    // return Callback<R(Args)...>::make(runtime, std::move(function));
+    throw "what";
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, Callback<R(Args...)>&& callback) {
-    jsi::HostFunctionType jsFunction = [callback = std::move(callback)](jsi::Runtime& runtime,  //
-                                                                        const jsi::Value&,      //
-                                                                        const jsi::Value* args, //
-                                                                        size_t count) -> jsi::Value {
+    jsi::HostFunctionType jsFunction = [callback = callback.escapeAsSync()](jsi::Runtime& runtime,  //
+                                                                            const jsi::Value&,      //
+                                                                            const jsi::Value* args, //
+                                                                            size_t count) -> jsi::Value {
       // TODO: If `JSCallback` holds a JSImpl, we can call that directly,
       //       otherwise this goes a full roundtrip through the `JSIConverter`.
       if (count != sizeof...(Args)) [[unlikely]] {
@@ -74,7 +77,7 @@ struct JSIConverter<Callback<R(Args...)>> final {
 private:
   template <size_t... Is>
   static inline jsi::Value callCallback(jsi::Runtime& runtime,
-                                        const Callback<R(Args...)>& callback,
+                                        const EscapedSyncCallback<R(Args...)>& callback,
                                         const jsi::Value* args,
                                         std::index_sequence<Is...>) {
     if constexpr (std::is_void_v<R>) {
@@ -99,15 +102,19 @@ struct JSIConverter<std::function<R(Args...)>> final {
   static inline std::function<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     // TODO: Avoid escaping here for a proper local implementation
     auto callback = JSIConverter<Callback<ActualR(Args...)>>::fromJSI(runtime, arg);
-    return [callback = callback.escapeAsAsync()](Args&&... args) -> R {
-      if constexpr (std::is_void_v<R>) {
-        return callback.callAsyncAndForget(std::forward<Args>(args)...);
-      }  else if constexpr (isAsync) {
-        return callback.callAsync(std::forward<Args>(args)...);
-      } else {
-        return callback.callAsync(std::forward<Args>(args)...);
-      }
-    };
+    if constexpr (std::is_void_v<R>) {
+      return [callback = callback.escapeAsAsync()](Args&&... args) -> R {
+        return callback.callAndForget(std::forward<Args>(args)...);
+      };
+    }  else if constexpr (isAsync) {
+      return [callback = callback.escapeAsAsync()](Args&&... args) -> R {
+        return callback(std::forward<Args>(args)...);
+      };
+    } else {
+      return [callback = callback.escapeAsSync()](Args&&... args) -> R {
+        return callback(std::forward<Args>(args)...);
+      };
+    }
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, std::function<R(Args...)>&& function) {
