@@ -23,7 +23,7 @@ struct JSIConverter;
 namespace margelo::nitro {
 
 
-class JSCallback {
+class JSCallback final {
 public:
   JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
     _impl = std::make_shared<JSImpl>(runtime, std::move(function));
@@ -71,7 +71,7 @@ private:
   /**
    * A callback from JS
    */
-  class JSImpl: public Impl {
+  class JSImpl final: public Impl {
   public:
     JSImpl(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function):
       _runtime(runtime), _function(std::move(function)), _hasEscaped(false) {
@@ -101,11 +101,8 @@ private:
         assert(dispatcher->isOnDispatcher() && "callSync() must run on the JS runtime's Dispatcher");
       }
 #endif
-      
-      
-      if (_hasEscaped) {
-        _runtime.drainMicrotasks();
-      }
+      MicrotaskScope(_runtime, _hasEscaped);
+      _function->call(_runtime, jsi::Value::undefined());
     }
     
     std::shared_ptr<Promise<void>> callAsync() override {
@@ -178,7 +175,7 @@ private:
   /**
    * A native callback (`std::function`)
    */
-  class NativeImpl: public Impl {
+  class NativeImpl final: public Impl {
   public:
     NativeImpl(std::function<void()>&& function): _function(function) { }
     
