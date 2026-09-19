@@ -10,67 +10,37 @@ type PropertiesOnly<T> = {
     : K]: T[K];
 };
 
+/** Layout props implemented by the renderer's updatePropsOnView. */
 export interface YogaStyleProps {
   flex?: number;
-  flexDirection?: "row" | "column";
+  flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
   justifyContent?:
     | "flex-start"
     | "flex-end"
     | "center"
     | "space-between"
-    | "space-around";
-  alignItems?: "flex-start" | "flex-end" | "center" | "stretch";
-  alignSelf?: "flex-start" | "flex-end" | "center" | "stretch";
-  position?: "relative" | "absolute";
-  top?: number;
-  right?: number;
-  bottom?: number;
-  left?: number;
-  margin?: number;
-  marginTop?: number;
-  marginRight?: number;
-  marginBottom?: number;
-  padding?: number;
-  marginLeft?: number;
-  paddingTop?: number;
-  paddingRight?: number;
-  paddingBottom?: number;
-  paddingLeft?: number;
-  width?: number | "auto" | `${number}%`;
-  height?: number | "auto" | `${number}%`;
-  minWidth?: number | "auto" | `${number}%`;
-  minHeight?: number | "auto" | `${number}%`;
-  maxWidth?: number | "auto" | `${number}%`;
-  maxHeight?: number | "auto" | `${number}%`;
+    | "space-around"
+    | "space-evenly";
+  alignItems?: "flex-start" | "flex-end" | "center" | "stretch" | "baseline";
+  alignSelf?:
+    | "auto"
+    | "flex-start"
+    | "flex-end"
+    | "center"
+    | "stretch"
+    | "baseline";
+  width?: number;
+  height?: number;
 }
 
-export const yogaStylePropKeys = new Set([
+export const yogaStylePropKeys = new Set<keyof YogaStyleProps>([
   "flex",
   "flexDirection",
   "justifyContent",
   "alignItems",
   "alignSelf",
-  "position",
-  "top",
-  "right",
-  "bottom",
-  "left",
-  "margin",
-  "marginTop",
-  "marginRight",
-  "marginBottom",
-  "marginLeft",
-  "padding",
-  "paddingTop",
-  "paddingRight",
-  "paddingBottom",
-  "paddingLeft",
   "width",
   "height",
-  "minWidth",
-  "minHeight",
-  "maxWidth",
-  "maxHeight",
 ]);
 
 type HostComponent<HybridView extends View> = ComponentType<

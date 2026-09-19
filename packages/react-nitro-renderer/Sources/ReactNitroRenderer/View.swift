@@ -13,13 +13,14 @@ public protocol View: AnyObject {
   associatedtype ViewType: UIView
   var view: ViewType { get }
   var yogaNode: YGNodeRef { get }
-  var yogaNodePtr: UInt64 { get }
+  var yogaNodePtr: Double { get }
 }
 
 public extension View {
-  var yogaNodePtr: UInt64 {
+  var yogaNodePtr: Double {
     let address = UInt(bitPattern: yogaNode)
-    return UInt64(address)
+    let bits = UInt64(address)
+    return Double(bitPattern: bits)
   }
   
   var backgroundColor: Double? {

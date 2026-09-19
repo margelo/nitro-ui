@@ -50,7 +50,7 @@ namespace margelo::nitro::renderer {
 
     public:
       // Properties
-      virtual uint64_t getYogaNodePtr() = 0;
+      virtual double getYogaNodePtr() = 0;
       virtual std::optional<double> getBackgroundColor() = 0;
       virtual Frame getFrame() = 0;
       virtual void setFrame(const Frame& frame) = 0;

@@ -123,7 +123,7 @@ open class HybridViewSpec_cxx {
   }
 
   // Properties
-  public final var yogaNodePtr: UInt64 {
+  public final var yogaNodePtr: Double {
     @inline(__always)
     get {
       return self.__implementation.yogaNodePtr

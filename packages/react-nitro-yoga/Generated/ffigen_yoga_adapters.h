@@ -3,6 +3,18 @@
 #include <stdint.h>
 #include <yoga/Yoga.h>
 
+static inline void  ffigen_yoga_YGNodeStyleSetJustifyContent(YGNodeRef _node, int32_t _justifyContent) {
+  YGNodeStyleSetJustifyContent((YGNodeRef)_node, (YGJustify)_justifyContent);
+}
+
+static inline void  ffigen_yoga_YGNodeStyleSetAlignItems(YGNodeRef _node, int32_t _alignItems) {
+  YGNodeStyleSetAlignItems((YGNodeRef)_node, (YGAlign)_alignItems);
+}
+
+static inline void  ffigen_yoga_YGNodeStyleSetAlignSelf(YGNodeRef _node, int32_t _alignSelf) {
+  YGNodeStyleSetAlignSelf((YGNodeRef)_node, (YGAlign)_alignSelf);
+}
+
 static inline void  ffigen_yoga_YGNodeStyleSetFlexDirection(YGNodeRef _node, int32_t _flexDirection) {
   YGNodeStyleSetFlexDirection((YGNodeRef)_node, (YGFlexDirection)_flexDirection);
 }

@@ -1,4 +1,4 @@
-import { ReactNitroRenderer } from "./NitroRendererHostConfig";
+import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/shared";
 
@@ -12,6 +12,7 @@ export function renderRoot(
       rootViewController.removeAllChildren();
     }
   };
+  const ReactNitroRenderer = createNitroRenderer(reactRootView.rootView);
   const reactContainer = ReactNitroRenderer.createContainer(
     reactRootView,
     1, // tag

@@ -1,8 +1,9 @@
-import type { HybridObject, UInt64 } from 'nitro-modules'
+import type { HybridObject } from 'nitro-modules'
 import type { Frame } from './Frame'
 
 export interface View extends HybridObject<{ ios: 'swift' }> {
-  readonly yogaNodePtr: UInt64
+  readonly yogaNodePtr: number
+
   /**
    * The background color as an unsigned 32-bit `0xRRGGBBAA` sRGB number.
    * Returns `0x00000000` when unset or the native color cannot be represented as RGB.
