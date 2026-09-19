@@ -17,9 +17,12 @@ struct JSIConverter;
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Promise.hpp>
+#include <atomic>
 #include <functional>
 #include <jsi/jsi.h>
+#include <memory>
 #include <type_traits>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -75,9 +78,10 @@ private:
 private:
   class Impl {
   public:
-    virtual R callSync(Args... args) = 0;
-    virtual std::shared_ptr<Promise<R>> callAsync(Args... args) = 0;
-    virtual void callAsyncAndForget(Args... args) = 0;
+    // The public methods supply owned values or the signature's references; forwarding avoids another by-value parameter here.
+    virtual R callSync(Args&&... args) = 0;
+    virtual std::shared_ptr<Promise<R>> callAsync(Args&&... args) = 0;
+    virtual void callAsyncAndForget(Args&&... args) = 0;
     virtual void escape() {
       // does nothing by default
     }
@@ -85,7 +89,7 @@ private:
   /**
    * A callback from JS
    */
-  class JSImpl final: public Impl {
+  class JSImpl final: public Impl, public std::enable_shared_from_this<JSImpl> {
     friend JSIConverter<JSCallback>;
   public:
     JSImpl(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function):
@@ -112,9 +116,10 @@ private:
     };
 
 
-    R callSync(Args... args) override {
+    R callSync(Args&&... args) override {
+      const bool hasEscaped = _hasEscaped.load(std::memory_order_relaxed);
 #ifdef NITRO_DEBUG
-      if (_hasEscaped) [[unlikely]] {
+      if (hasEscaped) [[unlikely]] {
         auto dispatcher = getDispatcher();
         assert(dispatcher->isOnDispatcher() && "callSync() must run on the JS runtime's Dispatcher");
       }
@@ -125,7 +130,7 @@ private:
         std::string typeName = TypeInfo::getFriendlyTypename<JSCallback>(true);
         throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been deleted!");
       }
-      MicrotaskScope scope(_runtime, _hasEscaped);
+      MicrotaskScope scope(_runtime, hasEscaped);
       if constexpr (std::is_void_v<R>) {
         _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
       } else {
@@ -134,18 +139,17 @@ private:
       }
     }
 
-    std::shared_ptr<Promise<R>> callAsync(Args... args) override {
+    std::shared_ptr<Promise<R>> callAsync(Args&&... args) override {
       std::shared_ptr<Dispatcher> dispatcher = getDispatcher();
-      JSCallback<R(Args...)> self = *this;
-      return dispatcher->runAsyncAwaitable([self, ...args = std::move(args)]() {
-        return self.callSync(std::forward<Args>(args)...);
+      return dispatcher->runAsyncAwaitable<R>([self = this->shared_from_this(), ...args = std::forward<Args>(args)]() mutable {
+        return self->callSync(std::forward<Args>(args)...);
       });
     }
 
-    void callAsyncAndForget(Args... args) override {
+    void callAsyncAndForget(Args&&... args) override {
       std::shared_ptr<Dispatcher> dispatcher = getDispatcher();
       jsi::Runtime& runtime = _runtime;
-      dispatcher->runAsync([&runtime, hasEscaped = _hasEscaped, function = _function, ...args = std::move(args)]() {
+      dispatcher->runAsync([&runtime, function = _function, ...args = std::forward<Args>(args)]() mutable {
         if (function == nullptr) {
           // JS Runtime has probably been destroyed because our function is now null.
           // Warning: `runtime` might also be null here!
@@ -163,18 +167,23 @@ private:
     }
 
     void escape() override {
-      if (_hasEscaped) {
-        // We are already escaped
+      if (_hasEscaped.load(std::memory_order_acquire)) {
         return;
       }
-      // Capture the Dispatcher to jump back to our JS Runtime.
-      // `escape()` has to be called on the JS Runtime otherwise this fails.
-      _hasEscaped = true;
+      if (_function == nullptr) [[unlikely]] {
+        std::string typeName = TypeInfo::getFriendlyTypename<JSCallback>(true);
+        throw std::runtime_error("Cannot escape " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been deleted!");
+      }
+      // The first escape must happen on the runtime's thread, before sharing the callback with another thread.
+      // Publish the dispatcher only after lookup succeeds; subsequent copies/moves need no runtime access.
       _dispatcher = Dispatcher::getRuntimeGlobalDispatcher(_runtime);
+      _hasEscaped.store(true, std::memory_order_release);
     }
 
   private:
-    std::shared_ptr<Dispatcher> getDispatcher() const {
+    std::shared_ptr<Dispatcher> getDispatcher() {
+      // An immediate async call can escape a callback without copying or moving its wrapper first.
+      escape();
       auto dispatcher = _dispatcher.lock();
       if (!dispatcher) [[unlikely]] {
         std::string typeName = TypeInfo::getFriendlyTypename<JSCallback>(true);
@@ -187,7 +196,7 @@ private:
     jsi::Runtime& _runtime;
     BorrowingReference<jsi::Function> _function;
     std::weak_ptr<Dispatcher> _dispatcher;
-    bool _hasEscaped;
+    std::atomic<bool> _hasEscaped;
   };
   /**
    * A native callback (`std::function`)
@@ -201,10 +210,10 @@ private:
     ~NativeImpl() = default;
 
   public:
-    R callSync(Args... args) override {
+    R callSync(Args&&... args) override {
       return _function(std::forward<Args>(args)...);
     }
-    std::shared_ptr<Promise<R>> callAsync(Args... args) override {
+    std::shared_ptr<Promise<R>> callAsync(Args&&... args) override {
       try {
         if constexpr (std::is_void_v<R>) {
           _function(std::forward<Args>(args)...);
@@ -217,7 +226,7 @@ private:
         return Promise<R>::rejected(std::current_exception());
       }
     }
-    void callAsyncAndForget(Args... args) override {
+    void callAsyncAndForget(Args&&... args) override {
       _function(std::forward<Args>(args)...);
     }
 
