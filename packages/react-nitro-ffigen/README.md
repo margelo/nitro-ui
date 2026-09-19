@@ -140,12 +140,12 @@ Compile that C with the generated directory, library headers, and matching Herme
 headers on the include path. Link it with the native library and Hermes, then
 load it with `evaluateSHUnit(sh_export_layout)`, as the Yoga integration does.
 
-Include only `api.d.ts` in the app's TypeScript project (for example with a
-triple-slash reference). The loaded unit supplies the runtime object:
+Import public types from `api.d.ts` in application code. The loaded unit supplies
+the runtime object:
 
 ```ts
-/// <reference path="./generated/api.d.ts" />
-const node = globalThis.layout.YGNodeNew();
+import type { YGNodeRef } from "./generated/api";
+const node: YGNodeRef = globalThis.layout.YGNodeNew();
 globalThis.layout.YGNodeStyleSetWidth(node, 50);
 globalThis.layout.YGNodeFreeRecursive(node);
 ```
