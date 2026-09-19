@@ -24,6 +24,58 @@ namespace margelo::nitro {
 using namespace facebook;
 
 // [](Args...) -> T {} <> (Args...) => T
+template <>
+struct JSIConverter<JSCallback> final {
+  // TODO: Implement `JSCallback` caching via `jsi::NativeState` on the JS object?
+  //       In fromJSI() we can try unwrapping JSCallback from the JS Object's NativeState
+  //       In toJSI() we can pass a JSI Function directly to JS instead of wrapping it in a jsi::HostFunction
+  
+  static inline JSCallback fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
+    jsi::Function function = arg.asObject(runtime).asFunction(runtime);
+    BorrowingReference<jsi::Function> sharedFunction;
+    {
+      // JSICache RAII should live as short as possible
+      JSICacheReference cache = JSICache::getOrCreateCache(runtime);
+      sharedFunction = cache.makeShared(std::move(function));
+    }
+    return JSCallback(runtime, std::move(sharedFunction));
+  }
+
+  static inline jsi::Value toJSI(jsi::Runtime& runtime, JSCallback&& callback) {
+    jsi::HostFunctionType jsFunction = [callback = std::move(callback)](jsi::Runtime& runtime,
+                                                                        const jsi::Value&,
+                                                                        const jsi::Value* args,
+                                                                        size_t count) -> jsi::Value {
+      //if (count != sizeof...(Args)) [[unlikely]] {
+      //  throw jsi::JSError(runtime, "Function expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
+      //                                  std::to_string(count) + "!");
+      //}
+      return callback.callSync();
+      return callHybridFunction(function, runtime, args, std::index_sequence_for<Args...>{});
+    };
+    return jsi::Function::createFromHostFunction(runtime,                                       //
+                                                 PropNameIDCache::get(runtime, "hostFunction"), //
+                                                 sizeof...(Args),                               //
+                                                 std::move(jsFunction));
+  }
+
+  static inline jsi::Value toJSI(jsi::Runtime& runtime, JSCallback&& function) {
+    std::function<R(Args...)> copy = function;
+    return toJSI(runtime, std::move(copy));
+  }
+
+  static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
+    if (value.isObject()) {
+      jsi::Object object = value.getObject(runtime);
+      return object.isFunction(runtime);
+    }
+    return false;
+  }
+  
+}
+
+
+// [](Args...) -> T {} <> (Args...) => T
 template <typename R, typename... Args>
 struct JSIConverter<std::function<R(Args...)>> final {
   // Use AsyncJSCallback or SyncJSCallback

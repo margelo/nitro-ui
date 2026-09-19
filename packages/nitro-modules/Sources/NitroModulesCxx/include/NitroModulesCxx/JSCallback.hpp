@@ -24,6 +24,7 @@ namespace margelo::nitro {
 
 
 class JSCallback final {
+  friend JSIConverter<JSCallback>;
 public:
   JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
     _impl = std::make_shared<JSImpl>(runtime, std::move(function));
@@ -37,15 +38,16 @@ public:
   JSCallback(JSCallback&& other): _impl(std::move(other._impl)) {
     _impl->escape();
   }
+  ~JSCallback() = default;
   
 public:
-  void callSync() {
+  [[nodiscard]] void callSync() const {
     return _impl->callSync();
   }
-  std::shared_ptr<Promise<void>> callAsync() {
+  [[nodiscard]] std::shared_ptr<Promise<void>> callAsync() const {
     return _impl->callAsync();
   }
-  void callAsyncAndForget() {
+  void callAsyncAndForget() const {
     return _impl->callAsyncAndForget();
   }
   
@@ -55,7 +57,6 @@ public:
   
 private:
   class Impl;
-  friend JSIConverter<JSCallback>;
   std::shared_ptr<Impl> _impl;
   
   
@@ -73,10 +74,14 @@ private:
    * A callback from JS
    */
   class JSImpl final: public Impl {
+    friend JSIConverter<JSCallback>;
   public:
     JSImpl(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function):
       _runtime(runtime), _function(std::move(function)), _hasEscaped(false) {
     }
+    JSImpl(const JSImpl&) = delete;
+    JSImpl(JSImpl&&) = delete;
+    ~JSImpl() = default;
     
   private:
     struct MicrotaskScope {
@@ -102,7 +107,7 @@ private:
         assert(dispatcher->isOnDispatcher() && "callSync() must run on the JS runtime's Dispatcher");
       }
 #endif
-      MicrotaskScope(_runtime, _hasEscaped);
+      MicrotaskScope scope(_runtime, _hasEscaped);
       _function->call(_runtime, jsi::Value::undefined());
     }
     
@@ -119,7 +124,7 @@ private:
           promise->reject(std::make_exception_ptr(error));
           return;
         }
-        MicrotaskScope(runtime, hasEscaped);
+        MicrotaskScope scope(runtime, hasEscaped);
         try {
           auto result = function->call(runtime, jsi::Value::undefined());
           promise->resolve();
@@ -141,7 +146,7 @@ private:
           Logger::log(LogLevel::Error, "AsyncJSCallback", "Failed to call %s - the Dispatcher has already been destroyed!", typeName.c_str());
           return;
         }
-        MicrotaskScope(runtime, hasEscaped);
+        MicrotaskScope scope(runtime, hasEscaped);
         try {
           function->call(runtime, jsi::Value::undefined());
         } catch (...) {
@@ -171,7 +176,6 @@ private:
     }
 
   private:
-    friend JSIConverter<JSCallback>;
     jsi::Runtime& _runtime;
     BorrowingReference<jsi::Function> _function;
     std::weak_ptr<Dispatcher> _dispatcher;
@@ -181,8 +185,12 @@ private:
    * A native callback (`std::function`)
    */
   class NativeImpl final: public Impl {
+    friend JSIConverter<JSCallback>;
   public:
     NativeImpl(std::function<void()>&& function): _function(function) { }
+    NativeImpl(const NativeImpl&) = delete;
+    NativeImpl(NativeImpl&&) = delete;
+    ~NativeImpl() = default;
     
   public:
     void callSync() override {
