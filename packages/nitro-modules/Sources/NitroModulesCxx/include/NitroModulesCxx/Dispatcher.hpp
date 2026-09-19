@@ -6,10 +6,13 @@
 
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/Promise.hpp>
+#include <concepts>
 #include <functional>
 #include <jsi/jsi.h>
 #include <queue>
+#include <type_traits>
 #include <unordered_map>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -79,6 +82,16 @@ public:
 
     // 3. Return an open `Promise<T>` that gets resolved later by the dispatcher Thread
     return promise;
+  }
+
+  /**
+   * Infers the Promise's result type from the given callable.
+   */
+  template <typename Func>
+    requires std::invocable<std::decay_t<Func>&>
+  std::shared_ptr<Promise<std::invoke_result_t<std::decay_t<Func>&>>> runAsyncAwaitable(Func&& function) {
+    using T = std::invoke_result_t<std::decay_t<Func>&>;
+    return runAsyncAwaitable<T>(std::function<T()>(std::forward<Func>(function)));
   }
 
 private:
