@@ -74,23 +74,79 @@ private:
   class JSImpl: public Impl {
   public:
     JSImpl(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function):
-      _runtime(runtime), _function(std::move(function)) {
+      _runtime(runtime), _function(std::move(function)), _hasEscaped(false) {
     }
+    
+  private:
+    struct MicrotaskScope {
+      MicrotaskScope(jsi::Runtime& runtime, bool drainMicrotasksAfterCall):
+        _runtime(runtime), _drainMicrotasksAfterCall(drainMicrotasksAfterCall) { }
+      MicrotaskScope(const MicrotaskScope&) = delete;
+      MicrotaskScope(MicrotaskScope&&) = delete;
+      ~MicrotaskScope() {
+        if (_drainMicrotasksAfterCall) {
+          _runtime.drainMicrotasks();
+        }
+      }
+    private:
+      jsi::Runtime& _runtime;
+      bool _drainMicrotasksAfterCall;
+    };
+    
     
     void callSync() override {
 #ifdef NITRO_DEBUG
-    // In debug, ensure we are calling callSync() on the correct Thread.
-    auto dispatcher = getDispatcher();
-    assert(dispatcher->isOnDispatcher() && "callSync() must run on the JS runtime's Dispatcher");
+      if (_hasEscaped) [[unlikely]] {
+        auto dispatcher = getDispatcher();
+        assert(dispatcher->isOnDispatcher() && "callSync() must run on the JS runtime's Dispatcher");
+      }
 #endif
+      
+      
+      if (_hasEscaped) {
+        _runtime.drainMicrotasks();
+      }
     }
     
     std::shared_ptr<Promise<void>> callAsync() override {
       auto dispatcher = getDispatcher();
+      auto promise = Promise<void>::create();
+      jsi::Runtime& runtime = _runtime;
+      dispatcher->runAsync([&runtime, promise, hasEscaped = _hasEscaped, function = _function]() {
+        if (function == nullptr) {
+          // JS Runtime has probably been destroyed because our function is now null.
+          // Warning: `runtime` might also be null here!
+          std::runtime_error error("The JS Runtime has already been destroyed!");
+          promise->reject(std::make_exception_ptr(error));
+          return;
+        }
+        MicrotaskScope(runtime, hasEscaped);
+        try {
+          auto result = function->call(runtime, jsi::Value::undefined());
+          promise->resolve();
+        } catch (const std::exception& exception) {
+          promise->reject(std::make_exception_ptr(exception));
+        }
+      });
+      return promise;
     }
     
     void callAsyncAndForget() override {
       auto dispatcher = getDispatcher();
+      jsi::Runtime& runtime = _runtime;
+      dispatcher->runAsync([&runtime, hasEscaped = _hasEscaped, function = _function]() {
+        if (function == nullptr) {
+          // JS Runtime has probably been destroyed because our function is now null.
+          // Warning: `runtime` might also be null here!
+          return;
+        }
+        MicrotaskScope(runtime, hasEscaped);
+        try {
+          function->call(runtime, jsi::Value::undefined());
+        } catch (...) {
+          // ignore errors
+        }
+      });
     }
     
     void escape() override {
