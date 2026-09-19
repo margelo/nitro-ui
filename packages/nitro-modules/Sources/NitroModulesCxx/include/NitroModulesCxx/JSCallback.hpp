@@ -149,7 +149,7 @@ private:
           // JS Runtime has probably been destroyed because our function is now null.
           // Warning: `runtime` might also be null here!
           std::string typeName = TypeInfo::getFriendlyTypename<JSCallback>(true);
-          Logger::log(LogLevel::Error, "AsyncJSCallback", "Failed to call %s - the Dispatcher has already been destroyed!", typeName.c_str());
+          Logger::log(LogLevel::Error, "JSCallback", "Failed to call %s - the Dispatcher has already been destroyed!", typeName.c_str());
           return;
         }
         MicrotaskScope scope(runtime, hasEscaped);
