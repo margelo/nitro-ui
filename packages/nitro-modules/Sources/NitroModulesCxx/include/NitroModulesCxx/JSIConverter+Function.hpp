@@ -10,10 +10,12 @@ class JSICache;
 
 template <typename T, typename Enable>
 struct JSIConverter;
+
+template <typename R, typename Args...>
+class JSCallback;
 } // namespace margelo::nitro
 
 #include <NitroModulesCxx/Dispatcher.hpp>
-#include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
@@ -24,13 +26,13 @@ namespace margelo::nitro {
 using namespace facebook;
 
 // [](Args...) -> T {} <> (Args...) => T
-template <>
-struct JSIConverter<JSCallback> final {
+template <typename R, typename... Args>
+struct JSIConverter<JSCallback<R(Args...)>> final {
   // TODO: Implement `JSCallback` caching via `jsi::NativeState` on the JS object?
   //       In fromJSI() we can try unwrapping JSCallback from the JS Object's NativeState
   //       In toJSI() we can pass a JSI Function directly to JS instead of wrapping it in a jsi::HostFunction
   
-  static inline JSCallback fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
+  static inline JSCallback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     jsi::Function function = arg.asObject(runtime).asFunction(runtime);
     BorrowingReference<jsi::Function> sharedFunction;
     {
@@ -38,20 +40,21 @@ struct JSIConverter<JSCallback> final {
       JSICacheReference cache = JSICache::getOrCreateCache(runtime);
       sharedFunction = cache.makeShared(std::move(function));
     }
-    return JSCallback(runtime, std::move(sharedFunction));
+    return JSCallback<R(Args...)>::makeJS(runtime, std::move(sharedFunction));
   }
 
-  static inline jsi::Value toJSI(jsi::Runtime& runtime, JSCallback&& callback) {
-    jsi::HostFunctionType jsFunction = [callback = std::move(callback)](jsi::Runtime& runtime,
-                                                                        const jsi::Value&,
-                                                                        const jsi::Value* args,
+  static inline jsi::Value toJSI(jsi::Runtime& runtime, JSCallback<R(Args...)>&& callback) {
+    jsi::HostFunctionType jsFunction = [callback = std::move(callback)](jsi::Runtime& runtime,  //
+                                                                        const jsi::Value&,      //
+                                                                        const jsi::Value* args, //
                                                                         size_t count) -> jsi::Value {
-      //if (count != sizeof...(Args)) [[unlikely]] {
-      //  throw jsi::JSError(runtime, "Function expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
-      //                                  std::to_string(count) + "!");
-      //}
-      return callback.callSync();
-      return callHybridFunction(function, runtime, args, std::index_sequence_for<Args...>{});
+      // TODO: If `JSCallback` holds a JSImpl, we can call that directly,
+      //       otherwise this goes a full roundtrip through the `JSIConverter`.
+      if (count != sizeof...(Args)) [[unlikely]] {
+        throw jsi::JSError(runtime, "Function expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
+                                        std::to_string(count) + "!");
+      }
+      return callback.callSync(JSIConverter<std::decay_t<Args>>(runtime, args)...);
     };
     return jsi::Function::createFromHostFunction(runtime,                                       //
                                                  PropNameIDCache::get(runtime, "hostFunction"), //
@@ -59,7 +62,7 @@ struct JSIConverter<JSCallback> final {
                                                  std::move(jsFunction));
   }
 
-  static inline jsi::Value toJSI(jsi::Runtime& runtime, JSCallback&& function) {
+  static inline jsi::Value toJSI(jsi::Runtime& runtime, const JSCallback<R(Args...)>& function) {
     std::function<R(Args...)> copy = function;
     return toJSI(runtime, std::move(copy));
   }
@@ -71,8 +74,7 @@ struct JSIConverter<JSCallback> final {
     }
     return false;
   }
-  
-}
+};
 
 
 // [](Args...) -> T {} <> (Args...) => T
@@ -84,69 +86,22 @@ struct JSIConverter<std::function<R(Args...)>> final {
   using ActualR = std::conditional_t<isAsync, promise_type_v<R>, R>;
 
   static inline std::function<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-    // Make function global - it'll be managed by the Runtime's memory, and we only have a weak_ref to it.
-    jsi::Function function = arg.asObject(runtime).asFunction(runtime);
-    BorrowingReference<jsi::Function> sharedFunction;
-    {
-      // JSICache RAII should live as short as possible
-      JSICacheReference cache = JSICache::getOrCreateCache(runtime);
-      sharedFunction = cache.makeShared(std::move(function));
-    }
-    bool drainMicrotasksAfterExecution = isAsync;
-    SyncJSCallback<ActualR(Args...)> callback(runtime, std::move(sharedFunction), drainMicrotasksAfterExecution);
-
-    if constexpr (isAsync) {
-      // Return type is `Promise<T>` or `void` - it's an async callback!
-      std::shared_ptr<Dispatcher> dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
-      return AsyncJSCallback<ActualR(Args...)>(std::move(callback), dispatcher);
-    } else {
-      // Return type is `T` - it's a sync callback!
-      return callback;
-    }
+    throw std::runtime_error("deleted");
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, std::function<R(Args...)>&& function) {
-    jsi::HostFunctionType jsFunction = [function = std::move(function)](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args,
-                                                                        size_t count) -> jsi::Value {
-      if (count != sizeof...(Args)) [[unlikely]] {
-        throw jsi::JSError(runtime, "Function expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
-                                        std::to_string(count) + "!");
-      }
-      return callHybridFunction(function, runtime, args, std::index_sequence_for<Args...>{});
-    };
-    return jsi::Function::createFromHostFunction(runtime,                                       //
-                                                 PropNameIDCache::get(runtime, "hostFunction"), //
-                                                 sizeof...(Args),                               //
-                                                 std::move(jsFunction));
+    throw std::runtime_error("deleted");
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const std::function<R(Args...)>& function) {
-    std::function<R(Args...)> copy = function;
-    return toJSI(runtime, std::move(copy));
+    throw std::runtime_error("deleted");
   }
 
   static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    if (value.isObject()) {
-      jsi::Object object = value.getObject(runtime);
-      return object.isFunction(runtime);
-    }
-    return false;
-  }
-
-private:
-  template <size_t... Is>
-  static inline jsi::Value callHybridFunction(const std::function<R(Args...)>& function, jsi::Runtime& runtime, const jsi::Value* args,
-                                              std::index_sequence<Is...>) {
-    if constexpr (std::is_void_v<R>) {
-      // it is a void function (will return undefined in JS)
-      function(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, args[Is])...);
-      return jsi::Value::undefined();
-    } else {
-      // it is a custom type, parse it to a JS value
-      R result = function(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, args[Is])...);
-      return JSIConverter<R>::toJSI(runtime, std::forward<R>(result));
-    }
+    throw std::runtime_error("deleted");
   }
 };
 
 } // namespace margelo::nitro
+
+#include <NitroModulesCxx/JSCallback.hpp>

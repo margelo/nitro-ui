@@ -27,7 +27,7 @@ class JSCallback;
 
 template <typename R, typename... Args>
 class JSCallback<R(Args...)> final {
-  friend JSIConverter<JSCallback<R(Args...)>>;
+  friend JSIConverter<JSCallback>;
 public:
   static JSCallback makeJS(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
     return JSCallback(runtime, std::move(function));
