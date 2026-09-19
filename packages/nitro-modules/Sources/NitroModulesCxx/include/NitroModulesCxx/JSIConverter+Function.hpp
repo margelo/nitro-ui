@@ -11,7 +11,7 @@ class JSICache;
 template <typename T, typename Enable>
 struct JSIConverter;
 
-template <typename R, typename Args...>
+template <typename Signature>
 class JSCallback;
 } // namespace margelo::nitro
 
