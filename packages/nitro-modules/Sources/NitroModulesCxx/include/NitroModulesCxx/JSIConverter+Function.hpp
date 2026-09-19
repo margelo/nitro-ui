@@ -133,3 +133,4 @@ struct JSIConverter<std::function<R(Args...)>> final {
 } // namespace margelo::nitro
 
 #include <NitroModulesCxx/JSCallback.hpp>
+#include <NitroModulesCxx/Callback.hpp>
