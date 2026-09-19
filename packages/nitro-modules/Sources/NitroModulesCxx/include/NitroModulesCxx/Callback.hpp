@@ -161,7 +161,7 @@ private:
   EscapedSyncCallback(const std::function<R(Args...)>& function): _impl(function) { }
   
 public:
-  [[nodiscard]] R operator()(Args... args) {
+  [[nodiscard]] R operator()(Args... args) const {
     return _impl(std::forward<Args>(args)...);
   }
   
@@ -169,7 +169,7 @@ private:
   struct JSCallback {
   public:
     JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function): _runtime(runtime), _function(std::move(function)) { }
-    R operator()(Args&&... args) override {
+    R operator()(Args&&... args) const {
       MicrotaskScope scope(_runtime);
       if constexpr (std::is_void_v<R>) {
         _function->call(_runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(_runtime, std::forward<Args>(args))...);
@@ -217,7 +217,7 @@ private:
   EscapedAsyncCallback(const JSCallback& callback): _impl(callback) { }
   
 public:
-  [[nodiscard]] std::shared_ptr<Promise<R>> operator()(Args... args) {
+  [[nodiscard]] std::shared_ptr<Promise<R>> operator()(Args... args) const {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       if constexpr (std::is_void_v<R>) {
@@ -234,13 +234,24 @@ public:
     return jsCallback.callAsync(std::forward<Args>(args)...);
   }
   
+  void callAndForget(Args... args) const {
+    if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
+      // It holds a native Callback (`std::function`)
+      return (*nativeCallback)(std::forward<Args>(args)...);
+    }
+    
+    // It holds a JS Callback (`jsi::Function`)
+    const auto& jsCallback = std::get<JSCallback>(_impl);
+    return jsCallback.callAsyncAndForget(std::forward<Args>(args)...);
+  }
+  
 private:
   struct JSCallback {
   public:
     JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function, const std::shared_ptr<Dispatcher>& dispatcher):
       _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }
     
-    std::shared_ptr<Promise<R>> callAsync(Args&&... args) {
+    std::shared_ptr<Promise<R>> callAsync(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() -> R {
         if (!function) [[unlikely]] {
@@ -257,7 +268,7 @@ private:
         }
       });
     }
-    void callAsyncAndForget(Args&&... args) {
+    void callAsyncAndForget(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsync([&runtime, function = _function, ...args = std::move(args)]() -> R {
         if (!function) [[unlikely]] {
