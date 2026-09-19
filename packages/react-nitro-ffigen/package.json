@@ -1,0 +1,21 @@
+{
+  "name": "react-nitro-ffigen",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/generate.ts",
+    "./hermes": {
+      "types": "./src/hermes.d.ts"
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "bun test ./test"
+  },
+  "dependencies": {
+    "typescript": "7.0.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  }
+}
