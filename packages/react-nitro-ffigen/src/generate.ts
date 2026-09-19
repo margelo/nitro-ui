@@ -277,7 +277,7 @@ export async function generateBindings(
     const { result } = binding;
     const wrapperResult = wrapperType(result);
     nativeApi.push(`    ${binding.name}: (${wrapperParams}) => ${wrapperResult};`);
-    publicApi.push(`    ${binding.name}(${publicParams}): ${result.public};`);
+    publicApi.push(`  ${binding.name}(${publicParams}): ${result.public};`);
     body.push(
       `  const native_${index} = $SHBuiltin.extern_c(`,
       `    { include: "${include}" },`,
@@ -300,22 +300,32 @@ export async function generateBindings(
   for (const [name, value] of constants) {
     if (selected.has(name)) throw new Error(`Enum constant conflicts with function: ${name}`);
     nativeApi.push(`    ${name}: number;`);
-    publicApi.push(`    readonly ${name}: ${value};`);
+    publicApi.push(`  readonly ${name}: ${value};`);
     exported.push(`${name}: ${value}`);
   }
   const exportList = exported.join(', ');
   source.push(...body);
   source.push(`  globalThis.${options.name} = { ${exportList} };`, '})();', '');
   const types = [
-    '// Generated public types. Include in the app, not the native compilation.',
-    `declare namespace ${options.name}Types {`,
-    '  const pointer: unique symbol;',
-    '  type Pointer<Record extends string, Const extends boolean> = {',
-    '    readonly [pointer]: readonly [Record, Const];',
-    '  };',
+    '// Generated public types. Import in the app, not the native compilation.',
+    'declare const pointer: unique symbol;',
+    'type Pointer<Record extends string, Const extends boolean> = {',
+    '  readonly [pointer]: readonly [Record, Const];',
+    '};',
+    '',
   ];
-  for (const [name, type] of publicTypes) types.push(`  type ${name} = ${type};`);
-  types.push('  interface API {', ...publicApi, '  }', '}', `declare var ${options.name}: ${options.name}Types.API;`, '');
+  for (const [name, type] of publicTypes) types.push(`export type ${name} = ${type};`);
+  types.push(
+    '',
+    'export interface API {',
+    ...publicApi,
+    '}',
+    '',
+    'declare global {',
+    `  var ${options.name}: API;`,
+    '}',
+    '',
+  );
   const nativeDeclaration = [
     '// Generated native API types. Include only when checking native.ts.',
     'import type {} from "react-nitro-ffigen/hermes";',

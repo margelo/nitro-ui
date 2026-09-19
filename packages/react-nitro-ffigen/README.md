@@ -40,7 +40,7 @@ The returned file map contains:
 | -------------------------- | -------------------------------------------------------------- |
 | `native.ts`                | Compile with Static Hermes; installs `globalThis.layout`       |
 | `native.d.ts`              | Target-specific global declaration for checking `native.ts`    |
-| `api.d.ts`                 | Public application types, including distinct pointer types     |
+| `api.d.ts`                 | Exported application types, including distinct pointer types    |
 | `ffigen_layout_adapters.h` | C adapters that normalize enum parameters/results to `int32_t` |
 
 Shared Hermes declarations (`c_ptr`, the C scalar types, and `$SHBuiltin`) live
@@ -62,6 +62,20 @@ unsupported selected type, or Clang failure does not silently omit a binding.
 four files as a `Record<string, string>` without writing them. The required `cwd`
 sets Clang's working directory for relative paths; the generator leaves the
 parent process's working directory unchanged.
+
+Import public types from the generated `api.d.ts` module:
+
+```ts
+import type { YGNodeRef } from "./generated/api";
+
+const node: YGNodeRef = globalThis.layout.YGNodeNew();
+globalThis.layout.YGNodeFreeRecursive(node);
+```
+
+The type import also supplies the declaration for the runtime global. It does not
+load the compiled library; native initialization must evaluate the Hermes unit
+before application code runs. Public C types are module exports and require no
+global type namespace or triple-slash reference.
 
 ## Native C adapters
 

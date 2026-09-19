@@ -52,18 +52,20 @@ test('generated native code and public handle types pass TypeScript checking', a
   }
   const consumer = join(directory, 'consumer.ts');
   await writeFile(consumer, `
-/// <reference path="./api.d.ts" />
-const node = testLibrary.test_new();
+import type { API, TestDirection, TestNodeRef, TestNodeConstRef } from './api';
+const api: API = globalThis.testLibrary;
+const node: TestNodeRef = api.test_new();
 testLibrary.test_set_width(node, 12);
 testLibrary.test_get_width(node);
 testLibrary.test_set_enabled(node, true);
-testLibrary.test_set_direction(node, testLibrary.TestForward);
+const direction: TestDirection = testLibrary.TestForward;
+testLibrary.test_set_direction(node, direction);
 const enabled: boolean = testLibrary.test_get_enabled(node);
 const count: number = testLibrary.test_count(node);
 const config = testLibrary.test_config();
 // @ts-expect-error Configuration pointers are not node pointers.
 testLibrary.test_free(config);
-declare const immutable: testLibraryTypes.TestNodeConstRef;
+declare const immutable: TestNodeConstRef;
 testLibrary.test_get_width(immutable);
 // @ts-expect-error An immutable pointer cannot be passed to a mutating API.
 testLibrary.test_set_width(immutable, 12);
@@ -71,6 +73,10 @@ testLibrary.test_set_width(immutable, 12);
 testLibrary.test_set_direction(node, 1234);
 // @ts-expect-error C booleans have a boolean public API.
 testLibrary.test_set_enabled(node, 1);
+// @ts-expect-error Public types must be imported, not accessed through a global namespace.
+type LegacyNode = testLibraryTypes.TestNodeRef;
+// @ts-expect-error C type names must not leak into the global scope.
+declare const leaked: TestConfigRef;
 `);
   const native = join(directory, 'native.ts');
   run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', native]);
@@ -103,7 +109,7 @@ int main(void) {
   run([executable]);
 });
 
-test('multiple targets share the package Hermes types without duplicate declarations', async () => {
+test('multiple targets isolate public handles and share the package Hermes types', async () => {
   const sources: string[] = [];
   for (const name of ['firstLibrary', 'secondLibrary']) {
     const output = join(directory, name);
@@ -118,6 +124,18 @@ test('multiple targets share the package Hermes types without duplicate declarat
     sources.push(native);
   }
   run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', ...sources]);
+  const consumer = join(directory, 'multiple-targets.ts');
+  await writeFile(consumer, `
+import type { TestNodeRef as FirstNodeRef } from './firstLibrary/api';
+import type { TestNodeRef as SecondNodeRef } from './secondLibrary/api';
+const first: FirstNodeRef = firstLibrary.test_new();
+const second: SecondNodeRef = secondLibrary.test_new();
+firstLibrary.test_free(first);
+secondLibrary.test_free(second);
+// @ts-expect-error Independently generated libraries have distinct pointer brands.
+secondLibrary.test_free(first);
+`);
+  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', consumer]);
 });
 
 test.each([
