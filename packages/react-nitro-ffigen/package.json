@@ -6,13 +6,15 @@
     ".": "./src/generate.ts",
     "./hermes": {
       "types": "./src/hermes.d.ts"
-    }
+    },
+    "./build": "./src/build.ts"
   },
   "scripts": {
     "typecheck": "tsc --project tsconfig.json",
     "test": "bun test ./test"
   },
   "dependencies": {
+    "react-nitro-hermes": "workspace:*",
     "typescript": "7.0.2"
   },
   "devDependencies": {

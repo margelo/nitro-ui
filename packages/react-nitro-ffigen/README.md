@@ -136,3 +136,36 @@ with matching Hermes and library headers, then link it into the native app.
 Pointers are opaque and ownership remains explicit. JS numbers cannot preserve
 all 64-bit integers. Enum types accept their declared values; arbitrary bitmask
 combinations need an API-specific policy.
+
+## Build native targets
+
+The root `bun install` builds the pinned host compiler through
+`react-nitro-hermes`'s `build` script. To rebuild only the compiler, run:
+
+```sh
+bun run --cwd packages/react-nitro-hermes build
+```
+
+The shared builder accepts a target configuration extending BindingConfig with
+its native CMake source directory and target name:
+
+```ts
+native: {
+  sourceDir: "path/to/native/source",
+  target: "library",
+},
+```
+
+Run a configured target from the repository root:
+
+```sh
+bun packages/react-nitro-ffigen/src/build.ts path/to/ffi.config.ts
+```
+
+This configures and compiles the native library, generates and typechecks its
+TypeScript bindings, and uses shermes to emit an exported C unit. Compile and
+link that generated C in the application platform build.
+
+Target builds require an existing shermes compiler and fail if it is missing.
+Rerun the Hermes package build after changing the Hermes pin or compiler build settings.
+The build needs Bun, Clang, CMake, and Ninja.
