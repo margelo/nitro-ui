@@ -253,7 +253,7 @@ private:
     
     std::shared_ptr<Promise<R>> callAsync(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
-      return getDispatcher()->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() -> R {
+      return getDispatcher()->template runAsyncAwaitable<R>([&runtime, function = _function, ...args = std::move(args)]() mutable -> R {
         if (!function) [[unlikely]] {
           std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
           throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been destroyed!");
@@ -270,7 +270,7 @@ private:
     }
     void callAsyncAndForget(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
-      return getDispatcher()->runAsync([&runtime, function = _function, ...args = std::move(args)]() -> R {
+      return getDispatcher()->runAsync([&runtime, function = _function, ...args = std::move(args)]() mutable -> void {
         if (!function) [[unlikely]] {
           std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
           throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been destroyed!");
