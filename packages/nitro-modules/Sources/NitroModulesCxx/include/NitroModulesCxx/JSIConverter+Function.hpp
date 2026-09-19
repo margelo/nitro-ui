@@ -103,19 +103,30 @@ struct JSIConverter<std::function<R(Args...)>> final {
   using ActualR = std::conditional_t<isAsync, promise_type_v<R>, R>;
 
   static inline std::function<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-    throw std::runtime_error("deleted");
+    auto callback = JSIConverter<JSCallback<ActualR(Args...)>>::fromJSI(runtime, arg);
+    return [callback = std::move(callback)](Args&&... args) -> R {
+      if constexpr (std::is_void_v<R>) {
+        callback.callAsyncAndForget(std::forward<Args>(args)...);
+      } else if constexpr (isAsync) {
+        return callback.callAsync(std::forward<Args>(args)...);
+      } else {
+        return callback.callSync(std::forward<Args>(args)...);
+      }
+    };
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, std::function<R(Args...)>&& function) {
-    throw std::runtime_error("deleted");
+    auto callback = JSCallback<R(Args...)>::make(std::move(function));
+    return JSIConverter<JSCallback<R(Args...)>>::toJSI(runtime, std::move(callback));
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const std::function<R(Args...)>& function) {
-    throw std::runtime_error("deleted");
+    std::function<R(Args...)> copy = function;
+    return toJSI(runtime, std::move(copy));
   }
 
   static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    throw std::runtime_error("deleted");
+    return JSIConverter<JSCallback<R(Args...)>>::canConvert(runtime, value);
   }
 };
 
