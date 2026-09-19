@@ -187,7 +187,7 @@ private:
   class NativeImpl final: public Impl {
     friend JSIConverter<JSCallback>;
   public:
-    NativeImpl(std::function<void()>&& function): _function(function) { }
+    NativeImpl(std::function<void()>&& function): _function(std::move(function)) { }
     NativeImpl(const NativeImpl&) = delete;
     NativeImpl(NativeImpl&&) = delete;
     ~NativeImpl() = default;
