@@ -337,7 +337,6 @@ export function createNitroRenderer(rootView: View) {
     }
     view.frame = { x, y, width, height };
     yoga.YGNodeSetHasNewLayout(node, false);
-    console.log(view, view.frame);
 
     const childCount = yoga.YGNodeGetChildCount(node);
     for (let index = 0; index < childCount; index++) {
