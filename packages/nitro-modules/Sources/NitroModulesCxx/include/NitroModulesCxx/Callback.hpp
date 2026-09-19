@@ -88,9 +88,9 @@ public:
     }
     
     // It holds a JS Callback (`jsi::Function`)
-    auto jsCallback = std::get<JSCallback>(_impl);
-    jsi::Runtime& runtime = jsCallback->_runtime;
-    BorrowingReference<jsi::Function> function = jsCallback->escapeFunction();
+    const auto& jsCallback = std::get<JSCallback>(_impl);
+    jsi::Runtime& runtime = jsCallback._runtime;
+    BorrowingReference<jsi::Function> function = jsCallback.escapeFunction();
     return EscapedSyncCallback<R(Args...)>::make(runtime, std::move(function));
   }
   [[nodiscard]] EscapedAsyncCallback<R(Args...)> escapeAsAsync() {
@@ -100,9 +100,9 @@ public:
     }
     
     // It holds a JS Callback (`jsi::Function`)
-    auto jsCallback = std::get<JSCallback>(_impl);
-    jsi::Runtime& runtime = jsCallback->_runtime;
-    BorrowingReference<jsi::Function> function = jsCallback->escapeFunction();
+    const auto& jsCallback = std::get<JSCallback>(_impl);
+    jsi::Runtime& runtime = jsCallback._runtime;
+    BorrowingReference<jsi::Function> function = jsCallback.escapeFunction();
     std::shared_ptr<Dispatcher> dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
     return EscapedAsyncCallback<R(Args...)>::make(runtime, std::move(function), dispatcher);
   }
@@ -112,7 +112,7 @@ private:
     friend Callback;
   public:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
-    R operator()(Args&&... args) override {
+    R operator()(Args&&... args) const {
       if constexpr (std::is_void_v<R>) {
         _function.call(_runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(_runtime, std::forward<Args>(args))...);
       } else {
@@ -122,7 +122,7 @@ private:
     }
     
     [[nodiscard]]
-    BorrowingReference<jsi::Function> escapeFunction() {
+    BorrowingReference<jsi::Function> escapeFunction() const {
       jsi::Function copiedFunction = jsi::Value(_runtime, _function).getObject(_runtime).getFunction(_runtime);
       auto cache = JSICache::getOrCreateCache(_runtime);
       return cache.makeShared(std::move(copiedFunction));
@@ -200,13 +200,13 @@ class EscapedAsyncCallback<R(Args...)> final {
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
+  static EscapedAsyncCallback make(const std::function<R(Args...)>& function) {
+    return EscapedAsyncCallback(function);
+  }
   static EscapedAsyncCallback make(jsi::Runtime& runtime,
                                    BorrowingReference<jsi::Function>&& function,
                                    const std::shared_ptr<Dispatcher>& dispatcher) {
-    return EscapedSyncCallback(JSCallback(runtime, std::move(function), dispatcher));
-  }
-  static EscapedAsyncCallback make(const std::function<R(Args...)>& function) {
-    return EscapedSyncCallback(function);
+    return EscapedAsyncCallback(JSCallback(runtime, std::move(function), dispatcher));
   }
 public:
   EscapedAsyncCallback(const EscapedAsyncCallback& other) = default;
@@ -230,14 +230,15 @@ public:
     }
     
     // It holds a JS Callback (`jsi::Function`)
-    auto* jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback->callAsync(std::forward<Args>(args)...);
+    const auto& jsCallback = std::get<JSCallback>(_impl);
+    return jsCallback.callAsync(std::forward<Args>(args)...);
   }
   
 private:
   struct JSCallback {
   public:
-    JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function): _runtime(runtime), _function(std::move(function)) { }
+    JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function, const std::shared_ptr<Dispatcher>& dispatcher):
+      _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }
     
     std::shared_ptr<Promise<R>> callAsync(Args&&... args) {
       jsi::Runtime& runtime = _runtime;
