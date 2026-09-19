@@ -32,7 +32,7 @@ public:
   static JSCallback make(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
     return JSCallback(runtime, std::move(function));
   }
-  static JSCallback make(std::function<void()>&& function) {
+  static JSCallback make(std::function<R(Args...)>&& function) {
     return JSCallback(std::move(function));
   }
 public:
@@ -47,7 +47,7 @@ private:
   JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function) {
     _impl = std::make_shared<JSImpl>(runtime, std::move(function));
   }
-  JSCallback(std::function<void()>&& function) {
+  JSCallback(std::function<R(Args...)>&& function) {
     _impl = std::make_shared<NativeImpl>(std::move(function));
   }
 
@@ -204,11 +204,16 @@ private:
       return _function(std::forward<Args>(args)...);
     }
     std::shared_ptr<Promise<R>> callAsync(Args... args) override {
-      if constexpr (std::is_void_v<R>) {
-        _function(std::forward<Args>(args)...);
-      } else {
-        R result = _function(std::forward<Args>(args)...);
-        return Promise<R>::resolved();
+      try {
+        if constexpr (std::is_void_v<R>) {
+          _function(std::forward<Args>(args)...);
+          return Promise<void>::resolved();
+        } else {
+          R result = _function(std::forward<Args>(args)...);
+          return Promise<R>::resolved(std::move(result));
+        }
+      } catch (...) {
+        return Promise<R>::rejected(std::current_exception());
       }
     }
     void callAsyncAndForget(Args... args) override {
@@ -216,7 +221,7 @@ private:
     }
 
   private:
-    std::function<void()> _function;
+    std::function<R(Args...)> _function;
   };
 };
 

@@ -65,7 +65,7 @@ struct JSIConverter<JSCallback<R(Args...)>> final {
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const JSCallback<R(Args...)>& function) {
-    std::function<R(Args...)> copy = function;
+    JSCallback<R(Args...)> copy = function;
     return toJSI(runtime, std::move(copy));
   }
 
@@ -97,7 +97,7 @@ private:
 // [](Args...) -> T {} <> (Args...) => T
 template <typename R, typename... Args>
 struct JSIConverter<std::function<R(Args...)>> final {
-  // Use AsyncJSCallback or SyncJSCallback
+  // Void and Promise-returning callbacks are dispatched asynchronously.
   inline static constexpr bool isAsync = is_promise_v<R> || std::is_void_v<R>;
   // Promise<T> -> T
   using ActualR = std::conditional_t<isAsync, promise_type_v<R>, R>;
