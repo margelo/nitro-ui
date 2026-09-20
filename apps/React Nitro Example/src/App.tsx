@@ -44,7 +44,7 @@ export function App() {
             alignSelf: "flex-start",
           }}
           style={{
-            backgroundColor: 0x0000ff20,
+            backgroundColor: 0x0000ff80,
           }}
         >
           {text}
