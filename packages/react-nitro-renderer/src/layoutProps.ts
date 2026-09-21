@@ -83,7 +83,6 @@ export const yogaPropSetters: {
   },
 };
 
-// Keep each key paired with its value type while iterating optional layout props.
 export function applyYogaProps<Key extends keyof YogaStyleValues>(
   view: View,
   props: Partial<Pick<YogaStyleValues, Key>> | undefined,
