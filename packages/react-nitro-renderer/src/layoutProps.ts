@@ -3,14 +3,12 @@ import type {
   YGFlexDirection,
   YGJustify,
 } from "react-nitro-yoga";
-import type { YogaStyleProps } from "./ViewRegistry";
-import { yogaStylePropKeys } from "./ViewRegistry";
 import type { View } from "./specs/View.nitro";
+import type { YogaStyleProps } from "./types/yogaProps";
 import { getViewYogaNode } from "./components/View";
 
 type YogaStyleValues = Required<YogaStyleProps>;
 
-// These constants are generated from the pinned Yoga headers.
 const flexDirectionMap: Record<
   YogaStyleValues["flexDirection"],
   YGFlexDirection
@@ -45,59 +43,78 @@ const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> =
     "space-evenly": yoga.YGJustifySpaceEvenly,
   };
 
-function keyIsYogaProp(key: string): key is keyof YogaStyleProps {
-  return yogaStylePropKeys.has(key as keyof YogaStyleProps);
+  type YogaPropKeys = keyof Required<YogaStyleProps>
+
+  const yogaPropSetters: {
+    [K in YogaPropKeys]: (value: unknown, view: View) => void;
+  } = {
+    flex: function (value: unknown, view: View): void {
+      const flex = value as number;
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetFlex(viewYogaNode, flex);
+    },
+    flexDirection: function (value: unknown, view: View): void {
+      const flexDirectionRaw = value as YogaStyleValues["flexDirection"];
+      const flexDirection = flexDirectionMap[flexDirectionRaw];
+      if (flexDirection === undefined) {
+        throw new Error(`Invalid flexDirection value: ${flexDirectionRaw}`);
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
+    },
+    justifyContent: function (value: unknown, view: View): void {
+      const justifyContentRaw = value as YogaStyleValues["justifyContent"];
+      const justifyContent = justifyContentMap[justifyContentRaw];
+      if (justifyContent === undefined) {
+        throw new Error(`Invalid justifyContent value: ${justifyContentRaw}`);
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetJustifyContent(viewYogaNode, justifyContent);
+    },
+    alignItems: function (value: unknown, view: View): void {
+      const alignItemsRaw = value as YogaStyleValues["alignItems"];
+      const alignItems = alignItemsMap[alignItemsRaw];
+      if (alignItems === undefined) {
+        throw new Error(`Invalid alignItems value: ${alignItemsRaw}`);
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetAlignItems(viewYogaNode, alignItems);
+    },
+    alignSelf: function (value: unknown, view: View): void {
+      const alignSelfRaw = value as YogaStyleValues["alignSelf"];
+      const alignSelf = alignSelfMap[alignSelfRaw];
+      if (alignSelf === undefined) {
+        throw new Error(`Invalid alignSelf value: ${alignSelfRaw}`);
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetAlignSelf(viewYogaNode, alignSelf);
+    },
+    width: function (value: unknown, view: View): void {
+      const width = value as number;
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetWidth(viewYogaNode, width);
+    },
+    height: function (value: unknown, view: View): void {
+      const height = value as number;
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetHeight(viewYogaNode, height);
+    }
+  }
+
+function isYogaProp(key: string): key is YogaPropKeys {
+  return Object.hasOwn(yogaPropSetters, key);
 }
 
 export function updateYogaProp(
   key: string,
-  value: unknown,
+  props: YogaStyleProps,
   view: View,
 ): boolean {
-  if (!keyIsYogaProp(key)) {
-    return false;
-  }
-  const yoga = globalThis.yoga;
-  const viewYogaNode = getViewYogaNode(view);
-  if (key === "flex") {
-    // TODO: this is shit with the as cast, this must be properly typed from the start
-    const flex = value as number;
-    yoga.YGNodeStyleSetFlex(viewYogaNode, flex);
-  } else if (key === "flexDirection") {
-    const flexDirectionRaw = value as YogaStyleValues["flexDirection"];
-    const flexDirection = flexDirectionMap[flexDirectionRaw];
-    if (flexDirection === undefined) {
-      throw new Error(`Invalid flexDirection value: ${flexDirectionRaw}`);
-    }
-    yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
-  } else if (key === "justifyContent") {
-    const justifyContentRaw = value as YogaStyleValues["justifyContent"];
-    const justifyContent = justifyContentMap[justifyContentRaw];
-    if (justifyContent === undefined) {
-      throw new Error(`Invalid justifyContent value: ${justifyContentRaw}`);
-    }
-    yoga.YGNodeStyleSetJustifyContent(viewYogaNode, justifyContent);
-  } else if (key === "alignItems") {
-    const alignItemsRaw = value as YogaStyleValues["alignItems"];
-    const alignItems = alignItemsMap[alignItemsRaw];
-    if (alignItems === undefined) {
-      throw new Error(`Invalid alignItems value: ${alignItemsRaw}`);
-    }
-    yoga.YGNodeStyleSetAlignItems(viewYogaNode, alignItems);
-  } else if (key === "alignSelf") {
-    const alignSelfRaw = value as YogaStyleValues["alignSelf"];
-    const alignSelf = alignSelfMap[alignSelfRaw];
-    if (alignSelf === undefined) {
-      throw new Error(`Invalid alignSelf value: ${alignSelfRaw}`);
-    }
-    yoga.YGNodeStyleSetAlignSelf(viewYogaNode, alignSelf);
-  } else if (key === "width") {
-    const width = value as number;
-    yoga.YGNodeStyleSetWidth(viewYogaNode, width);
-  } else if (key === "height") {
-    const height = value as number;
-    yoga.YGNodeStyleSetHeight(viewYogaNode, height);
+  if (isYogaProp(key)) {
+    const propSetter = yogaPropSetters[key];
+    propSetter(props[key], view);
+    return true;
   }
 
-  return true;
+  return false;
 }

@@ -3,7 +3,10 @@ import type {
   YGNodeRef,
 } from "react-nitro-yoga";
 
-import type { ReactNitroReconcilerHostConfig } from "./types/shared";
+import type {
+  ReactNitroReconcilerHostConfig,
+  ViewPropsUpdater,
+} from "./types/shared";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
 import {
@@ -44,7 +47,7 @@ export function createNitroRenderer(rootView: View) {
       const yogaNode = getViewYogaNode(viewInstance);
       yogaNodeToViewMap.set(yogaNode, viewInstance);
 
-      updatePropsOnView(viewInstance, props);
+      updatePropsOnView(viewInstance, type, props);
       return viewInstance;
     },
 
@@ -190,8 +193,8 @@ export function createNitroRenderer(rootView: View) {
       applyLayout(rootViewNode);
       console.log(`Layout application took ${performance.now() - end} ms`);
     },
-    commitUpdate(instance, _type, _prevProps, nextProps) {
-      updatePropsOnView(instance, nextProps);
+    commitUpdate(instance, type, _prevProps, nextProps) {
+      updatePropsOnView(instance, type, nextProps);
     },
 
     preparePortalMount() {
@@ -309,10 +312,11 @@ export function createNitroRenderer(rootView: View) {
   return createReconciler(HostConfig);
 }
 
-function updatePropsOnView(view: View, props: Record<string, unknown>) {
+const updatePropsOnView = ((view, type, props) => {
   for (const key in props) {
     if (key === "children") {
       if (
+        type === "Text" &&
         typeof props.children === "string" &&
         view instanceof HybridLabelConstructor
       ) {
@@ -321,16 +325,21 @@ function updatePropsOnView(view: View, props: Record<string, unknown>) {
       continue;
     }
 
-    if (updateYogaProp(key, props[key], view)) {
-      // If the prop was a yoga prop, it has been handled, and we don't need to do anything here
+    if (key === "text") {
+      if (type === "Text" && view instanceof HybridLabelConstructor) {
+        view.text = props.text;
+      }
       continue;
     }
 
-    // @ts-expect-error
-    view[key] = props[key];
-
     if (key === "backgroundColor") {
-      view.setBackgroundColor(props[key] as number);
+      const color = props.backgroundColor;
+      if (color !== undefined) {
+        view.setBackgroundColor(color);
+      }
+      continue;
     }
+
+    updateYogaProp(key, props, view);
   }
-}
+}) satisfies ViewPropsUpdater;

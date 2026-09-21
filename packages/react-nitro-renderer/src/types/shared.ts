@@ -1,10 +1,13 @@
 import type ReactReconciler from "react-reconciler";
 import type { View } from "../specs/View.nitro";
 import type { Label } from "../specs/Label.nitro";
+import type { ViewPropsMap } from "./viewProps";
 
-export type ReconcilerElementType = string;
+export type { ViewPropsMap, ViewPropsUpdater } from "./viewProps";
 
-export type ReconcilerProps = Record<string, unknown>;
+export type ReconcilerElementType = keyof ViewPropsMap;
+
+export type ReconcilerProps = ViewPropsMap[ReconcilerElementType];
 
 export type ReconcilerHostContext = Readonly<{}>
 
@@ -16,7 +19,7 @@ export type ReactRoot = {
 export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // type - react transforms <MyHostComp> to a "MyHostComp" string
   ReconcilerElementType,
-  // props - the props that can be passed to a fiber node, at this point unknown/unspecific
+  // props - the union of built-in host component props
   ReconcilerProps,
   // container - the renderer's root destination
   ReactRoot,

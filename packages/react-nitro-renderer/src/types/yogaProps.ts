@@ -1,0 +1,21 @@
+export interface YogaStyleProps {
+  flex?: number;
+  flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
+  justifyContent?:
+    | "flex-start"
+    | "flex-end"
+    | "center"
+    | "space-between"
+    | "space-around"
+    | "space-evenly";
+  alignItems?: "flex-start" | "flex-end" | "center" | "stretch" | "baseline";
+  alignSelf?:
+    | "auto"
+    | "flex-start"
+    | "flex-end"
+    | "center"
+    | "stretch"
+    | "baseline";
+  width?: number;
+  height?: number;
+}

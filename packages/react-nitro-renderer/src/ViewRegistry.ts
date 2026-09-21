@@ -1,7 +1,8 @@
 import type { ComponentType, RefAttributes } from "react";
-import type { ReconcilerProps } from "./types/shared";
+import type { ReconcilerElementType, ReconcilerProps } from "./types/shared";
 import type { View } from "./specs/View.nitro";
 import type { HybridObject } from "nitro-modules";
+import type { YogaStyleProps } from "./types/yogaProps";
 
 // Strips an object of all it's methods, only keeps properties
 type PropertiesOnly<T> = {
@@ -10,61 +11,30 @@ type PropertiesOnly<T> = {
     : K]: T[K];
 };
 
-/** Layout props implemented by the renderer's updatePropsOnView. */
-export interface YogaStyleProps {
-  flex?: number;
-  flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
-  justifyContent?:
-    | "flex-start"
-    | "flex-end"
-    | "center"
-    | "space-between"
-    | "space-around"
-    | "space-evenly";
-  alignItems?: "flex-start" | "flex-end" | "center" | "stretch" | "baseline";
-  alignSelf?:
-    | "auto"
-    | "flex-start"
-    | "flex-end"
-    | "center"
-    | "stretch"
-    | "baseline";
-  width?: number;
-  height?: number;
-}
-
-export const yogaStylePropKeys = new Set<keyof YogaStyleProps>([
-  "flex",
-  "flexDirection",
-  "justifyContent",
-  "alignItems",
-  "alignSelf",
-  "width",
-  "height",
-]);
-
 type InternalProps = "frame" | "yogaNodePtr"
 
-type HostComponent<HybridView extends View> = ComponentType<
+type HostProps<HybridView extends View> =
   // - omit everything from a hybrid object itself in the props
   Omit<
     // - props exposed to react should only be the hybrid object's properties
     PropertiesOnly<HybridView>,
     keyof HybridObject<{}> | InternalProps
-  > &
-    YogaStyleProps &
-    // The ref is basically the hybrid object
-    RefAttributes<HybridView>
+  > & YogaStyleProps;
+
+type HostComponent<HybridView extends View> = ComponentType<
+  HostProps<HybridView> & RefAttributes<HybridView>
 >;
 
-export const viewRegistry: Record<string, (props: ReconcilerProps) => View> =
-  {};
+export const viewRegistry: Partial<
+  Record<ReconcilerElementType, (props: ReconcilerProps) => View>
+> = {};
 
 export function registerView<HybridView extends View>(
-  type: string,
-  factory: (props: ReconcilerProps) => HybridView,
+  type: ReconcilerElementType,
+  factory: (props: HostProps<HybridView>) => HybridView,
 ): HostComponent<HybridView> {
-  viewRegistry[type] = factory;
+  // The registry stores heterogeneous factories; React supplies the matching props.
+  viewRegistry[type] = factory as unknown as (props: ReconcilerProps) => View;
 
   return type as unknown as HostComponent<HybridView>;
 }
