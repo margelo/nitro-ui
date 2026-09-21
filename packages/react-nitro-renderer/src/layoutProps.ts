@@ -55,33 +55,21 @@ export const yogaPropSetters: {
   },
   flexDirection(view, flexDirectionRaw) {
     const flexDirection = flexDirectionMap[flexDirectionRaw];
-    if (flexDirection === undefined) {
-      throw new Error(`Invalid flexDirection value: ${flexDirectionRaw}`);
-    }
     const viewYogaNode = getViewYogaNode(view);
     yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
   },
   justifyContent(view, justifyContentRaw) {
     const justifyContent = justifyContentMap[justifyContentRaw];
-    if (justifyContent === undefined) {
-      throw new Error(`Invalid justifyContent value: ${justifyContentRaw}`);
-    }
     const viewYogaNode = getViewYogaNode(view);
     yoga.YGNodeStyleSetJustifyContent(viewYogaNode, justifyContent);
   },
   alignItems(view, alignItemsRaw) {
     const alignItems = alignItemsMap[alignItemsRaw];
-    if (alignItems === undefined) {
-      throw new Error(`Invalid alignItems value: ${alignItemsRaw}`);
-    }
     const viewYogaNode = getViewYogaNode(view);
     yoga.YGNodeStyleSetAlignItems(viewYogaNode, alignItems);
   },
   alignSelf(view, alignSelfRaw) {
     const alignSelf = alignSelfMap[alignSelfRaw];
-    if (alignSelf === undefined) {
-      throw new Error(`Invalid alignSelf value: ${alignSelfRaw}`);
-    }
     const viewYogaNode = getViewYogaNode(view);
     yoga.YGNodeStyleSetAlignSelf(viewYogaNode, alignSelf);
   },
