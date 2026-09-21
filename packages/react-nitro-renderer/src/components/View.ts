@@ -2,7 +2,7 @@ import type { YGNodeRef } from "react-nitro-yoga";
 import { uiManager } from "../UIManager";
 import { registerView } from "../ViewRegistry";
 import type { View as TView } from "../specs/View.nitro";
-import { yogaPropSetters } from "../layoutProps";
+import { applyYogaProps } from "../layoutProps";
 import type { PropsWithChildren } from "react";
 import type { YogaStyleProps } from "../types/yogaProps";
 
@@ -30,16 +30,7 @@ export const View = registerView(
   "View",
   () => uiManager.createView(),
   {
-    layout(view, layoutObject) {
-      // TODO(perf): we do have to for loop over all the props … can we maybe with a babel plugin flatten this out?
-      for (const propKeyUntyped in layoutObject) {
-        // TODO(PR): is there a way that propKey is not of type "string" ?
-        const propKey = propKeyUntyped as keyof typeof layoutObject;
-        const propValue = layoutObject[propKey];
-        const setter = yogaPropSetters[propKey];
-        setter(view, propValue); // TODO(PR): next, make in layoutProps the arg not unknown!
-      }
-    },
+    layout: applyYogaProps,
     style(view, styleObject) {
       for (const propKeyUntyped in styleObject) {
         const propKey = propKeyUntyped as keyof typeof styleObject;
