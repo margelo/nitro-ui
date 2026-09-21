@@ -1,10 +1,10 @@
-import type { PropsWithChildren } from "react";
 import type { YGNodeRef } from "react-nitro-yoga";
 import { uiManager } from "../UIManager";
 import { registerView } from "../ViewRegistry";
 import type { View as TView } from "../specs/View.nitro";
-import type { YogaStyleProps } from "../types/yogaProps";
 import { yogaPropSetters } from "../layoutProps";
+import type { PropsWithChildren } from "react";
+import type { YogaStyleProps } from "../types/yogaProps";
 
 export type ViewProps = PropsWithChildren<{
   layout?: YogaStyleProps;
@@ -26,7 +26,7 @@ const stylePropSetters: {
   },
 };
 
-export const View = registerView<TView, ViewProps>(
+export const View = registerView(
   "View",
   () => uiManager.createView(),
   {

@@ -1,16 +1,24 @@
-import type { ComponentPropsWithoutRef } from "react";
-import type { View } from "../components/View";
-import type { Text } from "../components/Text";
 import type { View as NativeView } from "../specs/View.nitro";
+import type { Label } from "../specs/Label.nitro";
+import type { ViewProps } from "../components/View";
+import type { TextProps } from "../components/Text";
 
-/** Public Props map of the built-in components */
-export interface ViewPropsMap {
-  View: ComponentPropsWithoutRef<typeof View>;
-  Text: ComponentPropsWithoutRef<typeof Text>;
+/** Each host name determines its native view and _public_ props. */
+export interface ViewDefinitionMap {
+  View: { view: NativeView; props: ViewProps };
+  Text: { view: Label; props: TextProps };
 }
 
+export type ViewPropsMap = {
+  [Type in keyof ViewDefinitionMap]: ViewDefinitionMap[Type]["props"];
+};
+
 export type ViewPropsUpdateArgs = {
-  [K in keyof ViewPropsMap]: [view: NativeView, type: K, props: ViewPropsMap[K]];
+  [K in keyof ViewPropsMap]: [
+    view: ViewDefinitionMap[K]["view"],
+    type: K,
+    props: ViewPropsMap[K],
+  ];
 }[keyof ViewPropsMap];
 
 export type ViewPropsUpdater = (...args: ViewPropsUpdateArgs) => void;

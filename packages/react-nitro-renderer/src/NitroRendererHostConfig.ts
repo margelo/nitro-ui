@@ -5,16 +5,27 @@ import type {
 
 import type {
   ReactNitroReconcilerHostConfig,
+  ReconcilerElementType,
   ReconcilerProps,
-  ViewPropsUpdater,
 } from "./types/shared";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
-import {
-  propSetterRegistry,
-  viewRegistry,
-} from "./ViewRegistry";
+import { viewRegistry } from "./ViewRegistry";
 import { getViewYogaNode } from "./components/View";
+
+// React's host callbacks don't preserve the relationship between type, props,
+// and instance. Erase it only here; React pairs each instance with its host type.
+const reconcilerViewRegistry = viewRegistry as {
+  factories: Partial<
+    Record<ReconcilerElementType, (props: ReconcilerProps) => View>
+  >;
+  propSetters: Partial<
+    Record<
+      ReconcilerElementType,
+      Record<string, (view: View, propValue: unknown) => void>
+    >
+  >;
+};
 
 export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
@@ -39,7 +50,7 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     createInstance(type, props) {
-      const viewFactory = viewRegistry[type];
+      const viewFactory = reconcilerViewRegistry.factories[type];
       if (viewFactory == null) {
         throw new Error(`No view registered for type: ${type}`);
       }
@@ -312,8 +323,8 @@ export function createNitroRenderer(rootView: View) {
   return createReconciler(HostConfig);
 }
 
-const updatePropsOnView = ((view: View, type: string, props: ReconcilerProps) => {
-  const propSetters = propSetterRegistry[type]
+const updatePropsOnView = ((view: View, type: ReconcilerElementType, props: ReconcilerProps) => {
+  const propSetters = reconcilerViewRegistry.propSetters[type]
   for (const key in props) {
     const propSetter = propSetters?.[key]
     const propValue = props[key]
