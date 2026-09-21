@@ -9,7 +9,7 @@ export interface ViewPropsMap {
   Text: ComponentPropsWithoutRef<typeof Text>;
 }
 
-type ViewPropsUpdateArgs = {
+export type ViewPropsUpdateArgs = {
   [K in keyof ViewPropsMap]: [view: NativeView, type: K, props: ViewPropsMap[K]];
 }[keyof ViewPropsMap];
 

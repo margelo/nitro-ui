@@ -7,7 +7,7 @@ export type { ViewPropsMap, ViewPropsUpdater } from "./viewProps";
 
 export type ReconcilerElementType = keyof ViewPropsMap;
 
-export type ReconcilerProps = ViewPropsMap[ReconcilerElementType];
+export type ReconcilerProps = Record<string, unknown> //ViewPropsMap[ReconcilerElementType];
 
 export type ReconcilerHostContext = Readonly<{}>
 

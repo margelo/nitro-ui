@@ -11,30 +11,44 @@ type PropertiesOnly<T> = {
     : K]: T[K];
 };
 
-type InternalProps = "frame" | "yogaNodePtr"
+type InternalProps = "frame" | "yogaNodePtr";
 
-type HostProps<HybridView extends View> =
+type HostProps<AnyView extends View> =
   // - omit everything from a hybrid object itself in the props
   Omit<
     // - props exposed to react should only be the hybrid object's properties
-    PropertiesOnly<HybridView>,
+    PropertiesOnly<AnyView>,
     keyof HybridObject<{}> | InternalProps
-  > & YogaStyleProps;
-
-type HostComponent<HybridView extends View> = ComponentType<
-  HostProps<HybridView> & RefAttributes<HybridView>
->;
+  >;
 
 export const viewRegistry: Partial<
   Record<ReconcilerElementType, (props: ReconcilerProps) => View>
 > = {};
+export const propSetterRegistry: Record<
+  string,
+  Record<string, (view: View, propValue: unknown) => void>
+> = {};
 
-export function registerView<HybridView extends View>(
+type HostComponent<AnyView extends View, Props> = ComponentType<
+  HostProps<Props> & RefAttributes<AnyView>
+>;
+
+// TODO: if HybridView == View, no omit, implement base prop setters
+export function registerView<HybridView extends View, Props = Omit<HostProps<HybridView>, keyof HostProps<View>>>(
   type: ReconcilerElementType,
-  factory: (props: HostProps<HybridView>) => HybridView,
-): HostComponent<HybridView> {
-  // The registry stores heterogeneous factories; React supplies the matching props.
+  factory: (props: Props) => HybridView,
+  propSetters?: {
+    [PropName in keyof Props]: (
+      view: HybridView,
+      propValue: Props[PropName],
+    ) => void;
+  },
+): HostComponent<HybridView, Props> {
   viewRegistry[type] = factory as unknown as (props: ReconcilerProps) => View;
+  if (propSetters != null) {
+    // TODO(PR): is this fixable without breaking a leg?
+    propSetterRegistry[type] = propSetters;
+  }
 
-  return type as unknown as HostComponent<HybridView>;
+  return type as unknown as HostComponent<HybridView, Props>;
 }

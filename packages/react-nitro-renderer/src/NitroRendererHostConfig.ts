@@ -5,16 +5,16 @@ import type {
 
 import type {
   ReactNitroReconcilerHostConfig,
+  ReconcilerProps,
   ViewPropsUpdater,
 } from "./types/shared";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
 import {
+  propSetterRegistry,
   viewRegistry,
 } from "./ViewRegistry";
-import { HybridLabelConstructor } from "./specs/Label.nitro";
 import { getViewYogaNode } from "./components/View";
-import { updateYogaProp } from "./layoutProps";
 
 export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
@@ -312,34 +312,13 @@ export function createNitroRenderer(rootView: View) {
   return createReconciler(HostConfig);
 }
 
-const updatePropsOnView = ((view, type, props) => {
+const updatePropsOnView = ((view: View, type: string, props: ReconcilerProps) => {
+  const propSetters = propSetterRegistry[type]
   for (const key in props) {
-    if (key === "children") {
-      if (
-        type === "Text" &&
-        typeof props.children === "string" &&
-        view instanceof HybridLabelConstructor
-      ) {
-        view.text = props.children;
-      }
-      continue;
+    const propSetter = propSetters?.[key]
+    const propValue = props[key]
+    if (propSetter != null) {
+      propSetter(view, propValue)
     }
-
-    if (key === "text") {
-      if (type === "Text" && view instanceof HybridLabelConstructor) {
-        view.text = props.text;
-      }
-      continue;
-    }
-
-    if (key === "backgroundColor") {
-      const color = props.backgroundColor;
-      if (color !== undefined) {
-        view.setBackgroundColor(color);
-      }
-      continue;
-    }
-
-    updateYogaProp(key, props, view);
   }
-}) satisfies ViewPropsUpdater;
+});

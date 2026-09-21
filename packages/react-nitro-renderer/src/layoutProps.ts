@@ -45,15 +45,15 @@ const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> =
 
   type YogaPropKeys = keyof Required<YogaStyleProps>
 
-  const yogaPropSetters: {
-    [K in YogaPropKeys]: (value: unknown, view: View) => void;
+  export const yogaPropSetters: {
+    [K in YogaPropKeys]: (view: View, value: unknown) => void;
   } = {
-    flex: function (value: unknown, view: View): void {
+    flex: function (view: View, value: unknown): void {
       const flex = value as number;
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetFlex(viewYogaNode, flex);
     },
-    flexDirection: function (value: unknown, view: View): void {
+    flexDirection: function (view: View, value: unknown): void {
       const flexDirectionRaw = value as YogaStyleValues["flexDirection"];
       const flexDirection = flexDirectionMap[flexDirectionRaw];
       if (flexDirection === undefined) {
@@ -62,7 +62,7 @@ const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> =
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
     },
-    justifyContent: function (value: unknown, view: View): void {
+    justifyContent: function (view: View, value: unknown): void {
       const justifyContentRaw = value as YogaStyleValues["justifyContent"];
       const justifyContent = justifyContentMap[justifyContentRaw];
       if (justifyContent === undefined) {
@@ -71,7 +71,7 @@ const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> =
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetJustifyContent(viewYogaNode, justifyContent);
     },
-    alignItems: function (value: unknown, view: View): void {
+    alignItems: function (view: View, value: unknown): void {
       const alignItemsRaw = value as YogaStyleValues["alignItems"];
       const alignItems = alignItemsMap[alignItemsRaw];
       if (alignItems === undefined) {
@@ -80,7 +80,7 @@ const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> =
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetAlignItems(viewYogaNode, alignItems);
     },
-    alignSelf: function (value: unknown, view: View): void {
+    alignSelf: function (view: View, value: unknown): void {
       const alignSelfRaw = value as YogaStyleValues["alignSelf"];
       const alignSelf = alignSelfMap[alignSelfRaw];
       if (alignSelf === undefined) {
@@ -89,32 +89,14 @@ const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> =
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetAlignSelf(viewYogaNode, alignSelf);
     },
-    width: function (value: unknown, view: View): void {
+    width: function (view: View, value: unknown): void {
       const width = value as number;
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetWidth(viewYogaNode, width);
     },
-    height: function (value: unknown, view: View): void {
+    height: function (view: View, value: unknown): void {
       const height = value as number;
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetHeight(viewYogaNode, height);
     }
   }
-
-function isYogaProp(key: string): key is YogaPropKeys {
-  return Object.hasOwn(yogaPropSetters, key);
-}
-
-export function updateYogaProp(
-  key: string,
-  props: YogaStyleProps,
-  view: View,
-): boolean {
-  if (isYogaProp(key)) {
-    const propSetter = yogaPropSetters[key];
-    propSetter(props[key], view);
-    return true;
-  }
-
-  return false;
-}
