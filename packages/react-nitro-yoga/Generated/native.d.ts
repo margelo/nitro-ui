@@ -12,6 +12,8 @@ declare global {
     YGNodeStyleSetWidth: (_node: c_ptr, _width: number) => void;
     YGNodeStyleSetHeight: (_node: c_ptr, _height: number) => void;
     YGNodeStyleSetFlex: (_node: c_ptr, _flex: number) => void;
+    YGNodeStyleSetMargin: (_node: c_ptr, _edge: number, _margin: number) => void;
+    YGNodeStyleSetMarginAuto: (_node: c_ptr, _edge: number) => void;
     YGNodeStyleSetJustifyContent: (_node: c_ptr, _justifyContent: number) => void;
     YGNodeStyleSetAlignItems: (_node: c_ptr, _alignItems: number) => void;
     YGNodeStyleSetAlignSelf: (_node: c_ptr, _alignSelf: number) => void;
@@ -25,6 +27,15 @@ declare global {
     YGNodeLayoutGetTop: (_node: c_ptr) => number;
     YGNodeSetIsReferenceBaseline: (_node: c_ptr, _isReferenceBaseline: boolean) => void;
     YGNodeIsReferenceBaseline: (_node: c_ptr) => boolean;
+    YGEdgeLeft: number;
+    YGEdgeTop: number;
+    YGEdgeRight: number;
+    YGEdgeBottom: number;
+    YGEdgeStart: number;
+    YGEdgeEnd: number;
+    YGEdgeHorizontal: number;
+    YGEdgeVertical: number;
+    YGEdgeAll: number;
     YGJustifyAuto: number;
     YGJustifyFlexStart: number;
     YGJustifyCenter: number;

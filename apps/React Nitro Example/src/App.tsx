@@ -42,6 +42,7 @@ export function App() {
         <Text
           layout={{
             alignSelf: "flex-start",
+            marginLeft: 10,
           }}
           style={{
             backgroundColor: 0x0000ff80,

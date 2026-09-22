@@ -7,6 +7,7 @@ type Pointer<Record extends string, Const extends boolean> = {
 export type YGNodeRef = Pointer<"struct YGNode", false>;
 export type size_t = number;
 export type YGNodeConstRef = Pointer<"struct YGNode", boolean>;
+export type YGEdge = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type YGJustify = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type YGAlign = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type YGFlexDirection = 0 | 1 | 2 | 3;
@@ -22,6 +23,8 @@ export interface API {
   YGNodeStyleSetWidth(_node: YGNodeRef, _width: number): void;
   YGNodeStyleSetHeight(_node: YGNodeRef, _height: number): void;
   YGNodeStyleSetFlex(_node: YGNodeRef, _flex: number): void;
+  YGNodeStyleSetMargin(_node: YGNodeRef, _edge: YGEdge, _margin: number): void;
+  YGNodeStyleSetMarginAuto(_node: YGNodeRef, _edge: YGEdge): void;
   YGNodeStyleSetJustifyContent(_node: YGNodeRef, _justifyContent: YGJustify): void;
   YGNodeStyleSetAlignItems(_node: YGNodeRef, _alignItems: YGAlign): void;
   YGNodeStyleSetAlignSelf(_node: YGNodeRef, _alignSelf: YGAlign): void;
@@ -35,6 +38,15 @@ export interface API {
   YGNodeLayoutGetTop(_node: YGNodeConstRef): number;
   YGNodeSetIsReferenceBaseline(_node: YGNodeRef, _isReferenceBaseline: boolean): void;
   YGNodeIsReferenceBaseline(_node: YGNodeConstRef): boolean;
+  readonly YGEdgeLeft: 0;
+  readonly YGEdgeTop: 1;
+  readonly YGEdgeRight: 2;
+  readonly YGEdgeBottom: 3;
+  readonly YGEdgeStart: 4;
+  readonly YGEdgeEnd: 5;
+  readonly YGEdgeHorizontal: 6;
+  readonly YGEdgeVertical: 7;
+  readonly YGEdgeAll: 8;
   readonly YGJustifyAuto: 0;
   readonly YGJustifyFlexStart: 1;
   readonly YGJustifyCenter: 2;

@@ -18,4 +18,9 @@ export interface YogaStyleProps {
     | "baseline";
   width?: number;
   height?: number;
+  margin?: "auto" | number;
+  marginTop?: "auto" | number;
+  marginBottom?: "auto" | number;
+  marginLeft?: "auto" | number;
+  marginRight?: "auto" | number;
 }

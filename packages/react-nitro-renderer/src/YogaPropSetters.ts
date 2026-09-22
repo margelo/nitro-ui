@@ -126,6 +126,81 @@ export const yogaPropSetters = new Map<keyof YogaStyleProps, YogaPropSetter>([
       yoga.YGNodeStyleSetHeight(viewYogaNode, height);
     },
   ],
+  [
+    "margin",
+    (view, props) => {
+      const margin = props.margin;
+      if (margin === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      if (margin === "auto") {
+        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeAll);
+      } else {
+        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeAll, margin);
+      }
+    },
+  ],
+  [
+    "marginTop",
+    (view, props) => {
+      const marginTop = props.marginTop;
+      if (marginTop === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      if (marginTop === "auto") {
+        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeTop);
+      } else {
+        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeTop, marginTop);
+      }
+    },
+  ],
+  [
+    "marginBottom",
+    (view, props) => {
+      const marginBottom = props.marginBottom;
+      if (marginBottom === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      if (marginBottom === "auto") {
+        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeBottom);
+      } else {
+        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeBottom, marginBottom);
+      }
+    },
+  ],
+  [
+    "marginLeft",
+    (view, props) => {
+      const marginLeft = props.marginLeft;
+      if (marginLeft === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      if (marginLeft === "auto") {
+        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeLeft);
+      } else {
+        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeLeft, marginLeft);
+      }
+    },
+  ],
+  [
+    "marginRight",
+    (view, props) => {
+      const marginRight = props.marginRight;
+      if (marginRight === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      if (marginRight === "auto") {
+        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeRight);
+      } else {
+        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeRight, marginRight);
+      }
+    },
+  ],
 ]);
 
 export function applyYogaProps(

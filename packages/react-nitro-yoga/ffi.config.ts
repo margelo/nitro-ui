@@ -22,6 +22,8 @@ export default {
     'YGNodeStyleSetWidth',
     'YGNodeStyleSetHeight',
     'YGNodeStyleSetFlex',
+    'YGNodeStyleSetMargin',
+    'YGNodeStyleSetMarginAuto',
     'YGNodeStyleSetJustifyContent',
     'YGNodeStyleSetAlignItems',
     'YGNodeStyleSetAlignSelf',
