@@ -52,15 +52,15 @@ private:
  */
 template <typename R, typename... Args>
 class SWIFT_NONCOPYABLE SWIFT_NONESCAPABLE InlineCallback<R(Args...)> final {
-  friend JSIConverter<InlineCallback, void>;
+  friend JSIConverter<InlineCallback>;
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
   static InlineCallback make(jsi::Runtime& runtime, jsi::Function&& function) {
-    return Callback(JSCallback(runtime, std::move(function)));
+    return InlineCallback(JSCallback(runtime, std::move(function)));
   }
   static InlineCallback make(std::function<R(Args...)>&& function) {
-    return Callback(std::move(function));
+    return InlineCallback(std::move(function));
   }
 public:
   InlineCallback(const InlineCallback&) = delete;
@@ -83,22 +83,10 @@ public:
     return std::get<JSCallback>(_impl)(std::forward<Args>(args)...);
   }
   
-  [[nodiscard]] EscapedSyncCallback<R(Args...)> escapeAsSync() {
+  [[nodiscard]] Callback<R(Args...)> escape() {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
-      return EscapedSyncCallback<R(Args...)>::make(*nativeCallback);
-    }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    jsi::Runtime& runtime = jsCallback._runtime;
-    BorrowingReference<jsi::Function> function = jsCallback.escapeFunction();
-    return EscapedSyncCallback<R(Args...)>::make(runtime, std::move(function));
-  }
-  [[nodiscard]] EscapedAsyncCallback<R(Args...)> escapeAsAsync() {
-    if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
-      // It holds a native Callback (`std::function`)
-      return EscapedAsyncCallback<R(Args...)>::make(*nativeCallback);
+      return Callback<R(Args...)>::make(*nativeCallback);
     }
     
     // It holds a JS Callback (`jsi::Function`)
@@ -106,7 +94,7 @@ public:
     jsi::Runtime& runtime = jsCallback._runtime;
     BorrowingReference<jsi::Function> function = jsCallback.escapeFunction();
     std::shared_ptr<Dispatcher> dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
-    return EscapedAsyncCallback<R(Args...)>::make(runtime, std::move(function), dispatcher);
+    return Callback<R(Args...)>::make(runtime, std::move(function), dispatcher);
   }
 
 private:
@@ -116,10 +104,10 @@ private:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
     R operator()(Args&&... args) const {
       if constexpr (std::is_void_v<R>) {
-        _function.call(_runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(_runtime, std::forward<Args>(args))...);
+        _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
       } else {
-        jsi::Value result = _function.call(_runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(_runtime, std::forward<Args>(args))...);
-        return JSIConverter<R, void>::fromJSI(_runtime, result);
+        jsi::Value result = _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+        return JSIConverter<R>::fromJSI(_runtime, result);
       }
     }
     
@@ -151,12 +139,12 @@ class Callback<R(Args...)> final {
   using NativeCallback = std::function<R(Args...)>;
 public:
   static Callback make(const std::function<R(Args...)>& function) {
-    return EscapedAsyncCallback(function);
+    return Callback(function);
   }
   static Callback make(jsi::Runtime& runtime,
                        BorrowingReference<jsi::Function>&& function,
                        const std::shared_ptr<Dispatcher>& dispatcher) {
-    return EscapedAsyncCallback(JSCallback(runtime, std::move(function), dispatcher));
+    return Callback(JSCallback(runtime, std::move(function), dispatcher));
   }
 public:
   Callback(const Callback& other) = default;
@@ -165,6 +153,16 @@ public:
 private:
   Callback(const std::function<R(Args...)>& function): _impl(function) { }
   Callback(const JSCallback& callback): _impl(callback) { }
+  
+public:
+  using DefaultAsyncCallReturnT = std::conditional_t<std::is_void_v<R>, void, std::shared_ptr<Promise<R>>>;
+  DefaultAsyncCallReturnT operator()(Args... args) const {
+    if constexpr (std::is_void_v<R>) {
+      callAndForget(std::forward<Args>(args)...);
+    } else {
+      return callAsync(std::forward<Args>(args)...);
+    }
+  }
   
 public:
   [[nodiscard]] R callSync(Args... args) const {
@@ -212,14 +210,14 @@ private:
     JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function, const std::shared_ptr<Dispatcher>& dispatcher):
       _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }
     
-    std::shared_ptr<Promise<R>> callSync(Args&&... args) const {
+    R callSync(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
       MicrotaskScope scope(runtime);
       if constexpr (std::is_void_v<R>) {
-        _function->call(runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(runtime, std::forward<Args>(args))...);
+        _function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
       } else {
-        jsi::Value result = _function->call(runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(runtime, std::forward<Args>(args))...);
-        return JSIConverter<R, void>::fromJSI(runtime, result);
+        jsi::Value result = _function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+        return JSIConverter<R>::fromJSI(runtime, result);
       }
     }
     std::shared_ptr<Promise<R>> callAsync(Args&&... args) const {
@@ -232,10 +230,10 @@ private:
         MicrotaskScope scope(runtime);
         
         if constexpr (std::is_void_v<R>) {
-          function->call(runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(runtime, std::forward<Args>(args))...);
+          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
         } else {
-          jsi::Value result = function->call(runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(runtime, std::forward<Args>(args))...);
-          return JSIConverter<R, void>::fromJSI(runtime, result);
+          jsi::Value result = function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+          return JSIConverter<R>::fromJSI(runtime, result);
         }
       });
     }
@@ -247,7 +245,7 @@ private:
           throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been destroyed!");
         }
         MicrotaskScope scope(runtime);
-        function->call(runtime, JSIConverter<std::decay_t<Args>, void>::toJSI(runtime, std::forward<Args>(args))...);
+        function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
       });
     }
     
