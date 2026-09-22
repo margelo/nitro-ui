@@ -5,19 +5,24 @@
 //  Created by Marc Rousavy on 17.07.24.
 //
 
+import Foundation
 import NitroModulesAppleCxx
 
 /// Represents an error that occured at any point during the application's runtime.
 ///
 /// Throw this error in Nitro Modules to provide clear and concise error messages to JS.
 @frozen
-public enum RuntimeError: Error, CustomStringConvertible {
+public enum RuntimeError: LocalizedError, CustomStringConvertible {
   case error(withMessage: String)
 
   public var description: String {
     switch self {
     case .error(let message): return message
     }
+  }
+
+  public var errorDescription: String? {
+    return description
   }
 
   /**
