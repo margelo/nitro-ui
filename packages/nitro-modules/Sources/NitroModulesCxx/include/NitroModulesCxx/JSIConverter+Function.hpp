@@ -147,8 +147,14 @@ struct JSIConverter<std::function<R(Args...)>> final {
   static inline std::function<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     // TODO: Avoid escaping here for a proper local implementation
     auto callback = JSIConverter<Callback<ActualR(Args...)>>::fromJSI(runtime, arg);
-    return [callback = std::move(callback)](Args&&... args) -> R {
-      return callback(std::forward<Args>(args)...);
+    return [callback = std::move(callback)](Args&&... args) -> auto {
+      if constexpr (std::is_void_v<R>) {
+        callback.callAndForget(std::forward<Args>(args)...);
+      } else if constexpr (isAsync) {
+        return callback.callAsync(std::forward<Args>(args)...);
+      } else {
+        return callback.callSync(std::forward<Args>(args)...);
+      }
     };
   }
 
