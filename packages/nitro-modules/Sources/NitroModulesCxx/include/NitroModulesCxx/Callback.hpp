@@ -45,10 +45,10 @@ private:
 };
 
 /**
- * A Callback to either JS (`jsi::Function`) or native (`std::function`).
+ * A borrowed/inline Callback to either JS (`jsi::Function`) or native (`std::function`).
  *
- * Callback is non-escapable, meaning it can only be called within the scope of the
- * calling function.
+ * `InlineCallback` is non-escapable, meaning it can only be called inline within the
+ * scope of the calling function.
  */
 template <typename R, typename... Args>
 class SWIFT_NONCOPYABLE SWIFT_NONESCAPABLE InlineCallback<R(Args...)> final {
@@ -83,7 +83,7 @@ public:
     return std::get<JSCallback>(_impl)(std::forward<Args>(args)...);
   }
   
-  [[nodiscard]] Callback<R(Args...)> escape() {
+  [[nodiscard]] Callback<R(Args...)> escape() const {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return Callback<R(Args...)>::make(*nativeCallback);
@@ -111,6 +111,7 @@ private:
       }
     }
     
+    // TODO: Add a `escapeFunction() &&` overload to avoid copying `jsi::Function` - e.g. makes the temporary in `JSIConverter<InlineCallback>` faster
     [[nodiscard]]
     BorrowingReference<jsi::Function> escapeFunction() const {
       jsi::Function copiedFunction = jsi::Value(_runtime, _function).getObject(_runtime).getFunction(_runtime);
