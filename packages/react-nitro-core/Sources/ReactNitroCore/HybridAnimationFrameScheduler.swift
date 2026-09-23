@@ -6,15 +6,11 @@ import QuartzCore
 final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
   private let timeOrigin = CACurrentMediaTime()
   private let lock = NSLock()
-  private var callbacks: [Double: (Double) -> Void] = [:]
+  private var callbacks: [Double: any Callback<(Double), Void>] = [:]
   private var nextId: Double = 1
   private var displayLink: AnimationFrameDisplayLink?
   
   func requestAnimationFrame(callback: any Callback<(Double), Void>) throws -> Double {
-    return 0.0
-  }
-
-  func requestAnimationFrame(callback: @escaping (Double) -> Void) throws -> Double {
     lock.lock()
     defer { lock.unlock() }
 
@@ -53,7 +49,7 @@ final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
       lock.unlock()
       // Remove each request just before calling it so cancellation can affect
       // later callbacks, and newly requested callbacks wait for the next frame.
-      callback?(timestampMs)
+      callback?.callSync(timestampMs)
     }
 
     lock.lock()
