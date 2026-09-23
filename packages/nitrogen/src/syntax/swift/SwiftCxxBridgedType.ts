@@ -27,8 +27,6 @@ import {
 import { createSwiftEnumBridge } from './SwiftEnum.js'
 import { createSwiftStructBridge } from './SwiftStruct.js'
 import { createSwiftVariant } from './SwiftVariant.js'
-import { VoidType } from '../types/VoidType.js'
-import { NamedWrappingType } from '../types/NamedWrappingType.js'
 import { ErrorType } from '../types/ErrorType.js'
 import { createSwiftFunctionBridge } from './SwiftFunction.js'
 import type { Language } from '../../getPlatformSpecs.js'
@@ -381,9 +379,9 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         switch (language) {
           case 'swift': {
             const bridge = this.getBridgeOrThrow()
+            const errorTypeBridge = new SwiftCxxBridgedType(new ErrorType())
             if (promise.resultingType.kind === 'void') {
               // It's void - resolve()
-              const errorTypeBridge = new SwiftCxxBridgedType(new ErrorType())
               return `
 { () -> ${promise.getCode('swift')} in
   let __promise = ${promise.getCode('swift')}()
@@ -398,32 +396,17 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
 }()`.trim()
             } else {
               // It's resolving to a type - resolve(T)
-              const resolverFunc = new FunctionType(new VoidType(), [
-                new NamedWrappingType('result', promise.resultingType),
-              ])
-              const rejecterFunc = new FunctionType(new VoidType(), [
-                new NamedWrappingType('error', new ErrorType()),
-              ])
-              const resolverFuncBridge = new SwiftCxxBridgedType(resolverFunc)
-              const rejecterFuncBridge = new SwiftCxxBridgedType(rejecterFunc)
-              const resolverFuncName = promise.resultingType
-                .canBePassedByReference
-                ? 'addOnResolvedListener'
-                : 'addOnResolvedListenerCopy'
+              const resultTypeBridge = new SwiftCxxBridgedType(promise.resultingType)
               return `
 { () -> ${promise.getCode('swift')} in
   let __promise = ${promise.getCode('swift')}()
-  let __resolver = { (__result: ${promise.resultingType.getCode('swift')}) in
-    __promise.resolve(withResult: __result)
-  }
-  let __rejecter = { (__error: Error) in
-    __promise.reject(withError: __error)
-  }
-  // let __resolverCpp = ${indent(resolverFuncBridge.parseFromSwiftToCpp('__resolver', 'swift'), '  ')}
-  // let __rejecterCpp = ${indent(rejecterFuncBridge.parseFromSwiftToCpp('__rejecter', 'swift'), '  ')}
   let __promiseHolder = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  // __promiseHolder.${resolverFuncName}(__resolverCpp)
-  // __promiseHolder.addOnRejectedListener(__rejecterCpp)
+  __promiseHolder.addOnResolvedListener(.init { __result in
+    __promise.resolve(withResult: ${indent(resultTypeBridge.parseFromCppToSwift('__result', 'swift'), '    ')})
+  })
+  __promiseHolder.addOnRejectedListener(.init { __error in
+    __promise.reject(withError: ${indent(errorTypeBridge.parseFromCppToSwift('__error', 'swift'), '    ')})
+  })
   return __promise
 }()`.trim()
             }
