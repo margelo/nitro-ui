@@ -71,7 +71,8 @@ public:
   }
   ~InlineCallback() = default;
 private:
-  explicit InlineCallback(std::variant<NativeCallback, JSCallback>&& impl): _impl(std::move(impl)) {}
+  explicit InlineCallback(NativeCallback&& function): _impl(std::move(function)) {}
+  explicit InlineCallback(JSCallback&& callback): _impl(std::move(callback)) {}
 
 public:
   [[nodiscard]] R call(Args... args) const SWIFT_PRIVATE {
@@ -85,6 +86,8 @@ public:
   }
   
   // Copy the implementation so this inline callback remains usable.
+  // TODO: Think about removing escape() const& in favor of only keeping escape() &&,
+  //       or at least renaming it to escapeCopy() for explicitness
   [[nodiscard]] Callback<R(Args...)> escape() const & {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
@@ -232,8 +235,8 @@ private:
     
     R callSync(Args&&... args) const {
       assert(getDispatcher()->isOnDispatcher() && "callSync(...) must be called on the JS Runtime's context/Thread!");
-      
       assertFunctionNotNull(_function);
+
       MicrotaskScope scope(_runtime);
       if constexpr (std::is_void_v<R>) {
         _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
@@ -246,8 +249,8 @@ private:
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() mutable -> R {
         assertFunctionNotNull(function);
+
         MicrotaskScope scope(runtime);
-        
         if constexpr (std::is_void_v<R>) {
           function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
         } else {
@@ -260,6 +263,7 @@ private:
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsync([&runtime, function = _function, ...args = std::move(args)]() mutable -> void {
         assertFunctionNotNull(function);
+
         MicrotaskScope scope(runtime);
         function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
       });
