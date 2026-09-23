@@ -12,6 +12,8 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__shared_ptr_HybridResponseSpec_ = margelo.nitro.networking.bridge.swift.Callback_void_std__shared_ptr_HybridResponseSpec_
 
 extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any HybridResponseSpec)), Void> {
+  typealias bridge = margelo.nitro.networking.bridge.swift
+
   public func callSync(_ arguments: ((any HybridResponseSpec))) -> Void {
     // TODO: Not yet implemented!
     fatalError("wip")
@@ -29,7 +31,13 @@ extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any Hybr
 
   // TODO: consuming?
   public init(_ closure: @escaping ((any HybridResponseSpec)) -> Void) {
-    self = Self.make(.init(closure))
+    self = Self.make(.init({ (value: bridge.std__shared_ptr_HybridResponseSpec_) -> Void in
+      return self.callSync({ () -> any HybridResponseSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(value)
+        let __instance = HybridResponseSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridResponseSpec()
+      }())
+    }))
   }
 }
 
@@ -41,10 +49,10 @@ extension Callback<((any HybridResponseSpec)), Void> {
     } else {
       return Callback_void_std__shared_ptr_HybridResponseSpec_.make(.init({ (value) -> Void in
         return self.callSync({ () -> any HybridResponseSpec in
-            let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(value)
-            let __instance = HybridResponseSpec_cxx.fromUnsafe(__unsafePointer)
-            return __instance.getHybridResponseSpec()
-          }())
+          let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(value)
+          let __instance = HybridResponseSpec_cxx.fromUnsafe(__unsafePointer)
+          return __instance.getHybridResponseSpec()
+        }())
       }))
     }
   }

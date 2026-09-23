@@ -12,6 +12,8 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__exception_ptr = margelo.nitro.networking.bridge.swift.Callback_void_std__exception_ptr
 
 extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
+  typealias bridge = margelo.nitro.networking.bridge.swift
+
   public func callSync(_ arguments: (Error)) -> Void {
     // TODO: Not yet implemented!
     fatalError("wip")
@@ -29,7 +31,9 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
 
   // TODO: consuming?
   public init(_ closure: @escaping (Error) -> Void) {
-    self = Self.make(.init(closure))
+    self = Self.make(.init({ (error: std.exception_ptr) -> Void in
+      return self.callSync(RuntimeError.from(cppError: error))
+    }))
   }
 }
 

@@ -12,6 +12,8 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__string = margelo.nitro.networking.bridge.swift.Callback_void_std__string
 
 extension Callback_void_std__string: Callback<(String), Void> {
+  typealias bridge = margelo.nitro.networking.bridge.swift
+
   public func callSync(_ arguments: (String)) -> Void {
     // TODO: Not yet implemented!
     fatalError("wip")
@@ -29,7 +31,9 @@ extension Callback_void_std__string: Callback<(String), Void> {
 
   // TODO: consuming?
   public init(_ closure: @escaping (String) -> Void) {
-    self = Self.make(.init(closure))
+    self = Self.make(.init({ (value: std.string) -> Void in
+      return self.callSync(String(value))
+    }))
   }
 }
 
