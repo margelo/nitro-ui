@@ -25,9 +25,9 @@ export function createSwiftFunctionBridge(
 
   const parametersBridged = functionType.parameters.map((p) => ({
     escapedName: p.escapedName,
-    bridged: new SwiftCxxBridgedType(p, true)
+    bridged: new SwiftCxxBridgedType(p, false)
   }) as const)
-  const returnBridged = new SwiftCxxBridgedType(functionType.returnType, true)
+  const returnBridged = new SwiftCxxBridgedType(functionType.returnType, false)
 
   let parametersSwiftToCppImplCode: string
   if (parametersBridged.some((p) => p.bridged.needsSpecialHandling)) {
