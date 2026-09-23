@@ -24,14 +24,14 @@ let package = Package(
                 .product(name: "HermesJSI", package: "react-nitro-hermes"),
             ],
             cxxSettings: [
-                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic"]),
+                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
             ]
         ),
         .target(
             name: "NitroModulesAppleCxx",
             dependencies: ["NitroModulesCxx"],
             cxxSettings: [
-                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic"]),
+                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
             ]
         ),
         .target(

@@ -44,6 +44,7 @@ let hermesCxxSettings: [CXXSetting] = [
         "-fno-strict-overflow",
         "-fvisibility=default",
         "-fno-visibility-inlines-hidden",
+        "-Wno-nullability-extension",
         "-Wno-shorten-64-to-32",
         "-Wno-invalid-offsetof",
     ]),
@@ -691,7 +692,7 @@ let package = Package(
             name: "HermesSmokeTest",
             dependencies: ["Hermes"],
             path: "Tests/HermesSmokeTest",
-            cxxSettings: [.unsafeFlags(["-Wall", "-Wextra", "-Wpedantic"])]
+            cxxSettings: [.unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"])]
         ),
     ],
     // Hermes' bundled LLVM headers require C++17 with current libc++.

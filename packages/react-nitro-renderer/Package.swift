@@ -21,11 +21,13 @@ let package = Package(
                 .product(name: "NitroModules", package: "nitro-modules"),
             ],
             path: "nitrogen/generated/shared/c++",
-            publicHeadersPath: "."
+            publicHeadersPath: ".",
+            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
         ),
         .target(
             name: "ReactNitroRendererAppleCxx",
-            dependencies: ["ReactNitroRendererCxx"]
+            dependencies: ["ReactNitroRendererCxx"],
+            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
         ),
         .target(
             name: "ReactNitroRenderer",
@@ -66,6 +68,7 @@ let package = Package(
             ],
             publicHeadersPath: "c++",
             cxxSettings: [
+                .unsafeFlags(["-Wno-nullability-extension"]),
                 .headerSearchPath("."),
                 .headerSearchPath("c++"),
                 // Include Swift's header textually after the C++ template declarations.
