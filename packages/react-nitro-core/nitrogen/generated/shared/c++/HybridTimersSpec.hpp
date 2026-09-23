@@ -15,6 +15,7 @@
 
 
 
+#include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 
 namespace margelo::nitro::core {
@@ -48,9 +49,9 @@ namespace margelo::nitro::core {
 
     public:
       // Methods
-      virtual double setTimeout(const std::function<void()>& callback, double ms) = 0;
+      virtual double setTimeout(const Callback<void()>& callback, double ms) = 0;
       virtual void clearTimeout(double id) = 0;
-      virtual double setInterval(const std::function<void()>& callback, double ms) = 0;
+      virtual double setInterval(const Callback<void()>& callback, double ms) = 0;
       virtual void clearInterval(double id) = 0;
 
     protected:

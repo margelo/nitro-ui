@@ -21,6 +21,7 @@ namespace margelo::nitro::networking { struct ListenerSubscription; }
 #include <string>
 #include <variant>
 #include "ListenerSubscription.hpp"
+#include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 #include <exception>
 
@@ -57,10 +58,10 @@ namespace margelo::nitro::networking {
       // Methods
       virtual std::shared_ptr<Promise<void>> send(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& data) = 0;
       virtual void close() = 0;
-      virtual ListenerSubscription addOnOpenedListener(const std::function<void()>& listener) = 0;
-      virtual ListenerSubscription addOnMessageReceivedListener(const std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>& listener) = 0;
-      virtual ListenerSubscription addOnClosedListener(const std::function<void()>& listener) = 0;
-      virtual ListenerSubscription addOnErrorListener(const std::function<void(const std::exception_ptr& /* error */)>& listener) = 0;
+      virtual ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) = 0;
+      virtual ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>& listener) = 0;
+      virtual ListenerSubscription addOnClosedListener(const Callback<void()>& listener) = 0;
+      virtual ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) = 0;
 
     protected:
       // Hybrid Setup

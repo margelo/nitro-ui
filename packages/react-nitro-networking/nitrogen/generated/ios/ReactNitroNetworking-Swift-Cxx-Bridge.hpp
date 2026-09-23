@@ -36,6 +36,7 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <functional>
@@ -74,49 +75,17 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::shared_ptr<HybridResponseSpec>>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>
+  // pragma MARK: Callback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>
   /**
-   * Specialized version of `std::function<void(const std::shared_ptr<HybridResponseSpec>&)>`.
+   * Specialized version of `Callback<void(const std::shared_ptr<HybridResponseSpec>&)>`.
    */
-  using Func_void_std__shared_ptr_HybridResponseSpec_ = std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::shared_ptr<HybridResponseSpec>& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__shared_ptr_HybridResponseSpec__Wrapper final {
-  public:
-    explicit Func_void_std__shared_ptr_HybridResponseSpec__Wrapper(std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>>(std::move(func))) {}
-    inline void call(std::shared_ptr<HybridResponseSpec> result) const noexcept {
-      _function->operator()(result);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__shared_ptr_HybridResponseSpec_ create_Func_void_std__shared_ptr_HybridResponseSpec_(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__shared_ptr_HybridResponseSpec__Wrapper wrap_Func_void_std__shared_ptr_HybridResponseSpec_(Func_void_std__shared_ptr_HybridResponseSpec_ value) noexcept {
-    return Func_void_std__shared_ptr_HybridResponseSpec__Wrapper(std::move(value));
-  }
+  using Callback_void_std__shared_ptr_HybridResponseSpec_ = Callback<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>;
   
-  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
+  // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
   /**
-   * Specialized version of `std::function<void(const std::exception_ptr&)>`.
+   * Specialized version of `Callback<void(const std::exception_ptr&)>`.
    */
-  using Func_void_std__exception_ptr = std::function<void(const std::exception_ptr& /* error */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::exception_ptr& / * error * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__exception_ptr_Wrapper final {
-  public:
-    explicit Func_void_std__exception_ptr_Wrapper(std::function<void(const std::exception_ptr& /* error */)>&& func): _function(std::make_unique<std::function<void(const std::exception_ptr& /* error */)>>(std::move(func))) {}
-    inline void call(std::exception_ptr error) const noexcept {
-      _function->operator()(error);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::exception_ptr& /* error */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__exception_ptr_Wrapper wrap_Func_void_std__exception_ptr(Func_void_std__exception_ptr value) noexcept {
-    return Func_void_std__exception_ptr_Wrapper(std::move(value));
-  }
+  using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr& /* error */)>;
   
   // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
   /**
@@ -197,27 +166,11 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::shared_ptr<ArrayBuffer>>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
+  // pragma MARK: Callback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
   /**
-   * Specialized version of `std::function<void(const std::shared_ptr<ArrayBuffer>&)>`.
+   * Specialized version of `Callback<void(const std::shared_ptr<ArrayBuffer>&)>`.
    */
-  using Func_void_std__shared_ptr_ArrayBuffer_ = std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::shared_ptr<ArrayBuffer>& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__shared_ptr_ArrayBuffer__Wrapper final {
-  public:
-    explicit Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>>(std::move(func))) {}
-    inline void call(ArrayBufferHolder result) const noexcept {
-      _function->operator()(result.getArrayBuffer());
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__shared_ptr_ArrayBuffer_ create_Func_void_std__shared_ptr_ArrayBuffer_(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__shared_ptr_ArrayBuffer__Wrapper wrap_Func_void_std__shared_ptr_ArrayBuffer_(Func_void_std__shared_ptr_ArrayBuffer_ value) noexcept {
-    return Func_void_std__shared_ptr_ArrayBuffer__Wrapper(std::move(value));
-  }
+  using Callback_void_std__shared_ptr_ArrayBuffer_ = Callback<void(const std::shared_ptr<ArrayBuffer>& /* result */)>;
   
   // pragma MARK: std::shared_ptr<Promise<std::string>>
   /**
@@ -231,27 +184,11 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::string>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void(const std::string& /* result */)>
+  // pragma MARK: Callback<void(const std::string& /* result */)>
   /**
-   * Specialized version of `std::function<void(const std::string&)>`.
+   * Specialized version of `Callback<void(const std::string&)>`.
    */
-  using Func_void_std__string = std::function<void(const std::string& /* result */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::string& / * result * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__string_Wrapper final {
-  public:
-    explicit Func_void_std__string_Wrapper(std::function<void(const std::string& /* result */)>&& func): _function(std::make_unique<std::function<void(const std::string& /* result */)>>(std::move(func))) {}
-    inline void call(std::string result) const noexcept {
-      _function->operator()(result);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::string& /* result */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__string_Wrapper wrap_Func_void_std__string(Func_void_std__string value) noexcept {
-    return Func_void_std__string_Wrapper(std::move(value));
-  }
+  using Callback_void_std__string = Callback<void(const std::string& /* result */)>;
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>
   using Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ = Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>;
@@ -283,27 +220,11 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<void>(std::move(promise));
   }
   
-  // pragma MARK: std::function<void()>
+  // pragma MARK: Callback<void()>
   /**
-   * Specialized version of `std::function<void()>`.
+   * Specialized version of `Callback<void()>`.
    */
-  using Func_void = std::function<void()>;
-  /**
-   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
-   */
-  class Func_void_Wrapper final {
-  public:
-    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
-    inline void call() const noexcept {
-      _function->operator()();
-    }
-  private:
-    std::unique_ptr<std::function<void()>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
-    return Func_void_Wrapper(std::move(value));
-  }
+  using Callback_void = Callback<void()>;
   
   // pragma MARK: std::variant<std::shared_ptr<ArrayBuffer>, std::string>
   /**
@@ -334,27 +255,11 @@ namespace margelo::nitro::networking::bridge::swift {
     return std__variant_std__shared_ptr_ArrayBuffer___std__string_(value);
   }
   
-  // pragma MARK: std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
+  // pragma MARK: Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
   /**
-   * Specialized version of `std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>&)>`.
+   * Specialized version of `Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>&)>`.
    */
-  using Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>;
-  /**
-   * Wrapper class for a `std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& / * data * /)>`, this can be used from Swift.
-   */
-  class Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper final {
-  public:
-    explicit Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper(std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>&& func): _function(std::make_unique<std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>>(std::move(func))) {}
-    inline void call(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) const noexcept {
-      _function->operator()(data.variant);
-    }
-  private:
-    std::unique_ptr<std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper wrap_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ value) noexcept {
-    return Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Wrapper(std::move(value));
-  }
+  using Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>;
   
   // pragma MARK: Result<std::shared_ptr<Promise<void>>>
   using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;

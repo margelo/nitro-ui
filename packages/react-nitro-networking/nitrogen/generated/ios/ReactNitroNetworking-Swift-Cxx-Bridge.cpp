@@ -32,22 +32,6 @@ namespace margelo::nitro::networking::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
-  // pragma MARK: std::function<void(const std::shared_ptr<HybridResponseSpec>& /* result */)>
-  Func_void_std__shared_ptr_HybridResponseSpec_ create_Func_void_std__shared_ptr_HybridResponseSpec_(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroNetworking::Func_void_std__shared_ptr_HybridResponseSpec_::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::shared_ptr<HybridResponseSpec>& result) mutable -> void {
-      swiftClosure.call(result);
-    };
-  }
-  
-  // pragma MARK: std::function<void(const std::exception_ptr& /* error */)>
-  Func_void_std__exception_ptr create_Func_void_std__exception_ptr(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroNetworking::Func_void_std__exception_ptr::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::exception_ptr& error) mutable -> void {
-      swiftClosure.call(error);
-    };
-  }
-  
   // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
   std::shared_ptr<HybridWebSocketSpec> create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroNetworking::HybridWebSocketSpec_cxx swiftPart = ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -78,38 +62,6 @@ namespace margelo::nitro::networking::bridge::swift {
     #endif
     ReactNitroNetworking::HybridNetworkingSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::function<void(const std::shared_ptr<ArrayBuffer>& /* result */)>
-  Func_void_std__shared_ptr_ArrayBuffer_ create_Func_void_std__shared_ptr_ArrayBuffer_(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroNetworking::Func_void_std__shared_ptr_ArrayBuffer_::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::shared_ptr<ArrayBuffer>& result) mutable -> void {
-      swiftClosure.call(ArrayBufferHolder(result));
-    };
-  }
-  
-  // pragma MARK: std::function<void(const std::string& /* result */)>
-  Func_void_std__string create_Func_void_std__string(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroNetworking::Func_void_std__string::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::string& result) mutable -> void {
-      swiftClosure.call(result);
-    };
-  }
-  
-  // pragma MARK: std::function<void()>
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroNetworking::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
-      swiftClosure.call();
-    };
-  }
-  
-  // pragma MARK: std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
-  Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroNetworking::Func_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& data) mutable -> void {
-      swiftClosure.call(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_(data));
-    };
   }
 
 } // namespace margelo::nitro::networking::bridge::swift

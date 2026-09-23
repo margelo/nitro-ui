@@ -38,6 +38,7 @@ public protocol Callback<Arguments, Return> {
   associatedtype Arguments
   associatedtype Return
 
+  // TODO: Make callSync throwable
   func callSync(_ arguments: Arguments) -> Return
   func callAsync(_ arguments: Arguments) -> Promise<Return>
   func callAndForget(_ arguments: Arguments) -> Void

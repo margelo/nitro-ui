@@ -20,20 +20,12 @@ public extension ListenerSubscription {
   /**
    * Create a new instance of `ListenerSubscription`.
    */
-  init(remove: @escaping () -> Void) {
-    self.init({ () -> bridge.Func_void in
-      let __closureWrapper = Func_void(remove)
-      return bridge.create_Func_void(__closureWrapper.toUnsafe())
-    }())
+  init(remove: any Callback<(), Void>) {
+    self.init(remove)
   }
 
   @inline(__always)
-  var remove: () -> Void {
-    return { () -> () -> Void in
-      let __wrappedFunction = bridge.wrap_Func_void(self.__remove)
-      return { () -> Void in
-        __wrappedFunction.call()
-      }
-    }()
+  var remove: any Callback<(), Void> {
+    return self.__remove
   }
 }

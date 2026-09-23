@@ -127,14 +127,9 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func requestAnimationFrame(callback: bridge.Func_void_double) -> bridge.Result_double_ {
+  public final func requestAnimationFrame(callback: bridge.Callback_void_double) -> bridge.Result_double_ {
     do {
-      let __result = try self.__implementation.requestAnimationFrame(callback: { () -> (Double) -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void_double(callback)
-        return { (__timestamp: Double) -> Void in
-          __wrappedFunction.call(__timestamp)
-        }
-      }())
+      let __result = try self.__implementation.requestAnimationFrame(callback: callback)
       let __resultCpp = __result
       return bridge.create_Result_double_(__resultCpp)
     } catch (let __error) {

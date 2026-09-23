@@ -139,6 +139,7 @@ class Callback<R(Args...)> final {
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
+  // TODO: Add move&& constructor
   static Callback make(const std::function<R(Args...)>& function) {
     return Callback(function);
   }

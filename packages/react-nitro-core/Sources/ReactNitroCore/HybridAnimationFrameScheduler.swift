@@ -9,6 +9,10 @@ final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
   private var callbacks: [Double: (Double) -> Void] = [:]
   private var nextId: Double = 1
   private var displayLink: AnimationFrameDisplayLink?
+  
+  func requestAnimationFrame(callback: any Callback<(Double), Void>) throws -> Double {
+    return 0.0
+  }
 
   func requestAnimationFrame(callback: @escaping (Double) -> Void) throws -> Double {
     lock.lock()

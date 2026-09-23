@@ -364,56 +364,8 @@ inline void emplace_${name}(${name}& map, const ${keyType}& key, const ${valueTy
 function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
-  const returnBridge = new SwiftCxxBridgedType(type.returnType)
-  const paramsSignature = type.parameters.map((p) => {
-    if (p.canBePassedByReference) {
-      return `${toReferenceType(p.getCode('c++'))} ${p.escapedName}`
-    } else {
-      return `${p.getCode('c++')} ${p.escapedName}`
-    }
-  })
-  const paramsForward = type.parameters.map((p) => {
-    const bridge = new SwiftCxxBridgedType(p)
-    return bridge.parseFromCppToSwift(p.escapedName, 'c++')
-  })
   const name = type.specializationName
-  const wrapperName = `${name}_Wrapper`
-  const swiftClassName = `${NitroConfig.current.getIosModuleName()}::${type.specializationName}`
 
-  const callParamsForward = type.parameters.map((p) => {
-    const bridge = new SwiftCxxBridgedType(p)
-    return bridge.parseFromSwiftToCpp(p.escapedName, 'c++')
-  })
-
-  const callFuncReturnType = returnBridge.getTypeCode('c++')
-  const callCppFuncParamsSignature = type.parameters.map((p) => {
-    const bridge = new SwiftCxxBridgedType(p)
-    const cppType = bridge.getTypeCode('c++')
-    return `${cppType} ${p.escapedName}`
-  })
-  let callCppFuncBody: string
-  if (returnBridge.hasType) {
-    callCppFuncBody = `
-auto __result = _function->operator()(${callParamsForward.join(', ')});
-return ${returnBridge.parseFromCppToSwift('__result', 'c++')};
-    `.trim()
-  } else {
-    callCppFuncBody = `_function->operator()(${callParamsForward.join(', ')});`
-  }
-
-  let body: string
-  if (type.returnType.kind === 'void') {
-    body = `
-swiftClosure.call(${paramsForward.join(', ')});
-`.trim()
-  } else {
-    body = `
-auto __result = swiftClosure.call(${paramsForward.join(', ')});
-return ${returnBridge.parseFromSwiftToCpp('__result', 'c++')};
-    `.trim()
-  }
-
-  // TODO: Remove our std::function wrapper once https://github.com/swiftlang/swift/issues/75844 is fixed.
   return {
     cxxType: actualType,
     funcName: `create_${name}`,
@@ -424,22 +376,6 @@ return ${returnBridge.parseFromSwiftToCpp('__result', 'c++')};
  * Specialized version of \`${type.getCode('c++', { includeNameInfo: false })}\`.
  */
 using ${name} = ${actualType};
-/**
- * Wrapper class for a \`${escapeComments(actualType)}\`, this can be used from Swift.
- */
-class ${wrapperName} final {
-public:
-  explicit ${wrapperName}(${actualType}&& func): _function(std::make_unique<${actualType}>(std::move(func))) {}
-  inline ${callFuncReturnType} call(${callCppFuncParamsSignature.join(', ')}) const noexcept {
-    ${indent(callCppFuncBody, '    ')}
-  }
-private:
-  std::unique_ptr<${actualType}> _function;
-} SWIFT_NONCOPYABLE;
-${name} create_${name}(void* NON_NULL swiftClosureWrapper) noexcept;
-inline ${wrapperName} wrap_${name}(${name} value) noexcept {
-  return ${wrapperName}(std::move(value));
-}
     `.trim(),
       requiredIncludes: [
         {
@@ -453,24 +389,6 @@ inline ${wrapperName} wrap_${name}(${name} value) noexcept {
           language: 'c++',
         },
         ...bridgedType.getRequiredImports('c++'),
-      ],
-    },
-    cxxImplementation: {
-      code: `
-${name} create_${name}(void* NON_NULL swiftClosureWrapper) noexcept {
-  auto swiftClosure = ${swiftClassName}::fromUnsafe(swiftClosureWrapper);
-  return [swiftClosure = std::move(swiftClosure)](${paramsSignature.join(', ')}) mutable -> ${type.returnType.getCode('c++')} {
-    ${indent(body, '    ')}
-  };
-}
-`.trim(),
-      requiredIncludes: [
-        {
-          language: 'c++',
-          // Swift umbrella header
-          name: getUmbrellaHeaderName(),
-          space: 'user',
-        },
       ],
     },
     dependencies: [],

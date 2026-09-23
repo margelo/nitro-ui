@@ -89,6 +89,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         return true
       case 'function':
         // (@ecaping () -> Void) <> std::function<...>
+        // TODO: Change this to only return `true` if any of the parameters or return values need special handling, otherwise no
         return true
       case 'array-buffer':
         // ArrayBufferHolder <> std::shared_ptr<ArrayBuffer>
@@ -593,42 +594,9 @@ case ${i}:
         }
       }
       case 'function': {
-        const funcType = getTypeAs(this.type, FunctionType)
         switch (language) {
           case 'swift':
-            const swiftClosureType = funcType.getCode('swift', {
-              includeNameInfo: false,
-            })
-            const bridge = this.getBridgeOrThrow()
-            const paramsSignature = funcType.parameters.map(
-              (p) => `__${p.escapedName}: ${p.getCode('swift')}`
-            )
-            const returnType = funcType.returnType.getCode('swift')
-            const signature = `(${paramsSignature.join(', ')}) -> ${returnType}`
-            const paramsForward = funcType.parameters.map((p) => {
-              const bridged = new SwiftCxxBridgedType(p)
-              return bridged.parseFromSwiftToCpp(`__${p.escapedName}`, 'swift')
-            })
-
-            if (funcType.returnType.kind === 'void') {
-              return `
-{ () -> ${swiftClosureType} in
-  let __wrappedFunction = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  return { ${signature} in
-    __wrappedFunction.call(${indent(paramsForward.join(', '), '    ')})
-  }
-}()`.trim()
-            } else {
-              const resultBridged = new SwiftCxxBridgedType(funcType.returnType)
-              return `
-{ () -> ${swiftClosureType} in
-  let __wrappedFunction = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  return { ${signature} in
-    let __result = __wrappedFunction.call(${indent(paramsForward.join(', '), '    ')})
-    return ${indent(resultBridged.parseFromCppToSwift('__result', 'swift'), '    ')}
-  }
-}()`.trim()
-            }
+            return cppParameterName
           default:
             return cppParameterName
         }
@@ -871,16 +839,8 @@ case .${label}(let __value):
       }
       case 'function': {
         switch (language) {
-          case 'swift': {
-            const bridge = this.getBridgeOrThrow()
-            const createFunc = `bridge.${bridge.funcName}`
-            return `
-{ () -> bridge.${bridge.specializationName} in
-  let __closureWrapper = ${bridge.specializationName}(${swiftParameterName})
-  return ${createFunc}(__closureWrapper.toUnsafe())
-}()
-  `.trim()
-          }
+          case 'swift':
+            return swiftParameterName
           default:
             return swiftParameterName
         }
