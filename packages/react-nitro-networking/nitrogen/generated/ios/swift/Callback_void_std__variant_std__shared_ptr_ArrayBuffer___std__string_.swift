@@ -58,9 +58,8 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
     }()
   }
 
-  // TODO: consuming?
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self = bridge.create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
+    self = bridge.create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(.init({ [closure = consume closure] (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
       return closure({ () -> Variant_ArrayBuffer_String in
         let __variant = data
         switch __variant.index() {

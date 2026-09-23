@@ -412,8 +412,7 @@ return __result;
  */
 using ${name} = ${actualType};
 
-// TODO: Switch to move&& constructor
-${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure);
+${name} create_${name}(std::function<${bridgedCppFunctionType}> closure);
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')});
 std::shared_ptr<Promise<${bridgedReturn.getTypeCode('c++')}>> callAsync_${name}(${paramsDeclaration.join(', ')});
 void callAndForget_${name}(${paramsDeclaration.join(', ')});
@@ -421,6 +420,11 @@ void callAndForget_${name}(${paramsDeclaration.join(', ')});
       requiredIncludes: [
         {
           name: 'functional',
+          space: 'system',
+          language: 'c++',
+        },
+        {
+          name: 'utility',
           space: 'system',
           language: 'c++',
         },
@@ -434,9 +438,8 @@ void callAndForget_${name}(${paramsDeclaration.join(', ')});
     },
     cxxImplementation: {
       code: `
-// TODO: Switch to move&& constructor
-${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure) {
-  return ${name}::make(closure);
+${name} create_${name}(std::function<${bridgedCppFunctionType}> closure) {
+  return ${name}::make(std::move(closure));
 }
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')}) {
   ${indent(callSyncCode, '  ')}

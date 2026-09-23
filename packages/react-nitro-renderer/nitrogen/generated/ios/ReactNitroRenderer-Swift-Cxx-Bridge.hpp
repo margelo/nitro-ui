@@ -67,6 +67,7 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 /**
@@ -117,8 +118,7 @@ namespace margelo::nitro::renderer::bridge::swift {
    */
   using Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>;
   
-  // TODO: Switch to move&& constructor
-  Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const std::function<std::shared_ptr<HybridWindowSpec>(std::shared_ptr<HybridWindowSceneSpec>)>& closure);
+  Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(std::function<std::shared_ptr<HybridWindowSpec>(std::shared_ptr<HybridWindowSceneSpec>)> closure);
   std::shared_ptr<HybridWindowSpec> callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
   std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
   void callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
@@ -279,8 +279,7 @@ namespace margelo::nitro::renderer::bridge::swift {
    */
   using Callback_void = Callback<void()>;
   
-  // TODO: Switch to move&& constructor
-  Callback_void create_Callback_void(const std::function<void()>& closure);
+  Callback_void create_Callback_void(std::function<void()> closure);
   void callSync_Callback_void(const Callback_void& callback);
   std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
   void callAndForget_Callback_void(const Callback_void& callback);

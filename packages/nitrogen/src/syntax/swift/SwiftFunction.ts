@@ -52,15 +52,16 @@ return ${returnBridged.parseFromSwiftToCpp('__result', 'swift')}
 return closure(${parametersSwiftToCppImplCode})
   `.trim()
   }
+  // Consume the initializer's owned closure while keeping adapter captures immutable.
   let closureCode: string
   if (needsSpecialHandling) {
     closureCode = `
-{ (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
+{ [closure = consume closure] (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
   ${indent(callSwiftToCppImplCode, '  ')}
 }
     `.trim()
   } else {
-    closureCode = 'closure'
+    closureCode = 'consume closure'
   }
 
   let parametersCppToSwiftImplCode: string
@@ -140,7 +141,6 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
     ${indent(callAsyncCode, '    ')}
   }
 
-  // TODO: consuming?
   public init(_ closure: @escaping ${closureType}) {
     self = ${makeCallbackFunc}(.init(${indent(closureCode, '    ')}))
   }

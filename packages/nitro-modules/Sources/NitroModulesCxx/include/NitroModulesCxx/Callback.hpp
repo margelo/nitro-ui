@@ -139,9 +139,8 @@ class Callback<R(Args...)> final {
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
-  // TODO: Add move&& constructor
-  static Callback make(const std::function<R(Args...)>& function) {
-    return Callback(function);
+  static Callback make(std::function<R(Args...)> function) {
+    return Callback(std::move(function));
   }
   static Callback make(jsi::Runtime& runtime,
                        BorrowingReference<jsi::Function>&& function,
@@ -153,8 +152,8 @@ public:
   Callback(Callback&& other) = default;
   ~Callback() = default;
 private:
-  Callback(const std::function<R(Args...)>& function): _impl(function) { }
-  Callback(const JSCallback& callback): _impl(callback) { }
+  Callback(std::function<R(Args...)>&& function): _impl(std::move(function)) { }
+  Callback(JSCallback&& callback): _impl(std::move(callback)) { }
   
 public:
   using DefaultAsyncCallReturnT = std::conditional_t<std::is_void_v<R>, void, std::shared_ptr<Promise<R>>>;

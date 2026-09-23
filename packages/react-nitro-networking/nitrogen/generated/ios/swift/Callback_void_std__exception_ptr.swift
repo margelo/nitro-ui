@@ -37,9 +37,8 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
     }()
   }
 
-  // TODO: consuming?
   public init(_ closure: @escaping (Error) -> Void) {
-    self = bridge.create_Callback_void_std__exception_ptr(.init({ (error: std.exception_ptr) -> Void in
+    self = bridge.create_Callback_void_std__exception_ptr(.init({ [closure = consume closure] (error: std.exception_ptr) -> Void in
       return closure(RuntimeError.from(cppError: error))
     }))
   }

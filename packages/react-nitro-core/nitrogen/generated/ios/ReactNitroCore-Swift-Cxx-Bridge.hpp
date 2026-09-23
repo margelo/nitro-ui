@@ -39,6 +39,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include <exception>
 #include <functional>
 #include <memory>
+#include <utility>
 
 /**
  * Contains specialized versions of C++ templated types so they can be accessed from Swift,
@@ -52,8 +53,7 @@ namespace margelo::nitro::core::bridge::swift {
    */
   using Callback_void_double = Callback<void(double /* timestamp */)>;
   
-  // TODO: Switch to move&& constructor
-  Callback_void_double create_Callback_void_double(const std::function<void(double)>& closure);
+  Callback_void_double create_Callback_void_double(std::function<void(double)> closure);
   void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp);
   std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp);
   void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp);
@@ -130,8 +130,7 @@ namespace margelo::nitro::core::bridge::swift {
    */
   using Callback_void = Callback<void()>;
   
-  // TODO: Switch to move&& constructor
-  Callback_void create_Callback_void(const std::function<void()>& closure);
+  Callback_void create_Callback_void(std::function<void()> closure);
   void callSync_Callback_void(const Callback_void& callback);
   std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
   void callAndForget_Callback_void(const Callback_void& callback);

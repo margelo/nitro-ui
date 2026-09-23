@@ -37,9 +37,8 @@ extension Callback_void: Callback<(), Void> {
     }()
   }
 
-  // TODO: consuming?
   public init(_ closure: @escaping () -> Void) {
-    self = Callback_void.make(.init(closure))
+    self = Callback_void.make(.init(consume closure))
   }
 }
 

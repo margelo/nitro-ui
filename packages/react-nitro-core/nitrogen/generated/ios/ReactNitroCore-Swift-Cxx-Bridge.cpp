@@ -18,9 +18,8 @@
 namespace margelo::nitro::core::bridge::swift {
 
   // pragma MARK: Callback<void(double /* timestamp */)>
-  // TODO: Switch to move&& constructor
-  Callback_void_double create_Callback_void_double(const std::function<void(double)>& closure) {
-    return Callback_void_double::make(closure);
+  Callback_void_double create_Callback_void_double(std::function<void(double)> closure) {
+    return Callback_void_double::make(std::move(closure));
   }
   void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
     callback.callSync(timestamp);
@@ -81,9 +80,8 @@ namespace margelo::nitro::core::bridge::swift {
   }
   
   // pragma MARK: Callback<void()>
-  // TODO: Switch to move&& constructor
-  Callback_void create_Callback_void(const std::function<void()>& closure) {
-    return Callback_void::make(closure);
+  Callback_void create_Callback_void(std::function<void()> closure) {
+    return Callback_void::make(std::move(closure));
   }
   void callSync_Callback_void(const Callback_void& callback) {
     callback.callSync();
