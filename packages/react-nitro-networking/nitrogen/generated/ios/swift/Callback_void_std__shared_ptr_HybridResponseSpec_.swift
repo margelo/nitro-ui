@@ -31,7 +31,7 @@ extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any Hybr
 
   // TODO: consuming?
   public init(_ closure: @escaping ((any HybridResponseSpec)) -> Void) {
-    self = Self.make(.init({ (value: bridge.std__shared_ptr_HybridResponseSpec_) -> Void in
+    self = bridge.create_Callback_void_std__shared_ptr_HybridResponseSpec_(.init({ (value: bridge.std__shared_ptr_HybridResponseSpec_) -> Void in
       return closure({ () -> any HybridResponseSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(value)
         let __instance = HybridResponseSpec_cxx.fromUnsafe(__unsafePointer)
@@ -48,7 +48,7 @@ extension Callback<((any HybridResponseSpec)), Void> {
     if let self = self as? Callback_void_std__shared_ptr_HybridResponseSpec_ {
       return self
     } else {
-      return Callback_void_std__shared_ptr_HybridResponseSpec_.make(.init({ (value) -> Void in
+      return bridge.create_Callback_void_std__shared_ptr_HybridResponseSpec_(.init({ (value: bridge.std__shared_ptr_HybridResponseSpec_) -> Void in
         return self.callSync({ () -> any HybridResponseSpec in
           let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(value)
           let __instance = HybridResponseSpec_cxx.fromUnsafe(__unsafePointer)

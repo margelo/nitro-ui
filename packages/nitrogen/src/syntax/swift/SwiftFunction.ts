@@ -21,13 +21,14 @@ export function createSwiftFunctionBridge(
   const parameterTypes = functionType.parameters.map((p) => p.getCode('swift'))
   const returnType = functionType.returnType.getCode('swift')
   const closureType = `(${parameterTypes.join(', ')}) -> ${returnType}`
-  const parameterNames = functionType.parameters.map((p) => p.escapedName)
 
   const parametersBridged = functionType.parameters.map((p) => ({
     escapedName: p.escapedName,
     bridged: new SwiftCxxBridgedType(p, false)
   }) as const)
   const returnBridged = new SwiftCxxBridgedType(functionType.returnType, false)
+  const needsSpecialHandling = parametersBridged.some((p) => p.bridged.needsSpecialHandling) || returnBridged.needsSpecialHandling
+  const parametersDeclaration = parametersBridged.map((p) => `${p.escapedName}: ${p.bridged.getTypeCode('swift')}`)
 
   let parametersSwiftToCppImplCode: string
   if (parametersBridged.some((p) => p.bridged.needsSpecialHandling)) {
@@ -51,8 +52,7 @@ return closure(${parametersSwiftToCppImplCode})
   `.trim()
   }
   let closureCode: string
-  if (parametersBridged.some((p) => p.bridged.needsSpecialHandling) || returnBridged.needsSpecialHandling) {
-    const parametersDeclaration = parametersBridged.map((p) => `${p.escapedName}: ${p.bridged.getTypeCode('swift')}`)
+  if (needsSpecialHandling) {
     closureCode = `
 { (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
   ${indent(callSwiftToCppImplCode, '  ')}
@@ -84,6 +84,10 @@ return self.callSync(${parametersCppToSwiftImplCode})
   `.trim()
   }
 
+  const makeCallbackFunc = needsSpecialHandling
+    ? `bridge.create_${functionType.specializationName}`
+    : `${functionType.specializationName}.make`
+
 
   const code = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
@@ -112,7 +116,7 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
 
   // TODO: consuming?
   public init(_ closure: @escaping ${closureType}) {
-    self = Self.make(.init(${indent(closureCode, '    ')}))
+    self = ${makeCallbackFunc}(.init(${indent(closureCode, '    ')}))
   }
 }
 
@@ -123,7 +127,7 @@ extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
     if let self = self as? ${functionType.specializationName} {
       return self
     } else {
-      return ${functionType.specializationName}.make(.init({ (${parameterNames.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
+      return ${makeCallbackFunc}(.init({ (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
         ${indent(callCppToSwiftImplCode, '        ')}
       }))
     }

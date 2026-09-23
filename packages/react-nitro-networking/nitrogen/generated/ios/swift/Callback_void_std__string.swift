@@ -31,7 +31,7 @@ extension Callback_void_std__string: Callback<(String), Void> {
 
   // TODO: consuming?
   public init(_ closure: @escaping (String) -> Void) {
-    self = Self.make(.init({ (value: std.string) -> Void in
+    self = bridge.create_Callback_void_std__string(.init({ (value: std.string) -> Void in
       return closure(String(value))
     }))
   }
@@ -44,7 +44,7 @@ extension Callback<(String), Void> {
     if let self = self as? Callback_void_std__string {
       return self
     } else {
-      return Callback_void_std__string.make(.init({ (value) -> Void in
+      return bridge.create_Callback_void_std__string(.init({ (value: std.string) -> Void in
         return self.callSync(String(value))
       }))
     }

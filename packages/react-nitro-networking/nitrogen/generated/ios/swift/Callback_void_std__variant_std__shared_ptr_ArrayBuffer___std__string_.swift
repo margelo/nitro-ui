@@ -31,7 +31,7 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
 
   // TODO: consuming?
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self = Self.make(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
+    self = bridge.create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
       return closure({ () -> Variant_ArrayBuffer_String in
         let __variant = data
         switch __variant.index() {
@@ -56,7 +56,7 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
     if let self = self as? Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ {
       return self
     } else {
-      return Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_.make(.init({ (data) -> Void in
+      return bridge.create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
         return self.callSync({ () -> Variant_ArrayBuffer_String in
           let __variant = data
           switch __variant.index() {

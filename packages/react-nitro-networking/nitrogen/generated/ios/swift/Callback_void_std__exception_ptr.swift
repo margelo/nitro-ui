@@ -31,7 +31,7 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
 
   // TODO: consuming?
   public init(_ closure: @escaping (Error) -> Void) {
-    self = Self.make(.init({ (error: std.exception_ptr) -> Void in
+    self = bridge.create_Callback_void_std__exception_ptr(.init({ (error: std.exception_ptr) -> Void in
       return closure(RuntimeError.from(cppError: error))
     }))
   }
@@ -44,7 +44,7 @@ extension Callback<(Error), Void> {
     if let self = self as? Callback_void_std__exception_ptr {
       return self
     } else {
-      return Callback_void_std__exception_ptr.make(.init({ (error) -> Void in
+      return bridge.create_Callback_void_std__exception_ptr(.init({ (error: std.exception_ptr) -> Void in
         return self.callSync(RuntimeError.from(cppError: error))
       }))
     }
