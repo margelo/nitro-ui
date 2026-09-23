@@ -7,17 +7,49 @@
 
 import NitroModulesCxx
 
-public protocol Callback<Arguments, Return>: ~Copyable, ~Escapable {
+/**
+ * A borrowed/inline Callback to either JS or native.
+ *
+ * `InlineCallback` is non-escapable, meaning it can only be called inline within the
+ * scope of the calling function.
+ */
+public protocol InlineCallback<Arguments, Return>: ~Copyable, ~Escapable {
   associatedtype Arguments
   associatedtype Return
 
   func callAsFunction(_ arguments: Arguments) -> Return
 }
+public extension InlineCallback {
+  func callAsFunction<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
+    return callAsFunction((repeat each args))
+  }
+}
 
-public extension Callback where Self: ~Copyable, Self: ~Escapable {
-  func callAsFunction<each A>(_ args: repeat each A) -> Return
-    where Arguments == (repeat each A)
-  {
-    callAsFunction((repeat each args))
+/**
+ * A Callback to either JS or native.
+ *
+ * Unlike `InlineCallback`, `Callback` is escapable, meaning it can be called
+ * "later", e.g. stored as a class member and invoked at a later point in time.
+ *
+ * `Callback` can be invoked sync (which has to be called on the JS Runtime
+ * context/Thread) or async (which returns a `Promise<T>` and uses the `Dispatcher`)
+ */
+public protocol Callback<Arguments, Return> {
+  associatedtype Arguments
+  associatedtype Return
+
+  func callSync(_ arguments: Arguments) -> Return
+  func callAsync(_ arguments: Arguments) -> Promise<Return>
+  func callAndForget(_ arguments: Arguments) -> Void
+}
+public extension Callback {
+  func callSync<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
+    return callSync((repeat each args))
+  }
+  func callAsync<each A>(_ args: repeat each A) -> Promise<Return> where Arguments == (repeat each A) {
+    return callAsync((repeat each args))
+  }
+  func callAndForget<each A>(_ args: repeat each A) -> Void where Arguments == (repeat each A) {
+    callAndForget((repeat each args))
   }
 }
