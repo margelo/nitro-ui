@@ -81,7 +81,7 @@ struct JSIConverter<Callback<R(Args...)>> final {
 
   static inline Callback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     InlineCallback<R(Args...)> callback = JSIConverter<InlineCallback<R(Args...)>>::fromJSI(runtime, arg);
-    return callback.escape();
+    return std::move(callback).escape();
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, Callback<R(Args...)>&& callback) {

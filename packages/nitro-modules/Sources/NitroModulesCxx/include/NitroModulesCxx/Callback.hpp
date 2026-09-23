@@ -78,23 +78,38 @@ public:
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      return std::get<JSCallback>(_impl)(std::forward<Args>(args)...);
     }
-    // It holds a JS Callback (`jsi::Function`)
-    return std::get<JSCallback>(_impl)(std::forward<Args>(args)...);
   }
   
-  [[nodiscard]] Callback<R(Args...)> escape() const {
+  // Copy the implementation so this inline callback remains usable.
+  [[nodiscard]] Callback<R(Args...)> escape() const & {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return Callback<R(Args...)>::make(*nativeCallback);
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      jsi::Runtime& runtime = jsCallback._runtime;
+      BorrowingReference<jsi::Function> function = jsCallback.escapeFunction();
+      std::shared_ptr<Dispatcher> dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
+      return Callback<R(Args...)>::make(runtime, std::move(function), dispatcher);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    jsi::Runtime& runtime = jsCallback._runtime;
-    BorrowingReference<jsi::Function> function = jsCallback.escapeFunction();
-    std::shared_ptr<Dispatcher> dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
-    return Callback<R(Args...)>::make(runtime, std::move(function), dispatcher);
+  }
+
+  // Transfer the implementation. This inline callback must not be called afterward.
+  [[nodiscard]] Callback<R(Args...)> escape() && {
+    if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
+      return Callback<R(Args...)>::make(std::move(*nativeCallback));
+    } else {
+      auto& jsCallback = std::get<JSCallback>(_impl);
+      jsi::Runtime& runtime = jsCallback._runtime;
+      BorrowingReference<jsi::Function> function = std::move(jsCallback).escapeFunction();
+      std::shared_ptr<Dispatcher> dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
+      return Callback<R(Args...)>::make(runtime, std::move(function), dispatcher);
+    }
   }
 
 private:
@@ -111,12 +126,16 @@ private:
       }
     }
     
-    // TODO: Add a `escapeFunction() &&` overload to avoid copying `jsi::Function` - e.g. makes the temporary in `JSIConverter<InlineCallback>` faster
     [[nodiscard]]
-    BorrowingReference<jsi::Function> escapeFunction() const {
+    BorrowingReference<jsi::Function> escapeFunction() const & {
       jsi::Function copiedFunction = jsi::Value(_runtime, _function).getObject(_runtime).getFunction(_runtime);
       auto cache = JSICache::getOrCreateCache(_runtime);
       return cache.makeShared(std::move(copiedFunction));
+    }
+    [[nodiscard]]
+    BorrowingReference<jsi::Function> escapeFunction() && {
+      auto cache = JSICache::getOrCreateCache(_runtime);
+      return cache.makeShared(std::move(_function));
     }
   private:
     jsi::Runtime& _runtime;
