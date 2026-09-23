@@ -63,5 +63,50 @@ namespace margelo::nitro::networking::bridge::swift {
     ReactNitroNetworking::HybridNetworkingSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
   }
+  
+  // pragma MARK: Callback<void()>
+  // TODO: Switch to move&& constructor
+  Callback_void create_Callback_void(const std::function<void()>& closure) {
+    return Callback_void::make(closure);
+  }
+  void callSync_Callback_void(const Callback_void& callback) {
+    callback.callSync();
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+    return callback.callAsync();
+  }
+  void callAndForget_Callback_void(const Callback_void& callback) {
+    callback.callAndForget();
+  }
+  
+  // pragma MARK: Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
+  // TODO: Switch to move&& constructor
+  Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const std::function<void(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_)>& closure) {
+    return Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_::make(closure);
+  }
+  void callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+    callback.callSync(data.variant);
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+    return callback.callAsync(data.variant);
+  }
+  void callAndForget_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+    callback.callAndForget(data.variant);
+  }
+  
+  // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
+  // TODO: Switch to move&& constructor
+  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(const std::function<void(std::exception_ptr)>& closure) {
+    return Callback_void_std__exception_ptr::make(closure);
+  }
+  void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
+    callback.callSync(error);
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
+    return callback.callAsync(error);
+  }
+  void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
+    callback.callAndForget(error);
+  }
 
 } // namespace margelo::nitro::networking::bridge::swift

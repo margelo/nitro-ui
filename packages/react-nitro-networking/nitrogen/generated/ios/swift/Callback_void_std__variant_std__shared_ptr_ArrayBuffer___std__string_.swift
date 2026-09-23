@@ -15,23 +15,52 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+      switch arguments {
+        case .first(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
+        case .second(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
+      }
+    }())
   }
 
   public func callAndForget(_ arguments: (Variant_ArrayBuffer_String)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+      switch arguments {
+        case .first(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
+        case .second(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
+      }
+    }())
   }
 
   public func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+      switch arguments {
+        case .first(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
+        case .second(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
+      }
+    }())
+    return { () -> Promise<Void> in
+      let __promise = Promise<Void>()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      __promiseHolder.addOnResolvedListener(.init {
+        __promise.resolve()
+      })
+      __promiseHolder.addOnRejectedListener(.init { __error in
+        __promise.reject(withError: RuntimeError.from(cppError: __error))
+      })
+      return __promise
+    }()
   }
 
   // TODO: consuming?
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self = Self.make(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
+    self = bridge.create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
       return closure({ () -> Variant_ArrayBuffer_String in
         let __variant = data
         switch __variant.index() {
@@ -56,7 +85,7 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
     if let self = self as? Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ {
       return self
     } else {
-      return Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_.make(.init({ (data) -> Void in
+      return bridge.create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
         return self.callSync({ () -> Variant_ArrayBuffer_String in
           let __variant = data
           switch __variant.index() {
@@ -72,27 +101,5 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
         }())
       }))
     }
-  }
-}
-
-internal struct Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Swift: Callback<(Variant_ArrayBuffer_String), Void> {
-  private let closure: (Variant_ArrayBuffer_String) -> Void
-  init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (Variant_ArrayBuffer_String)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
   }
 }

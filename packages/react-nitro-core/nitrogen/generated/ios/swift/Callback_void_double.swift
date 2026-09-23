@@ -15,23 +15,31 @@ extension Callback_void_double: Callback<(Double), Void> {
   private typealias bridge = margelo.nitro.core.bridge.swift
 
   public func callSync(_ arguments: (Double)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callSync_Callback_void_double(self, arguments)
   }
 
   public func callAndForget(_ arguments: (Double)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_void_double(self, arguments)
   }
 
   public func callAsync(_ arguments: (Double)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_void_double(self, arguments)
+    return { () -> Promise<Void> in
+      let __promise = Promise<Void>()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      __promiseHolder.addOnResolvedListener(.init {
+        __promise.resolve()
+      })
+      __promiseHolder.addOnRejectedListener(.init { __error in
+        __promise.reject(withError: RuntimeError.from(cppError: __error))
+      })
+      return __promise
+    }()
   }
 
   // TODO: consuming?
   public init(_ closure: @escaping (Double) -> Void) {
-    self = Self.make(.init(closure))
+    self = Callback_void_double.make(.init(closure))
   }
 }
 
@@ -42,31 +50,9 @@ extension Callback<(Double), Void> {
     if let self = self as? Callback_void_double {
       return self
     } else {
-      return Callback_void_double.make(.init({ (timestamp) -> Void in
+      return Callback_void_double.make(.init({ (timestamp: Double) -> Void in
         return self.callSync(timestamp)
       }))
     }
-  }
-}
-
-internal struct Callback_void_double_Swift: Callback<(Double), Void> {
-  private let closure: (Double) -> Void
-  init(_ closure: @escaping (Double) -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (Double)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (Double)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (Double)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
   }
 }

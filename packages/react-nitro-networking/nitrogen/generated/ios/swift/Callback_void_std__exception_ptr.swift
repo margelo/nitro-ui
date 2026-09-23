@@ -15,23 +15,31 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Error)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callSync_Callback_void_std__exception_ptr(self, arguments.toCpp())
   }
 
   public func callAndForget(_ arguments: (Error)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_void_std__exception_ptr(self, arguments.toCpp())
   }
 
   public func callAsync(_ arguments: (Error)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_void_std__exception_ptr(self, arguments.toCpp())
+    return { () -> Promise<Void> in
+      let __promise = Promise<Void>()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      __promiseHolder.addOnResolvedListener(.init {
+        __promise.resolve()
+      })
+      __promiseHolder.addOnRejectedListener(.init { __error in
+        __promise.reject(withError: RuntimeError.from(cppError: __error))
+      })
+      return __promise
+    }()
   }
 
   // TODO: consuming?
   public init(_ closure: @escaping (Error) -> Void) {
-    self = Self.make(.init({ (error: std.exception_ptr) -> Void in
+    self = bridge.create_Callback_void_std__exception_ptr(.init({ (error: std.exception_ptr) -> Void in
       return closure(RuntimeError.from(cppError: error))
     }))
   }
@@ -44,31 +52,9 @@ extension Callback<(Error), Void> {
     if let self = self as? Callback_void_std__exception_ptr {
       return self
     } else {
-      return Callback_void_std__exception_ptr.make(.init({ (error) -> Void in
+      return bridge.create_Callback_void_std__exception_ptr(.init({ (error: std.exception_ptr) -> Void in
         return self.callSync(RuntimeError.from(cppError: error))
       }))
     }
-  }
-}
-
-internal struct Callback_void_std__exception_ptr_Swift: Callback<(Error), Void> {
-  private let closure: (Error) -> Void
-  init(_ closure: @escaping (Error) -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (Error)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (Error)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (Error)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
   }
 }

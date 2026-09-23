@@ -32,8 +32,10 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include "HybridLoggerSpec.hpp"
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
+#include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -49,6 +51,24 @@ namespace margelo::nitro::core::bridge::swift {
    * Specialized version of `Callback<void(double)>`.
    */
   using Callback_void_double = Callback<void(double /* timestamp */)>;
+  
+  // TODO: Switch to move&& constructor
+  Callback_void_double create_Callback_void_double(const std::function<void(double)>& closure);
+  void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp);
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp);
+  void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp);
+  
+  // pragma MARK: std::shared_ptr<Promise<void>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<void>>`.
+   */
+  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
+  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
+    return Promise<void>::create();
+  }
+  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
+    return PromiseHolder<void>(std::move(promise));
+  }
   
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   /**
@@ -109,6 +129,12 @@ namespace margelo::nitro::core::bridge::swift {
    * Specialized version of `Callback<void()>`.
    */
   using Callback_void = Callback<void()>;
+  
+  // TODO: Switch to move&& constructor
+  Callback_void create_Callback_void(const std::function<void()>& closure);
+  void callSync_Callback_void(const Callback_void& callback);
+  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
+  void callAndForget_Callback_void(const Callback_void& callback);
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>
   /**

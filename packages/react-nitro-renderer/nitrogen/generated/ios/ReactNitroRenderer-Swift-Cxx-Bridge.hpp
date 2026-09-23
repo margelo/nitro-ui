@@ -58,8 +58,10 @@ namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 #include "HybridWindowSpec.hpp"
 #include "ListenerSubscription.hpp"
 #include "ModifierKey.hpp"
+#include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/Promise.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -114,6 +116,24 @@ namespace margelo::nitro::renderer::bridge::swift {
    * Specialized version of `Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>&)>`.
    */
   using Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>;
+  
+  // TODO: Switch to move&& constructor
+  Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const std::function<std::shared_ptr<HybridWindowSpec>(std::shared_ptr<HybridWindowSceneSpec>)>& closure);
+  std::shared_ptr<HybridWindowSpec> callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
+  std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
+  void callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
+  
+  // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>>`.
+   */
+  using std__shared_ptr_Promise_std__shared_ptr_HybridWindowSpec___ = std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>>;
+  inline std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> create_std__shared_ptr_Promise_std__shared_ptr_HybridWindowSpec___() noexcept {
+    return Promise<std::shared_ptr<HybridWindowSpec>>::create();
+  }
+  inline PromiseHolder<std::shared_ptr<HybridWindowSpec>> wrap_std__shared_ptr_Promise_std__shared_ptr_HybridWindowSpec___(std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> promise) noexcept {
+    return PromiseHolder<std::shared_ptr<HybridWindowSpec>>(std::move(promise));
+  }
   
   // pragma MARK: std::shared_ptr<HybridApplicationSpec>
   /**
@@ -258,6 +278,24 @@ namespace margelo::nitro::renderer::bridge::swift {
    * Specialized version of `Callback<void()>`.
    */
   using Callback_void = Callback<void()>;
+  
+  // TODO: Switch to move&& constructor
+  Callback_void create_Callback_void(const std::function<void()>& closure);
+  void callSync_Callback_void(const Callback_void& callback);
+  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
+  void callAndForget_Callback_void(const Callback_void& callback);
+  
+  // pragma MARK: std::shared_ptr<Promise<void>>
+  /**
+   * Specialized version of `std::shared_ptr<Promise<void>>`.
+   */
+  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
+  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
+    return Promise<void>::create();
+  }
+  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
+    return PromiseHolder<void>(std::move(promise));
+  }
   
   // pragma MARK: std::vector<ModifierKey>
   /**

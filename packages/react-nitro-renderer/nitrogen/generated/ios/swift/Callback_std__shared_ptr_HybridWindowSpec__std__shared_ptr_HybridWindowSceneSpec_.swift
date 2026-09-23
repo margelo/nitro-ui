@@ -15,23 +15,49 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
+    return { () -> any HybridWindowSpec in
+      let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(__result)
+      let __instance = HybridWindowSpec_cxx.fromUnsafe(__unsafePointer)
+      return __instance.getHybridWindowSpec()
+    }()
   }
 
   public func callAndForget(_ arguments: ((any HybridWindowSceneSpec))) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
   }
 
   public func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> Promise<(any HybridWindowSpec)> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
+    return { () -> Promise<(any HybridWindowSpec)> in
+      let __promise = Promise<(any HybridWindowSpec)>()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__shared_ptr_HybridWindowSpec___(__result)
+      __promiseHolder.addOnResolvedListener(.init { __result in
+        __promise.resolve(withResult: { () -> any HybridWindowSpec in
+          let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(__result)
+          let __instance = HybridWindowSpec_cxx.fromUnsafe(__unsafePointer)
+          return __instance.getHybridWindowSpec()
+        }())
+      })
+      __promiseHolder.addOnRejectedListener(.init { __error in
+        __promise.reject(withError: RuntimeError.from(cppError: __error))
+      })
+      return __promise
+    }()
   }
 
   // TODO: consuming?
   public init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) {
-    self = Self.make(.init({ (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
+    self = bridge.create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(.init({ (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
       let __result = closure({ () -> any HybridWindowSceneSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
         let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(__unsafePointer)
@@ -52,7 +78,7 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
     if let self = self as? Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ {
       return self
     } else {
-      return Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.make(.init({ (scene) -> bridge.std__shared_ptr_HybridWindowSpec_ in
+      return bridge.create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(.init({ (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
         let __result = self.callSync({ () -> any HybridWindowSceneSpec in
           let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
           let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(__unsafePointer)
@@ -64,27 +90,5 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
         }()
       }))
     }
-  }
-}
-
-internal struct Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Swift: Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
-  private let closure: ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)
-  init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: ((any HybridWindowSceneSpec))) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> Promise<(any HybridWindowSpec)> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
   }
 }

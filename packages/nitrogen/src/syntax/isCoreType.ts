@@ -51,14 +51,6 @@ export function isCustomType(type: TSMorphType): boolean {
   )
 }
 
-export function isSyncFunction(type: TSMorphType): boolean {
-  if (type.getCallSignatures().length < 1)
-    // not a function.
-    return false
-  const syncTag = type.getProperty('__syncTag')
-  return syncTag != null
-}
-
 export function isInt64(type: TSMorphType): boolean {
   // Int64 is an intersection: `bigint & {...}`
   const isBigInt = type.getIntersectionTypes().some((i) => i.isBigInt())

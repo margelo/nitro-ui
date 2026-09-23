@@ -171,11 +171,11 @@ public:
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      return jsCallback.callSync(std::forward<Args>(args)...);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback.callSync(std::forward<Args>(args)...);
   }
   
   [[nodiscard]] std::shared_ptr<Promise<R>> callAsync(Args... args) const SWIFT_PRIVATE {
@@ -188,22 +188,22 @@ public:
         R result = (*nativeCallback)(std::forward<Args>(args)...);
         return Promise<R>::resolved(std::move(result));
       }
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      return jsCallback.callAsync(std::forward<Args>(args)...);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback.callAsync(std::forward<Args>(args)...);
   }
   
   void callAndForget(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
-      return (*nativeCallback)(std::forward<Args>(args)...);
+      (*nativeCallback)(std::forward<Args>(args)...);
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      jsCallback.callAsyncAndForget(std::forward<Args>(args)...);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback.callAsyncAndForget(std::forward<Args>(args)...);
   }
   
 private:
@@ -213,22 +213,21 @@ private:
       _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }
     
     R callSync(Args&&... args) const {
-      jsi::Runtime& runtime = _runtime;
-      MicrotaskScope scope(runtime);
+      assert(getDispatcher()->isOnDispatcher() && "callSync(...) must be called on the JS Runtime's context/Thread!");
+      
+      assertFunctionNotNull(_function);
+      MicrotaskScope scope(_runtime);
       if constexpr (std::is_void_v<R>) {
-        _function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+        _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
       } else {
-        jsi::Value result = _function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
-        return JSIConverter<R>::fromJSI(runtime, result);
+        jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+        return JSIConverter<R>::fromJSI(_runtime, result);
       }
     }
     std::shared_ptr<Promise<R>> callAsync(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() mutable -> R {
-        if (!function) [[unlikely]] {
-          std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
-          throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been destroyed!");
-        }
+        assertFunctionNotNull(function);
         MicrotaskScope scope(runtime);
         
         if constexpr (std::is_void_v<R>) {
@@ -242,10 +241,7 @@ private:
     void callAsyncAndForget(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsync([&runtime, function = _function, ...args = std::move(args)]() mutable -> void {
-        if (!function) [[unlikely]] {
-          std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
-          throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been destroyed!");
-        }
+        assertFunctionNotNull(function);
         MicrotaskScope scope(runtime);
         function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
       });
@@ -259,6 +255,12 @@ private:
         throw std::runtime_error("Cannot call " + typeName + " - the underlying `Dispatcher` has already been destroyed!");
       }
       return dispatcher;
+    }
+    static void assertFunctionNotNull(const BorrowingReference<jsi::Function>& function) {
+      if (!function) [[unlikely]] {
+        std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
+        throw std::runtime_error("Cannot call " + typeName + " - the underlying `jsi::Function`/`jsi::Runtime` has already been destroyed!");
+      }
     }
   private:
     jsi::Runtime& _runtime;

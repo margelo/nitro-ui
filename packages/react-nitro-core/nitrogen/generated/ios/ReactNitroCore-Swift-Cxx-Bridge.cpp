@@ -17,6 +17,21 @@
 
 namespace margelo::nitro::core::bridge::swift {
 
+  // pragma MARK: Callback<void(double /* timestamp */)>
+  // TODO: Switch to move&& constructor
+  Callback_void_double create_Callback_void_double(const std::function<void(double)>& closure) {
+    return Callback_void_double::make(closure);
+  }
+  void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
+    callback.callSync(timestamp);
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
+    return callback.callAsync(timestamp);
+  }
+  void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp) {
+    callback.callAndForget(timestamp);
+  }
+  
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   std::shared_ptr<HybridAnimationFrameSchedulerSpec> create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx swiftPart = ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -63,6 +78,21 @@ namespace margelo::nitro::core::bridge::swift {
     #endif
     ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: Callback<void()>
+  // TODO: Switch to move&& constructor
+  Callback_void create_Callback_void(const std::function<void()>& closure) {
+    return Callback_void::make(closure);
+  }
+  void callSync_Callback_void(const Callback_void& callback) {
+    callback.callSync();
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+    return callback.callAsync();
+  }
+  void callAndForget_Callback_void(const Callback_void& callback) {
+    callback.callAndForget();
   }
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>
