@@ -13,11 +13,10 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
                                  action: #selector(handleKeyCommand(_:)))
       self.onKeyPressedListeners[command] = onPress
       self.addKeyCommand(command)
-      // TODO: Add a convenience init for Callback<...> protocol
-      return ListenerSubscription(remove: Callback_void({
+      return ListenerSubscription(remove: Callback_void {
         self.removeKeyCommand(command)
         self.onKeyPressedListeners.removeValue(forKey: command)
-      }))
+      })
     }
     
     @objc func handleKeyCommand(_ command: UIKeyCommand) {
