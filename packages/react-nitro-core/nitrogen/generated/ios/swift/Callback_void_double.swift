@@ -12,7 +12,7 @@ import ReactNitroCoreAppleCxx
 public typealias Callback_void_double = margelo.nitro.core.bridge.swift.Callback_void_double
 
 extension Callback_void_double: Callback<(Double), Void> {
-  typealias bridge = margelo.nitro.core.bridge.swift
+  private typealias bridge = margelo.nitro.core.bridge.swift
 
   public func callSync(_ arguments: (Double)) -> Void {
     // TODO: Not yet implemented!
@@ -36,7 +36,8 @@ extension Callback_void_double: Callback<(Double), Void> {
 }
 
 extension Callback<(Double), Void> {
-  typealias bridge = margelo.nitro.core.bridge.swift
+  private typealias bridge = margelo.nitro.core.bridge.swift
+
   func toCpp() -> Callback_void_double {
     if let self = self as? Callback_void_double {
       return self

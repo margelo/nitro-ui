@@ -93,7 +93,7 @@ ${imports.join('\n')}
 public typealias ${functionType.specializationName} = ${bridgeNamespace}.${functionType.specializationName}
 
 extension ${functionType.specializationName}: Callback<(${parameterTypes.join(', ')}), ${returnType}> {
-  typealias bridge = ${bridgeNamespace}
+  private typealias bridge = ${bridgeNamespace}
 
   public func callSync(_ arguments: (${parameterTypes.join(', ')})) -> ${returnType} {
     // TODO: Not yet implemented!
@@ -117,7 +117,8 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
 }
 
 extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
-  typealias bridge = ${bridgeNamespace}
+  private typealias bridge = ${bridgeNamespace}
+
   func toCpp() -> ${functionType.specializationName} {
     if let self = self as? ${functionType.specializationName} {
       return self

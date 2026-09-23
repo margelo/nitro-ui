@@ -12,7 +12,7 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__shared_ptr_HybridResponseSpec_ = margelo.nitro.networking.bridge.swift.Callback_void_std__shared_ptr_HybridResponseSpec_
 
 extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any HybridResponseSpec)), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: ((any HybridResponseSpec))) -> Void {
     // TODO: Not yet implemented!
@@ -42,7 +42,8 @@ extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any Hybr
 }
 
 extension Callback<((any HybridResponseSpec)), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
+
   func toCpp() -> Callback_void_std__shared_ptr_HybridResponseSpec_ {
     if let self = self as? Callback_void_std__shared_ptr_HybridResponseSpec_ {
       return self

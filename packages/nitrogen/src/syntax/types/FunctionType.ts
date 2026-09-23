@@ -125,7 +125,7 @@ export class FunctionType implements Type {
         const params = this.parameters
           .map((p) => {
             if (includeNameInfo)
-              return `_ ${p.escapedName}: ${p.getCode(language, options)}`
+              return `/* ${p.escapedName} */ ${p.getCode(language, options)}`
             else return p.getCode(language, options)
           })
           .join(', ')

@@ -12,7 +12,7 @@ import ReactNitroRendererAppleCxx
 public typealias Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = margelo.nitro.renderer.bridge.swift.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_
 
 extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_: Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
-  typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
     // TODO: Not yet implemented!
@@ -46,7 +46,8 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
 }
 
 extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
-  typealias bridge = margelo.nitro.renderer.bridge.swift
+  private typealias bridge = margelo.nitro.renderer.bridge.swift
+
   func toCpp() -> Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ {
     if let self = self as? Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ {
       return self
