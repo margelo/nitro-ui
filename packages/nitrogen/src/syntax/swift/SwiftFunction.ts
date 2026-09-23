@@ -3,6 +3,7 @@ import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { FunctionType } from '../types/FunctionType.js'
+import { PromiseType } from '../types/PromiseType.js'
 import { SwiftCxxBridgedType } from './SwiftCxxBridgedType.js'
 
 export function createSwiftFunctionBridge(
@@ -84,14 +85,33 @@ return self.callSync(${parametersCppToSwiftImplCode})
   `.trim()
   }
 
-  let swiftParamsToCpp: string
+  const swiftParamsToCpp = ['self']
   if (functionType.parameters.length === 1) {
     const first = parametersBridged[0]!
-    swiftParamsToCpp = first.bridged.parseFromSwiftToCpp('arguments', 'swift')
+    swiftParamsToCpp.push(first.bridged.parseFromSwiftToCpp('arguments', 'swift'))
   } else {
-    swiftParamsToCpp = parametersBridged.map((p, i) => p.bridged.parseFromSwiftToCpp(`arguments.${i}`, 'swift')).join(', ')
+    swiftParamsToCpp.push(...parametersBridged.map((p, i) => p.bridged.parseFromSwiftToCpp(`arguments.${i}`, 'swift')))
   }
-  const cppResultToSwift = returnBridged.parseFromCppToSwift('__result', 'swift')
+
+  let callSyncCode: string
+  if (functionType.returnType.kind === "void") {
+    callSyncCode = `bridge.callSync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})`
+  } else {
+    const cppResultToSwift = returnBridged.parseFromCppToSwift('__result', 'swift')
+    callSyncCode = `
+let __result = bridge.callSync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})
+return ${cppResultToSwift}
+    `.trim()
+  }
+  let callAsyncCode: string
+  const promise = new PromiseType(functionType.returnType)
+  const promiseBridged = new SwiftCxxBridgedType(promise)
+  const cppResultToSwift = promiseBridged.parseFromCppToSwift('__result', 'swift')
+  callAsyncCode = `
+let __result = bridge.callAsync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})
+return ${cppResultToSwift}
+  `.trim()
+  const callAndForgetCode = `bridge.callAndForget_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})`
 
   const makeCallbackFunc = needsSpecialHandling
     ? `bridge.create_${functionType.specializationName}`
@@ -109,18 +129,15 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
   private typealias bridge = ${bridgeNamespace}
 
   public func callSync(_ arguments: (${parameterTypes.join(', ')})) -> ${returnType} {
-    let __result = bridge.callSync_${functionType.specializationName}(self, ${indent(swiftParamsToCpp, '    ')})
-    return ${indent(cppResultToSwift, '    ')}
+    ${indent(callSyncCode, '    ')}
   }
 
   public func callAndForget(_ arguments: (${parameterTypes.join(', ')})) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    ${indent(callAndForgetCode, '    ')}
   }
 
   public func callAsync(_ arguments: (${parameterTypes.join(', ')})) -> Promise<${returnType}> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    ${indent(callAsyncCode, '    ')}
   }
 
   // TODO: consuming?

@@ -25,6 +25,12 @@ namespace margelo::nitro::core::bridge::swift {
   void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
     callback.callSync(timestamp);
   }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
+    return callback.callAsync(timestamp);
+  }
+  void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp) {
+    callback.callAndForget(timestamp);
+  }
   
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   std::shared_ptr<HybridAnimationFrameSchedulerSpec> create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
@@ -81,6 +87,12 @@ namespace margelo::nitro::core::bridge::swift {
   }
   void callSync_Callback_void(const Callback_void& callback) {
     callback.callSync();
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+    return callback.callAsync();
+  }
+  void callAndForget_Callback_void(const Callback_void& callback) {
+    callback.callAndForget();
   }
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>

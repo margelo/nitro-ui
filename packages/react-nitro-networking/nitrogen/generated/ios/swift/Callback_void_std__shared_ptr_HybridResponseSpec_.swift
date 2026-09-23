@@ -15,21 +15,37 @@ extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any Hybr
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: ((any HybridResponseSpec))) -> Void {
-    let __result = bridge.callSync_Callback_void_std__shared_ptr_HybridResponseSpec_(self, { () -> bridge.std__shared_ptr_HybridResponseSpec_ in
+    bridge.callSync_Callback_void_std__shared_ptr_HybridResponseSpec_(self, { () -> bridge.std__shared_ptr_HybridResponseSpec_ in
       let __cxxWrapped = arguments.getCxxWrapper()
       return __cxxWrapped.getCxxPart()
     }())
-    return 
   }
 
   public func callAndForget(_ arguments: ((any HybridResponseSpec))) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_void_std__shared_ptr_HybridResponseSpec_(self, { () -> bridge.std__shared_ptr_HybridResponseSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
   }
 
   public func callAsync(_ arguments: ((any HybridResponseSpec))) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_void_std__shared_ptr_HybridResponseSpec_(self, { () -> bridge.std__shared_ptr_HybridResponseSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
+    return { () -> Promise<Void> in
+      let __promise = Promise<Void>()
+      let __resolver = { __promise.resolve(withResult: ()) }
+      let __rejecter = { (__error: Error) in
+        __promise.reject(withError: __error)
+      }
+      let __resolverCpp = __resolver.toCpp()
+      let __rejecterCpp = __rejecter.toCpp()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      __promiseHolder.addOnResolvedListener(__resolverCpp)
+      __promiseHolder.addOnRejectedListener(__rejecterCpp)
+      return __promise
+    }()
   }
 
   // TODO: consuming?

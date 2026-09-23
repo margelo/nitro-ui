@@ -6,7 +6,7 @@ import { FunctionType } from '../types/FunctionType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { OptionalType } from '../types/OptionalType.js'
 import { RecordType } from '../types/RecordType.js'
-import type { NamedType, Type } from '../types/Type.js'
+import type { Type } from '../types/Type.js'
 import { TupleType } from '../types/TupleType.js'
 import { escapeComments, indent } from '../../utils.js'
 import { PromiseType } from '../types/PromiseType.js'
@@ -15,9 +15,6 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
-import { VoidType } from '../types/VoidType.js'
-import { NamedWrappingType } from '../types/NamedWrappingType.js'
-import { ErrorType } from '../types/ErrorType.js'
 import { ResultWrappingType } from '../types/ResultWrappingType.js'
 
 export interface SwiftCxxHelper {
@@ -375,6 +372,8 @@ function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
   const paramsForward = bridgedParameters.map((p) => p.bridged.parseFromSwiftToCpp(p.escapedName, 'c++'))
   const bridgedCppFunctionType = `${bridgedReturn.getTypeCode('c++')}(${bridgedParameters.map((p) => p.bridged.getTypeCode('c++')).join(', ')})`
 
+  const promiseReturn = new PromiseType(type.returnType)
+
   let callSyncCode: string
   if (type.returnType.kind === 'void') {
     callSyncCode = `callback.callSync(${paramsForward.join(', ')});`
@@ -384,6 +383,23 @@ auto __result = callback.callSync(${paramsForward.join(', ')});
 return ${bridgedReturn.parseFromCppToSwift('__result', 'c++')};
     `.trim()
   }
+  let callAsyncCode: string
+  if (type.returnType.kind === 'void') {
+    callAsyncCode = `return callback.callAsync(${paramsForward.join(', ')});`
+  } else {
+    callAsyncCode = `
+auto __result = Promise<${bridgedReturn.getTypeCode('c++')}>::create();
+auto __promise = callback.callAsync(${paramsForward.join(', ')});
+__promise->addOnResolvedListener([__result](const ${type.returnType.getCode('c++')}& result) {
+  __result->resolve(result);
+});
+__promise->addOnRejectedListener([__result](const std::exception_ptr& error) {
+  __result->reject(error);
+});
+return __result;
+    `.trim()
+  }
+  const callAndForgetCode = `callback.callAndForget(${paramsForward.join(', ')});`
 
   return {
     cxxType: actualType,
@@ -399,6 +415,8 @@ using ${name} = ${actualType};
 // TODO: Switch to move&& constructor
 ${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure);
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')});
+std::shared_ptr<Promise<${bridgedReturn.getTypeCode('c++')}>> callAsync_${name}(${paramsDeclaration.join(', ')});
+void callAndForget_${name}(${paramsDeclaration.join(', ')});
     `.trim(),
       requiredIncludes: [
         {
@@ -423,10 +441,18 @@ ${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure) 
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')}) {
   ${indent(callSyncCode, '  ')}
 }
+std::shared_ptr<Promise<${bridgedReturn.getTypeCode('c++')}>> callAsync_${name}(${paramsDeclaration.join(', ')}) {
+  ${indent(callAsyncCode, '  ')}
+}
+void callAndForget_${name}(${paramsDeclaration.join(', ')}) {
+  ${indent(callAndForgetCode, '  ')}
+}
       `.trim(),
       requiredIncludes: []
     },
-    dependencies: [],
+    dependencies: [
+      createCxxPromiseSwiftHelper(promiseReturn)
+    ],
   }
 }
 
@@ -593,16 +619,6 @@ function createCxxPromiseSwiftHelper(type: PromiseType): SwiftCxxHelper {
   const resultingType = type.resultingType.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
   const actualType = `std::shared_ptr<Promise<${resultingType}>>`
-
-  const resolverArgs: NamedType[] = []
-  if (type.resultingType.kind !== 'void') {
-    resolverArgs.push(new NamedWrappingType('result', type.resultingType))
-  }
-  const resolveFunction = new FunctionType(new VoidType(), resolverArgs)
-  const rejectFunction = new FunctionType(new VoidType(), [
-    new NamedWrappingType('error', new ErrorType()),
-  ])
-
   const name = escapeCppName(actualType)
   return {
     cxxType: actualType,
@@ -630,9 +646,6 @@ inline PromiseHolder<${resultingType}> wrap_${name}(${actualType} promise) noexc
         ...bridgedType.getRequiredImports('c++'),
       ],
     },
-    dependencies: [
-      createCxxFunctionSwiftHelper(resolveFunction),
-      createCxxFunctionSwiftHelper(rejectFunction),
-    ],
+    dependencies: [],
   }
 }

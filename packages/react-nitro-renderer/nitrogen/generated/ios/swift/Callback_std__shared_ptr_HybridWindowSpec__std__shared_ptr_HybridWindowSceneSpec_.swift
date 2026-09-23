@@ -27,13 +27,32 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
   }
 
   public func callAndForget(_ arguments: ((any HybridWindowSceneSpec))) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
   }
 
   public func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> Promise<(any HybridWindowSpec)> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
+    return { () -> Promise<(any HybridWindowSpec)> in
+      let __promise = Promise<(any HybridWindowSpec)>()
+      let __resolver = { (__result: (any HybridWindowSpec)) in
+        __promise.resolve(withResult: __result)
+      }
+      let __rejecter = { (__error: Error) in
+        __promise.reject(withError: __error)
+      }
+      let __resolverCpp = __resolver.toCpp()
+      let __rejecterCpp = __rejecter.toCpp()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__shared_ptr_HybridWindowSpec___(__result)
+      __promiseHolder.addOnResolvedListener(__resolverCpp)
+      __promiseHolder.addOnRejectedListener(__rejecterCpp)
+      return __promise
+    }()
   }
 
   // TODO: consuming?

@@ -15,18 +15,28 @@ extension Callback_void: Callback<(), Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: ()) -> Void {
-    let __result = bridge.callSync_Callback_void(self, )
-    return 
+    bridge.callSync_Callback_void(self)
   }
 
   public func callAndForget(_ arguments: ()) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_void(self)
   }
 
   public func callAsync(_ arguments: ()) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_void(self)
+    return { () -> Promise<Void> in
+      let __promise = Promise<Void>()
+      let __resolver = { __promise.resolve(withResult: ()) }
+      let __rejecter = { (__error: Error) in
+        __promise.reject(withError: __error)
+      }
+      let __resolverCpp = __resolver.toCpp()
+      let __rejecterCpp = __rejecter.toCpp()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      __promiseHolder.addOnResolvedListener(__resolverCpp)
+      __promiseHolder.addOnRejectedListener(__rejecterCpp)
+      return __promise
+    }()
   }
 
   // TODO: consuming?

@@ -78,6 +78,20 @@ namespace margelo::nitro::renderer::bridge::swift {
     auto __result = callback.callSync(scene);
     return __result;
   }
+  std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
+    auto __result = Promise<std::shared_ptr<HybridWindowSpec>>::create();
+    auto __promise = callback.callAsync(scene);
+    __promise->addOnResolvedListener([__result](const std::shared_ptr<HybridWindowSpec>& result) {
+      __result->resolve(result);
+    });
+    __promise->addOnRejectedListener([__result](const std::exception_ptr& error) {
+      __result->reject(error);
+    });
+    return __result;
+  }
+  void callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
+    callback.callAndForget(scene);
+  }
   
   // pragma MARK: std::shared_ptr<HybridApplicationSpec>
   std::shared_ptr<HybridApplicationSpec> create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
@@ -166,6 +180,12 @@ namespace margelo::nitro::renderer::bridge::swift {
   }
   void callSync_Callback_void(const Callback_void& callback) {
     callback.callSync();
+  }
+  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+    return callback.callAsync();
+  }
+  void callAndForget_Callback_void(const Callback_void& callback) {
+    callback.callAndForget();
   }
 
 } // namespace margelo::nitro::renderer::bridge::swift

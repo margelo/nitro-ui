@@ -15,7 +15,7 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
-    let __result = bridge.callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+    bridge.callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
       switch arguments {
         case .first(let __value):
           return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
@@ -23,17 +23,41 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
           return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
       }
     }())
-    return 
   }
 
   public func callAndForget(_ arguments: (Variant_ArrayBuffer_String)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    bridge.callAndForget_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+      switch arguments {
+        case .first(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
+        case .second(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
+      }
+    }())
   }
 
   public func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = bridge.callAsync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(self, { () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+      switch arguments {
+        case .first(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
+        case .second(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
+      }
+    }())
+    return { () -> Promise<Void> in
+      let __promise = Promise<Void>()
+      let __resolver = { __promise.resolve(withResult: ()) }
+      let __rejecter = { (__error: Error) in
+        __promise.reject(withError: __error)
+      }
+      let __resolverCpp = __resolver.toCpp()
+      let __rejecterCpp = __rejecter.toCpp()
+      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      __promiseHolder.addOnResolvedListener(__resolverCpp)
+      __promiseHolder.addOnRejectedListener(__rejecterCpp)
+      return __promise
+    }()
   }
 
   // TODO: consuming?
