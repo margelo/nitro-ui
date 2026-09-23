@@ -171,11 +171,11 @@ public:
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      return jsCallback.callSync(std::forward<Args>(args)...);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback.callSync(std::forward<Args>(args)...);
   }
   
   [[nodiscard]] std::shared_ptr<Promise<R>> callAsync(Args... args) const SWIFT_PRIVATE {
@@ -188,22 +188,22 @@ public:
         R result = (*nativeCallback)(std::forward<Args>(args)...);
         return Promise<R>::resolved(std::move(result));
       }
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      return jsCallback.callAsync(std::forward<Args>(args)...);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback.callAsync(std::forward<Args>(args)...);
   }
   
   void callAndForget(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
-      return (*nativeCallback)(std::forward<Args>(args)...);
+      (*nativeCallback)(std::forward<Args>(args)...);
+    } else {
+      // It holds a JS Callback (`jsi::Function`)
+      const auto& jsCallback = std::get<JSCallback>(_impl);
+      jsCallback.callAsyncAndForget(std::forward<Args>(args)...);
     }
-    
-    // It holds a JS Callback (`jsi::Function`)
-    const auto& jsCallback = std::get<JSCallback>(_impl);
-    return jsCallback.callAsyncAndForget(std::forward<Args>(args)...);
   }
   
 private:
