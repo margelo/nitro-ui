@@ -187,13 +187,6 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         files.push(extensionFile)
         break
       }
-      case 'promise': {
-        // Promise needs resolver and rejecter funcs in Swift
-        const promiseType = getTypeAs(this.type, PromiseType)
-        files.push(createSwiftFunctionBridge(promiseType.resolverFunction))
-        files.push(createSwiftFunctionBridge(promiseType.rejecterFunction))
-        break
-      }
       case 'variant': {
         const variant = getTypeAs(this.type, VariantType)
         const file = createSwiftVariant(variant)
@@ -403,11 +396,11 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
   let __rejecter = { (__error: Error) in
     __promise.reject(withError: __error)
   }
-  let __resolverCpp = ${indent(resolverFuncBridge.parseFromSwiftToCpp('__resolver', 'swift'), '  ')}
-  let __rejecterCpp = ${indent(rejecterFuncBridge.parseFromSwiftToCpp('__rejecter', 'swift'), '  ')}
+  // let __resolverCpp = ${indent(resolverFuncBridge.parseFromSwiftToCpp('__resolver', 'swift'), '  ')}
+  // let __rejecterCpp = ${indent(rejecterFuncBridge.parseFromSwiftToCpp('__rejecter', 'swift'), '  ')}
   let __promiseHolder = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  __promiseHolder.addOnResolvedListener(__resolverCpp)
-  __promiseHolder.addOnRejectedListener(__rejecterCpp)
+  // __promiseHolder.addOnResolvedListener(__resolverCpp)
+  // __promiseHolder.addOnRejectedListener(__rejecterCpp)
   return __promise
 }()`.trim()
             } else {
@@ -433,11 +426,11 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
   let __rejecter = { (__error: Error) in
     __promise.reject(withError: __error)
   }
-  let __resolverCpp = ${indent(resolverFuncBridge.parseFromSwiftToCpp('__resolver', 'swift'), '  ')}
-  let __rejecterCpp = ${indent(rejecterFuncBridge.parseFromSwiftToCpp('__rejecter', 'swift'), '  ')}
+  // let __resolverCpp = ${indent(resolverFuncBridge.parseFromSwiftToCpp('__resolver', 'swift'), '  ')}
+  // let __rejecterCpp = ${indent(rejecterFuncBridge.parseFromSwiftToCpp('__rejecter', 'swift'), '  ')}
   let __promiseHolder = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  __promiseHolder.${resolverFuncName}(__resolverCpp)
-  __promiseHolder.addOnRejectedListener(__rejecterCpp)
+  // __promiseHolder.${resolverFuncName}(__resolverCpp)
+  // __promiseHolder.addOnRejectedListener(__rejecterCpp)
   return __promise
 }()`.trim()
             }
