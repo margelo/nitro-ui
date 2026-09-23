@@ -60,12 +60,12 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     close()
   }
 
-  func addOnOpenedListener(listener: @escaping () -> Void) -> ListenerSubscription {
-    return openedListeners.add { _ in listener() }
+  func addOnOpenedListener(listener: any Callback<(), Void>) -> ListenerSubscription {
+    return openedListeners.add(listener)
   }
 
   func addOnMessageReceivedListener(
-    listener: @escaping (Variant_ArrayBuffer_String) -> Void
+    listener: any Callback<(Variant_ArrayBuffer_String), Void>
   ) -> ListenerSubscription {
     return messageListeners.add(
       listener,
@@ -80,11 +80,11 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
       })
   }
 
-  func addOnClosedListener(listener: @escaping () -> Void) -> ListenerSubscription {
-    return closedListeners.add { _ in listener() }
+  func addOnClosedListener(listener: any Callback<(), Void>) -> ListenerSubscription {
+    return closedListeners.add(listener)
   }
 
-  func addOnErrorListener(listener: @escaping (Error) -> Void) -> ListenerSubscription {
+  func addOnErrorListener(listener: any Callback<(Error), Void>) -> ListenerSubscription {
     return errorListeners.add(listener)
   }
 
