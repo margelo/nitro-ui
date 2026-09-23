@@ -19,9 +19,7 @@
 #include <NitroModulesCxx/HybridObjectPrototype.hpp>
 #include <NitroModulesCxx/HybridObjectRegistry.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
-#include <NitroModulesCxx/IsFunctionProp.hpp>
 #include <NitroModulesCxx/IsSharedPtrTo.hpp>
-#include <NitroModulesCxx/JSCallback.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/JSIConverter+AnyMap.hpp>
 #include <NitroModulesCxx/JSIConverter+ArrayBuffer.hpp>

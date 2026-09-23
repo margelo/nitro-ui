@@ -1,5 +1,5 @@
 //
-//  JSCallback.hpp
+//  Callback.hpp
 //  Nitro
 //
 //  Created by Marc Rousavy on 23.02.25.

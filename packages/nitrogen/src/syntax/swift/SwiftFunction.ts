@@ -31,59 +31,31 @@ export function createSwiftFunctionBridge(
   const needsSpecialHandling = parametersBridged.some((p) => p.bridged.needsSpecialHandling) || returnBridged.needsSpecialHandling
   const parametersDeclaration = parametersBridged.map((p) => `${p.escapedName}: ${p.bridged.getTypeCode('swift')}`)
 
-  let parametersSwiftToCppImplCode: string
-  if (parametersBridged.some((p) => p.bridged.needsSpecialHandling)) {
-    parametersSwiftToCppImplCode = `
-${parametersBridged.map((p) => p.bridged.parseFromCppToSwift(p.escapedName, 'swift')).join(', ')}
-    `.trim()
-  } else {
-    parametersSwiftToCppImplCode = `
-${parametersBridged.map((p) => p.escapedName).join(', ')}
-    `.trim()
-  }
-  let callSwiftToCppImplCode: string
-  if (returnBridged.needsSpecialHandling) {
-    callSwiftToCppImplCode = `
-let __result = closure(${parametersSwiftToCppImplCode})
+  const parametersCppToSwift = parametersBridged
+    .map((p) => p.bridged.parseFromCppToSwift(p.escapedName, 'swift'))
+    .join(', ')
+
+  function getInvocationAdapter(target: string): string {
+    const call = `${target}(${parametersCppToSwift})`
+    if (returnBridged.needsSpecialHandling) {
+      return `
+let __result = ${call}
 return ${returnBridged.parseFromSwiftToCpp('__result', 'swift')}
 `.trim()
-  } else {
-    callSwiftToCppImplCode = `
-return closure(${parametersSwiftToCppImplCode})
-  `.trim()
+    }
+    return `return ${call}`
   }
+
   // Consume the initializer's owned closure while keeping adapter captures immutable.
   let closureCode: string
   if (needsSpecialHandling) {
     closureCode = `
 { [closure = consume closure] (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
-  ${indent(callSwiftToCppImplCode, '  ')}
+  ${indent(getInvocationAdapter('closure'), '  ')}
 }
     `.trim()
   } else {
     closureCode = 'consume closure'
-  }
-
-  let parametersCppToSwiftImplCode: string
-  if (parametersBridged.some((p) => p.bridged.needsSpecialHandling)) {
-    parametersCppToSwiftImplCode = `
-${parametersBridged.map((p) => p.bridged.parseFromCppToSwift(p.escapedName, 'swift')).join(', ')}
-    `.trim()
-  } else {
-    parametersCppToSwiftImplCode = `
-${parametersBridged.map((p) => p.escapedName).join(', ')}
-    `.trim()
-  }
-  let callCppToSwiftImplCode: string
-  if (returnBridged.needsSpecialHandling) {
-    callCppToSwiftImplCode = `
-let __result = self.callSync(${parametersCppToSwiftImplCode})
-return ${returnBridged.parseFromSwiftToCpp('__result', 'swift')}
-`.trim()
-  } else {
-    callCppToSwiftImplCode = `
-return self.callSync(${parametersCppToSwiftImplCode})
-  `.trim()
   }
 
   const swiftParamsToCpp = ['self']
@@ -104,11 +76,10 @@ let __result = bridge.callSync_${functionType.specializationName}(${swiftParamsT
 return ${cppResultToSwift}
     `.trim()
   }
-  let callAsyncCode: string
   const promise = new PromiseType(functionType.returnType)
   const promiseBridged = new SwiftCxxBridgedType(promise)
   const cppResultToSwift = promiseBridged.parseFromCppToSwift('__result', 'swift')
-  callAsyncCode = `
+  const callAsyncCode = `
 let __result = bridge.callAsync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})
 return ${cppResultToSwift}
   `.trim()
@@ -154,7 +125,7 @@ extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
       return self
     } else {
       return ${makeCallbackFunc}(.init({ (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in
-        ${indent(callCppToSwiftImplCode, '        ')}
+        ${indent(getInvocationAdapter('self.callSync'), '        ')}
       }))
     }
   }

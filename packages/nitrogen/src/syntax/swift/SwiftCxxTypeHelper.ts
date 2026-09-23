@@ -356,7 +356,7 @@ inline void emplace_${name}(${name}& map, const ${keyType}& key, const ${valueTy
 }
 
 /**
- * Creates a C++ `Func_XXXXX` specialization that can be used from Swift.
+ * Creates a C++ `Callback_XXXXX` specialization that can be used from Swift.
  */
 function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
