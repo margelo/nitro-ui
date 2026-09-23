@@ -384,7 +384,8 @@ return ${bridgedReturn.parseFromCppToSwift('__result', 'c++')};
     `.trim()
   }
   let callAsyncCode: string
-  if (type.returnType.kind === 'void') {
+  if (type.returnType.getCode('c++') === bridgedReturn.getTypeCode('c++')) {
+    // Reuse the original Promise when the result needs no C++ representation change.
     callAsyncCode = `return callback.callAsync(${paramsForward.join(', ')});`
   } else {
     callAsyncCode = `

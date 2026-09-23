@@ -78,15 +78,7 @@ namespace margelo::nitro::renderer::bridge::swift {
     return __result;
   }
   std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
-    auto __result = Promise<std::shared_ptr<HybridWindowSpec>>::create();
-    auto __promise = callback.callAsync(scene);
-    __promise->addOnResolvedListener([__result](const std::shared_ptr<HybridWindowSpec>& result) {
-      __result->resolve(result);
-    });
-    __promise->addOnRejectedListener([__result](const std::exception_ptr& error) {
-      __result->reject(error);
-    });
-    return __result;
+    return callback.callAsync(scene);
   }
   void callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
     callback.callAndForget(scene);
