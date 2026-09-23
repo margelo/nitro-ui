@@ -366,6 +366,13 @@ function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
   const bridgedType = new SwiftCxxBridgedType(type)
   const name = type.specializationName
 
+  const bridgedReturn = new SwiftCxxBridgedType(type.returnType)
+  const bridgedParameters = type.parameters.map((p) => ({
+    escapedName: p.escapedName,
+    bridged: new SwiftCxxBridgedType(p)
+  }) as const)
+  const bridgedCppFunctionType = `${bridgedReturn.getTypeCode('c++')}(${bridgedParameters.map((p) => p.bridged.getTypeCode('c++')).join(', ')})`
+
   return {
     cxxType: actualType,
     funcName: `create_${name}`,
@@ -376,6 +383,9 @@ function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
  * Specialized version of \`${type.getCode('c++', { includeNameInfo: false })}\`.
  */
 using ${name} = ${actualType};
+
+// TODO: Switch to move&& constructor
+${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure);
     `.trim(),
       requiredIncludes: [
         {
@@ -390,6 +400,15 @@ using ${name} = ${actualType};
         },
         ...bridgedType.getRequiredImports('c++'),
       ],
+    },
+    cxxImplementation: {
+      code: `
+// TODO: Switch to move&& constructor
+${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure) {
+  return ${name}::make(closure);
+}
+      `.trim(),
+      requiredIncludes: []
     },
     dependencies: [],
   }

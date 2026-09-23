@@ -69,6 +69,12 @@ namespace margelo::nitro::renderer::bridge::swift {
     return swiftPart.toUnsafe();
   }
   
+  // pragma MARK: Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>
+  // TODO: Switch to move&& constructor
+  Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const std::function<std::shared_ptr<HybridWindowSpec>(std::shared_ptr<HybridWindowSceneSpec>)>& closure) {
+    return Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::make(closure);
+  }
+  
   // pragma MARK: std::shared_ptr<HybridApplicationSpec>
   std::shared_ptr<HybridApplicationSpec> create_std__shared_ptr_HybridApplicationSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroRenderer::HybridApplicationSpec_cxx swiftPart = ReactNitroRenderer::HybridApplicationSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -147,6 +153,12 @@ namespace margelo::nitro::renderer::bridge::swift {
     #endif
     ReactNitroRenderer::HybridUIManagerSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
+  }
+  
+  // pragma MARK: Callback<void()>
+  // TODO: Switch to move&& constructor
+  Callback_void create_Callback_void(const std::function<void()>& closure) {
+    return Callback_void::make(closure);
   }
 
 } // namespace margelo::nitro::renderer::bridge::swift

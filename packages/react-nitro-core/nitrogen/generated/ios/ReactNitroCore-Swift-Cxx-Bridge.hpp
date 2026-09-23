@@ -50,6 +50,9 @@ namespace margelo::nitro::core::bridge::swift {
    */
   using Callback_void_double = Callback<void(double /* timestamp */)>;
   
+  // TODO: Switch to move&& constructor
+  Callback_void_double create_Callback_void_double(const std::function<void(double)>& closure);
+  
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   /**
    * Specialized version of `std::shared_ptr<HybridAnimationFrameSchedulerSpec>`.
@@ -109,6 +112,9 @@ namespace margelo::nitro::core::bridge::swift {
    * Specialized version of `Callback<void()>`.
    */
   using Callback_void = Callback<void()>;
+  
+  // TODO: Switch to move&& constructor
+  Callback_void create_Callback_void(const std::function<void()>& closure);
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>
   /**
