@@ -46,9 +46,6 @@ public:
   void addOnResolvedListener(std::function<void(const T&)> onResolved) const {
     _promise->addOnResolvedListener(std::move(onResolved));
   }
-  void addOnResolvedListenerCopy(std::function<void(T)> onResolved) const {
-    _promise->addOnResolvedListener([onResolved = std::move(onResolved)](const T& result) { onResolved(result); });
-  }
 
   void addOnRejectedListener(std::function<void(const std::exception_ptr&)> onRejected) const {
     _promise->addOnRejectedListener(std::move(onRejected));
