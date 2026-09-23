@@ -12,6 +12,8 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = margelo.nitro.networking.bridge.swift.Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_
 
 extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_: Callback<(Variant_ArrayBuffer_String), Void> {
+  typealias bridge = margelo.nitro.networking.bridge.swift
+
   public func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
     // TODO: Not yet implemented!
     fatalError("wip")
@@ -29,7 +31,21 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
 
   // TODO: consuming?
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self = Self.make(.init(closure))
+    self = Self.make(.init({ (data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> Void in
+      return self.callSync({ () -> Variant_ArrayBuffer_String in
+        let __variant = bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_(data)
+        switch __variant.index() {
+          case 0:
+            let __actual = __variant.get_0()
+            return .first(ArrayBuffer(__actual))
+          case 1:
+            let __actual = __variant.get_1()
+            return .second(String(__actual))
+          default:
+            fatalError("Variant can never have index \(__variant.index())!")
+        }
+      }())
+    }))
   }
 }
 
@@ -41,18 +57,18 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
     } else {
       return Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_.make(.init({ (data) -> Void in
         return self.callSync({ () -> Variant_ArrayBuffer_String in
-            let __variant = bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_(data)
-            switch __variant.index() {
-              case 0:
-                let __actual = __variant.get_0()
-                return .first(ArrayBuffer(__actual))
-              case 1:
-                let __actual = __variant.get_1()
-                return .second(String(__actual))
-              default:
-                fatalError("Variant can never have index \(__variant.index())!")
-            }
-          }())
+          let __variant = bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_(data)
+          switch __variant.index() {
+            case 0:
+              let __actual = __variant.get_0()
+              return .first(ArrayBuffer(__actual))
+            case 1:
+              let __actual = __variant.get_1()
+              return .second(String(__actual))
+            default:
+              fatalError("Variant can never have index \(__variant.index())!")
+          }
+        }())
       }))
     }
   }

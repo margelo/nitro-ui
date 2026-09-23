@@ -12,6 +12,8 @@ import ReactNitroRendererAppleCxx
 public typealias Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ = margelo.nitro.renderer.bridge.swift.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_
 
 extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_: Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
+  typealias bridge = margelo.nitro.renderer.bridge.swift
+
   public func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
     // TODO: Not yet implemented!
     fatalError("wip")
@@ -29,7 +31,17 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
 
   // TODO: consuming?
   public init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) {
-    self = Self.make(.init(closure))
+    self = Self.make(.init({ (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
+      let __result = self.callSync({ () -> any HybridWindowSceneSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
+        let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridWindowSceneSpec()
+      }())
+      return { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
+        let __cxxWrapped = __result.getCxxWrapper()
+        return __cxxWrapped.getCxxPart()
+      }()
+    }))
   }
 }
 
@@ -41,10 +53,10 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
     } else {
       return Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.make(.init({ (scene) -> bridge.std__shared_ptr_HybridWindowSpec_ in
         let __result = self.callSync({ () -> any HybridWindowSceneSpec in
-            let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
-            let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(__unsafePointer)
-            return __instance.getHybridWindowSceneSpec()
-          }())
+          let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
+          let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(__unsafePointer)
+          return __instance.getHybridWindowSceneSpec()
+        }())
         return { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
           let __cxxWrapped = __result.getCxxWrapper()
           return __cxxWrapped.getCxxPart()
