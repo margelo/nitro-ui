@@ -159,28 +159,6 @@ extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
     }
   }
 }
-
-internal struct ${functionType.specializationName}_Swift: Callback<(${parameterTypes.join(', ')}), ${returnType}> {
-  private let closure: ${closureType}
-  init(_ closure: @escaping ${closureType}) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (${parameterTypes.join(', ')})) -> ${returnType} {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (${parameterTypes.join(', ')})) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (${parameterTypes.join(', ')})) -> Promise<${returnType}> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-}
   `.trim()
 
   return {

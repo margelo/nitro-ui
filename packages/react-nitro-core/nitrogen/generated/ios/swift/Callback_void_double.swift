@@ -56,25 +56,3 @@ extension Callback<(Double), Void> {
     }
   }
 }
-
-internal struct Callback_void_double_Swift: Callback<(Double), Void> {
-  private let closure: (Double) -> Void
-  init(_ closure: @escaping (Double) -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (Double)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (Double)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (Double)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-}

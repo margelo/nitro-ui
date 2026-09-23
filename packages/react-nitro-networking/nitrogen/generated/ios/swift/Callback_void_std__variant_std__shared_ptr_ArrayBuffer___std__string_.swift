@@ -103,25 +103,3 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
     }
   }
 }
-
-internal struct Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string__Swift: Callback<(Variant_ArrayBuffer_String), Void> {
-  private let closure: (Variant_ArrayBuffer_String) -> Void
-  init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (Variant_ArrayBuffer_String)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-}

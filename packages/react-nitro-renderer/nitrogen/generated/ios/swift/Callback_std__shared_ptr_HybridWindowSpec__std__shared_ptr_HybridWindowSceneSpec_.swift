@@ -92,25 +92,3 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
     }
   }
 }
-
-internal struct Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec__Swift: Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
-  private let closure: ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)
-  init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: ((any HybridWindowSceneSpec))) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> Promise<(any HybridWindowSpec)> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-}

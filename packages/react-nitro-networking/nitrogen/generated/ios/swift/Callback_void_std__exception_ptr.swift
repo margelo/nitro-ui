@@ -58,25 +58,3 @@ extension Callback<(Error), Void> {
     }
   }
 }
-
-internal struct Callback_void_std__exception_ptr_Swift: Callback<(Error), Void> {
-  private let closure: (Error) -> Void
-  init(_ closure: @escaping (Error) -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: (Error)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: (Error)) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: (Error)) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-}

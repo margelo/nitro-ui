@@ -56,25 +56,3 @@ extension Callback<(), Void> {
     }
   }
 }
-
-internal struct Callback_void_Swift: Callback<(), Void> {
-  private let closure: () -> Void
-  init(_ closure: @escaping () -> Void) {
-    self.closure = closure
-  }
-
-  func callSync(_ arguments: ()) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAndForget(_ arguments: ()) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-
-  func callAsync(_ arguments: ()) -> Promise<Void> {
-    // TODO: Not yet implemented!
-    fatalError("wip")
-  }
-}
