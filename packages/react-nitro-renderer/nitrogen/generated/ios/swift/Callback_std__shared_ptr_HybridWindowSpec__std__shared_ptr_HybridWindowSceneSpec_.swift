@@ -32,7 +32,7 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
   // TODO: consuming?
   public init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) {
     self = Self.make(.init({ (scene: bridge.std__shared_ptr_HybridWindowSceneSpec_) -> bridge.std__shared_ptr_HybridWindowSpec_ in
-      let __result = self.callSync({ () -> any HybridWindowSceneSpec in
+      let __result = closure({ () -> any HybridWindowSceneSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)
         let __instance = HybridWindowSceneSpec_cxx.fromUnsafe(__unsafePointer)
         return __instance.getHybridWindowSceneSpec()

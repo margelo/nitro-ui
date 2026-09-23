@@ -32,7 +32,7 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
   // TODO: consuming?
   public init(_ closure: @escaping (Error) -> Void) {
     self = Self.make(.init({ (error: std.exception_ptr) -> Void in
-      return self.callSync(RuntimeError.from(cppError: error))
+      return closure(RuntimeError.from(cppError: error))
     }))
   }
 }

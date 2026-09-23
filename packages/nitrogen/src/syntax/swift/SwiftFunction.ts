@@ -42,12 +42,12 @@ ${parametersBridged.map((p) => p.escapedName).join(', ')}
   let callSwiftToCppImplCode: string
   if (returnBridged.needsSpecialHandling) {
     callSwiftToCppImplCode = `
-let __result = self.callSync(${parametersSwiftToCppImplCode})
+let __result = closure(${parametersSwiftToCppImplCode})
 return ${returnBridged.parseFromSwiftToCpp('__result', 'swift')}
 `.trim()
   } else {
     callSwiftToCppImplCode = `
-return self.callSync(${parametersSwiftToCppImplCode})
+return closure(${parametersSwiftToCppImplCode})
   `.trim()
   }
   let closureCode: string

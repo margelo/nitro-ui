@@ -8,15 +8,15 @@ final class HybridTimers: HybridTimersSpec {
   private var timers: [Double: DispatchSourceTimer] = [:]
   private var nextId: Double = 1
 
-  func setTimeout(callback: @escaping () -> Void, ms: Double) throws -> Double {
+  func setTimeout(callback: any Callback<(), Void>, ms: Double) throws -> Double {
     return scheduleTimer(ms: ms, repeats: false, callback: callback)
   }
 
-  func setInterval(callback: @escaping () -> Void, ms: Double) throws -> Double {
+  func setInterval(callback: any Callback<(), Void>, ms: Double) throws -> Double {
     return scheduleTimer(ms: ms, repeats: true, callback: callback)
   }
 
-  private func scheduleTimer(ms: Double, repeats: Bool, callback: @escaping () -> Void) -> Double {
+  private func scheduleTimer(ms: Double, repeats: Bool, callback: any Callback<(), Void>) -> Double {
     let normalizedMs = ms.isFinite && ms > 0 && ms <= Double(Int32.max) ? ms : 0
     let delay = (repeats ? max(normalizedMs, 1) : normalizedMs) / 1_000
     let timer = DispatchSource.makeTimerSource(queue: queue)
@@ -32,7 +32,7 @@ final class HybridTimers: HybridTimersSpec {
         timer.cancel()
       }
       // Nitro dispatches this callback back to its JavaScript runtime.
-      callback()
+      callback.callAndForget()
     }
     if repeats {
       timer.schedule(deadline: .now() + delay, repeating: delay)

@@ -32,7 +32,7 @@ extension Callback_void_std__string: Callback<(String), Void> {
   // TODO: consuming?
   public init(_ closure: @escaping (String) -> Void) {
     self = Self.make(.init({ (value: std.string) -> Void in
-      return self.callSync(String(value))
+      return closure(String(value))
     }))
   }
 }

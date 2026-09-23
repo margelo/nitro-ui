@@ -25,10 +25,11 @@ final class WebSocketListeners<Value> {
         onAdded()
       }
     }
-    return ListenerSubscription { [weak self] in
+    // TODO: Add Callback<...> convenience init
+    return ListenerSubscription(remove: Callback_void({ [weak self] in
       guard let self else { return }
       self.queue.async { self.listeners.removeValue(forKey: id) }
-    }
+    }))
   }
 
   func emit(_ value: Value) {
