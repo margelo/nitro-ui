@@ -9,8 +9,9 @@
 
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
-#include <NitroModulesAppleCxx/SwiftClosure.hpp>
+#include <functional>
 #include <memory>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -32,12 +33,11 @@ public:
   /**
    * Create a new `NativeArrayBuffer` that wraps the given data of the given size, without copying it.
    *
-   * Once the `ArrayBuffer` is no longer in use, the given `deleteFunc` will be called with the given `deleteFuncContext`
-   * as an argument. The caller is responsible for deleting `data` once this is called.
+   * Once the `ArrayBuffer` is no longer in use, `destroy` will be called.
+   * The caller is responsible for deleting `data` once this is called.
    */
-  static ArrayBufferHolder wrap(uint8_t* _Nonnull data, size_t size, SwiftClosure destroy) {
-    std::function<void()> deleteFunc = destroy.getFunction();
-    auto arrayBuffer = ArrayBuffer::wrap(data, size, std::move(deleteFunc));
+  static ArrayBufferHolder wrap(uint8_t* _Nonnull data, size_t size, std::function<void()> destroy) {
+    auto arrayBuffer = ArrayBuffer::wrap(data, size, std::move(destroy));
     return ArrayBufferHolder(arrayBuffer);
   }
 

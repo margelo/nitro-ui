@@ -5,6 +5,7 @@
 //  Created by Marc Rousavy on 17.07.24.
 //
 
+import CxxStdlib
 import Foundation
 import NitroModulesAppleCxx
 
@@ -28,10 +29,7 @@ extension ArrayBuffer {
     size: Int,
     onDelete delete: @escaping () -> Void
   ) -> ArrayBuffer {
-    // Convert escaping Swift closure to a `void*`
-    let swiftClosure = SwiftClosure(wrappingClosure: delete)
-    // Create ArrayBuffer with our wrapped Swift closure to make it callable as a C-function pointer
-    return ArrayBuffer.wrap(data, size, swiftClosure)
+    return ArrayBuffer.wrap(data, size, .init(consume delete))
   }
 
   /**
@@ -48,7 +46,7 @@ extension ArrayBuffer {
     return ArrayBuffer.wrap(
       dataWithoutCopy: data.assumingMemoryBound(to: UInt8.self),
       size: size,
-      onDelete: delete)
+      onDelete: consume delete)
   }
 }
 
@@ -64,10 +62,9 @@ extension ArrayBuffer {
     if initializeToZero {
       data.initialize(repeating: 0, count: size)
     }
-    let deleteFunc = SwiftClosure {
+    return ArrayBuffer.wrap(dataWithoutCopy: data, size: size) {
       data.deallocate()
     }
-    return ArrayBuffer.wrap(data, size, deleteFunc)
   }
 }
 
@@ -86,10 +83,9 @@ extension ArrayBuffer {
     // 2. Copy over data
     copy.initialize(from: other, count: size)
     // 3. Create memory safe destroyer
-    let deleteFunc = SwiftClosure {
+    return ArrayBuffer.wrap(dataWithoutCopy: copy, size: size) {
       copy.deallocate()
     }
-    return ArrayBuffer.wrap(copy, size, deleteFunc)
   }
 
   /**
