@@ -32,7 +32,7 @@ extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any Hybr
   // TODO: consuming?
   public init(_ closure: @escaping ((any HybridResponseSpec)) -> Void) {
     self = Self.make(.init({ (value: bridge.std__shared_ptr_HybridResponseSpec_) -> Void in
-      return self.callSync({ () -> any HybridResponseSpec in
+      return closure({ () -> any HybridResponseSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridResponseSpec_(value)
         let __instance = HybridResponseSpec_cxx.fromUnsafe(__unsafePointer)
         return __instance.getHybridResponseSpec()

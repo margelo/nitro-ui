@@ -32,7 +32,7 @@ extension Callback_void_std__shared_ptr_ArrayBuffer_: Callback<(ArrayBuffer), Vo
   // TODO: consuming?
   public init(_ closure: @escaping (ArrayBuffer) -> Void) {
     self = Self.make(.init({ (value: ArrayBuffer) -> Void in
-      return self.callSync(ArrayBuffer(value))
+      return closure(value)
     }))
   }
 }
@@ -45,7 +45,7 @@ extension Callback<(ArrayBuffer), Void> {
       return self
     } else {
       return Callback_void_std__shared_ptr_ArrayBuffer_.make(.init({ (value) -> Void in
-        return self.callSync(ArrayBuffer(value))
+        return self.callSync(value)
       }))
     }
   }
