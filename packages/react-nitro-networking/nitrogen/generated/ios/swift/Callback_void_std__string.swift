@@ -15,8 +15,8 @@ extension Callback_void_std__string: Callback<(String), Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (String)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync(std.string(arguments))
+    return 
   }
 
   public func callAndForget(_ arguments: (String)) {

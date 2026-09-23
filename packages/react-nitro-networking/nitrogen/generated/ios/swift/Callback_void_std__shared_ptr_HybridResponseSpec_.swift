@@ -15,8 +15,11 @@ extension Callback_void_std__shared_ptr_HybridResponseSpec_: Callback<((any Hybr
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: ((any HybridResponseSpec))) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync({ () -> bridge.std__shared_ptr_HybridResponseSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
+    return 
   }
 
   public func callAndForget(_ arguments: ((any HybridResponseSpec))) {

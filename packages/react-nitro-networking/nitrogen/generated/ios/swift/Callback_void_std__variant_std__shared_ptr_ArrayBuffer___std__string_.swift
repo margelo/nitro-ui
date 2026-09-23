@@ -15,8 +15,15 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Variant_ArrayBuffer_String)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync({ () -> bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_ in
+      switch arguments {
+        case .first(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(__value.getArrayBuffer())
+        case .second(let __value):
+          return bridge.create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std.string(__value))
+      }
+    }())
+    return 
   }
 
   public func callAndForget(_ arguments: (Variant_ArrayBuffer_String)) {

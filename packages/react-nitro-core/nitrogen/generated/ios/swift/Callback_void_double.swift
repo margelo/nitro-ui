@@ -15,8 +15,8 @@ extension Callback_void_double: Callback<(Double), Void> {
   private typealias bridge = margelo.nitro.core.bridge.swift
 
   public func callSync(_ arguments: (Double)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync(arguments)
+    return 
   }
 
   public func callAndForget(_ arguments: (Double)) {

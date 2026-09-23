@@ -15,8 +15,15 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync({ () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+      let __cxxWrapped = arguments.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
+    return { () -> any HybridWindowSpec in
+      let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(__result)
+      let __instance = HybridWindowSpec_cxx.fromUnsafe(__unsafePointer)
+      return __instance.getHybridWindowSpec()
+    }()
   }
 
   public func callAndForget(_ arguments: ((any HybridWindowSceneSpec))) {

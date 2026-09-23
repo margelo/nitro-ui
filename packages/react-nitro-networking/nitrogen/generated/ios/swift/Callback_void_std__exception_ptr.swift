@@ -15,8 +15,8 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Error)) -> Void {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync(arguments.toCpp())
+    return 
   }
 
   public func callAndForget(_ arguments: (Error)) {

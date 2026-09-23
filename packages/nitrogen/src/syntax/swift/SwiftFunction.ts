@@ -84,6 +84,15 @@ return self.callSync(${parametersCppToSwiftImplCode})
   `.trim()
   }
 
+  let swiftParamsToCpp: string
+  if (functionType.parameters.length === 1) {
+    const first = parametersBridged[0]!
+    swiftParamsToCpp = first.bridged.parseFromSwiftToCpp('arguments', 'swift')
+  } else {
+    swiftParamsToCpp = parametersBridged.map((p, i) => p.bridged.parseFromSwiftToCpp(`arguments.${i}`, 'swift')).join(', ')
+  }
+  const cppResultToSwift = returnBridged.parseFromCppToSwift('__result', 'swift')
+
   const makeCallbackFunc = needsSpecialHandling
     ? `bridge.create_${functionType.specializationName}`
     : `${functionType.specializationName}.make`
@@ -100,8 +109,8 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
   private typealias bridge = ${bridgeNamespace}
 
   public func callSync(_ arguments: (${parameterTypes.join(', ')})) -> ${returnType} {
-    // TODO: Not yet implemented!
-    fatalError("wip")
+    let __result = self.__callSync(${indent(swiftParamsToCpp, '    ')})
+    return ${indent(cppResultToSwift, '    ')}
   }
 
   public func callAndForget(_ arguments: (${parameterTypes.join(', ')})) {
