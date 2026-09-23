@@ -383,24 +383,17 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
             const bridge = this.getBridgeOrThrow()
             if (promise.resultingType.kind === 'void') {
               // It's void - resolve()
-              const resolverFunc = new FunctionType(new VoidType(), [])
-              const rejecterFunc = new FunctionType(new VoidType(), [
-                new NamedWrappingType('error', new ErrorType()),
-              ])
-              const resolverFuncBridge = new SwiftCxxBridgedType(resolverFunc)
-              const rejecterFuncBridge = new SwiftCxxBridgedType(rejecterFunc)
+              const errorTypeBridge = new SwiftCxxBridgedType(new ErrorType())
               return `
 { () -> ${promise.getCode('swift')} in
   let __promise = ${promise.getCode('swift')}()
-  let __resolver = { __promise.resolve(withResult: ()) }
-  let __rejecter = { (__error: Error) in
-    __promise.reject(withError: __error)
-  }
-  // let __resolverCpp = ${indent(resolverFuncBridge.parseFromSwiftToCpp('__resolver', 'swift'), '  ')}
-  // let __rejecterCpp = ${indent(rejecterFuncBridge.parseFromSwiftToCpp('__rejecter', 'swift'), '  ')}
   let __promiseHolder = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  // __promiseHolder.addOnResolvedListener(__resolverCpp)
-  // __promiseHolder.addOnRejectedListener(__rejecterCpp)
+  __promiseHolder.addOnResolvedListener(.init {
+    __promise.resolve()
+  })
+  __promiseHolder.addOnRejectedListener(.init { __error in
+    __promise.reject(withError: ${errorTypeBridge.parseFromCppToSwift('__error', 'swift')})
+  })
   return __promise
 }()`.trim()
             } else {

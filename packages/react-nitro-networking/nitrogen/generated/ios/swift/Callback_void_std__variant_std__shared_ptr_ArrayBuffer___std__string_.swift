@@ -47,15 +47,13 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
     }())
     return { () -> Promise<Void> in
       let __promise = Promise<Void>()
-      let __resolver = { __promise.resolve(withResult: ()) }
-      let __rejecter = { (__error: Error) in
-        __promise.reject(withError: __error)
-      }
-      // let __resolverCpp = __resolver.toCpp()
-      // let __rejecterCpp = __rejecter.toCpp()
       let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
-      // __promiseHolder.addOnResolvedListener(__resolverCpp)
-      // __promiseHolder.addOnRejectedListener(__rejecterCpp)
+      __promiseHolder.addOnResolvedListener(.init {
+        __promise.resolve()
+      })
+      __promiseHolder.addOnRejectedListener(.init { __error in
+        __promise.reject(withError: RuntimeError.from(cppError: __error))
+      })
       return __promise
     }()
   }
