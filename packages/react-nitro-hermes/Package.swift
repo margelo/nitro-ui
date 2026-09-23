@@ -57,7 +57,7 @@ let hermesLinkerSettings: [LinkerSetting] = [
 
 let package = Package(
     name: "ReactNitroHermes",
-    platforms: [.iOS(.v15), .macOS(.v12)],
+    platforms: [.iOS(.v16), .macOS(.v12)],
     products: [
         .library(name: "Hermes", targets: ["Hermes"]),
         .library(name: "HermesJSI", targets: ["HermesJSI"]),
