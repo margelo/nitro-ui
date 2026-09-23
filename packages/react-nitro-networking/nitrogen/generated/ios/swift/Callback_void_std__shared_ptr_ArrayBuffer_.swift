@@ -15,7 +15,7 @@ extension Callback_void_std__shared_ptr_ArrayBuffer_: Callback<(ArrayBuffer), Vo
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (ArrayBuffer)) -> Void {
-    let __result = self.__callSync(arguments)
+    let __result = bridge.callSync_Callback_void_std__shared_ptr_ArrayBuffer_(self, arguments)
     return 
   }
 

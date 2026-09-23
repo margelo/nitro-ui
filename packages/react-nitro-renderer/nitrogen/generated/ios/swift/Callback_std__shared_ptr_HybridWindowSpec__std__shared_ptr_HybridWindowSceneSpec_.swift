@@ -15,7 +15,7 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func callSync(_ arguments: ((any HybridWindowSceneSpec))) -> (any HybridWindowSpec) {
-    let __result = self.__callSync({ () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
+    let __result = bridge.callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
       let __cxxWrapped = arguments.getCxxWrapper()
       return __cxxWrapped.getCxxPart()
     }())

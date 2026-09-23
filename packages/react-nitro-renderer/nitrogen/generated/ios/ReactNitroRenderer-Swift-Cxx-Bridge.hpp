@@ -117,6 +117,7 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // TODO: Switch to move&& constructor
   Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_ create_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const std::function<std::shared_ptr<HybridWindowSpec>(std::shared_ptr<HybridWindowSceneSpec>)>& closure);
+  std::shared_ptr<HybridWindowSpec> callSync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene);
   
   // pragma MARK: std::shared_ptr<HybridApplicationSpec>
   /**
@@ -264,6 +265,7 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // TODO: Switch to move&& constructor
   Callback_void create_Callback_void(const std::function<void()>& closure);
+  void callSync_Callback_void(const Callback_void& callback);
   
   // pragma MARK: std::vector<ModifierKey>
   /**

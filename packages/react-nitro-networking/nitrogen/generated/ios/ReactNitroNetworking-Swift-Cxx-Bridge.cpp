@@ -37,11 +37,17 @@ namespace margelo::nitro::networking::bridge::swift {
   Callback_void_std__shared_ptr_HybridResponseSpec_ create_Callback_void_std__shared_ptr_HybridResponseSpec_(const std::function<void(std::shared_ptr<HybridResponseSpec>)>& closure) {
     return Callback_void_std__shared_ptr_HybridResponseSpec_::make(closure);
   }
+  void callSync_Callback_void_std__shared_ptr_HybridResponseSpec_(const Callback_void_std__shared_ptr_HybridResponseSpec_& callback, std::shared_ptr<HybridResponseSpec> result) {
+    callback.callSync(result);
+  }
   
   // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
   // TODO: Switch to move&& constructor
   Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(const std::function<void(std::exception_ptr)>& closure) {
     return Callback_void_std__exception_ptr::make(closure);
+  }
+  void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
+    callback.callSync(error);
   }
   
   // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
@@ -81,11 +87,17 @@ namespace margelo::nitro::networking::bridge::swift {
   Callback_void_std__shared_ptr_ArrayBuffer_ create_Callback_void_std__shared_ptr_ArrayBuffer_(const std::function<void(ArrayBufferHolder)>& closure) {
     return Callback_void_std__shared_ptr_ArrayBuffer_::make(closure);
   }
+  void callSync_Callback_void_std__shared_ptr_ArrayBuffer_(const Callback_void_std__shared_ptr_ArrayBuffer_& callback, ArrayBufferHolder result) {
+    callback.callSync(result.getArrayBuffer());
+  }
   
   // pragma MARK: Callback<void(const std::string& /* result */)>
   // TODO: Switch to move&& constructor
   Callback_void_std__string create_Callback_void_std__string(const std::function<void(std::string)>& closure) {
     return Callback_void_std__string::make(closure);
+  }
+  void callSync_Callback_void_std__string(const Callback_void_std__string& callback, std::string result) {
+    callback.callSync(result);
   }
   
   // pragma MARK: Callback<void()>
@@ -93,11 +105,17 @@ namespace margelo::nitro::networking::bridge::swift {
   Callback_void create_Callback_void(const std::function<void()>& closure) {
     return Callback_void::make(closure);
   }
+  void callSync_Callback_void(const Callback_void& callback) {
+    callback.callSync();
+  }
   
   // pragma MARK: Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
   // TODO: Switch to move&& constructor
   Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const std::function<void(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_)>& closure) {
     return Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_::make(closure);
+  }
+  void callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+    callback.callSync(data.variant);
   }
 
 } // namespace margelo::nitro::networking::bridge::swift

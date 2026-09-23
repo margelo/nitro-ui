@@ -109,7 +109,7 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
   private typealias bridge = ${bridgeNamespace}
 
   public func callSync(_ arguments: (${parameterTypes.join(', ')})) -> ${returnType} {
-    let __result = self.__callSync(${indent(swiftParamsToCpp, '    ')})
+    let __result = bridge.callSync_${functionType.specializationName}(self, ${indent(swiftParamsToCpp, '    ')})
     return ${indent(cppResultToSwift, '    ')}
   }
 

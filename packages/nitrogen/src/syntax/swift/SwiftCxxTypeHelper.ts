@@ -371,7 +371,19 @@ function createCxxFunctionSwiftHelper(type: FunctionType): SwiftCxxHelper {
     escapedName: p.escapedName,
     bridged: new SwiftCxxBridgedType(p)
   }) as const)
+  const paramsDeclaration = [`const ${name}& callback`, ...bridgedParameters.map((p) => `${p.bridged.getTypeCode('c++')} ${p.escapedName}`)]
+  const paramsForward = bridgedParameters.map((p) => p.bridged.parseFromSwiftToCpp(p.escapedName, 'c++'))
   const bridgedCppFunctionType = `${bridgedReturn.getTypeCode('c++')}(${bridgedParameters.map((p) => p.bridged.getTypeCode('c++')).join(', ')})`
+
+  let callSyncCode: string
+  if (type.returnType.kind === 'void') {
+    callSyncCode = `callback.callSync(${paramsForward.join(', ')});`
+  } else {
+    callSyncCode = `
+auto __result = callback.callSync(${paramsForward.join(', ')});
+return ${bridgedReturn.parseFromCppToSwift('__result', 'c++')};
+    `.trim()
+  }
 
   return {
     cxxType: actualType,
@@ -386,6 +398,7 @@ using ${name} = ${actualType};
 
 // TODO: Switch to move&& constructor
 ${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure);
+${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')});
     `.trim(),
       requiredIncludes: [
         {
@@ -406,6 +419,9 @@ ${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure);
 // TODO: Switch to move&& constructor
 ${name} create_${name}(const std::function<${bridgedCppFunctionType}>& closure) {
   return ${name}::make(closure);
+}
+${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')}) {
+  ${indent(callSyncCode, '  ')}
 }
       `.trim(),
       requiredIncludes: []

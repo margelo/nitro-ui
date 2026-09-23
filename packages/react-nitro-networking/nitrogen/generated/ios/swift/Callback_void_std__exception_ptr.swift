@@ -15,7 +15,7 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Error)) -> Void {
-    let __result = self.__callSync(arguments.toCpp())
+    let __result = bridge.callSync_Callback_void_std__exception_ptr(self, arguments.toCpp())
     return 
   }
 
