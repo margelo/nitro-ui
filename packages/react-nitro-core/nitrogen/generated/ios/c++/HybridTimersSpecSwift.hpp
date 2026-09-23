@@ -14,6 +14,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 
 
 
+#include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
@@ -66,7 +67,7 @@ namespace margelo::nitro::core {
 
   public:
     // Methods
-    inline double setTimeout(const std::function<void()>& callback, double ms) override {
+    inline double setTimeout(const Callback<void()>& callback, double ms) override {
       auto __result = _swiftPart.setTimeout(callback, std::forward<decltype(ms)>(ms));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -80,7 +81,7 @@ namespace margelo::nitro::core {
         std::rethrow_exception(__result.error());
       }
     }
-    inline double setInterval(const std::function<void()>& callback, double ms) override {
+    inline double setInterval(const Callback<void()>& callback, double ms) override {
       auto __result = _swiftPart.setInterval(callback, std::forward<decltype(ms)>(ms));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

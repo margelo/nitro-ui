@@ -15,10 +15,10 @@ public protocol HybridWebSocketSpec_protocol: HybridObject {
   // Methods
   func send(data: Variant_ArrayBuffer_String) throws -> Promise<Void>
   func close() throws -> Void
-  func addOnOpenedListener(listener: @escaping () -> Void) throws -> ListenerSubscription
-  func addOnMessageReceivedListener(listener: @escaping (_ data: Variant_ArrayBuffer_String) -> Void) throws -> ListenerSubscription
-  func addOnClosedListener(listener: @escaping () -> Void) throws -> ListenerSubscription
-  func addOnErrorListener(listener: @escaping (_ error: Error) -> Void) throws -> ListenerSubscription
+  func addOnOpenedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
+  func addOnMessageReceivedListener(listener: any Callback<(_ data: Variant_ArrayBuffer_String), Void>) throws -> ListenerSubscription
+  func addOnClosedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
+  func addOnErrorListener(listener: any Callback<(_ error: Error), Void>) throws -> ListenerSubscription
 }
 
 public extension HybridWebSocketSpec_protocol {

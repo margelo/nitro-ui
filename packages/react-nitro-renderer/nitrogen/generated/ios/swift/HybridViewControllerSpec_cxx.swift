@@ -135,18 +135,13 @@ open class HybridViewControllerSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Func_void) -> bridge.Result_void_ {
+  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
     do {
       try self.__implementation.present(other: { () -> any HybridViewControllerSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridViewControllerSpec_(other)
         let __instance = HybridViewControllerSpec_cxx.fromUnsafe(__unsafePointer)
         return __instance.getHybridViewControllerSpec()
-      }(), animated: animated, completion: { () -> () -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void(completion)
-        return { () -> Void in
-          __wrappedFunction.call()
-        }
-      }())
+      }(), animated: animated, completion: completion)
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
@@ -155,14 +150,9 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
-  public final func dismiss(animated: Bool, completion: bridge.Func_void) -> bridge.Result_void_ {
+  public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void_ {
     do {
-      try self.__implementation.dismiss(animated: animated, completion: { () -> () -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void(completion)
-        return { () -> Void in
-          __wrappedFunction.call()
-        }
-      }())
+      try self.__implementation.dismiss(animated: animated, completion: completion)
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
@@ -182,14 +172,9 @@ open class HybridViewControllerSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Func_void) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Callback_void) -> bridge.Result_ListenerSubscription_ {
     do {
-      let __result = try self.__implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in __item }), onPress: { () -> () -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void(onPress)
-        return { () -> Void in
-          __wrappedFunction.call()
-        }
-      }())
+      let __result = try self.__implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in __item }), onPress: onPress)
       let __resultCpp = __result
       return bridge.create_Result_ListenerSubscription_(__resultCpp)
     } catch (let __error) {

@@ -127,14 +127,9 @@ open class HybridTimersSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func setTimeout(callback: bridge.Func_void, ms: Double) -> bridge.Result_double_ {
+  public final func setTimeout(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double_ {
     do {
-      let __result = try self.__implementation.setTimeout(callback: { () -> () -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void(callback)
-        return { () -> Void in
-          __wrappedFunction.call()
-        }
-      }(), ms: ms)
+      let __result = try self.__implementation.setTimeout(callback: callback, ms: ms)
       let __resultCpp = __result
       return bridge.create_Result_double_(__resultCpp)
     } catch (let __error) {
@@ -155,14 +150,9 @@ open class HybridTimersSpec_cxx {
   }
   
   @inline(__always)
-  public final func setInterval(callback: bridge.Func_void, ms: Double) -> bridge.Result_double_ {
+  public final func setInterval(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double_ {
     do {
-      let __result = try self.__implementation.setInterval(callback: { () -> () -> Void in
-        let __wrappedFunction = bridge.wrap_Func_void(callback)
-        return { () -> Void in
-          __wrappedFunction.call()
-        }
-      }(), ms: ms)
+      let __result = try self.__implementation.setInterval(callback: callback, ms: ms)
       let __resultCpp = __result
       return bridge.create_Result_double_(__resultCpp)
     } catch (let __error) {

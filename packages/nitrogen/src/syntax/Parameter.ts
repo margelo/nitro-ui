@@ -63,11 +63,7 @@ export class Parameter implements CodeNode {
         }
         return `${cppType} ${name}`
       case 'swift':
-        let flags = ''
-        if (this.type.kind === 'function') {
-          flags = '@escaping '
-        }
-        return `${name}: ${flags + this.type.getCode('swift')}`
+        return `${name}: ${this.type.getCode('swift')}`
       case 'kotlin':
         return `${name}: ${this.type.getCode('kotlin')}`
       default:

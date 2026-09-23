@@ -33,6 +33,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/Callback.hpp>
 #include <exception>
 #include <functional>
 #include <memory>
@@ -43,27 +44,11 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
  */
 namespace margelo::nitro::core::bridge::swift {
 
-  // pragma MARK: std::function<void(double /* timestamp */)>
+  // pragma MARK: Callback<void(double /* timestamp */)>
   /**
-   * Specialized version of `std::function<void(double)>`.
+   * Specialized version of `Callback<void(double)>`.
    */
-  using Func_void_double = std::function<void(double /* timestamp */)>;
-  /**
-   * Wrapper class for a `std::function<void(double / * timestamp * /)>`, this can be used from Swift.
-   */
-  class Func_void_double_Wrapper final {
-  public:
-    explicit Func_void_double_Wrapper(std::function<void(double /* timestamp */)>&& func): _function(std::make_unique<std::function<void(double /* timestamp */)>>(std::move(func))) {}
-    inline void call(double timestamp) const noexcept {
-      _function->operator()(timestamp);
-    }
-  private:
-    std::unique_ptr<std::function<void(double /* timestamp */)>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void_double create_Func_void_double(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_double_Wrapper wrap_Func_void_double(Func_void_double value) noexcept {
-    return Func_void_double_Wrapper(std::move(value));
-  }
+  using Callback_void_double = Callback<void(double /* timestamp */)>;
   
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   /**
@@ -119,27 +104,11 @@ namespace margelo::nitro::core::bridge::swift {
   using std__weak_ptr_HybridPerformanceSpec_ = std::weak_ptr<HybridPerformanceSpec>;
   inline std__weak_ptr_HybridPerformanceSpec_ weakify_std__shared_ptr_HybridPerformanceSpec_(const std::shared_ptr<HybridPerformanceSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: std::function<void()>
+  // pragma MARK: Callback<void()>
   /**
-   * Specialized version of `std::function<void()>`.
+   * Specialized version of `Callback<void()>`.
    */
-  using Func_void = std::function<void()>;
-  /**
-   * Wrapper class for a `std::function<void()>`, this can be used from Swift.
-   */
-  class Func_void_Wrapper final {
-  public:
-    explicit Func_void_Wrapper(std::function<void()>&& func): _function(std::make_unique<std::function<void()>>(std::move(func))) {}
-    inline void call() const noexcept {
-      _function->operator()();
-    }
-  private:
-    std::unique_ptr<std::function<void()>> _function;
-  } SWIFT_NONCOPYABLE;
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept;
-  inline Func_void_Wrapper wrap_Func_void(Func_void value) noexcept {
-    return Func_void_Wrapper(std::move(value));
-  }
+  using Callback_void = Callback<void()>;
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>
   /**

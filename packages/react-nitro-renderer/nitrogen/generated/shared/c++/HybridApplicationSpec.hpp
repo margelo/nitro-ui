@@ -24,6 +24,7 @@ namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 #include "HybridViewControllerSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
+#include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 
 namespace margelo::nitro::renderer {
@@ -59,7 +60,7 @@ namespace margelo::nitro::renderer {
       // Methods
       virtual std::shared_ptr<HybridViewControllerSpec> createViewController() = 0;
       virtual std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) = 0;
-      virtual void registerRoot(const std::function<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;
+      virtual void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;
 
     protected:
       // Hybrid Setup

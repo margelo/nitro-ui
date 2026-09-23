@@ -13,9 +13,9 @@ public protocol HybridTimersSpec_protocol: HybridObject {
   
 
   // Methods
-  func setTimeout(callback: @escaping () -> Void, ms: Double) throws -> Double
+  func setTimeout(callback: any Callback<(), Void>, ms: Double) throws -> Double
   func clearTimeout(id: Double) throws -> Void
-  func setInterval(callback: @escaping () -> Void, ms: Double) throws -> Double
+  func setInterval(callback: any Callback<(), Void>, ms: Double) throws -> Double
   func clearInterval(id: Double) throws -> Void
 }
 

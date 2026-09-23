@@ -13,7 +13,7 @@ public protocol HybridAnimationFrameSchedulerSpec_protocol: HybridObject {
   
 
   // Methods
-  func requestAnimationFrame(callback: @escaping (_ timestamp: Double) -> Void) throws -> Double
+  func requestAnimationFrame(callback: any Callback<(_ timestamp: Double), Void>) throws -> Double
   func cancelAnimationFrame(id: Double) throws -> Void
 }
 

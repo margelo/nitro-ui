@@ -23,6 +23,7 @@ namespace margelo::nitro::networking { struct ListenerSubscription; }
 #include <variant>
 #include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 #include "ListenerSubscription.hpp"
+#include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 #include <exception>
 
@@ -90,7 +91,7 @@ namespace margelo::nitro::networking {
         std::rethrow_exception(__result.error());
       }
     }
-    inline ListenerSubscription addOnOpenedListener(const std::function<void()>& listener) override {
+    inline ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override {
       auto __result = _swiftPart.addOnOpenedListener(listener);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -98,7 +99,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline ListenerSubscription addOnMessageReceivedListener(const std::function<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>& listener) override {
+    inline ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>& listener) override {
       auto __result = _swiftPart.addOnMessageReceivedListener(listener);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -106,7 +107,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline ListenerSubscription addOnClosedListener(const std::function<void()>& listener) override {
+    inline ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override {
       auto __result = _swiftPart.addOnClosedListener(listener);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -114,7 +115,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline ListenerSubscription addOnErrorListener(const std::function<void(const std::exception_ptr& /* error */)>& listener) override {
+    inline ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override {
       auto __result = _swiftPart.addOnErrorListener(listener);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

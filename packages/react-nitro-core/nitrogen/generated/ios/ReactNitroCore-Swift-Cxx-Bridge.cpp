@@ -17,14 +17,6 @@
 
 namespace margelo::nitro::core::bridge::swift {
 
-  // pragma MARK: std::function<void(double /* timestamp */)>
-  Func_void_double create_Func_void_double(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroCore::Func_void_double::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)](double timestamp) mutable -> void {
-      swiftClosure.call(timestamp);
-    };
-  }
-  
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   std::shared_ptr<HybridAnimationFrameSchedulerSpec> create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL swiftUnsafePointer) noexcept {
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx swiftPart = ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(swiftUnsafePointer);
@@ -71,14 +63,6 @@ namespace margelo::nitro::core::bridge::swift {
     #endif
     ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart = swiftWrapper->getSwiftPart();
     return swiftPart.toUnsafe();
-  }
-  
-  // pragma MARK: std::function<void()>
-  Func_void create_Func_void(void* NON_NULL swiftClosureWrapper) noexcept {
-    auto swiftClosure = ReactNitroCore::Func_void::fromUnsafe(swiftClosureWrapper);
-    return [swiftClosure = std::move(swiftClosure)]() mutable -> void {
-      swiftClosure.call();
-    };
   }
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>

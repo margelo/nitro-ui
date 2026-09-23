@@ -23,6 +23,7 @@ namespace margelo::nitro::core { class HybridTimersSpec; }
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesCxx/Callback.hpp>
 #include <exception>
 #include <functional>
 #include <memory>

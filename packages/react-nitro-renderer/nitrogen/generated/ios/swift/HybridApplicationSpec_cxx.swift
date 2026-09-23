@@ -165,22 +165,9 @@ open class HybridApplicationSpec_cxx {
   }
   
   @inline(__always)
-  public final func registerRoot(onSceneCreated: bridge.Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
+  public final func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void_ {
     do {
-      try self.__implementation.registerRoot(onSceneCreated: { () -> ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
-        let __wrappedFunction = bridge.wrap_Func_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(onSceneCreated)
-        return { (__scene: (any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
-          let __result = __wrappedFunction.call({ () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
-            let __cxxWrapped = __scene.getCxxWrapper()
-            return __cxxWrapped.getCxxPart()
-          }())
-          return { () -> any HybridWindowSpec in
-            let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(__result)
-            let __instance = HybridWindowSpec_cxx.fromUnsafe(__unsafePointer)
-            return __instance.getHybridWindowSpec()
-          }()
-        }
-      }())
+      try self.__implementation.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.create_Result_void_()
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
