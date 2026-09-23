@@ -12,7 +12,7 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void = margelo.nitro.networking.bridge.swift.Callback_void
 
 extension Callback_void: Callback<(), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: ()) -> Void {
     // TODO: Not yet implemented!
@@ -36,7 +36,8 @@ extension Callback_void: Callback<(), Void> {
 }
 
 extension Callback<(), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
+
   func toCpp() -> Callback_void {
     if let self = self as? Callback_void {
       return self

@@ -21,7 +21,7 @@ public extension ListenerSubscription {
    * Create a new instance of `ListenerSubscription`.
    */
   init(remove: any Callback<(), Void>) {
-    self.init(remove)
+    self.init(remove.toCpp())
   }
 
   @inline(__always)

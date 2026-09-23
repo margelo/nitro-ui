@@ -12,7 +12,7 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__exception_ptr = margelo.nitro.networking.bridge.swift.Callback_void_std__exception_ptr
 
 extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (Error)) -> Void {
     // TODO: Not yet implemented!
@@ -38,7 +38,8 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
 }
 
 extension Callback<(Error), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
+
   func toCpp() -> Callback_void_std__exception_ptr {
     if let self = self as? Callback_void_std__exception_ptr {
       return self

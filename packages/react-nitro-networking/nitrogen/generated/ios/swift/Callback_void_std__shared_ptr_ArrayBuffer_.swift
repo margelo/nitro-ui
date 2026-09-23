@@ -12,7 +12,7 @@ import ReactNitroNetworkingAppleCxx
 public typealias Callback_void_std__shared_ptr_ArrayBuffer_ = margelo.nitro.networking.bridge.swift.Callback_void_std__shared_ptr_ArrayBuffer_
 
 extension Callback_void_std__shared_ptr_ArrayBuffer_: Callback<(ArrayBuffer), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func callSync(_ arguments: (ArrayBuffer)) -> Void {
     // TODO: Not yet implemented!
@@ -38,7 +38,8 @@ extension Callback_void_std__shared_ptr_ArrayBuffer_: Callback<(ArrayBuffer), Vo
 }
 
 extension Callback<(ArrayBuffer), Void> {
-  typealias bridge = margelo.nitro.networking.bridge.swift
+  private typealias bridge = margelo.nitro.networking.bridge.swift
+
   func toCpp() -> Callback_void_std__shared_ptr_ArrayBuffer_ {
     if let self = self as? Callback_void_std__shared_ptr_ArrayBuffer_ {
       return self

@@ -840,7 +840,7 @@ case .${label}(let __value):
       case 'function': {
         switch (language) {
           case 'swift':
-            return swiftParameterName
+            return `${swiftParameterName}.toCpp()`
           default:
             return swiftParameterName
         }

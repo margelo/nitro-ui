@@ -74,7 +74,7 @@ private:
   explicit InlineCallback(std::variant<NativeCallback, JSCallback>&& impl): _impl(std::move(impl)) {}
 
 public:
-  [[nodiscard]] R call(Args... args) const {
+  [[nodiscard]] R call(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
@@ -167,7 +167,7 @@ public:
   }
   
 public:
-  [[nodiscard]] R callSync(Args... args) const {
+  [[nodiscard]] R callSync(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
@@ -178,7 +178,7 @@ public:
     return jsCallback.callSync(std::forward<Args>(args)...);
   }
   
-  [[nodiscard]] std::shared_ptr<Promise<R>> callAsync(Args... args) const {
+  [[nodiscard]] std::shared_ptr<Promise<R>> callAsync(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       if constexpr (std::is_void_v<R>) {
@@ -195,7 +195,7 @@ public:
     return jsCallback.callAsync(std::forward<Args>(args)...);
   }
   
-  void callAndForget(Args... args) const {
+  void callAndForget(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       return (*nativeCallback)(std::forward<Args>(args)...);
