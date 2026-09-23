@@ -415,7 +415,7 @@ inline ${name} create_${name}(${param} value) noexcept {
   })
   const getFunctions = type.variants.map((t, i) => {
     return `
-inline ${t.getCode('c++')} get_${i}() const noexcept {
+inline ${t.getCode('c++')} get_${name}_${i}(const ${name}& variant) noexcept {
   return std::get<${i}>(variant);
 }`.trim()
   })
@@ -431,18 +431,9 @@ inline ${t.getCode('c++')} get_${i}() const noexcept {
  * std::variant cannot be used in Swift because of a Swift bug.
  * Not even specializing it works. So we create a wrapper struct.
  */
-struct ${name} final {
-  ${actualType} variant;
-  ${name}(${actualType} variant): variant(variant) { }
-  operator ${actualType}() const noexcept {
-    return variant;
-  }
-  inline size_t index() const noexcept {
-    return variant.index();
-  }
-  ${indent(getFunctions.join('\n'), '  ')}
-};
+using ${name} = ${actualType};
 ${createFunctions.join('\n')}
+${getFunctions.join('\n')}
         `.trim(),
 
       requiredIncludes: [

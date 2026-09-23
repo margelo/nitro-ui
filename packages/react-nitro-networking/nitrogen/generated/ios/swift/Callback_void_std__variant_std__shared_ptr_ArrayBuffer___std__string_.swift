@@ -36,10 +36,10 @@ extension Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_:
         let __variant = data
         switch __variant.index() {
           case 0:
-            let __actual = __variant.get_0()
+            let __actual = bridge.get_std__variant_std__shared_ptr_ArrayBuffer___std__string__0(__variant)
             return .first(ArrayBuffer(__actual))
           case 1:
-            let __actual = __variant.get_1()
+            let __actual = bridge.get_std__variant_std__shared_ptr_ArrayBuffer___std__string__1(__variant)
             return .second(String(__actual))
           default:
             fatalError("Variant can never have index \(__variant.index())!")
@@ -61,10 +61,10 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
           let __variant = data
           switch __variant.index() {
             case 0:
-              let __actual = __variant.get_0()
+              let __actual = bridge.get_std__variant_std__shared_ptr_ArrayBuffer___std__string__0(__variant)
               return .first(ArrayBuffer(__actual))
             case 1:
-              let __actual = __variant.get_1()
+              let __actual = bridge.get_std__variant_std__shared_ptr_ArrayBuffer___std__string__1(__variant)
               return .second(String(__actual))
             default:
               fatalError("Variant can never have index \(__variant.index())!")

@@ -570,7 +570,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
             const parse = wrapping.parseFromCppToSwift('__actual', 'swift')
             return `
 case ${i}:
-  let __actual = __variant.get_${i}()
+  let __actual = bridge.get_${bridge.specializationName}_${i}(__variant)
   return .${label}(${indent(parse, '  ')})`.trim()
           })
           .join('\n')
