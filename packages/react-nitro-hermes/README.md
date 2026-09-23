@@ -2,7 +2,7 @@
 
 An Apple Swift package that builds **Hermes V1 `260318099.0.3`** and its matching
 JSI implementation directly from the `hermes/` Git submodule. Requires Swift 6.4
-(Xcode 27), and supports iOS 15+ and macOS 12+ on 64-bit Apple architectures.
+(Xcode 27), and supports iOS 16+ and macOS 12+ on 64-bit Apple architectures.
 
 The `Hermes` library product includes the JavaScript compiler and VM, Hades GC,
 Unicode support, and Apple's `Intl` implementation. It can evaluate JavaScript
