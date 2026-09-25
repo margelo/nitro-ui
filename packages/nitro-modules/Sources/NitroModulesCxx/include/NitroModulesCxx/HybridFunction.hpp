@@ -241,17 +241,17 @@ private:
       }
       throw jsi::JSError(runtime, "Cannot " + getHybridFuncDebugInfo<THybrid>(funcKind, funcName) +
                                       " - `this` has a NativeState, but it's the wrong type!");
-    }
-
-    // Abstract specs and other extensible receivers still need to accept derived objects.
-    std::shared_ptr<THybrid> hybridInstance = std::dynamic_pointer_cast<THybrid>(nativeState);
+    } else {
+      // Abstract specs and other extensible receivers still need to accept derived objects.
+      std::shared_ptr<THybrid> hybridInstance = std::dynamic_pointer_cast<THybrid>(nativeState);
 #ifdef NITRO_DEBUG
-    if (hybridInstance == nullptr) [[unlikely]] {
-      throw jsi::JSError(runtime, "Cannot " + getHybridFuncDebugInfo<THybrid>(funcKind, funcName) +
-                                      " - `this` has a NativeState, but it's the wrong type!");
-    }
+      if (hybridInstance == nullptr) [[unlikely]] {
+        throw jsi::JSError(runtime, "Cannot " + getHybridFuncDebugInfo<THybrid>(funcKind, funcName) +
+                                        " - `this` has a NativeState, but it's the wrong type!");
+      }
 #endif
-    return hybridInstance;
+      return hybridInstance;
+    }
   }
 
 private:
