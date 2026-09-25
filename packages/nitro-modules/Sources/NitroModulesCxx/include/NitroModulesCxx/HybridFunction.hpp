@@ -235,12 +235,12 @@ private:
       // A final receiver must be the complete object. Validate its exact type, then recover
       // its address without searching the inheritance hierarchy, even through virtual bases.
       jsi::NativeState* nativePointer = nativeState.get();
-      if (nativePointer != nullptr && typeid(*nativePointer) == typeid(THybrid)) [[likely]] {
-        auto* pointer = static_cast<THybrid*>(dynamic_cast<void*>(nativePointer));
-        return std::shared_ptr<THybrid>(std::move(nativeState), pointer);
+      if (nativePointer == nullptr || typeid(*nativePointer) != typeid(THybrid)) [[unlikely]] {
+        throw jsi::JSError(runtime, "Cannot " + getHybridFuncDebugInfo<THybrid>(funcKind, funcName) +
+                                        " - `this` has a NativeState, but it's the wrong type!");
       }
-      throw jsi::JSError(runtime, "Cannot " + getHybridFuncDebugInfo<THybrid>(funcKind, funcName) +
-                                      " - `this` has a NativeState, but it's the wrong type!");
+      auto* pointer = static_cast<THybrid*>(dynamic_cast<void*>(nativePointer));
+      return std::shared_ptr<THybrid>(std::move(nativeState), pointer);
     } else {
       // Abstract specs and other extensible receivers still need to accept derived objects.
       std::shared_ptr<THybrid> hybridInstance = std::dynamic_pointer_cast<THybrid>(nativeState);
