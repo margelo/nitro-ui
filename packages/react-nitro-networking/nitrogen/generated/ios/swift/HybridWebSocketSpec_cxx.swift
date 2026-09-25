@@ -150,7 +150,7 @@ open class HybridWebSocketSpec_cxx {
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_void___(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_Promise_void___(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
@@ -173,7 +173,7 @@ open class HybridWebSocketSpec_cxx {
     do {
       let __result = try self.__implementation.addOnOpenedListener(listener: listener)
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
@@ -185,7 +185,7 @@ open class HybridWebSocketSpec_cxx {
     do {
       let __result = try self.__implementation.addOnMessageReceivedListener(listener: listener)
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
@@ -197,7 +197,7 @@ open class HybridWebSocketSpec_cxx {
     do {
       let __result = try self.__implementation.addOnClosedListener(listener: listener)
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)
@@ -209,7 +209,7 @@ open class HybridWebSocketSpec_cxx {
     do {
       let __result = try self.__implementation.addOnErrorListener(listener: listener)
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)

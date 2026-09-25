@@ -102,8 +102,8 @@ namespace margelo::nitro::networking::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>
   using Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ = Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>;
-  inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(const std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>::withValue(value);
+  inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> value) noexcept {
+    return Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>::withError(error);
@@ -111,8 +111,8 @@ namespace margelo::nitro::networking::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<HybridWebSocketSpec>>
   using Result_std__shared_ptr_HybridWebSocketSpec__ = Result<std::shared_ptr<HybridWebSocketSpec>>;
-  inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::shared_ptr<HybridWebSocketSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridWebSocketSpec>>::withValue(value);
+  inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(std::shared_ptr<HybridWebSocketSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridWebSocketSpec>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_HybridWebSocketSpec__ create_Result_std__shared_ptr_HybridWebSocketSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridWebSocketSpec>>::withError(error);
@@ -169,8 +169,8 @@ namespace margelo::nitro::networking::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>
   using Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ = Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>;
-  inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(const std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withValue(value);
+  inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> value) noexcept {
+    return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withError(error);
@@ -178,8 +178,8 @@ namespace margelo::nitro::networking::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
   using Result_std__shared_ptr_Promise_std__string___ = Result<std::shared_ptr<Promise<std::string>>>;
-  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::shared_ptr<Promise<std::string>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<std::string>>>::withValue(value);
+  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(std::shared_ptr<Promise<std::string>> value) noexcept {
+    return Result<std::shared_ptr<Promise<std::string>>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
@@ -252,8 +252,8 @@ namespace margelo::nitro::networking::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<Promise<void>>>
   using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::shared_ptr<Promise<void>>& value) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withValue(value);
+  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(std::shared_ptr<Promise<void>> value) noexcept {
+    return Result<std::shared_ptr<Promise<void>>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<Promise<void>>>::withError(error);
@@ -270,8 +270,8 @@ namespace margelo::nitro::networking::bridge::swift {
   
   // pragma MARK: Result<ListenerSubscription>
   using Result_ListenerSubscription_ = Result<ListenerSubscription>;
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const ListenerSubscription& value) noexcept {
-    return Result<ListenerSubscription>::withValue(value);
+  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(ListenerSubscription value) noexcept {
+    return Result<ListenerSubscription>::withValue(std::move(value));
   }
   inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
     return Result<ListenerSubscription>::withError(error);

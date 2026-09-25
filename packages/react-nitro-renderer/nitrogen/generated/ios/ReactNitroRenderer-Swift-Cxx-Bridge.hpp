@@ -149,8 +149,8 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<HybridViewControllerSpec>>
   using Result_std__shared_ptr_HybridViewControllerSpec__ = Result<std::shared_ptr<HybridViewControllerSpec>>;
-  inline Result_std__shared_ptr_HybridViewControllerSpec__ create_Result_std__shared_ptr_HybridViewControllerSpec__(const std::shared_ptr<HybridViewControllerSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridViewControllerSpec>>::withValue(value);
+  inline Result_std__shared_ptr_HybridViewControllerSpec__ create_Result_std__shared_ptr_HybridViewControllerSpec__(std::shared_ptr<HybridViewControllerSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridViewControllerSpec>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_HybridViewControllerSpec__ create_Result_std__shared_ptr_HybridViewControllerSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridViewControllerSpec>>::withError(error);
@@ -158,8 +158,8 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<HybridWindowSpec>>
   using Result_std__shared_ptr_HybridWindowSpec__ = Result<std::shared_ptr<HybridWindowSpec>>;
-  inline Result_std__shared_ptr_HybridWindowSpec__ create_Result_std__shared_ptr_HybridWindowSpec__(const std::shared_ptr<HybridWindowSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridWindowSpec>>::withValue(value);
+  inline Result_std__shared_ptr_HybridWindowSpec__ create_Result_std__shared_ptr_HybridWindowSpec__(std::shared_ptr<HybridWindowSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridWindowSpec>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_HybridWindowSpec__ create_Result_std__shared_ptr_HybridWindowSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridWindowSpec>>::withError(error);
@@ -257,8 +257,8 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<HybridViewSpec>>
   using Result_std__shared_ptr_HybridViewSpec__ = Result<std::shared_ptr<HybridViewSpec>>;
-  inline Result_std__shared_ptr_HybridViewSpec__ create_Result_std__shared_ptr_HybridViewSpec__(const std::shared_ptr<HybridViewSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridViewSpec>>::withValue(value);
+  inline Result_std__shared_ptr_HybridViewSpec__ create_Result_std__shared_ptr_HybridViewSpec__(std::shared_ptr<HybridViewSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridViewSpec>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_HybridViewSpec__ create_Result_std__shared_ptr_HybridViewSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridViewSpec>>::withError(error);
@@ -266,8 +266,8 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // pragma MARK: Result<std::shared_ptr<HybridLabelSpec>>
   using Result_std__shared_ptr_HybridLabelSpec__ = Result<std::shared_ptr<HybridLabelSpec>>;
-  inline Result_std__shared_ptr_HybridLabelSpec__ create_Result_std__shared_ptr_HybridLabelSpec__(const std::shared_ptr<HybridLabelSpec>& value) noexcept {
-    return Result<std::shared_ptr<HybridLabelSpec>>::withValue(value);
+  inline Result_std__shared_ptr_HybridLabelSpec__ create_Result_std__shared_ptr_HybridLabelSpec__(std::shared_ptr<HybridLabelSpec> value) noexcept {
+    return Result<std::shared_ptr<HybridLabelSpec>>::withValue(std::move(value));
   }
   inline Result_std__shared_ptr_HybridLabelSpec__ create_Result_std__shared_ptr_HybridLabelSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridLabelSpec>>::withError(error);
@@ -309,8 +309,8 @@ namespace margelo::nitro::renderer::bridge::swift {
   
   // pragma MARK: Result<ListenerSubscription>
   using Result_ListenerSubscription_ = Result<ListenerSubscription>;
-  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const ListenerSubscription& value) noexcept {
-    return Result<ListenerSubscription>::withValue(value);
+  inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(ListenerSubscription value) noexcept {
+    return Result<ListenerSubscription>::withValue(std::move(value));
   }
   inline Result_ListenerSubscription_ create_Result_ListenerSubscription_(const std::exception_ptr& error) noexcept {
     return Result<ListenerSubscription>::withError(error);

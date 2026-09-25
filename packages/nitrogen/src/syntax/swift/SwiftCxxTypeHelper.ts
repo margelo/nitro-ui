@@ -575,13 +575,11 @@ inline ${name} ${funcName}() noexcept {
 }`.trim()
     )
   } else {
-    const typeParam = type.result.canBePassedByReference
-      ? `const ${type.result.getCode('c++')}&`
-      : type.result.getCode('c++')
+    const typeParam = type.result.getCode('c++')
     functions.push(
       `
 inline ${name} ${funcName}(${typeParam} value) noexcept {
-  return ${actualType}::withValue(${type.result.canBePassedByReference ? 'value' : 'std::move(value)'});
+  return ${actualType}::withValue(std::move(value));
 }`.trim()
     )
   }

@@ -134,7 +134,7 @@ open class HybridApplicationSpec_cxx {
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridViewControllerSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridViewControllerSpec__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_HybridViewControllerSpec__(__exceptionPtr)
@@ -157,7 +157,7 @@ open class HybridApplicationSpec_cxx {
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridWindowSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridWindowSpec__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_HybridWindowSpec__(__exceptionPtr)

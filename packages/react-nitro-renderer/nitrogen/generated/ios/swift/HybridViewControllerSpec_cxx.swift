@@ -176,7 +176,7 @@ open class HybridViewControllerSpec_cxx {
     do {
       let __result = try self.__implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in __item }), onPress: onPress)
       let __resultCpp = __result
-      return bridge.create_Result_ListenerSubscription_(__resultCpp)
+      return bridge.create_Result_ListenerSubscription_(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_ListenerSubscription_(__exceptionPtr)

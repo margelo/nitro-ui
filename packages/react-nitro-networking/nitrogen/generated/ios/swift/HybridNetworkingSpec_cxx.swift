@@ -141,7 +141,7 @@ open class HybridNetworkingSpec_cxx {
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(__exceptionPtr)
@@ -156,7 +156,7 @@ open class HybridNetworkingSpec_cxx {
         let __cxxWrapped = __result.getCxxWrapper()
         return __cxxWrapped.getCxxPart()
       }()
-      return bridge.create_Result_std__shared_ptr_HybridWebSocketSpec__(__resultCpp)
+      return bridge.create_Result_std__shared_ptr_HybridWebSocketSpec__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
       return bridge.create_Result_std__shared_ptr_HybridWebSocketSpec__(__exceptionPtr)

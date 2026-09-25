@@ -539,10 +539,14 @@ function getMethodForwardImplementation(method: Method): string {
   })
   let body: string
   if (returnType.hasType) {
+    // Transfer owning C++ values into Result without copying their payload.
+    const resultValue = method.returnType.canBePassedByReference
+      ? 'consume __resultCpp'
+      : '__resultCpp'
     body = `
 let __result = try self.__implementation.${method.name}(${passParams.join(', ')})
 let __resultCpp = ${returnType.parseFromSwiftToCpp('__result', 'swift')}
-return bridge.${resultBridge.funcName}(__resultCpp)
+return bridge.${resultBridge.funcName}(${resultValue})
 `.trim()
   } else {
     body = `
