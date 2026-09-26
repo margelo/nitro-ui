@@ -27,6 +27,16 @@ BorrowingReference<T> WeakReference<T>::lock() const {
     return BorrowingReference<T>();
   }
 
+  // only acquire a strong reference if there still is one - once the last strong reference
+  // has been released (possibly on another Thread), the value is about to be deleted.
+  size_t strongRefCount = _state->strongRefCount.load();
+  do {
+    if (strongRefCount == 0) {
+      // return nullptr
+      return BorrowingReference<T>();
+    }
+  } while (!_state->strongRefCount.compare_exchange_weak(strongRefCount, strongRefCount + 1));
+
   return BorrowingReference(*this);
 }
 

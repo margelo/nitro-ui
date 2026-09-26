@@ -53,11 +53,7 @@ public:
 
     if (_state != nullptr) {
       // destroy previous pointer
-      bool shouldDestroy = _state->decrementStrongRefCount();
-      if (shouldDestroy) {
-        forceDestroyValue();
-      }
-      maybeDestroyState();
+      release();
     }
 
     _value = ref._value;
@@ -70,11 +66,27 @@ public:
     return *this;
   }
 
-private:
-  // WeakReference<T> -> BorrowingReference<T> Lock-constructor
-  explicit BorrowingReference(const WeakReference<T>& ref) : _value(ref._value), _state(ref._state) {
-    _state->strongRefCount++;
+  BorrowingReference& operator=(BorrowingReference&& ref) noexcept {
+    if (this == &ref)
+      return *this;
+
+    if (_state != nullptr) {
+      // destroy previous pointer
+      release();
+    }
+
+    _value = ref._value;
+    _state = ref._state;
+    ref._value = nullptr;
+    ref._state = nullptr;
+
+    return *this;
   }
+
+private:
+  // WeakReference<T> -> BorrowingReference<T> Lock-constructor.
+  // Adopts the strong reference that `WeakReference<T>::lock()` already acquired.
+  explicit BorrowingReference(const WeakReference<T>& ref) : _value(ref._value), _state(ref._state) {}
 
 private:
   // BorrowingReference<C> -> BorrowingReference<T> Cast-constructor
@@ -94,11 +106,7 @@ public:
     }
 
     // decrement strong ref count on destroy
-    bool shouldDestroy = _state->decrementStrongRefCount();
-    if (shouldDestroy) {
-      forceDestroyValue();
-    }
-    maybeDestroyState();
+    release();
   }
 
 public:
@@ -192,12 +200,17 @@ public:
   }
 
 private:
-  void maybeDestroyState() {
-    if (_state->strongRefCount == 0 && _state->weakRefCount == 0) {
-      // free the full memory if there are no more references at all
-      delete _state;
-      _state = nullptr;
+  void release() {
+    bool shouldDestroy = _state->decrementStrongRefCount();
+    if (shouldDestroy) {
+      // we were the last strong reference - delete the value, then drop the weak reference all strong references share
+      forceDestroyValue();
+      if (_state->decrementWeakRefCount()) {
+        // free the full memory if there are no more references at all
+        delete _state;
+      }
     }
+    _state = nullptr;
   }
 
   void forceDestroyValue() {

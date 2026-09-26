@@ -86,33 +86,47 @@ public:
 public:
   BorrowingReference<jsi::Value> makeShared(jsi::Value&& value) {
     BorrowingReference<jsi::Value> owning(new jsi::Value(std::move(value)));
-    _strongCache->_valueCache.push_back(owning.weak());
+    addToCache(_strongCache->_valueCache, owning);
     return owning;
   }
   BorrowingReference<jsi::Object> makeShared(jsi::Object&& value) {
     BorrowingReference<jsi::Object> owning(new jsi::Object(std::move(value)));
-    _strongCache->_objectCache.push_back(owning.weak());
+    addToCache(_strongCache->_objectCache, owning);
     return owning;
   }
   BorrowingReference<jsi::Function> makeShared(jsi::Function&& value) {
     BorrowingReference<jsi::Function> owning(new jsi::Function(std::move(value)));
-    _strongCache->_functionCache.push_back(owning.weak());
+    addToCache(_strongCache->_functionCache, owning);
     return owning;
   }
   BorrowingReference<jsi::WeakObject> makeShared(jsi::WeakObject&& value) {
     BorrowingReference<jsi::WeakObject> owning(new jsi::WeakObject(std::move(value)));
-    _strongCache->_weakObjectCache.push_back(owning.weak());
+    addToCache(_strongCache->_weakObjectCache, owning);
     return owning;
   }
   BorrowingReference<jsi::PropNameID> makeShared(jsi::PropNameID&& value) {
     BorrowingReference<jsi::PropNameID> owning(new jsi::PropNameID(std::move(value)));
-    _strongCache->_propNameIDCache.push_back(owning.weak());
+    addToCache(_strongCache->_propNameIDCache, owning);
     return owning;
   }
   BorrowingReference<jsi::ArrayBuffer> makeShared(jsi::ArrayBuffer&& value) {
     BorrowingReference<jsi::ArrayBuffer> owning(new jsi::ArrayBuffer(std::move(value)));
-    _strongCache->_arrayBufferCache.push_back(owning.weak());
+    addToCache(_strongCache->_arrayBufferCache, owning);
     return owning;
+  }
+
+private:
+  template <typename T>
+  static void addToCache(std::vector<WeakReference<T>>& cache, const BorrowingReference<T>& reference) {
+    if (cache.size() == cache.capacity()) [[unlikely]] {
+      // before the cache grows, remove all references whose values have already been deleted
+      std::erase_if(cache, [](const WeakReference<T>& weak) { return weak.isExpired(); });
+      if (cache.size() > cache.capacity() / 2) {
+        // most references are still alive - grow now so we don't scan the whole cache again on the next add
+        cache.reserve(cache.capacity() * 2);
+      }
+    }
+    cache.push_back(reference.weak());
   }
 
 private:
