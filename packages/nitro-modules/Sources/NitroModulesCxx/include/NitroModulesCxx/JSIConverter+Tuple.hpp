@@ -37,7 +37,7 @@ struct JSIConverter<std::tuple<Types...>> final {
   }
 
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const std::tuple<Types...>& tuple) {
-    jsi::Array array(runtime, sizeof...(Types));
+    jsi::Array array(runtime, 0);
     copyTupleItemsToArray(runtime, array, tuple, std::index_sequence_for<Types...>{});
     return array;
   }
@@ -68,9 +68,8 @@ private:
   template <std::size_t... Is>
   static inline void copyTupleItemsToArray(jsi::Runtime& runtime, jsi::Array& array, const std::tuple<Types...>& tuple,
                                            std::index_sequence<Is...>) {
-    ((array.setValueAtIndex(runtime, Is,
-                            JSIConverter<std::tuple_element_t<Is, std::tuple<Types...>>>::toJSI(runtime, std::get<Is>(tuple)))),
-     ...);
+    // Append all items with a single push(...), which is much faster than setValueAtIndex(...) on a pre-sized array.
+    array.push(runtime, {JSIConverter<std::tuple_element_t<Is, std::tuple<Types...>>>::toJSI(runtime, std::get<Is>(tuple))...});
   }
 
   template <typename T>
