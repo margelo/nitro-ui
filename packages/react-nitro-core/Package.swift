@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "ReactNitroCore",
-    platforms: [.iOS(.v16), .macOS(.v12)],
+    platforms: [.iOS(.v16), .macOS(.v13)],
     products: [
         .library(
             name: "ReactNitroCore",
