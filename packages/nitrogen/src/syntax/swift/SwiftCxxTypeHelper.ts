@@ -484,8 +484,7 @@ inline ${t.getCode('c++')} get_${i}() const noexcept {
   return std::get<${i}>(variant);
 }`.trim()
   })
-  // Keep this a struct instead of a `using` alias: Swift prints public Swift functions that take
-  // a `std::variant` alias as `std::variant<<...>>` in the generated `-Swift.h` header.
+  // TODO: Replace this to avoid the extra wrapper struct for std::variant<...> and instead use std::variant<...> directly once Swift PR https://github.com/swiftlang/swift/pull/92555 is released
   return {
     cxxType: actualType,
     cxxBridgeType: `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${name}`,
