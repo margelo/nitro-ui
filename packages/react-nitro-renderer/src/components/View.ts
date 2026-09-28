@@ -14,7 +14,7 @@ export type ViewProps = PropsWithChildren<{
 }>;
 
 const stylePropSetters: {
-  [PropName in keyof Required<ViewProps>["style"]]: (
+  [PropName in keyof Required<ViewProps>["style"]]-?: (
     view: TView,
     value: Required<ViewProps>["style"][PropName],
   ) => void;
@@ -32,8 +32,11 @@ export const View = registerView(
   {
     layout: applyYogaProps,
     style(view, styleObject) {
-      for (const propKeyUntyped in styleObject) {
-        const propKey = propKeyUntyped as keyof typeof styleObject;
+      // TODO: this might come equal to unsetting all styles, which is something we properly have to support in the future
+      if (styleObject == null) return;
+
+      let propKey: keyof typeof styleObject;
+      for (propKey in styleObject) {
         const propValue = styleObject[propKey];
         const setter = stylePropSetters[propKey]!; // TODO(PR): why is this optional?
         setter(view, propValue)
