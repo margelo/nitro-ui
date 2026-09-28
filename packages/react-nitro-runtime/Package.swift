@@ -20,7 +20,7 @@ let package = Package(
         .target(
             name: "ReactNitroRuntimeCxx",
             dependencies: [
-                .product(name: "HermesYoga", package: "react-nitro-yoga"),
+                .product(name: "ReactNitroYoga", package: "react-nitro-yoga"),
                 .product(name: "Hermes", package: "react-nitro-hermes"),
                 .product(name: "NitroModules", package: "nitro-modules"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),

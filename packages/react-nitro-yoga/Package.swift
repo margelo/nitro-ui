@@ -13,7 +13,7 @@ let package = Package(
     platforms: [.iOS(.v16), .macOS(.v13)],
     products: [
         .library(name: "Yoga", targets: ["YogaCore"]),
-        .library(name: "HermesYoga", targets: ["HermesYoga"]),
+        .library(name: "ReactNitroYoga", targets: ["ReactNitroYoga"]),
     ],
     dependencies: [
         .package(path: "../react-nitro-hermes"),
@@ -27,13 +27,13 @@ let package = Package(
             cxxSettings: [.headerSearchPath(".")]
         ),
         .target(
-            name: "HermesYoga",
+            name: "ReactNitroYoga",
             dependencies: [
                 "YogaCore",
                 .product(name: "Hermes", package: "react-nitro-hermes"),
             ],
             path: ".",
-            sources: ["Generated/yoga.c", "Sources/HermesYoga/InstallHermesBindings.cpp"],
+            sources: ["Generated/yoga.c", "Sources/ReactNitroYoga/InstallHermesBindings.cpp"],
             publicHeadersPath: "include",
             cSettings: [
                 .define("STATIC_HERMES"),

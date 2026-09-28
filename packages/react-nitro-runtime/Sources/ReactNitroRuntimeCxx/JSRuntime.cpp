@@ -8,7 +8,7 @@
 #include "MappedFileBuffer.hpp"
 #include <NitroModulesAppleCxx/UIThreadDispatcher.hpp>
 #include <NitroModulesCxx/InstallNitro.hpp>
-#include <HermesYoga/InstallHermesBindings.hpp>
+#include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
@@ -33,7 +33,7 @@ JSRuntime::JSRuntime() {
                     .withMicrotaskQueue(true)
                     .build();
   _runtime = facebook::hermes::makeHermesRuntime(config);
-  yoga::installHermesBindings(*_runtime);
+  margelo::nitro::yoga::installHermesBindings(*_runtime);
 
   // 2. Install Nitro
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();

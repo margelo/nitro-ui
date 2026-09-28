@@ -53,7 +53,7 @@ application JavaScript uses it.
 
 - `Yoga` compiles the submodule's native C++ sources and exposes `<yoga/Yoga.h>`
   and `import yoga`. The renderer depends on this product.
-- `HermesYoga` compiles the generated C unit and the C++ runtime initializer. It
+- `ReactNitroYoga` compiles the generated C unit and the C++ runtime initializer. It
   depends on `Yoga` and `Hermes`. `ReactNitroRuntime` calls
   `margelo::nitro::yoga::installHermesBindings` for each new Hermes runtime, before
   application JavaScript runs.

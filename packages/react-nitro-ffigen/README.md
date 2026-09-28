@@ -221,7 +221,7 @@ globalThis.yoga.YGNodeFreeRecursive(node);
 ```
 
 Declare `react-nitro-yoga` as a dependency of consumers. Its Swift package
-exposes native `Yoga` separately from `HermesYoga`, which initializes the
+exposes native `Yoga` separately from `ReactNitroYoga`, which initializes the
 compiled unit in each runtime. The renderer consumes native Yoga and the public
 types; runtime creation calls the initializer in `react-nitro-yoga`.
 

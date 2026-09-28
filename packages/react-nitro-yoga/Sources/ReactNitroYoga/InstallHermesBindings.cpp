@@ -1,4 +1,4 @@
-#include <HermesYoga/InstallHermesBindings.hpp>
+#include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include "SHUnit.h"
 #include <hermes/hermes.h>
 
