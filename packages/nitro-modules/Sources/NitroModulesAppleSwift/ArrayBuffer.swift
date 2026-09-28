@@ -29,8 +29,8 @@ extension ArrayBuffer {
   /**
    * Create a new `ArrayBuffer` that wraps the given `data` of the given `size`
    * without performing a copy.
-   * When the `ArrayBuffer` is no longer used, `onDelete` will be called, in which
-   * you as a caller are responsible for deleting `data`.
+   * The caller must keep the bytes valid until `onDelete` runs after the last shared wrapper is released.
+   * The closure can free the bytes directly or capture an owner whose release handles cleanup.
    * Use `ArrayBuffer.empty()` when there are no bytes to wrap.
    */
   public static func wrap(
@@ -47,8 +47,8 @@ extension ArrayBuffer {
   /**
    * Create a new `ArrayBuffer` that wraps the given `data` of the given `size`
    * without performing a copy.
-   * When the `ArrayBuffer` is no longer used, `onDelete` will be called, in which
-   * you as a caller are responsible for deleting `data`.
+   * The caller must keep the bytes valid until `onDelete` runs after the last shared wrapper is released.
+   * The closure can free the bytes directly or capture an owner whose release handles cleanup.
    * Use `ArrayBuffer.empty()` when there are no bytes to wrap.
    */
   public static func wrap(

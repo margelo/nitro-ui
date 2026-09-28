@@ -177,12 +177,8 @@ ArrayBuffer ArrayBuffer::asOwning() const {
     NativeArrayBuffer buffer = jsArrayBuffer->asOwning();
     return ArrayBuffer(std::move(buffer));
   } else {
-    // It's a native ArrayBuffer - return as-is if already owning, otherwise copy.
-    if (isOwner()) {
-      return *this;
-    } else {
-      return ArrayBuffer::copy(*this);
-    }
+    // Native buffers already retain their storage lifetime.
+    return *this;
   }
 }
 

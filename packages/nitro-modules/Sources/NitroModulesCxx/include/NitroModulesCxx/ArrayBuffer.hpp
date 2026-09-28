@@ -71,14 +71,13 @@ private:
  * `ArrayBuffer` is not thread-safe and does not lock multi-thread access.
  *
  * `ArrayBuffer` can either be a `JSArrayBuffer`, or a `NativeArrayBuffer`.
- * - `NativeArrayBuffer`: Created from native (C++), and can either own the memory (`isOwner()`), or borrow it.
- * - `JSArrayBuffer`: Received from JS, and will only be alive for as long as the JS Runtime is actually alive.
+ * - `NativeArrayBuffer`: Retains its storage lifetime (`isOwner()`), including views that retain another owner.
+ * - `JSArrayBuffer`: Received from JS, and its storage lifetime depends on the JS Runtime and reference remaining valid.
  *
- * Also, an `ArrayBuffer` can either own its memory, or just borrow its memory.
- * - Owning = the `ArrayBuffer`'s `data()` is alive as long as the `ArrayBuffer` is alive.
- *   When this `ArrayBuffer` gets deleted, it will free the memory.
- * - Borrowed = the `ArrayBuffer`'s `data()` might be deleted at any point from an external source (e.g. the JS garbage collector).
- *   When this `ArrayBuffer` gets deleted, the memory will not be freed explicitly, as someone else owns it.
+ * Native copies share ownership: storage stays alive until the last owner releases it.
+ * Owning does not require freeing the bytes directly; a view can retain its backing storage's owner.
+ * JS-backed buffers borrow their storage lifetime. Call `asOwning()` on the JS Runtime Thread
+ * to retain the native backing storage, or copy the bytes if that is not possible.
  */
 class ArrayBuffer final {
   friend JSIConverter<ArrayBuffer, void>;
@@ -102,13 +101,15 @@ public:
   /** Returns the bytes. May be nullptr for empty buffers or invalidated JS buffers. */
   uint8_t* NULLABLE data() const [[clang::lifetimebound]];
   size_t size() const SWIFT_PRIVATE;
+  /** Whether this buffer retains its storage lifetime independently of the JS Runtime. */
   bool isOwner() const SWIFT_PRIVATE;
   ArrayBuffer asOwning() const;
 
 public:
   /**
-   * Create a new `NativeArrayBuffer` that wraps the given data (without copy) of the given size,
-   * and calls `deleteFunc` in which `data` should be deleted.
+   * Create a new `NativeArrayBuffer` that wraps the given data (without copy) of the given size.
+   * The caller must keep the bytes valid until `deleteFunc` runs after the last shared wrapper is released.
+   * The callback can delete the bytes directly or retain an owner whose release handles cleanup.
    * Use `ArrayBuffer::empty()` when there are no bytes to wrap.
    */
   static ArrayBuffer wrap(uint8_t* NON_NULL data, size_t size, DeleteFn&& deleteFunc);
