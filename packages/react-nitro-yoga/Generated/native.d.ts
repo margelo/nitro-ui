@@ -27,6 +27,7 @@ declare global {
     YGNodeLayoutGetTop: (_node: c_ptr) => number;
     YGNodeSetIsReferenceBaseline: (_node: c_ptr, _isReferenceBaseline: boolean) => void;
     YGNodeIsReferenceBaseline: (_node: c_ptr) => boolean;
+    YGNodeGetOwner: (_node: c_ptr) => c_ptr;
     YGEdgeLeft: number;
     YGEdgeTop: number;
     YGEdgeRight: number;

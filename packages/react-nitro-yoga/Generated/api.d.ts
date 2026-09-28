@@ -38,6 +38,7 @@ export interface API {
   YGNodeLayoutGetTop(_node: YGNodeConstRef): number;
   YGNodeSetIsReferenceBaseline(_node: YGNodeRef, _isReferenceBaseline: boolean): void;
   YGNodeIsReferenceBaseline(_node: YGNodeConstRef): boolean;
+  YGNodeGetOwner(_node: YGNodeRef): YGNodeRef;
   readonly YGEdgeLeft: 0;
   readonly YGEdgeTop: 1;
   readonly YGEdgeRight: 2;

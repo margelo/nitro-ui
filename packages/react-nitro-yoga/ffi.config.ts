@@ -37,5 +37,6 @@ export default {
     'YGNodeLayoutGetTop',
     'YGNodeSetIsReferenceBaseline',
     'YGNodeIsReferenceBaseline',
+    'YGNodeGetOwner',
   ],
 } satisfies TargetConfig;

@@ -39,6 +39,7 @@ static SHLegacyValue _21_call_20(SHRuntime *shr);
 static SHLegacyValue _22_call_21(SHRuntime *shr);
 static SHLegacyValue _23_call_22(SHRuntime *shr);
 static SHLegacyValue _24_call_23(SHRuntime *shr);
+static SHLegacyValue _25_call_24(SHRuntime *shr);
 // Generated/native.ts:3:1
 static SHLegacyValue _0_global(SHRuntime *shr) {
   _SH_MODEL();
@@ -60,7 +61,7 @@ static SHLegacyValue _0_global(SHRuntime *shr) {
 L0:
   ;
   locals.t0 = _sh_ljs_get_global_object(shr);
-  locals.t1 = _sh_ljs_try_get_by_id_rjs(shr,&locals.t0, get_symbols(shUnit)[62] /*globalThis*/, get_read_prop_cache(shUnit) + 0);
+  locals.t1 = _sh_ljs_try_get_by_id_rjs(shr,&locals.t0, get_symbols(shUnit)[63] /*globalThis*/, get_read_prop_cache(shUnit) + 0);
   locals.t0 = _sh_ljs_new_object_with_buffer(shr, shUnit, 0, 0);
   locals.t2 = _sh_ljs_create_closure(shr, NULL, _1_call_0, &s_function_info_table[1], shUnit);
   _sh_prstore_object(shr, &locals.t0, 0, &locals.t2);
@@ -110,7 +111,9 @@ L0:
   _sh_prstore_object(shr, &locals.t0, 22, &locals.t2);
   locals.t2 = _sh_ljs_create_closure(shr, NULL, _24_call_23, &s_function_info_table[24], shUnit);
   _sh_prstore_object(shr, &locals.t0, 23, &locals.t2);
-  _sh_ljs_put_by_id_strict_rjs(shr, shUnit, &locals.t1, get_symbols(shUnit)[63] /*yoga*/, &locals.t0, get_write_prop_cache(shUnit) + 0);
+  locals.t2 = _sh_ljs_create_closure(shr, NULL, _25_call_24, &s_function_info_table[25], shUnit);
+  _sh_prstore_object(shr, &locals.t0, 24, &locals.t2);
+  _sh_ljs_put_by_id_strict_rjs(shr, shUnit, &locals.t1, get_symbols(shUnit)[64] /*yoga*/, &locals.t0, get_write_prop_cache(shUnit) + 0);
   np0 = _sh_ljs_undefined();
   _sh_leave(shr, &locals.head, frame);
   return np0;
@@ -642,42 +645,61 @@ L0:
   _sh_leave(shr, &locals.head, frame);
   return np0;
 }
-static unsigned char s_literal_val_buffer[246] = {240,61,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,4,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,8,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,4,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,8,0,0,0,9,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,4,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,8,0,0,0,9,0,0,0,10,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,};
-static unsigned char s_obj_key_buffer[124] = {208,61,0,0,1,0,2,0,3,0,4,0,5,0,6,0,7,0,8,0,9,0,10,0,11,0,12,0,13,0,14,0,15,0,16,0,17,0,18,0,19,0,20,0,21,0,22,0,23,0,24,0,25,0,26,0,27,0,28,0,29,0,30,0,31,0,32,0,33,0,34,0,35,0,36,0,37,0,38,0,39,0,40,0,41,0,42,0,43,0,44,0,45,0,46,0,47,0,48,0,49,0,50,0,51,0,52,0,53,0,54,0,55,0,56,0,57,0,58,0,59,0,60,0,};
+// Generated/native.ts:206:3
+static SHLegacyValue _25_call_24(SHRuntime *shr) {
+  struct {
+    SHLocals head;
+  } locals;
+  _sh_check_native_stack_overflow(shr);
+  SHLegacyValue *frame = _sh_enter(shr, &locals.head, 1);
+  locals.head.count =0;
+  SHUnit *shUnit = shr->units[unit_index];
+  SHLegacyValue np0 = _sh_ljs_undefined();
+
+L0:
+  ;
+  np0 = _sh_ljs_param(frame, 1);
+  np0 = _sh_ljs_native_pointer_or_throw(shr, YGNodeGetOwner(_sh_ljs_get_native_pointer(np0)));
+  _sh_leave(shr, &locals.head, frame);
+  return np0;
+}
+static unsigned char s_literal_val_buffer[250] = {240,62,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,4,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,8,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,4,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,8,0,0,0,9,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,4,0,0,0,5,0,0,0,6,0,0,0,7,0,0,0,8,0,0,0,9,0,0,0,10,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,3,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,};
+static unsigned char s_obj_key_buffer[126] = {208,62,0,0,1,0,2,0,3,0,4,0,5,0,6,0,7,0,8,0,9,0,10,0,11,0,12,0,13,0,14,0,15,0,16,0,17,0,18,0,19,0,20,0,21,0,22,0,23,0,24,0,25,0,26,0,27,0,28,0,29,0,30,0,31,0,32,0,33,0,34,0,35,0,36,0,37,0,38,0,39,0,40,0,41,0,42,0,43,0,44,0,45,0,46,0,47,0,48,0,49,0,50,0,51,0,52,0,53,0,54,0,55,0,56,0,57,0,58,0,59,0,60,0,61,0,};
 static const SHShapeTableEntry s_obj_shape_table[] = {
-  { .key_buffer_offset = 0, .num_props = 61 },
+  { .key_buffer_offset = 0, .num_props = 62 },
 };
 
 static const SHSrcLoc s_source_locations[] = {
-  { .filename_idx = 61, .line = 0, .column = 0 },
+  { .filename_idx = 62, .line = 0, .column = 0 },
 };
 
 static SHNativeFuncInfo s_function_info_table[] = {
-  { .name_index = 64, .arg_count = 0, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 65, .arg_count = 0, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 66, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 67, .arg_count = 3, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 68, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 69, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 66, .arg_count = 0, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 67, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 68, .arg_count = 3, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 69, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 70, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 71, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 72, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 73, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 74, .arg_count = 3, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 75, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 74, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 75, .arg_count = 3, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 76, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 77, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 78, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 79, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 80, .arg_count = 4, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 81, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 82, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 83, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 80, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 81, .arg_count = 4, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 82, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 83, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 84, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 85, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
   { .name_index = 86, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 87, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
-  { .name_index = 88, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 87, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 88, .arg_count = 2, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 89, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
+  { .name_index = 90, .arg_count = 1, .prohibit_invoke = 2, .kind = 0 },
 };
 static const char s_ascii_pool[] = {
   'Y', 'G', 'N', 'o', 'd', 'e', 'N', 'e', 'w', '\0',
@@ -704,6 +726,7 @@ static const char s_ascii_pool[] = {
   'Y', 'G', 'N', 'o', 'd', 'e', 'L', 'a', 'y', 'o', 'u', 't', 'G', 'e', 't', 'T', 'o', 'p', '\0',
   'Y', 'G', 'N', 'o', 'd', 'e', 'S', 'e', 't', 'I', 's', 'R', 'e', 'f', 'e', 'r', 'e', 'n', 'c', 'e', 'B', 'a', 's', 'e', 'l', 'i', 'n', 'e', '\0',
   'Y', 'G', 'N', 'o', 'd', 'e', 'I', 's', 'R', 'e', 'f', 'e', 'r', 'e', 'n', 'c', 'e', 'B', 'a', 's', 'e', 'l', 'i', 'n', 'e', '\0',
+  'Y', 'G', 'N', 'o', 'd', 'e', 'G', 'e', 't', 'O', 'w', 'n', 'e', 'r', '\0',
   'Y', 'G', 'E', 'd', 'g', 'e', 'L', 'e', 'f', 't', '\0',
   'Y', 'G', 'E', 'd', 'g', 'e', 'T', 'o', 'p', '\0',
   'Y', 'G', 'E', 'd', 'g', 'e', 'R', 'i', 'g', 'h', 't', '\0',
@@ -769,14 +792,15 @@ static const char s_ascii_pool[] = {
   'c', 'a', 'l', 'l', '_', '2', '1', '\0',
   'c', 'a', 'l', 'l', '_', '2', '2', '\0',
   'c', 'a', 'l', 'l', '_', '2', '3', '\0',
+  'c', 'a', 'l', 'l', '_', '2', '4', '\0',
 };
 static const char16_t s_u16_pool[] = {
 };
-static const uint32_t s_strings[] = {0,9,2811728970,10,19,1353276296,30,17,781421224,48,19,779943180,68,17,2187927618,86,14,2302172033,101,19,2476209604,121,20,425657010,142,18,202944853,161,20,2581408117,182,24,2425181850,207,28,3437110449,236,24,3480175900,261,23,3254898680,285,27,1359157166,313,21,4213081591,335,21,3606202440,357,21,3120420113,379,20,1644763108,400,21,348134991,422,19,2156871111,442,18,2114269519,461,28,2405108628,490,25,1569555548,516,10,1311668438,527,9,1162616859,537,11,1021354037,549,12,3191934101,562,11,276021814,574,9,1324203792,584,16,1518182085,601,14,2173397559,616,9,1122842486,626,13,912080155,640,18,3496722288,659,15,159024786,675,16,842932080,692,21,3258094658,714,20,653823094,735,20,2353495813,756,16,2990982286,773,14,136956765,788,12,1007712525,801,11,3949044911,813,16,4064823126,830,13,330934669,844,14,3033071021,859,14,4135751597,874,15,2264172577,890,19,3544962926,910,18,160369061,929,18,3776085993,948,12,393259670,961,10,3404994504,972,21,1829559043,994,28,1221078259,1023,18,3695874959,1042,25,3122469146,1068,18,1398179256,1087,14,518187130,1102,14,2508957191,1117,0,0,1118,10,4077459857,1129,4,3840822292,1134,6,615793799,1141,6,3288097073,1148,6,3288096192,1155,6,3288095187,1162,6,3288094178,1169,6,3288093165,1176,6,3288092060,1183,6,3288091023,1190,6,3288090046,1197,6,3288089001,1204,6,3288087640,1211,7,3080834439,1219,7,3080843638,1227,7,3080844645,1235,7,3080845652,1243,7,3080846659,1251,7,3080839474,1259,7,3080840481,1267,7,3080841488,1275,7,3080842511,1283,7,3080818942,1291,7,3081893787,1299,7,3081894828,1307,7,3081895869,1315,7,3081888718,};
+static const uint32_t s_strings[] = {0,9,2811728970,10,19,1353276296,30,17,781421224,48,19,779943180,68,17,2187927618,86,14,2302172033,101,19,2476209604,121,20,425657010,142,18,202944853,161,20,2581408117,182,24,2425181850,207,28,3437110449,236,24,3480175900,261,23,3254898680,285,27,1359157166,313,21,4213081591,335,21,3606202440,357,21,3120420113,379,20,1644763108,400,21,348134991,422,19,2156871111,442,18,2114269519,461,28,2405108628,490,25,1569555548,516,14,124570310,531,10,1311668438,542,9,1162616859,552,11,1021354037,564,12,3191934101,577,11,276021814,589,9,1324203792,599,16,1518182085,616,14,2173397559,631,9,1122842486,641,13,912080155,655,18,3496722288,674,15,159024786,690,16,842932080,707,21,3258094658,729,20,653823094,750,20,2353495813,771,16,2990982286,788,14,136956765,803,12,1007712525,816,11,3949044911,828,16,4064823126,845,13,330934669,859,14,3033071021,874,14,4135751597,889,15,2264172577,905,19,3544962926,925,18,160369061,944,18,3776085993,963,12,393259670,976,10,3404994504,987,21,1829559043,1009,28,1221078259,1038,18,3695874959,1057,25,3122469146,1083,18,1398179256,1102,14,518187130,1117,14,2508957191,1132,0,0,1133,10,4077459857,1144,4,3840822292,1149,6,615793799,1156,6,3288097073,1163,6,3288096192,1170,6,3288095187,1177,6,3288094178,1184,6,3288093165,1191,6,3288092060,1198,6,3288091023,1205,6,3288090046,1212,6,3288089001,1219,6,3288087640,1226,7,3080834439,1234,7,3080843638,1242,7,3080844645,1250,7,3080845652,1258,7,3080846659,1266,7,3080839474,1274,7,3080840481,1282,7,3080841488,1290,7,3080842511,1298,7,3080818942,1306,7,3081893787,1314,7,3081894828,1322,7,3081895869,1330,7,3081888718,1338,7,3081889759,};
 #define CREATE_THIS_UNIT sh_export_yoga
 struct UnitData {
   SHUnit unit;
-  SHSymbolID symbol_data[89];
+  SHSymbolID symbol_data[91];
   SHWritePropertyCacheEntry write_prop_cache_data[1];
   SHReadPropertyCacheEntry read_prop_cache_data[1];
   SHPrivateNameCacheEntry private_name_cache_data[0];
@@ -784,7 +808,7 @@ struct UnitData {
 };
 SHUnit *CREATE_THIS_UNIT(void) {
   struct UnitData *unit_data = calloc(sizeof(struct UnitData), 1);
-  *unit_data = (struct UnitData){.unit = {.index = &unit_index,.num_symbols =89, .num_write_prop_cache_entries = 1, .num_read_prop_cache_entries = 1, .ascii_pool = s_ascii_pool, .u16_pool = s_u16_pool,.strings = s_strings, .symbols = unit_data->symbol_data,.write_prop_cache = unit_data->write_prop_cache_data,.read_prop_cache = unit_data->read_prop_cache_data, .private_name_cache = unit_data->private_name_cache_data, .obj_key_buffer = s_obj_key_buffer, .obj_key_buffer_size = 124, .literal_val_buffer = s_literal_val_buffer, .literal_val_buffer_size = 246, .obj_shape_table = s_obj_shape_table, .obj_shape_table_count = 1, .object_literal_class_cache = unit_data->object_literal_class_cache, .source_locations = s_source_locations, .source_locations_size = 1, .unit_main = _0_global, .unit_main_info = &s_function_info_table[0], .unit_name = "sh_compiled" }};
+  *unit_data = (struct UnitData){.unit = {.index = &unit_index,.num_symbols =91, .num_write_prop_cache_entries = 1, .num_read_prop_cache_entries = 1, .ascii_pool = s_ascii_pool, .u16_pool = s_u16_pool,.strings = s_strings, .symbols = unit_data->symbol_data,.write_prop_cache = unit_data->write_prop_cache_data,.read_prop_cache = unit_data->read_prop_cache_data, .private_name_cache = unit_data->private_name_cache_data, .obj_key_buffer = s_obj_key_buffer, .obj_key_buffer_size = 126, .literal_val_buffer = s_literal_val_buffer, .literal_val_buffer_size = 250, .obj_shape_table = s_obj_shape_table, .obj_shape_table_count = 1, .object_literal_class_cache = unit_data->object_literal_class_cache, .source_locations = s_source_locations, .source_locations_size = 1, .unit_main = _0_global, .unit_main_info = &s_function_info_table[0], .unit_name = "sh_compiled" }};
   return (SHUnit *)unit_data;
 }
 

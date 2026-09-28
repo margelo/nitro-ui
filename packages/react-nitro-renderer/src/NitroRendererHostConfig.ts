@@ -83,60 +83,18 @@ export function createNitroRenderer(rootView: View) {
       textInstance.text = newText;
     },
 
-    appendInitialChild(parentInstance, child) {
-      parentInstance.appendChild(child);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, 0);
-      // inserting at 0 shifts childs to the right, check if this is correct, or if we need to use YGNodeGetChildCount
-    },
+    appendInitialChild: appendChild,
 
-    appendChild(parentInstance, child) {
-      parentInstance.appendChild(child);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, 0);
-    },
+    appendChild,
 
     appendChildToContainer(container, child) {
-      container.rootView.appendChild(child);
-      const parentYogaNode = getViewYogaNode(container.rootView);
-      const childYogaNode = getViewYogaNode(child);
-      globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, 0);
+      appendChild(container.rootView, child);
     },
 
-    insertBefore(parentInstance, child, beforeChild) {
-      parentInstance.insertBefore(child, beforeChild);
-      const parentYogaNode = getViewYogaNode(parentInstance);
-      const childYogaNode = getViewYogaNode(child);
-      const beforeChildYogaNode = getViewYogaNode(beforeChild);
-      const index = globalThis.yoga.YGNodeGetChildCount(parentYogaNode);
-      for (let i = 0; i < index; i++) {
-        if (
-          globalThis.yoga.YGNodeGetChild(parentYogaNode, i) ===
-          beforeChildYogaNode
-        ) {
-          globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, i);
-          break;
-        }
-      }
-    },
+    insertBefore,
 
     insertInContainerBefore(container, child, beforeChild) {
-      container.rootView.insertBefore(child, beforeChild);
-      const parentYogaNode = getViewYogaNode(container.rootView);
-      const childYogaNode = getViewYogaNode(child);
-      const beforeChildYogaNode = getViewYogaNode(beforeChild);
-      const index = globalThis.yoga.YGNodeGetChildCount(parentYogaNode);
-      for (let i = 0; i < index; i++) {
-        if (
-          globalThis.yoga.YGNodeGetChild(parentYogaNode, i) ===
-          beforeChildYogaNode
-        ) {
-          globalThis.yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, i);
-          break;
-        }
-      }
+      insertBefore(container.rootView, child, beforeChild);
     },
 
     removeChild(parentInstance, child) {
@@ -321,6 +279,50 @@ export function createNitroRenderer(rootView: View) {
   }
 
   return createReconciler(HostConfig);
+}
+
+function appendChild(parent: View, child: View): void {
+  const parentYogaNode = getViewYogaNode(parent);
+  const childYogaNode = getViewYogaNode(child);
+
+  parent.appendChild(child);
+  detachYogaChild(parentYogaNode, childYogaNode);
+  const index = yoga.YGNodeGetChildCount(parentYogaNode);
+  yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, index);
+}
+
+function insertBefore(parent: View, child: View, beforeChild: View): void {
+  const parentYogaNode = getViewYogaNode(parent);
+  const childYogaNode = getViewYogaNode(child);
+  const beforeChildYogaNode = getViewYogaNode(beforeChild);
+  if (childYogaNode === beforeChildYogaNode) {
+    return;
+  }
+
+  const childCount = yoga.YGNodeGetChildCount(parentYogaNode);
+  let insertionIndex = 0;
+  for (let index = 0; index < childCount; index++) {
+    const sibling = yoga.YGNodeGetChild(parentYogaNode, index);
+    if (sibling === beforeChildYogaNode) {
+      parent.insertBefore(child, beforeChild);
+      detachYogaChild(parentYogaNode, childYogaNode);
+      yoga.YGNodeInsertChild(parentYogaNode, childYogaNode, insertionIndex);
+      return;
+    }
+    // Moving a child removes its old slot before the insertion takes place.
+    if (sibling !== childYogaNode) {
+      insertionIndex++;
+    }
+  }
+
+  throw new Error("Cannot insert child: beforeChild is not a child of the parent");
+}
+
+function detachYogaChild(parent: YGNodeRef, child: YGNodeRef): void {
+  const owner = yoga.YGNodeGetOwner(child);
+  if (owner === parent) {
+    yoga.YGNodeRemoveChild(parent, child);
+  }
 }
 
 const updatePropsOnView = ((view: View, type: ReconcilerElementType, props: ReconcilerProps) => {

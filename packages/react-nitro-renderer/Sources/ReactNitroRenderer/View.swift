@@ -69,11 +69,11 @@ public extension View {
     guard let child = child as? any View else {
       throw RuntimeError("Expected child to be a HybridView")
     }
-    guard let beforeChild = beforeChild as? HybridView else {
+    guard let beforeChild = beforeChild as? any View else {
       throw RuntimeError("Expected beforeChild to be a HybridView")
     }
     
-    view.insertSubview(child.view, aboveSubview: beforeChild.view)
+    view.insertSubview(child.view, belowSubview: beforeChild.view)
   }
   
   func removeChild(child: any HybridViewSpec) throws {
