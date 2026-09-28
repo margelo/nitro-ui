@@ -7,9 +7,16 @@
 
 #pragma once
 
+namespace margelo::nitro {
+template <typename T, typename Enable>
+struct JSIConverter;
+} // namespace margelo::nitro
+
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
-#include <span>
+#include <NitroModulesCxx/NitroDefines.hpp>
+#include <jsi/jsi.h>
+#include <memory>
 
 namespace margelo::nitro {
 
@@ -35,6 +42,7 @@ using NativeArrayBuffer = jsi::MutableBuffer;
  *   When this `ArrayBuffer` gets deleted, the memory will not be freed explicitly, as someone else owns it.
  */
 class ArrayBuffer final {
+  friend JSIConverter<ArrayBuffer>;
 public:
   ArrayBuffer() = delete;
   ArrayBuffer(const ArrayBuffer&) = default;
@@ -94,12 +102,9 @@ private:
  * If the JS ArrayBuffer (or its JS Runtime) have already been deleted, `data()` returns `nullptr`.
  */
 class JSArrayBuffer final {
+  friend JSIConverter<ArrayBuffer>;
 public:
-#ifdef NITRO_DEBUG
-  explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference, std::weak_ptr<Dispatcher>&& dispatcher);
-#else
   explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference);
-#endif
   ~JSArrayBuffer();
   
 public:
@@ -117,3 +122,5 @@ private:
 };
 
 } // namespace margelo::nitro
+
+#include <NitroModulesCxx/JSIConverter+ArrayBuffer.hpp>

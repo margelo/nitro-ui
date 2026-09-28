@@ -131,13 +131,12 @@ ArrayBuffer ArrayBuffer::asOwning() const {
 
 // 2. JSArrayBuffer
 
-#ifdef NITRO_DEBUG
-JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference, std::weak_ptr<Dispatcher>&& dispatcher)
-    : _runtime(runtime), _jsReference(std::move(jsReference)), _dispatcher(dispatcher) { }
-#else
 JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference)
-    : _runtime(runtime), _jsReference(std::move(jsReference)) {}
+    : _runtime(runtime), _jsReference(std::move(jsReference)) {
+#ifdef NITRO_DEBUG
+      _dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
 #endif
+    }
 
 JSArrayBuffer::~JSArrayBuffer() {}
 
