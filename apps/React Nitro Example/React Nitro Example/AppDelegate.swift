@@ -6,19 +6,15 @@
 //
 
 import ReactNitroRuntime
+import ReactNitroRenderer
 import UIKit
 
 @main
-class AppDelegate: UIResponder, UIApplicationDelegate {
-  private let runtime = JSRuntime()
+class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDelegate {
+  private var runtime = JSRuntime()
   
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-    do {
-      let result = try runtime.runJavaScript(fromFile: "main.js")
-      print("✅ JS returned:", result)
-    } catch {
-      print("❌ JS threw an error:", error)
-    }
+    runJS()
     return true
   }
 
@@ -35,7 +31,19 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // If any sessions were discarded while the application was not running, this will be called shortly after application:didFinishLaunchingWithOptions.
     // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
   }
-
-
+  
+  func reloadRuntime() {
+    // Re-create JS Runtime
+    runtime = JSRuntime()
+    runJS()
+  }
+  
+  private func runJS() {
+    do {
+      let result = try runtime.runJavaScript(fromFile: "main.js")
+      print("✅ JS returned:", result)
+    } catch {
+      print("❌ JS threw an error:", error)
+    }
+  }
 }
-

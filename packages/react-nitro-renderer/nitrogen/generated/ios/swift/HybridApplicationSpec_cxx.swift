@@ -174,4 +174,15 @@ open class HybridApplicationSpec_cxx {
       return bridge.create_Result_void_(__exceptionPtr)
     }
   }
+  
+  @inline(__always)
+  public final func reloadRuntime() -> bridge.Result_void_ {
+    do {
+      try self.__implementation.reloadRuntime()
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
 }

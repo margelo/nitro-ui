@@ -10,6 +10,7 @@ Application.registerRoot((scene) => {
 
   viewController.addOnKeyPressedListener('g', ['command'], () => {
     console.log('CMD + G pressed!')
+    Application.reloadRuntime()
   })
   viewController.view.setBackgroundColor(0xffffffff);
 

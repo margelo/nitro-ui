@@ -9,4 +9,6 @@ export interface Application extends HybridObject<{ ios: 'swift' }> {
   createViewController(): ViewController
   createWindow(scene: WindowScene, viewController: ViewController): Window
   registerRoot(onSceneCreated: (scene: WindowScene) => Window): void
+
+  reloadRuntime(): void
 }

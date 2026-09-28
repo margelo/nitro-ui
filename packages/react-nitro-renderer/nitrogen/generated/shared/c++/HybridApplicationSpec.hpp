@@ -61,6 +61,7 @@ namespace margelo::nitro::renderer {
       virtual std::shared_ptr<HybridViewControllerSpec> createViewController() = 0;
       virtual std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) = 0;
       virtual void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;
+      virtual void reloadRuntime() = 0;
 
     protected:
       // Hybrid Setup

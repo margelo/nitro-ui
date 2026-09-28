@@ -98,6 +98,12 @@ namespace margelo::nitro::renderer {
         std::rethrow_exception(__result.error());
       }
     }
+    inline void reloadRuntime() override {
+      auto __result = _swiftPart.reloadRuntime();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    }
 
   private:
     ReactNitroRenderer::HybridApplicationSpec_cxx _swiftPart;
