@@ -10,6 +10,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../react-nitro-hermes"),
+        .package(path: "../ffigen/targets/yoga"),
         .package(path: "../nitro-modules"),
         .package(path: "../react-nitro-core"),
         .package(path: "../react-nitro-networking"),
@@ -20,6 +21,7 @@ let package = Package(
             name: "ReactNitroRuntimeCxx",
             dependencies: [
                 .product(name: "Hermes", package: "react-nitro-hermes"),
+                .product(name: "HermesYoga", package: "yoga"),
                 .product(name: "NitroModules", package: "nitro-modules"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
