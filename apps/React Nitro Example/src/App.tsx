@@ -28,6 +28,17 @@ export function App() {
           backgroundColor: 0xff0000ff,
         }}
       >
+        <Text
+          layout={{
+            marginLeft: 10,
+            alignSelf: "flex-start",
+          }}
+          style={{
+            backgroundColor: 0x0000ff80,
+          }}
+        >
+          {text}
+        </Text>
         {/* Test: does the box move when the text layout changes? */}
         <View
           layout={{
@@ -38,18 +49,6 @@ export function App() {
             backgroundColor: 0x00ff00ff,
           }}
         />
-        {/* TODO: fix children order? */}
-        <Text
-          layout={{
-            alignSelf: "flex-start",
-            marginLeft: 10,
-          }}
-          style={{
-            backgroundColor: 0x0000ff80,
-          }}
-        >
-          {text}
-        </Text>
       </View>
     </View>
   );
