@@ -11,6 +11,18 @@ import NitroModulesAppleCxx
 
 public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 
+extension ArrayBuffer {
+  var size: Int {
+    return self.__size()
+  }
+  var data: UnsafeMutablePointer<UInt8> {
+    return self.__data()
+  }
+  var isOwner: Bool {
+    return self.__isOwner()
+  }
+}
+
 // pragma MARK: Wrap
 
 extension ArrayBuffer {

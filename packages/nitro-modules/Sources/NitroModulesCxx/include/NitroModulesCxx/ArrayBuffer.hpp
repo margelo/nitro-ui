@@ -86,9 +86,9 @@ public:
   /* implicit */ ArrayBuffer(NativeArrayBuffer&& nativeBuffer);
   
 public:
-  uint8_t* NON_NULL data() const SWIFT_COMPUTED_PROPERTY;
-  size_t size() const SWIFT_COMPUTED_PROPERTY;
-  bool isOwner() const SWIFT_COMPUTED_PROPERTY;
+  uint8_t* NON_NULL data() const SWIFT_PRIVATE;
+  size_t size() const SWIFT_PRIVATE;
+  bool isOwner() const SWIFT_PRIVATE;
   ArrayBuffer asOwning() const;
 
 public:
