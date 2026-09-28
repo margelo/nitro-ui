@@ -238,14 +238,14 @@ NativeArrayBuffer JSArrayBuffer::asOwning() const {
   auto dispatcher = _dispatcher.lock();
   if (!dispatcher) {
     // Dispatcher (and its Runtime) has already been deleted! ArrayBuffer is no longer safe to access.
-    return nullptr;
+    throw std::runtime_error("Cannot escape JSArrayBuffer - the Dispatcher (and jsi::Runtime) have already been deleted!");
   }
   assert(dispatcher->isOnDispatcher() && "`asOwning()` can only be accessed synchronously on the JS Thread! "
          "If you want to access it elsewhere, copy it first.");
 #endif
   if (!_jsReference) [[unlikely]] {
     // JS Part has been deleted - we cannot copy anything anymore.
-    return nullptr;
+    throw std::runtime_error("Cannot escape JSArrayBuffer - the jsi::Function has already been deleted!");
   }
   
   if (auto mutableBuffer = _jsReference->tryGetMutableBuffer(_runtime)) {
