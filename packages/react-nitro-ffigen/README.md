@@ -115,6 +115,16 @@ bun run --cwd packages/react-nitro-ffigen typecheck
 bun run --cwd packages/react-nitro-ffigen test
 ```
 
+Check individual generated files using the repository's shared TypeScript settings:
+
+```sh
+bun packages/react-nitro-ffigen/src/tsc.ts generated/native.ts
+```
+
+The check extends `config/tsconfig.json`, selects the supplied files, and disables
+emission and composite builds. Check native bindings and application consumers
+separately because they declare different types for the same runtime globals.
+
 Tests check public pointer/const/enum types, compile multiple targets using the
 shared Hermes declarations, execute C enum adapters under `-fshort-enums`, and
 verify that unsupported APIs and Clang errors are reported.

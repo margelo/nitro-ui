@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { generateBindings } from '../src/generate';
 import type { BindingOptions } from '../src/generate';
-import { tscPath as tsc } from '../src/tsc';
+import { typecheck } from '../src/tsc';
 
 const fixture = resolve(import.meta.dir, 'fixtures');
 const options: BindingOptions = {
@@ -60,8 +60,8 @@ testLibrary.test_get_width(node);
 testLibrary.test_set_enabled(node, true);
 const direction: TestDirection = testLibrary.TestForward;
 testLibrary.test_set_direction(node, direction);
-const enabled: boolean = testLibrary.test_get_enabled(node);
-const count: number = testLibrary.test_count(node);
+export const enabled: boolean = testLibrary.test_get_enabled(node);
+export const count: number = testLibrary.test_count(node);
 const config = testLibrary.test_config();
 // @ts-expect-error Configuration pointers are not node pointers.
 testLibrary.test_free(config);
@@ -74,13 +74,13 @@ testLibrary.test_set_direction(node, 1234);
 // @ts-expect-error C booleans have a boolean public API.
 testLibrary.test_set_enabled(node, 1);
 // @ts-expect-error Public types must be imported, not accessed through a global namespace.
-type LegacyNode = testLibraryTypes.TestNodeRef;
+export type LegacyNode = testLibraryTypes.TestNodeRef;
 // @ts-expect-error C type names must not leak into the global scope.
-declare const leaked: TestConfigRef;
+export declare const leaked: TestConfigRef;
 `);
   const native = join(directory, 'native.ts');
-  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', native]);
-  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', consumer]);
+  await typecheck([native]);
+  await typecheck([consumer]);
 });
 
 test('enum adapters execute correctly with short enums and macro-generated values', async () => {
@@ -123,7 +123,7 @@ test('multiple targets isolate public handles and share the package Hermes types
     const native = join(output, 'native.ts');
     sources.push(native);
   }
-  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', ...sources]);
+  await typecheck(sources);
   const consumer = join(directory, 'multiple-targets.ts');
   await writeFile(consumer, `
 import type { TestNodeRef as FirstNodeRef } from './firstLibrary/api';
@@ -135,7 +135,29 @@ secondLibrary.test_free(second);
 // @ts-expect-error Independently generated libraries have distinct pointer brands.
 secondLibrary.test_free(first);
 `);
-  run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', consumer]);
+  await typecheck([consumer]);
+});
+
+test('standalone type checks inherit the shared compiler settings', async () => {
+  const source = join(directory, 'shared-config.ts');
+  await writeFile(source, `
+export const groups = Object.groupBy([1, 2], value => value % 2);
+// @ts-expect-error Indexed array access can return undefined.
+export const first: number = [1, 2][0];
+// @ts-expect-error Browser globals are not part of the shared libraries.
+window.alert('test');
+// @ts-expect-error Bun globals are not part of the generated bindings.
+process.exit(0);
+`);
+  await typecheck([source]);
+
+  await writeFile(source, `
+export {};
+const unused = 1;
+`);
+  const operation = typecheck([source]);
+  const assertion = expect(operation);
+  await assertion.rejects.toThrow("'unused' is declared but its value is never read");
 });
 
 test.each([
