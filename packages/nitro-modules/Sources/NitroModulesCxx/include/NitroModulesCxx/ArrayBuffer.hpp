@@ -99,7 +99,8 @@ public:
   /* implicit */ ArrayBuffer(NativeArrayBuffer&& nativeBuffer);
   
 public:
-  uint8_t* NON_NULL data() const [[clang::lifetimebound]];
+  /** Returns the bytes. May be nullptr for empty buffers or invalidated JS buffers. */
+  uint8_t* NULLABLE data() const [[clang::lifetimebound]];
   size_t size() const SWIFT_PRIVATE;
   bool isOwner() const SWIFT_PRIVATE;
   ArrayBuffer asOwning() const;
@@ -108,13 +109,15 @@ public:
   /**
    * Create a new `NativeArrayBuffer` that wraps the given data (without copy) of the given size,
    * and calls `deleteFunc` in which `data` should be deleted.
+   * Use `ArrayBuffer::empty()` when there are no bytes to wrap.
    */
   static ArrayBuffer wrap(uint8_t* NON_NULL data, size_t size, DeleteFn&& deleteFunc);
   /**
    * Create a new `NativeArrayBuffer` that copies the given data of the given size
    * into a newly allocated buffer.
+   * `data` may be nullptr only when `size` is zero.
    */
-  static ArrayBuffer copy(const uint8_t* NON_NULL data, size_t size);
+  static ArrayBuffer copy(const uint8_t* NULLABLE data, size_t size);
   /**
    * Create a new `NativeArrayBuffer` that copies the given `std::vector`.
    */
@@ -131,6 +134,10 @@ public:
    * Create a new `NativeArrayBuffer` that allocates a new buffer of the given size.
    */
   static ArrayBuffer allocate(size_t size);
+  /**
+   * Create an owning, zero-length buffer without allocating byte storage.
+   */
+  static ArrayBuffer empty();
   
 private:
   std::variant<JSArrayBuffer, NativeArrayBuffer> _impl;

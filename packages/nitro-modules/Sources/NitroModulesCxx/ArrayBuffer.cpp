@@ -9,6 +9,8 @@
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
+#include <cassert>
+#include <cstring>
 #include <functional>
 #include <jsi/jsi.h>
 #include <thread>
@@ -19,9 +21,20 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
+class EmptyArrayBuffer final: public jsi::MutableBuffer {
+public:
+  uint8_t* data() override {
+    return nullptr;
+  }
+  size_t size() const override {
+    return 0;
+  }
+};
+
 class OwningArrayBuffer final: public jsi::MutableBuffer {
 public:
   OwningArrayBuffer(size_t size) {
+    assert(size > 0 && "Use EmptyArrayBuffer for zero-length buffers.");
     _data = std::make_unique_for_overwrite<uint8_t[]>(size);
     _size = size;
   }
@@ -96,7 +109,11 @@ ArrayBuffer ArrayBuffer::wrap(uint8_t* NON_NULL data, size_t size, DeleteFn&& de
   return ArrayBuffer(nativeBuffer);
 }
 
-ArrayBuffer ArrayBuffer::copy(const uint8_t* NON_NULL data, size_t size) {
+ArrayBuffer ArrayBuffer::copy(const uint8_t* NULLABLE data, size_t size) {
+  if (size == 0) {
+    return ArrayBuffer::empty();
+  }
+  assert(data != nullptr && "Non-empty ArrayBuffers require a valid data pointer.");
   auto nativeBuffer = std::make_shared<OwningArrayBuffer>(size);
   std::memcpy(nativeBuffer->data(), data, size);
   return ArrayBuffer(nativeBuffer);
@@ -116,11 +133,19 @@ ArrayBuffer ArrayBuffer::copy(const ArrayBuffer& buffer) {
 }
 
 ArrayBuffer ArrayBuffer::allocate(size_t size) {
+  if (size == 0) {
+    return ArrayBuffer::empty();
+  }
   auto nativeBuffer = std::make_shared<OwningArrayBuffer>(size);
   return ArrayBuffer(nativeBuffer);
 }
 
-uint8_t* NON_NULL ArrayBuffer::data() const {
+ArrayBuffer ArrayBuffer::empty() {
+  auto nativeBuffer = std::make_shared<EmptyArrayBuffer>();
+  return ArrayBuffer(nativeBuffer);
+}
+
+uint8_t* NULLABLE ArrayBuffer::data() const {
   if (auto* jsArrayBuffer = std::get_if<JSArrayBuffer>(&_impl)) {
     return jsArrayBuffer->data();
   } else {
@@ -233,6 +258,9 @@ NativeArrayBuffer JSArrayBuffer::asOwning() const {
   } else {
     // We have to copy
     size_t size = _jsReference->size(_runtime);
+    if (size == 0) {
+      return std::make_shared<EmptyArrayBuffer>();
+    }
     uint8_t* data = _jsReference->data(_runtime);
     auto nativeBuffer = std::make_shared<OwningArrayBuffer>(size);
     std::memcpy(nativeBuffer->data(), data, size);

@@ -15,7 +15,7 @@ public extension ArrayBuffer {
   var size: Int {
     return self.__size()
   }
-  var data: UnsafeMutablePointer<UInt8> {
+  var data: UnsafeMutablePointer<UInt8>? {
     return self.__dataUnsafe()
   }
   var isOwner: Bool {
@@ -31,12 +31,14 @@ extension ArrayBuffer {
    * without performing a copy.
    * When the `ArrayBuffer` is no longer used, `onDelete` will be called, in which
    * you as a caller are responsible for deleting `data`.
+   * Use `ArrayBuffer.empty()` when there are no bytes to wrap.
    */
   public static func wrap(
     dataWithoutCopy data: UnsafeMutablePointer<UInt8>,
     size: Int,
     onDelete delete: @escaping () -> Void
   ) -> ArrayBuffer {
+    precondition(size >= 0, "ArrayBuffer size must not be negative.")
     return ArrayBuffer.wrap(data, size, consuming: .init({
       delete()
     }))
@@ -47,6 +49,7 @@ extension ArrayBuffer {
    * without performing a copy.
    * When the `ArrayBuffer` is no longer used, `onDelete` will be called, in which
    * you as a caller are responsible for deleting `data`.
+   * Use `ArrayBuffer.empty()` when there are no bytes to wrap.
    */
   public static func wrap(
     dataWithoutCopy data: UnsafeMutableRawPointer,
@@ -67,6 +70,9 @@ extension ArrayBuffer {
    * Copy the given `Data` into a new **owning** `ArrayBuffer`.
    */
   public static func copy(data: Data) throws -> ArrayBuffer {
+    if data.isEmpty {
+      return ArrayBuffer.empty()
+    }
     return try data.withUnsafeBytes { rawPointer in
       guard let baseAddress = rawPointer.baseAddress else {
         throw RuntimeError.error(withMessage: "Cannot get baseAddress of Data!")
@@ -87,14 +93,21 @@ extension ArrayBuffer {
    *                   This flag controls that.
    */
   public func toData(copyIfNeeded: Bool) -> Data {
+    let size = self.size
+    if size == 0 {
+      return Data()
+    }
+    guard let data = self.data else {
+      preconditionFailure("Non-empty ArrayBuffers require a valid data pointer.")
+    }
     let shouldCopy = copyIfNeeded && !self.isOwner
     if shouldCopy {
       // Copy data
-      return Data.init(bytes: self.data, count: self.size)
+      return Data.init(bytes: data, count: size)
     } else {
       // Wrap data
       return Data(
-        bytesNoCopy: self.data, count: self.size,
+        bytesNoCopy: data, count: size,
         deallocator: .custom({ buffer, size in
           withExtendedLifetime(self) { }
         }))
