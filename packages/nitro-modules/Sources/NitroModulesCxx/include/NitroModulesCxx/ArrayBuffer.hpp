@@ -15,6 +15,7 @@ struct JSIConverter;
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <functional>
 #include <jsi/jsi.h>
 #include <memory>
 
@@ -43,7 +44,11 @@ class JSArrayBuffer final {
   friend JSIConverter<ArrayBuffer, void>;
 public:
   explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference);
-  ~JSArrayBuffer();
+  JSArrayBuffer(const JSArrayBuffer&) = default;
+  JSArrayBuffer(JSArrayBuffer&&) = default;
+  JSArrayBuffer& operator=(const JSArrayBuffer&) = default;
+  JSArrayBuffer& operator=(JSArrayBuffer&&) = default;
+  ~JSArrayBuffer() = default;
   
 public:
   uint8_t* NULLABLE data() const [[clang::lifetimebound]];
@@ -80,6 +85,8 @@ public:
   ArrayBuffer() = delete;
   ArrayBuffer(const ArrayBuffer&) = default;
   ArrayBuffer(ArrayBuffer&&) = default;
+  ArrayBuffer& operator=(const ArrayBuffer&) = default;
+  ArrayBuffer& operator=(ArrayBuffer&&) = default;
   ~ArrayBuffer() = default;
   
   /* implicit */ ArrayBuffer(JSArrayBuffer&& jsBuffer);

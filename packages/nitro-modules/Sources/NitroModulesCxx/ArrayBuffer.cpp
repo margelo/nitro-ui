@@ -161,8 +161,6 @@ JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::Arra
 #endif
     }
 
-JSArrayBuffer::~JSArrayBuffer() {}
-
 uint8_t* NULLABLE JSArrayBuffer::data() const {
 #ifdef NITRO_DEBUG
   auto dispatcher = _dispatcher.lock();
