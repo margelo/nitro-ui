@@ -24,7 +24,7 @@ using namespace facebook;
 
 using DeleteFn = std::function<void()>;
 class JSArrayBuffer;
-using NativeArrayBuffer = jsi::MutableBuffer;
+using NativeArrayBuffer = std::shared_ptr<jsi::MutableBuffer>;
 
 /**
  * Represents a raw byte buffer that can be read from-, and
@@ -42,7 +42,7 @@ using NativeArrayBuffer = jsi::MutableBuffer;
  *   When this `ArrayBuffer` gets deleted, the memory will not be freed explicitly, as someone else owns it.
  */
 class ArrayBuffer final {
-  friend JSIConverter<ArrayBuffer>;
+  friend JSIConverter<ArrayBuffer, void>;
 public:
   ArrayBuffer() = delete;
   ArrayBuffer(const ArrayBuffer&) = default;
@@ -50,7 +50,7 @@ public:
   ~ArrayBuffer() = default;
   
   /* implicit */ ArrayBuffer(JSArrayBuffer&& jsBuffer);
-  /* implicit */ ArrayBuffer(std::shared_ptr<NativeArrayBuffer>&& nativeBuffer);
+  /* implicit */ ArrayBuffer(NativeArrayBuffer&& nativeBuffer);
   
 public:
   uint8_t* NON_NULL data() const;
@@ -87,7 +87,7 @@ public:
   static ArrayBuffer allocate(size_t size);
   
 private:
-  std::variant<JSArrayBuffer, std::shared_ptr<jsi::MutableBuffer>> _impl;
+  std::variant<JSArrayBuffer, NativeArrayBuffer> _impl;
 };
 
 /**
@@ -102,7 +102,7 @@ private:
  * If the JS ArrayBuffer (or its JS Runtime) have already been deleted, `data()` returns `nullptr`.
  */
 class JSArrayBuffer final {
-  friend JSIConverter<ArrayBuffer>;
+  friend JSIConverter<ArrayBuffer, void>;
 public:
   explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference);
   ~JSArrayBuffer();
@@ -111,7 +111,7 @@ public:
   uint8_t* NULLABLE data() const;
   size_t size() const;
   
-  std::shared_ptr<NativeArrayBuffer> asOwning() const;
+  NativeArrayBuffer asOwning() const;
 
 private:
   jsi::Runtime& _runtime;

@@ -118,7 +118,8 @@ ArrayBuffer ArrayBuffer::allocate(size_t size) {
 ArrayBuffer ArrayBuffer::asOwning() const {
   if (auto* jsArrayBuffer = std::get_if<JSArrayBuffer>(&_impl)) {
     // It's a JS ArrayBuffer. We have to try to unwrap the `jsi::MutableBuffer`, or otherwise copy it.
-    
+    NativeArrayBuffer buffer = jsArrayBuffer->asOwning();
+    return ArrayBuffer(std::move(buffer));
   } else {
     // It's a native ArrayBuffer - return as-is if already owning, otherwise copy.
     if (isOwner()) {
@@ -178,7 +179,7 @@ size_t JSArrayBuffer::size() const {
   return _jsReference->size(_runtime);
 }
 
-std::shared_ptr<NativeArrayBuffer> JSArrayBuffer::asOwning() const {
+NativeArrayBuffer JSArrayBuffer::asOwning() const {
 #ifdef NITRO_DEBUG
   auto dispatcher = _dispatcher.lock();
   if (!dispatcher) {

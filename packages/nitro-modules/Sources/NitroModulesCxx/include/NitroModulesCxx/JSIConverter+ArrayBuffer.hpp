@@ -58,13 +58,13 @@ struct JSIConverter<ArrayBuffer> final {
   }
   
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const ArrayBuffer& buffer) {
-    if (JSArrayBuffer* jsBuffer = std::get_if<JSArrayBuffer>(&buffer._impl)) {
+    if (auto* jsBuffer = std::get_if<JSArrayBuffer>(&buffer._impl)) {
       // It's already a JS ArrayBuffer! Just return as-is (copy the reference).
       jsi::ArrayBuffer& arrayBuffer = *jsBuffer->_jsReference;
       return jsi::Value(runtime, arrayBuffer);
     } else {
       // It's a native buffer! Return jsi::ArrayBuffer from NativeBuffer.
-      const std::shared_ptr<NativeArrayBuffer>& nativeBuffer = std::get<NativeArrayBuffer>(buffer._impl);
+      auto& nativeBuffer = std::get<NativeArrayBuffer>(buffer._impl);
       jsi::ArrayBuffer arrayBuffer = jsi::ArrayBuffer(runtime, nativeBuffer);
       // TODO: Call setExternalMemoryPressure(..) because it's native memory
       return std::move(arrayBuffer);
