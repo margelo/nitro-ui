@@ -11,7 +11,7 @@ import NitroModulesAppleCxx
 
 public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 
-extension ArrayBuffer {
+public extension ArrayBuffer {
   var size: Int {
     return self.__size()
   }
