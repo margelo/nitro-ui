@@ -10,7 +10,7 @@ let hermesDirectory = hermesURL.path
 
 let package = Package(
     name: "ReactNitroYoga",
-    platforms: [.iOS(.v15), .macOS(.v12)],
+    platforms: [.iOS(.v16), .macOS(.v13)],
     products: [
         .library(name: "Yoga", targets: ["YogaCore"]),
         .library(name: "HermesYoga", targets: ["HermesYoga"]),
