@@ -32,13 +32,19 @@ JSRuntime::JSRuntime() {
                     .withMicrotaskQueue(true)
                     .build();
   _runtime = facebook::hermes::makeHermesRuntime(config);
+  
   // 2. Install Nitro
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();
   margelo::nitro::install(*_runtime, dispatcher);
-  // 3. Install all autolinked Hybrid Objects (TODO: Refactor to Prototype system)
-  margelo::nitro::core::registerHybridObjectConstructors();
-  margelo::nitro::networking::registerHybridObjectConstructors();
-  margelo::nitro::renderer::registerHybridObjectConstructors();
+  
+  // 3. Install all autolinked Hybrid Objects exactly once
+  // TODO: Should this run once per JSRuntime once we refactor to the new Nitro Prototype architecture
+  static std::once_flag registrationFlag;
+  std::call_once(registrationFlag, [] {
+    margelo::nitro::core::registerHybridObjectConstructors();
+    margelo::nitro::networking::registerHybridObjectConstructors();
+    margelo::nitro::renderer::registerHybridObjectConstructors();
+  });
 }
 
 Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
