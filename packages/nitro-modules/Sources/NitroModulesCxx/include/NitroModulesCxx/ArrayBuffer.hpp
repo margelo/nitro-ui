@@ -26,6 +26,39 @@ using DeleteFn = std::function<void()>;
 class JSArrayBuffer;
 using NativeArrayBuffer = std::shared_ptr<jsi::MutableBuffer>;
 
+class ArrayBuffer;
+
+/**
+ * Represents a JS-based `ArrayBuffer`.
+ *
+ * While its underlying data might have been allocated on the native side (`NativeArrayBuffer`),
+ * we only have a JS reference to the `ArrayBuffer` object so it is considered a "borrowed"-resource.
+ *
+ * `data()` and `size()` can only be accessed synchronously on the JS Runtime Thread.
+ * If you want to access it elsewhere, copy the buffer first.
+ *
+ * If the JS ArrayBuffer (or its JS Runtime) have already been deleted, `data()` returns `nullptr`.
+ */
+class JSArrayBuffer final {
+  friend JSIConverter<ArrayBuffer, void>;
+public:
+  explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference);
+  ~JSArrayBuffer();
+  
+public:
+  uint8_t* NULLABLE data() const;
+  size_t size() const;
+  
+  NativeArrayBuffer asOwning() const;
+
+private:
+  jsi::Runtime& _runtime;
+  BorrowingReference<jsi::ArrayBuffer> _jsReference;
+#ifdef NITRO_DEBUG
+  std::weak_ptr<Dispatcher> _dispatcher;
+#endif
+};
+
 /**
  * Represents a raw byte buffer that can be read from-, and
  * written to- from both JavaScript and C++.
@@ -88,37 +121,6 @@ public:
   
 private:
   std::variant<JSArrayBuffer, NativeArrayBuffer> _impl;
-};
-
-/**
- * Represents a JS-based `ArrayBuffer`.
- *
- * While its underlying data might have been allocated on the native side (`NativeArrayBuffer`),
- * we only have a JS reference to the `ArrayBuffer` object so it is considered a "borrowed"-resource.
- *
- * `data()` and `size()` can only be accessed synchronously on the JS Runtime Thread.
- * If you want to access it elsewhere, copy the buffer first.
- *
- * If the JS ArrayBuffer (or its JS Runtime) have already been deleted, `data()` returns `nullptr`.
- */
-class JSArrayBuffer final {
-  friend JSIConverter<ArrayBuffer, void>;
-public:
-  explicit JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::ArrayBuffer>&& jsReference);
-  ~JSArrayBuffer();
-  
-public:
-  uint8_t* NULLABLE data() const;
-  size_t size() const;
-  
-  NativeArrayBuffer asOwning() const;
-
-private:
-  jsi::Runtime& _runtime;
-  BorrowingReference<jsi::ArrayBuffer> _jsReference;
-#ifdef NITRO_DEBUG
-  std::weak_ptr<Dispatcher> _dispatcher;
-#endif
 };
 
 } // namespace margelo::nitro
