@@ -127,14 +127,14 @@ open class HybridWebSocketSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func send(data: bridge.std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> bridge.Result_std__shared_ptr_Promise_void___ {
+  public final func send(data: bridge.std__variant_ArrayBuffer__std__string_) -> bridge.Result_std__shared_ptr_Promise_void___ {
     do {
       let __result = try self.__implementation.send(data: { () -> Variant_ArrayBuffer_String in
         let __variant = data
         switch __variant.index() {
           case 0:
             let __actual = __variant.get_0()
-            return .first(ArrayBuffer(__actual))
+            return .first(__actual)
           case 1:
             let __actual = __variant.get_1()
             return .second(String(__actual))
@@ -181,7 +181,7 @@ open class HybridWebSocketSpec_cxx {
   }
   
   @inline(__always)
-  public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_) -> bridge.Result_ListenerSubscription_ {
+  public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_ArrayBuffer__std__string_) -> bridge.Result_ListenerSubscription_ {
     do {
       let __result = try self.__implementation.addOnMessageReceivedListener(listener: listener)
       let __resultCpp = __result

@@ -14,15 +14,12 @@ namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace margelo::nitro::networking { enum class ResponseType; }
-// Forward declaration of `ArrayBufferHolder` to properly resolve imports.
-namespace NitroModules { class ArrayBufferHolder; }
 
 #include <string>
 #include <unordered_map>
 #include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
-#include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
@@ -101,7 +98,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> arrayBuffer() override {
+    inline std::shared_ptr<Promise<ArrayBuffer>> arrayBuffer() override {
       auto __result = _swiftPart.arrayBuffer();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

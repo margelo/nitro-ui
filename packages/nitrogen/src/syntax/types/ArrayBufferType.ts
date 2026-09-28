@@ -18,7 +18,7 @@ export class ArrayBufferType implements Type {
   getCode(language: Language): string {
     switch (language) {
       case 'c++':
-        return 'std::shared_ptr<ArrayBuffer>'
+        return 'ArrayBuffer'
       case 'swift':
         return 'ArrayBuffer'
       case 'kotlin':

@@ -115,6 +115,28 @@ ArrayBuffer ArrayBuffer::allocate(size_t size) {
   return ArrayBuffer(nativeBuffer);
 }
 
+uint8_t* NON_NULL ArrayBuffer::data() const {
+  if (auto* jsArrayBuffer = std::get_if<JSArrayBuffer>(&_impl)) {
+    return jsArrayBuffer->data();
+  } else {
+    const NativeArrayBuffer& nativeBuffer = std::get<NativeArrayBuffer>(_impl);
+    return nativeBuffer->data();
+  }
+}
+
+size_t ArrayBuffer::size() const {
+  if (auto* jsArrayBuffer = std::get_if<JSArrayBuffer>(&_impl)) {
+    return jsArrayBuffer->size();
+  } else {
+    const NativeArrayBuffer& nativeBuffer = std::get<NativeArrayBuffer>(_impl);
+    return nativeBuffer->size();
+  }
+}
+
+bool ArrayBuffer::isOwner() const {
+  return std::holds_alternative<NativeArrayBuffer>(_impl);
+}
+
 ArrayBuffer ArrayBuffer::asOwning() const {
   if (auto* jsArrayBuffer = std::get_if<JSArrayBuffer>(&_impl)) {
     // It's a JS ArrayBuffer. We have to try to unwrap the `jsi::MutableBuffer`, or otherwise copy it.

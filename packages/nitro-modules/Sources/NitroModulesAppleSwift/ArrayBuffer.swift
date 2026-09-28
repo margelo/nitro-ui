@@ -13,7 +13,7 @@ import NitroModulesAppleCxx
 /// between native and JS **without copy**.
 ///
 /// See `data`, `size` and `isOwner`.
-public typealias ArrayBuffer = margelo.nitro.ArrayBufferHolder
+public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 
 // pragma MARK: Wrap
 
@@ -29,7 +29,9 @@ extension ArrayBuffer {
     size: Int,
     onDelete delete: @escaping () -> Void
   ) -> ArrayBuffer {
-    return ArrayBuffer.wrap(data, size, .init(consume delete))
+    return ArrayBuffer.wrap(data, size, consuming: .init({
+      delete()
+    }))
   }
 
   /**
@@ -50,66 +52,20 @@ extension ArrayBuffer {
   }
 }
 
-// pragma MARK: Allocate
-
-extension ArrayBuffer {
-  /**
-   * Allocate a new buffer of the given `size`.
-   * If `initializeToZero` is `true`, all bytes are set to `0`, otherwise they are left untouched.
-   */
-  public static func allocate(size: Int, initializeToZero: Bool = false) -> ArrayBuffer {
-    let data = UnsafeMutablePointer<UInt8>.allocate(capacity: size)
-    if initializeToZero {
-      data.initialize(repeating: 0, count: size)
-    }
-    return ArrayBuffer.wrap(dataWithoutCopy: data, size: size) {
-      data.deallocate()
-    }
-  }
-}
-
 // pragma MARK: Copy
 
 extension ArrayBuffer {
   /**
-   * Copy the given `UnsafePointer<UInt8>` into a new **owning** `ArrayBuffer`.
-   */
-  public static func copy(
-    of other: UnsafePointer<UInt8>,
-    size: Int
-  ) -> ArrayBuffer {
-    // 1. Create new `UnsafeMutablePointer<UInt8>`
-    let copy = UnsafeMutablePointer<UInt8>.allocate(capacity: size)
-    // 2. Copy over data
-    copy.initialize(from: other, count: size)
-    // 3. Create memory safe destroyer
-    return ArrayBuffer.wrap(dataWithoutCopy: copy, size: size) {
-      copy.deallocate()
-    }
-  }
-
-  /**
-   * Copy the given `ArrayBuffer` into a new **owning** `ArrayBuffer`.
-   */
-  public static func copy(of other: ArrayBuffer) -> ArrayBuffer {
-    return ArrayBuffer.copy(of: other.data, size: other.size)
-  }
-
-  /**
    * Copy the given `Data` into a new **owning** `ArrayBuffer`.
    */
   public static func copy(data: Data) throws -> ArrayBuffer {
-    // 1. Create new `ArrayBuffer` of same size
-    let size = data.count
-    let arrayBuffer = ArrayBuffer.allocate(size: size)
-    // 2. Copy all bytes from `Data` into our new `ArrayBuffer`
-    try data.withUnsafeBytes { rawPointer in
+    return try data.withUnsafeBytes { rawPointer in
       guard let baseAddress = rawPointer.baseAddress else {
         throw RuntimeError.error(withMessage: "Cannot get baseAddress of Data!")
       }
-      memcpy(arrayBuffer.data, baseAddress, size)
+      let bytes = baseAddress.assumingMemoryBound(to: UInt8.self)
+      return ArrayBuffer.copy(bytes, data.count)
     }
-    return arrayBuffer
   }
 }
 
@@ -125,37 +81,15 @@ extension ArrayBuffer {
   public func toData(copyIfNeeded: Bool) -> Data {
     let shouldCopy = copyIfNeeded && !self.isOwner
     if shouldCopy {
-      // COPY DATA
+      // Copy data
       return Data.init(bytes: self.data, count: self.size)
     } else {
-      // WRAP DATA
-      // 1. Get the std::shared_ptr<ArrayBuffer>
-      var sharedPointer = self.getArrayBuffer()
-      // 2. Create a Data object WRAPPING our pointer
+      // Wrap data
       return Data(
         bytesNoCopy: self.data, count: self.size,
         deallocator: .custom({ buffer, size in
-          // 3. Capture the std::shared_ptr<ArrayBuffer> in the deallocator lambda so it stays alive.
-          //    As soon as this lambda gets called, the `sharedPointer` gets deleted causing the
-          //    underlying `ArrayBuffer` to be freed.
-          sharedPointer.reset()
+          withExtendedLifetime(self) { }
         }))
     }
-  }
-}
-
-// pragma MARK: Helper
-
-extension ArrayBuffer {
-  /**
-   * Returns an **owning** version of this `ArrayBuffer`.
-   * If this `ArrayBuffer` already is **owning**, it is returned as-is.
-   * If this `ArrayBuffer` is **non-owning**, it is _copied_.
-   */
-  public func asOwning() -> ArrayBuffer {
-    if !isOwner {
-      return ArrayBuffer.copy(of: self)
-    }
-    return self
   }
 }

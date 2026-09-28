@@ -78,17 +78,17 @@ namespace margelo::nitro::networking::bridge::swift {
     callback.callAndForget();
   }
   
-  // pragma MARK: Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
-  Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_)> closure) {
-    return Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_::make(std::move(closure));
+  // pragma MARK: Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>
+  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_)> closure) {
+    return Callback_void_std__variant_ArrayBuffer__std__string_::make(std::move(closure));
   }
-  void callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
     callback.callSync(data.variant);
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
     return callback.callAsync(data.variant);
   }
-  void callAndForget_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data) {
+  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
     callback.callAndForget(data.variant);
   }
   

@@ -8,8 +8,6 @@
 #pragma once
 
 // Forward declarations of C++ defined types
-// Forward declaration of `ArrayBufferHolder` to properly resolve imports.
-namespace NitroModules { class ArrayBufferHolder; }
 // Forward declaration of `HybridNetworkingSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridNetworkingSpec; }
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
@@ -32,7 +30,6 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include "HybridResponseSpec.hpp"
 #include "HybridWebSocketSpec.hpp"
 #include "ListenerSubscription.hpp"
-#include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 #include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
@@ -143,16 +140,16 @@ namespace margelo::nitro::networking::bridge::swift {
     map.emplace(key, value);
   }
   
-  // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>
+  // pragma MARK: std::shared_ptr<Promise<ArrayBuffer>>
   /**
-   * Specialized version of `std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>`.
+   * Specialized version of `std::shared_ptr<Promise<ArrayBuffer>>`.
    */
-  using std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___ = std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>;
-  inline std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> create_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___() noexcept {
-    return Promise<std::shared_ptr<ArrayBuffer>>::create();
+  using std__shared_ptr_Promise_ArrayBuffer__ = std::shared_ptr<Promise<ArrayBuffer>>;
+  inline std::shared_ptr<Promise<ArrayBuffer>> create_std__shared_ptr_Promise_ArrayBuffer__() noexcept {
+    return Promise<ArrayBuffer>::create();
   }
-  inline PromiseHolder<std::shared_ptr<ArrayBuffer>> wrap_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer___(std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> promise) noexcept {
-    return PromiseHolder<std::shared_ptr<ArrayBuffer>>(std::move(promise));
+  inline PromiseHolder<ArrayBuffer> wrap_std__shared_ptr_Promise_ArrayBuffer__(std::shared_ptr<Promise<ArrayBuffer>> promise) noexcept {
+    return PromiseHolder<ArrayBuffer>(std::move(promise));
   }
   
   // pragma MARK: std::shared_ptr<Promise<std::string>>
@@ -167,13 +164,13 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<std::string>(std::move(promise));
   }
   
-  // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>
-  using Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ = Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>;
-  inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> value) noexcept {
-    return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withValue(std::move(value));
+  // pragma MARK: Result<std::shared_ptr<Promise<ArrayBuffer>>>
+  using Result_std__shared_ptr_Promise_ArrayBuffer___ = Result<std::shared_ptr<Promise<ArrayBuffer>>>;
+  inline Result_std__shared_ptr_Promise_ArrayBuffer___ create_Result_std__shared_ptr_Promise_ArrayBuffer___(std::shared_ptr<Promise<ArrayBuffer>> value) noexcept {
+    return Result<std::shared_ptr<Promise<ArrayBuffer>>>::withValue(std::move(value));
   }
-  inline Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____ create_Result_std__shared_ptr_Promise_std__shared_ptr_ArrayBuffer____(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>>>::withError(error);
+  inline Result_std__shared_ptr_Promise_ArrayBuffer___ create_Result_std__shared_ptr_Promise_ArrayBuffer___(const std::exception_ptr& error) noexcept {
+    return Result<std::shared_ptr<Promise<ArrayBuffer>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
@@ -197,33 +194,33 @@ namespace margelo::nitro::networking::bridge::swift {
     return PromiseHolder<void>(std::move(promise));
   }
   
-  // pragma MARK: std::variant<std::shared_ptr<ArrayBuffer>, std::string>
+  // pragma MARK: std::variant<ArrayBuffer, std::string>
   /**
-   * Wrapper struct for `std::variant<std::shared_ptr<ArrayBuffer>, std::string>`.
+   * Wrapper struct for `std::variant<ArrayBuffer, std::string>`.
    * std::variant cannot be used in Swift because of a Swift bug.
    * Not even specializing it works. So we create a wrapper struct.
    */
-  struct std__variant_std__shared_ptr_ArrayBuffer___std__string_ final {
-    std::variant<std::shared_ptr<ArrayBuffer>, std::string> variant;
-    std__variant_std__shared_ptr_ArrayBuffer___std__string_(std::variant<std::shared_ptr<ArrayBuffer>, std::string> variant): variant(variant) { }
-    operator std::variant<std::shared_ptr<ArrayBuffer>, std::string>() const noexcept {
+  struct std__variant_ArrayBuffer__std__string_ final {
+    std::variant<ArrayBuffer, std::string> variant;
+    std__variant_ArrayBuffer__std__string_(std::variant<ArrayBuffer, std::string> variant): variant(variant) { }
+    operator std::variant<ArrayBuffer, std::string>() const noexcept {
       return variant;
     }
     inline size_t index() const noexcept {
       return variant.index();
     }
-    inline std::shared_ptr<ArrayBuffer> get_0() const noexcept {
+    inline ArrayBuffer get_0() const noexcept {
       return std::get<0>(variant);
     }
     inline std::string get_1() const noexcept {
       return std::get<1>(variant);
     }
   };
-  inline std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const std::shared_ptr<ArrayBuffer>& value) noexcept {
-    return std__variant_std__shared_ptr_ArrayBuffer___std__string_(value);
+  inline std__variant_ArrayBuffer__std__string_ create_std__variant_ArrayBuffer__std__string_(const ArrayBuffer& value) noexcept {
+    return std__variant_ArrayBuffer__std__string_(value);
   }
-  inline std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const std::string& value) noexcept {
-    return std__variant_std__shared_ptr_ArrayBuffer___std__string_(value);
+  inline std__variant_ArrayBuffer__std__string_ create_std__variant_ArrayBuffer__std__string_(const std::string& value) noexcept {
+    return std__variant_ArrayBuffer__std__string_(value);
   }
   
   // pragma MARK: Callback<void()>
@@ -237,16 +234,16 @@ namespace margelo::nitro::networking::bridge::swift {
   std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
   void callAndForget_Callback_void(const Callback_void& callback);
   
-  // pragma MARK: Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>
+  // pragma MARK: Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>
   /**
-   * Specialized version of `Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>&)>`.
+   * Specialized version of `Callback<void(const std::variant<ArrayBuffer, std::string>&)>`.
    */
-  using Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ = Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>;
+  using Callback_void_std__variant_ArrayBuffer__std__string_ = Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>;
   
-  Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_ create_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_)> closure);
-  void callSync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data);
-  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data);
-  void callAndForget_Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_(const Callback_void_std__variant_std__shared_ptr_ArrayBuffer___std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_ data);
+  Callback_void_std__variant_ArrayBuffer__std__string_ create_Callback_void_std__variant_ArrayBuffer__std__string_(std::function<void(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_)> closure);
+  void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
+  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
+  void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data);
   
   // pragma MARK: Callback<void(const std::exception_ptr& /* error */)>
   /**

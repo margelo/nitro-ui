@@ -60,7 +60,7 @@ namespace margelo::nitro::networking {
 
     public:
       // Methods
-      virtual std::shared_ptr<Promise<std::shared_ptr<ArrayBuffer>>> arrayBuffer() = 0;
+      virtual std::shared_ptr<Promise<ArrayBuffer>> arrayBuffer() = 0;
       virtual std::shared_ptr<Promise<std::string>> json() = 0;
       virtual std::shared_ptr<Promise<std::string>> text() = 0;
 

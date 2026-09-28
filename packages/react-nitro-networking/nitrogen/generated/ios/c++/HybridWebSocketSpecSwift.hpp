@@ -12,8 +12,6 @@
 // Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 
-// Forward declaration of `ArrayBufferHolder` to properly resolve imports.
-namespace NitroModules { class ArrayBufferHolder; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::networking { struct ListenerSubscription; }
 
@@ -21,7 +19,6 @@ namespace margelo::nitro::networking { struct ListenerSubscription; }
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <string>
 #include <variant>
-#include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 #include "ListenerSubscription.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
@@ -77,8 +74,8 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline std::shared_ptr<Promise<void>> send(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& data) override {
-      auto __result = _swiftPart.send(margelo::nitro::networking::bridge::swift::std__variant_std__shared_ptr_ArrayBuffer___std__string_(data));
+    inline std::shared_ptr<Promise<void>> send(const std::variant<ArrayBuffer, std::string>& data) override {
+      auto __result = _swiftPart.send(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_(data));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
@@ -99,7 +96,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<std::shared_ptr<ArrayBuffer>, std::string>& /* data */)>& listener) override {
+    inline ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override {
       auto __result = _swiftPart.addOnMessageReceivedListener(listener);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
