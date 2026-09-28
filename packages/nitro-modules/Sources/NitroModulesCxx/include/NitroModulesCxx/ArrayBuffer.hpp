@@ -57,7 +57,7 @@ public:
   NativeArrayBuffer asOwning() const;
 
 private:
-  jsi::Runtime& _runtime;
+  std::reference_wrapper<jsi::Runtime> _runtime;
   BorrowingReference<jsi::ArrayBuffer> _jsReference;
 #ifdef NITRO_DEBUG
   std::weak_ptr<Dispatcher> _dispatcher;
