@@ -5,7 +5,7 @@ import type {
 } from "react-nitro-yoga";
 import type { View } from "./specs/View.nitro";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
-import { getViewYogaNode } from "./components/View";
+import { getViewYogaNode } from "./getViewYogaNode";
 
 type YogaStyleValues = Required<YogaStyleProps>;
 

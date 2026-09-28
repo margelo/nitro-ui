@@ -11,7 +11,7 @@ import type {
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
-import { getViewYogaNode } from "./components/View";
+import { getViewYogaNode } from "./getViewYogaNode";
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.

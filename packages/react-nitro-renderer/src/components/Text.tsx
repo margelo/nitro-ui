@@ -1,9 +1,8 @@
 import { uiManager } from "../UIManager";
 import { registerView } from "../ViewRegistry";
+import { viewPropsSetters } from "../ViewPropSetters";
 import type { ViewProps } from "./View";
 import type { Label } from "../specs/Label.nitro";
-// As we inherit prop setters from view we have to make sure its registerView is called first:
-import "./View";
 
 export type TextProps = Omit<ViewProps, "children"> &
   Pick<Label, "text"> & {
@@ -14,6 +13,7 @@ export const Text = registerView(
   "Text",
   () => uiManager.createLabel(),
   {
+    ...viewPropsSetters,
     text: (view, newText) => {
       view.text = newText;
     },
@@ -21,5 +21,4 @@ export const Text = registerView(
       view.text = childrenAsText;
     },
   },
-  "View",
 );
