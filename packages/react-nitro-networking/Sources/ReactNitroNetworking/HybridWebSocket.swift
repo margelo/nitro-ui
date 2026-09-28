@@ -156,7 +156,7 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
       case .string(let text):
         value = .second(text)
       case .data(let data):
-        let buffer = data.isEmpty ? ArrayBuffer.allocate(size: 0) : try ArrayBuffer.copy(data: data)
+        let buffer = data.isEmpty ? ArrayBuffer.allocate(0) : try ArrayBuffer.copy(data: data)
         value = .first(buffer)
       @unknown default:
         throw RuntimeError("Unsupported WebSocket message type")
