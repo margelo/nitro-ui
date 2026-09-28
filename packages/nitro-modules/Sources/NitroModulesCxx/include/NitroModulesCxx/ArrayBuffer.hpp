@@ -48,6 +48,7 @@ public:
   JSArrayBuffer(JSArrayBuffer&&) = default;
   JSArrayBuffer& operator=(const JSArrayBuffer&) = default;
   JSArrayBuffer& operator=(JSArrayBuffer&&) = default;
+  bool operator==(const JSArrayBuffer& other) const;
   ~JSArrayBuffer() = default;
   
 public:
@@ -87,6 +88,11 @@ public:
   ArrayBuffer(ArrayBuffer&&) = default;
   ArrayBuffer& operator=(const ArrayBuffer&) = default;
   ArrayBuffer& operator=(ArrayBuffer&&) = default;
+  /**
+   * Compares buffer handle identity, not byte contents. Copies share identity;
+   * separately created wrappers (including separate JS conversions) do not.
+   */
+  bool operator==(const ArrayBuffer& other) const;
   ~ArrayBuffer() = default;
   
   /* implicit */ ArrayBuffer(JSArrayBuffer&& jsBuffer);

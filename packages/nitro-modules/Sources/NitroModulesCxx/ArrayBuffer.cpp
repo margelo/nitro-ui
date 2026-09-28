@@ -138,6 +138,10 @@ size_t ArrayBuffer::size() const {
   }
 }
 
+bool ArrayBuffer::operator==(const ArrayBuffer& other) const {
+  return _impl == other._impl;
+}
+
 bool ArrayBuffer::isOwner() const {
   return std::holds_alternative<NativeArrayBuffer>(_impl);
 }
@@ -165,6 +169,10 @@ JSArrayBuffer::JSArrayBuffer(jsi::Runtime& runtime, BorrowingReference<jsi::Arra
       _dispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
 #endif
     }
+
+bool JSArrayBuffer::operator==(const JSArrayBuffer& other) const {
+  return &_runtime.get() == &other._runtime.get() && _jsReference == other._jsReference;
+}
 
 uint8_t* NULLABLE JSArrayBuffer::data() const {
 #ifdef NITRO_DEBUG
