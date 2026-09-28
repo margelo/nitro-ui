@@ -4,7 +4,7 @@ import { pathToFileURL } from 'node:url';
 import { hermesBuildDirectory as hermesBuild, shermesPath as compiler } from 'react-nitro-hermes';
 import { generateBindings } from './generate';
 import type { BindingConfig } from './generate';
-import { tscPath as tsc } from './tsc';
+import { tscPath as tsc, typecheck } from './tsc';
 
 /**
  * This build script takes a target's ffigen configuration and builds the corresponding native library and TypeScript bindings.
@@ -65,7 +65,7 @@ export async function buildTarget(configPath: string) {
   }
   const nativePath = join(generated, 'native.ts');
   // Type-check the generated FFI wrappers without emitting JavaScript.
-  await run([process.execPath, tsc, '--ignoreConfig', '--noEmit', '--strict', '--target', 'ES2020', nativePath]);
+  await typecheck([nativePath]);
 
   // Step 3: Turn typescript bindings into shermes C code:
   const nativeC_OutputPath = join(generated, `${config.name}.c`);
