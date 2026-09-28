@@ -13,6 +13,7 @@
 #include <jsi/jsi.h>
 #include <thread>
 #include <span>
+#include <utility>
 
 namespace margelo::nitro {
 
@@ -85,6 +86,10 @@ private:
 
 
 // 1. ArrayBuffer
+
+ArrayBuffer::ArrayBuffer(JSArrayBuffer&& jsBuffer) : _impl(std::move(jsBuffer)) {}
+
+ArrayBuffer::ArrayBuffer(NativeArrayBuffer&& nativeBuffer) : _impl(std::move(nativeBuffer)) {}
 
 ArrayBuffer ArrayBuffer::wrap(uint8_t* NON_NULL data, size_t size, DeleteFn&& deleteFunc) {
   auto nativeBuffer = std::make_shared<WrappingArrayBuffer>(data, size, std::move(deleteFunc));
