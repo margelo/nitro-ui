@@ -4,7 +4,7 @@ import { registerView } from "../ViewRegistry";
 import type { View as TView } from "../specs/View.nitro";
 import { applyYogaProps } from "../layoutProps";
 import type { PropsWithChildren } from "react";
-import type { YogaStyleProps } from "../types/yogaProps";
+import type { YogaStyleProps } from "../types/YogaStyleProps";
 
 export type ViewProps = PropsWithChildren<{
   layout?: YogaStyleProps;

@@ -1,6 +1,6 @@
 import type { ComponentType, RefAttributes } from "react";
-import type { ReconcilerElementType } from "./types/shared";
-import type { ViewDefinitionMap, ViewPropsMap } from "./types/viewProps";
+import type { ReconcilerElementType } from "./types/ReactNitroReconcilerHostConfig";
+import type { ViewDefinitionMap, ViewPropsMap } from "./types/ViewPropsUpdater";
 
 type ViewFactoryMap = {
   [Type in ReconcilerElementType]: (

@@ -1,20 +1,16 @@
 import type ReactReconciler from "react-reconciler";
 import type { View } from "../specs/View.nitro";
 import type { Label } from "../specs/Label.nitro";
-import type { ViewPropsMap } from "./viewProps";
+import type { ViewPropsMap } from "./ViewPropsUpdater";
+import type { ReactRoot } from "./ReactRoot";
 
-export type { ViewPropsMap, ViewPropsUpdater } from "./viewProps";
+export type { ViewPropsMap, ViewPropsUpdater } from "./ViewPropsUpdater";
 
 export type ReconcilerElementType = keyof ViewPropsMap;
 
 export type ReconcilerProps = Record<string, unknown> //ViewPropsMap[ReconcilerElementType];
 
 export type ReconcilerHostContext = Readonly<{}>
-
-export type ReactRoot = {
-  rootView: View
-  clear(): void
-}
 
 export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // type - react transforms <MyHostComp> to a "MyHostComp" string

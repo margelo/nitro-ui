@@ -7,7 +7,7 @@ import type {
   ReactNitroReconcilerHostConfig,
   ReconcilerElementType,
   ReconcilerProps,
-} from "./types/shared";
+} from "./types/ReactNitroReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";

@@ -4,7 +4,7 @@ import type {
   YGJustify,
 } from "react-nitro-yoga";
 import type { View } from "./specs/View.nitro";
-import type { YogaStyleProps } from "./types/yogaProps";
+import type { YogaStyleProps } from "./types/YogaStyleProps";
 import { getViewYogaNode } from "./components/View";
 
 type YogaStyleValues = Required<YogaStyleProps>;
