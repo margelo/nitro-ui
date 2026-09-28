@@ -14,6 +14,7 @@ struct JSIConverter;
 
 #include <NitroModulesCxx/AnyMap.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
+#include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <jsi/jsi.h>
 #include <unordered_map>
 
@@ -32,18 +33,17 @@ struct JSIConverter<std::unordered_map<std::string, ValueType>> final {
     std::unordered_map<std::string, ValueType> map;
     map.reserve(length);
     for (size_t i = 0; i < length; ++i) {
-      jsi::String key = propertyNames.getValueAtIndex(runtime, i).asString(runtime);
-      jsi::Value value = object.getProperty(runtime, key);
-      map.emplace(key.utf8(runtime), JSIConverter<ValueType>::fromJSI(runtime, value));
+      std::string key = propertyNames.getValueAtIndex(runtime, i).asString(runtime).utf8(runtime);
+      jsi::Value value = object.getProperty(runtime, PropNameIDCache::get(runtime, key));
+      map.emplace(key, JSIConverter<ValueType>::fromJSI(runtime, value));
     }
     return map;
   }
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const std::unordered_map<std::string, ValueType>& map) {
     jsi::Object object(runtime);
     for (const auto& [key, value] : map) {
-      jsi::PropNameID jsKey = jsi::PropNameID::forUtf8(runtime, key);
       jsi::Value jsValue = JSIConverter<ValueType>::toJSI(runtime, value);
-      object.setProperty(runtime, std::move(jsKey), std::move(jsValue));
+      object.setProperty(runtime, PropNameIDCache::get(runtime, key), std::move(jsValue));
     }
     return object;
   }
@@ -60,8 +60,8 @@ struct JSIConverter<std::unordered_map<std::string, ValueType>> final {
     jsi::Array propNames = object.getPropertyNames(runtime);
     size_t size = propNames.size(runtime);
     for (size_t i = 0; i < size; i++) {
-      jsi::String key = propNames.getValueAtIndex(runtime, i).asString(runtime);
-      jsi::Value propValue = object.getProperty(runtime, key);
+      std::string key = propNames.getValueAtIndex(runtime, i).asString(runtime).utf8(runtime);
+      jsi::Value propValue = object.getProperty(runtime, PropNameIDCache::get(runtime, key));
       if (!JSIConverter<ValueType>::canConvert(runtime, propValue)) {
         return false;
       }
