@@ -79,7 +79,7 @@ std::shared_ptr<HybridObject> HybridNitroModulesProxy::updateMemorySize(const st
   return hybridObject;
 }
 
-std::shared_ptr<ArrayBuffer> HybridNitroModulesProxy::createNativeArrayBuffer(double size) {
+ArrayBuffer HybridNitroModulesProxy::createNativeArrayBuffer(double size) {
   return ArrayBuffer::allocate(static_cast<size_t>(size));
 }
 

@@ -9,10 +9,6 @@ import CxxStdlib
 import Foundation
 import NitroModulesAppleCxx
 
-/// Holds instances of `std::shared_ptr<ArrayBuffer>`, which can be passed
-/// between native and JS **without copy**.
-///
-/// See `data`, `size` and `isOwner`.
 public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 
 // pragma MARK: Wrap

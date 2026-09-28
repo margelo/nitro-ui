@@ -107,7 +107,7 @@ public:
    */
   static ArrayBuffer copy(const std::vector<uint8_t>& data);
   /**
-   * Create a new `NativeArrayBuffer` that copies the given `std::shared_ptr<ArrayBuffer>`.
+   * Create a new `NativeArrayBuffer` that copies the given `ArrayBuffer`.
    */
   static ArrayBuffer copy(const ArrayBuffer& buffer);
   /**
