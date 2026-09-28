@@ -105,7 +105,7 @@ extension ArrayBuffer {
     // 2. Copy all bytes from `Data` into our new `ArrayBuffer`
     try data.withUnsafeBytes { rawPointer in
       guard let baseAddress = rawPointer.baseAddress else {
-        throw RuntimeError.error(withMessage: "Cannot get baseAddress of Data!")
+        throw RuntimeError("Cannot get baseAddress of Data!")
       }
       memcpy(arrayBuffer.data, baseAddress, size)
     }

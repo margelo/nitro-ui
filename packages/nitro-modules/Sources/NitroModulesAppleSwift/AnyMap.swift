@@ -397,11 +397,11 @@ extension AnyValue {
       return AnyValue.object(map)
     case is AnyValue, is AnyMap, is margelo.nitro.AnyValue, is margelo.nitro.AnyArray,
       is margelo.nitro.AnyObject:
-      throw RuntimeError.error(
-        withMessage: "Cannot box AnyValue (\(String(describing: any))) twice!")
+      throw RuntimeError(
+        "Cannot box AnyValue (\(String(describing: any))) twice!")
     default:
-      throw RuntimeError.error(
-        withMessage: "Value \(String(describing: any)) cannot be represented as AnyValue!")
+      throw RuntimeError(
+        "Value \(String(describing: any)) cannot be represented as AnyValue!")
     }
   }
 

@@ -45,7 +45,7 @@ public final class Promise<T>: @unchecked Sendable {
 
     if isPending {
       let message = "Timeouted: Promise<\(String(describing: T.self))> was destroyed!"
-      reject(withError: RuntimeError.error(withMessage: message))
+      reject(withError: RuntimeError(message))
     }
   }
 
