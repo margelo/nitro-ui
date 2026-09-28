@@ -40,7 +40,6 @@ namespace margelo::nitro::networking { enum class ResponseType; }
 #include "ReactNitroNetworking-Swift-Cxx-Bridge.hpp"
 
 // Common C++ types used in Swift
-#include <NitroModulesAppleCxx/ArrayBufferHolder.hpp>
 #include <NitroModulesAppleCxx/AnyMapUtils.hpp>
 #include <NitroModulesAppleCxx/RuntimeError.hpp>
 #include <NitroModulesAppleCxx/DateToChronoDate.hpp>

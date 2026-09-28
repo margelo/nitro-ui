@@ -89,7 +89,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         // TODO: Change this to only return `true` if any of the parameters or return values need special handling, otherwise no
         return true
       case 'array-buffer':
-        // ArrayBufferHolder <> std::shared_ptr<ArrayBuffer>
+        // TODO: Can this return `false`?
         return true
       case 'date':
         // Date <> double

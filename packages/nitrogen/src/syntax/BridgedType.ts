@@ -40,9 +40,6 @@ export interface BridgedType<
 
   /**
    * Parse the given parameter from the source language to the given target language, in the given language.
-   * For example, to convert an ArrayBuffer from Swift ({@linkcode from}) to C++ ({@linkcode to}) we
-   * have to wrap it in an ArrayBufferHolder in Swift ({@linkcode inLanguage}), and unwrap
-   * it from the ArrayBufferHolder again in C++ ({@linkcode inLanguage})
    */
   parse(
     parameterName: string,
