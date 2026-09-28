@@ -46,7 +46,7 @@ public:
   ~JSArrayBuffer();
   
 public:
-  uint8_t* NULLABLE data() const;
+  uint8_t* NULLABLE data() const [[clang::lifetimebound]];
   size_t size() const;
   
   NativeArrayBuffer asOwning() const;
@@ -86,7 +86,7 @@ public:
   /* implicit */ ArrayBuffer(NativeArrayBuffer&& nativeBuffer);
   
 public:
-  uint8_t* NON_NULL data() const SWIFT_PRIVATE;
+  uint8_t* NON_NULL data() const [[clang::lifetimebound]];
   size_t size() const SWIFT_PRIVATE;
   bool isOwner() const SWIFT_PRIVATE;
   ArrayBuffer asOwning() const;

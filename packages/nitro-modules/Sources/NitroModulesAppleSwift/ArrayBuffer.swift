@@ -16,7 +16,7 @@ extension ArrayBuffer {
     return self.__size()
   }
   var data: UnsafeMutablePointer<UInt8> {
-    return self.__data()
+    return self.__dataUnsafe()
   }
   var isOwner: Bool {
     return self.__isOwner()
