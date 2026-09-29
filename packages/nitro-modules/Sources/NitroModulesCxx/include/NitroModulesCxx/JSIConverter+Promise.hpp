@@ -38,9 +38,9 @@ using namespace facebook;
                                                                 PropNameIDCache::get(runtime, "then"),
                                                                 1,
                                                                 [promise](jsi::Runtime& runtime,
-                                                                          const jsi::Value& thisValue,
+                                                                          const jsi::Value&,
                                                                           const jsi::Value* args,
-                                                                          size_t count) -> jsi::Value {
+                                                                          size_t) -> jsi::Value {
         // T: resolve(T)
         TResult result = JSIConverter<TResult>::fromJSI(runtime, args[0]);
         promise.resolve(std::move(result));
@@ -51,9 +51,9 @@ using namespace facebook;
                                                                  PropNameIDCache::get(runtime, "catch"),
                                                                  1,
                                                                  [promise](jsi::Runtime& runtime,
-                                                                           const jsi::Value& thisValue,
+                                                                           const jsi::Value&,
                                                                            const jsi::Value* args,
-                                                                           size_t count) -> jsi::Value {
+                                                                           size_t) -> jsi::Value {
         auto error = JSIConverter<std::exception_ptr>::fromJSI(runtime, args[0]);
         promise.reject(std::move(error));
         return jsi::Value::undefined();
