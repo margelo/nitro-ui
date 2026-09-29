@@ -63,7 +63,7 @@ public:
     using T = std::invoke_result_t<std::decay_t<Func>&>;
 
     // 1. Create Promise that can be shared between this and dispatcher thread
-    auto promise = Promise<T>::create();
+    auto promise = Promise<T>::pending();
 
     runAsync([function = std::forward<Func>(function), promise]() mutable {
       try {
@@ -76,16 +76,16 @@ public:
           // 4. Call the actual function on the new Thread
           std::invoke(function);
           // 5.a. Resolve the Promise if we succeeded
-          promise->resolve();
+          promise.resolve();
         } else {
           // 4. Call the actual function on the new Thread
           T result = std::invoke(function);
           // 5.a. Resolve the Promise if we succeeded
-          promise->resolve(std::move(result));
+          promise.resolve(std::move(result));
         }
       } catch (...) {
         // 5.b. Reject the Promise if the call failed
-        promise->reject(std::current_exception());
+        promise.reject(std::current_exception());
       }
     });
 
