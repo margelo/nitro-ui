@@ -56,7 +56,14 @@ extension Promise<ArrayBuffer> {
     if let self = self as? Promise_ArrayBuffer {
       return self
     } else {
-      fatalError("Not yet implemented!")
+      let promise = Promise_ArrayBuffer.pending()
+      self.addOnResolvedListener { result in
+        promise.resolve(result: result)
+      }
+      self.addOnRejectedListener { error in
+        promise.reject(error: error)
+      }
+      return promise
     }
   }
 }

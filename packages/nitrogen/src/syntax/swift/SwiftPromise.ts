@@ -97,7 +97,14 @@ extension Promise<${resultingType}> {
     if let self = self as? ${swiftClassName} {
       return self
     } else {
-      fatalError("Not yet implemented!")
+      let promise = ${swiftClassName}.pending()
+      self.addOnResolvedListener { result in
+        promise.resolve(result: result)
+      }
+      self.addOnRejectedListener { error in
+        promise.reject(error: error)
+      }
+      return promise
     }
   }
 }

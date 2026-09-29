@@ -56,7 +56,14 @@ extension Promise<Void> {
     if let self = self as? Promise_void {
       return self
     } else {
-      fatalError("Not yet implemented!")
+      let promise = Promise_void.pending()
+      self.addOnResolvedListener { result in
+        promise.resolve(result: result)
+      }
+      self.addOnRejectedListener { error in
+        promise.reject(error: error)
+      }
+      return promise
     }
   }
 }

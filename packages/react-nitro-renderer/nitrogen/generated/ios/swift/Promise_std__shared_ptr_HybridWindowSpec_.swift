@@ -63,7 +63,14 @@ extension Promise<(any HybridWindowSpec)> {
     if let self = self as? Promise_std__shared_ptr_HybridWindowSpec_ {
       return self
     } else {
-      fatalError("Not yet implemented!")
+      let promise = Promise_std__shared_ptr_HybridWindowSpec_.pending()
+      self.addOnResolvedListener { result in
+        promise.resolve(result: result)
+      }
+      self.addOnRejectedListener { error in
+        promise.reject(error: error)
+      }
+      return promise
     }
   }
 }
