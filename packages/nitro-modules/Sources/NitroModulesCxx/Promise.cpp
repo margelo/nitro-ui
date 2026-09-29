@@ -18,27 +18,37 @@ namespace margelo::nitro {
   }
 
   void Promise<void>::resolve() const {
-    std::unique_lock lock(_state->mutex);
-    assert(!_state->isResolved && "Promise<void> cannot be resolved twice!");
-    assert(!_state->error && "Promise<void> cannot be resolved when it already has been rejected!");
-    _state->isResolved = true;
-    lock.unlock();
-    
-    for (auto&& onResolved : _state->onResolvedListeners) {
+    std::vector<OnResolvedFunc> listeners;
+    std::vector<OnRejectedFunc> dropped;
+    {
+      std::unique_lock lock(_state->mutex);
+      assert(!_state->isResolved && "Promise<void> cannot be resolved twice!");
+      assert(!_state->error && "Promise<void> cannot be resolved when it already has been rejected!");
+      _state->isResolved = true;
+      listeners = std::move(_state->onResolvedListeners);
+      dropped = std::move(_state->onRejectedListeners);
+    }
+    for (auto&& onResolved : listeners) {
       onResolved();
     }
   }
   
   void Promise<void>::reject(TError&& error) const {
-    std::unique_lock lock(_state->mutex);
-    assert(!_state->error && "Promise<void> cannot be rejected twice!");
-    assert(!_state->isResolved && "Promise<void> cannot be reject when it already has been resolved!");
-    _state->error = std::move(error);
-    const TError& errorCR = _state->error;
-    lock.unlock();
+    std::vector<OnRejectedFunc> listeners;
+    std::vector<OnResolvedFunc> dropped;
+    const TError* errorPtr;
+    {
+      std::unique_lock lock(_state->mutex);
+      assert(!_state->error && "Promise<void> cannot be rejected twice!");
+      assert(!_state->isResolved && "Promise<void> cannot be reject when it already has been resolved!");
+      _state->error = std::move(error);
+      listeners = std::move(_state->onRejectedListeners);
+      dropped = std::move(_state->onResolvedListeners);
+      errorPtr = &_state->error;
+    }
     
-    for (auto&& onRejected : _state->onRejectedListeners) {
-      onRejected(errorCR);
+    for (auto&& onRejected : listeners) {
+      onRejected(*errorPtr);
     }
   }
   
