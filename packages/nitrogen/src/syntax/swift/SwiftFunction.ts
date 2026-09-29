@@ -108,7 +108,7 @@ extension ${swiftClassName}: Callback<(${parameterTypes.join(', ')}), ${returnTy
     ${indent(callAndForgetCode, '    ')}
   }
 
-  public func callAsync(_ arguments: (${parameterTypes.join(', ')})) -> any Promise<${returnType}> {
+  public func callAsync(_ arguments: (${parameterTypes.join(', ')})) -> some Promise<${returnType}> {
     ${indent(callAsyncCode, '    ')}
   }
 

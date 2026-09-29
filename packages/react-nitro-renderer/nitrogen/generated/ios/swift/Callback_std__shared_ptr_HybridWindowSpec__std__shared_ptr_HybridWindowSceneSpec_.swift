@@ -33,7 +33,7 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
     }())
   }
 
-  public func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> any Promise<(any HybridWindowSpec)> {
+  public func callAsync(_ arguments: ((any HybridWindowSceneSpec))) -> some Promise<(any HybridWindowSpec)> {
     let __result = bridge.callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(self, { () -> bridge.std__shared_ptr_HybridWindowSceneSpec_ in
       let __cxxWrapped = arguments.getCxxWrapper()
       return __cxxWrapped.getCxxPart()

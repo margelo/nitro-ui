@@ -22,7 +22,7 @@ extension Callback_void: Callback<(), Void> {
     bridge.callAndForget_Callback_void(self)
   }
 
-  public func callAsync(_ arguments: ()) -> any Promise<Void> {
+  public func callAsync(_ arguments: ()) -> some Promise<Void> {
     let __result = bridge.callAsync_Callback_void(self)
     return __result
   }

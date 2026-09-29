@@ -37,10 +37,11 @@ public extension InlineCallback {
 public protocol Callback<Arguments, Return> {
   associatedtype Arguments
   associatedtype Return
+  associatedtype AsyncResult: Promise<Return>
 
   // TODO: Make callSync throwable
   func callSync(_ arguments: Arguments) -> Return
-  func callAsync(_ arguments: Arguments) -> any Promise<Return>
+  func callAsync(_ arguments: Arguments) -> AsyncResult
   func callAndForget(_ arguments: Arguments) -> Void
 }
 public extension Callback {
