@@ -27,6 +27,24 @@ public:
   using OnResolvedFunc = std::function<void(const TResult&)>;
   using OnRejectedFunc = std::function<void(const TError&)>;
   
+private:
+  Promise() = default;
+  
+public:
+  static Promise<TResult> pending() {
+    return Promise<TResult>();
+  }
+  static Promise<TResult> resolved(TResult&& result) {
+    Promise<TResult> promise;
+    promise.resolve(std::move(result));
+    return promise;
+  }
+  static Promise<TResult> rejected(TError&& error) {
+    Promise<TResult> promise;
+    promise.reject(std::move(error));
+    return promise;
+  }
+  
 public:
   void resolve(TResult&& result) const {
     std::unique_lock lock(_state->mutex);
@@ -52,6 +70,7 @@ public:
   }
   
 public:
+  // TODO: Make this template std::invocable ?
   void addOnResolvedListener(OnResolvedFunc&& onResolved) const {
     std::unique_lock lock(_state->mutex);
     if (std::holds_alternative<TPending>(_state->result)) {
@@ -66,6 +85,7 @@ public:
       // It's already rejected - we can just drop the listener.
     }
   }
+  // TODO: Make this template std::invocable ?
   void addOnRejectedListener(OnRejectedFunc&& onRejected) const {
     std::unique_lock lock(_state->mutex);
     if (std::holds_alternative<TPending>(_state->result)) {
@@ -118,12 +138,32 @@ public:
   using OnResolvedFunc = std::function<void()>;
   using OnRejectedFunc = std::function<void(const TError&)>;
   
+private:
+  Promise() = default;
+  
+public:
+  static Promise pending() {
+    return Promise();
+  }
+  static Promise resolved() {
+    Promise promise;
+    promise.resolve();
+    return promise;
+  }
+  static Promise rejected(TError&& error) {
+    Promise promise;
+    promise.reject(std::move(error));
+    return promise;
+  }
+  
 public:
   void resolve() const;
   void reject(TError&& error) const;
   
 public:
+  // TODO: Make this template std::invocable ?
   void addOnResolvedListener(OnResolvedFunc&& onResolved) const;
+  // TODO: Make this template std::invocable ?
   void addOnRejectedListener(OnRejectedFunc&& onRejected) const;
   
 public:
