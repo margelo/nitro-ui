@@ -16,7 +16,6 @@ export class PromiseType implements Type {
   }
 
   get canBePassedByReference(): boolean {
-    // It's a future<..>, it cannot be copied.
     return true
   }
   get kind(): TypeKind {

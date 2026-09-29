@@ -4,7 +4,6 @@
 
 #pragma once
 
-#include <NitroModulesCxx/AssertPromiseState.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>

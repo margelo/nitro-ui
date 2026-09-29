@@ -600,7 +600,7 @@ ${functions.join('\n')}
 }
 
 /**
- * Creates a C++ `create_promise_T()` function that can be called from Swift to create a `Promise<T>`.
+ * Creates a C++ type alias so Swift can import a `Promise<T>` specialization.
  */
 function createCxxPromiseSwiftHelper(type: PromiseType): SwiftCxxHelper {
   const actualType = type.getCode('c++')
