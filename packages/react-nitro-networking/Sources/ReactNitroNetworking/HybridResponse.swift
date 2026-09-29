@@ -58,26 +58,25 @@ class HybridResponse: HybridResponseSpec {
     self.redirected = redirected
   }
   
-  func arrayBuffer() throws -> Promise<ArrayBuffer> {
-    return Promise.async {
+  func arrayBuffer() -> any Promise<ArrayBuffer> {
+    return .async {
       // TODO: Maybe we can figure out a way to avoid copying `Data` here and instead map the `ArrayBuffer` zero-copy?
       let data = try await self.data
       return try ArrayBuffer.copy(data: data)
     }
   }
   
-  func json() throws -> Promise<String> {
-    let textPromise = try text()
-    return Promise.async {
-      let text = try await textPromise.await()
+  func json() -> any Promise<String> {
+    return .async {
+      let text = try await self.text().await()
       // The current spec returns JSON text rather than a parsed JavaScript value.
       _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
       return text
     }
   }
   
-  func text() throws -> Promise<String> {
-    return Promise.async {
+  func text() -> any Promise<String> {
+    return .async {
       let data = try await self.data
       // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
       let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data

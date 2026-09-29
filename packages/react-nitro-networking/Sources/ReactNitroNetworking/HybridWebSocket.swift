@@ -36,7 +36,7 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     task.cancel(with: .goingAway, reason: nil)
   }
 
-  func send(data: Variant_ArrayBuffer_String) throws -> Promise<Void> {
+  func send(data: Variant_ArrayBuffer_String) throws -> any Promise<Void> {
     let message: URLSessionWebSocketTask.Message
     switch data {
     case .first(let buffer):
@@ -44,7 +44,7 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     case .second(let text):
       message = .string(text)
     }
-    return Promise.async { [task] in
+    return .async { [task] in
       try await task.send(message)
     }
   }

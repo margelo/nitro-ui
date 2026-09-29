@@ -36,7 +36,7 @@ extension Callback_void_std__variant_ArrayBuffer__std__string_: Callback<(Varian
     }())
   }
 
-  public func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> Promise<Void> {
+  public func callAsync(_ arguments: (Variant_ArrayBuffer_String)) -> any Promise<Void> {
     let __result = bridge.callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(self, { () -> bridge.std__variant_ArrayBuffer__std__string_ in
       switch arguments {
         case .first(let __value):

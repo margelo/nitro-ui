@@ -22,7 +22,7 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
     bridge.callAndForget_Callback_void_std__exception_ptr(self, arguments.toCpp())
   }
 
-  public func callAsync(_ arguments: (Error)) -> Promise<Void> {
+  public func callAsync(_ arguments: (Error)) -> any Promise<Void> {
     let __result = bridge.callAsync_Callback_void_std__exception_ptr(self, arguments.toCpp())
     return __result
   }

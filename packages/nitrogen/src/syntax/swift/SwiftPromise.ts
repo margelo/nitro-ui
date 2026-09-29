@@ -44,6 +44,20 @@ extension ${swiftClassName}: Promise<${resultingType}> {
   }
 }
 
+extension Promise<${resultingType}> where Self == ${swiftClassName} {
+  public static func \`async\`(_ run: @escaping () async throws -> ${resultingType}) -> Self {
+    let promise = Self.pending()
+    Task {
+      do {
+        promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+}
+
 extension Promise<${resultingType}> {
   private typealias bridge = ${bridgeNamespace}
 

@@ -29,6 +29,20 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
   }
 }
 
+extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
+  public static func `async`(_ run: @escaping () async throws -> ArrayBuffer) -> Self {
+    let promise = Self.pending()
+    Task {
+      do {
+        promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+}
+
 extension Promise<ArrayBuffer> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 

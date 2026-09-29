@@ -40,14 +40,14 @@ public protocol Callback<Arguments, Return> {
 
   // TODO: Make callSync throwable
   func callSync(_ arguments: Arguments) -> Return
-  func callAsync(_ arguments: Arguments) -> Promise<Return>
+  func callAsync(_ arguments: Arguments) -> any Promise<Return>
   func callAndForget(_ arguments: Arguments) -> Void
 }
 public extension Callback {
   func callSync<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
     return callSync((repeat each args))
   }
-  func callAsync<each A>(_ args: repeat each A) -> Promise<Return> where Arguments == (repeat each A) {
+  func callAsync<each A>(_ args: repeat each A) -> any Promise<Return> where Arguments == (repeat each A) {
     return callAsync((repeat each args))
   }
   func callAndForget<each A>(_ args: repeat each A) -> Void where Arguments == (repeat each A) {
@@ -56,7 +56,7 @@ public extension Callback {
 }
 
 public extension Callback {
-  func callAsFunction<each A>(_ args: repeat each A) -> Promise<Return> where Arguments == (repeat each A) {
+  func callAsFunction<each A>(_ args: repeat each A) -> any Promise<Return> where Arguments == (repeat each A) {
     return callAsync((repeat each args))
   }
 }

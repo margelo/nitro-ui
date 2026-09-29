@@ -29,6 +29,20 @@ extension Promise_std__string: Promise<String> {
   }
 }
 
+extension Promise<String> where Self == Promise_std__string {
+  public static func `async`(_ run: @escaping () async throws -> String) -> Self {
+    let promise = Self.pending()
+    Task {
+      do {
+        promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+}
+
 extension Promise<String> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 

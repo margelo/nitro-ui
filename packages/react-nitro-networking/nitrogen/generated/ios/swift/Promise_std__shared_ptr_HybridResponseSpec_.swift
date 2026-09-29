@@ -29,6 +29,20 @@ extension Promise_std__shared_ptr_HybridResponseSpec_: Promise<(any HybridRespon
   }
 }
 
+extension Promise<(any HybridResponseSpec)> where Self == Promise_std__shared_ptr_HybridResponseSpec_ {
+  public static func `async`(_ run: @escaping () async throws -> (any HybridResponseSpec)) -> Self {
+    let promise = Self.pending()
+    Task {
+      do {
+        promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+}
+
 extension Promise<(any HybridResponseSpec)> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
