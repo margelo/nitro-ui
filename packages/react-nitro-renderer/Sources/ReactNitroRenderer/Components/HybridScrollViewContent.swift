@@ -4,6 +4,11 @@
 //
 //  Created by Hanno Gödecke on 29.09.2026.
 //
+//  This is expected to be the one and only child of HybridScrollView.
+//  It will contain all the ScrollView's content, and will report its size
+//  to the UIScrollView as contentSize. This is what makes it scroll, as the
+//  content size will be larger than the UIScrollView's bounds.
+//
 
 
 import UIKit
@@ -13,14 +18,6 @@ import NitroModulesAppleSwift
 class HybridScrollViewContent: HybridScrollViewContentSpec, View {
   let view = UIView()
   let yogaNode = YGNode()
-
-  override init() {
-    super.init()
-    
-    // TODO: do in TSX?
-    YGNodeStyleSetFlexShrink(yogaNode.ref, 0)
-    YGNodeStyleSetAlignSelf(yogaNode.ref, .stretch)
-  }
 
   var frame: Frame {
     get {

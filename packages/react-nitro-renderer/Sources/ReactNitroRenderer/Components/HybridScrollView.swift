@@ -4,6 +4,7 @@
 //
 //  Created by Hanno Gödecke on 29.09.2026.
 //
+// .contentSize is set by HybridScrollViewContent
 
 import Foundation
 import UIKit
@@ -13,10 +14,4 @@ class HybridScrollView : HybridScrollViewSpec, View {
   let view = UIScrollView();
   
   let yogaNode: YGNode = YGNode()
-
-  override init() {
-    super.init()
-    // TODO: i potentially want to do this in TSX
-    YGNodeStyleSetOverflow(yogaNode.ref, .scroll)
-  }
 }
