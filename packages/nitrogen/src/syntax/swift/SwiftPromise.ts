@@ -1,5 +1,4 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import { PromiseType } from '../types/PromiseType.js'
@@ -19,28 +18,7 @@ export function createSwiftPromiseBridge(
   const imports = requiredImports.filter(isNotDuplicate)
 
   const resultingType = promiseType.resultingType.getCode('swift')
-
-  let resolveFunc: string
-  let addOnResolvedListenerFunc: string
-  if (promiseType.resultingType.kind === "void") {
-    resolveFunc = `
-public func resolve() {
-  fatalError("Not yet implemented!")
-}`.trim()
-    addOnResolvedListenerFunc = `
-public func addOnResolvedListener(_ listener: @escaping () -> Void) {
-  fatalError("Not yet implemented!")
-}`.trim()
-  } else {
-    resolveFunc = `
-public func resolve(result: ${resultingType}) {
-  fatalError("Not yet implemented!")
-}`.trim()
-    addOnResolvedListenerFunc = `
-public func addOnResolvedListener(_ listener: @escaping (${resultingType}) -> Void) {
-  fatalError("Not yet implemented!")
-}`.trim()
-  }
+  const resultingTypeParameter = promiseType.resultingType.kind === "void" ? '()' : resultingType
 
   const code = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
@@ -52,19 +30,25 @@ public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 extension ${swiftClassName}: Promise<${resultingType}> {
   private typealias bridge = ${bridgeNamespace}
 
-  ${indent(resolveFunc, '  ')}
+  public func resolve(result: ${resultingTypeParameter}) {
+    fatalError("Not yet implemented!")
+  }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")
   }
 
-  ${indent(addOnResolvedListenerFunc, '  ')}
+  public func addOnResolvedListener(_ listener: @escaping (${resultingTypeParameter}) -> Void) {
+    fatalError("Not yet implemented!")
+  }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")
   }
 }
 
+extension ${swiftClassName}: @unchecked Sendable {}
+
 extension Promise<${resultingType}> where Self == ${swiftClassName} {
-  public static func \`async\`(_ run: @escaping () async throws -> ${resultingType}) -> Self {
+  public static func \`async\`(_ run: sending @escaping @isolated(any) () async throws -> ${resultingType}) -> Self {
     let promise = Self.pending()
     Task {
       do {

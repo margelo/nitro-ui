@@ -29,8 +29,10 @@ extension Promise_std__string: Promise<String> {
   }
 }
 
+extension Promise_std__string: @unchecked Sendable {}
+
 extension Promise<String> where Self == Promise_std__string {
-  public static func `async`(_ run: @escaping () async throws -> String) -> Self {
+  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> String) -> Self {
     let promise = Self.pending()
     Task {
       do {

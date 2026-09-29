@@ -14,14 +14,14 @@ public typealias Promise_void = margelo.nitro.core.bridge.swift.Promise_void
 extension Promise_void: Promise<Void> {
   private typealias bridge = margelo.nitro.core.bridge.swift
 
-  public func resolve() {
+  public func resolve(result: ()) {
     fatalError("Not yet implemented!")
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")
   }
 
-  public func addOnResolvedListener(_ listener: @escaping () -> Void) {
+  public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
     fatalError("Not yet implemented!")
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
@@ -29,8 +29,10 @@ extension Promise_void: Promise<Void> {
   }
 }
 
+extension Promise_void: @unchecked Sendable {}
+
 extension Promise<Void> where Self == Promise_void {
-  public static func `async`(_ run: @escaping () async throws -> Void) -> Self {
+  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> Void) -> Self {
     let promise = Self.pending()
     Task {
       do {

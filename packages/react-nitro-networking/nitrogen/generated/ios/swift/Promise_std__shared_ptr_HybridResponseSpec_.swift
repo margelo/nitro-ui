@@ -29,8 +29,10 @@ extension Promise_std__shared_ptr_HybridResponseSpec_: Promise<(any HybridRespon
   }
 }
 
+extension Promise_std__shared_ptr_HybridResponseSpec_: @unchecked Sendable {}
+
 extension Promise<(any HybridResponseSpec)> where Self == Promise_std__shared_ptr_HybridResponseSpec_ {
-  public static func `async`(_ run: @escaping () async throws -> (any HybridResponseSpec)) -> Self {
+  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> (any HybridResponseSpec)) -> Self {
     let promise = Self.pending()
     Task {
       do {

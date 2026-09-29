@@ -29,8 +29,10 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
   }
 }
 
+extension Promise_ArrayBuffer: @unchecked Sendable {}
+
 extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
-  public static func `async`(_ run: @escaping () async throws -> ArrayBuffer) -> Self {
+  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> ArrayBuffer) -> Self {
     let promise = Self.pending()
     Task {
       do {
