@@ -9,9 +9,13 @@
 
 // TODO: Remove AnyMapUtils import once we migrated it over to this package for direct Swift bindings
 #include <NitroModulesAppleCxx/AnyMapUtils.hpp>
+#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
 
 // The generated header references SharedAnyMap, declared above.
 #include "NitroModulesAppleSwift-Swift.h"
+
+#include <exception>
+#include <optional>
 
 namespace margelo::nitro {
 
@@ -56,7 +60,33 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
 }
 
 jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swift::String& value) {
-  return jsi::String::createFromUtf8(runtime, static_cast<std::string>(value));
+  struct Context {
+    jsi::Runtime& runtime;
+    std::optional<jsi::String> result;
+    std::exception_ptr error;
+  } context{runtime, std::nullopt, nullptr};
+  StringBufferConsumer consumer(&context, [](void* raw, const void* data, size_t count, StringEncoding encoding) noexcept {
+    auto& ctx = *static_cast<Context*>(raw);
+    // C++ exceptions must not unwind through Swift's borrowed-buffer scope.
+    try {
+      if (count == 0) {
+        ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, "", 0));
+      } else if (encoding == StringEncoding::ascii) {
+        ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, static_cast<const char*>(data), count));
+      } else if (encoding == StringEncoding::utf16) {
+        ctx.result.emplace(jsi::String::createFromUtf16(ctx.runtime, static_cast<const char16_t*>(data), count));
+      } else {
+        ctx.result.emplace(jsi::String::createFromUtf8(ctx.runtime, static_cast<const uint8_t*>(data), count));
+      }
+    } catch (...) {
+      ctx.error = std::current_exception();
+    }
+  });
+  NitroModulesAppleSwift::StringUtils::withJSIStringData(value, consumer);
+  if (context.error) {
+    std::rethrow_exception(context.error);
+  }
+  return std::move(context.result.value());
 }
 
 bool JSIConverter<swift::String>::canConvert(jsi::Runtime&, const jsi::Value& value) {

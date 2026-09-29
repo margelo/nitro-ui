@@ -3,6 +3,9 @@
 //  NitroModules
 //
 
+import Foundation
+import NitroModulesAppleCxx
+
 public final class StringUtils {
   private init() {}
 
@@ -139,4 +142,115 @@ public final class StringUtils {
     return destination
   }
 
+  /// Passes borrowed ASCII, UTF-8, or UTF-16 to a synchronous consumer.
+  /// The consumer must finish using the buffer before its call returns.
+  public static func withJSIStringData(
+    _ value: String, _ consumer: margelo.nitro.StringBufferConsumer
+  ) {
+    if value.isEmpty {
+      consumer.call(nil, 0, .ascii)
+      return
+    }
+    if !value.isContiguousUTF8 {
+      let foreign = value as CFString
+      if let units = CFStringGetCharactersPtr(foreign) {
+        let count = CFStringGetLength(foreign)
+        if isWellFormedUTF16(units, count) {
+          withExtendedLifetime(foreign) {
+            consumer.call(units, count, .utf16)
+          }
+          return
+        }
+      }
+    }
+    if #available(iOS 26.0, macOS 26.0, *) {
+      let utf8 = value.utf8Span
+      utf8.span.withUnsafeBufferPointer { bytes in
+        if utf8.isKnownASCII {
+          consumer.call(bytes.baseAddress, bytes.count, .ascii)
+        } else {
+          // Swift supplies validated UTF-8. Transcode once into temporary UTF-16
+          // so JSI can copy it directly instead of running its UTF-8 decoder.
+          withUnsafeTemporaryAllocation(of: UInt16.self, capacity: bytes.count) { output in
+            let count = writeUTF16(bytes, output.baseAddress!)
+            consumer.call(output.baseAddress, count, .utf16)
+          }
+        }
+      }
+    } else {
+      var copy = value
+      copy.withUTF8 { bytes in
+        consumer.call(bytes.baseAddress, bytes.count, .utf8)
+      }
+    }
+  }
+
+  private static func isWellFormedUTF16(_ units: UnsafePointer<UInt16>, _ count: Int) -> Bool {
+    var index = 0
+    while index < count {
+      if count - index >= 8 {
+        let wide = UnsafeRawPointer(units.advanced(by: index)).loadUnaligned(as: SIMD8<UInt16>.self)
+        let surrogate = (wide & SIMD8<UInt16>(repeating: 0xF800)) ^ SIMD8<UInt16>(repeating: 0xD800)
+        if surrogate.min() != 0 {
+          index += 8
+          continue
+        }
+      }
+      let unit = units[index]
+      index += 1
+      if unit & 0xF800 != 0xD800 { continue }
+      if unit > 0xDBFF || index == count { return false }
+      let low = units[index]
+      if low < 0xDC00 || low > 0xDFFF { return false }
+      index += 1
+    }
+    return true
+  }
+  @inline(__always)
+  private static func writeUTF16(
+    _ bytes: UnsafeBufferPointer<UInt8>, _ output: UnsafeMutablePointer<UInt16>
+  ) -> Int {
+    var source = 0
+    var destination = 0
+    while source < bytes.count {
+      let first = UInt32(bytes[source])
+      if first < 0x80 {
+        output[destination] = UInt16(first)
+        source += 1
+        // Only probe a vector after another ASCII byte. Mixed text with short
+        // ASCII runs avoids the vector setup in the common non-ASCII branch.
+        if bytes.count - source >= 8 && bytes[source] < 0x80 {
+          while bytes.count - source >= 8 {
+            let narrow = UnsafeRawPointer(bytes.baseAddress!.advanced(by: source)).loadUnaligned(
+              as: SIMD8<UInt8>.self)
+            if narrow.max() >= 128 { break }
+            withUnsafeBytes(of: SIMD8<UInt16>(truncatingIfNeeded: narrow)) { wide in
+              UnsafeMutableRawPointer(output.advanced(by: destination + 1)).copyMemory(
+                from: wide.baseAddress!, byteCount: 16)
+            }
+            source += 8
+            destination += 8
+          }
+        }
+      } else if first < 0xE0 {
+        output[destination] = UInt16(((first & 31) << 6) | UInt32(bytes[source + 1] & 63))
+        source += 2
+      } else if first < 0xF0 {
+        output[destination] = UInt16(
+          ((first & 15) << 12) | (UInt32(bytes[source + 1] & 63) << 6)
+            | UInt32(bytes[source + 2] & 63))
+        source += 3
+      } else {
+        let scalar =
+          ((first & 7) << 18) | (UInt32(bytes[source + 1] & 63) << 12)
+          | (UInt32(bytes[source + 2] & 63) << 6) | UInt32(bytes[source + 3] & 63)
+        output[destination] = UInt16(0xD800 + ((scalar - 0x10000) >> 10))
+        destination += 1
+        output[destination] = UInt16(0xDC00 + ((scalar - 0x10000) & 1023))
+        source += 4
+      }
+      destination += 1
+    }
+    return destination
+  }
 }
