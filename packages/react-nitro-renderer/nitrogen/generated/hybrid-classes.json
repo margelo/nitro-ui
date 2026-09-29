@@ -23,6 +23,12 @@
         "language": "swift"
       }
     },
+    "ScrollView": {
+      "ios": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
     "UIManager": {
       "ios": {
         "implementation": {

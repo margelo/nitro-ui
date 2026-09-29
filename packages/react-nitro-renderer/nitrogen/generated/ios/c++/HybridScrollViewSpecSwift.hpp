@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridScrollViewSpec.hpp"
 #include "HybridViewSpecSwift.hpp"
 
@@ -24,11 +25,17 @@ namespace margelo::nitro::renderer {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridScrollViewSpec directly to simplify this structure.
    */
-  class HybridScrollViewSpecSwift: public virtual HybridScrollViewSpec, public virtual HybridViewSpecSwift {
+  class HybridScrollViewSpecSwift final : public virtual HybridScrollViewSpec, public virtual HybridViewSpecSwift {
+  public:
+    struct Class {
+      using Base = HybridViewSpecSwift::Class;
+      static constexpr const char* name = "ScrollView";
+      static const std::shared_ptr<const HybridClass>& get();
+    };
+
   public:
     // Constructor from a Swift instance
     explicit HybridScrollViewSpecSwift(const ReactNitroRenderer::HybridScrollViewSpec_cxx& swiftPart):
-      HybridObject(HybridScrollViewSpec::TAG),
       HybridViewSpecSwift(swiftPart),
       _swiftPart(swiftPart) { }
 
@@ -55,7 +62,9 @@ namespace margelo::nitro::renderer {
     // Methods
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const HybridClass>& getHybridClass() override {
+      return Class::get();
+    }
 
   private:
     ReactNitroRenderer::HybridScrollViewSpec_cxx _swiftPart;

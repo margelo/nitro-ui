@@ -9,14 +9,6 @@
 
 namespace margelo::nitro::renderer {
 
-  void HybridScrollViewSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    HybridViewSpec::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-
-    });
-  }
+  HybridScrollViewSpec::~HybridScrollViewSpec() = default;
 
 } // namespace margelo::nitro::renderer

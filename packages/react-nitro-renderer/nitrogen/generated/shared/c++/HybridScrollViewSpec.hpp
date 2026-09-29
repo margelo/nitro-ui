@@ -8,6 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridObject.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridViewSpec.hpp"
 
 namespace margelo::nitro::renderer {
@@ -17,23 +18,29 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `ScrollView`
    * Inherit this class to create instances of `HybridScrollViewSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
-   * class HybridScrollView: public HybridScrollViewSpec {
+   * class HybridScrollView : public HybridScrollViewSpec {
    * public:
-   *   HybridScrollView(...): HybridObject(TAG) { ... }
+   *   HybridScrollView(...) { ... }
    *   // ...
    * };
    * ```
    */
-  class HybridScrollViewSpec: public virtual HybridObject, public virtual HybridViewSpec {
+  class HybridScrollViewSpec : public virtual HybridObject, public virtual HybridViewSpec {
+    public:
+      struct Class {
+        using Base = HybridViewSpec::Class;
+        static constexpr const char* name = "ScrollView";
+        static const std::shared_ptr<const HybridClass>& get();
+      };
+
     public:
       // Constructor
-      explicit HybridScrollViewSpec(): HybridObject(TAG) { }
+      HybridScrollViewSpec() = default;
 
       // Destructor
-      ~HybridScrollViewSpec() override = default;
+      ~HybridScrollViewSpec() override;
 
     public:
       // Properties
@@ -45,11 +52,9 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      void loadHybridMethods() override;
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "ScrollView";
+      const std::shared_ptr<const HybridClass>& getHybridClass() override {
+        return Class::get();
+      }
   };
 
 } // namespace margelo::nitro::renderer

@@ -16,5 +16,7 @@ class HybridUIManager: HybridUIManagerSpec {
     return HybridLabel()
   }
   
-  
+  func createScrollView() throws -> any HybridScrollViewSpec {
+    return HybridScrollView()
+  }
 }

@@ -15,6 +15,7 @@ public protocol HybridUIManagerSpec_protocol: HybridObject {
   // Methods
   func createView() throws -> (any HybridViewSpec)
   func createLabel() throws -> (any HybridLabelSpec)
+  func createScrollView() throws -> (any HybridScrollViewSpec)
 }
 
 public extension HybridUIManagerSpec_protocol {

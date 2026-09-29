@@ -27,7 +27,7 @@ public extension HybridScrollViewSpec_protocol {
 open class HybridScrollViewSpec_base: HybridViewSpec_base {
   private weak var cxxWrapper: HybridScrollViewSpec_cxx? = nil
   public override init() { super.init() }
-  public override func getCxxWrapper() -> HybridScrollViewSpec_cxx {
+  public final override func getCxxWrapper() -> HybridScrollViewSpec_cxx {
   #if DEBUG
     guard self is any HybridScrollViewSpec else {
       fatalError("`self` is not a `HybridScrollViewSpec`! Did you accidentally inherit from `HybridScrollViewSpec_base` instead of `HybridScrollViewSpec`?")

@@ -13,7 +13,7 @@ public import ReactNitroRendererAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
+public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
@@ -22,7 +22,7 @@ open class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
-   * Holds an instance of the `HybridScrollViewSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridScrollViewSpec`.
    */
   private let __implementation: any HybridScrollViewSpec
 
@@ -77,6 +77,9 @@ open class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __cxxPart = bridge.weakify_std__shared_ptr_HybridScrollViewSpec_(value)
     return value
   }
+  // C++ uses the accessor for this spec. Keep base upcasts in Swift to avoid
+  // exporting the same imported pointer metadata from two Swift modules.
+  @_expose(!Cxx)
   public override func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let own: bridge.std__shared_ptr_HybridScrollViewSpec_ = getCxxPart()
     return bridge.upcast_ScrollView_to_View(own)

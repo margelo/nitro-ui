@@ -20,12 +20,11 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  void HybridScrollViewSpecSwift::loadHybridMethods() {
-    HybridViewSpecSwift::loadHybridMethods();
-    HybridScrollViewSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
+  const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
 
     });
+    return hybridClass;
   }
 
 } // namespace margelo::nitro::renderer
