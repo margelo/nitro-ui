@@ -28,7 +28,7 @@ public:
   using OnRejectedFunc = std::function<void(const TError&)>;
   
 private:
-  Promise() = default;
+  Promise(): _state(std::make_shared<State>()) { }
   
 public:
   static Promise<TResult> pending() {
@@ -139,7 +139,7 @@ public:
   using OnRejectedFunc = std::function<void(const TError&)>;
   
 private:
-  Promise() = default;
+  Promise();
   
 public:
   static Promise pending() {

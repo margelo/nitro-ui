@@ -8,6 +8,8 @@
 #include <NitroModulesCxx/Promise.hpp>
 
 namespace margelo::nitro {
+  
+  Promise<void>::Promise(): _state(std::make_shared<State>()) { }
 
   void Promise<void>::resolve() const {
     std::unique_lock lock(_state->mutex);
