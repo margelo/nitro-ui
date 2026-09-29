@@ -44,6 +44,8 @@ public protocol Callback<Arguments, Return> {
   func callAsync(_ arguments: Arguments) -> AsyncResult
   func callAndForget(_ arguments: Arguments) -> Void
 }
+
+/// Extension to spread out the single tuple-argument into separate parameters
 public extension Callback {
   func callSync<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
     return callSync((repeat each args))
@@ -56,11 +58,20 @@ public extension Callback {
   }
 }
 
+/// Extension to support Swift `async`
+public extension Callback {
+  func callAsync<each A>(_ args: repeat each A) async throws -> Return where Arguments == (repeat each A) {
+    return try await callAsync((repeat each args)).await()
+  }
+}
+
+/// Extension to support callAsFunction() which returns a `Promise` if it has a return type
 public extension Callback {
   func callAsFunction<each A>(_ args: repeat each A) -> any Promise<Return> where Arguments == (repeat each A) {
     return callAsync((repeat each args))
   }
 }
+/// Extension to support callAsFunction() which returns `Void` if it doesn't have a return type
 public extension Callback where Return == Void {
   func callAsFunction<each A>(_ args: repeat each A) where Arguments == (repeat each A) {
     callAndForget((repeat each args))
