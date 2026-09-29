@@ -16,8 +16,8 @@ namespace margelo::nitro::renderer {
     registerHybrids(this, [](Prototype& prototype) {
       prototype.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
       prototype.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
-      prototype.registerHybridGetter("frame", &HybridViewSpec::getFrame);
-      prototype.registerHybridSetter("frame", &HybridViewSpec::setFrame);
+      prototype.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
+      prototype.registerHybridMethod("setFrame", &HybridViewSpec::setFrame);
       prototype.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
       prototype.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
       prototype.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);

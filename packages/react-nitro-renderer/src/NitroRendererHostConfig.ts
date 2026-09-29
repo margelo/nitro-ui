@@ -34,8 +34,9 @@ export function createNitroRenderer(rootView: View) {
   const yogaRootNode = getViewYogaNode(rootView);
   yogaNodeToViewMap.set(yogaRootNode, rootView);
   // TODO: i guess the root node can change its dimensions (e.g. iPhone Duo / landscape orientation)
-  yoga.YGNodeStyleSetWidth(yogaRootNode, rootView.frame.width);
-  yoga.YGNodeStyleSetHeight(yogaRootNode, rootView.frame.height);
+  const rootFrame = rootView.getFrame();
+  yoga.YGNodeStyleSetWidth(yogaRootNode, rootFrame.width);
+  yoga.YGNodeStyleSetHeight(yogaRootNode, rootFrame.height);
 
   const HostConfig: ReactNitroReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -149,7 +150,7 @@ export function createNitroRenderer(rootView: View) {
       const start = performance.now();
       const rootView = container.rootView;
       const rootViewNode = getViewYogaNode(rootView);
-      const { width, height } = container.rootView.frame;
+      const { width, height } = rootView.getFrame();
       globalThis.yoga.YGNodeCalculateLayout(
         rootViewNode,
         width,
@@ -268,7 +269,7 @@ export function createNitroRenderer(rootView: View) {
     if (view == null) {
       throw new Error("View not found for yoga node");
     }
-    view.frame = { x, y, width, height };
+    view.setFrame({ x, y, width, height });
     yoga.YGNodeSetHasNewLayout(node, false);
 
     const childCount = yoga.YGNodeGetChildCount(node);

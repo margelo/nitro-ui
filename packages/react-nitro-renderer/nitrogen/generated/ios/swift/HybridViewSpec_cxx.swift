@@ -142,19 +142,31 @@ open class HybridViewSpec_cxx {
       }()
     }
   }
-  
-  public final var frame: Frame {
-    @inline(__always)
-    get {
-      return self.__implementation.frame
-    }
-    @inline(__always)
-    set {
-      self.__implementation.frame = newValue
-    }
-  }
 
   // Methods
+  @inline(__always)
+  public final func getFrame() -> bridge.Result_Frame_ {
+    do {
+      let __result = try self.__implementation.getFrame()
+      let __resultCpp = __result
+      return bridge.create_Result_Frame_(consume __resultCpp)
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_Frame_(__exceptionPtr)
+    }
+  }
+  
+  @inline(__always)
+  public final func setFrame(frame: Frame) -> bridge.Result_void_ {
+    do {
+      try self.__implementation.setFrame(frame: frame)
+      return bridge.create_Result_void_()
+    } catch (let __error) {
+      let __exceptionPtr = __error.toCpp()
+      return bridge.create_Result_void_(__exceptionPtr)
+    }
+  }
+  
   @inline(__always)
   public final func setBackgroundColor(color: Double) -> bridge.Result_void_ {
     do {

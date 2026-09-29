@@ -12,9 +12,10 @@ public protocol HybridViewSpec_protocol: HybridObject {
   // Properties
   var yogaNodePtr: Double { get }
   var backgroundColor: Double? { get }
-  var frame: Frame { get set }
 
   // Methods
+  func getFrame() throws -> Frame
+  func setFrame(frame: Frame) throws -> Void
   func setBackgroundColor(color: Double) throws -> Void
   func appendChild(child: (any HybridViewSpec)) throws -> Void
   func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) throws -> Void

@@ -14,7 +14,9 @@ export interface View extends HybridObject<{ ios: 'swift' }> {
    * Returns `0x00000000` when unset or the native color cannot be represented as RGB.
    */
   readonly backgroundColor?: number
-  frame: Frame
+
+  getFrame(): Frame
+  setFrame(frame: Frame): void
 
  /**
    * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).
