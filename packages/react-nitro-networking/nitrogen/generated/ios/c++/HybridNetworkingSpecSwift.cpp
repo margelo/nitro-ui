@@ -12,7 +12,11 @@ namespace margelo::nitro::networking {
   
   
   Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch_swift(const swift::String& url) {
-    this->_swiftPart.fetch_swift(url);
+    auto result = this->_swiftPart.fetch_swift(url);
+    if (result.hasValue()) {
+      return result.value();
+    }
+    std::rethrow_exception(result.error());
   }
   
   void HybridNetworkingSpecSwift::loadHybridMethods() {
