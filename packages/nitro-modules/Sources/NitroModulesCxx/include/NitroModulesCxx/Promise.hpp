@@ -52,7 +52,7 @@ public:
     assert(std::holds_alternative<TPending>(_state->result) && "Promise<T> cannot be resolved/rejected twice!");
     _state->result = std::move(result);
     const TResult& resultCR = std::get<TResult>(_state->result);
-    lock.release();
+    lock.unlock();
     
     for (auto&& listener : _state->onResolvedListeners) {
       listener(resultCR);
@@ -63,7 +63,7 @@ public:
     assert(std::holds_alternative<TPending>(_state->result) && "Promise<T> cannot be resolved/rejected twice!");
     _state->result = std::move(error);
     const TError& errorCR = std::get<TError>(_state->result);
-    lock.release();
+    lock.unlock();
     
     for (auto&& listener : _state->onRejectedListeners) {
       listener(errorCR);
@@ -80,7 +80,7 @@ public:
     } else if (std::holds_alternative<TResult>(_state->result)) {
       // It's already resolved - call listener now
       const TResult& result = std::get<TResult>(_state->result);
-      lock.release();
+      lock.unlock();
       onResolved(result);
     } else {
       // It's already rejected - we can just drop the listener.
@@ -95,7 +95,7 @@ public:
     } else if (std::holds_alternative<TError>(_state->result)) {
       // It's already rejected - call listener now
       const TError& error = std::get<TError>(_state->result);
-      lock.release();
+      lock.unlock();
       onRejected(error);
     } else {
       // It's already resolved - we can just drop the listener.

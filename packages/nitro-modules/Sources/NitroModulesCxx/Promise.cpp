@@ -22,7 +22,7 @@ namespace margelo::nitro {
     assert(!_state->isResolved && "Promise<void> cannot be resolved twice!");
     assert(!_state->error && "Promise<void> cannot be resolved when it already has been rejected!");
     _state->isResolved = true;
-    lock.release();
+    lock.unlock();
     
     for (auto&& onResolved : _state->onResolvedListeners) {
       onResolved();
@@ -35,7 +35,7 @@ namespace margelo::nitro {
     assert(!_state->isResolved && "Promise<void> cannot be reject when it already has been resolved!");
     _state->error = std::move(error);
     const TError& errorCR = _state->error;
-    lock.release();
+    lock.unlock();
     
     for (auto&& onRejected : _state->onRejectedListeners) {
       onRejected(errorCR);
@@ -46,7 +46,7 @@ void Promise<void>::addOnResolvedListener(OnResolvedFunc onResolved) const {
   std::unique_lock lock(_state->mutex);
   if (_state->isResolved) {
     // It's already resolved - call callback now
-    lock.release();
+    lock.unlock();
     onResolved();
   } else if (_state->error) {
     // It's already rejected - just drop the callback and ignore.
@@ -60,7 +60,7 @@ void Promise<void>::addOnRejectedListener(OnRejectedFunc onRejected) const {
   std::unique_lock lock(_state->mutex);
   if (_state->error) {
     // It's already rejected - call callback now
-    lock.release();
+    lock.unlock();
     onRejected(_state->error);
   } else if (_state->isResolved) {
     // It's already rejected - just drop the callback and ignore.
