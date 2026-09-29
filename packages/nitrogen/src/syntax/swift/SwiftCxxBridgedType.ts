@@ -167,6 +167,10 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         const functionType = getTypeAs(this.type, FunctionType)
         const extensionFile = createSwiftFunctionBridge(functionType)
         files.push(extensionFile)
+        extensionFile.referencedTypes.forEach((t) => {
+          const bridge = new SwiftCxxBridgedType(t)
+          files.push(...bridge.getExtraFiles())
+        })
         break
       }
       case 'promise': {

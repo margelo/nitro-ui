@@ -1,14 +1,14 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
-import type { SourceFile } from '../SourceFile.js'
+import type { FileWithReferencedTypes, } from '../SourceFile.js'
 import type { FunctionType } from '../types/FunctionType.js'
 import { PromiseType } from '../types/PromiseType.js'
 import { SwiftCxxBridgedType } from './SwiftCxxBridgedType.js'
 
 export function createSwiftFunctionBridge(
   functionType: FunctionType
-): SourceFile {
+): FileWithReferencedTypes {
   const swiftClassName = functionType.specializationName
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
 
@@ -138,5 +138,6 @@ extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
     name: `${swiftClassName}.swift`,
     platform: 'ios',
     subdirectory: [],
+    referencedTypes: [new PromiseType(functionType.returnType)]
   }
 }
