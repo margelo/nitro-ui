@@ -84,8 +84,6 @@ extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
 }
 
 extension Promise<ArrayBuffer> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
-
   func toCpp() -> Promise_ArrayBuffer {
     if let self = self as? Promise_ArrayBuffer {
       return self

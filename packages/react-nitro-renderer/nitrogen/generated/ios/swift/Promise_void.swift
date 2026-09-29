@@ -82,8 +82,6 @@ extension Promise<Void> where Self == Promise_void {
 }
 
 extension Promise<Void> {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
-
   func toCpp() -> Promise_void {
     if let self = self as? Promise_void {
       return self

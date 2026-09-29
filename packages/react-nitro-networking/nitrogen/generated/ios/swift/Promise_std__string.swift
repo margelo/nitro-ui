@@ -84,8 +84,6 @@ extension Promise<String> where Self == Promise_std__string {
 }
 
 extension Promise<String> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
-
   func toCpp() -> Promise_std__string {
     if let self = self as? Promise_std__string {
       return self

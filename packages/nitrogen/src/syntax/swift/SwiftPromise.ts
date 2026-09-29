@@ -132,8 +132,6 @@ extension Promise<${resultingType}> where Self == ${swiftClassName} {
 }
 
 extension Promise<${resultingType}> {
-  private typealias bridge = ${bridgeNamespace}
-
   func toCpp() -> ${swiftClassName} {
     if let self = self as? ${swiftClassName} {
       return self

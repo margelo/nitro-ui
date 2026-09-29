@@ -91,8 +91,6 @@ extension Promise<(any HybridWindowSpec)> where Self == Promise_std__shared_ptr_
 }
 
 extension Promise<(any HybridWindowSpec)> {
-  private typealias bridge = margelo.nitro.renderer.bridge.swift
-
   func toCpp() -> Promise_std__shared_ptr_HybridWindowSpec_ {
     if let self = self as? Promise_std__shared_ptr_HybridWindowSpec_ {
       return self

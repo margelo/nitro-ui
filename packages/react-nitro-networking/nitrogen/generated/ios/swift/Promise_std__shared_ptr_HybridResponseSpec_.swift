@@ -91,8 +91,6 @@ extension Promise<(any HybridResponseSpec)> where Self == Promise_std__shared_pt
 }
 
 extension Promise<(any HybridResponseSpec)> {
-  private typealias bridge = margelo.nitro.networking.bridge.swift
-
   func toCpp() -> Promise_std__shared_ptr_HybridResponseSpec_ {
     if let self = self as? Promise_std__shared_ptr_HybridResponseSpec_ {
       return self
