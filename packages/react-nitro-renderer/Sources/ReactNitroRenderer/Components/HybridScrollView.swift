@@ -16,6 +16,7 @@ class HybridScrollView : HybridScrollViewSpec, View {
   
   let yogaNode: YGNode = YGNode()
 
+  #if DEBUG
   func appendChild(child: any HybridViewSpec) throws {
     guard let child = child as? HybridScrollViewContent else {
       throw RuntimeError("<ScrollView> only accepts <ScrollViewContent> as a direct child. Wrap other views in <ScrollViewContent>.")
@@ -32,4 +33,5 @@ class HybridScrollView : HybridScrollViewSpec, View {
     }
     view.insertSubview(child.view, belowSubview: beforeChild.view)
   }
+  #endif
 }
