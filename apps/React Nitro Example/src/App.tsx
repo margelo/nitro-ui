@@ -14,12 +14,7 @@ export function App() {
         flex: 1,
       }}
     >
-      <ScrollView
-        layout={{
-          // TODO: default style?
-          flex: 1,
-        }}
-      >
+      <ScrollView>
         <ScrollViewContent>
           {appData.map((text, index) => (
             <Text
