@@ -57,7 +57,7 @@ public:
       _state->result = std::move(result);
       listeners = std::move(_state->onResolvedListeners);
       dropped = std::move(_state->onRejectedListeners);
-      resultPtr = std::get<TResult>(_state->result);
+      resultPtr = &std::get<TResult>(_state->result);
     }
     for (auto&& listener : listeners) {
       listener(*resultPtr);
@@ -73,7 +73,7 @@ public:
       _state->result = std::move(error);
       listeners = std::move(_state->onRejectedListeners);
       dropped = std::move(_state->onResolvedListeners);
-      errorPtr = std::get<TError>(_state->result);
+      errorPtr = &std::get<TError>(_state->result);
     }
     for (auto&& listener : listeners) {
       listener(*errorPtr);
