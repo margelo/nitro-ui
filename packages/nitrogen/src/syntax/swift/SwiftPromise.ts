@@ -21,7 +21,7 @@ export function createSwiftPromiseBridge(
   const imports = requiredImports.filter(isNotDuplicate)
 
   const resultingType = promiseType.resultingType.getCode('swift')
-  const bridgedError = new SwiftCxxBridgedType(new ErrorType())
+  const bridgedError = new SwiftCxxBridgedType(new ErrorType(), true)
 
   let resolveFunc: string
   let addOnResolvedListenerFunc: string
@@ -38,7 +38,7 @@ public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
   })
 }`.trim()
   } else {
-    const bridgedResult = new SwiftCxxBridgedType(promiseType.resultingType)
+    const bridgedResult = new SwiftCxxBridgedType(promiseType.resultingType, true)
     resolveFunc = `
 public func resolve(result: ${resultingType}) {
   self.resolve(consuming: ${indent(bridgedResult.parseFromSwiftToCpp('result', 'swift'), '  ')})
