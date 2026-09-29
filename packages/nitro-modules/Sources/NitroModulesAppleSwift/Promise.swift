@@ -7,6 +7,14 @@
 
 import Foundation
 
+/**
+ * Represents a JS `Promise`.
+ *
+ * Users should initialize specializations of the C++ `Promise<T>`
+ * that conform to this Swift `Promise<T>` protocol.
+ *
+ * The recommended API to create Promises is via `.async { ... }`.
+ */
 public protocol Promise<T>: Sendable {
   associatedtype T
   
