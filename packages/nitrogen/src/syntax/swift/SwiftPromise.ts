@@ -30,7 +30,9 @@ public func resolve(result: ()) {
 }`.trim()
     addOnResolvedListenerFunc = `
 public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
-  fatalError("Not yet implemented!")
+  self.addOnResolvedListener(.init {
+    listener(())
+  })
 }`.trim()
   } else {
     const bridgedResult = new SwiftCxxBridgedType(promiseType.resultingType)
@@ -40,7 +42,9 @@ public func resolve(result: ${resultingType}) {
 }`.trim()
     addOnResolvedListenerFunc = `
 public func addOnResolvedListener(_ listener: @escaping (${resultingType}) -> Void) {
-  fatalError("Not yet implemented!")
+  self.addOnResolvedListener(.init { result in
+    listener(${indent(bridgedResult.parseFromCppToSwift('result', 'swift'), '    ')})
+  })
 }`.trim()
   }
 

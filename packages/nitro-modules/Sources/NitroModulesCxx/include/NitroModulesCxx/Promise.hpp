@@ -71,7 +71,7 @@ public:
   
 public:
   // TODO: Make this template std::invocable ?
-  void addOnResolvedListener(OnResolvedFunc&& onResolved) const {
+  void addOnResolvedListener(OnResolvedFunc onResolved) const {
     std::unique_lock lock(_state->mutex);
     if (std::holds_alternative<TPending>(_state->result)) {
       // It's still pending - add listener for later
@@ -86,7 +86,7 @@ public:
     }
   }
   // TODO: Make this template std::invocable ?
-  void addOnRejectedListener(OnRejectedFunc&& onRejected) const {
+  void addOnRejectedListener(OnRejectedFunc onRejected) const {
     std::unique_lock lock(_state->mutex);
     if (std::holds_alternative<TPending>(_state->result)) {
       // It's still pending - add listener for later
@@ -162,9 +162,9 @@ public:
   
 public:
   // TODO: Make this template std::invocable ?
-  void addOnResolvedListener(OnResolvedFunc&& onResolved) const;
+  void addOnResolvedListener(OnResolvedFunc onResolved) const;
   // TODO: Make this template std::invocable ?
-  void addOnRejectedListener(OnRejectedFunc&& onRejected) const;
+  void addOnRejectedListener(OnRejectedFunc onRejected) const;
   
 public:
   [[nodiscard]]

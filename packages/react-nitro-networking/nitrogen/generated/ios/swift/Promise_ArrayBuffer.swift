@@ -22,7 +22,9 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
   }
 
   public func addOnResolvedListener(_ listener: @escaping (ArrayBuffer) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnResolvedListener(.init { result in
+      listener(result)
+    })
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")

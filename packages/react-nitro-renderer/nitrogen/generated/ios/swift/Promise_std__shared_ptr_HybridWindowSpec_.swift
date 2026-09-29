@@ -25,7 +25,13 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
   }
 
   public func addOnResolvedListener(_ listener: @escaping ((any HybridWindowSpec)) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnResolvedListener(.init { result in
+      listener({ () -> any HybridWindowSpec in
+        let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(result)
+        let __instance = HybridWindowSpec_cxx.fromUnsafe(__unsafePointer)
+        return __instance.getHybridWindowSpec()
+      }())
+    })
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")

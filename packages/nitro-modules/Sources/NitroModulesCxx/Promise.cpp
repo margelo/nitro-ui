@@ -36,7 +36,7 @@ namespace margelo::nitro {
     }
   }
   
-void Promise<void>::addOnResolvedListener(OnResolvedFunc&& onResolved) const {
+void Promise<void>::addOnResolvedListener(OnResolvedFunc onResolved) const {
   std::unique_lock lock(_state->mutex);
   if (_state->isResolved) {
     // It's already resolved - call callback now
@@ -50,7 +50,7 @@ void Promise<void>::addOnResolvedListener(OnResolvedFunc&& onResolved) const {
   }
 }
   
-void Promise<void>::addOnRejectedListener(OnRejectedFunc&& onRejected) const {
+void Promise<void>::addOnRejectedListener(OnRejectedFunc onRejected) const {
   std::unique_lock lock(_state->mutex);
   if (_state->error) {
     // It's already rejected - call callback now

@@ -22,7 +22,9 @@ extension Promise_void: Promise<Void> {
   }
 
   public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnResolvedListener(.init {
+      listener(())
+    })
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")

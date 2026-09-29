@@ -22,7 +22,9 @@ extension Promise_std__string: Promise<String> {
   }
 
   public func addOnResolvedListener(_ listener: @escaping (String) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnResolvedListener(.init { result in
+      listener(String(result))
+    })
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")
