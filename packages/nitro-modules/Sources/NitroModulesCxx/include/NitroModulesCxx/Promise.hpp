@@ -111,12 +111,12 @@ public:
   [[nodiscard]]
   const TResult* getResultOrNull() const {
     std::unique_lock lock(_state->mutex);
-    return std::get_if<TResult>(_state->result);
+    return std::get_if<TResult>(&_state->result);
   }
   [[nodiscard]]
   const TError* getErrorOrNull() const {
     std::unique_lock lock(_state->mutex);
-    return std::get_if<TError>(_state->result);
+    return std::get_if<TError>(&_state->result);
   }
   
   
