@@ -35,6 +35,30 @@ public:
   static Promise<TResult> pending() {
     return Promise<TResult>();
   }
+
+  /**
+   * Runs the given function on the shared ThreadPool and resolves or rejects with its outcome.
+   */
+  static Promise<TResult> async(std::function<TResult()>&& run) {
+    auto promise = pending();
+    ThreadPool::shared().run([run = std::move(run), promise]() {
+      try {
+        promise.resolve(run());
+      } catch (...) {
+        promise.reject(std::current_exception());
+      }
+    });
+    return promise;
+  }
+
+  /**
+   * Waits for the given future on the shared ThreadPool and forwards its result or exception.
+   */
+  static Promise<TResult> awaitFuture(std::future<TResult>&& future) {
+    auto sharedFuture = std::make_shared<std::future<TResult>>(std::move(future));
+    return async([sharedFuture = std::move(sharedFuture)]() { return sharedFuture->get(); });
+  }
+
   static Promise<TResult> resolved(TResult&& result) {
     Promise<TResult> promise;
     promise.resolve(std::move(result));
@@ -167,6 +191,17 @@ public:
   static Promise pending() {
     return Promise();
   }
+
+  /**
+   * Runs the given function on the shared ThreadPool and resolves or rejects with its outcome.
+   */
+  static Promise async(std::function<void()>&& run);
+
+  /**
+   * Waits for the given future on the shared ThreadPool and forwards its result or exception.
+   */
+  static Promise awaitFuture(std::future<void>&& future);
+
   static Promise resolved() {
     Promise promise;
     promise.resolve();

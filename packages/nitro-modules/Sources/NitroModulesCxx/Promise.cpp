@@ -11,6 +11,24 @@ namespace margelo::nitro {
   
   Promise<void>::Promise(): _state(std::make_shared<State>()) { }
 
+  Promise<void> Promise<void>::async(std::function<void()>&& run) {
+    auto promise = pending();
+    ThreadPool::shared().run([run = std::move(run), promise]() {
+      try {
+        run();
+        promise.resolve();
+      } catch (...) {
+        promise.reject(std::current_exception());
+      }
+    });
+    return promise;
+  }
+
+  Promise<void> Promise<void>::awaitFuture(std::future<void>&& future) {
+    auto sharedFuture = std::make_shared<std::future<void>>(std::move(future));
+    return async([sharedFuture = std::move(sharedFuture)]() { sharedFuture->get(); });
+  }
+
   Promise<void>::State::~State() {
     if (!isResolved && !error) {
       Logger::log(LogLevel::Warning, "Promise", "Promise<void> was destroyed while it's still pending - it's now dangling!");
