@@ -29,7 +29,7 @@ extension Promise_std__shared_ptr_HybridResponseSpec_: Promise<(any HybridRespon
   }
 }
 
-extension Callback<(any HybridResponseSpec)> {
+extension Promise<(any HybridResponseSpec)> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   func toCpp() -> Promise_std__shared_ptr_HybridResponseSpec_ {

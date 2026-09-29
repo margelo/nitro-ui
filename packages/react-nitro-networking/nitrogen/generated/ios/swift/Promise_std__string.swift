@@ -29,7 +29,7 @@ extension Promise_std__string: Promise<String> {
   }
 }
 
-extension Callback<String> {
+extension Promise<String> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   func toCpp() -> Promise_std__string {

@@ -29,7 +29,7 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
   }
 }
 
-extension Callback<ArrayBuffer> {
+extension Promise<ArrayBuffer> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   func toCpp() -> Promise_ArrayBuffer {

@@ -29,7 +29,7 @@ extension Promise_void: Promise<Void> {
   }
 }
 
-extension Callback<Void> {
+extension Promise<Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   func toCpp() -> Promise_void {

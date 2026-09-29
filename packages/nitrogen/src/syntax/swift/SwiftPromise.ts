@@ -44,7 +44,7 @@ extension ${swiftClassName}: Promise<${resultingType}> {
   }
 }
 
-extension Callback<${resultingType}> {
+extension Promise<${resultingType}> {
   private typealias bridge = ${bridgeNamespace}
 
   func toCpp() -> ${swiftClassName} {
