@@ -19,23 +19,14 @@ class HybridScrollViewContent: HybridScrollViewContentSpec, View {
   let view = UIView()
   let yogaNode = YGNode()
 
-  var frame: Frame {
-    get {
-      return Frame(x: view.frame.minX,
-                   y: view.frame.minY,
-                   width: view.frame.width,
-                   height: view.frame.height)
+  func setFrame(frame: Frame) throws {
+    guard let scrollView = view.superview as? UIScrollView else {
+      throw RuntimeError("<ScrollViewContent> must be the direct and only child of <ScrollView>!")
     }
-    set {
-      view.frame = CGRect(x: newValue.x,
-                          y: newValue.y,
-                          width: newValue.width,
-                          height: newValue.height)
-      guard let scrollView = view.superview as? UIScrollView else {
-        // TODO: I can't throw in property set functions :cold:
-        fatalError("<ScrollViewContent> must be the direct and only child of <ScrollView>!");
-      }
-      scrollView.contentSize = view.frame.size
-    }
+    view.frame = CGRect(x: frame.x,
+                        y: frame.y,
+                        width: frame.width,
+                        height: frame.height)
+    scrollView.contentSize = view.frame.size
   }
 }
