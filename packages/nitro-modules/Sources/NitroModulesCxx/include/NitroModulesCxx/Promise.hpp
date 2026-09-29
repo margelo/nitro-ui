@@ -87,7 +87,8 @@ public:
       _state->onResolvedListeners.push_back(std::move(onResolved));
     } else if (std::holds_alternative<TResult>(_state->result)) {
       // It's already resolved - call listener now
-      const TResult& result = std::get<TResult>(_state->result);
+      const auto state = _state;
+      const TResult& result = std::get<TResult>(state->result);
       lock.unlock();
       onResolved(result);
     } else {
@@ -102,7 +103,8 @@ public:
       _state->onRejectedListeners.push_back(std::move(onRejected));
     } else if (std::holds_alternative<TError>(_state->result)) {
       // It's already rejected - call listener now
-      const TError& error = std::get<TError>(_state->result);
+      const auto state = _state;
+      const TError& error = std::get<TError>(state->result);
       lock.unlock();
       onRejected(error);
     } else {

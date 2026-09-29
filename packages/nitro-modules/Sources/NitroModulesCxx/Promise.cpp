@@ -68,8 +68,9 @@ void Promise<void>::addOnRejectedListener(OnRejectedFunc onRejected) const {
   std::unique_lock lock(_state->mutex);
   if (_state->error) {
     // It's already rejected - call callback now
+    const auto state = _state;
     lock.unlock();
-    onRejected(_state->error);
+    onRejected(state->error);
   } else if (_state->isResolved) {
     // It's already rejected - just drop the callback and ignore.
   } else {
