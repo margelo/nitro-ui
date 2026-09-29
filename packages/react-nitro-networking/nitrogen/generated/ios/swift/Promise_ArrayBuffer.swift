@@ -18,7 +18,7 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
     self.resolve(consuming: result)
   }
   public func reject(error: any Error) {
-    fatalError("Not yet implemented!")
+    self.reject(consuming: error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping (ArrayBuffer) -> Void) {
@@ -27,7 +27,9 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
     })
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnRejectedListener(.init { exceptionPtr in
+      listener(RuntimeError.from(cppError: exceptionPtr))
+    })
   }
 }
 

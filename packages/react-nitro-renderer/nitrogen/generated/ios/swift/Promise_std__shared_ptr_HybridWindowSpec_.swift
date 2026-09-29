@@ -21,7 +21,7 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
     }())
   }
   public func reject(error: any Error) {
-    fatalError("Not yet implemented!")
+    self.reject(consuming: error.toCpp())
   }
 
   public func addOnResolvedListener(_ listener: @escaping ((any HybridWindowSpec)) -> Void) {
@@ -34,7 +34,9 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
     })
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnRejectedListener(.init { exceptionPtr in
+      listener(RuntimeError.from(cppError: exceptionPtr))
+    })
   }
 }
 

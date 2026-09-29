@@ -2,6 +2,7 @@ import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
+import { ErrorType } from '../types/ErrorType.js'
 import { PromiseType } from '../types/PromiseType.js'
 import { SwiftCxxBridgedType } from './SwiftCxxBridgedType.js'
 
@@ -20,6 +21,8 @@ export function createSwiftPromiseBridge(
   const imports = requiredImports.filter(isNotDuplicate)
 
   const resultingType = promiseType.resultingType.getCode('swift')
+  const bridgedError = new SwiftCxxBridgedType(new ErrorType())
+
   let resolveFunc: string
   let addOnResolvedListenerFunc: string
   if (promiseType.resultingType.kind === "void") {
@@ -60,12 +63,14 @@ extension ${swiftClassName}: Promise<${resultingType}> {
 
   ${indent(resolveFunc, '  ')}
   public func reject(error: any Error) {
-    fatalError("Not yet implemented!")
+    self.reject(consuming: ${indent(bridgedError.parseFromSwiftToCpp('error', 'swift'), '    ')})
   }
 
   ${indent(addOnResolvedListenerFunc, '  ')}
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
-    fatalError("Not yet implemented!")
+    self.addOnRejectedListener(.init { exceptionPtr in
+      listener(${indent(bridgedError.parseFromCppToSwift('exceptionPtr', 'swift'), '      ')})
+    })
   }
 }
 
