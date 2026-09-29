@@ -27,6 +27,8 @@
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include "HybridViewSpec.hpp"
 #include "HybridScreenSpecSwift.hpp"
+#include "HybridScrollViewSpecSwift.hpp"
+#include "HybridScrollViewSpec.hpp"
 #include "HybridUIManagerSpecSwift.hpp"
 
 namespace margelo::nitro::renderer::swift_bridge {
@@ -153,6 +155,18 @@ namespace margelo::nitro::renderer::swift_bridge {
     if (!wrapper) throw std::runtime_error("HybridScreenSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
+
+  std__shared_ptr_HybridScrollViewSpec_ create_std__shared_ptr_HybridScrollViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridScrollViewSpecSwift>(ReactNitroRenderer::HybridScrollViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_HybridScrollViewSpec_(const std__shared_ptr_HybridScrollViewSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridScrollViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridScrollViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<HybridViewSpec> upcast_ScrollView_to_View(const std__shared_ptr_HybridScrollViewSpec_& value) { return value; }
 
   std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridUIManagerSpecSwift>(ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(pointer));
