@@ -10,6 +10,7 @@
 		B8439CA6305C47AC00534242 /* ReactNitroRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = B8439CA5305C47AC00534242 /* ReactNitroRenderer */; };
 		B85AAA02305B23CA002C8DF6 /* ReactNitroRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* ReactNitroRuntime */; };
 		B8655EB9305D6D7D00F54F82 /* ReactNitroNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */; };
+		B87387F6306C3849005BA99D /* NitroModulesSwiftBridge in Frameworks */ = {isa = PBXBuildFile; productRef = B87387F5306C3849005BA99D /* NitroModulesSwiftBridge */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +44,7 @@
 			files = (
 				B85AAA02305B23CA002C8DF6 /* ReactNitroRuntime in Frameworks */,
 				B8439CA6305C47AC00534242 /* ReactNitroRenderer in Frameworks */,
+				B87387F6306C3849005BA99D /* NitroModulesSwiftBridge in Frameworks */,
 				B8655EB9305D6D7D00F54F82 /* ReactNitroNetworking in Frameworks */,
 			);
 		};
@@ -86,6 +88,7 @@
 				B85AAA01305B23CA002C8DF6 /* ReactNitroRuntime */,
 				B8439CA5305C47AC00534242 /* ReactNitroRenderer */,
 				B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */,
+				B87387F5306C3849005BA99D /* NitroModulesSwiftBridge */,
 			);
 			productName = "React Nitro Example";
 			productReference = B85AA9E8305B1D50002C8DF6 /* React Nitro Example.app */;
@@ -119,6 +122,7 @@
 				B85AAA00305B23CA002C8DF6 /* XCLocalSwiftPackageReference "../../packages/react-nitro-runtime" */,
 				B8439CA4305C47AC00534242 /* XCLocalSwiftPackageReference "../../packages/react-nitro-renderer" */,
 				B8655EB7305D6D7D00F54F82 /* XCLocalSwiftPackageReference "../../packages/react-nitro-networking" */,
+				B87387F4306C3849005BA99D /* XCLocalSwiftPackageReference "../../packages/nitro-modules-swift-bridge" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B85AA9E9305B1D50002C8DF6 /* Products */;
@@ -364,6 +368,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = "../../packages/react-nitro-networking";
 		};
+		B87387F4306C3849005BA99D /* XCLocalSwiftPackageReference "../../packages/nitro-modules-swift-bridge" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = "../../packages/nitro-modules-swift-bridge";
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -378,6 +386,10 @@
 		B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ReactNitroNetworking;
+		};
+		B87387F5306C3849005BA99D /* NitroModulesSwiftBridge */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = NitroModulesSwiftBridge;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

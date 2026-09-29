@@ -4,6 +4,7 @@ set -e
 
 CPP_DIRS=(
   "packages/nitro-modules/Sources"
+  "packages/nitro-modules-swift-bridge/Sources"
 )
 
 if which clang-format >/dev/null; then
