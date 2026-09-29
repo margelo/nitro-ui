@@ -1,0 +1,44 @@
+//
+//  HybridScrollViewContent.swift
+//  ReactNitroRenderer
+//
+//  Created by Hanno Gödecke on 29.09.2026.
+//
+
+
+import UIKit
+import yoga
+import NitroModulesAppleSwift
+
+class HybridScrollViewContent: HybridScrollViewContentSpec, View {
+  let view = UIView()
+  let yogaNode = YGNode()
+
+  override init() {
+    super.init()
+    
+    // TODO: do in TSX?
+    YGNodeStyleSetFlexShrink(yogaNode.ref, 0)
+    YGNodeStyleSetAlignSelf(yogaNode.ref, .stretch)
+  }
+
+  var frame: Frame {
+    get {
+      return Frame(x: view.frame.minX,
+                   y: view.frame.minY,
+                   width: view.frame.width,
+                   height: view.frame.height)
+    }
+    set {
+      view.frame = CGRect(x: newValue.x,
+                          y: newValue.y,
+                          width: newValue.width,
+                          height: newValue.height)
+      guard let scrollView = view.superview as? UIScrollView else {
+        // TODO: I can't throw in property set functions :cold:
+        fatalError("<ScrollViewContent> must be the direct and only child of <ScrollView>!");
+      }
+      scrollView.contentSize = view.frame.size
+    }
+  }
+}

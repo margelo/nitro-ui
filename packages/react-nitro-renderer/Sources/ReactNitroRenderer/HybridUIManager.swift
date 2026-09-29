@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  HybridUIManager.swift
 //  ReactNitroRenderer
 //
 //  Created by Hanno Gödecke on 18.09.2026.
@@ -18,5 +18,9 @@ class HybridUIManager: HybridUIManagerSpec {
   
   func createScrollView() throws -> any HybridScrollViewSpec {
     return HybridScrollView()
+  }
+
+  func createScrollViewContent() throws -> any HybridScrollViewContentSpec {
+    return HybridScrollViewContent()
   }
 }

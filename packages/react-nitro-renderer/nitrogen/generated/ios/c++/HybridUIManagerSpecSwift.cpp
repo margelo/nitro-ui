@@ -59,6 +59,19 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridScrollViewSpec_cxx::fromUnsafe(__result.value());
   }
 
+  std::shared_ptr<HybridScrollViewContentSpec> HybridUIManagerSpecSwift::createScrollViewContent() {
+    auto __result = createScrollViewContent_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScrollViewContentSpec>, ReactNitroRenderer::HybridScrollViewContentSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::HybridScrollViewContentSpec_cxx HybridUIManagerSpecSwift::createScrollViewContent_Swift() {
+    auto __result = _swiftPart.createScrollViewContent();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridScrollViewContentSpec_cxx::fromUnsafe(__result.value());
+  }
+
   // Constructor
 
   std::shared_ptr<HybridUIManagerSpec> HybridUIManagerSpecSwift::constructor() {
@@ -79,6 +92,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("createView", &HybridUIManagerSpecSwift::createView_Swift);
       clazz.registerHybridMethod("createLabel", &HybridUIManagerSpecSwift::createLabel_Swift);
       clazz.registerHybridMethod("createScrollView", &HybridUIManagerSpecSwift::createScrollView_Swift);
+      clazz.registerHybridMethod("createScrollViewContent", &HybridUIManagerSpecSwift::createScrollViewContent_Swift);
       clazz.registerHybridConstructor(&HybridUIManagerSpecSwift::constructor_Swift);
     });
     return hybridClass;

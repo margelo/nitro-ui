@@ -65,6 +65,8 @@ namespace margelo::nitro::renderer {
     ReactNitroRenderer::HybridLabelSpec_cxx createLabel_Swift();
     std::shared_ptr<HybridScrollViewSpec> createScrollView() override;
     ReactNitroRenderer::HybridScrollViewSpec_cxx createScrollView_Swift();
+    std::shared_ptr<HybridScrollViewContentSpec> createScrollViewContent() override;
+    ReactNitroRenderer::HybridScrollViewContentSpec_cxx createScrollViewContent_Swift();
     // Constructor
     static std::shared_ptr<HybridUIManagerSpec> constructor();
     static ReactNitroRenderer::HybridUIManagerSpec_cxx constructor_Swift();

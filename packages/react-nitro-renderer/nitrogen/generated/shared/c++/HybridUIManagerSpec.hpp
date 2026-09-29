@@ -16,6 +16,8 @@ namespace margelo::nitro::renderer { class HybridViewSpec; }
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridScrollViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScrollViewSpec; }
+// Forward declaration of `HybridScrollViewContentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridScrollViewContentSpec; }
 
 namespace margelo::nitro::renderer {
 
@@ -57,6 +59,7 @@ namespace margelo::nitro::renderer {
       virtual std::shared_ptr<HybridViewSpec> createView() = 0;
       virtual std::shared_ptr<HybridLabelSpec> createLabel() = 0;
       virtual std::shared_ptr<HybridScrollViewSpec> createScrollView() = 0;
+      virtual std::shared_ptr<HybridScrollViewContentSpec> createScrollViewContent() = 0;
 
     protected:
       // Hybrid Setup

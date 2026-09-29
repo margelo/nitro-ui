@@ -155,6 +155,15 @@ public final class HybridUIManagerSpec_cxx {
     }
   }
 
+  public final func createScrollViewContent() -> bridge.Result_void_ {
+    do {
+      let value = try __implementation.createScrollViewContent()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public static func constructor() -> bridge.Result_void_ {

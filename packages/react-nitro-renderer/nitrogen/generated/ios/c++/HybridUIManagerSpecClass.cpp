@@ -10,6 +10,7 @@
 #include "HybridViewSpec.hpp"
 #include "HybridLabelSpec.hpp"
 #include "HybridScrollViewSpec.hpp"
+#include "HybridScrollViewContentSpec.hpp"
 
 
 namespace margelo::nitro::renderer {
@@ -21,6 +22,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
       clazz.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
       clazz.registerHybridMethod("createScrollView", &HybridUIManagerSpec::createScrollView);
+      clazz.registerHybridMethod("createScrollViewContent", &HybridUIManagerSpec::createScrollViewContent);
     });
     return hybridClass;
   }

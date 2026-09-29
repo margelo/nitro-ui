@@ -29,6 +29,8 @@ namespace ReactNitroRenderer { class Size; }
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `HybridScrollViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
+// Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `HybridUIManagerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
@@ -54,6 +56,8 @@ namespace margelo::nitro::renderer { class HybridLabelSpec; }
 namespace margelo::nitro::renderer { class HybridScreenSpec; }
 // Forward declaration of `HybridScrollViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScrollViewSpec; }
+// Forward declaration of `HybridScrollViewContentSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridScrollViewContentSpec; }
 // Forward declaration of `HybridUIManagerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridUIManagerSpec; }
 
@@ -115,6 +119,12 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_HybridScrollViewSpec_ create_std__shared_ptr_HybridScrollViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridScrollViewSpec_(const std__shared_ptr_HybridScrollViewSpec_& value);
   std::shared_ptr<HybridViewSpec> upcast_ScrollView_to_View(const std__shared_ptr_HybridScrollViewSpec_& value);
+  using std__shared_ptr_HybridScrollViewContentSpec_ = std::shared_ptr<HybridScrollViewContentSpec>;
+  using std__weak_ptr_HybridScrollViewContentSpec_ = std::weak_ptr<HybridScrollViewContentSpec>;
+  inline std__weak_ptr_HybridScrollViewContentSpec_ weakify_std__shared_ptr_HybridScrollViewContentSpec_(const std__shared_ptr_HybridScrollViewContentSpec_& value) { return value; }
+  std__shared_ptr_HybridScrollViewContentSpec_ create_std__shared_ptr_HybridScrollViewContentSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridScrollViewContentSpec_(const std__shared_ptr_HybridScrollViewContentSpec_& value);
+  std::shared_ptr<HybridViewSpec> upcast_ScrollViewContent_to_View(const std__shared_ptr_HybridScrollViewContentSpec_& value);
   using std__shared_ptr_HybridUIManagerSpec_ = std::shared_ptr<HybridUIManagerSpec>;
   using std__weak_ptr_HybridUIManagerSpec_ = std::weak_ptr<HybridUIManagerSpec>;
   inline std__weak_ptr_HybridUIManagerSpec_ weakify_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) { return value; }
