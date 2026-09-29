@@ -10,41 +10,26 @@ public final class StringUtils {
   private init() {}
 
   /// Copies counted UTF-8, preserving nulls and repairing malformed sequences.
-  @inlinable
-  public static func fromUTF8(_ bytes: UnsafePointer<UInt8>?, _ count: Int) -> String {
+  private static func fromUTF8(_ bytes: UnsafePointer<UInt8>?, _ count: Int) -> String {
     String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self)
   }
 
   /// Copies counted UTF-16, replacing unpaired surrogates with U+FFFD.
   /// The pointer must cover `count` units and may be nil only when `count` is zero.
-  @inlinable
-  public static func fromUTF16(_ units: UnsafePointer<UInt16>?, _ count: Int) -> String {
+  private static func fromUTF16(_ units: UnsafePointer<UInt16>?, _ count: Int) -> String {
     guard count != 0 else { return "" }
-    // Keep the scalar loop small for short strings and non-Latin text.
-    if count >= 32 && units![0] < 0x800 {
-      return decodeUTF16(units!, count, true)
-    }
-    return decodeUTF16(units!, count, false)
-  }
-
-  @usableFromInline
-  @inline(__always)
-  internal static func decodeUTF16(_ units: UnsafePointer<UInt16>, _ count: Int, _ vectorize: Bool)
-    -> String
-  {
     // At most three UTF-8 bytes per UTF-16 unit, including replacement characters.
     if count <= 128 {
       return withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 384) { buffer in
-        let written = writeUTF8(units, count, buffer.baseAddress!, vectorize)
+        let written = writeUTF8(units!, count, buffer.baseAddress!)
         return fromUTF8(buffer.baseAddress, written)
       }
     }
     return String(unsafeUninitializedCapacity: count * 3) { buffer in
-      writeUTF8(units, count, buffer.baseAddress!, vectorize)
+      writeUTF8(units!, count, buffer.baseAddress!)
     }
   }
 
-  @inlinable
   public static func appendASCII(
     _ result: inout String, _ bytes: UnsafePointer<UInt8>?, _ count: Int
   ) {
@@ -56,7 +41,6 @@ public final class StringUtils {
     }
   }
 
-  @inlinable
   public static func appendUTF16(
     _ result: inout String, _ units: UnsafePointer<UInt16>?, _ count: Int
   ) {
@@ -68,11 +52,9 @@ public final class StringUtils {
     }
   }
 
-  @usableFromInline
   @inline(__always)
-  internal static func writeUTF8(
-    _ units: UnsafePointer<UInt16>, _ count: Int, _ output: UnsafeMutablePointer<UInt8>,
-    _ vectorize: Bool
+  private static func writeUTF8(
+    _ units: UnsafePointer<UInt16>, _ count: Int, _ output: UnsafeMutablePointer<UInt8>
   ) -> Int {
     var source = 0
     var destination = 0
@@ -92,40 +74,36 @@ public final class StringUtils {
       if scalar < 0x80 {
         output[destination] = UInt8(scalar)
         destination += 1
-        if vectorize {
-          while count - source >= 8 {
-            let wide = UnsafeRawPointer(units.advanced(by: source)).loadUnaligned(
-              as: SIMD8<UInt16>.self)
-            if wide.max() >= 128 { break }
-            withUnsafeBytes(of: SIMD8<UInt8>(truncatingIfNeeded: wide)) { bytes in
-              UnsafeMutableRawPointer(output.advanced(by: destination)).copyMemory(
-                from: bytes.baseAddress!, byteCount: 8)
-            }
-            source += 8
-            destination += 8
+        while count - source >= 8 {
+          let wide = UnsafeRawPointer(units.advanced(by: source)).loadUnaligned(
+            as: SIMD8<UInt16>.self)
+          if wide.max() >= 128 { break }
+          withUnsafeBytes(of: SIMD8<UInt8>(truncatingIfNeeded: wide)) { bytes in
+            UnsafeMutableRawPointer(output.advanced(by: destination)).copyMemory(
+              from: bytes.baseAddress!, byteCount: 8)
           }
+          source += 8
+          destination += 8
         }
       } else if scalar < 0x800 {
         output[destination] = UInt8(0xC0 | (scalar >> 6))
         output[destination + 1] = UInt8(0x80 | (scalar & 63))
         destination += 2
-        if vectorize {
-          #if _endian(little)
-            while count - source >= 8 {
-              let wide = UnsafeRawPointer(units.advanced(by: source)).loadUnaligned(
-                as: SIMD8<UInt16>.self)
-              if wide.min() < 0x80 || wide.max() >= 0x800 { break }
-              let leading = (wide &>> 6) | SIMD8<UInt16>(repeating: 0xC0)
-              let trailing = (wide & SIMD8<UInt16>(repeating: 63)) | SIMD8<UInt16>(repeating: 0x80)
-              withUnsafeBytes(of: leading | (trailing &<< 8)) { bytes in
-                UnsafeMutableRawPointer(output.advanced(by: destination)).copyMemory(
-                  from: bytes.baseAddress!, byteCount: 16)
-              }
-              source += 8
-              destination += 16
+        #if _endian(little)
+          while count - source >= 8 {
+            let wide = UnsafeRawPointer(units.advanced(by: source)).loadUnaligned(
+              as: SIMD8<UInt16>.self)
+            if wide.min() < 0x80 || wide.max() >= 0x800 { break }
+            let leading = (wide &>> 6) | SIMD8<UInt16>(repeating: 0xC0)
+            let trailing = (wide & SIMD8<UInt16>(repeating: 63)) | SIMD8<UInt16>(repeating: 0x80)
+            withUnsafeBytes(of: leading | (trailing &<< 8)) { bytes in
+              UnsafeMutableRawPointer(output.advanced(by: destination)).copyMemory(
+                from: bytes.baseAddress!, byteCount: 16)
             }
-          #endif
-        }
+            source += 8
+            destination += 16
+          }
+        #endif
       } else if scalar < 0x10000 {
         output[destination] = UInt8(0xE0 | (scalar >> 12))
         output[destination + 1] = UInt8(0x80 | ((scalar >> 6) & 63))
@@ -155,28 +133,14 @@ public final class StringUtils {
       let foreign = value as CFString
       let count = CFStringGetLength(foreign)
       if let units = CFStringGetCharactersPtr(foreign) {
-        if !consumer.supportsUTF16() {
-          withExtendedLifetime(foreign) {
-            sendUTF16AsUTF8(units, count, consumer)
-          }
-          return
+        withExtendedLifetime(foreign) {
+          sendUTF16(units, count, consumer)
         }
-        if isWellFormedUTF16(units, count) {
-          withExtendedLifetime(foreign) {
-            consumer.call(units, count, .utf16)
-          }
-          return
-        }
-      }
-      // Opaque NSString subclasses may expose no contiguous buffer. Copy their
-      // code units once, repairing unpaired surrogates to match Swift's text.
-      withUnsafeTemporaryAllocation(of: UInt16.self, capacity: count) { output in
-        CFStringGetCharacters(foreign, CFRange(location: 0, length: count), output.baseAddress!)
-        if consumer.supportsUTF16() {
-          repairUTF16(output)
-          consumer.call(output.baseAddress, count, .utf16)
-        } else {
-          sendUTF16AsUTF8(output.baseAddress!, count, consumer)
+      } else {
+        // Some NSString subclasses expose no contiguous buffer.
+        withUnsafeTemporaryAllocation(of: UInt16.self, capacity: count) { output in
+          CFStringGetCharacters(foreign, CFRange(location: 0, length: count), output.baseAddress!)
+          sendUTF16(output.baseAddress!, count, consumer)
         }
       }
       return
@@ -186,7 +150,7 @@ public final class StringUtils {
       utf8.span.withUnsafeBufferPointer { bytes in
         if utf8.isKnownASCII {
           consumer.call(bytes.baseAddress, bytes.count, .ascii)
-        } else if consumer.supportsUTF16() {
+        } else if consumer.canCreateUTF16Directly() {
           // Swift supplies validated UTF-8. Transcode once into temporary UTF-16
           // so JSI can copy it directly instead of running its UTF-8 decoder.
           withUnsafeTemporaryAllocation(of: UInt16.self, capacity: bytes.count) { output in
@@ -205,50 +169,55 @@ public final class StringUtils {
     }
   }
 
-  private static func sendUTF16AsUTF8(
+  private static func sendUTF16(
     _ units: UnsafePointer<UInt16>, _ count: Int, _ consumer: margelo.nitro.StringBufferConsumer
   ) {
-    var native = fromUTF16(units, count)
-    native.withUTF8 { bytes in consumer.call(bytes.baseAddress, bytes.count, .utf8) }
+    guard consumer.canCreateUTF16Directly() else {
+      var native = fromUTF16(units, count)
+      native.withUTF8 { bytes in consumer.call(bytes.baseAddress, bytes.count, .utf8) }
+      return
+    }
+    guard let firstInvalid = firstUnpairedSurrogate(units, count) else {
+      consumer.call(units, count, .utf16)
+      return
+    }
+    // Repair a copy: the borrowed Foundation buffer must remain unchanged.
+    withUnsafeTemporaryAllocation(of: UInt16.self, capacity: count) { output in
+      output.baseAddress!.initialize(from: units, count: count)
+      var invalid: Int? = firstInvalid
+      while let index = invalid {
+        output[index] = 0xFFFD
+        invalid = firstUnpairedSurrogate(output.baseAddress!, count, startingAt: index + 1)
+      }
+      consumer.call(output.baseAddress, count, .utf16)
+    }
   }
 
-  private static func isWellFormedUTF16(_ units: UnsafePointer<UInt16>, _ count: Int) -> Bool {
-    var index = 0
+  private static func firstUnpairedSurrogate(
+    _ units: UnsafePointer<UInt16>, _ count: Int, startingAt start: Int = 0
+  ) -> Int? {
+    var index = start
     while index < count {
-      if count - index >= 8 {
-        let wide = UnsafeRawPointer(units.advanced(by: index)).loadUnaligned(as: SIMD8<UInt16>.self)
-        let surrogate = (wide & SIMD8<UInt16>(repeating: 0xF800)) ^ SIMD8<UInt16>(repeating: 0xD800)
-        if surrogate.min() != 0 {
+      let unit = units[index]
+      index += 1
+      if unit & 0xF800 != 0xD800 {
+        while count - index >= 8 {
+          let wide = UnsafeRawPointer(units.advanced(by: index)).loadUnaligned(
+            as: SIMD8<UInt16>.self)
+          // Zero lanes identify surrogate code units (0xD800 through 0xDFFF).
+          let surrogate =
+            (wide & SIMD8<UInt16>(repeating: 0xF800)) ^ SIMD8<UInt16>(repeating: 0xD800)
+          if surrogate.min() == 0 { break }
           index += 8
-          continue
         }
+        continue
       }
-      let unit = units[index]
-      index += 1
-      if unit & 0xF800 != 0xD800 { continue }
-      if unit > 0xDBFF || index == count { return false }
+      if unit > 0xDBFF || index == count { return index - 1 }
       let low = units[index]
-      if low < 0xDC00 || low > 0xDFFF { return false }
+      if low < 0xDC00 || low > 0xDFFF { return index - 1 }
       index += 1
     }
-    return true
-  }
-
-  private static func repairUTF16(_ units: UnsafeMutableBufferPointer<UInt16>) {
-    var index = 0
-    while index < units.count {
-      let unit = units[index]
-      if unit >= 0xD800 && unit <= 0xDBFF {
-        if index + 1 < units.count && units[index + 1] >= 0xDC00 && units[index + 1] <= 0xDFFF {
-          index += 2
-          continue
-        }
-        units[index] = 0xFFFD
-      } else if unit >= 0xDC00 && unit <= 0xDFFF {
-        units[index] = 0xFFFD
-      }
-      index += 1
-    }
+    return nil
   }
 
   // Input comes from String.utf8Span and is already valid UTF-8.

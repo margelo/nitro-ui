@@ -61,18 +61,19 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
 }
 
 jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swift::String& value) {
+  // A wrapper may forward the Hermes interface but use JSI's eval-based
+  // UTF-16 fallback. Only the actual Hermes runtime qualifies.
+  auto* hermes = runtime.castInterface(facebook::hermes::IHermes::uuid);
+  const bool canCreateUTF16Directly = hermes != nullptr && dynamic_cast<void*>(hermes) == dynamic_cast<void*>(&runtime);
   struct Context {
     jsi::Runtime& runtime;
     std::optional<jsi::String> result;
     std::exception_ptr error;
-    std::optional<bool> supportsUTF16;
-  } context{runtime, std::nullopt, nullptr, std::nullopt};
+  } context{runtime, std::nullopt, nullptr};
   StringBufferConsumer consumer(
       &context,
       [](void* raw, const void* data, size_t count, StringEncoding encoding) noexcept {
         auto& ctx = *static_cast<Context*>(raw);
-        if (ctx.error)
-          return;
         // C++ exceptions must not unwind through Swift's borrowed-buffer scope.
         try {
           if (count == 0) {
@@ -88,22 +89,7 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
           ctx.error = std::current_exception();
         }
       },
-      [](void* raw) noexcept {
-        auto& ctx = *static_cast<Context*>(raw);
-        if (!ctx.supportsUTF16.has_value()) {
-          try {
-            auto* hermes = ctx.runtime.castInterface(facebook::hermes::IHermes::uuid);
-            // Only the actual Hermes runtime qualifies. A decorator can inherit
-            // JSI's eval-based UTF-16 fallback while forwarding Hermes interfaces.
-            // dynamic_cast<void*> compares complete objects without RTTI type lookup.
-            ctx.supportsUTF16 = hermes != nullptr && dynamic_cast<void*>(hermes) == dynamic_cast<void*>(&ctx.runtime);
-          } catch (...) {
-            ctx.error = std::current_exception();
-            ctx.supportsUTF16 = false;
-          }
-        }
-        return *ctx.supportsUTF16;
-      });
+      canCreateUTF16Directly);
   NitroModulesAppleSwift::StringUtils::withJSIStringData(value, consumer);
   if (context.error) {
     std::rethrow_exception(context.error);
