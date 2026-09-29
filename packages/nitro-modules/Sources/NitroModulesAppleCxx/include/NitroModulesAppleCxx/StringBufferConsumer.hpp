@@ -12,15 +12,22 @@ enum class StringEncoding : uint8_t { ascii, utf8, utf16 };
 class StringBufferConsumer final {
 public:
   using Callback = void (*)(void*, const void*, size_t, StringEncoding) noexcept;
-  StringBufferConsumer(void* context, Callback callback) : _context(context), _callback(callback) {}
+  using UTF16Support = bool (*)(void*) noexcept;
+  StringBufferConsumer(void* context, Callback callback, UTF16Support utf16Support = nullptr)
+      : _context(context), _callback(callback), _utf16Support(utf16Support) {}
 
   void call(const void* data, size_t count, StringEncoding encoding) const noexcept {
     _callback(_context, data, count, encoding);
   }
 
+  bool supportsUTF16() const noexcept {
+    return _utf16Support == nullptr || _utf16Support(_context);
+  }
+
 private:
   void* _context;
   Callback _callback;
+  UTF16Support _utf16Support;
 };
 
 } // namespace margelo::nitro

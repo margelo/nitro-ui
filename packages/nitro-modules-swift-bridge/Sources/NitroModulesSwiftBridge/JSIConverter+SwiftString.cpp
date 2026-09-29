@@ -15,6 +15,7 @@
 #include "NitroModulesAppleSwift-Swift.h"
 
 #include <exception>
+#include <jsi/hermes-interfaces.h>
 #include <optional>
 
 namespace margelo::nitro {
@@ -64,24 +65,45 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
     jsi::Runtime& runtime;
     std::optional<jsi::String> result;
     std::exception_ptr error;
-  } context{runtime, std::nullopt, nullptr};
-  StringBufferConsumer consumer(&context, [](void* raw, const void* data, size_t count, StringEncoding encoding) noexcept {
-    auto& ctx = *static_cast<Context*>(raw);
-    // C++ exceptions must not unwind through Swift's borrowed-buffer scope.
-    try {
-      if (count == 0) {
-        ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, "", 0));
-      } else if (encoding == StringEncoding::ascii) {
-        ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, static_cast<const char*>(data), count));
-      } else if (encoding == StringEncoding::utf16) {
-        ctx.result.emplace(jsi::String::createFromUtf16(ctx.runtime, static_cast<const char16_t*>(data), count));
-      } else {
-        ctx.result.emplace(jsi::String::createFromUtf8(ctx.runtime, static_cast<const uint8_t*>(data), count));
-      }
-    } catch (...) {
-      ctx.error = std::current_exception();
-    }
-  });
+    std::optional<bool> supportsUTF16;
+  } context{runtime, std::nullopt, nullptr, std::nullopt};
+  StringBufferConsumer consumer(
+      &context,
+      [](void* raw, const void* data, size_t count, StringEncoding encoding) noexcept {
+        auto& ctx = *static_cast<Context*>(raw);
+        if (ctx.error)
+          return;
+        // C++ exceptions must not unwind through Swift's borrowed-buffer scope.
+        try {
+          if (count == 0) {
+            ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, "", 0));
+          } else if (encoding == StringEncoding::ascii) {
+            ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, static_cast<const char*>(data), count));
+          } else if (encoding == StringEncoding::utf16) {
+            ctx.result.emplace(jsi::String::createFromUtf16(ctx.runtime, static_cast<const char16_t*>(data), count));
+          } else {
+            ctx.result.emplace(jsi::String::createFromUtf8(ctx.runtime, static_cast<const uint8_t*>(data), count));
+          }
+        } catch (...) {
+          ctx.error = std::current_exception();
+        }
+      },
+      [](void* raw) noexcept {
+        auto& ctx = *static_cast<Context*>(raw);
+        if (!ctx.supportsUTF16.has_value()) {
+          try {
+            auto* hermes = ctx.runtime.castInterface(facebook::hermes::IHermes::uuid);
+            // Only the actual Hermes runtime qualifies. A decorator can inherit
+            // JSI's eval-based UTF-16 fallback while forwarding Hermes interfaces.
+            // dynamic_cast<void*> compares complete objects without RTTI type lookup.
+            ctx.supportsUTF16 = hermes != nullptr && dynamic_cast<void*>(hermes) == dynamic_cast<void*>(&ctx.runtime);
+          } catch (...) {
+            ctx.error = std::current_exception();
+            ctx.supportsUTF16 = false;
+          }
+        }
+        return *ctx.supportsUTF16;
+      });
   NitroModulesAppleSwift::StringUtils::withJSIStringData(value, consumer);
   if (context.error) {
     std::rethrow_exception(context.error);

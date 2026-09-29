@@ -153,8 +153,14 @@ public final class StringUtils {
     }
     if !value.isContiguousUTF8 {
       let foreign = value as CFString
+      let count = CFStringGetLength(foreign)
       if let units = CFStringGetCharactersPtr(foreign) {
-        let count = CFStringGetLength(foreign)
+        if !consumer.supportsUTF16() {
+          withExtendedLifetime(foreign) {
+            sendUTF16AsUTF8(units, count, consumer)
+          }
+          return
+        }
         if isWellFormedUTF16(units, count) {
           withExtendedLifetime(foreign) {
             consumer.call(units, count, .utf16)
@@ -162,19 +168,33 @@ public final class StringUtils {
           return
         }
       }
+      // Opaque NSString subclasses may expose no contiguous buffer. Copy their
+      // code units once, repairing unpaired surrogates to match Swift's text.
+      withUnsafeTemporaryAllocation(of: UInt16.self, capacity: count) { output in
+        CFStringGetCharacters(foreign, CFRange(location: 0, length: count), output.baseAddress!)
+        if consumer.supportsUTF16() {
+          repairUTF16(output)
+          consumer.call(output.baseAddress, count, .utf16)
+        } else {
+          sendUTF16AsUTF8(output.baseAddress!, count, consumer)
+        }
+      }
+      return
     }
     if #available(iOS 26.0, macOS 26.0, *) {
       let utf8 = value.utf8Span
       utf8.span.withUnsafeBufferPointer { bytes in
         if utf8.isKnownASCII {
           consumer.call(bytes.baseAddress, bytes.count, .ascii)
-        } else {
+        } else if consumer.supportsUTF16() {
           // Swift supplies validated UTF-8. Transcode once into temporary UTF-16
           // so JSI can copy it directly instead of running its UTF-8 decoder.
           withUnsafeTemporaryAllocation(of: UInt16.self, capacity: bytes.count) { output in
             let count = writeUTF16(bytes, output.baseAddress!)
             consumer.call(output.baseAddress, count, .utf16)
           }
+        } else {
+          consumer.call(bytes.baseAddress, bytes.count, .utf8)
         }
       }
     } else {
@@ -183,6 +203,13 @@ public final class StringUtils {
         consumer.call(bytes.baseAddress, bytes.count, .utf8)
       }
     }
+  }
+
+  private static func sendUTF16AsUTF8(
+    _ units: UnsafePointer<UInt16>, _ count: Int, _ consumer: margelo.nitro.StringBufferConsumer
+  ) {
+    var native = fromUTF16(units, count)
+    native.withUTF8 { bytes in consumer.call(bytes.baseAddress, bytes.count, .utf8) }
   }
 
   private static func isWellFormedUTF16(_ units: UnsafePointer<UInt16>, _ count: Int) -> Bool {
@@ -206,6 +233,25 @@ public final class StringUtils {
     }
     return true
   }
+
+  private static func repairUTF16(_ units: UnsafeMutableBufferPointer<UInt16>) {
+    var index = 0
+    while index < units.count {
+      let unit = units[index]
+      if unit >= 0xD800 && unit <= 0xDBFF {
+        if index + 1 < units.count && units[index + 1] >= 0xDC00 && units[index + 1] <= 0xDFFF {
+          index += 2
+          continue
+        }
+        units[index] = 0xFFFD
+      } else if unit >= 0xDC00 && unit <= 0xDFFF {
+        units[index] = 0xFFFD
+      }
+      index += 1
+    }
+  }
+
+  // Input comes from String.utf8Span and is already valid UTF-8.
   @inline(__always)
   private static func writeUTF16(
     _ bytes: UnsafeBufferPointer<UInt8>, _ output: UnsafeMutablePointer<UInt16>
