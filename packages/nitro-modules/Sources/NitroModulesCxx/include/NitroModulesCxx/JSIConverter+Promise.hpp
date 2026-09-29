@@ -27,22 +27,39 @@ using namespace facebook;
 
 // Promise<T, std::exception> <> Promise<T>
 template <typename TResult>
-struct JSIConverter<std::shared_ptr<Promise<TResult>>> final {
-  static inline std::shared_ptr<Promise<TResult>> fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
+struct JSIConverter<Promise<TResult>> final {
+  
+  static inline Promise<TResult> fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     // Create new Promise and prepare onResolved / onRejected callbacks
-    auto promise = Promise<TResult>::create();
-    auto thenCallback = [&]() {
+    auto promise = Promise<TResult>::pending();
+    auto thenCallback = jsi::Function::createFromHostFunction(runtime,
+                                                              PropNameIDCache::get(runtime, "then"),
+                                                              1,
+                                                              [promise](jsi::Runtime& runtime,
+                                                                        const jsi::Value& thisValue,
+                                                                        const jsi::Value* args,
+                                                                        size_t count) -> jsi::Value {
       if constexpr (std::is_void_v<TResult>) {
         // void: resolve()
-        // std::monostate is used as a placeholder for the first argument
-        return JSIConverter<std::function<void(std::monostate)>>::toJSI(runtime, [=](std::monostate) { promise->resolve(); });
+        promise.resolve();
       } else {
         // T: resolve(T)
-        return JSIConverter<std::function<void(TResult)>>::toJSI(runtime, [=](const TResult& result) { promise->resolve(result); });
+        TResult result = JSIConverter<TResult>::fromJSI(runtime, args[0]);
+        promise.resolve(std::move(result));
       }
-    }();
-    auto catchCallback = JSIConverter<std::function<void(std::exception_ptr)>>::toJSI(
-        runtime, [=](const std::exception_ptr& exception) { promise->reject(exception); });
+      return jsi::Value::undefined();
+    });
+    auto catchCallback = jsi::Function::createFromHostFunction(runtime,
+                                                               PropNameIDCache::get(runtime, "catch"),
+                                                               1,
+                                                               [promise](jsi::Runtime& runtime,
+                                                                         const jsi::Value& thisValue,
+                                                                         const jsi::Value* args,
+                                                                         size_t count) -> jsi::Value {
+      auto error = JSIConverter<std::exception_ptr>::fromJSI(runtime, args[0]);
+      promise.reject(std::move(error));
+      return jsi::Value::undefined();
+    });
 
     // Chain .then listeners on JS Promise (onResolved and onRejected)
     jsi::Object jsPromise = value.asObject(runtime);
@@ -52,7 +69,7 @@ struct JSIConverter<std::shared_ptr<Promise<TResult>>> final {
     return promise;
   }
 
-  static inline jsi::Value toJSI(jsi::Runtime& runtime, const std::shared_ptr<Promise<TResult>>& promise) {
+  static inline jsi::Value toJSI(jsi::Runtime& runtime, const Promise<TResult>& promise) {
     if (promise->isPending()) {
       // Get Promise ctor from global
       jsi::HostFunctionType executor = [promise](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,

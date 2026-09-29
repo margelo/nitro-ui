@@ -24,7 +24,7 @@ export class PromiseType implements Type {
     const resultingCode = this.resultingType.getCode(language, options)
     switch (language) {
       case 'c++':
-        return `std::shared_ptr<Promise<${resultingCode}>>`
+        return `Promise<${resultingCode}>`
       case 'swift':
         return `Promise<${resultingCode}>`
       case 'kotlin':
