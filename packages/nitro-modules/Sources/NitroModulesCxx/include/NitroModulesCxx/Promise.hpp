@@ -130,7 +130,7 @@ public:
     ~State() {
       if (std::holds_alternative<TPending>(result)) {
         auto typeName = TypeInfo::getFriendlyTypename<Promise<TResult>>();
-        Logger::log(LogLevel::Warning, "Promise", typeName + " was destroyed while it's still pending - it's now dangling!");
+        Logger::log(LogLevel::Warning, "Promise", "%s was destroyed while it's still pending - it's now dangling!", typeName.c_str());
       }
     }
   };
