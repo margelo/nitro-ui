@@ -140,7 +140,12 @@ public:
     ~State() {
       if (std::holds_alternative<TPending>(result)) {
         auto typeName = TypeInfo::getFriendlyTypename<Promise<TResult>>();
-        Logger::log(LogLevel::Warning, "Promise", "%s was destroyed while it's still pending - it's now dangling!", typeName.c_str());
+        Logger::log(LogLevel::Warning, "Promise", "%s was destroyed while still pending!", typeName.c_str());
+        result = std::make_exception_ptr(std::runtime_error(std::string("Timeouted! ") + typeName + " was destroyed in native."));
+        const TError& error = std::get<TError>(result);
+        for (const auto& listener : onRejectedListeners) {
+          listener(error);
+        }
       }
     }
   };
