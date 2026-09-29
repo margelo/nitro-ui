@@ -32,7 +32,7 @@ public func resolve(result: ()) {
   self.resolve()
 }`.trim()
     addOnResolvedListenerFunc = `
-public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
+public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) {
   self.addOnResolvedListener(.init {
     listener(())
   })
@@ -44,7 +44,7 @@ public func resolve(result: ${resultingType}) {
   self.resolve(consuming: ${indent(bridgedResult.parseFromSwiftToCpp('result', 'swift'), '  ')})
 }`.trim()
     addOnResolvedListenerFunc = `
-public func addOnResolvedListener(_ listener: @escaping (${resultingType}) -> Void) {
+public func addOnResolvedListener(_ listener: @escaping @Sendable (${resultingType}) -> Void) {
   self.addOnResolvedListener(.init { result in
     listener(${indent(bridgedResult.parseFromCppToSwift('result', 'swift'), '    ')})
   })
@@ -67,7 +67,7 @@ extension ${swiftClassName}: Promise<${resultingType}> {
   }
 
   ${indent(addOnResolvedListenerFunc, '  ')}
-  public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
+  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
       listener(${indent(bridgedError.parseFromCppToSwift('exceptionPtr', 'swift'), '      ')})
     })

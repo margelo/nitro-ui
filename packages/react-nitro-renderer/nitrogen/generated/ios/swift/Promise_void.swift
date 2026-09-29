@@ -21,12 +21,12 @@ extension Promise_void: Promise<Void> {
     self.reject(consuming: error.toCpp())
   }
 
-  public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
+  public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) {
     self.addOnResolvedListener(.init {
       listener(())
     })
   }
-  public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
+  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })

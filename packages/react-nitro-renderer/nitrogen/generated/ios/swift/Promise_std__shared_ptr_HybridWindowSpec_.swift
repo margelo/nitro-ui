@@ -24,7 +24,7 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
     self.reject(consuming: error.toCpp())
   }
 
-  public func addOnResolvedListener(_ listener: @escaping ((any HybridWindowSpec)) -> Void) {
+  public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
     self.addOnResolvedListener(.init { result in
       listener({ () -> any HybridWindowSpec in
         let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(result)
@@ -33,7 +33,7 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
       }())
     })
   }
-  public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
+  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })

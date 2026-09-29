@@ -7,21 +7,23 @@
 
 import Foundation
 
-public protocol Promise<T> {
+public protocol Promise<T>: Sendable {
   associatedtype T
   
   func resolve(result: T)
   func reject(error: Error)
   
-  func addOnResolvedListener(_: @escaping (T) -> Void)
-  func addOnRejectedListener(_: @escaping (Error) -> Void)
+  /// Runs on the resolving thread, or immediately if already resolved.
+  func addOnResolvedListener(_: @escaping @Sendable (T) -> Void)
+  /// Runs on the rejecting thread, or immediately if already rejected.
+  func addOnRejectedListener(_: @escaping @Sendable (Error) -> Void)
 }
 
 public extension Promise where T == Void {
   func resolve() {
     self.resolve(result: ())
   }
-  func addOnResolvedListener(_ listener: @escaping () -> Void) {
+  func addOnResolvedListener(_ listener: @escaping @Sendable () -> Void) {
     self.addOnResolvedListener { _ in listener() }
   }
 }

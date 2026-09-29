@@ -21,12 +21,12 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
     self.reject(consuming: error.toCpp())
   }
 
-  public func addOnResolvedListener(_ listener: @escaping (ArrayBuffer) -> Void) {
+  public func addOnResolvedListener(_ listener: @escaping @Sendable (ArrayBuffer) -> Void) {
     self.addOnResolvedListener(.init { result in
       listener(result)
     })
   }
-  public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
+  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })

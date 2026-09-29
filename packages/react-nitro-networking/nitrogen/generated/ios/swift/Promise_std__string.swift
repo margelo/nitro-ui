@@ -21,12 +21,12 @@ extension Promise_std__string: Promise<String> {
     self.reject(consuming: error.toCpp())
   }
 
-  public func addOnResolvedListener(_ listener: @escaping (String) -> Void) {
+  public func addOnResolvedListener(_ listener: @escaping @Sendable (String) -> Void) {
     self.addOnResolvedListener(.init { result in
       listener(String(result))
     })
   }
-  public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
+  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     self.addOnRejectedListener(.init { exceptionPtr in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
