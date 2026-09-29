@@ -43,8 +43,12 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
 extension Promise_std__shared_ptr_HybridWindowSpec_: @unchecked Sendable {}
 
 extension Promise<(any HybridWindowSpec)> where Self == Promise_std__shared_ptr_HybridWindowSpec_ {
+  public static func pending() -> Self {
+    return Promise_std__shared_ptr_HybridWindowSpec_.pending()
+  }
+
   public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> (any HybridWindowSpec)) -> Self {
-    let promise = Self.pending()
+    let promise = Promise_std__shared_ptr_HybridWindowSpec_.pending()
     Task {
       do {
         promise.resolve(result: try await run())

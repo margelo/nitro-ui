@@ -36,8 +36,12 @@ extension Promise_void: Promise<Void> {
 extension Promise_void: @unchecked Sendable {}
 
 extension Promise<Void> where Self == Promise_void {
+  public static func pending() -> Self {
+    return Promise_void.pending()
+  }
+
   public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> Void) -> Self {
-    let promise = Self.pending()
+    let promise = Promise_void.pending()
     Task {
       do {
         promise.resolve(result: try await run())

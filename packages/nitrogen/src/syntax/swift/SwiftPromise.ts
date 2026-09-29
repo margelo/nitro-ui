@@ -77,8 +77,12 @@ extension ${swiftClassName}: Promise<${resultingType}> {
 extension ${swiftClassName}: @unchecked Sendable {}
 
 extension Promise<${resultingType}> where Self == ${swiftClassName} {
+  public static func pending() -> Self {
+    return ${swiftClassName}.pending()
+  }
+
   public static func \`async\`(_ run: sending @escaping @isolated(any) () async throws -> ${resultingType}) -> Self {
-    let promise = Self.pending()
+    let promise = ${swiftClassName}.pending()
     Task {
       do {
         promise.resolve(result: try await run())
