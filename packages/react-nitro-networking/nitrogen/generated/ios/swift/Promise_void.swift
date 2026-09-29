@@ -14,14 +14,14 @@ public typealias Promise_void = margelo.nitro.networking.bridge.swift.Promise_vo
 extension Promise_void: Promise<Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
-  public func resolve(result: Void) {
+  public func resolve() {
     fatalError("Not yet implemented!")
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")
   }
 
-  public func addOnResolvedListener(_ listener: @escaping (Void) -> Void) {
+  public func addOnResolvedListener(_ listener: @escaping () -> Void) {
     fatalError("Not yet implemented!")
   }
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {

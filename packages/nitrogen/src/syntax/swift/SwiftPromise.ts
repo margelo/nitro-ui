@@ -1,4 +1,5 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
+import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import { PromiseType } from '../types/PromiseType.js'
@@ -19,6 +20,28 @@ export function createSwiftPromiseBridge(
 
   const resultingType = promiseType.resultingType.getCode('swift')
 
+  let resolveFunc: string
+  let addOnResolvedListenerFunc: string
+  if (promiseType.resultingType.kind === "void") {
+    resolveFunc = `
+public func resolve() {
+  fatalError("Not yet implemented!")
+}`.trim()
+    addOnResolvedListenerFunc = `
+public func addOnResolvedListener(_ listener: @escaping () -> Void) {
+  fatalError("Not yet implemented!")
+}`.trim()
+  } else {
+    resolveFunc = `
+public func resolve(result: ${resultingType}) {
+  fatalError("Not yet implemented!")
+}`.trim()
+    addOnResolvedListenerFunc = `
+public func addOnResolvedListener(_ listener: @escaping (${resultingType}) -> Void) {
+  fatalError("Not yet implemented!")
+}`.trim()
+  }
+
   const code = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
 
@@ -29,16 +52,12 @@ public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 extension ${swiftClassName}: Promise<${resultingType}> {
   private typealias bridge = ${bridgeNamespace}
 
-  public func resolve(result: ${resultingType}) {
-    fatalError("Not yet implemented!")
-  }
+  ${indent(resolveFunc, '  ')}
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")
   }
 
-  public func addOnResolvedListener(_ listener: @escaping (${resultingType}) -> Void) {
-    fatalError("Not yet implemented!")
-  }
+  ${indent(addOnResolvedListenerFunc, '  ')}
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")
   }
