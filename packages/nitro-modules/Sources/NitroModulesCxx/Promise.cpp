@@ -105,6 +105,14 @@ void Promise<void>::addOnRejectedListener(OnRejectedFunc onRejected) const {
   }
 }
 
+std::future<void> Promise<void>::await() const {
+  auto promise = std::make_shared<std::promise<void>>();
+  auto future = promise->get_future();
+  addOnResolvedListener([promise]() { promise->set_value(); });
+  addOnRejectedListener([promise](const TError& error) { promise->set_exception(error); });
+  return future;
+}
+
 [[nodiscard]]
 bool Promise<void>::isPending() const {
   std::unique_lock lock(_state->mutex);

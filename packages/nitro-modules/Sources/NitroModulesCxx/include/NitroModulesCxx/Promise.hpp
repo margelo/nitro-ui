@@ -14,6 +14,7 @@
 #include <jsi/jsi.h>
 #include <memory>
 #include <mutex>
+#include <stdexcept>
 #include <variant>
 
 namespace margelo::nitro {
@@ -141,7 +142,18 @@ public:
     }
   }
   
-  
+public:
+  /**
+   * Gets a future that receives this Promise's result or exception.
+   */
+  std::future<TResult> await() const {
+    auto promise = std::make_shared<std::promise<TResult>>();
+    auto future = promise->get_future();
+    addOnResolvedListener([promise](const TResult& result) { promise->set_value(result); });
+    addOnRejectedListener([promise](const TError& error) { promise->set_exception(error); });
+    return future;
+  }
+
 public:
   [[nodiscard]]
   bool isPending() const {
@@ -228,6 +240,12 @@ public:
   // TODO: Make this template std::invocable ?
   void addOnRejectedListener(OnRejectedFunc onRejected) const;
   
+public:
+  /**
+   * Gets a future that receives this Promise's completion or exception.
+   */
+  std::future<void> await() const;
+
 public:
   [[nodiscard]]
   bool isPending() const;
