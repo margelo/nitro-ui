@@ -12,6 +12,9 @@ declare global {
     YGNodeStyleSetWidth: (_node: c_ptr, _width: number) => void;
     YGNodeStyleSetHeight: (_node: c_ptr, _height: number) => void;
     YGNodeStyleSetFlex: (_node: c_ptr, _flex: number) => void;
+    YGNodeStyleSetFlexShrink: (_node: c_ptr, _flexShrink: number) => void;
+    YGNodeStyleSetFlexGrow: (_node: c_ptr, _flexGrow: number) => void;
+    YGNodeStyleSetOverflow: (_node: c_ptr, _overflow: number) => void;
     YGNodeStyleSetMargin: (_node: c_ptr, _edge: number, _margin: number) => void;
     YGNodeStyleSetMarginAuto: (_node: c_ptr, _edge: number) => void;
     YGNodeStyleSetJustifyContent: (_node: c_ptr, _justifyContent: number) => void;
@@ -28,6 +31,9 @@ declare global {
     YGNodeSetIsReferenceBaseline: (_node: c_ptr, _isReferenceBaseline: boolean) => void;
     YGNodeIsReferenceBaseline: (_node: c_ptr) => boolean;
     YGNodeGetOwner: (_node: c_ptr) => c_ptr;
+    YGOverflowVisible: number;
+    YGOverflowHidden: number;
+    YGOverflowScroll: number;
     YGEdgeLeft: number;
     YGEdgeTop: number;
     YGEdgeRight: number;
