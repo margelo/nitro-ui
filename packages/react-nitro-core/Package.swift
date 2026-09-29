@@ -13,6 +13,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../nitro-modules"),
+        .package(path: "../nitro-modules-swift-bridge"),
     ],
     targets: [
         .target(
@@ -56,7 +57,11 @@ let package = Package(
         ),
         .target(
             name: "ReactNitroCoreSwiftBridge",
-            dependencies: ["ReactNitroCore", "ReactNitroCoreAppleCxx"],
+            dependencies: [
+                "ReactNitroCore",
+                "ReactNitroCoreAppleCxx",
+                .product(name: "NitroModulesSwiftBridge", package: "nitro-modules-swift-bridge"),
+            ],
             path: "nitrogen/generated/ios",
             sources: [
                 "c++",
