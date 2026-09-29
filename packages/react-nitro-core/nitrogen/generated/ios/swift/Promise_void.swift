@@ -7,6 +7,7 @@
 
 import NitroModulesAppleSwift
 import CxxStdlib
+import Dispatch
 import ReactNitroCoreAppleCxx
 
 public typealias Promise_void = margelo.nitro.core.bridge.swift.Promise_void
@@ -40,11 +41,38 @@ extension Promise<Void> where Self == Promise_void {
     return Promise_void.pending()
   }
 
-  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> Void) -> Self {
+  public static func resolved() -> Self {
+    return Promise_void.resolved()
+  }
+  public static func rejected(with error: any Error) -> Self {
     let promise = Promise_void.pending()
-    Task {
+    promise.reject(error: error)
+    return promise
+  }
+
+  public static func `async`(
+    _ priority: TaskPriority? = nil,
+    _ run: sending @escaping @isolated(any) () async throws -> Void
+  ) -> Self {
+    let promise = Promise_void.pending()
+    Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+
+  public static func parallel(
+    _ queue: DispatchQueue = .global(),
+    _ run: @escaping @Sendable () throws -> Void
+  ) -> Self {
+    let promise = Promise_void.pending()
+    queue.async {
+      do {
+        promise.resolve(result: try run())
       } catch {
         promise.reject(error: error)
       }

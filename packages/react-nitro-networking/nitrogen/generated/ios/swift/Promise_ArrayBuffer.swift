@@ -7,6 +7,7 @@
 
 import NitroModulesAppleSwift
 import CxxStdlib
+import Dispatch
 import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_ArrayBuffer = margelo.nitro.networking.bridge.swift.Promise_ArrayBuffer
@@ -40,11 +41,40 @@ extension Promise<ArrayBuffer> where Self == Promise_ArrayBuffer {
     return Promise_ArrayBuffer.pending()
   }
 
-  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> ArrayBuffer) -> Self {
+  public static func resolved(with result: ArrayBuffer) -> Self {
     let promise = Promise_ArrayBuffer.pending()
-    Task {
+    promise.resolve(result: result)
+    return promise
+  }
+  public static func rejected(with error: any Error) -> Self {
+    let promise = Promise_ArrayBuffer.pending()
+    promise.reject(error: error)
+    return promise
+  }
+
+  public static func `async`(
+    _ priority: TaskPriority? = nil,
+    _ run: sending @escaping @isolated(any) () async throws -> ArrayBuffer
+  ) -> Self {
+    let promise = Promise_ArrayBuffer.pending()
+    Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+
+  public static func parallel(
+    _ queue: DispatchQueue = .global(),
+    _ run: @escaping @Sendable () throws -> ArrayBuffer
+  ) -> Self {
+    let promise = Promise_ArrayBuffer.pending()
+    queue.async {
+      do {
+        promise.resolve(result: try run())
       } catch {
         promise.reject(error: error)
       }

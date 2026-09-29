@@ -17,6 +17,7 @@ export function createSwiftPromiseBridge(
     .map((i) => `import ${i.name}`)
   requiredImports.push('import NitroModulesAppleSwift')
   requiredImports.push('import CxxStdlib')
+  requiredImports.push('import Dispatch')
   requiredImports.push(`import ${NitroConfig.current.getIosModuleName()}AppleCxx`)
   const imports = requiredImports.filter(isNotDuplicate)
 
@@ -24,6 +25,7 @@ export function createSwiftPromiseBridge(
   const bridgedError = new SwiftCxxBridgedType(new ErrorType(), true)
 
   let resolveFunc: string
+  let resolvedFunc = ''
   let addOnResolvedListenerFunc: string
   if (promiseType.resultingType.kind === "void") {
     // It's a void specialization
@@ -37,6 +39,10 @@ public func addOnResolvedListener(_ listener: @escaping @Sendable (()) -> Void) 
     listener(())
   })
 }`.trim()
+    resolvedFunc = `
+public static func resolved() -> Self {
+  return ${swiftClassName}.resolved()
+}`.trim()
   } else {
     const bridgedResult = new SwiftCxxBridgedType(promiseType.resultingType, true)
     resolveFunc = `
@@ -48,6 +54,12 @@ public func addOnResolvedListener(_ listener: @escaping @Sendable (${resultingTy
   self.addOnResolvedListener(.init { result in
     listener(${indent(bridgedResult.parseFromCppToSwift('result', 'swift'), '    ')})
   })
+}`.trim()
+    resolvedFunc = `
+public static func resolved(with result: ${resultingType}) -> Self {
+  let promise = ${swiftClassName}.pending()
+  promise.resolve(result: result)
+  return promise
 }`.trim()
   }
 
@@ -81,11 +93,36 @@ extension Promise<${resultingType}> where Self == ${swiftClassName} {
     return ${swiftClassName}.pending()
   }
 
-  public static func \`async\`(_ run: sending @escaping @isolated(any) () async throws -> ${resultingType}) -> Self {
+  ${indent(resolvedFunc, '  ')}
+  public static func rejected(with error: any Error) -> Self {
     let promise = ${swiftClassName}.pending()
-    Task {
+    promise.reject(error: error)
+    return promise
+  }
+
+  public static func \`async\`(
+    _ priority: TaskPriority? = nil,
+    _ run: sending @escaping @isolated(any) () async throws -> ${resultingType}
+  ) -> Self {
+    let promise = ${swiftClassName}.pending()
+    Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+
+  public static func parallel(
+    _ queue: DispatchQueue = .global(),
+    _ run: @escaping @Sendable () throws -> ${resultingType}
+  ) -> Self {
+    let promise = ${swiftClassName}.pending()
+    queue.async {
+      do {
+        promise.resolve(result: try run())
       } catch {
         promise.reject(error: error)
       }

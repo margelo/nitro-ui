@@ -7,6 +7,7 @@
 
 import NitroModulesAppleSwift
 import CxxStdlib
+import Dispatch
 import ReactNitroRendererAppleCxx
 
 public typealias Promise_std__shared_ptr_HybridWindowSpec_ = margelo.nitro.renderer.bridge.swift.Promise_std__shared_ptr_HybridWindowSpec_
@@ -47,11 +48,40 @@ extension Promise<(any HybridWindowSpec)> where Self == Promise_std__shared_ptr_
     return Promise_std__shared_ptr_HybridWindowSpec_.pending()
   }
 
-  public static func `async`(_ run: sending @escaping @isolated(any) () async throws -> (any HybridWindowSpec)) -> Self {
+  public static func resolved(with result: (any HybridWindowSpec)) -> Self {
     let promise = Promise_std__shared_ptr_HybridWindowSpec_.pending()
-    Task {
+    promise.resolve(result: result)
+    return promise
+  }
+  public static func rejected(with error: any Error) -> Self {
+    let promise = Promise_std__shared_ptr_HybridWindowSpec_.pending()
+    promise.reject(error: error)
+    return promise
+  }
+
+  public static func `async`(
+    _ priority: TaskPriority? = nil,
+    _ run: sending @escaping @isolated(any) () async throws -> (any HybridWindowSpec)
+  ) -> Self {
+    let promise = Promise_std__shared_ptr_HybridWindowSpec_.pending()
+    Task(priority: priority) {
       do {
         promise.resolve(result: try await run())
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+
+  public static func parallel(
+    _ queue: DispatchQueue = .global(),
+    _ run: @escaping @Sendable () throws -> (any HybridWindowSpec)
+  ) -> Self {
+    let promise = Promise_std__shared_ptr_HybridWindowSpec_.pending()
+    queue.async {
+      do {
+        promise.resolve(result: try run())
       } catch {
         promise.reject(error: error)
       }
