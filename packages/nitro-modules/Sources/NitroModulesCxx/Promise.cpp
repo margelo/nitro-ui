@@ -18,37 +18,35 @@ namespace margelo::nitro {
   }
 
   void Promise<void>::resolve() const {
-    std::vector<OnResolvedFunc> listeners;
-    std::vector<OnRejectedFunc> dropped;
-    {
-      std::unique_lock lock(_state->mutex);
-      assert(!_state->isResolved && "Promise<void> cannot be resolved twice!");
-      assert(!_state->error && "Promise<void> cannot be resolved when it already has been rejected!");
-      _state->isResolved = true;
-      listeners = std::move(_state->onResolvedListeners);
-      dropped = std::move(_state->onRejectedListeners);
-    }
-    for (auto&& onResolved : listeners) {
+    // Keep the state alive even if a listener destroys this Promise.
+    const auto state = _state;
+    std::unique_lock lock(state->mutex);
+    assert(!state->isResolved && "Promise<void> cannot be resolved twice!");
+    assert(!state->error && "Promise<void> cannot be resolved when it already has been rejected!");
+    state->isResolved = true;
+    auto listeners = std::move(state->onResolvedListeners);
+    auto dropped = std::move(state->onRejectedListeners);
+
+    lock.unlock();
+    for (const auto& onResolved : listeners) {
       onResolved();
     }
   }
   
   void Promise<void>::reject(TError&& error) const {
-    std::vector<OnRejectedFunc> listeners;
-    std::vector<OnResolvedFunc> dropped;
-    const TError* errorPtr;
-    {
-      std::unique_lock lock(_state->mutex);
-      assert(!_state->error && "Promise<void> cannot be rejected twice!");
-      assert(!_state->isResolved && "Promise<void> cannot be reject when it already has been resolved!");
-      _state->error = std::move(error);
-      listeners = std::move(_state->onRejectedListeners);
-      dropped = std::move(_state->onResolvedListeners);
-      errorPtr = &_state->error;
-    }
-    
-    for (auto&& onRejected : listeners) {
-      onRejected(*errorPtr);
+    // Keep the state alive even if a listener destroys this Promise.
+    const auto state = _state;
+    std::unique_lock lock(state->mutex);
+    assert(!state->error && "Promise<void> cannot be rejected twice!");
+    assert(!state->isResolved && "Promise<void> cannot be reject when it already has been resolved!");
+    state->error = std::move(error);
+    auto listeners = std::move(state->onRejectedListeners);
+    auto dropped = std::move(state->onResolvedListeners);
+    const TError& rejected = state->error;
+
+    lock.unlock();
+    for (const auto& onRejected : listeners) {
+      onRejected(rejected);
     }
   }
   

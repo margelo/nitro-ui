@@ -48,35 +48,33 @@ public:
   
 public:
   void resolve(TResult&& result) const {
-    std::vector<OnResolvedFunc> listeners;
-    std::vector<OnRejectedFunc> dropped;
-    const TResult* resultPtr;
-    {
-      std::unique_lock lock(_state->mutex);
-      assert(std::holds_alternative<TPending>(_state->result) && "Promise<T> cannot be resolved/rejected twice!");
-      _state->result = std::move(result);
-      listeners = std::move(_state->onResolvedListeners);
-      dropped = std::move(_state->onRejectedListeners);
-      resultPtr = &std::get<TResult>(_state->result);
-    }
-    for (auto&& listener : listeners) {
-      listener(*resultPtr);
+    // Keep the state alive even if a listener destroys this Promise.
+    const auto state = _state;
+    std::unique_lock lock(state->mutex);
+    assert(std::holds_alternative<TPending>(state->result) && "Promise<T> cannot be resolved/rejected twice!");
+    state->result = std::move(result);
+    auto listeners = std::move(state->onResolvedListeners);
+    auto dropped = std::move(state->onRejectedListeners);
+    const TResult& resolved = std::get<TResult>(state->result);
+
+    lock.unlock();
+    for (const auto& listener : listeners) {
+      listener(resolved);
     }
   }
   void reject(TError&& error) const {
-    std::vector<OnRejectedFunc> listeners;
-    std::vector<OnResolvedFunc> dropped;
-    const TError* errorPtr;
-    {
-      std::unique_lock lock(_state->mutex);
-      assert(std::holds_alternative<TPending>(_state->result) && "Promise<T> cannot be resolved/rejected twice!");
-      _state->result = std::move(error);
-      listeners = std::move(_state->onRejectedListeners);
-      dropped = std::move(_state->onResolvedListeners);
-      errorPtr = &std::get<TError>(_state->result);
-    }
-    for (auto&& listener : listeners) {
-      listener(*errorPtr);
+    // Keep the state alive even if a listener destroys this Promise.
+    const auto state = _state;
+    std::unique_lock lock(state->mutex);
+    assert(std::holds_alternative<TPending>(state->result) && "Promise<T> cannot be resolved/rejected twice!");
+    state->result = std::move(error);
+    auto listeners = std::move(state->onRejectedListeners);
+    auto dropped = std::move(state->onResolvedListeners);
+    const TError& rejected = std::get<TError>(state->result);
+
+    lock.unlock();
+    for (const auto& listener : listeners) {
+      listener(rejected);
     }
   }
   
