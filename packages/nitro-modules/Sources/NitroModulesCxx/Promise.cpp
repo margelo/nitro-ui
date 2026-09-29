@@ -11,6 +11,12 @@ namespace margelo::nitro {
   
   Promise<void>::Promise(): _state(std::make_shared<State>()) { }
 
+  Promise<void>::State::~State() {
+    if (!isResolved && !error) {
+      Logger::log(LogLevel::Warning, "Promise", "Promise<void> was destroyed while it's still pending - it's now dangling!");
+    }
+  }
+
   void Promise<void>::resolve() const {
     std::unique_lock lock(_state->mutex);
     assert(!_state->isResolved && "Promise<void> cannot be resolved twice!");

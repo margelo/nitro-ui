@@ -6,6 +6,7 @@
 
 #include <NitroModulesCxx/AssertPromiseState.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/ThreadPool.hpp>
 #include <exception>
@@ -126,6 +127,12 @@ public:
     std::vector<OnResolvedFunc> onResolvedListeners;
     std::vector<OnRejectedFunc> onRejectedListeners;
     State(): mutex(), result(std::monostate()), onResolvedListeners(), onRejectedListeners() {}
+    ~State() {
+      if (std::holds_alternative<TPending>(result)) {
+        auto typeName = TypeInfo::getFriendlyTypename<Promise<TResult>>();
+        Logger::log(LogLevel::Warning, "Promise", typeName + " was destroyed while it's still pending - it's now dangling!");
+      }
+    }
   };
   std::shared_ptr<State> _state;
 };
@@ -181,6 +188,7 @@ public:
     std::vector<OnResolvedFunc> onResolvedListeners;
     std::vector<OnRejectedFunc> onRejectedListeners;
     State(): mutex(), isResolved(false), error(nullptr), onResolvedListeners(), onRejectedListeners() {}
+    ~State();
   };
   std::shared_ptr<State> _state;
 };
