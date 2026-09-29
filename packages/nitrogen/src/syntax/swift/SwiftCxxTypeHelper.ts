@@ -383,23 +383,7 @@ auto __result = callback.callSync(${paramsForward.join(', ')});
 return ${bridgedReturn.parseFromCppToSwift('__result', 'c++')};
     `.trim()
   }
-  let callAsyncCode: string
-  if (type.returnType.getCode('c++') === bridgedReturn.getTypeCode('c++')) {
-    // Reuse the original Promise when the result needs no C++ representation change.
-    callAsyncCode = `return callback.callAsync(${paramsForward.join(', ')});`
-  } else {
-    callAsyncCode = `
-auto __result = Promise<${bridgedReturn.getTypeCode('c++')}>::create();
-auto __promise = callback.callAsync(${paramsForward.join(', ')});
-__promise->addOnResolvedListener([__result](const ${type.returnType.getCode('c++')}& result) {
-  __result->resolve(result);
-});
-__promise->addOnRejectedListener([__result](const std::exception_ptr& error) {
-  __result->reject(error);
-});
-return __result;
-    `.trim()
-  }
+  const callAsyncCode = `return callback.callAsync(${paramsForward.join(', ')});`
   const callAndForgetCode = `callback.callAndForget(${paramsForward.join(', ')});`
 
   return {
@@ -415,7 +399,7 @@ using ${name} = ${actualType};
 
 ${name} create_${name}(std::function<${bridgedCppFunctionType}> closure);
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')});
-Promise<${bridgedReturn.getTypeCode('c++')}> callAsync_${name}(${paramsDeclaration.join(', ')});
+${promiseReturn.getCode('c++')} callAsync_${name}(${paramsDeclaration.join(', ')});
 void callAndForget_${name}(${paramsDeclaration.join(', ')});
     `.trim(),
       requiredIncludes: [
@@ -445,7 +429,7 @@ ${name} create_${name}(std::function<${bridgedCppFunctionType}> closure) {
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')}) {
   ${indent(callSyncCode, '  ')}
 }
-Promise<${bridgedReturn.getTypeCode('c++')}> callAsync_${name}(${paramsDeclaration.join(', ')}) {
+${promiseReturn.getCode('c++')} callAsync_${name}(${paramsDeclaration.join(', ')}) {
   ${indent(callAsyncCode, '  ')}
 }
 void callAndForget_${name}(${paramsDeclaration.join(', ')}) {
