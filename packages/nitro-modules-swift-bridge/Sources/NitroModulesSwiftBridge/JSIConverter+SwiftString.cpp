@@ -16,7 +16,11 @@
 namespace margelo::nitro {
 
 swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-  std::string utf8 = JSIConverter<std::string>::fromJSI(runtime, value);
+  jsi::String string = value.asString(runtime);
+  auto callback = [](bool ascii, const void* data, size_t length) {
+    
+  };
+  string.getStringData(runtime, callback);
   return NitroModulesAppleSwift::stringFromUTF8(reinterpret_cast<const uint8_t*>(utf8.data()), utf8.size());
 }
 
@@ -24,8 +28,8 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
   return jsi::String::createFromUtf8(runtime, static_cast<std::string>(value));
 }
 
-bool JSIConverter<swift::String>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-  return JSIConverter<std::string>::canConvert(runtime, value);
+bool JSIConverter<swift::String>::canConvert(jsi::Runtime&, const jsi::Value& value) {
+  return value.isString();
 }
 
 } // namespace margelo::nitro
