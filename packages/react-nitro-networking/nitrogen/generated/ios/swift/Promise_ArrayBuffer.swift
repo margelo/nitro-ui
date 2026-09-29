@@ -15,7 +15,7 @@ extension Promise_ArrayBuffer: Promise<ArrayBuffer> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: ArrayBuffer) {
-    fatalError("Not yet implemented!")
+    self.resolve(consuming: result)
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")

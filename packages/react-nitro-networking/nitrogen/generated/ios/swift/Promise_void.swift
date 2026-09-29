@@ -15,7 +15,7 @@ extension Promise_void: Promise<Void> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: ()) {
-    fatalError("Not yet implemented!")
+    self.resolve()
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")

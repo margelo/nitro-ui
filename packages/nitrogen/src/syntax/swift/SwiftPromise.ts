@@ -1,7 +1,9 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
+import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import { PromiseType } from '../types/PromiseType.js'
+import { SwiftCxxBridgedType } from './SwiftCxxBridgedType.js'
 
 export function createSwiftPromiseBridge(
   promiseType: PromiseType
@@ -18,7 +20,29 @@ export function createSwiftPromiseBridge(
   const imports = requiredImports.filter(isNotDuplicate)
 
   const resultingType = promiseType.resultingType.getCode('swift')
-  const resultingTypeParameter = promiseType.resultingType.kind === "void" ? '()' : resultingType
+  let resolveFunc: string
+  let addOnResolvedListenerFunc: string
+  if (promiseType.resultingType.kind === "void") {
+    // It's a void specialization
+    resolveFunc = `
+public func resolve(result: ()) {
+  self.resolve()
+}`.trim()
+    addOnResolvedListenerFunc = `
+public func addOnResolvedListener(_ listener: @escaping (()) -> Void) {
+  fatalError("Not yet implemented!")
+}`.trim()
+  } else {
+    const bridgedResult = new SwiftCxxBridgedType(promiseType.resultingType)
+    resolveFunc = `
+public func resolve(result: ${resultingType}) {
+  self.resolve(consuming: ${indent(bridgedResult.parseFromSwiftToCpp('result', 'swift'), '  ')})
+}`.trim()
+    addOnResolvedListenerFunc = `
+public func addOnResolvedListener(_ listener: @escaping (${resultingType}) -> Void) {
+  fatalError("Not yet implemented!")
+}`.trim()
+  }
 
   const code = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
@@ -30,16 +54,12 @@ public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 extension ${swiftClassName}: Promise<${resultingType}> {
   private typealias bridge = ${bridgeNamespace}
 
-  public func resolve(result: ${resultingTypeParameter}) {
-    fatalError("Not yet implemented!")
-  }
+  ${indent(resolveFunc, '  ')}
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")
   }
 
-  public func addOnResolvedListener(_ listener: @escaping (${resultingTypeParameter}) -> Void) {
-    fatalError("Not yet implemented!")
-  }
+  ${indent(addOnResolvedListenerFunc, '  ')}
   public func addOnRejectedListener(_ listener: @escaping (any Error) -> Void) {
     fatalError("Not yet implemented!")
   }

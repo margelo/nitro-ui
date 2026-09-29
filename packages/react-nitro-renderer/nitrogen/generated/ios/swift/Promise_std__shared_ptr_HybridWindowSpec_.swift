@@ -15,7 +15,10 @@ extension Promise_std__shared_ptr_HybridWindowSpec_: Promise<(any HybridWindowSp
   private typealias bridge = margelo.nitro.renderer.bridge.swift
 
   public func resolve(result: (any HybridWindowSpec)) {
-    fatalError("Not yet implemented!")
+    self.resolve(consuming: { () -> bridge.std__shared_ptr_HybridWindowSpec_ in
+      let __cxxWrapped = result.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")

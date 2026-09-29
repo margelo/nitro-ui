@@ -15,7 +15,10 @@ extension Promise_std__shared_ptr_HybridResponseSpec_: Promise<(any HybridRespon
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: (any HybridResponseSpec)) {
-    fatalError("Not yet implemented!")
+    self.resolve(consuming: { () -> bridge.std__shared_ptr_HybridResponseSpec_ in
+      let __cxxWrapped = result.getCxxWrapper()
+      return __cxxWrapped.getCxxPart()
+    }())
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")

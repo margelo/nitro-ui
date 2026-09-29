@@ -15,7 +15,7 @@ extension Promise_std__string: Promise<String> {
   private typealias bridge = margelo.nitro.networking.bridge.swift
 
   public func resolve(result: String) {
-    fatalError("Not yet implemented!")
+    self.resolve(consuming: std.string(result))
   }
   public func reject(error: any Error) {
     fatalError("Not yet implemented!")
