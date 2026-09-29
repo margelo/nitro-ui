@@ -56,6 +56,10 @@ namespace margelo::nitro {
   }
   
   void Promise<void>::reject(TError&& error) const {
+    if (error == nullptr) [[unlikely]] {
+      throw std::runtime_error("Cannot reject Promise<void> with a null exception_ptr!");
+    }
+
     // Keep the state alive even if a listener destroys this Promise.
     const auto state = _state;
     std::unique_lock lock(state->mutex);

@@ -87,6 +87,11 @@ public:
     }
   }
   void reject(TError&& error) const {
+    if (error == nullptr) [[unlikely]] {
+      auto typeName = TypeInfo::getFriendlyTypename<TResult>(true);
+      throw std::runtime_error("Cannot reject Promise<" + typeName + "> with a null exception_ptr!");
+    }
+
     // Keep the state alive even if a listener destroys this Promise.
     const auto state = _state;
     std::unique_lock lock(state->mutex);
