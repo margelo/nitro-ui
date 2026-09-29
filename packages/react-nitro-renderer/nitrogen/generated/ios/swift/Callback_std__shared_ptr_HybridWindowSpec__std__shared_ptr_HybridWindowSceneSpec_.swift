@@ -40,7 +40,7 @@ extension Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindo
     }())
     return { () -> Promise<(any HybridWindowSpec)> in
       let __promise = Promise<(any HybridWindowSpec)>()
-      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__shared_ptr_HybridWindowSpec___(__result)
+      let __promiseHolder = bridge.wrap_Promise_std__shared_ptr_HybridWindowSpec_(__result)
       __promiseHolder.addOnResolvedListener(.init { __result in
         __promise.resolve(withResult: { () -> any HybridWindowSpec in
           let __unsafePointer = bridge.get_std__shared_ptr_HybridWindowSpec_(__result)

@@ -29,6 +29,7 @@ import { createSwiftVariant } from './SwiftVariant.js'
 import { ErrorType } from '../types/ErrorType.js'
 import { createSwiftFunctionBridge } from './SwiftFunction.js'
 import type { Language } from '../../getPlatformSpecs.js'
+import { createSwiftPromiseBridge } from './SwiftPromise.js'
 
 // TODO: Remove enum bridge once Swift fixes bidirectional enums crashing the `-Swift.h` header.
 
@@ -166,6 +167,12 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
       case 'function': {
         const functionType = getTypeAs(this.type, FunctionType)
         const extensionFile = createSwiftFunctionBridge(functionType)
+        files.push(extensionFile)
+        break
+      }
+      case 'promise': {
+        const promiseType = getTypeAs(this.type, PromiseType)
+        const extensionFile = createSwiftPromiseBridge(promiseType)
         files.push(extensionFile)
         break
       }

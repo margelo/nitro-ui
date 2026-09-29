@@ -619,10 +619,9 @@ ${functions.join('\n')}
  * Creates a C++ `create_promise_T()` function that can be called from Swift to create a `std::shared_ptr<Promise<T>>`.
  */
 function createCxxPromiseSwiftHelper(type: PromiseType): SwiftCxxHelper {
-  const resultingType = type.resultingType.getCode('c++')
+  const actualType = type.getCode('c++')
   const bridgedType = new SwiftCxxBridgedType(type)
-  const actualType = `std::shared_ptr<Promise<${resultingType}>>`
-  const name = escapeCppName(actualType)
+  const name = type.specializationName
   return {
     cxxType: actualType,
     funcName: `create_${name}`,
@@ -633,19 +632,8 @@ function createCxxPromiseSwiftHelper(type: PromiseType): SwiftCxxHelper {
  * Specialized version of \`${escapeComments(actualType)}\`.
  */
 using ${name} = ${actualType};
-inline ${actualType} create_${name}() noexcept {
-  return Promise<${resultingType}>::create();
-}
-inline PromiseHolder<${resultingType}> wrap_${name}(${actualType} promise) noexcept {
-  return PromiseHolder<${resultingType}>(std::move(promise));
-}
        `.trim(),
       requiredIncludes: [
-        {
-          name: 'NitroModulesAppleCxx/PromiseHolder.hpp',
-          space: 'system',
-          language: 'c++',
-        },
         ...bridgedType.getRequiredImports('c++'),
       ],
     },

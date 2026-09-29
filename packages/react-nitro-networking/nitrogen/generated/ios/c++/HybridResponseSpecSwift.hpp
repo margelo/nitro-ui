@@ -98,7 +98,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline std::shared_ptr<Promise<ArrayBuffer>> arrayBuffer() override {
+    inline Promise<ArrayBuffer> arrayBuffer() override {
       auto __result = _swiftPart.arrayBuffer();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -106,7 +106,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::string>> json() override {
+    inline Promise<std::string> json() override {
       auto __result = _swiftPart.json();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
@@ -114,7 +114,7 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
-    inline std::shared_ptr<Promise<std::string>> text() override {
+    inline Promise<std::string> text() override {
       auto __result = _swiftPart.text();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

@@ -68,11 +68,11 @@ return ${returnBridged.parseFromSwiftToCpp('__result', 'swift')}
 
   let callSyncCode: string
   if (functionType.returnType.kind === "void") {
-    callSyncCode = `bridge.callSync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})`
+    callSyncCode = `bridge.callSync_${swiftClassName}(${swiftParamsToCpp.join(', ')})`
   } else {
     const cppResultToSwift = returnBridged.parseFromCppToSwift('__result', 'swift')
     callSyncCode = `
-let __result = bridge.callSync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})
+let __result = bridge.callSync_${swiftClassName}(${swiftParamsToCpp.join(', ')})
 return ${cppResultToSwift}
     `.trim()
   }
@@ -80,14 +80,14 @@ return ${cppResultToSwift}
   const promiseBridged = new SwiftCxxBridgedType(promise)
   const cppResultToSwift = promiseBridged.parseFromCppToSwift('__result', 'swift')
   const callAsyncCode = `
-let __result = bridge.callAsync_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})
+let __result = bridge.callAsync_${swiftClassName}(${swiftParamsToCpp.join(', ')})
 return ${cppResultToSwift}
   `.trim()
-  const callAndForgetCode = `bridge.callAndForget_${functionType.specializationName}(${swiftParamsToCpp.join(', ')})`
+  const callAndForgetCode = `bridge.callAndForget_${swiftClassName}(${swiftParamsToCpp.join(', ')})`
 
   const makeCallbackFunc = needsSpecialHandling
-    ? `bridge.create_${functionType.specializationName}`
-    : `${functionType.specializationName}.make`
+    ? `bridge.create_${swiftClassName}`
+    : `${swiftClassName}.make`
 
 
   const code = `
@@ -95,9 +95,9 @@ ${createFileMetadataString(`${swiftClassName}.swift`)}
 
 ${imports.join('\n')}
 
-public typealias ${functionType.specializationName} = ${bridgeNamespace}.${functionType.specializationName}
+public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 
-extension ${functionType.specializationName}: Callback<(${parameterTypes.join(', ')}), ${returnType}> {
+extension ${swiftClassName}: Callback<(${parameterTypes.join(', ')}), ${returnType}> {
   private typealias bridge = ${bridgeNamespace}
 
   public func callSync(_ arguments: (${parameterTypes.join(', ')})) -> ${returnType} {
@@ -120,8 +120,8 @@ extension ${functionType.specializationName}: Callback<(${parameterTypes.join(',
 extension Callback<(${parameterTypes.join(', ')}), ${returnType}> {
   private typealias bridge = ${bridgeNamespace}
 
-  func toCpp() -> ${functionType.specializationName} {
-    if let self = self as? ${functionType.specializationName} {
+  func toCpp() -> ${swiftClassName} {
+    if let self = self as? ${swiftClassName} {
       return self
     } else {
       return ${makeCallbackFunc}(.init({ (${parametersDeclaration.join(', ')}) -> ${returnBridged.getTypeCode('swift')} in

@@ -26,7 +26,7 @@ extension Callback_void: Callback<(), Void> {
     let __result = bridge.callAsync_Callback_void(self)
     return { () -> Promise<Void> in
       let __promise = Promise<Void>()
-      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      let __promiseHolder = bridge.wrap_Promise_void(__result)
       __promiseHolder.addOnResolvedListener(.init {
         __promise.resolve()
       })

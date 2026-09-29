@@ -56,7 +56,7 @@ namespace margelo::nitro::networking {
 
     public:
       // Methods
-      virtual std::shared_ptr<Promise<void>> send(const std::variant<ArrayBuffer, std::string>& data) = 0;
+      virtual Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) = 0;
       virtual void close() = 0;
       virtual ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) = 0;
       virtual ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) = 0;

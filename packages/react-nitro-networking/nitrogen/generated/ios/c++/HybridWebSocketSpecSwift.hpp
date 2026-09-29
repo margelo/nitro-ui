@@ -74,7 +74,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline std::shared_ptr<Promise<void>> send(const std::variant<ArrayBuffer, std::string>& data) override {
+    inline Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) override {
       auto __result = _swiftPart.send(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_(data));
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

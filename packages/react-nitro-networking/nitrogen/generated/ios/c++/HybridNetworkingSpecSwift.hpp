@@ -73,7 +73,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> fetch(const std::string& url) override {
+    inline Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) override {
       auto __result = _swiftPart.fetch(url);
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

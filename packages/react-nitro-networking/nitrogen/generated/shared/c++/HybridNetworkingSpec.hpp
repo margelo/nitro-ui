@@ -55,7 +55,7 @@ namespace margelo::nitro::networking {
 
     public:
       // Methods
-      virtual std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> fetch(const std::string& url) = 0;
+      virtual Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) = 0;
       virtual std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) = 0;
 
     protected:

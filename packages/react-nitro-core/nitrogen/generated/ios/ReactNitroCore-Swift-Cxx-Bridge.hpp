@@ -32,7 +32,6 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include "HybridLoggerSpec.hpp"
 #include "HybridPerformanceSpec.hpp"
 #include "HybridTimersSpec.hpp"
-#include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesCxx/Promise.hpp>
@@ -58,17 +57,11 @@ namespace margelo::nitro::core::bridge::swift {
   std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp);
   void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp);
   
-  // pragma MARK: std::shared_ptr<Promise<void>>
+  // pragma MARK: Promise<void>
   /**
-   * Specialized version of `std::shared_ptr<Promise<void>>`.
+   * Specialized version of `Promise<void>`.
    */
-  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
-  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
-    return Promise<void>::create();
-  }
-  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
-    return PromiseHolder<void>(std::move(promise));
-  }
+  using Promise_void = Promise<void>;
   
   // pragma MARK: std::shared_ptr<HybridAnimationFrameSchedulerSpec>
   /**

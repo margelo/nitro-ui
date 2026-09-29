@@ -1,4 +1,5 @@
 import type { Language } from '../../getPlatformSpecs.js'
+import { escapeCppName } from '../helpers.js'
 import { type SourceFile, type SourceImport } from '../SourceFile.js'
 import type { GetCodeOptions, Type, TypeKind } from './Type.js'
 
@@ -7,6 +8,11 @@ export class PromiseType implements Type {
 
   constructor(resultingType: Type) {
     this.resultingType = resultingType
+  }
+
+  get specializationName(): string {
+    const resultingType = this.resultingType.getCode('c++')
+    return `Promise_${escapeCppName(resultingType)}`
   }
 
   get canBePassedByReference(): boolean {

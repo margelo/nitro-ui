@@ -60,9 +60,9 @@ namespace margelo::nitro::networking {
 
     public:
       // Methods
-      virtual std::shared_ptr<Promise<ArrayBuffer>> arrayBuffer() = 0;
-      virtual std::shared_ptr<Promise<std::string>> json() = 0;
-      virtual std::shared_ptr<Promise<std::string>> text() = 0;
+      virtual Promise<ArrayBuffer> arrayBuffer() = 0;
+      virtual Promise<std::string> json() = 0;
+      virtual Promise<std::string> text() = 0;
 
     protected:
       // Hybrid Setup

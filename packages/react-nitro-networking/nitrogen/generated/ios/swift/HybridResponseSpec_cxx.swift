@@ -187,59 +187,59 @@ open class HybridResponseSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func arrayBuffer() -> bridge.Result_std__shared_ptr_Promise_ArrayBuffer___ {
+  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer__ {
     do {
       let __result = try self.__implementation.arrayBuffer()
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_ArrayBuffer__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_ArrayBuffer__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_ArrayBuffer__(__promise)
+      let __resultCpp = { () -> bridge.Promise_ArrayBuffer in
+        let __promise = bridge.create_Promise_ArrayBuffer()
+        let __promiseHolder = bridge.wrap_Promise_ArrayBuffer(__promise)
         __result
           .then({ __result in __promiseHolder.resolve(__result) })
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_ArrayBuffer___(consume __resultCpp)
+      return bridge.create_Result_Promise_ArrayBuffer__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_ArrayBuffer___(__exceptionPtr)
+      return bridge.create_Result_Promise_ArrayBuffer__(__exceptionPtr)
     }
   }
   
   @inline(__always)
-  public final func json() -> bridge.Result_std__shared_ptr_Promise_std__string___ {
+  public final func json() -> bridge.Result_Promise_std__string__ {
     do {
       let __result = try self.__implementation.json()
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__string__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_std__string__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__string__(__promise)
+      let __resultCpp = { () -> bridge.Promise_std__string in
+        let __promise = bridge.create_Promise_std__string()
+        let __promiseHolder = bridge.wrap_Promise_std__string(__promise)
         __result
           .then({ __result in __promiseHolder.resolve(std.string(__result)) })
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_std__string___(consume __resultCpp)
+      return bridge.create_Result_Promise_std__string__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__exceptionPtr)
+      return bridge.create_Result_Promise_std__string__(__exceptionPtr)
     }
   }
   
   @inline(__always)
-  public final func text() -> bridge.Result_std__shared_ptr_Promise_std__string___ {
+  public final func text() -> bridge.Result_Promise_std__string__ {
     do {
       let __result = try self.__implementation.text()
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_std__string__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_std__string__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_std__string__(__promise)
+      let __resultCpp = { () -> bridge.Promise_std__string in
+        let __promise = bridge.create_Promise_std__string()
+        let __promiseHolder = bridge.wrap_Promise_std__string(__promise)
         __result
           .then({ __result in __promiseHolder.resolve(std.string(__result)) })
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_std__string___(consume __resultCpp)
+      return bridge.create_Result_Promise_std__string__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_std__string___(__exceptionPtr)
+      return bridge.create_Result_Promise_std__string__(__exceptionPtr)
     }
   }
 }

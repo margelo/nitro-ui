@@ -30,7 +30,6 @@ namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include "HybridResponseSpec.hpp"
 #include "HybridWebSocketSpec.hpp"
 #include "ListenerSubscription.hpp"
-#include <NitroModulesAppleCxx/PromiseHolder.hpp>
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Callback.hpp>
@@ -61,17 +60,11 @@ namespace margelo::nitro::networking::bridge::swift {
   using std__weak_ptr_HybridResponseSpec_ = std::weak_ptr<HybridResponseSpec>;
   inline std__weak_ptr_HybridResponseSpec_ weakify_std__shared_ptr_HybridResponseSpec_(const std::shared_ptr<HybridResponseSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>
+  // pragma MARK: Promise<std::shared_ptr<HybridResponseSpec>>
   /**
-   * Specialized version of `std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>`.
+   * Specialized version of `Promise<std::shared_ptr<HybridResponseSpec>>`.
    */
-  using std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec___ = std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>;
-  inline std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> create_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec___() noexcept {
-    return Promise<std::shared_ptr<HybridResponseSpec>>::create();
-  }
-  inline PromiseHolder<std::shared_ptr<HybridResponseSpec>> wrap_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec___(std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> promise) noexcept {
-    return PromiseHolder<std::shared_ptr<HybridResponseSpec>>(std::move(promise));
-  }
+  using Promise_std__shared_ptr_HybridResponseSpec_ = Promise<std::shared_ptr<HybridResponseSpec>>;
   
   // pragma MARK: std::shared_ptr<HybridWebSocketSpec>
   /**
@@ -97,13 +90,13 @@ namespace margelo::nitro::networking::bridge::swift {
   using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
   inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std::shared_ptr<HybridNetworkingSpec>& strong) noexcept { return strong; }
   
-  // pragma MARK: Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>
-  using Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ = Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>;
-  inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>> value) noexcept {
-    return Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>::withValue(std::move(value));
+  // pragma MARK: Result<Promise<std::shared_ptr<HybridResponseSpec>>>
+  using Result_Promise_std__shared_ptr_HybridResponseSpec___ = Result<Promise<std::shared_ptr<HybridResponseSpec>>>;
+  inline Result_Promise_std__shared_ptr_HybridResponseSpec___ create_Result_Promise_std__shared_ptr_HybridResponseSpec___(Promise<std::shared_ptr<HybridResponseSpec>> value) noexcept {
+    return Result<Promise<std::shared_ptr<HybridResponseSpec>>>::withValue(std::move(value));
   }
-  inline Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____ create_Result_std__shared_ptr_Promise_std__shared_ptr_HybridResponseSpec____(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<std::shared_ptr<HybridResponseSpec>>>>::withError(error);
+  inline Result_Promise_std__shared_ptr_HybridResponseSpec___ create_Result_Promise_std__shared_ptr_HybridResponseSpec___(const std::exception_ptr& error) noexcept {
+    return Result<Promise<std::shared_ptr<HybridResponseSpec>>>::withError(error);
   }
   
   // pragma MARK: Result<std::shared_ptr<HybridWebSocketSpec>>
@@ -140,59 +133,41 @@ namespace margelo::nitro::networking::bridge::swift {
     map.emplace(key, value);
   }
   
-  // pragma MARK: std::shared_ptr<Promise<ArrayBuffer>>
+  // pragma MARK: Promise<ArrayBuffer>
   /**
-   * Specialized version of `std::shared_ptr<Promise<ArrayBuffer>>`.
+   * Specialized version of `Promise<ArrayBuffer>`.
    */
-  using std__shared_ptr_Promise_ArrayBuffer__ = std::shared_ptr<Promise<ArrayBuffer>>;
-  inline std::shared_ptr<Promise<ArrayBuffer>> create_std__shared_ptr_Promise_ArrayBuffer__() noexcept {
-    return Promise<ArrayBuffer>::create();
-  }
-  inline PromiseHolder<ArrayBuffer> wrap_std__shared_ptr_Promise_ArrayBuffer__(std::shared_ptr<Promise<ArrayBuffer>> promise) noexcept {
-    return PromiseHolder<ArrayBuffer>(std::move(promise));
-  }
+  using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   
-  // pragma MARK: std::shared_ptr<Promise<std::string>>
+  // pragma MARK: Promise<std::string>
   /**
-   * Specialized version of `std::shared_ptr<Promise<std::string>>`.
+   * Specialized version of `Promise<std::string>`.
    */
-  using std__shared_ptr_Promise_std__string__ = std::shared_ptr<Promise<std::string>>;
-  inline std::shared_ptr<Promise<std::string>> create_std__shared_ptr_Promise_std__string__() noexcept {
-    return Promise<std::string>::create();
+  using Promise_std__string = Promise<std::string>;
+  
+  // pragma MARK: Result<Promise<ArrayBuffer>>
+  using Result_Promise_ArrayBuffer__ = Result<Promise<ArrayBuffer>>;
+  inline Result_Promise_ArrayBuffer__ create_Result_Promise_ArrayBuffer__(Promise<ArrayBuffer> value) noexcept {
+    return Result<Promise<ArrayBuffer>>::withValue(std::move(value));
   }
-  inline PromiseHolder<std::string> wrap_std__shared_ptr_Promise_std__string__(std::shared_ptr<Promise<std::string>> promise) noexcept {
-    return PromiseHolder<std::string>(std::move(promise));
+  inline Result_Promise_ArrayBuffer__ create_Result_Promise_ArrayBuffer__(const std::exception_ptr& error) noexcept {
+    return Result<Promise<ArrayBuffer>>::withError(error);
   }
   
-  // pragma MARK: Result<std::shared_ptr<Promise<ArrayBuffer>>>
-  using Result_std__shared_ptr_Promise_ArrayBuffer___ = Result<std::shared_ptr<Promise<ArrayBuffer>>>;
-  inline Result_std__shared_ptr_Promise_ArrayBuffer___ create_Result_std__shared_ptr_Promise_ArrayBuffer___(std::shared_ptr<Promise<ArrayBuffer>> value) noexcept {
-    return Result<std::shared_ptr<Promise<ArrayBuffer>>>::withValue(std::move(value));
+  // pragma MARK: Result<Promise<std::string>>
+  using Result_Promise_std__string__ = Result<Promise<std::string>>;
+  inline Result_Promise_std__string__ create_Result_Promise_std__string__(Promise<std::string> value) noexcept {
+    return Result<Promise<std::string>>::withValue(std::move(value));
   }
-  inline Result_std__shared_ptr_Promise_ArrayBuffer___ create_Result_std__shared_ptr_Promise_ArrayBuffer___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<ArrayBuffer>>>::withError(error);
-  }
-  
-  // pragma MARK: Result<std::shared_ptr<Promise<std::string>>>
-  using Result_std__shared_ptr_Promise_std__string___ = Result<std::shared_ptr<Promise<std::string>>>;
-  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(std::shared_ptr<Promise<std::string>> value) noexcept {
-    return Result<std::shared_ptr<Promise<std::string>>>::withValue(std::move(value));
-  }
-  inline Result_std__shared_ptr_Promise_std__string___ create_Result_std__shared_ptr_Promise_std__string___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<std::string>>>::withError(error);
+  inline Result_Promise_std__string__ create_Result_Promise_std__string__(const std::exception_ptr& error) noexcept {
+    return Result<Promise<std::string>>::withError(error);
   }
   
-  // pragma MARK: std::shared_ptr<Promise<void>>
+  // pragma MARK: Promise<void>
   /**
-   * Specialized version of `std::shared_ptr<Promise<void>>`.
+   * Specialized version of `Promise<void>`.
    */
-  using std__shared_ptr_Promise_void__ = std::shared_ptr<Promise<void>>;
-  inline std::shared_ptr<Promise<void>> create_std__shared_ptr_Promise_void__() noexcept {
-    return Promise<void>::create();
-  }
-  inline PromiseHolder<void> wrap_std__shared_ptr_Promise_void__(std::shared_ptr<Promise<void>> promise) noexcept {
-    return PromiseHolder<void>(std::move(promise));
-  }
+  using Promise_void = Promise<void>;
   
   // pragma MARK: std::variant<ArrayBuffer, std::string>
   /**
@@ -256,13 +231,13 @@ namespace margelo::nitro::networking::bridge::swift {
   std::shared_ptr<Promise<void>> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
   void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error);
   
-  // pragma MARK: Result<std::shared_ptr<Promise<void>>>
-  using Result_std__shared_ptr_Promise_void___ = Result<std::shared_ptr<Promise<void>>>;
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(std::shared_ptr<Promise<void>> value) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withValue(std::move(value));
+  // pragma MARK: Result<Promise<void>>
+  using Result_Promise_void__ = Result<Promise<void>>;
+  inline Result_Promise_void__ create_Result_Promise_void__(Promise<void> value) noexcept {
+    return Result<Promise<void>>::withValue(std::move(value));
   }
-  inline Result_std__shared_ptr_Promise_void___ create_Result_std__shared_ptr_Promise_void___(const std::exception_ptr& error) noexcept {
-    return Result<std::shared_ptr<Promise<void>>>::withError(error);
+  inline Result_Promise_void__ create_Result_Promise_void__(const std::exception_ptr& error) noexcept {
+    return Result<Promise<void>>::withError(error);
   }
   
   // pragma MARK: Result<void>

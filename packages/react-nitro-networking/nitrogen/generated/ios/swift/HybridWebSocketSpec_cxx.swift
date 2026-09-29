@@ -127,7 +127,7 @@ open class HybridWebSocketSpec_cxx {
 
   // Methods
   @inline(__always)
-  public final func send(data: bridge.std__variant_ArrayBuffer__std__string_) -> bridge.Result_std__shared_ptr_Promise_void___ {
+  public final func send(data: bridge.std__variant_ArrayBuffer__std__string_) -> bridge.Result_Promise_void__ {
     do {
       let __result = try self.__implementation.send(data: { () -> Variant_ArrayBuffer_String in
         let __variant = data
@@ -142,18 +142,18 @@ open class HybridWebSocketSpec_cxx {
             fatalError("Variant can never have index \(__variant.index())!")
         }
       }())
-      let __resultCpp = { () -> bridge.std__shared_ptr_Promise_void__ in
-        let __promise = bridge.create_std__shared_ptr_Promise_void__()
-        let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__promise)
+      let __resultCpp = { () -> bridge.Promise_void in
+        let __promise = bridge.create_Promise_void()
+        let __promiseHolder = bridge.wrap_Promise_void(__promise)
         __result
           .then({ __result in __promiseHolder.resolve() })
           .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
         return __promise
       }()
-      return bridge.create_Result_std__shared_ptr_Promise_void___(consume __resultCpp)
+      return bridge.create_Result_Promise_void__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
-      return bridge.create_Result_std__shared_ptr_Promise_void___(__exceptionPtr)
+      return bridge.create_Result_Promise_void__(__exceptionPtr)
     }
   }
   

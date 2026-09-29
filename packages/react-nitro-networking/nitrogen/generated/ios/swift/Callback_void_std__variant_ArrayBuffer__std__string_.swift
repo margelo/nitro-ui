@@ -47,7 +47,7 @@ extension Callback_void_std__variant_ArrayBuffer__std__string_: Callback<(Varian
     }())
     return { () -> Promise<Void> in
       let __promise = Promise<Void>()
-      let __promiseHolder = bridge.wrap_std__shared_ptr_Promise_void__(__result)
+      let __promiseHolder = bridge.wrap_Promise_void(__result)
       __promiseHolder.addOnResolvedListener(.init {
         __promise.resolve()
       })
