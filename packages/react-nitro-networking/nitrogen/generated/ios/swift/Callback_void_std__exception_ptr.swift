@@ -24,17 +24,7 @@ extension Callback_void_std__exception_ptr: Callback<(Error), Void> {
 
   public func callAsync(_ arguments: (Error)) -> Promise<Void> {
     let __result = bridge.callAsync_Callback_void_std__exception_ptr(self, arguments.toCpp())
-    return { () -> Promise<Void> in
-      let __promise = Promise<Void>()
-      let __promiseHolder = bridge.wrap_Promise_void(__result)
-      __promiseHolder.addOnResolvedListener(.init {
-        __promise.resolve()
-      })
-      __promiseHolder.addOnRejectedListener(.init { __error in
-        __promise.reject(withError: RuntimeError.from(cppError: __error))
-      })
-      return __promise
-    }()
+    return __result
   }
 
   public init(_ closure: @escaping (Error) -> Void) {

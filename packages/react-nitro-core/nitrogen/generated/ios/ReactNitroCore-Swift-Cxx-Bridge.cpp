@@ -24,7 +24,7 @@ namespace margelo::nitro::core::bridge::swift {
   void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
     callback.callSync(timestamp);
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
+  Promise<void> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp) {
     return callback.callAsync(timestamp);
   }
   void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp) {
@@ -86,7 +86,7 @@ namespace margelo::nitro::core::bridge::swift {
   void callSync_Callback_void(const Callback_void& callback) {
     callback.callSync();
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+  Promise<void> callAsync_Callback_void(const Callback_void& callback) {
     return callback.callAsync();
   }
   void callAndForget_Callback_void(const Callback_void& callback) {

@@ -71,7 +71,7 @@ namespace margelo::nitro::networking::bridge::swift {
   void callSync_Callback_void(const Callback_void& callback) {
     callback.callSync();
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+  Promise<void> callAsync_Callback_void(const Callback_void& callback) {
     return callback.callAsync();
   }
   void callAndForget_Callback_void(const Callback_void& callback) {
@@ -85,7 +85,7 @@ namespace margelo::nitro::networking::bridge::swift {
   void callSync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
     callback.callSync(data.variant);
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
+  Promise<void> callAsync_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
     return callback.callAsync(data.variant);
   }
   void callAndForget_Callback_void_std__variant_ArrayBuffer__std__string_(const Callback_void_std__variant_ArrayBuffer__std__string_& callback, margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_ data) {
@@ -99,7 +99,7 @@ namespace margelo::nitro::networking::bridge::swift {
   void callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
     callback.callSync(error);
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
+  Promise<void> callAsync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {
     return callback.callAsync(error);
   }
   void callAndForget_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, std::exception_ptr error) {

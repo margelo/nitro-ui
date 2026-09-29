@@ -415,7 +415,7 @@ using ${name} = ${actualType};
 
 ${name} create_${name}(std::function<${bridgedCppFunctionType}> closure);
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')});
-std::shared_ptr<Promise<${bridgedReturn.getTypeCode('c++')}>> callAsync_${name}(${paramsDeclaration.join(', ')});
+Promise<${bridgedReturn.getTypeCode('c++')}> callAsync_${name}(${paramsDeclaration.join(', ')});
 void callAndForget_${name}(${paramsDeclaration.join(', ')});
     `.trim(),
       requiredIncludes: [
@@ -445,7 +445,7 @@ ${name} create_${name}(std::function<${bridgedCppFunctionType}> closure) {
 ${bridgedReturn.getTypeCode('c++')} callSync_${name}(${paramsDeclaration.join(', ')}) {
   ${indent(callSyncCode, '  ')}
 }
-std::shared_ptr<Promise<${bridgedReturn.getTypeCode('c++')}>> callAsync_${name}(${paramsDeclaration.join(', ')}) {
+Promise<${bridgedReturn.getTypeCode('c++')}> callAsync_${name}(${paramsDeclaration.join(', ')}) {
   ${indent(callAsyncCode, '  ')}
 }
 void callAndForget_${name}(${paramsDeclaration.join(', ')}) {
@@ -616,7 +616,7 @@ ${functions.join('\n')}
 }
 
 /**
- * Creates a C++ `create_promise_T()` function that can be called from Swift to create a `std::shared_ptr<Promise<T>>`.
+ * Creates a C++ `create_promise_T()` function that can be called from Swift to create a `Promise<T>`.
  */
 function createCxxPromiseSwiftHelper(type: PromiseType): SwiftCxxHelper {
   const actualType = type.getCode('c++')

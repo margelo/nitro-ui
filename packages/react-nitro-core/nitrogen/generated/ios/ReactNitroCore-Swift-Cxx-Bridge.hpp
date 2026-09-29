@@ -54,7 +54,7 @@ namespace margelo::nitro::core::bridge::swift {
   
   Callback_void_double create_Callback_void_double(std::function<void(double)> closure);
   void callSync_Callback_void_double(const Callback_void_double& callback, double timestamp);
-  std::shared_ptr<Promise<void>> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp);
+  Promise<void> callAsync_Callback_void_double(const Callback_void_double& callback, double timestamp);
   void callAndForget_Callback_void_double(const Callback_void_double& callback, double timestamp);
   
   // pragma MARK: Promise<void>
@@ -125,7 +125,7 @@ namespace margelo::nitro::core::bridge::swift {
   
   Callback_void create_Callback_void(std::function<void()> closure);
   void callSync_Callback_void(const Callback_void& callback);
-  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback);
+  Promise<void> callAsync_Callback_void(const Callback_void& callback);
   void callAndForget_Callback_void(const Callback_void& callback);
   
   // pragma MARK: std::shared_ptr<HybridTimersSpec>

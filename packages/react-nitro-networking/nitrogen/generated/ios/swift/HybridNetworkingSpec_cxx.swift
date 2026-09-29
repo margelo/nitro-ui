@@ -130,17 +130,7 @@ open class HybridNetworkingSpec_cxx {
   public final func fetch(url: std.string) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec___ {
     do {
       let __result = try self.__implementation.fetch(url: String(url))
-      let __resultCpp = { () -> bridge.Promise_std__shared_ptr_HybridResponseSpec_ in
-        let __promise = bridge.create_Promise_std__shared_ptr_HybridResponseSpec_()
-        let __promiseHolder = bridge.wrap_Promise_std__shared_ptr_HybridResponseSpec_(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve({ () -> bridge.std__shared_ptr_HybridResponseSpec_ in
-              let __cxxWrapped = __result.getCxxWrapper()
-              return __cxxWrapped.getCxxPart()
-            }()) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
+      let __resultCpp = __result.toCpp()
       return bridge.create_Result_Promise_std__shared_ptr_HybridResponseSpec___(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()

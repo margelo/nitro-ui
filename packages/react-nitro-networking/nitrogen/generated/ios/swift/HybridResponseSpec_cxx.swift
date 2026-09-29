@@ -190,14 +190,7 @@ open class HybridResponseSpec_cxx {
   public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer__ {
     do {
       let __result = try self.__implementation.arrayBuffer()
-      let __resultCpp = { () -> bridge.Promise_ArrayBuffer in
-        let __promise = bridge.create_Promise_ArrayBuffer()
-        let __promiseHolder = bridge.wrap_Promise_ArrayBuffer(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(__result) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
+      let __resultCpp = __result.toCpp()
       return bridge.create_Result_Promise_ArrayBuffer__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
@@ -209,14 +202,7 @@ open class HybridResponseSpec_cxx {
   public final func json() -> bridge.Result_Promise_std__string__ {
     do {
       let __result = try self.__implementation.json()
-      let __resultCpp = { () -> bridge.Promise_std__string in
-        let __promise = bridge.create_Promise_std__string()
-        let __promiseHolder = bridge.wrap_Promise_std__string(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(std.string(__result)) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
+      let __resultCpp = __result.toCpp()
       return bridge.create_Result_Promise_std__string__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()
@@ -228,14 +214,7 @@ open class HybridResponseSpec_cxx {
   public final func text() -> bridge.Result_Promise_std__string__ {
     do {
       let __result = try self.__implementation.text()
-      let __resultCpp = { () -> bridge.Promise_std__string in
-        let __promise = bridge.create_Promise_std__string()
-        let __promiseHolder = bridge.wrap_Promise_std__string(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve(std.string(__result)) })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
+      let __resultCpp = __result.toCpp()
       return bridge.create_Result_Promise_std__string__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()

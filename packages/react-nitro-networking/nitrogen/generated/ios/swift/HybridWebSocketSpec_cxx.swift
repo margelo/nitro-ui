@@ -142,14 +142,7 @@ open class HybridWebSocketSpec_cxx {
             fatalError("Variant can never have index \(__variant.index())!")
         }
       }())
-      let __resultCpp = { () -> bridge.Promise_void in
-        let __promise = bridge.create_Promise_void()
-        let __promiseHolder = bridge.wrap_Promise_void(__promise)
-        __result
-          .then({ __result in __promiseHolder.resolve() })
-          .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-        return __promise
-      }()
+      let __resultCpp = __result.toCpp()
       return bridge.create_Result_Promise_void__(consume __resultCpp)
     } catch (let __error) {
       let __exceptionPtr = __error.toCpp()

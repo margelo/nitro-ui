@@ -26,7 +26,6 @@ import {
 import { createSwiftEnumBridge } from './SwiftEnum.js'
 import { createSwiftStructBridge } from './SwiftStruct.js'
 import { createSwiftVariant } from './SwiftVariant.js'
-import { ErrorType } from '../types/ErrorType.js'
 import { createSwiftFunctionBridge } from './SwiftFunction.js'
 import type { Language } from '../../getPlatformSpecs.js'
 import { createSwiftPromiseBridge } from './SwiftPromise.js'
@@ -96,7 +95,7 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         // Date <> double
         return true
       case 'promise':
-        // Promise<T> <> std::shared_ptr<Promise<T>>
+        // Promise<T> <> Promise<T>
         return true
       case 'error':
         // Error <> std.exception_ptr
@@ -347,41 +346,9 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
         }
       }
       case 'promise': {
-        const promise = getTypeAs(this.type, PromiseType)
         switch (language) {
           case 'swift': {
-            const bridge = this.getBridgeOrThrow()
-            const errorTypeBridge = new SwiftCxxBridgedType(new ErrorType())
-            if (promise.resultingType.kind === 'void') {
-              // It's void - resolve()
-              return `
-{ () -> ${promise.getCode('swift')} in
-  let __promise = ${promise.getCode('swift')}()
-  let __promiseHolder = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  __promiseHolder.addOnResolvedListener(.init {
-    __promise.resolve()
-  })
-  __promiseHolder.addOnRejectedListener(.init { __error in
-    __promise.reject(withError: ${errorTypeBridge.parseFromCppToSwift('__error', 'swift')})
-  })
-  return __promise
-}()`.trim()
-            } else {
-              // It's resolving to a type - resolve(T)
-              const resultTypeBridge = new SwiftCxxBridgedType(promise.resultingType)
-              return `
-{ () -> ${promise.getCode('swift')} in
-  let __promise = ${promise.getCode('swift')}()
-  let __promiseHolder = bridge.wrap_${bridge.specializationName}(${cppParameterName})
-  __promiseHolder.addOnResolvedListener(.init { __result in
-    __promise.resolve(withResult: ${indent(resultTypeBridge.parseFromCppToSwift('__result', 'swift'), '    ')})
-  })
-  __promiseHolder.addOnRejectedListener(.init { __error in
-    __promise.reject(withError: ${indent(errorTypeBridge.parseFromCppToSwift('__error', 'swift'), '    ')})
-  })
-  return __promise
-}()`.trim()
-            }
+            return cppParameterName
           }
           default:
             return cppParameterName
@@ -651,28 +618,9 @@ case ${i}:
         }
       }
       case 'promise': {
-        const bridge = this.getBridgeOrThrow()
-        const makePromise = `bridge.${bridge.funcName}`
-        const promise = getTypeAs(this.type, PromiseType)
-        const resolvingType = new SwiftCxxBridgedType(
-          promise.resultingType,
-          true
-        )
         switch (language) {
           case 'swift':
-            const arg =
-              promise.resultingType.kind === 'void'
-                ? ''
-                : resolvingType.parseFromSwiftToCpp('__result', 'swift')
-            return `
-{ () -> bridge.${bridge.specializationName} in
-  let __promise = ${makePromise}()
-  let __promiseHolder = bridge.wrap_${bridge.specializationName}(__promise)
-  ${swiftParameterName}
-    .then({ __result in __promiseHolder.resolve(${indent(arg, '      ')}) })
-    .catch({ __error in __promiseHolder.reject(__error.toCpp()) })
-  return __promise
-}()`.trim()
+            return `${swiftParameterName}.toCpp()`
           default:
             return swiftParameterName
         }

@@ -77,7 +77,7 @@ namespace margelo::nitro::renderer::bridge::swift {
     auto __result = callback.callSync(scene);
     return __result;
   }
-  std::shared_ptr<Promise<std::shared_ptr<HybridWindowSpec>>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
+  Promise<std::shared_ptr<HybridWindowSpec>> callAsync_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
     return callback.callAsync(scene);
   }
   void callAndForget_Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_(const Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_& callback, std::shared_ptr<HybridWindowSceneSpec> scene) {
@@ -171,7 +171,7 @@ namespace margelo::nitro::renderer::bridge::swift {
   void callSync_Callback_void(const Callback_void& callback) {
     callback.callSync();
   }
-  std::shared_ptr<Promise<void>> callAsync_Callback_void(const Callback_void& callback) {
+  Promise<void> callAsync_Callback_void(const Callback_void& callback) {
     return callback.callAsync();
   }
   void callAndForget_Callback_void(const Callback_void& callback) {

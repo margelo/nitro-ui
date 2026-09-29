@@ -68,9 +68,9 @@ public:
 private:
   Callback(std::function<R(Args...)>&& function): _impl(std::move(function)) { }
   Callback(JSCallback&& callback): _impl(std::move(callback)) { }
-  
+
 public:
-  using DefaultAsyncCallReturnT = std::conditional_t<std::is_void_v<R>, void, std::shared_ptr<Promise<R>>>;
+  using DefaultAsyncCallReturnT = std::conditional_t<std::is_void_v<R>, void, Promise<R>>;
   DefaultAsyncCallReturnT operator()(Args... args) const SWIFT_PRIVATE {
     if constexpr (std::is_void_v<R>) {
       callAndForget(std::forward<Args>(args)...);
@@ -78,7 +78,7 @@ public:
       return callAsync(std::forward<Args>(args)...);
     }
   }
-  
+
 public:
   [[nodiscard]] R callSync(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
@@ -90,8 +90,8 @@ public:
       return jsCallback.callSync(std::forward<Args>(args)...);
     }
   }
-  
-  [[nodiscard]] std::shared_ptr<Promise<R>> callAsync(Args... args) const SWIFT_PRIVATE {
+
+  [[nodiscard]] Promise<R> callAsync(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
       if constexpr (std::is_void_v<R>) {
@@ -107,7 +107,7 @@ public:
       return jsCallback.callAsync(std::forward<Args>(args)...);
     }
   }
-  
+
   void callAndForget(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
@@ -118,13 +118,13 @@ public:
       jsCallback.callAsyncAndForget(std::forward<Args>(args)...);
     }
   }
-  
+
 private:
   struct JSCallback {
   public:
     JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function, const std::shared_ptr<Dispatcher>& dispatcher):
       _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }
-    
+
     R callSync(Args&&... args) const {
       assert(getDispatcher()->isOnDispatcher() && "callSync(...) must be called on the JS Runtime's context/Thread!");
       assertFunctionNotNull(_function);
@@ -137,7 +137,7 @@ private:
         return JSIConverter<R>::fromJSI(_runtime, result);
       }
     }
-    std::shared_ptr<Promise<R>> callAsync(Args&&... args) const {
+    Promise<R> callAsync(Args&&... args) const {
       jsi::Runtime& runtime = _runtime;
       return getDispatcher()->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() mutable -> R {
         assertFunctionNotNull(function);
@@ -160,7 +160,7 @@ private:
         function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
       });
     }
-    
+
   private:
     std::shared_ptr<Dispatcher> getDispatcher() const {
       std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
