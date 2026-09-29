@@ -6,6 +6,23 @@
 ///
 
 #include "HybridNetworkingSpecSwift.hpp"
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 
 namespace margelo::nitro::networking {
+  
+  
+  Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch_swift(const swift::String& url) {
+    this->_swiftPart.fetch_swift(url);
+  }
+  
+  void HybridNetworkingSpecSwift::loadHybridMethods() {
+    HybridNetworkingSpec::loadHybridMethods();
+    registerHybrids(this, [](Prototype& prototype) {
+      prototype.registerHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch_swift);
+    });
+  }
+  
+  
+  
+  
 } // namespace margelo::nitro::networking

@@ -25,6 +25,8 @@ namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
+namespace swift { class String; }
+
 namespace margelo::nitro::networking {
 
   /**
@@ -89,6 +91,9 @@ namespace margelo::nitro::networking {
       auto __value = std::move(__result.value());
       return __value;
     }
+    
+    Promise<std::shared_ptr<HybridResponseSpec>> fetch_swift(const swift::String& url);
+    void loadHybridMethods() override;
 
   private:
     ReactNitroNetworking::HybridNetworkingSpec_cxx _swiftPart;
