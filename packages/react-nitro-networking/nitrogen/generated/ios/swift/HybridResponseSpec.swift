@@ -20,9 +20,9 @@ public protocol HybridResponseSpec_protocol: HybridObject {
   var bodyUsed: Bool { get }
 
   // Methods
-  func arrayBuffer() throws -> Promise<ArrayBuffer>
-  func json() throws -> Promise<String>
-  func text() throws -> Promise<String>
+  func arrayBuffer() throws -> any Promise<ArrayBuffer>
+  func json() throws -> any Promise<String>
+  func text() throws -> any Promise<String>
 }
 
 public extension HybridResponseSpec_protocol {

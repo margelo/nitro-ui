@@ -32,7 +32,7 @@ export class PromiseType implements Type {
       case 'c++':
         return `Promise<${resultingCode}>`
       case 'swift':
-        return `Promise<${resultingCode}>`
+        return `any Promise<${resultingCode}>`
       case 'kotlin':
         return `Promise<${resultingCode}>`
       default:
