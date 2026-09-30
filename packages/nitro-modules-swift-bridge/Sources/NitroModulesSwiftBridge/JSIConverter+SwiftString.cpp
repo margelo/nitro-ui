@@ -41,8 +41,10 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
     const auto* units = static_cast<const char16_t*>(data);
     if (pendingHighSurrogate != 0) {
       // This is the dangling surrogate case from above - the last rope has a dangling high surrogate,
-      // and the first character here is now the continuation of that dangling high surrogate: a low
-      // surrogate. We combine those, and decode it together - as a single surrogate would decode to garbage.
+      // and the first character here should now be the continuation of that dangling high surrogate.
+      // If that's the case, we combine those and decode it together, as a single surrogate would
+      // decode to garbage. If this rope doesn't start with the low surrogate, we have to decode
+      // the dangling high surrogate alone - which is malformed UTF-16 and will be repaired to U+FFFD.
       uint16_t pair[] = {pendingHighSurrogate, 0};
       size_t pairSize = 1;
       if (!ascii && CFStringIsSurrogateLowCharacter(units[0])) {
