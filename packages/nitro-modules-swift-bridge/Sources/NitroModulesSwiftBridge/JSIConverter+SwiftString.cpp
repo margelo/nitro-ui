@@ -111,6 +111,9 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
         }
       },
       NITRO_JSI_HAS_FAST_UTF16 != 0);
+  // Pass a C-style callback to the Swift API so that Swift can give us the data of its
+  // String as a buffer (which in Swift is always a closure, like `string.withUTF8 { ... }`)
+  // and we construct the `jsi::String` within here. This just looks weird because of bridging.
   NitroModulesAppleSwift::StringUtils::withJSIStringData(value, consumer);
   if (context.error) {
     std::rethrow_exception(context.error);
