@@ -20,6 +20,19 @@ inspect Swift strings also need the generated Swift header, after its C++ types:
 #include "NitroModulesAppleSwift-Swift.h"
 ```
 
+For Swift arrays, include the template converter:
+
+```cpp
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
+```
+
+This header includes the generated Swift header and its C++ dependencies because
+the template needs the full `swift::Array<T>` definition and its generic
+constraints. It also includes the Swift string converter, so arrays of Swift
+strings work directly. Element conversion uses `JSIConverter<T>`, including for
+nested arrays. Like the vector converter, `canConvert` accepts empty arrays and
+checks only the first element of nonempty arrays.
+
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
 ```sh
