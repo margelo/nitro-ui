@@ -85,10 +85,15 @@ public final class StringUtils {
           sendUTF16(units, count, consumer)
         }
       } else {
-        // Some NSString subclasses expose no contiguous buffer.
+        // Opaque NSString subclasses require a copy. Repair this owned buffer in place.
         withUnsafeTemporaryAllocation(of: UInt16.self, capacity: count) { output in
           CFStringGetCharacters(foreign, CFRange(location: 0, length: count), output.baseAddress!)
-          sendUTF16(output.baseAddress!, count, consumer)
+          if consumer.canCreateUTF16Directly() {
+            simdutf_swift_repair_utf16(output.baseAddress, count, output.baseAddress)
+            consumer.call(output.baseAddress, count, .utf16)
+          } else {
+            sendUTF16(output.baseAddress!, count, consumer)
+          }
         }
       }
       return
