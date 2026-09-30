@@ -15,8 +15,13 @@
 #include "NitroModulesAppleSwift-Swift.h"
 
 #include <exception>
-#include <jsi/hermes-interfaces.h>
 #include <optional>
+
+// The configured runtime must create UTF-16 strings directly. Set to 0 for
+// runtimes that use JSI's eval-based UTF-16 fallback.
+#ifndef NITRO_JSI_HAS_FAST_UTF16
+#define NITRO_JSI_HAS_FAST_UTF16 1
+#endif
 
 namespace margelo::nitro {
 
@@ -61,10 +66,6 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
 }
 
 jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swift::String& value) {
-  // A wrapper may forward the Hermes interface but use JSI's eval-based
-  // UTF-16 fallback. Only the actual Hermes runtime qualifies.
-  auto* hermes = runtime.castInterface(facebook::hermes::IHermes::uuid);
-  const bool canCreateUTF16Directly = hermes != nullptr && dynamic_cast<void*>(hermes) == dynamic_cast<void*>(&runtime);
   struct Context {
     jsi::Runtime& runtime;
     std::optional<jsi::String> result;
@@ -80,8 +81,10 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
             ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, "", 0));
           } else if (encoding == StringEncoding::ascii) {
             ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, static_cast<const char*>(data), count));
+#if NITRO_JSI_HAS_FAST_UTF16
           } else if (encoding == StringEncoding::utf16) {
             ctx.result.emplace(jsi::String::createFromUtf16(ctx.runtime, static_cast<const char16_t*>(data), count));
+#endif
           } else {
             ctx.result.emplace(jsi::String::createFromUtf8(ctx.runtime, static_cast<const uint8_t*>(data), count));
           }
@@ -89,7 +92,7 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
           ctx.error = std::current_exception();
         }
       },
-      canCreateUTF16Directly);
+      NITRO_JSI_HAS_FAST_UTF16 != 0);
   NitroModulesAppleSwift::StringUtils::withJSIStringData(value, consumer);
   if (context.error) {
     std::rethrow_exception(context.error);
