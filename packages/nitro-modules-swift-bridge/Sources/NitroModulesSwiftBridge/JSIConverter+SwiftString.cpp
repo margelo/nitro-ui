@@ -18,13 +18,10 @@
 #include <exception>
 #include <optional>
 
-// The configured runtime must create UTF-16 strings directly. Set to 0 for
-// runtimes that use JSI's eval-based UTF-16 fallback.
-#ifndef NITRO_JSI_HAS_FAST_UTF16
-#define NITRO_JSI_HAS_FAST_UTF16 1
-#endif
-
 namespace margelo::nitro {
+
+// Configured in Package.swift according to the runtime's UTF-16 implementation.
+constexpr bool hasFastJsiUtf16Constructor = NITRO_JSI_HAS_FAST_UTF16;
 
 swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
   jsi::String string = value.asString(runtime);
@@ -99,10 +96,8 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
             ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, "", 0));
           } else if (encoding == StringEncoding::ascii) {
             ctx.result.emplace(jsi::String::createFromAscii(ctx.runtime, static_cast<const char*>(data), count));
-#if NITRO_JSI_HAS_FAST_UTF16
-          } else if (encoding == StringEncoding::utf16) {
+          } else if (hasFastJsiUtf16Constructor && encoding == StringEncoding::utf16) {
             ctx.result.emplace(jsi::String::createFromUtf16(ctx.runtime, static_cast<const char16_t*>(data), count));
-#endif
           } else {
             ctx.result.emplace(jsi::String::createFromUtf8(ctx.runtime, static_cast<const uint8_t*>(data), count));
           }
@@ -110,7 +105,7 @@ jsi::String JSIConverter<swift::String>::toJSI(jsi::Runtime& runtime, const swif
           ctx.error = std::current_exception();
         }
       },
-      NITRO_JSI_HAS_FAST_UTF16 != 0);
+      hasFastJsiUtf16Constructor);
   // Pass a C-style callback to the Swift API so that Swift can give us the data of its
   // String as a buffer (which in Swift is always a closure, like `string.withUTF8 { ... }`)
   // and we construct the `jsi::String` within here. This just looks weird because of bridging.

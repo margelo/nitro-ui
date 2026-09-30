@@ -31,14 +31,19 @@ to find the generated header. C++ consumers of that header need the same search
 path and `-fno-modules` settings.
 
 String conversion assumes that the runtime creates UTF-16 strings directly,
-without JSI's default fallback. `NITRO_JSI_HAS_FAST_UTF16` defaults to `1`; Nitro's
-Hermes runtime and decorators that forward UTF-16 creation support this path.
+without JSI's default fallback. `hasFastJsiUtf16Constructor` is a C++ `constexpr bool`,
+initialized from the `NITRO_JSI_HAS_FAST_UTF16` define in `Package.swift`.
+It defaults to `true`; Nitro's Hermes runtime and decorators that forward UTF-16
+creation support this path.
 There is no per-conversion runtime probe or dependency on the Hermes interface.
 
-When building the bridge for a runtime without fast UTF-16 creation, disable it:
+When building the bridge for a runtime without fast UTF-16 creation, set the
+manifest's define to `"false"`, or override it for a command-line build:
 
 ```sh
-xcrun swift build -c release -Xcxx -DNITRO_JSI_HAS_FAST_UTF16=0
+xcrun swift build -c release \
+  -Xcxx -UNITRO_JSI_HAS_FAST_UTF16 \
+  -Xcxx -DNITRO_JSI_HAS_FAST_UTF16=false
 ```
 
 Swift then supplies ASCII or UTF-8 to JSI. Native UTF-8 strings are borrowed;
