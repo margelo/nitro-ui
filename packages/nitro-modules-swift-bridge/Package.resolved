@@ -6,8 +6,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/margelo/simdutf-swift.git",
       "state" : {
-        "revision" : "afa12cebf5cb63c38cbb01f74b24614af6fba6b0",
-        "version" : "1.0.0"
+        "revision" : "538c3ec1f9df423631216b8357ee5c4a46a62f88"
       }
     }
   ],

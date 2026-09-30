@@ -10,49 +10,12 @@ import SimdUTF
 public final class StringUtils {
   private init() {}
 
-  /// Copies valid UTF-8 without transcoding. The caller supplies its ASCII classification.
-  private static func fromValidUTF8(
-    _ bytes: UnsafePointer<UInt8>?, _ count: Int, isKnownASCII: Bool = false
-  ) -> String {
-    let buffer = UnsafeBufferPointer(start: bytes, count: count)
-    // The standard initializer has less overhead for short ASCII buffers.
-    if isKnownASCII && count <= 128 {
-      return String(decoding: buffer, as: UTF8.self)
-    }
-    if #available(iOS 26.0, macOS 26.0, *) {
-      return String(
-        copying: UTF8Span(unchecked: Span(_unsafeElements: buffer), isKnownASCII: isKnownASCII))
-    }
-    return String(decoding: buffer, as: UTF8.self)
-  }
-
-  /// Transcodes counted UTF-16 into Swift's UTF-8 storage, repairing unpaired surrogates.
-  private static func fromUTF16(_ units: UnsafePointer<UInt16>?, _ count: Int) -> String {
-    guard count != 0 else { return "" }
-    // UTF-16 needs at most three UTF-8 bytes per unit, including replacement characters.
-    if count <= 128 {
-      // Keep short results eligible for Swift's inline String storage.
-      return withUnsafeTemporaryAllocation(of: UInt8.self, capacity: 384) { buffer in
-        let written = simdutf_swift_utf16_to_utf8(units, count, buffer.baseAddress)
-        return fromValidUTF8(buffer.baseAddress, written)
-      }
-    }
-    return String(unsafeUninitializedCapacity: count * 3) { buffer in
-      simdutf_swift_utf16_to_utf8(units, count, buffer.baseAddress)
-    }
-  }
-
   /// Appends counted ASCII, preserving embedded nulls.
   /// The pointer must cover `count` bytes and may be nil only when `count` is zero.
   public static func appendASCII(
     _ result: inout String, _ bytes: UnsafePointer<UInt8>?, _ count: Int
   ) {
-    let chunk = fromValidUTF8(bytes, count, isKnownASCII: true)
-    if result.isEmpty {
-      result = chunk
-    } else {
-      result.append(chunk)
-    }
+    result.append(uncheckedASCII: UnsafeBufferPointer(start: bytes, count: count))
   }
 
   /// Appends counted UTF-16, replacing unpaired surrogates with U+FFFD.
@@ -60,12 +23,7 @@ public final class StringUtils {
   public static func appendUTF16(
     _ result: inout String, _ units: UnsafePointer<UInt16>?, _ count: Int
   ) {
-    let chunk = fromUTF16(units, count)
-    if result.isEmpty {
-      result = chunk
-    } else {
-      result.append(chunk)
-    }
+    result.append(decodingUTF16: UnsafeBufferPointer(start: units, count: count))
   }
 
   /// Calls the consumer exactly once with borrowed ASCII, UTF-8, or UTF-16.
@@ -105,10 +63,8 @@ public final class StringUtils {
           consumer.call(bytes.baseAddress, bytes.count, .ascii)
         } else if consumer.canCreateUTF16Directly() {
           // Transcode Swift's valid UTF-8 once; JSI copies the resulting UTF-16 directly.
-          withUnsafeTemporaryAllocation(of: UInt16.self, capacity: bytes.count) { output in
-            let count = simdutf_swift_valid_utf8_to_utf16(
-              bytes.baseAddress, bytes.count, output.baseAddress)
-            consumer.call(output.baseAddress, count, .utf16)
+          bytes.withUTF16 { units in
+            consumer.call(units.baseAddress, units.count, .utf16)
           }
         } else {
           consumer.call(bytes.baseAddress, bytes.count, .utf8)
@@ -126,7 +82,7 @@ public final class StringUtils {
     _ units: UnsafePointer<UInt16>, _ count: Int, _ consumer: margelo.nitro.StringBufferConsumer
   ) {
     guard consumer.canCreateUTF16Directly() else {
-      var native = fromUTF16(units, count)
+      var native = String(decodingUTF16: UnsafeBufferPointer(start: units, count: count))
       native.withUTF8 { bytes in consumer.call(bytes.baseAddress, bytes.count, .utf8) }
       return
     }

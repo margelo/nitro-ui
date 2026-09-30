@@ -17,10 +17,11 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../react-nitro-hermes"),
+        // Pin the String APIs until simdutf-swift publishes a release containing them.
         .package(
             url: "https://github.com/margelo/simdutf-swift.git",
-            from: "1.0.0",
-            traits: ["UTF8", "UTF16"]
+            revision: "538c3ec1f9df423631216b8357ee5c4a46a62f88",
+            traits: ["UTF8", "UTF16", "ASCII"]
         ),
     ],
     targets: [
