@@ -9,13 +9,11 @@
 
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 
-// TODO: Remove AnyMapUtils import once we migrated it over to this package for direct Swift bindings
-#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
-#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
-
-// Templates need the Swift Array definition, including its generic constraints.
-// The generated header references the C++ types declared above.
-#include "NitroModulesAppleSwift-Swift.h"
+// Use the consuming module's Swift definitions. Including another module's -Swift.h
+// here can redefine metadata for C++ types exported by both modules.
+#ifndef SWIFT_SWIFT_H
+#error Include your generated -Swift.h header before JSIConverter+SwiftArray.hpp.
+#endif
 
 #include <array>
 #include <vector>
