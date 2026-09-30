@@ -29,6 +29,10 @@ namespace margelo::nitro {
 swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
   jsi::String string = value.asString(runtime);
   swift::String result = swift::String::init();
+  // jsi::String::getStringData(..) might call the callback multiple times if the string consists of multiple ropes.
+  // UTF-16 surrogates might be spread across such ropes, and decoding a single surrogate would give us garbage; surrogates
+  // always come in pairs - so we have to keep track of a dangling high surrogate if it appears at the end of one rope,
+  // then decode it together with the first character of the next rope which is the paired low surrogate.
   uint16_t pendingHighSurrogate = 0;
   auto callback = [&](bool ascii, const void* data, size_t count) {
     if (count == 0) {
@@ -36,6 +40,9 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
     }
     const auto* units = static_cast<const char16_t*>(data);
     if (pendingHighSurrogate != 0) {
+      // This is the dangling surrogate case from above - the last rope has a dangling high surrogate,
+      // and the first character here is now the continuation of that dangling high surrogate: a low
+      // surrogate. We combine those, and decode it together - as a single surrogate would decode to garbage.
       uint16_t pair[] = {pendingHighSurrogate, 0};
       size_t pairSize = 1;
       if (!ascii && CFStringIsSurrogateLowCharacter(units[0])) {
@@ -48,9 +55,13 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
       pendingHighSurrogate = 0;
     }
     if (ascii) {
+      // ASCII is fast - it doesn't require any transcoding
       NitroModulesAppleSwift::StringUtils::appendASCII(result, static_cast<const uint8_t*>(data), count);
     } else {
-      // A surrogate pair can straddle two JSI callbacks. Decode it together.
+      // The last character of this UTF-16 string is a high surrogate, which we cannot decode alone - we
+      // have to wait for the next rope to see the paired low surrogate.
+      // So we keep it in `pendingHighSurrogate`, and parse one character less in the string for now - next
+      // rope call will pick it up and decode it together with the continuation of the pair.
       if (count != 0 && CFStringIsSurrogateHighCharacter(units[count - 1])) {
         pendingHighSurrogate = units[--count];
       }
@@ -60,7 +71,10 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
     }
   };
   string.getStringData(runtime, callback);
-  if (pendingHighSurrogate != 0) {
+  if (pendingHighSurrogate != 0) [[unlikely]] {
+    // If we still have a pending high surrogate after JSI gave us all string ropes, the
+    // string is malformed UTF-16. We now decode the high surrogate alone, without a paired
+    // low surrogate - which is garbage unicode but JS still allows it. rare, but can happen.
     NitroModulesAppleSwift::StringUtils::appendUTF16(result, &pendingHighSurrogate, 1);
   }
   return result;

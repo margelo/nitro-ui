@@ -16,6 +16,7 @@ inspect Swift strings also need the generated Swift header, after its C++ types:
 
 ```cpp
 #include <NitroModulesAppleCxx/AnyMapUtils.hpp>
+#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 ```
 
