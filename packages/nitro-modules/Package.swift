@@ -17,6 +17,7 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../react-nitro-hermes"),
+        .package(path: "../simdutf-swift"),
     ],
     targets: [
         .target(
@@ -37,7 +38,11 @@ let package = Package(
         ),
         .target(
             name: "NitroModulesAppleSwift",
-            dependencies: ["NitroModulesCxx", "NitroModulesAppleCxx"],
+            dependencies: [
+                "NitroModulesCxx",
+                "NitroModulesAppleCxx",
+                .product(name: "SimdUTF", package: "simdutf-swift"),
+            ],
             swiftSettings: [
                 // Temporarily relax concurrency checking while migrating Promise to Swift 6.
                 .swiftLanguageMode(.v5),
