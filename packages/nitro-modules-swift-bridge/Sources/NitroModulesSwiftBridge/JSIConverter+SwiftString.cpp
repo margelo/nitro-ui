@@ -31,7 +31,7 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
   swift::String result = swift::String::init();
   // jsi::String::getStringData(..) might call the callback multiple times if the string consists of multiple ropes.
   // UTF-16 surrogates might be spread across such ropes, and decoding a single surrogate would give us garbage; surrogates
-  // always come in pairs - so we have to keep track of a dangling high surrogate if it appears at the end of one rope,
+  // _should_ come in pairs - so we have to keep track of a dangling high surrogate if it appears at the end of one rope,
   // then decode it together with the first character of the next rope which is the paired low surrogate.
   uint16_t pendingHighSurrogate = 0;
   auto callback = [&](bool ascii, const void* data, size_t count) {
@@ -75,6 +75,7 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
     // If we still have a pending high surrogate after JSI gave us all string ropes, the
     // string is malformed UTF-16. We now decode the high surrogate alone, without a paired
     // low surrogate - which is garbage unicode but JS still allows it. rare, but can happen.
+    // Decoding this lone surrogate repairs the malformed UTF-16 and produces U+FFFD.
     NitroModulesAppleSwift::StringUtils::appendUTF16(result, &pendingHighSurrogate, 1);
   }
   return result;
