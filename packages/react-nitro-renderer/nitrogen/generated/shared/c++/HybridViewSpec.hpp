@@ -52,11 +52,11 @@ namespace margelo::nitro::renderer {
       // Properties
       virtual double getYogaNodePtr() = 0;
       virtual std::optional<double> getBackgroundColor() = 0;
-      virtual Frame getFrame() = 0;
-      virtual void setFrame(const Frame& frame) = 0;
 
     public:
       // Methods
+      virtual Frame getFrame() = 0;
+      virtual void setFrame(const Frame& frame) = 0;
       virtual void setBackgroundColor(double color) = 0;
       virtual void appendChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
       virtual void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) = 0;

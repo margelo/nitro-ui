@@ -2,8 +2,10 @@ import type {
   YGAlign,
   YGFlexDirection,
   YGJustify,
+  YGOverflow,
 } from "react-nitro-yoga";
 import type { View } from "./specs/View.nitro";
+import type { StrictMap } from "./types/StrictMap";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
 import { getViewYogaNode } from "./getViewYogaNode";
 
@@ -42,9 +44,18 @@ const justifyContentMap = new Map<YogaStyleValues["justifyContent"], YGJustify>(
   ["space-evenly", yoga.YGJustifySpaceEvenly],
 ]);
 
+const overflowMap = new Map<YogaStyleValues["overflow"], YGOverflow>([
+  ["visible", yoga.YGOverflowVisible],
+  ["hidden", yoga.YGOverflowHidden],
+  ["scroll", yoga.YGOverflowScroll],
+]);
+
 type YogaPropSetter = (view: View, props: YogaStyleProps) => void;
 
-export const yogaPropSetters = new Map<keyof YogaStyleProps, YogaPropSetter>([
+// Map is used as its faster than using plain object {}!
+const StrictMap: StrictMap<keyof YogaStyleProps, YogaPropSetter> = Map;
+
+export const yogaPropSetters = new StrictMap([
   [
     "flex",
     (view, props) => {
@@ -66,6 +77,28 @@ export const yogaPropSetters = new Map<keyof YogaStyleProps, YogaPropSetter>([
       const flexDirection = flexDirectionMap.get(flexDirectionRaw)!;
       const viewYogaNode = getViewYogaNode(view);
       yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
+    },
+  ],
+  [
+    "flexShrink",
+    (view, props) => {
+      const flexShrink = props.flexShrink;
+      if (flexShrink === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetFlexShrink(viewYogaNode, flexShrink);
+    },
+  ],
+  [
+    "flexGrow",
+    (view, props) => {
+      const flexGrow = props.flexGrow;
+      if (flexGrow === undefined) {
+        return;
+      }
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetFlexGrow(viewYogaNode, flexGrow);
     },
   ],
   [
@@ -201,6 +234,19 @@ export const yogaPropSetters = new Map<keyof YogaStyleProps, YogaPropSetter>([
       }
     },
   ],
+  [
+    "overflow",
+    (view, props) => {
+      const overflowRaw = props.overflow;
+      if (overflowRaw === undefined) {
+        // TODO: we cannot reset optional props back to undefined yet
+        return;
+      }
+      const overflow = overflowMap.get(overflowRaw)!;
+      const viewYogaNode = getViewYogaNode(view);
+      yoga.YGNodeStyleSetOverflow(viewYogaNode, overflow);
+    },
+  ],
 ]);
 
 export function applyYogaProps(
@@ -212,11 +258,7 @@ export function applyYogaProps(
   }
   let key: keyof YogaStyleProps;
   for (key in props) {
-    const setter = yogaPropSetters.get(key);
-    if (setter === undefined) {
-      // TODO: add this with __DEV__ check, which will be compiled out in release builds!
-      continue;
-    }
+    const setter = yogaPropSetters.get(key)!;
     setter(view, props);
   }
 }

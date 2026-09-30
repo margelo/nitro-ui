@@ -41,19 +41,18 @@ public extension View {
     view.backgroundColor = UIColor(rgba: rgba)
   }
   
-  var frame: Frame {
-    get {
-      return Frame(x: view.frame.minX,
-                   y: view.frame.minY,
-                   width: view.frame.width,
-                   height: view.frame.height)
-    }
-    set {
-      view.frame = CGRect(x: newValue.x,
-                          y: newValue.y,
-                          width: newValue.width,
-                          height: newValue.height)
-    }
+  func getFrame() -> Frame {
+    return Frame(x: view.frame.minX,
+                 y: view.frame.minY,
+                 width: view.frame.width,
+                 height: view.frame.height)
+  }
+
+  func setFrame(frame: Frame) throws {
+    view.frame = CGRect(x: frame.x,
+                        y: frame.y,
+                        width: frame.width,
+                        height: frame.height)
   }
 
   func appendChild(child: any HybridViewSpec) throws {

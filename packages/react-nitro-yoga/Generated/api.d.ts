@@ -7,6 +7,7 @@ type Pointer<Record extends string, Const extends boolean> = {
 export type YGNodeRef = Pointer<"struct YGNode", false>;
 export type size_t = number;
 export type YGNodeConstRef = Pointer<"struct YGNode", boolean>;
+export type YGOverflow = 0 | 1 | 2;
 export type YGEdge = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type YGJustify = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type YGAlign = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
@@ -23,6 +24,9 @@ export interface API {
   YGNodeStyleSetWidth(_node: YGNodeRef, _width: number): void;
   YGNodeStyleSetHeight(_node: YGNodeRef, _height: number): void;
   YGNodeStyleSetFlex(_node: YGNodeRef, _flex: number): void;
+  YGNodeStyleSetFlexShrink(_node: YGNodeRef, _flexShrink: number): void;
+  YGNodeStyleSetFlexGrow(_node: YGNodeRef, _flexGrow: number): void;
+  YGNodeStyleSetOverflow(_node: YGNodeRef, _overflow: YGOverflow): void;
   YGNodeStyleSetMargin(_node: YGNodeRef, _edge: YGEdge, _margin: number): void;
   YGNodeStyleSetMarginAuto(_node: YGNodeRef, _edge: YGEdge): void;
   YGNodeStyleSetJustifyContent(_node: YGNodeRef, _justifyContent: YGJustify): void;
@@ -39,6 +43,9 @@ export interface API {
   YGNodeSetIsReferenceBaseline(_node: YGNodeRef, _isReferenceBaseline: boolean): void;
   YGNodeIsReferenceBaseline(_node: YGNodeConstRef): boolean;
   YGNodeGetOwner(_node: YGNodeRef): YGNodeRef;
+  readonly YGOverflowVisible: 0;
+  readonly YGOverflowHidden: 1;
+  readonly YGOverflowScroll: 2;
   readonly YGEdgeLeft: 0;
   readonly YGEdgeTop: 1;
   readonly YGEdgeRight: 2;

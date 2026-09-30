@@ -8,6 +8,8 @@
 #pragma once
 
 // Forward declarations of C++ defined types
+// Forward declaration of `Frame` to properly resolve imports.
+namespace margelo::nitro::renderer { struct Frame; }
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
@@ -48,6 +50,7 @@ namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 
 // Include C++ defined types
+#include "Frame.hpp"
 #include "HybridApplicationSpec.hpp"
 #include "HybridLabelSpec.hpp"
 #include "HybridScreenSpec.hpp"
@@ -264,6 +267,15 @@ namespace margelo::nitro::renderer::bridge::swift {
   }
   inline Result_std__shared_ptr_HybridLabelSpec__ create_Result_std__shared_ptr_HybridLabelSpec__(const std::exception_ptr& error) noexcept {
     return Result<std::shared_ptr<HybridLabelSpec>>::withError(error);
+  }
+  
+  // pragma MARK: Result<Frame>
+  using Result_Frame_ = Result<Frame>;
+  inline Result_Frame_ create_Result_Frame_(Frame value) noexcept {
+    return Result<Frame>::withValue(std::move(value));
+  }
+  inline Result_Frame_ create_Result_Frame_(const std::exception_ptr& error) noexcept {
+    return Result<Frame>::withError(error);
   }
   
   // pragma MARK: Callback<void()>

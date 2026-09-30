@@ -3,6 +3,10 @@
 #include <stdint.h>
 #include <yoga/Yoga.h>
 
+static inline void  ffigen_yoga_YGNodeStyleSetOverflow(YGNodeRef _node, int32_t _overflow) {
+  YGNodeStyleSetOverflow((YGNodeRef)_node, (YGOverflow)_overflow);
+}
+
 static inline void  ffigen_yoga_YGNodeStyleSetMargin(YGNodeRef _node, int32_t _edge, float _margin) {
   YGNodeStyleSetMargin((YGNodeRef)_node, (YGEdge)_edge, (float)_margin);
 }

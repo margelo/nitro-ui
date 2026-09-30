@@ -18,6 +18,8 @@ let package = Package(
                 .product(name: "NitroModules", package: "nitro-modules"),
             ],
             cxxSettings: [
+                // Hermes creates UTF-16 strings directly without JSI's eval-based fallback.
+                .define("NITRO_JSI_HAS_FAST_UTF16", to: "true"),
                 .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
                 // Include C++ types before the generated Swift header.
                 .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"]),

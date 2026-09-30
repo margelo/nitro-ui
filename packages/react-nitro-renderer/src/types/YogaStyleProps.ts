@@ -1,6 +1,8 @@
 export interface YogaStyleProps {
   flex?: number;
   flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
+  flexShrink?: number;
+  flexGrow?: number;
   justifyContent?:
     | "flex-start"
     | "flex-end"
@@ -23,4 +25,5 @@ export interface YogaStyleProps {
   marginBottom?: "auto" | number;
   marginLeft?: "auto" | number;
   marginRight?: "auto" | number;
+  overflow?: "visible" | "hidden" | "scroll";
 }
