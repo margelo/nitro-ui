@@ -4,6 +4,3 @@
 [submodule "packages/react-nitro-yoga/yoga"]
 	path = packages/react-nitro-yoga/yoga
 	url = https://github.com/react/yoga.git
-[submodule "packages/simdutf-swift/simdutf"]
-	path = packages/simdutf-swift/simdutf
-	url = https://github.com/simdutf/simdutf.git
