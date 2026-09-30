@@ -14,6 +14,7 @@
 // The generated header references SharedAnyMap, declared above.
 #include "NitroModulesAppleSwift-Swift.h"
 
+#include <CoreFoundation/CFString.h>
 #include <exception>
 #include <optional>
 
@@ -37,7 +38,7 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
     if (pendingHighSurrogate != 0) {
       uint16_t pair[] = {pendingHighSurrogate, 0};
       size_t pairSize = 1;
-      if (!ascii && units[0] >= 0xDC00 && units[0] <= 0xDFFF) {
+      if (!ascii && CFStringIsSurrogateLowCharacter(units[0])) {
         pair[1] = units[0];
         pairSize = 2;
         ++units;
@@ -50,7 +51,7 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
       NitroModulesAppleSwift::StringUtils::appendASCII(result, static_cast<const uint8_t*>(data), count);
     } else {
       // A surrogate pair can straddle two JSI callbacks. Decode it together.
-      if (count != 0 && units[count - 1] >= 0xD800 && units[count - 1] <= 0xDBFF) {
+      if (count != 0 && CFStringIsSurrogateHighCharacter(units[count - 1])) {
         pendingHighSurrogate = units[--count];
       }
       if (count != 0) {
