@@ -58,11 +58,11 @@ swift::String JSIConverter<swift::String>::fromJSI(jsi::Runtime& runtime, const 
       // ASCII is fast - it doesn't require any transcoding
       NitroModulesAppleSwift::StringUtils::appendASCII(result, static_cast<const uint8_t*>(data), count);
     } else {
-      // The last character of this UTF-16 string is a high surrogate, which we cannot decode alone - we
-      // have to wait for the next rope to see the paired low surrogate.
-      // So we keep it in `pendingHighSurrogate`, and parse one character less in the string for now - next
-      // rope call will pick it up and decode it together with the continuation of the pair.
       if (count != 0 && CFStringIsSurrogateHighCharacter(units[count - 1])) {
+        // The last character of this UTF-16 string is a high surrogate, which we cannot decode alone - we
+        // have to wait for the next rope to see the paired low surrogate.
+        // So we keep it in `pendingHighSurrogate`, and parse one character less in the string for now - next
+        // rope call will pick it up and decode it together with the continuation of the pair.
         pendingHighSurrogate = units[--count];
       }
       if (count != 0) {
