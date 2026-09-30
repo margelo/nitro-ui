@@ -74,52 +74,12 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) override {
-      auto __result = _swiftPart.send(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_(data));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline void close() override {
-      auto __result = _swiftPart.close();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override {
-      auto __result = _swiftPart.addOnOpenedListener(listener);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override {
-      auto __result = _swiftPart.addOnMessageReceivedListener(listener);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override {
-      auto __result = _swiftPart.addOnClosedListener(listener);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override {
-      auto __result = _swiftPart.addOnErrorListener(listener);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
+    Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) override;
+    void close() override;
+    ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override;
+    ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override;
+    ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override;
+    ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override;
 
   private:
     ReactNitroNetworking::HybridWebSocketSpec_cxx _swiftPart;

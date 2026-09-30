@@ -76,34 +76,10 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    inline std::shared_ptr<HybridViewControllerSpec> createViewController() override {
-      auto __result = _swiftPart.createViewController();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) override {
-      auto __result = _swiftPart.createWindow(scene, viewController);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) override {
-      auto __result = _swiftPart.registerRoot(onSceneCreated);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void reloadRuntime() override {
-      auto __result = _swiftPart.reloadRuntime();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
+    std::shared_ptr<HybridViewControllerSpec> createViewController() override;
+    std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) override;
+    void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) override;
+    void reloadRuntime() override;
 
   private:
     ReactNitroRenderer::HybridApplicationSpec_cxx _swiftPart;

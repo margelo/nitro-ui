@@ -8,4 +8,26 @@
 #include "HybridNetworkingSpecSwift.hpp"
 
 namespace margelo::nitro::networking {
+
+// Properties
+
+
+// Methods
+Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
+  auto __result = _swiftPart.fetch(url);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
+  auto __result = _swiftPart.createWebSocket(url);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+
 } // namespace margelo::nitro::networking

@@ -67,34 +67,10 @@ namespace margelo::nitro::core {
 
   public:
     // Methods
-    inline double setTimeout(const Callback<void()>& callback, double ms) override {
-      auto __result = _swiftPart.setTimeout(callback, std::forward<decltype(ms)>(ms));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline void clearTimeout(double id) override {
-      auto __result = _swiftPart.clearTimeout(std::forward<decltype(id)>(id));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline double setInterval(const Callback<void()>& callback, double ms) override {
-      auto __result = _swiftPart.setInterval(callback, std::forward<decltype(ms)>(ms));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline void clearInterval(double id) override {
-      auto __result = _swiftPart.clearInterval(std::forward<decltype(id)>(id));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
+    double setTimeout(const Callback<void()>& callback, double ms) override;
+    void clearTimeout(double id) override;
+    double setInterval(const Callback<void()>& callback, double ms) override;
+    void clearInterval(double id) override;
 
   private:
     ReactNitroCore::HybridTimersSpec_cxx _swiftPart;

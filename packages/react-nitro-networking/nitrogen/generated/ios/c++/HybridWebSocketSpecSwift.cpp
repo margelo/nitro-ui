@@ -8,4 +8,56 @@
 #include "HybridWebSocketSpecSwift.hpp"
 
 namespace margelo::nitro::networking {
+
+// Properties
+
+
+// Methods
+Promise<void> HybridWebSocketSpecSwift::send(const std::variant<ArrayBuffer, std::string>& data) {
+  auto __result = _swiftPart.send(margelo::nitro::networking::bridge::swift::std__variant_ArrayBuffer__std__string_(data));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+void HybridWebSocketSpecSwift::close() {
+  auto __result = _swiftPart.close();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener(const Callback<void()>& listener) {
+  auto __result = _swiftPart.addOnOpenedListener(listener);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) {
+  auto __result = _swiftPart.addOnMessageReceivedListener(listener);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener(const Callback<void()>& listener) {
+  auto __result = _swiftPart.addOnClosedListener(listener);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) {
+  auto __result = _swiftPart.addOnErrorListener(listener);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+
 } // namespace margelo::nitro::networking

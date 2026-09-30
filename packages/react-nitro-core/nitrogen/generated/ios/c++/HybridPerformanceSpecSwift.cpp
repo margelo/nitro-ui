@@ -8,4 +8,20 @@
 #include "HybridPerformanceSpecSwift.hpp"
 
 namespace margelo::nitro::core {
+
+// Properties
+double HybridPerformanceSpecSwift::getTimeOrigin() noexcept {
+  return _swiftPart.getTimeOrigin();
+}
+
+// Methods
+double HybridPerformanceSpecSwift::now() {
+  auto __result = _swiftPart.now();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+
 } // namespace margelo::nitro::core

@@ -64,19 +64,11 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline std::shared_ptr<HybridScreenSpec> getScreen() noexcept override {
-      auto __result = _swiftPart.getScreen();
-      return __result;
-    }
+    std::shared_ptr<HybridScreenSpec> getScreen() noexcept override;
 
   public:
     // Methods
-    inline void makeKeyAndVisible() override {
-      auto __result = _swiftPart.makeKeyAndVisible();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
+    void makeKeyAndVisible() override;
 
   private:
     ReactNitroRenderer::HybridWindowSpec_cxx _swiftPart;

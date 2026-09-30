@@ -63,15 +63,9 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline Size getSize() noexcept override {
-      return _swiftPart.getSize();
-    }
-    inline double getDisplayScale() noexcept override {
-      return _swiftPart.getDisplayScale();
-    }
-    inline double getBrightness() noexcept override {
-      return _swiftPart.getBrightness();
-    }
+    Size getSize() noexcept override;
+    double getDisplayScale() noexcept override;
+    double getBrightness() noexcept override;
 
   public:
     // Methods

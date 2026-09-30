@@ -8,4 +8,19 @@
 #include "HybridScreenSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+Size HybridScreenSpecSwift::getSize() noexcept {
+  return _swiftPart.getSize();
+}
+double HybridScreenSpecSwift::getDisplayScale() noexcept {
+  return _swiftPart.getDisplayScale();
+}
+double HybridScreenSpecSwift::getBrightness() noexcept {
+  return _swiftPart.getBrightness();
+}
+
+// Methods
+
+
 } // namespace margelo::nitro::renderer

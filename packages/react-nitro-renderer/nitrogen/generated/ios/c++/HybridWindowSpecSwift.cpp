@@ -8,4 +8,19 @@
 #include "HybridWindowSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() noexcept {
+  auto __result = _swiftPart.getScreen();
+  return __result;
+}
+
+// Methods
+void HybridWindowSpecSwift::makeKeyAndVisible() {
+  auto __result = _swiftPart.makeKeyAndVisible();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+
 } // namespace margelo::nitro::renderer

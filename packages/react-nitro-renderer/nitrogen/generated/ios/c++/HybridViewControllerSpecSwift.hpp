@@ -77,39 +77,14 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline std::shared_ptr<HybridViewSpec> getView() noexcept override {
-      auto __result = _swiftPart.getView();
-      return __result;
-    }
+    std::shared_ptr<HybridViewSpec> getView() noexcept override;
 
   public:
     // Methods
-    inline void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) override {
-      auto __result = _swiftPart.present(other, std::forward<decltype(animated)>(animated), completion);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void dismiss(bool animated, const Callback<void()>& completion) override {
-      auto __result = _swiftPart.dismiss(std::forward<decltype(animated)>(animated), completion);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void removeAllChildren() override {
-      auto __result = _swiftPart.removeAllChildren();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) override {
-      auto __result = _swiftPart.addOnKeyPressedListener(key, modifiers, onPress);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
+    void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) override;
+    void dismiss(bool animated, const Callback<void()>& completion) override;
+    void removeAllChildren() override;
+    ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) override;
 
   private:
     ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;

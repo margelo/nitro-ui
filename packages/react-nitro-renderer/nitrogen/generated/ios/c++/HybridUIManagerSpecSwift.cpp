@@ -8,4 +8,26 @@
 #include "HybridUIManagerSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+
+
+// Methods
+std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
+  auto __result = _swiftPart.createView();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
+  auto __result = _swiftPart.createLabel();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+
 } // namespace margelo::nitro::renderer

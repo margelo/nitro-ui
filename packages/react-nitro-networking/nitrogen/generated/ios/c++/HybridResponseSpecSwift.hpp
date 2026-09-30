@@ -67,61 +67,20 @@ namespace margelo::nitro::networking {
 
   public:
     // Properties
-    inline std::unordered_map<std::string, std::string> getHeaders() noexcept override {
-      auto __result = _swiftPart.getHeaders();
-      return __result;
-    }
-    inline double getStatus() noexcept override {
-      return _swiftPart.getStatus();
-    }
-    inline bool getOk() noexcept override {
-      return _swiftPart.getOk();
-    }
-    inline std::string getStatusText() noexcept override {
-      auto __result = _swiftPart.getStatusText();
-      return __result;
-    }
-    inline std::string getUrl() noexcept override {
-      auto __result = _swiftPart.getUrl();
-      return __result;
-    }
-    inline bool getRedirected() noexcept override {
-      return _swiftPart.getRedirected();
-    }
-    inline ResponseType getType() noexcept override {
-      auto __result = _swiftPart.getType();
-      return static_cast<ResponseType>(__result);
-    }
-    inline bool getBodyUsed() noexcept override {
-      return _swiftPart.getBodyUsed();
-    }
+    std::unordered_map<std::string, std::string> getHeaders() noexcept override;
+    double getStatus() noexcept override;
+    bool getOk() noexcept override;
+    std::string getStatusText() noexcept override;
+    std::string getUrl() noexcept override;
+    bool getRedirected() noexcept override;
+    ResponseType getType() noexcept override;
+    bool getBodyUsed() noexcept override;
 
   public:
     // Methods
-    inline Promise<ArrayBuffer> arrayBuffer() override {
-      auto __result = _swiftPart.arrayBuffer();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline Promise<std::string> json() override {
-      auto __result = _swiftPart.json();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline Promise<std::string> text() override {
-      auto __result = _swiftPart.text();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
+    Promise<ArrayBuffer> arrayBuffer() override;
+    Promise<std::string> json() override;
+    Promise<std::string> text() override;
 
   private:
     ReactNitroNetworking::HybridResponseSpec_cxx _swiftPart;

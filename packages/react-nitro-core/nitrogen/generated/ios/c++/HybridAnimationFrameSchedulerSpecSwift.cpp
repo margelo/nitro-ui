@@ -8,4 +8,24 @@
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
 
 namespace margelo::nitro::core {
+
+// Properties
+
+
+// Methods
+double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) {
+  auto __result = _swiftPart.requestAnimationFrame(callback);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame(double id) {
+  auto __result = _swiftPart.cancelAnimationFrame(std::forward<decltype(id)>(id));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+
 } // namespace margelo::nitro::core

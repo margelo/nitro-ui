@@ -62,20 +62,11 @@ namespace margelo::nitro::core {
 
   public:
     // Properties
-    inline double getTimeOrigin() noexcept override {
-      return _swiftPart.getTimeOrigin();
-    }
+    double getTimeOrigin() noexcept override;
 
   public:
     // Methods
-    inline double now() override {
-      auto __result = _swiftPart.now();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
+    double now() override;
 
   private:
     ReactNitroCore::HybridPerformanceSpec_cxx _swiftPart;

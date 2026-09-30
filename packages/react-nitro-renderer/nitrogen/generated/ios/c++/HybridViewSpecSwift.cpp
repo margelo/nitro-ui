@@ -8,4 +8,54 @@
 #include "HybridViewSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+double HybridViewSpecSwift::getYogaNodePtr() noexcept {
+  return _swiftPart.getYogaNodePtr();
+}
+std::optional<double> HybridViewSpecSwift::getBackgroundColor() noexcept {
+  auto __result = _swiftPart.getBackgroundColor();
+  return __result;
+}
+
+// Methods
+Frame HybridViewSpecSwift::getFrame() {
+  auto __result = _swiftPart.getFrame();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+void HybridViewSpecSwift::setFrame(const Frame& frame) {
+  auto __result = _swiftPart.setFrame(std::forward<decltype(frame)>(frame));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridViewSpecSwift::setBackgroundColor(double color) {
+  auto __result = _swiftPart.setBackgroundColor(std::forward<decltype(color)>(color));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridViewSpecSwift::appendChild(const std::shared_ptr<HybridViewSpec>& child) {
+  auto __result = _swiftPart.appendChild(child);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridViewSpecSwift::insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) {
+  auto __result = _swiftPart.insertBefore(child, beforeChild);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridViewSpecSwift::removeChild(const std::shared_ptr<HybridViewSpec>& child) {
+  auto __result = _swiftPart.removeChild(child);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+
 } // namespace margelo::nitro::renderer

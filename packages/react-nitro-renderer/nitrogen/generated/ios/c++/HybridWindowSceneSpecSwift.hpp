@@ -65,10 +65,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline std::vector<std::shared_ptr<HybridWindowSpec>> getWindows() noexcept override {
-      auto __result = _swiftPart.getWindows();
-      return __result;
-    }
+    std::vector<std::shared_ptr<HybridWindowSpec>> getWindows() noexcept override;
 
   public:
     // Methods

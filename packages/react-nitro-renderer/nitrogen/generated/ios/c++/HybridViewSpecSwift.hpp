@@ -68,54 +68,17 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline double getYogaNodePtr() noexcept override {
-      return _swiftPart.getYogaNodePtr();
-    }
-    inline std::optional<double> getBackgroundColor() noexcept override {
-      auto __result = _swiftPart.getBackgroundColor();
-      return __result;
-    }
+    double getYogaNodePtr() noexcept override;
+    std::optional<double> getBackgroundColor() noexcept override;
 
   public:
     // Methods
-    inline Frame getFrame() override {
-      auto __result = _swiftPart.getFrame();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline void setFrame(const Frame& frame) override {
-      auto __result = _swiftPart.setFrame(std::forward<decltype(frame)>(frame));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void setBackgroundColor(double color) override {
-      auto __result = _swiftPart.setBackgroundColor(std::forward<decltype(color)>(color));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void appendChild(const std::shared_ptr<HybridViewSpec>& child) override {
-      auto __result = _swiftPart.appendChild(child);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override {
-      auto __result = _swiftPart.insertBefore(child, beforeChild);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void removeChild(const std::shared_ptr<HybridViewSpec>& child) override {
-      auto __result = _swiftPart.removeChild(child);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
+    Frame getFrame() override;
+    void setFrame(const Frame& frame) override;
+    void setBackgroundColor(double color) override;
+    void appendChild(const std::shared_ptr<HybridViewSpec>& child) override;
+    void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override;
+    void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
 
   private:
     ReactNitroRenderer::HybridViewSpec_cxx _swiftPart;

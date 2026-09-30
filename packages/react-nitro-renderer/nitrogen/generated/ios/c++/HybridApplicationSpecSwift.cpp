@@ -8,4 +8,38 @@
 #include "HybridApplicationSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+
+
+// Methods
+std::shared_ptr<HybridViewControllerSpec> HybridApplicationSpecSwift::createViewController() {
+  auto __result = _swiftPart.createViewController();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+std::shared_ptr<HybridWindowSpec> HybridApplicationSpecSwift::createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) {
+  auto __result = _swiftPart.createWindow(scene, viewController);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
+  auto __result = _swiftPart.registerRoot(onSceneCreated);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridApplicationSpecSwift::reloadRuntime() {
+  auto __result = _swiftPart.reloadRuntime();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+
 } // namespace margelo::nitro::renderer

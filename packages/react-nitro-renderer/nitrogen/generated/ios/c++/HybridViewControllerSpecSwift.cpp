@@ -8,4 +8,39 @@
 #include "HybridViewControllerSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+std::shared_ptr<HybridViewSpec> HybridViewControllerSpecSwift::getView() noexcept {
+  auto __result = _swiftPart.getView();
+  return __result;
+}
+
+// Methods
+void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) {
+  auto __result = _swiftPart.present(other, std::forward<decltype(animated)>(animated), completion);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridViewControllerSpecSwift::dismiss(bool animated, const Callback<void()>& completion) {
+  auto __result = _swiftPart.dismiss(std::forward<decltype(animated)>(animated), completion);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridViewControllerSpecSwift::removeAllChildren() {
+  auto __result = _swiftPart.removeAllChildren();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) {
+  auto __result = _swiftPart.addOnKeyPressedListener(key, modifiers, onPress);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+
 } // namespace margelo::nitro::renderer

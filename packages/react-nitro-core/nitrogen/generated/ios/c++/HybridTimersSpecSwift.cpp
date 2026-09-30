@@ -8,4 +8,38 @@
 #include "HybridTimersSpecSwift.hpp"
 
 namespace margelo::nitro::core {
+
+// Properties
+
+
+// Methods
+double HybridTimersSpecSwift::setTimeout(const Callback<void()>& callback, double ms) {
+  auto __result = _swiftPart.setTimeout(callback, std::forward<decltype(ms)>(ms));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+void HybridTimersSpecSwift::clearTimeout(double id) {
+  auto __result = _swiftPart.clearTimeout(std::forward<decltype(id)>(id));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+double HybridTimersSpecSwift::setInterval(const Callback<void()>& callback, double ms) {
+  auto __result = _swiftPart.setInterval(callback, std::forward<decltype(ms)>(ms));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+void HybridTimersSpecSwift::clearInterval(double id) {
+  auto __result = _swiftPart.clearInterval(std::forward<decltype(id)>(id));
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+
 } // namespace margelo::nitro::core

@@ -8,4 +8,14 @@
 #include "HybridWindowSceneSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWindows() noexcept {
+  auto __result = _swiftPart.getWindows();
+  return __result;
+}
+
+// Methods
+
+
 } // namespace margelo::nitro::renderer

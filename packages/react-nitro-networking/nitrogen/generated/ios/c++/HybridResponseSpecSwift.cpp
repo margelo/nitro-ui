@@ -8,4 +8,61 @@
 #include "HybridResponseSpecSwift.hpp"
 
 namespace margelo::nitro::networking {
+
+// Properties
+std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() noexcept {
+  auto __result = _swiftPart.getHeaders();
+  return __result;
+}
+double HybridResponseSpecSwift::getStatus() noexcept {
+  return _swiftPart.getStatus();
+}
+bool HybridResponseSpecSwift::getOk() noexcept {
+  return _swiftPart.getOk();
+}
+std::string HybridResponseSpecSwift::getStatusText() noexcept {
+  auto __result = _swiftPart.getStatusText();
+  return __result;
+}
+std::string HybridResponseSpecSwift::getUrl() noexcept {
+  auto __result = _swiftPart.getUrl();
+  return __result;
+}
+bool HybridResponseSpecSwift::getRedirected() noexcept {
+  return _swiftPart.getRedirected();
+}
+ResponseType HybridResponseSpecSwift::getType() noexcept {
+  auto __result = _swiftPart.getType();
+  return static_cast<ResponseType>(__result);
+}
+bool HybridResponseSpecSwift::getBodyUsed() noexcept {
+  return _swiftPart.getBodyUsed();
+}
+
+// Methods
+Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer() {
+  auto __result = _swiftPart.arrayBuffer();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+Promise<std::string> HybridResponseSpecSwift::json() {
+  auto __result = _swiftPart.json();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+Promise<std::string> HybridResponseSpecSwift::text() {
+  auto __result = _swiftPart.text();
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+  auto __value = std::move(__result.value());
+  return __value;
+}
+
 } // namespace margelo::nitro::networking

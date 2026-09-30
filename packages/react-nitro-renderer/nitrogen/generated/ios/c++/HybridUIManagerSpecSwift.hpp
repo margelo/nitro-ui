@@ -71,22 +71,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    inline std::shared_ptr<HybridViewSpec> createView() override {
-      auto __result = _swiftPart.createView();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<HybridLabelSpec> createLabel() override {
-      auto __result = _swiftPart.createLabel();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
+    std::shared_ptr<HybridViewSpec> createView() override;
+    std::shared_ptr<HybridLabelSpec> createLabel() override;
 
   private:
     ReactNitroRenderer::HybridUIManagerSpec_cxx _swiftPart;

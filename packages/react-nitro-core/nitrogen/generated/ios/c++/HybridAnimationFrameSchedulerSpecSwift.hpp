@@ -67,20 +67,8 @@ namespace margelo::nitro::core {
 
   public:
     // Methods
-    inline double requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) override {
-      auto __result = _swiftPart.requestAnimationFrame(callback);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline void cancelAnimationFrame(double id) override {
-      auto __result = _swiftPart.cancelAnimationFrame(std::forward<decltype(id)>(id));
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
+    double requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) override;
+    void cancelAnimationFrame(double id) override;
 
   private:
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx _swiftPart;

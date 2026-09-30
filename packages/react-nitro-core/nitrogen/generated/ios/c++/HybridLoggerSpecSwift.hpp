@@ -66,30 +66,10 @@ namespace margelo::nitro::core {
 
   public:
     // Methods
-    inline void debug(const std::string& message) override {
-      auto __result = _swiftPart.debug(message);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void info(const std::string& message) override {
-      auto __result = _swiftPart.info(message);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void warn(const std::string& message) override {
-      auto __result = _swiftPart.warn(message);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
-    inline void error(const std::string& message) override {
-      auto __result = _swiftPart.error(message);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-    }
+    void debug(const std::string& message) override;
+    void info(const std::string& message) override;
+    void warn(const std::string& message) override;
+    void error(const std::string& message) override;
 
   private:
     ReactNitroCore::HybridLoggerSpec_cxx _swiftPart;

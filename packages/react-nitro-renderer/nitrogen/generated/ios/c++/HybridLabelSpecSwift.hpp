@@ -66,13 +66,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-    inline std::optional<std::string> getText() noexcept override {
-      auto __result = _swiftPart.getText();
-      return __result;
-    }
-    inline void setText(const std::optional<std::string>& text) noexcept override {
-      _swiftPart.setText(text);
-    }
+    std::optional<std::string> getText() noexcept override;
+    void setText(const std::optional<std::string>& text) noexcept override;
 
   public:
     // Methods

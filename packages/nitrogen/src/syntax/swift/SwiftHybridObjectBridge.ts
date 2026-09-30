@@ -262,7 +262,15 @@ ${hasBase ? `open class ${name.HybridTSpecCxx} : ${baseClasses.join(', ')}` : `o
 }
   `
 
-  const cppProperties = spec.properties
+  const cppBasePropertiesDeclaration = spec.properties
+    .map((p) => p.getCode(
+      'c++',
+      { override: true, noexcept: true },
+    )
+    )
+    .join('\n')
+
+  const cppBasePropertiesImplementation = spec.properties
     .map((p) => {
       const bridged = new SwiftCxxBridgedType(p.type)
       let getter: string
@@ -284,7 +292,7 @@ return ${bridged.parseFromSwiftToCpp('__result', 'c++')};
       }
       return p.getCode(
         'c++',
-        { inline: true, override: true, noexcept: true },
+        { noexcept: true, classDefinitionName: name.HybridTSpecSwift },
         {
           getter: getter.trim(),
           setter: setter.trim(),
@@ -293,26 +301,29 @@ return ${bridged.parseFromSwiftToCpp('__result', 'c++')};
     })
     .join('\n')
 
-  const cppMethods = spec.methods
-    .map((m) => {
-      const params = m.parameters
-        .map((p) => {
-          const bridged = new SwiftCxxBridgedType(p.type)
-          if (bridged.needsSpecialHandling) {
-            // we need custom C++ -> Swift conversion code
-            return bridged.parseFromCppToSwift(p.name, 'c++')
-          } else {
-            // just forward value directly
-            return `std::forward<decltype(${p.name})>(${p.name})`
-          }
-        })
-        .join(', ')
-      const bridgedReturnType = new SwiftCxxBridgedType(m.returnType, true)
-      const hasResult = m.returnType.kind !== 'void'
-      let body: string
-      if (hasResult) {
-        // func returns something
-        body = `
+  const cppBaseMethodsDeclaration = spec.methods
+    .map((m) => m.getCode('c++', { override: true }))
+    .join('\n')
+
+  const cppBaseMethodsImplementation = spec.methods.map((m) => {
+    const params = m.parameters
+      .map((p) => {
+        const bridged = new SwiftCxxBridgedType(p.type)
+        if (bridged.needsSpecialHandling) {
+          // we need custom C++ -> Swift conversion code
+          return bridged.parseFromCppToSwift(p.name, 'c++')
+        } else {
+          // just forward value directly
+          return `std::forward<decltype(${p.name})>(${p.name})`
+        }
+      })
+      .join(', ')
+    const bridgedReturnType = new SwiftCxxBridgedType(m.returnType, true)
+    const hasResult = m.returnType.kind !== 'void'
+    let body: string
+    if (hasResult) {
+      // func returns something
+      body = `
 auto __result = _swiftPart.${m.name}(${params});
 if (__result.hasError()) [[unlikely]] {
   std::rethrow_exception(__result.error());
@@ -320,19 +331,18 @@ if (__result.hasError()) [[unlikely]] {
 auto __value = std::move(__result.value());
 return ${bridgedReturnType.parseFromSwiftToCpp('__value', 'c++')};
         `.trim()
-      } else {
-        // void func
-        body = `
+    } else {
+      // void func
+      body = `
 auto __result = _swiftPart.${m.name}(${params});
 if (__result.hasError()) [[unlikely]] {
   std::rethrow_exception(__result.error());
 }
         `.trim()
-      }
+    }
 
-      return m.getCode('c++', { inline: true, override: true }, body)
-    })
-    .join('\n')
+    return m.getCode('c++', { classDefinitionName: name.HybridTSpecSwift }, body)
+  }).join('\n')
 
   const allBridgedTypes = [
     ...spec.properties.flatMap((p) => new SwiftCxxBridgedType(p.type)),
@@ -436,11 +446,11 @@ namespace ${cxxNamespace} {
 
   public:
     // Properties
-    ${indent(cppProperties, '    ')}
+    ${indent(cppBasePropertiesDeclaration, '    ')}
 
   public:
     // Methods
-    ${indent(cppMethods, '    ')}
+    ${indent(cppBaseMethodsDeclaration, '    ')}
 
   private:
     ${iosModuleName}::${name.HybridTSpecCxx} _swiftPart;
@@ -454,6 +464,13 @@ ${createFileMetadataString(`${name.HybridTSpecSwift}.cpp`)}
 #include "${name.HybridTSpecSwift}.hpp"
 
 namespace ${cxxNamespace} {
+
+// Properties
+${cppBasePropertiesImplementation}
+
+// Methods
+${cppBaseMethodsImplementation}
+
 } // namespace ${cxxNamespace}
   `
 

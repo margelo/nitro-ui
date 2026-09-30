@@ -73,22 +73,8 @@ namespace margelo::nitro::networking {
 
   public:
     // Methods
-    inline Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) override {
-      auto __result = _swiftPart.fetch(url);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
-    inline std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) override {
-      auto __result = _swiftPart.createWebSocket(url);
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
-      auto __value = std::move(__result.value());
-      return __value;
-    }
+    Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) override;
+    std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) override;
 
   private:
     ReactNitroNetworking::HybridNetworkingSpec_cxx _swiftPart;

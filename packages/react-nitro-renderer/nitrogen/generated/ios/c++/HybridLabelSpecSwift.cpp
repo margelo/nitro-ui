@@ -8,4 +8,17 @@
 #include "HybridLabelSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
+
+// Properties
+std::optional<std::string> HybridLabelSpecSwift::getText() noexcept {
+  auto __result = _swiftPart.getText();
+  return __result;
+}
+void HybridLabelSpecSwift::setText(const std::optional<std::string>& text) noexcept {
+  _swiftPart.setText(text);
+}
+
+// Methods
+
+
 } // namespace margelo::nitro::renderer

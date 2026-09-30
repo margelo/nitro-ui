@@ -8,4 +8,34 @@
 #include "HybridLoggerSpecSwift.hpp"
 
 namespace margelo::nitro::core {
+
+// Properties
+
+
+// Methods
+void HybridLoggerSpecSwift::debug(const std::string& message) {
+  auto __result = _swiftPart.debug(message);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridLoggerSpecSwift::info(const std::string& message) {
+  auto __result = _swiftPart.info(message);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridLoggerSpecSwift::warn(const std::string& message) {
+  auto __result = _swiftPart.warn(message);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+void HybridLoggerSpecSwift::error(const std::string& message) {
+  auto __result = _swiftPart.error(message);
+  if (__result.hasError()) [[unlikely]] {
+    std::rethrow_exception(__result.error());
+  }
+}
+
 } // namespace margelo::nitro::core
