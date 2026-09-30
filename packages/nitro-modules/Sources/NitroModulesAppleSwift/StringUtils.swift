@@ -33,7 +33,15 @@ public final class StringUtils {
   public static func appendASCII(
     _ result: inout String, _ bytes: UnsafePointer<UInt8>?, _ count: Int
   ) {
-    let chunk = fromUTF8(bytes, count)
+    let chunk: String
+    // The standard initializer has less overhead for short ASCII buffers.
+    if #available(iOS 26.0, macOS 26.0, *), count > 128 {
+      let buffer = UnsafeBufferPointer(start: bytes, count: count)
+      chunk = String(
+        copying: UTF8Span(unchecked: Span(_unsafeElements: buffer), isKnownASCII: true))
+    } else {
+      chunk = fromUTF8(bytes, count)
+    }
     if result.isEmpty {
       result = chunk
     } else {
