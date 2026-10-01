@@ -79,9 +79,9 @@ namespace margelo::nitro {
 
   template <>
   struct JSIConverter<${iosModuleName}::${record.specializationName}> {
-    ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
-    jsi::Value fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
-    bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
+    static ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
+    static jsi::Value fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
+    static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
   };
 
 } // namespace margelo::nitro
