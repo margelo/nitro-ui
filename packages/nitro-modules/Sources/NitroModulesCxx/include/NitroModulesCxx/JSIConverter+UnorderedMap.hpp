@@ -56,15 +56,12 @@ struct JSIConverter<std::unordered_map<std::string, ValueType>> final {
     }
 
     jsi::Array propNames = object.getPropertyNames(runtime);
-    size_t size = propNames.size(runtime);
-    for (size_t i = 0; i < size; i++) {
-      std::string key = propNames.getValueAtIndex(runtime, i).asString(runtime).utf8(runtime);
-      jsi::Value propValue = object.getProperty(runtime, PropNameIDCache::get(runtime, key));
-      if (!JSIConverter<ValueType>::canConvert(runtime, propValue)) {
-        return false;
-      }
+    if (propNames.size(runtime) == 0) {
+      return true;
     }
-    return true;
+    jsi::Value firstKey = propNames.getValueAtIndex(runtime, 0);
+    jsi::Value firstValue = object.getProperty(runtime, firstKey);
+    return JSIConverter<ValueType>::canConvert(runtime, firstValue);
   }
 };
 

@@ -9,6 +9,7 @@
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
@@ -50,6 +51,9 @@ namespace margelo::nitro {
       return false;
     }
     jsi::Object object = value.getObject(runtime);
+    if (!isPlainObject(runtime, object)) {
+      return false;
+    }
     jsi::Array keys = object.getPropertyNames(runtime);
     if (keys.length(runtime) == 0) {
       return true;
