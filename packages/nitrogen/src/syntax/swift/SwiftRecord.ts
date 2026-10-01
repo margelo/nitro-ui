@@ -1,3 +1,4 @@
+import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { FileWithReferencedTypes } from '../SourceFile.js'
@@ -8,6 +9,7 @@ export function createSwiftRecordBridge(
 ): FileWithReferencedTypes[] {
   const imports = record.getRequiredImports('swift').map((i) => `import ${i.name}`)
   const iosModuleName = NitroConfig.current.getIosModuleName()
+  const swiftUmbrellaHeader = getUmbrellaHeaderName()
 
   const keyType = record.keyType.getCode('swift')
   const valueType = record.valueType.getCode('swift')
@@ -88,7 +90,7 @@ namespace margelo::nitro {
 ${createFileMetadataString(`JSIConverter+${record.specializationName}.cpp`)}
 
 #include "JSIConverter+${record.specializationName}.hpp"
-#include "${iosModuleName}-Swift.h"
+#include "${swiftUmbrellaHeader}"
 
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>

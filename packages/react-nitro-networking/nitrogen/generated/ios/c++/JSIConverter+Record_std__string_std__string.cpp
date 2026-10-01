@@ -6,7 +6,7 @@
 ///
 
 #include "JSIConverter+Record_std__string_std__string.hpp"
-#include "ReactNitroNetworking-Swift.h"
+#include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
