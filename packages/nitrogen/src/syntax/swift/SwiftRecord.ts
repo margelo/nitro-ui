@@ -1,16 +1,18 @@
+import { NitroConfig } from '../../config/NitroConfig.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { FileWithReferencedTypes } from '../SourceFile.js'
 import type { RecordType } from '../types/RecordType.js'
 
 export function createSwiftRecordBridge(
   record: RecordType
-): FileWithReferencedTypes {
+): FileWithReferencedTypes[] {
   const imports = record.getRequiredImports('swift').map((i) => `import ${i.name}`)
+  const iosModuleName = NitroConfig.current.getIosModuleName()
 
   const keyType = record.keyType.getCode('swift')
   const valueType = record.valueType.getCode('swift')
 
-  const code = `
+  const swiftRecordCode = `
 ${createFileMetadataString(`${record.specializationName}.swift`)}
 
 ${imports.join('\n')}
@@ -59,12 +61,81 @@ public struct ${record.specializationName} {
 }
   `.trim()
 
-  return {
-    content: code,
-    language: 'swift',
-    name: `${record.specializationName}.swift`,
-    platform: 'ios',
-    subdirectory: [],
-    referencedTypes: [record.keyType, record.valueType],
+  const jsiConverterHeaderCode = `
+${createFileMetadataString(`JSIConverter+${record.specializationName}.hpp`)}
+
+#include <jsi/jsi.h>
+#include <NitroModulesCxx/JSIConverter.hpp>
+
+namespace ${iosModuleName} {
+  struct ${record.specializationName};
+} // namespace ${iosModuleName}
+
+namespace margelo::nitro {
+
+  using namespace facebook;
+
+  template <>
+  struct JSIConverter<${iosModuleName}::${record.specializationName} {
+    ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& record);
+    jsi::Value fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
+    bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
+  };
+
+} // namespace margelo::nitro
+  `.trim()
+  const jsiConverterImplementationCode = `
+${createFileMetadataString(`JSIConverter+${record.specializationName}.cpp`)}
+
+#include "JSIConverter+${record.specializationName}.hpp"
+#include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
+
+#include "${iosModuleName}-Swift.h"
+
+namespace margelo::nitro {
+
+  ${iosModuleName}::${record.specializationName} JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const jsi::Value& record) {
+
   }
+
+  jsi::Value JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record) {
+
+  }
+
+  bool JSIConverter<${iosModuleName}::${record.specializationName}>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
+
+  }
+
+} // namespace margelo::nitro
+  `.trim()
+
+  return [
+    {
+      content: swiftRecordCode,
+      language: 'swift',
+      name: `${record.specializationName}.swift`,
+      platform: 'ios',
+      subdirectory: [],
+      referencedTypes: [record.keyType, record.valueType],
+    },
+    {
+      content: jsiConverterHeaderCode,
+      language: 'c++',
+      name: `JSIConverter+${record.specializationName}.hpp`,
+      platform: 'ios',
+      subdirectory: [],
+      referencedTypes: [record.keyType, record.valueType],
+    },
+    {
+      content: jsiConverterImplementationCode,
+      language: 'c++',
+      name: `JSIConverter+${record.specializationName}.cpp`,
+      platform: 'ios',
+      subdirectory: [],
+      referencedTypes: [record.keyType, record.valueType],
+    },
+  ]
 }

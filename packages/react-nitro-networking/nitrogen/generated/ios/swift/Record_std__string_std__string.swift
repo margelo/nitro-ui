@@ -8,44 +8,44 @@
 
 
 public struct Record_std__string_std__string {
-  private var _dictionary: [String: String]
-  public var dictionary: [String: String] { _dictionary }
-  public var count: Int { _dictionary.count }
+  private var storage: [String: String]
+  public var dictionary: [String: String] { storage }
+  public var count: Int { storage.count }
 
   public init(_ dictionary: [String: String]) {
-    self._dictionary = dictionary
+    self.storage = dictionary
   }
   public init(minimumCapacity: Int) {
-    self._dictionary = .init(minimumCapacity: minimumCapacity)
+    self.storage = .init(minimumCapacity: minimumCapacity)
   }
 
   public mutating func set(key: String, value: String) {
-    _dictionary[key] = value
+    storage[key] = value
   }
 
   public func get(key: String) -> String? {
-    return _dictionary[key]
+    return storage[key]
   }
 
   public func makeCursor() -> Cursor {
-    return Cursor(_dictionary)
+    return Cursor(storage)
   }
 
   public struct Cursor {
-    private var _iterator: Dictionary<String, String>.Iterator
-    private var _current: Dictionary<String, String>.Element?
+    private var iterator: Dictionary<String, String>.Iterator
+    private var current: Dictionary<String, String>.Element?
 
     fileprivate init(_ dictionary: [String: String]) {
-      self._iterator = dictionary.makeIterator()
+      self.iterator = dictionary.makeIterator()
     }
 
     public mutating func advance() -> Bool {
-      _current = _iterator.next()
-      return _current != nil
+      current = iterator.next()
+      return current != nil
     }
 
     // Access key and value only after advance() returns true.
-    public var key: String { _current!.key }
-    public var value: String { _current!.value }
+    public var key: String { current!.key }
+    public var value: String { current!.value }
   }
 }

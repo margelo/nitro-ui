@@ -160,9 +160,10 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
       }
       case 'record': {
         const record = getTypeAs(this.type, RecordType)
-        const extensionFile = createSwiftRecordBridge(record)
-        files.push(extensionFile)
-        extensionFile.referencedTypes.forEach((t) => {
+        const extensionFiles = createSwiftRecordBridge(record)
+        files.push(...extensionFiles)
+        const referencedTypes = extensionFiles.flatMap((f) => f.referencedTypes)
+        referencedTypes.forEach((t) => {
           const bridge = new SwiftCxxBridgedType(t)
           files.push(...bridge.getExtraFiles())
         })
