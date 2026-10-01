@@ -8,17 +8,25 @@
 
 
 public struct Record_std__string_std__string {
-  private var dictionary: Dictionary<String, String>
+  private var _dictionary: [String: String]
+  public var dictionary: [String: String] { _dictionary }
+
+  public init(_ dictionary: [String: String]) {
+    self.dictionary = dictionary
+  }
+  public init(minimumCapacity: Int) {
+    self.dictionary = .init(minimumCapacity: minimumCapacity)
+  }
 
   public mutating func set(key: String, value: String) {
-    dictionary[String] = String
+    dictionary[key] = value
   }
 
   public func get(key: String) -> String? {
-    return dictionary[String]
+    return dictionary[key]
   }
 
   public func keys() -> [String] {
-    return dictionary.keys
+    return Array(dictionary.keys)
   }
 }

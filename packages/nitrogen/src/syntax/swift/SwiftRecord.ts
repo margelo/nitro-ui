@@ -16,18 +16,26 @@ ${createFileMetadataString(`${record.specializationName}.swift`)}
 ${imports.join('\n')}
 
 public struct ${record.specializationName} {
-  private var dictionary: Dictionary<${keyType}, ${valueType}>
+  private var _dictionary: [${keyType}: ${valueType}]
+  public var dictionary: [${keyType}: ${valueType}] { _dictionary }
+
+  public init(_ dictionary: [${keyType}: ${valueType}]) {
+    self.dictionary = dictionary
+  }
+  public init(minimumCapacity: Int) {
+    self.dictionary = .init(minimumCapacity: minimumCapacity)
+  }
 
   public mutating func set(key: ${keyType}, value: ${valueType}) {
-    dictionary[${keyType}] = ${valueType}
+    dictionary[key] = value
   }
 
   public func get(key: ${keyType}) -> ${valueType}? {
-    return dictionary[${keyType}]
+    return dictionary[key]
   }
 
   public func keys() -> [${keyType}] {
-    return dictionary.keys
+    return Array(dictionary.keys)
   }
 }
   `.trim()
