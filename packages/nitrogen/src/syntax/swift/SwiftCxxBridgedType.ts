@@ -29,6 +29,7 @@ import { createSwiftVariant } from './SwiftVariant.js'
 import { createSwiftCallbackBridge } from './SwiftCallback.js'
 import type { Language } from '../../getPlatformSpecs.js'
 import { createSwiftPromiseBridge } from './SwiftPromise.js'
+import { createSwiftRecordBridge } from './SwiftRecord.js'
 
 // TODO: Remove enum bridge once Swift fixes bidirectional enums crashing the `-Swift.h` header.
 
@@ -150,6 +151,16 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
       case 'struct': {
         const struct = getTypeAs(this.type, StructType)
         const extensionFile = createSwiftStructBridge(struct)
+        files.push(extensionFile)
+        extensionFile.referencedTypes.forEach((t) => {
+          const bridge = new SwiftCxxBridgedType(t)
+          files.push(...bridge.getExtraFiles())
+        })
+        break
+      }
+      case 'record': {
+        const record = getTypeAs(this.type, RecordType)
+        const extensionFile = createSwiftRecordBridge(record)
         files.push(extensionFile)
         extensionFile.referencedTypes.forEach((t) => {
           const bridge = new SwiftCxxBridgedType(t)

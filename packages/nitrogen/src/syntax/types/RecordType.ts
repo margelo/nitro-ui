@@ -1,4 +1,5 @@
 import type { Language } from '../../getPlatformSpecs.js'
+import { escapeCppName } from '../helpers.js'
 import { type SourceFile, type SourceImport } from '../SourceFile.js'
 import type { GetCodeOptions, Type, TypeKind } from './Type.js'
 
@@ -9,6 +10,10 @@ export class RecordType implements Type {
   constructor(keyType: Type, valueType: Type) {
     this.keyType = keyType
     this.valueType = valueType
+  }
+
+  get specializationName(): string {
+    return `Record_${escapeCppName(this.keyType.getCode('c++'))}_${escapeCppName(this.valueType.getCode('c++'))}`
   }
 
   get canBePassedByReference(): boolean {
