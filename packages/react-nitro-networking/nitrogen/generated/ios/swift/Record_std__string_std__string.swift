@@ -10,23 +10,42 @@
 public struct Record_std__string_std__string {
   private var _dictionary: [String: String]
   public var dictionary: [String: String] { _dictionary }
+  public var count: Int { _dictionary.count }
 
   public init(_ dictionary: [String: String]) {
-    self.dictionary = dictionary
+    self._dictionary = dictionary
   }
   public init(minimumCapacity: Int) {
-    self.dictionary = .init(minimumCapacity: minimumCapacity)
+    self._dictionary = .init(minimumCapacity: minimumCapacity)
   }
 
   public mutating func set(key: String, value: String) {
-    dictionary[key] = value
+    _dictionary[key] = value
   }
 
   public func get(key: String) -> String? {
-    return dictionary[key]
+    return _dictionary[key]
   }
 
-  public func keys() -> [String] {
-    return Array(dictionary.keys)
+  public func makeCursor() -> Cursor {
+    return Cursor(_dictionary)
+  }
+
+  public struct Cursor {
+    private var _iterator: Dictionary<String, String>.Iterator
+    private var _current: Dictionary<String, String>.Element?
+
+    fileprivate init(_ dictionary: [String: String]) {
+      self._iterator = dictionary.makeIterator()
+    }
+
+    public mutating func advance() -> Bool {
+      _current = _iterator.next()
+      return _current != nil
+    }
+
+    // Access key and value only after advance() returns true.
+    public var key: String { _current!.key }
+    public var value: String { _current!.value }
   }
 }
