@@ -117,11 +117,20 @@ namespace margelo::nitro {
   }
 
   jsi::Value JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record) {
-
+    jsi::Object object(runtime);
+    ${iosModuleName}::${record.specializationName}::Cursor cursor = record.makeCursor();
+    while (cursor.advance()) {
+      swift::String key = cursor.getKey();
+      swift::String value = cursor.getValue();
+      jsi::Value jsKey = JSIConverter<swift::String>::toJSI(runtime, key);
+      jsi::Value jsValue = JSIConverter<swift::String>::toJSI(runtime, value);
+      object.setProperty(runtime, jsKey, jsValue);
+    }
+    return object;
   }
 
   bool JSIConverter<${iosModuleName}::${record.specializationName}>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-
+    return value.isObject();
   }
 
 } // namespace margelo::nitro

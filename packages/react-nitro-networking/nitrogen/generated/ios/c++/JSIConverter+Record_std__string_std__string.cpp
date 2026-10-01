@@ -33,11 +33,20 @@ namespace margelo::nitro {
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::fromJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record) {
-
+    jsi::Object object(runtime);
+    ReactNitroNetworking::Record_std__string_std__string::Cursor cursor = record.makeCursor();
+    while (cursor.advance()) {
+      swift::String key = cursor.getKey();
+      swift::String value = cursor.getValue();
+      jsi::Value jsKey = JSIConverter<swift::String>::toJSI(runtime, key);
+      jsi::Value jsValue = JSIConverter<swift::String>::toJSI(runtime, value);
+      object.setProperty(runtime, jsKey, jsValue);
+    }
+    return object;
   }
 
   bool JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-
+    return value.isObject();
   }
 
 } // namespace margelo::nitro
