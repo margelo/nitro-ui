@@ -79,7 +79,7 @@ namespace margelo::nitro {
 
   template <>
   struct JSIConverter<${iosModuleName}::${record.specializationName}> {
-    ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& record);
+    ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
     jsi::Value fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
     bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
   };
@@ -100,8 +100,20 @@ ${createFileMetadataString(`JSIConverter+${record.specializationName}.cpp`)}
 
 namespace margelo::nitro {
 
-  ${iosModuleName}::${record.specializationName} JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const jsi::Value& record) {
-
+  ${iosModuleName}::${record.specializationName} JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
+    jsi::Object object = value.asObject(runtime);
+    jsi::Array keys = object.getPropertyNames(runtime);
+    size_t size = keys.length(runtime);
+    auto record = ${iosModuleName}::${record.specializationName}::init(size);
+    for (size_t i = 0; i < size; i++) {
+      jsi::Value jsKey = keys.getValueAtIndex(runtime, i);
+      jsi::Value jsValue = object.getProperty(runtime, jsKey);
+      // TODO: We need a nitrogen type that represents those Swift types in C++, currently its hardcoded to String
+      swift::String swiftKey = JSIConverter<swift::String>::fromJSI(runtime, jsKey);
+      swift::String swiftValue = JSIConverter<swift::String>::fromJSI(runtime, jsValue);
+      record.set(swiftKey, swiftValue);
+    }
+    return record;
   }
 
   jsi::Value JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record) {

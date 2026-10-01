@@ -16,8 +16,20 @@
 
 namespace margelo::nitro {
 
-  ReactNitroNetworking::Record_std__string_std__string JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::fromJSI(jsi::Runtime& runtime, const jsi::Value& record) {
-
+  ReactNitroNetworking::Record_std__string_std__string JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
+    jsi::Object object = value.asObject(runtime);
+    jsi::Array keys = object.getPropertyNames(runtime);
+    size_t size = keys.length(runtime);
+    auto record = ReactNitroNetworking::Record_std__string_std__string::init(size);
+    for (size_t i = 0; i < size; i++) {
+      jsi::Value jsKey = keys.getValueAtIndex(runtime, i);
+      jsi::Value jsValue = object.getProperty(runtime, jsKey);
+      // TODO: We need a nitrogen type that represents those Swift types in C++, currently its hardcoded to String
+      swift::String swiftKey = JSIConverter<swift::String>::fromJSI(runtime, jsKey);
+      swift::String swiftValue = JSIConverter<swift::String>::fromJSI(runtime, jsValue);
+      record.set(swiftKey, swiftValue);
+    }
+    return record;
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::fromJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record) {
