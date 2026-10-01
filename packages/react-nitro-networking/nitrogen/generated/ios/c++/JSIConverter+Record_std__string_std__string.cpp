@@ -32,7 +32,7 @@ namespace margelo::nitro {
     return record;
   }
 
-  jsi::Value JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::fromJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record) {
+  jsi::Value JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record) {
     jsi::Object object(runtime);
     ReactNitroNetworking::Record_std__string_std__string::Cursor cursor = record.makeCursor();
     while (cursor.advance()) {
@@ -46,7 +46,20 @@ namespace margelo::nitro {
   }
 
   bool JSIConverter<ReactNitroNetworking::Record_std__string_std__string>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return value.isObject();
+    if (!value.isObject()) {
+      return false;
+    }
+    jsi::Object object = value.getObject(runtime);
+    jsi::Array keys = object.getPropertyNames(runtime);
+    if (keys.length(runtime) == 0) {
+      return true;
+    }
+    jsi::Value firstKey = keys.getValueAtIndex(runtime, 0);
+    if (!JSIConverter<swift::String>::canConvert(runtime, firstKey)) {
+      return false;
+    }
+    jsi::Value firstValue = object.getProperty(runtime, firstKey);
+    return JSIConverter<swift::String>::canConvert(runtime, firstValue);
   }
 
 } // namespace margelo::nitro

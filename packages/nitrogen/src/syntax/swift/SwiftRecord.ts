@@ -66,6 +66,8 @@ public struct ${record.specializationName} {
   const jsiConverterHeaderCode = `
 ${createFileMetadataString(`JSIConverter+${record.specializationName}.hpp`)}
 
+#pragma once
+
 #include <jsi/jsi.h>
 #include <NitroModulesCxx/JSIConverter.hpp>
 
@@ -80,7 +82,7 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<${iosModuleName}::${record.specializationName}> {
     static ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
-    static jsi::Value fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
+    static jsi::Value toJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
     static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
   };
 
@@ -116,7 +118,7 @@ namespace margelo::nitro {
     return record;
   }
 
-  jsi::Value JSIConverter<${iosModuleName}::${record.specializationName}>::fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record) {
+  jsi::Value JSIConverter<${iosModuleName}::${record.specializationName}>::toJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record) {
     jsi::Object object(runtime);
     ${iosModuleName}::${record.specializationName}::Cursor cursor = record.makeCursor();
     while (cursor.advance()) {
@@ -130,7 +132,20 @@ namespace margelo::nitro {
   }
 
   bool JSIConverter<${iosModuleName}::${record.specializationName}>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return value.isObject();
+    if (!value.isObject()) {
+      return false;
+    }
+    jsi::Object object = value.getObject(runtime);
+    jsi::Array keys = object.getPropertyNames(runtime);
+    if (keys.length(runtime) == 0) {
+      return true;
+    }
+    jsi::Value firstKey = keys.getValueAtIndex(runtime, 0);
+    if (!JSIConverter<swift::String>::canConvert(runtime, firstKey)) {
+      return false;
+    }
+    jsi::Value firstValue = object.getProperty(runtime, firstKey);
+    return JSIConverter<swift::String>::canConvert(runtime, firstValue);
   }
 
 } // namespace margelo::nitro

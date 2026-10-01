@@ -5,6 +5,8 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+#pragma once
+
 #include <jsi/jsi.h>
 #include <NitroModulesCxx/JSIConverter.hpp>
 
@@ -19,7 +21,7 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<ReactNitroNetworking::Record_std__string_std__string> {
     static ReactNitroNetworking::Record_std__string_std__string fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
-    static jsi::Value fromJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record);
+    static jsi::Value toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record);
     static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
   };
 
