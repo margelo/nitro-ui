@@ -17,7 +17,7 @@ namespace margelo::nitro {
   using namespace facebook;
 
   template <>
-  struct JSIConverter<ReactNitroNetworking::Record_std__string_std__string {
+  struct JSIConverter<ReactNitroNetworking::Record_std__string_std__string> {
     ReactNitroNetworking::Record_std__string_std__string fromJSI(jsi::Runtime& runtime, const jsi::Value& record);
     jsi::Value fromJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Record_std__string_std__string& record);
     bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);

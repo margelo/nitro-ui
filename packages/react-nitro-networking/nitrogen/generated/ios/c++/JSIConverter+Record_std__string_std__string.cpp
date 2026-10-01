@@ -6,12 +6,13 @@
 ///
 
 #include "JSIConverter+Record_std__string_std__string.hpp"
+#include "ReactNitroNetworking-Swift.h"
+
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 
-#include "ReactNitroNetworking-Swift.h"
 
 namespace margelo::nitro {
 

@@ -76,7 +76,7 @@ namespace margelo::nitro {
   using namespace facebook;
 
   template <>
-  struct JSIConverter<${iosModuleName}::${record.specializationName} {
+  struct JSIConverter<${iosModuleName}::${record.specializationName}> {
     ${iosModuleName}::${record.specializationName} fromJSI(jsi::Runtime& runtime, const jsi::Value& record);
     jsi::Value fromJSI(jsi::Runtime& runtime, const ${iosModuleName}::${record.specializationName}& record);
     bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
@@ -88,12 +88,13 @@ namespace margelo::nitro {
 ${createFileMetadataString(`JSIConverter+${record.specializationName}.cpp`)}
 
 #include "JSIConverter+${record.specializationName}.hpp"
+#include "${iosModuleName}-Swift.h"
+
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 
-#include "${iosModuleName}-Swift.h"
 
 namespace margelo::nitro {
 
