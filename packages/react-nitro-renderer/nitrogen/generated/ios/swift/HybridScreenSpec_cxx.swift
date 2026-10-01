@@ -18,6 +18,7 @@ import ReactNitroRendererAppleCxx
  * - Other HybridObjects need to be wrapped/unwrapped from the Swift TCxx wrapper
  * - Throwing methods need to be wrapped with a Result<T, Error> type, as exceptions cannot be propagated to C++
  */
+@_expose(Cxx)
 open class HybridScreenSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::bridge::swift`)

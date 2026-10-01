@@ -10,6 +10,7 @@ import ReactNitroRendererAppleCxx
 
 // TODO: Use empty enums once Swift supports exporting them as namespaces
 //       See: https://github.com/swiftlang/swift/pull/83616
+@_expose(Cxx)
 public final class ReactNitroRendererAutolinking {
   public typealias bridge = margelo.nitro.renderer.bridge.swift
 

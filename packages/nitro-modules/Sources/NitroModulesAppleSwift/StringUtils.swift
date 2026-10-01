@@ -7,6 +7,7 @@ import Foundation
 import NitroModulesAppleCxx
 import SimdUTF
 
+@_expose(Cxx)
 public final class StringUtils {
   private init() {}
 

@@ -53,6 +53,7 @@ let package = Package(
                 .unsafeFlags(["-strict-concurrency=minimal"]),
                 .enableUpcomingFeature("ApproachableConcurrency"),
                 .interoperabilityMode(.Cxx),
+                .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
             ]
         ),
     ],

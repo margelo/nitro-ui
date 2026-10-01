@@ -56,6 +56,7 @@ let package = Package(
                 .swiftLanguageMode(.v5),
                 .unsafeFlags(["-strict-concurrency=minimal"]),
                 .interoperabilityMode(.Cxx),
+                .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
             ]
         ),
         .target(
