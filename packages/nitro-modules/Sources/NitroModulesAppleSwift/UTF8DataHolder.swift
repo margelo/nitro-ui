@@ -16,20 +16,17 @@ public struct UTF8DataHolder {
 
   public init() {}
 
-  /// The pointer must cover `count` bytes and may be nil only for an empty chunk.
-  public mutating func appendASCII(bytes: UnsafePointer<UInt8>?, count: Int) {
-    precondition(count >= 0)
+  /// The pointer must cover `count` bytes.
+  public mutating func appendASCII(bytes: UnsafePointer<UInt8>, count: Int) {
     guard count > 0 else { return }
     flushPendingHighSurrogate()
-    storage.append(bytes!, count: count)
+    storage.append(bytes, count: count)
   }
 
-  /// The pointer must cover `count` UTF-16 units and may be nil only for an empty chunk.
+  /// The pointer must cover `count` UTF-16 units.
   /// Surrogate pairs may span chunks. Unpaired surrogates are replaced with U+FFFD.
-  public mutating func appendUTF16(units: UnsafePointer<UInt16>?, count: Int) {
-    precondition(count >= 0)
+  public mutating func appendUTF16(units: UnsafePointer<UInt16>, count: Int) {
     guard count > 0 else { return }
-    let units = units!
     var offset = 0
 
     if pendingHighSurrogate != 0 {

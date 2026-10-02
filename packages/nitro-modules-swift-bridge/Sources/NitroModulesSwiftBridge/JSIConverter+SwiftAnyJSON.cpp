@@ -11,6 +11,7 @@
 
 #include "NitroModulesAppleSwift-Swift.h"
 
+#include <cassert>
 #include <exception>
 #include <optional>
 
@@ -20,6 +21,10 @@ NitroModulesAppleSwift::AnyJSON JSIConverter<NitroModulesAppleSwift::AnyJSON>::f
   jsi::String string = CommonGlobals::JSON::stringify(runtime, value);
   NitroModulesAppleSwift::UTF8DataHolder data = NitroModulesAppleSwift::UTF8DataHolder::init();
   auto callback = [&](bool ascii, const void* bytes, size_t count) {
+    if (count == 0) {
+      return;
+    }
+    assert(bytes != nullptr);
     // JSI owns these borrowed chunks. Only touch the Swift buffer inside this callback.
     if (ascii) {
       data.appendASCII(static_cast<const uint8_t*>(bytes), count);
