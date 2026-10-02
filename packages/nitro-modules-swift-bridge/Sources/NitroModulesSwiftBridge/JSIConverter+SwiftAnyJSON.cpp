@@ -18,7 +18,7 @@ namespace margelo::nitro {
 
 NitroModulesAppleSwift::AnyJSON JSIConverter<NitroModulesAppleSwift::AnyJSON>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
   jsi::String string = CommonGlobals::JSON::stringify(runtime, value);
-  NitroModulesAppleSwift::DataHolder data = NitroModulesAppleSwift::DataHolder::init();
+  NitroModulesAppleSwift::UTF8DataHolder data = NitroModulesAppleSwift::UTF8DataHolder::init();
   auto callback = [&](bool ascii, const void* bytes, size_t count) {
     // JSI owns these borrowed chunks. Only touch the Swift buffer inside this callback.
     if (ascii) {
@@ -28,6 +28,7 @@ NitroModulesAppleSwift::AnyJSON JSIConverter<NitroModulesAppleSwift::AnyJSON>::f
     }
   };
   string.getStringData(runtime, callback);
+  data.flushPendingHighSurrogate();
   return NitroModulesAppleSwift::AnyJSON::init(data);
 }
 

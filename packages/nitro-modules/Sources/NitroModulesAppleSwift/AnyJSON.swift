@@ -16,9 +16,9 @@ public struct AnyJSON {
     self.data = Data(bytes: bytes, count: length)
   }
 
-  /// Shares the holder's UTF-8 storage, completing any pending surrogate first.
-  public init(data: DataHolder) {
-    self.data = data.finalizedData
+  /// Shares the holder's UTF-8 storage. Flush any pending surrogate before constructing the JSON value.
+  public init(data holder: UTF8DataHolder) {
+    self.data = holder.data
   }
 
   public init<T: Encodable>(encoding value: T) throws {

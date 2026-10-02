@@ -1,5 +1,5 @@
 //
-//  DataHolder.swift
+//  UTF8DataHolder.swift
 //  NitroModules
 //
 //  Created by Marc Rousavy on 02.10.26.
@@ -10,8 +10,8 @@ import SimdUTF
 
 /// Accumulates borrowed ASCII and UTF-16 chunks as owned UTF-8 bytes.
 @_expose(Cxx)
-public struct DataHolder {
-  private var data = Data()
+public struct UTF8DataHolder {
+  private var storage = Data()
   private var pendingHighSurrogate: UInt16 = 0
 
   public init() {}
@@ -21,7 +21,7 @@ public struct DataHolder {
     precondition(count >= 0)
     guard count > 0 else { return }
     flushPendingHighSurrogate()
-    data.append(bytes!, count: count)
+    storage.append(bytes!, count: count)
   }
 
   /// The pointer must cover `count` UTF-16 units and may be nil only for an empty chunk.
@@ -56,30 +56,28 @@ public struct DataHolder {
     }
   }
 
-  internal var finalizedData: Data {
-    var result = data
-    if pendingHighSurrogate != 0 {
-      result.append(contentsOf: [0xEF, 0xBF, 0xBD])  // U+FFFD in UTF-8.
-    }
-    return result
+  /// Accumulated UTF-8 bytes. Flush any pending surrogate after the final chunk before reading.
+  public var data: Data {
+    storage
   }
 
-  private mutating func flushPendingHighSurrogate() {
+  /// Replaces a trailing unpaired high surrogate with U+FFFD. Repeated calls have no effect.
+  public mutating func flushPendingHighSurrogate() {
     if pendingHighSurrogate != 0 {
-      data.append(contentsOf: [0xEF, 0xBF, 0xBD])
+      storage.append(contentsOf: [0xEF, 0xBF, 0xBD])
       pendingHighSurrogate = 0
     }
   }
 
   private mutating func appendUTF16Chunk(units: UnsafePointer<UInt16>, count: Int) {
-    let offset = data.count
+    let offset = storage.count
     // Three UTF-8 bytes per UTF-16 unit also covers malformed input repaired to U+FFFD.
-    data.count = offset + count * 3
-    let written = data.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
+    storage.count = offset + count * 3
+    let written = storage.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
       simdutf_swift_utf16_to_utf8(
         units, count, bytes.baseAddress!.advanced(by: offset).assumingMemoryBound(to: UInt8.self)
       )
     }
-    data.count = offset + written
+    storage.count = offset + written
   }
 }
