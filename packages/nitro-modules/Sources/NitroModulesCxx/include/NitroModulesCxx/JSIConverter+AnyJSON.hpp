@@ -5,7 +5,7 @@
 #pragma once
 
 #include <NitroModulesCxx/JSIConverter.hpp>
-#include <NitroModulesCxx/JSON.hpp>
+#include <NitroModulesCxx/AnyJSON.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <jsi/jsi.h>
@@ -17,12 +17,12 @@ using namespace facebook;
 
 // JSON <> unknown
 template <>
-struct JSIConverter<JSON> final {
-  static JSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
+struct JSIConverter<AnyJSON> final {
+  static AnyJSON fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
     jsi::String string = CommonGlobals::JSON::stringify(runtime, arg);
-    return JSON(string.utf8(runtime));
+    return AnyJSON(string.utf8(runtime));
   }
-  static jsi::Value toJSI(jsi::Runtime& runtime, const JSON& value) {
+  static jsi::Value toJSI(jsi::Runtime& runtime, const AnyJSON& value) {
     const std::string& string = value.stringRepresentation;
     return jsi::Value::createFromJsonUtf8(runtime, reinterpret_cast<const uint8_t*>(string.data()), string.length());
   }
