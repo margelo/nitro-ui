@@ -115,7 +115,7 @@ public:
     static jsi::Value callConstructor(jsi::Runtime& runtime, double msSinceEpoch);
     static bool isInstanceOf(jsi::Runtime& runtime, const jsi::Object& object);
   };
-
+  
   /**
    * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Error
    */
@@ -126,12 +126,24 @@ public:
 
     static bool isInstanceOf(jsi::Runtime& runtime, const jsi::Object& object);
   };
+  
+  /**
+   * https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON
+   */
+  class JSON final {
+  public:
+    JSON() = delete;
+    ~JSON() = delete;
+
+    static jsi::String stringify(jsi::Runtime& runtime, const jsi::Value& value);
+  };
 
 private:
   friend Object;
   friend Promise;
   friend Date;
   friend Error;
+  friend JSON;
 
 private:
   /**

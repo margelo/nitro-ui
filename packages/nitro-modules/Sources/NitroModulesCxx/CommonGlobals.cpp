@@ -132,6 +132,15 @@ bool CommonGlobals::Error::isInstanceOf(jsi::Runtime& runtime, const jsi::Object
   return object.instanceOf(runtime, errorCtor);
 }
 
+// pragma MARK: JSON
+
+jsi::String CommonGlobals::JSON::stringify(jsi::Runtime& runtime, const jsi::Value& value) {
+  const jsi::Function& stringifyFunc = getGlobalFunction(runtime, "JSON.stringify", [](jsi::Runtime& runtime) {
+    return runtime.global().getPropertyAsObject(runtime, "JSON").getPropertyAsFunction(runtime, "stringify");
+  });
+  return stringifyFunc.call(runtime, value).getString(runtime);
+}
+
 // pragma MARK: CommonGlobals
 
 void CommonGlobals::defineGlobal(jsi::Runtime& runtime, KnownGlobalPropertyName name, jsi::Value&& value) {
