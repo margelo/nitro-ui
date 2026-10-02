@@ -15,7 +15,6 @@ The public header forward-declares `swift::String`. Callers that construct or
 inspect Swift strings also need the generated Swift header, after its C++ types:
 
 ```cpp
-#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 ```
@@ -38,7 +37,6 @@ To convert between C++ and Swift values without a JavaScript runtime, use
 Swift header first, then the converter:
 
 ```cpp
-#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
 #include "NitroModulesAppleSwift-Swift.h"
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>

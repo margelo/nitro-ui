@@ -59,7 +59,6 @@ namespace margelo::nitro::renderer { struct Size; }
 #include "ReactNitroRenderer-Swift-Cxx-Bridge.hpp"
 
 // Common C++ types used in Swift
-#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
 #include <NitroModulesAppleCxx/RuntimeError.hpp>
 #include <NitroModulesAppleCxx/DateToChronoDate.hpp>
 

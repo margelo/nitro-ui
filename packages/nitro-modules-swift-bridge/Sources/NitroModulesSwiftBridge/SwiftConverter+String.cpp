@@ -4,7 +4,6 @@
 //
 
 // The generated header references C++ types declared by these headers.
-#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
 #include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
 
 #include "NitroModulesAppleSwift-Swift.h"

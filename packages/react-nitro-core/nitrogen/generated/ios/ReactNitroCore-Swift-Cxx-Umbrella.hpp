@@ -33,7 +33,6 @@ namespace margelo::nitro::core { class HybridTimersSpec; }
 #include "ReactNitroCore-Swift-Cxx-Bridge.hpp"
 
 // Common C++ types used in Swift
-#include <NitroModulesAppleCxx/AnyMapUtils.hpp>
 #include <NitroModulesAppleCxx/RuntimeError.hpp>
 #include <NitroModulesAppleCxx/DateToChronoDate.hpp>
 
