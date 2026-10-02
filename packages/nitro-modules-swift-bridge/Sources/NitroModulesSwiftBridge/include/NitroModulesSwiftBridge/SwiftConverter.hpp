@@ -54,6 +54,7 @@ concept SwiftConvertible = requires(const T& cppValue, const typename SwiftConve
 
 } // namespace margelo::nitro
 
+#include <NitroModulesSwiftBridge/SwiftConverter+AnyJSON.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Array.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Optional.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
