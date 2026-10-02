@@ -13,7 +13,7 @@ export type TypeKind =
   | 'callback'
   | 'hybrid-object'
   | 'hybrid-object-base'
-  | 'map'
+  | 'any-json'
   | 'null'
   | 'number'
   | 'optional'

@@ -36,8 +36,8 @@ export function isDate(type: TSMorphType): boolean {
   return isSymbol(type, 'Date')
 }
 
-export function isMap(type: TSMorphType): boolean {
-  return isSymbol(type, 'AnyMap')
+export function isAnyJSON(type: TSMorphType): boolean {
+  return isSymbol(type, 'AnyJSON')
 }
 
 export function isError(type: TSMorphType): boolean {

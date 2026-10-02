@@ -123,7 +123,7 @@ function getTypeLooselyness(type: Type): number {
     case 'record':
       // Super loose, only type counts
       return 3
-    case 'map':
+    case 'any-json':
       // This is just super loose
       return 4
     case 'struct':

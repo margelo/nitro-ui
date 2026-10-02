@@ -2,14 +2,14 @@ import type { Language } from '../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { Type, TypeKind } from './Type.js'
 
-export class MapType implements Type {
+export class AnyJSONType implements Type {
   get canBePassedByReference(): boolean {
     // It's a shared_ptr<..>, no ref.
     return true
   }
 
   get kind(): TypeKind {
-    return 'map'
+    return 'any-json'
   }
   get isEquatable(): boolean {
     return true
@@ -18,14 +18,12 @@ export class MapType implements Type {
   getCode(language: Language): string {
     switch (language) {
       case 'c++':
-        return 'std::shared_ptr<AnyMap>'
+        return 'AnyJSON'
       case 'swift':
-        return 'AnyMap'
-      case 'kotlin':
-        return 'AnyMap'
+        return 'AnyJSON'
       default:
         throw new Error(
-          `Language ${language} is not yet supported for MapType!`
+          `Language ${language} is not yet supported for AnyJSONType!`
         )
     }
   }
@@ -37,7 +35,7 @@ export class MapType implements Type {
     switch (language) {
       case 'c++':
         imports.push({
-          name: 'NitroModulesCxx/AnyMap.hpp',
+          name: 'NitroModulesCxx/AnyJSON.hpp',
           language: 'c++',
           space: 'system',
         })
@@ -51,7 +49,7 @@ export class MapType implements Type {
         break
       case 'kotlin':
         imports.push({
-          name: 'com.margelo.nitro.core.AnyMap',
+          name: 'com.margelo.nitro.core.AnyJSON',
           language: 'kotlin',
           space: 'system',
         })

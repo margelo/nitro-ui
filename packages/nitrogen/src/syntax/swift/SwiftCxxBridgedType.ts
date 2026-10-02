@@ -101,9 +101,6 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
       case 'error':
         // Error <> std.exception_ptr
         return true
-      case 'map':
-        // AnyMapHolder <> AnyMap
-        return true
       case 'result-wrapper':
         // Result<T> <> T
         return true
@@ -227,14 +224,6 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
           default:
             throw new Error(`Invalid language! ${language}`)
         }
-      case 'map': {
-        switch (language) {
-          case 'swift':
-            return 'margelo.nitro.SharedAnyMap'
-          default:
-            return this.type.getCode(language)
-        }
-      }
       case 'hybrid-object':
       case 'optional':
       case 'array':
@@ -443,37 +432,6 @@ export class SwiftCxxBridgedType implements BridgedType<'swift', 'c++'> {
             return cppParameterName
         }
       }
-      case 'map': {
-        switch (language) {
-          case 'swift':
-            return `AnyMap(withCppPart: ${cppParameterName})`
-          default:
-            return cppParameterName
-        }
-      }
-      case 'record': {
-        const bridge = this.getBridgeOrThrow()
-        const getKeysFunc = `bridge.get_${bridge.specializationName}_keys`
-        const getValueFunc = `bridge.get_${bridge.specializationName}_value`
-        const record = getTypeAs(this.type, RecordType)
-        const wrappingKey = new SwiftCxxBridgedType(record.keyType, true)
-        const wrappingValue = new SwiftCxxBridgedType(record.valueType, true)
-        switch (language) {
-          case 'swift':
-            return `
-{ () -> ${record.getCode('swift')} in
-  var __dictionary = ${record.getCode('swift')}(minimumCapacity: ${cppParameterName}.size())
-  let __keys = ${getKeysFunc}(${cppParameterName})
-  for __key in __keys {
-    let __value = ${getValueFunc}(${cppParameterName}, __key)
-    __dictionary[${indent(wrappingKey.parseFromCppToSwift('__key', 'swift'), '    ')}] = ${indent(wrappingValue.parseFromCppToSwift('__value', 'swift'), '    ')}
-  }
-  return __dictionary
-}()`.trim()
-          default:
-            return cppParameterName
-        }
-      }
       case 'tuple': {
         switch (language) {
           case 'swift':
@@ -621,14 +579,6 @@ case ${i}:
             return swiftParameterName
           case 'c++':
             return swiftParameterName
-          default:
-            return swiftParameterName
-        }
-      }
-      case 'map': {
-        switch (language) {
-          case 'swift':
-            return `${swiftParameterName}.cppPart`
           default:
             return swiftParameterName
         }

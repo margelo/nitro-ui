@@ -144,13 +144,6 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             space: 'system',
           })
           break
-        case 'map':
-          imports.push({
-            language: 'c++',
-            name: 'NitroModules/JAnyMap.hpp',
-            space: 'system',
-          })
-          break
         case 'variant':
           const variantType = getTypeAs(this.type, VariantType)
           const variantName = variantType.getAliasName('kotlin')
@@ -411,13 +404,6 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           default:
             return this.type.getCode(language)
         }
-      case 'map':
-        switch (language) {
-          case 'c++':
-            return `JAnyMap::javaobject`
-          default:
-            return this.type.getCode(language)
-        }
       case 'optional': {
         const optional = getTypeAs(this.type, OptionalType)
         const bridgedWrappingType = new KotlinCxxBridgedType(
@@ -483,7 +469,6 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
       case 'array-buffer':
       case 'callback':
       case 'hybrid-object-base':
-      case 'map':
       case 'promise':
         return `${parameterName}.get()`
       // anything else can be dereferenced to jobject with *
@@ -614,14 +599,6 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
         switch (language) {
           case 'c++':
             return `JArrayBuffer::wrap(${parameterName})`
-          default:
-            return parameterName
-        }
-      }
-      case 'map': {
-        switch (language) {
-          case 'c++':
-            return `JAnyMap::create(${parameterName})`
           default:
             return parameterName
         }
@@ -926,14 +903,6 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
         switch (language) {
           case 'c++':
             return `${parameterName}->cthis()->getArrayBuffer()`
-          default:
-            return parameterName
-        }
-      }
-      case 'map': {
-        switch (language) {
-          case 'c++':
-            return `${parameterName}->cthis()->getMap()`
           default:
             return parameterName
         }

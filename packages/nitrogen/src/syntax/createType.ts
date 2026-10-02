@@ -17,7 +17,7 @@ import { OptionalType } from './types/OptionalType.js'
 import { NamedWrappingType } from './types/NamedWrappingType.js'
 import { getInterfaceProperties } from './getInterfaceProperties.js'
 import { VariantType } from './types/VariantType.js'
-import { MapType } from './types/MapType.js'
+import { AnyJSONType } from './types/AnyJSONType.js'
 import { TupleType } from './types/TupleType.js'
 import {
   isAnyHybridSubclass,
@@ -36,7 +36,7 @@ import {
   isCustomType,
   isDate,
   isError,
-  isMap,
+  isAnyJSON,
   isPromise,
   isRecord,
   isInt64,
@@ -327,9 +327,9 @@ export function createType(
     } else if (isArrayBuffer(type)) {
       // ArrayBuffer
       return new ArrayBufferType()
-    } else if (isMap(type)) {
-      // Map
-      return new MapType()
+    } else if (isAnyJSON(type)) {
+      // AnyJSON
+      return new AnyJSONType()
     } else if (isDate(type)) {
       // Date
       return new DateType()
