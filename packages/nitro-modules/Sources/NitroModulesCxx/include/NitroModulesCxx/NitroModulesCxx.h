@@ -2,7 +2,7 @@
 
 #include <NitroModulesCxx/InstallNitro.hpp>
 
-#include <NitroModulesCxx/AnyMap.hpp>
+#include <NitroModulesCxx/AnyJSON.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/BoxedHybridObject.hpp>
@@ -19,7 +19,7 @@
 #include <NitroModulesCxx/InstanceMethod.hpp>
 #include <NitroModulesCxx/IsSharedPtrTo.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
-#include <NitroModulesCxx/JSIConverter+AnyMap.hpp>
+#include <NitroModulesCxx/JSIConverter+AnyJSON.hpp>
 #include <NitroModulesCxx/JSIConverter+ArrayBuffer.hpp>
 #include <NitroModulesCxx/JSIConverter+Callback.hpp>
 #include <NitroModulesCxx/JSIConverter+Date.hpp>

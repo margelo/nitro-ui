@@ -171,7 +171,7 @@ struct JSIConverter<std::monostate> final {
 } // namespace margelo::nitro
 
 // Extension headers include this header before their declarations so their constraints can use these concepts.
-#include <NitroModulesCxx/JSIConverter+AnyMap.hpp>
+#include <NitroModulesCxx/JSIConverter+AnyJSON.hpp>
 #include <NitroModulesCxx/JSIConverter+ArrayBuffer.hpp>
 #include <NitroModulesCxx/JSIConverter+Callback.hpp>
 #include <NitroModulesCxx/JSIConverter+Date.hpp>
