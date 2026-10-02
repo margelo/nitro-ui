@@ -10,7 +10,6 @@
 #include <NitroModulesCxx/CommonGlobals.hpp>
 #include <NitroModulesCxx/CountTrailingOptionals.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
-#include <NitroModulesCxx/FastVectorCopy.hpp>
 #include <NitroModulesCxx/HybridFunction.hpp>
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
