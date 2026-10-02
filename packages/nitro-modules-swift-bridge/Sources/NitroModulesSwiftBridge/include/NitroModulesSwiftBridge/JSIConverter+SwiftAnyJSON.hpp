@@ -10,7 +10,7 @@
 #include <NitroModulesCxx/JSIConverter.hpp>
 
 namespace NitroModulesAppleSwift {
-struct AnyJSON;
+class AnyJSON;
 }
 
 namespace margelo::nitro {

@@ -6,23 +6,35 @@
 //
 
 import Foundation
-import NitroModulesCxx
+import NitroModulesAppleCxx
 
 @_expose(Cxx)
 public struct AnyJSON {
   private let data: Data
-  
-  public init(bytes: UnsafeMutablePointer<UInt8>, length: Int) {
+
+  public init(bytes: UnsafePointer<UInt8>, length: Int) {
     self.data = Data(bytes: bytes, count: length)
   }
-  
+
+  /// Shares the holder's UTF-8 storage, completing any pending surrogate first.
+  public init(data: DataHolder) {
+    self.data = data.finalizedData
+  }
+
   public init<T: Encodable>(encoding value: T) throws {
     // TODO: Optimize JSONEncoder via its options
     self.data = try JSONEncoder().encode(value)
   }
-  
+
   public func decode<T: Decodable>() throws -> T {
     // TODO: Optimize JSONDecoder via its options
     return try JSONDecoder().decode(T.self, from: data)
+  }
+
+  /// Calls the consumer exactly once. The bytes are borrowed until its call returns.
+  public func withUTF8(consumer: margelo.nitro.StringBufferConsumer) {
+    data.withUnsafeBytes { bytes in
+      consumer.call(bytes.baseAddress, bytes.count, .utf8)
+    }
   }
 }

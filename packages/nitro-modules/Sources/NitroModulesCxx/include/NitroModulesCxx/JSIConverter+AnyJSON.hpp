@@ -4,8 +4,9 @@
 
 #pragma once
 
-#include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/AnyJSON.hpp>
+#include <NitroModulesCxx/CommonGlobals.hpp>
+#include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <jsi/jsi.h>
@@ -27,7 +28,8 @@ struct JSIConverter<AnyJSON> final {
     return jsi::Value::createFromJsonUtf8(runtime, reinterpret_cast<const uint8_t*>(string.data()), string.length());
   }
   static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return true;
+    return value.isNull() || value.isBool() || value.isNumber() || value.isString() ||
+           (value.isObject() && !value.getObject(runtime).isFunction(runtime));
   }
 };
 
