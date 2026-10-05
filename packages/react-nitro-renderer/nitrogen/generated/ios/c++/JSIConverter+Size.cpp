@@ -7,19 +7,19 @@
 
 #include "JSIConverter+Size.hpp"
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
-
+#include <NitroModulesCxx/PropNameIDCache.hpp>
 
 namespace margelo::nitro {
 
   ReactNitroRenderer::Size JSIConverter<ReactNitroRenderer::Size>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ReactNitroRenderer::Size::init_cxx(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "width")), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, "height")));
+    return ReactNitroRenderer::Size::init_cxx(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))), JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height"))));
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::Size>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::Size& value) {
     jsi::Object object(runtime);
-    object.setProperty(runtime, "width", JSIConverter<double>::toJSI(runtime, value.getWidth_cxx()));
-    object.setProperty(runtime, "height", JSIConverter<double>::toJSI(runtime, value.getHeight_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "width"), JSIConverter<double>::toJSI(runtime, value.getWidth_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "height"), JSIConverter<double>::toJSI(runtime, value.getHeight_cxx()));
     return object;
   }
 
@@ -27,7 +27,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<double>::canConvert(runtime, object.getProperty(runtime, "width")) && JSIConverter<double>::canConvert(runtime, object.getProperty(runtime, "height"));
+    return JSIConverter<double>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))) && JSIConverter<double>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height")));
   }
 
 } // namespace margelo::nitro

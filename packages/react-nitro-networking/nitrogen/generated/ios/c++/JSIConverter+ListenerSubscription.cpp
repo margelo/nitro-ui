@@ -7,18 +7,18 @@
 
 #include "JSIConverter+ListenerSubscription.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
-
+#include <NitroModulesCxx/PropNameIDCache.hpp>
 
 namespace margelo::nitro {
 
   ReactNitroNetworking::ListenerSubscription JSIConverter<ReactNitroNetworking::ListenerSubscription>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ReactNitroNetworking::ListenerSubscription::init_cxx(JSIConverter<Callback<void()>>::fromJSI(runtime, object.getProperty(runtime, "remove")));
+    return ReactNitroNetworking::ListenerSubscription::init_cxx(JSIConverter<Callback<void()>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "remove"))));
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::ListenerSubscription>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::ListenerSubscription& value) {
     jsi::Object object(runtime);
-    object.setProperty(runtime, "remove", JSIConverter<Callback<void()>>::toJSI(runtime, value.getRemove_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "remove"), JSIConverter<Callback<void()>>::toJSI(runtime, value.getRemove_cxx()));
     return object;
   }
 
@@ -26,7 +26,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<Callback<void()>>::canConvert(runtime, object.getProperty(runtime, "remove"));
+    return JSIConverter<Callback<void()>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "remove")));
   }
 
 } // namespace margelo::nitro

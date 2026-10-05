@@ -70,15 +70,15 @@ public struct ${structType.structName} {
   const cppStructType = swiftType.getCode('c++')
   const cppInitializerArguments = swiftType.properties.map(
     (p) =>
-      `JSIConverter<${p.getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, "${p.name}"))`
+      `JSIConverter<${p.getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
   )
   const cppPropertyConversions = swiftType.properties.map((p) => {
     const swiftGetterName = `get${capitalizeName(p.escapedName)}_cxx`
-    return `object.setProperty(runtime, "${p.name}", JSIConverter<${p.getCode('c++')}>::toJSI(runtime, value.${swiftGetterName}()));`
+    return `object.setProperty(runtime, PropNameIDCache::get(runtime, "${p.name}"), JSIConverter<${p.getCode('c++')}>::toJSI(runtime, value.${swiftGetterName}()));`
   })
   const cppPropertyChecks = swiftType.properties.map(
     (p) =>
-      `JSIConverter<${p.getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, "${p.name}"))`
+      `JSIConverter<${p.getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
   )
   const fromJSIBody = `
 auto object = value.asObject(runtime);
@@ -101,7 +101,7 @@ return ${cppPropertyChecks.join(' && ')};
       name: swiftType.name,
       cppType: cppStructType,
       forwardDeclaration: swiftType.forwardDeclaration,
-      includes: [],
+      includes: ['#include <NitroModulesCxx/PropNameIDCache.hpp>'],
       fromJSI: fromJSIBody,
       toJSI: toJSIBody,
       canConvert: canConvertBody,
