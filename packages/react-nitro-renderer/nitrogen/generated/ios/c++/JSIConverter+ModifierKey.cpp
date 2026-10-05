@@ -7,23 +7,62 @@
 
 #include "JSIConverter+ModifierKey.hpp"
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
-
+#include <NitroModulesCxx/NitroHash.hpp>
+#include <string_view>
 
 namespace margelo::nitro {
 
   ReactNitroRenderer::ModifierKey JSIConverter<ReactNitroRenderer::ModifierKey>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    if (!JSIConverter<margelo::nitro::renderer::ModifierKey>::canConvert(runtime, value)) {
-      throw std::invalid_argument("Invalid value for ModifierKey");
+    if (!value.isString()) { throw std::invalid_argument("Invalid value for ModifierKey"); }
+    const auto string = value.getString(runtime).utf8(runtime);
+    switch (hashString(string)) {
+      case hashString("command"):
+        if (string == std::string_view("command", 7)) { return ReactNitroRenderer::ModifierKey::fromRawValue(0); }
+        break;
+      case hashString("alternate"):
+        if (string == std::string_view("alternate", 9)) { return ReactNitroRenderer::ModifierKey::fromRawValue(1); }
+        break;
+      case hashString("control"):
+        if (string == std::string_view("control", 7)) { return ReactNitroRenderer::ModifierKey::fromRawValue(2); }
+        break;
+      case hashString("shift"):
+        if (string == std::string_view("shift", 5)) { return ReactNitroRenderer::ModifierKey::fromRawValue(3); }
+        break;
+      default: break;
     }
-    return ReactNitroRenderer::ModifierKey::fromRawValue(static_cast<int32_t>(JSIConverter<margelo::nitro::renderer::ModifierKey>::fromJSI(runtime, value)));
+    throw std::invalid_argument("Invalid value for ModifierKey");
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::ModifierKey>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::ModifierKey& value) {
-    return JSIConverter<margelo::nitro::renderer::ModifierKey>::toJSI(runtime, static_cast<margelo::nitro::renderer::ModifierKey>(value.getRawValue()));
+    switch (value.getRawValue()) {
+      case 0: return jsi::String::createFromAscii(runtime, "command", 7);
+      case 1: return jsi::String::createFromAscii(runtime, "alternate", 9);
+      case 2: return jsi::String::createFromAscii(runtime, "control", 7);
+      case 3: return jsi::String::createFromAscii(runtime, "shift", 5);
+      default: [[unlikely]]
+        throw std::invalid_argument("Cannot convert ModifierKey to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
+    }
   }
 
   bool JSIConverter<ReactNitroRenderer::ModifierKey>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return JSIConverter<margelo::nitro::renderer::ModifierKey>::canConvert(runtime, value);
+    if (!value.isString()) return false;
+    const auto string = value.getString(runtime).utf8(runtime);
+    switch (hashString(string)) {
+      case hashString("command"):
+        if (string == std::string_view("command", 7)) { return true; }
+        break;
+      case hashString("alternate"):
+        if (string == std::string_view("alternate", 9)) { return true; }
+        break;
+      case hashString("control"):
+        if (string == std::string_view("control", 7)) { return true; }
+        break;
+      case hashString("shift"):
+        if (string == std::string_view("shift", 5)) { return true; }
+        break;
+      default: break;
+    }
+    return false;
   }
 
 } // namespace margelo::nitro

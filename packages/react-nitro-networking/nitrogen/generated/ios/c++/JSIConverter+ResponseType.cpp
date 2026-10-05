@@ -7,23 +7,76 @@
 
 #include "JSIConverter+ResponseType.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
-
+#include <NitroModulesCxx/NitroHash.hpp>
+#include <string_view>
 
 namespace margelo::nitro {
 
   ReactNitroNetworking::ResponseType JSIConverter<ReactNitroNetworking::ResponseType>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    if (!JSIConverter<margelo::nitro::networking::ResponseType>::canConvert(runtime, value)) {
-      throw std::invalid_argument("Invalid value for ResponseType");
+    if (!value.isString()) { throw std::invalid_argument("Invalid value for ResponseType"); }
+    const auto string = value.getString(runtime).utf8(runtime);
+    switch (hashString(string)) {
+      case hashString("basic"):
+        if (string == std::string_view("basic", 5)) { return ReactNitroNetworking::ResponseType::fromRawValue(0); }
+        break;
+      case hashString("cors"):
+        if (string == std::string_view("cors", 4)) { return ReactNitroNetworking::ResponseType::fromRawValue(1); }
+        break;
+      case hashString("default"):
+        if (string == std::string_view("default", 7)) { return ReactNitroNetworking::ResponseType::fromRawValue(2); }
+        break;
+      case hashString("error"):
+        if (string == std::string_view("error", 5)) { return ReactNitroNetworking::ResponseType::fromRawValue(3); }
+        break;
+      case hashString("opaque"):
+        if (string == std::string_view("opaque", 6)) { return ReactNitroNetworking::ResponseType::fromRawValue(4); }
+        break;
+      case hashString("opaqueredirect"):
+        if (string == std::string_view("opaqueredirect", 14)) { return ReactNitroNetworking::ResponseType::fromRawValue(5); }
+        break;
+      default: break;
     }
-    return ReactNitroNetworking::ResponseType::fromRawValue(static_cast<int32_t>(JSIConverter<margelo::nitro::networking::ResponseType>::fromJSI(runtime, value)));
+    throw std::invalid_argument("Invalid value for ResponseType");
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::ResponseType>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::ResponseType& value) {
-    return JSIConverter<margelo::nitro::networking::ResponseType>::toJSI(runtime, static_cast<margelo::nitro::networking::ResponseType>(value.getRawValue()));
+    switch (value.getRawValue()) {
+      case 0: return jsi::String::createFromAscii(runtime, "basic", 5);
+      case 1: return jsi::String::createFromAscii(runtime, "cors", 4);
+      case 2: return jsi::String::createFromAscii(runtime, "default", 7);
+      case 3: return jsi::String::createFromAscii(runtime, "error", 5);
+      case 4: return jsi::String::createFromAscii(runtime, "opaque", 6);
+      case 5: return jsi::String::createFromAscii(runtime, "opaqueredirect", 14);
+      default: [[unlikely]]
+        throw std::invalid_argument("Cannot convert ResponseType to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
+    }
   }
 
   bool JSIConverter<ReactNitroNetworking::ResponseType>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return JSIConverter<margelo::nitro::networking::ResponseType>::canConvert(runtime, value);
+    if (!value.isString()) return false;
+    const auto string = value.getString(runtime).utf8(runtime);
+    switch (hashString(string)) {
+      case hashString("basic"):
+        if (string == std::string_view("basic", 5)) { return true; }
+        break;
+      case hashString("cors"):
+        if (string == std::string_view("cors", 4)) { return true; }
+        break;
+      case hashString("default"):
+        if (string == std::string_view("default", 7)) { return true; }
+        break;
+      case hashString("error"):
+        if (string == std::string_view("error", 5)) { return true; }
+        break;
+      case hashString("opaque"):
+        if (string == std::string_view("opaque", 6)) { return true; }
+        break;
+      case hashString("opaqueredirect"):
+        if (string == std::string_view("opaqueredirect", 14)) { return true; }
+        break;
+      default: break;
+    }
+    return false;
   }
 
 } // namespace margelo::nitro
