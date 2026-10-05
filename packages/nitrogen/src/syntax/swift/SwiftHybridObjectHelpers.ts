@@ -40,7 +40,7 @@ return ${cppHybridObjectConverter}::toJSI(runtime, hybridSpec);
     name: type.name,
     cppType: cppWrapperType,
     forwardDeclaration: type.forwardDeclaration,
-    includes: [],
+    imports: [],
     fromJSI: fromJSIBody,
     toJSI: toJSIBody,
     canConvert: `return ${cppHybridObjectConverter}::canConvert(runtime, value);`,

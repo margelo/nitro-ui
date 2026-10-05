@@ -77,8 +77,12 @@ public struct ${swiftStructName} {
       name: swiftStructName,
       cppType: type.getCode('c++'),
       forwardDeclaration: type.forwardDeclaration,
-      includes: [
-        '#include <NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp>',
+      imports: [
+        {
+          name: 'NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp',
+          language: 'c++',
+          space: 'system',
+        },
       ],
       fromJSI: `return ${cppDictionaryConverter}::fromJSI(runtime, value);`,
       toJSI: `return ${cppDictionaryConverter}::toJSI(runtime, value);`,

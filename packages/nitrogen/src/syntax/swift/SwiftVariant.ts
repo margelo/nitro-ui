@@ -79,7 +79,7 @@ public struct ${swiftEnumName}_cxx {
       name: type.name,
       cppType: type.getCode('c++'),
       forwardDeclaration: type.forwardDeclaration,
-      includes: [],
+      imports: [],
       fromJSI: cppUnsupportedConversionBody,
       toJSI: cppUnsupportedConversionBody,
       canConvert: cppUnsupportedConversionBody,

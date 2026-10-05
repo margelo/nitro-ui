@@ -86,7 +86,7 @@ return ${cppEnumType}::fromRawValue(static_cast<int32_t>(JSIConverter<${cppBacki
       name: type.name,
       cppType: cppEnumType,
       forwardDeclaration: type.forwardDeclaration,
-      includes: [],
+      imports: [],
       fromJSI: fromJSIBody,
       toJSI: `return JSIConverter<${cppBackingEnumType}>::toJSI(runtime, static_cast<${cppBackingEnumType}>(value.getRawValue()));`,
       canConvert: `return JSIConverter<${cppBackingEnumType}>::canConvert(runtime, value);`,
