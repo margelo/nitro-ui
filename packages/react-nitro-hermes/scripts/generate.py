@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Hermes configuration headers, built-in bytecode, and public header links."""
+"""Regenerate Hermes configuration headers, built-in JavaScript, and public header links."""
 
 import json
 import os
@@ -30,15 +30,20 @@ def main():
     ], check=True)
     subprocess.run([
         "cmake", "--build", str(BUILD), "--target", "InternalBytecodeInclude",
-        "ExtensionsBytecodeInclude", "--parallel", "10",
+        "ExtensionsBytecodeInclude", "shermes", "--parallel", "10",
     ], check=True)
 
     GENERATED.mkdir(exist_ok=True)
+    # Relative source paths keep the generated C independent of the checkout.
+    subprocess.run([
+        str(BUILD / "bin/shermes"), "-O", "-g0", "-w", "-emit-c",
+        "-exported-unit=internal_unit", "-o", str(GENERATED / "internal_unit.c"),
+        "InternalBytecode.js",
+    ], cwd=BUILD / "lib/InternalJavaScript", check=True)
     generated_files = {
         "external/llvh/include/llvh/Config/config.h": "llvh/Config/config.h",
         "external/llvh/include/llvh/Config/llvm-config.h": "llvh/Config/llvm-config.h",
         "lib/config/libhermesvm-config.h": "libhermesvm-config.h",
-        "lib/InternalJavaScript/InternalBytecode.inc": "InternalBytecode.inc",
         "API/hermes/extensions/ExtensionsBytecode.inc": "ExtensionsBytecode.inc",
     }
     for original, relative in generated_files.items():
@@ -74,7 +79,7 @@ def main():
         if link.is_symlink():
             link.unlink()
         link.symlink_to(relative)
-    print(f"Updated configuration headers, built-in bytecode, and header links for Hermes {version}.")
+    print(f"Updated configuration headers, built-in JavaScript, and header links for Hermes {version}.")
 
 
 if __name__ == "__main__":
