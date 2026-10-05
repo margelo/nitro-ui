@@ -57,7 +57,10 @@ struct JSIConverter<ArrayBuffer> final {
       // It's a native buffer! Return jsi::ArrayBuffer from NativeBuffer.
       auto& nativeBuffer = std::get<NativeArrayBuffer>(buffer._impl);
       jsi::ArrayBuffer arrayBuffer = jsi::ArrayBuffer(runtime, nativeBuffer);
-      // TODO: Call setExternalMemoryPressure(..) because it's native memory
+      size_t size = nativeBuffer->size();
+      if (size > 0) {
+        arrayBuffer.setExternalMemoryPressure(runtime, size);
+      }
       return std::move(arrayBuffer);
     }
   }
