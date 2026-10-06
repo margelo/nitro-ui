@@ -36,7 +36,8 @@ class BorrowingReference final {
 public:
   BorrowingReference() : _value(nullptr), _state(nullptr) {}
 
-  explicit BorrowingReference(T* NULLABLE value) : _value(value), _state(new ReferenceState()) {}
+  explicit BorrowingReference(T* NULLABLE value)
+      : _value(value), _state(new ReferenceState(value, [](const void* value) { delete static_cast<const T*>(value); })) {}
 
   BorrowingReference(const BorrowingReference& ref) : _value(ref._value), _state(ref._state) {
     if (_state != nullptr) {
@@ -120,6 +121,9 @@ public:
    */
   template <typename C>
   BorrowingReference<C> as() {
+    if (!hasValue()) {
+      return BorrowingReference<C>();
+    }
     return BorrowingReference<C>(static_cast<C*>(_value), *this);
   }
 
@@ -227,7 +231,7 @@ private:
       // it has already been destroyed.
       return;
     }
-    delete _value;
+    _state->destroyValue();
     _value = nullptr;
     _state->isDeleted = true;
   }

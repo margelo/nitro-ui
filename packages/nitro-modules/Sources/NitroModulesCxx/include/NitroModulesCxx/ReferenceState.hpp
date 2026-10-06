@@ -8,6 +8,7 @@
 #pragma once
 
 #include <atomic>
+#include <memory>
 #include <mutex>
 
 namespace margelo::nitro {
@@ -17,6 +18,7 @@ namespace margelo::nitro {
  *
  * The state tracks the amount of strong- and weak- references to any kind of value,
  * including an extra `isDeleted` flag that specifies whether the value has been force-deleted.
+ * It owns the original pointer and its deleter, which are preserved when a reference is cast.
  *
  * Like the control block of a `std::shared_ptr`, all strong references together hold one weak reference,
  * so `weakRefCount` is the number of `WeakReference`s plus one while `strongRefCount` is greater than zero.
@@ -47,7 +49,15 @@ struct ReferenceState {
     return oldRefCount <= 1;
   }
 
-  explicit ReferenceState() : strongRefCount(1), weakRefCount(1), isDeleted(false) {}
+  explicit ReferenceState(const void* value, void (*deleter)(const void*))
+      : strongRefCount(1), weakRefCount(1), isDeleted(false), _value(value, deleter) {}
+
+  void destroyValue() {
+    _value.reset();
+  }
+
+private:
+  std::unique_ptr<const void, void (*)(const void*)> _value;
 };
 
 } // namespace margelo::nitro
