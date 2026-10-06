@@ -86,7 +86,8 @@ public:
   }
 
   /**
-   * Try to lock the weak reference to a borrowing reference, or `nullptr` if it has already been deleted.
+   * Try to lock the weak reference to a borrowing reference, or an empty reference if this weak reference is empty
+   * or the value has already been deleted.
    */
   [[nodiscard]]
   BorrowingReference<T> lock() const;
@@ -115,7 +116,7 @@ private:
 
 private:
   T* NULLABLE _value;
-  ReferenceState* NON_NULL _state;
+  ReferenceState* NULLABLE _state;
 };
 
 } // namespace margelo::nitro
