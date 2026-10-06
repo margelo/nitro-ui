@@ -109,3 +109,5 @@ apps/*/.harness/
 
 # Generated example JavaScript bundle
 /apps/React Nitro Example/React Nitro Example/main.js
+
+/apps/React Nitro Example/React Nitro Example/main.hbc

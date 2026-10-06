@@ -2,10 +2,13 @@ import { serve } from 'bun'
 import { bundle } from './bundle'
 
 
+const entry = process.argv[2]
+if (!entry) throw new Error('Usage: bun dev.ts <entry>')
+
 serve({
   port: 8081,
   async fetch() {
-    const { output } = await bundle(process.argv[2])
+    const { output } = await bundle(entry)
 
     return new Response(output[0].code, {
       headers: {

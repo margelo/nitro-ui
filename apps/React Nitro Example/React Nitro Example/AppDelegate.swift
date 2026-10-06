@@ -50,7 +50,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
   
   private func runJS() {
     do {
-      let result = try runtime.runJavaScript(fromFile: "main.js")
+      #if DEBUG
+      let bundle = "main.js"
+      #else
+      let bundle = "main.hbc"
+      #endif
+      let result = try runtime.runJavaScript(fromFile: bundle)
       print("✅ JS returned:", result)
     } catch {
       print("❌ JS threw an error:", error)

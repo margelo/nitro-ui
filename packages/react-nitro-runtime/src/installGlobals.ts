@@ -5,7 +5,7 @@ import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
 globalThis.process = {
-  env: "development"
+  env: { NODE_ENV: __DEV__ ? "development" : "production" }
 }
 
 const performance = NitroModules.createHybridObject<Performance>('Performance')

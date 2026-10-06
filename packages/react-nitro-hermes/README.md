@@ -97,7 +97,7 @@ bun run --cwd packages/react-nitro-hermes build
 ```
 
 Both commands use `scripts/build-shermes.ts`, which configures and builds
-`shermes` in `.build/hermes-cmake/` inside this package. CMake and Ninja reuse
+`shermes` and `hermesc` in `.build/hermes-cmake/` inside this package. CMake and Ninja reuse
 existing build outputs and rebuild changed inputs. The root workspace build
 then runs the Yoga package build, which consumes this compiler.
 
@@ -109,6 +109,7 @@ import {
   hermesSourceDirectory,
   hermesBuildDirectory,
   shermesPath,
+  hermescPath,
 } from 'react-nitro-hermes';
 ```
 

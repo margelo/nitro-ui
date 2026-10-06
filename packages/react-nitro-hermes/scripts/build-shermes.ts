@@ -27,6 +27,6 @@ await run([
   '-DHERMES_ALLOW_BOOST_CONTEXT=0', '-DHERMES_ENABLE_DEBUGGER=OFF',
   '-DHERMES_SLOW_DEBUG=OFF', `-DHERMES_RELEASE_VERSION=${version}`,
 ]);
-// Build the shermes compiler used to translate generated FFI bindings into C.
-await run(['cmake', '--build', directory, '--target', 'shermes', '--parallel', '8']);
+// Build matching compilers for native units and release bytecode.
+await run(['cmake', '--build', directory, '--target', 'shermes', 'hermesc', '--parallel', '8']);
 console.log(`Built Static Hermes ${version} in ${directory}`);

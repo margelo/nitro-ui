@@ -39,10 +39,12 @@ declare global {
   /** Schedules a callback on the Hermes job queue. */
   var queueMicrotask: (callback: () => void) => void
 
+  var __DEV__: boolean
+
   /** Minimal process shim installed by `react-nitro-runtime`. */
   var process: {
-    /** The runtime's environment string. */
-    env: string
+    /** Environment selected by the bundler. */
+    env: { NODE_ENV: "development" | "production" }
   }
 
   /** Hermes job queue support used by {@link queueMicrotask}. */
