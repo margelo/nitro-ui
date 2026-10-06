@@ -5,6 +5,20 @@
 #include <sstream>
 #include <stdexcept>
 #include <sys/resource.h>
+#ifdef BENCH_FRAMEWORK
+extern "C" SHUnit* sh_export_yoga(void);
+#ifdef NATIVE_FRAMEWORK
+extern "C" SHUnit* sh_export_nitro_framework(void);
+#endif
+static std::shared_ptr<facebook::jsi::Buffer> readFile(const char* path) {
+  if (!path) throw std::runtime_error("missing framework benchmark file");
+  std::ifstream input(path, std::ios::binary);
+  if (!input) throw std::runtime_error("cannot open framework benchmark file");
+  std::ostringstream data;
+  data << input.rdbuf();
+  return std::make_shared<facebook::jsi::StringBuffer>(data.str());
+}
+#endif
 
 using Clock = std::chrono::steady_clock;
 static double ms(Clock::time_point a, Clock::time_point b) {
@@ -18,12 +32,31 @@ int main(int argc, char** argv) {
     std::ostringstream source;
     source << file.rdbuf();
     auto buffer = std::make_shared<facebook::jsi::StringBuffer>(source.str());
+#ifdef BENCH_FRAMEWORK
+    auto hostBuffer = readFile(std::getenv("NITRO_BENCH_HOST"));
+#ifndef NATIVE_FRAMEWORK
+    auto frameworkBuffer = readFile(std::getenv("NITRO_BENCH_FRAMEWORK"));
+#endif
+#endif
     auto config = hermes::vm::RuntimeConfig::Builder()
         .withMicrotaskQueue(true).withEnableGenerator(true)
         .withES6BlockScoping(true).withES6Proxy(true).build();
     auto start = Clock::now();
     auto rt = facebook::hermes::makeHermesRuntime(config);
     auto created = Clock::now();
+    auto frameworkStart = created;
+    auto frameworkEnd = created;
+#ifdef BENCH_FRAMEWORK
+    rt->evaluateSHUnit(sh_export_yoga);
+    rt->evaluateJavaScript(hostBuffer, "framework-host.hbc");
+    frameworkStart = Clock::now();
+#ifdef NATIVE_FRAMEWORK
+    rt->evaluateSHUnit(sh_export_nitro_framework);
+#else
+    rt->evaluateJavaScript(frameworkBuffer, "framework.hbc");
+#endif
+    frameworkEnd = Clock::now();
+#endif
     auto prepared = rt->prepareJavaScript(buffer, argv[1]);
     auto compiled = Clock::now();
     rt->evaluatePreparedJavaScript(prepared);
@@ -41,7 +74,8 @@ int main(int argc, char** argv) {
     getrusage(RUSAGE_SELF, &usage);
     std::cout.precision(12);
     std::cout << "{\"runtime_ms\":" << ms(start, created)
-              << ",\"prepare_ms\":" << ms(created, compiled)
+              << ",\"framework_ms\":" << ms(frameworkStart, frameworkEnd)
+              << ",\"prepare_ms\":" << ms(frameworkEnd, compiled)
               << ",\"evaluate_ms\":" << ms(compiled, loaded)
               << ",\"work_ms\":" << ms(loaded, finished)
               << ",\"checksum\":" << result.asNumber()

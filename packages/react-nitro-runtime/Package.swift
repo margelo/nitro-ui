@@ -1,6 +1,10 @@
 // swift-tools-version: 6.4
 
 import PackageDescription
+import Foundation
+
+let staticFramework = ProcessInfo.processInfo.environment["REACT_NITRO_STATIC_FRAMEWORK"] == "1"
+let hermesDirectory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../react-nitro-hermes").path
 
 let package = Package(
     name: "ReactNitroRuntime",
@@ -18,6 +22,19 @@ let package = Package(
     ],
     targets: [
         .target(
+            name: "ReactNitroStaticFramework",
+            dependencies: [.product(name: "Hermes", package: "react-nitro-hermes")],
+            path: "StaticFramework",
+            sources: ["framework.c", "Install.cpp"],
+            publicHeadersPath: "include",
+            cSettings: [
+                .define("STATIC_HERMES"),
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-I\(hermesDirectory)/Generated/include", "-I\(hermesDirectory)/hermes/include", "-fno-strict-aliasing", "-fno-strict-overflow"]),
+            ],
+            cxxSettings: [.define("NDEBUG", .when(configuration: .release))]
+        ),
+        .target(
             name: "ReactNitroRuntimeCxx",
             dependencies: [
                 .product(name: "ReactNitroYoga", package: "react-nitro-yoga"),
@@ -26,8 +43,9 @@ let package = Package(
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
-            ],
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            ] + (staticFramework ? [.target(name: "ReactNitroStaticFramework")] : []),
+            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])] +
+                (staticFramework ? [.define("REACT_NITRO_STATIC_FRAMEWORK", .when(configuration: .release))] : [])
         ),
         .target(
             name: "ReactNitroRuntime",
@@ -41,5 +59,6 @@ let package = Package(
             ]
         ),
     ],
+    cLanguageStandard: .gnu11,
     cxxLanguageStandard: .cxx20
 )

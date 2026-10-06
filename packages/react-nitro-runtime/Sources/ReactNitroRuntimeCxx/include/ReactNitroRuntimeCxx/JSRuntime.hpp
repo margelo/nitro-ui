@@ -37,6 +37,8 @@ public:
   Result<std::string> runJavaScriptFromFile(const std::string& filePath);
 
 private:
+  void ensureFrameworkInstalled();
+  bool _frameworkInstalled = false;
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
 
 private:

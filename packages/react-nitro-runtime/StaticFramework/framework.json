@@ -1,0 +1,13 @@
+{
+  "id": "6b3405d23c252d4655ed31598d38edcc5b3945c75e5fcb6b247faec5c8d217b0",
+  "modules": [
+    "react",
+    "react/jsx-runtime",
+    "react-reconciler",
+    "react-reconciler/constants",
+    "react-nitro-renderer",
+    "react-nitro-runtime",
+    "nitro-modules",
+    "react-nitro-networking"
+  ]
+}

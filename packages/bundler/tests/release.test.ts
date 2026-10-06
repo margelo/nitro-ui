@@ -40,3 +40,15 @@ test('a failed bundle leaves the previous release artifact intact', async () => 
   await expect(bundleRelease(entry, output)).rejects.toThrow()
   expect(await readFile(output, 'utf8')).toBe('previous artifact')
 })
+test('native framework imports reuse its module instances and reject mismatches', async () => {
+  const { entry } = await fixture('import { useState } from "react"; globalThis.result = useState')
+  const framework = {id: 'test-framework', modules: ['react']}
+  const { output } = await bundle(entry, undefined, 'release', framework)
+  const useState = () => 'same function'
+  const context = { __nitroFramework: {id: framework.id, modules: {react: {useState}}}, result: undefined }
+  runInNewContext(output[0]!.code, context)
+  expect(context.result).toBe(useState)
+  expect(() => runInNewContext(output[0]!.code, {})).toThrow('Native framework mismatch')
+  context.__nitroFramework.id = 'different-framework'
+  expect(() => runInNewContext(output[0]!.code, context)).toThrow('Native framework mismatch')
+})

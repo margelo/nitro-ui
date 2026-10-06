@@ -10,6 +10,9 @@
 #include <NitroModulesCxx/InstallNitro.hpp>
 #include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
+#ifdef REACT_NITRO_STATIC_FRAMEWORK
+#include <ReactNitroStaticFramework/Install.hpp>
+#endif
 #include <exception>
 #include <hermes/hermes.h>
 
@@ -49,6 +52,15 @@ JSRuntime::JSRuntime() {
   });
 }
 
+void JSRuntime::ensureFrameworkInstalled() {
+#ifdef REACT_NITRO_STATIC_FRAMEWORK
+  if (!_frameworkInstalled) {
+    installStaticFramework(*_runtime);
+    _frameworkInstalled = true;
+  }
+#endif
+}
+
 Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
   try {
     auto buffer = loadFile(filePath);
@@ -61,6 +73,7 @@ Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::strin
 
 Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
+    ensureFrameworkInstalled();
     jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
     _runtime->drainMicrotasks();
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
@@ -72,6 +85,7 @@ Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript prepared
 Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
   try {
     auto buffer = loadFile(filePath);
+    ensureFrameworkInstalled();
     auto result = _runtime->evaluateJavaScript(buffer, filePath);
     _runtime->drainMicrotasks();
     return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
