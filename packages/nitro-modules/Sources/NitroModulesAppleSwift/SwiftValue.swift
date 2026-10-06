@@ -7,10 +7,13 @@ public func copySwiftValue<T>(_ source: UnsafeRawPointer) -> T {
   return source.load(as: T.self)
 }
 
-/// Initializes Swift-owned storage that is uninitialized and aligned for T.
+/// Initializes Swift-owned storage that is bound to T, aligned, and uninitialized.
+/// The destination must not overlap the borrowed source value.
 @_expose(Cxx)
 public func initializeSwiftValue<T>(_ destination: UnsafeMutableRawPointer, _ value: borrowing T) {
-  destination.assumingMemoryBound(to: T.self).initialize(to: copy value)
+  withUnsafePointer(to: value) { source in
+    destination.assumingMemoryBound(to: T.self).initialize(from: source, count: 1)
+  }
 }
 
 /// Borrows a value's Swift representation for the duration of the consumer call.
