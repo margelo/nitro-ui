@@ -22,9 +22,9 @@ namespace margelo::nitro {
       case hashString("error"): return ReactNitroNetworking::ResponseType::fromRawValue(3);
       case hashString("opaque"): return ReactNitroNetworking::ResponseType::fromRawValue(4);
       case hashString("opaqueredirect"): return ReactNitroNetworking::ResponseType::fromRawValue(5);
-      default: break;
+      default: [[unlikely]]
+        throw std::invalid_argument("Invalid value for ResponseType");
     }
-    throw std::invalid_argument("Invalid value for ResponseType");
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::ResponseType>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::ResponseType& value) {
@@ -50,9 +50,8 @@ namespace margelo::nitro {
       case hashString("error"): return true;
       case hashString("opaque"): return true;
       case hashString("opaqueredirect"): return true;
-      default: break;
+      default: return false;
     }
-    return false;
   }
 
 } // namespace margelo::nitro

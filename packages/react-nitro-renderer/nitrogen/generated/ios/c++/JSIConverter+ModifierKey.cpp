@@ -20,9 +20,9 @@ namespace margelo::nitro {
       case hashString("alternate"): return ReactNitroRenderer::ModifierKey::fromRawValue(1);
       case hashString("control"): return ReactNitroRenderer::ModifierKey::fromRawValue(2);
       case hashString("shift"): return ReactNitroRenderer::ModifierKey::fromRawValue(3);
-      default: break;
+      default: [[unlikely]]
+        throw std::invalid_argument("Invalid value for ModifierKey");
     }
-    throw std::invalid_argument("Invalid value for ModifierKey");
   }
 
   jsi::Value JSIConverter<ReactNitroRenderer::ModifierKey>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::ModifierKey& value) {
@@ -44,9 +44,8 @@ namespace margelo::nitro {
       case hashString("alternate"): return true;
       case hashString("control"): return true;
       case hashString("shift"): return true;
-      default: break;
+      default: return false;
     }
-    return false;
   }
 
 } // namespace margelo::nitro

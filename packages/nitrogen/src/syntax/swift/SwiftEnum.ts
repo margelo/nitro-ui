@@ -5,32 +5,6 @@ import type { SourceFile } from '../SourceFile.js'
 import type { SwiftEnumType } from './types/SwiftEnumType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
-/** Escape UTF-8 bytes, including embedded NULs, without extending an escape. */
-function cppStringLiteral(value: string): string {
-  const bytes = Buffer.from(value, 'utf8')
-  const body = Array.from(bytes, (byte) => {
-    if (byte === 0x22 || byte === 0x5c) return `\\${String.fromCharCode(byte)}`
-    if (byte >= 0x20 && byte <= 0x7e) return String.fromCharCode(byte)
-    return `\\${byte.toString(8).padStart(3, '0')}`
-  }).join('')
-  return `"${body}"`
-}
-
-function swiftStringLiteral(value: string): string {
-  const body = Array.from(value, (character) => {
-    if (character === '"' || character === '\\') return `\\${character}`
-    const code = character.codePointAt(0)!
-    if (code >= 0xd800 && code <= 0xdfff) {
-      throw new Error(
-        'Swift enum strings cannot contain unpaired UTF-16 surrogates.',
-      )
-    }
-    if (code < 0x20 || code === 0x7f) return `\\u{${code.toString(16)}}`
-    return character
-  }).join('')
-  return `"${body}"`
-}
-
 export function createSwiftEnumBridge(type: SwiftEnumType): SourceFile[] {
   const enumType = type.type
   const enumCases = enumType.enumMembers.map(
@@ -38,14 +12,14 @@ export function createSwiftEnumBridge(type: SwiftEnumType): SourceFile[] {
   )
   const initializeCases = enumType.enumMembers.map((m) =>
     `
-case ${swiftStringLiteral(m.stringValue)}:
+case "${m.stringValue}":
   self = .${toLowerCamelCase(m.name)}
 `.trim(),
   )
   const toStringCases = enumType.enumMembers.map((m) =>
     `
 case .${toLowerCamelCase(m.name)}:
-  return ${swiftStringLiteral(m.stringValue)}
+  return "${m.stringValue}"
 `.trim(),
   )
 
@@ -106,10 +80,10 @@ public extension ${enumType.enumName} {
   if (enumType.jsType === 'union') {
     const matchCases = (result: (value: number) => string) =>
       enumType.enumMembers
-        .map((member) => {
-          const literal = cppStringLiteral(member.stringValue)
-          return `case hashString(${literal}): ${result(member.value)}`
-        })
+        .map(
+          (member) =>
+            `case hashString("${member.stringValue}"): ${result(member.value)}`,
+        )
         .join('\n')
     fromJSIBody = `
 if (!value.isString()) { ${invalidValue} }
@@ -119,9 +93,9 @@ switch (hashString(string)) {
     matchCases((raw) => `return ${cppEnumType}::fromRawValue(${raw});`),
     '  ',
   )}
-  default: break;
+  default: [[unlikely]]
+    ${invalidValue}
 }
-${invalidValue}
 `.trim()
     canConvertBody = `
 if (!value.isString()) return false;
@@ -131,18 +105,17 @@ switch (hashString(string)) {
     matchCases(() => 'return true;'),
     '  ',
   )}
-  default: break;
+  default: return false;
 }
-return false;
 `.trim()
     toJSIBody = `
 switch (value.getRawValue()) {
   ${indent(
     enumType.enumMembers
-      .map((member) => {
-        const literal = cppStringLiteral(member.stringValue)
-        return `case ${member.value}: return createJSIString<${literal}>(runtime);`
-      })
+      .map(
+        (member) =>
+          `case ${member.value}: return createJSIString<"${member.stringValue}">(runtime);`,
+      )
       .join('\n'),
     '  ',
   )}
