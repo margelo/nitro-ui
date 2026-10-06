@@ -33,6 +33,13 @@ extension Callback_void_double: Callback {
   }
 }
 
+extension Callback<(Double), Void> where Self == Callback_void_double {
+  /// Creates a native callback from an escaping Swift closure.
+  public static func native(_ closure: @escaping (Double) -> Void) -> Self {
+    return Self(closure)
+  }
+}
+
 extension Callback<(Double), Void> {
   func toCpp() -> Callback_void_double {
     if let value = self as? Callback_void_double {

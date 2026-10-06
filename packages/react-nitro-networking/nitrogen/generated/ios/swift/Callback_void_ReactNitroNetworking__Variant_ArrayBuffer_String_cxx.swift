@@ -39,6 +39,13 @@ extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx: Ca
   }
 }
 
+extension Callback<(Variant_ArrayBuffer_String), Void> where Self == Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx {
+  /// Creates a native callback from an escaping Swift closure.
+  public static func native(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) -> Self {
+    return Self(closure)
+  }
+}
+
 extension Callback<(Variant_ArrayBuffer_String), Void> {
   func toCpp() -> Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx {
     if let value = self as? Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx {

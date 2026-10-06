@@ -44,6 +44,13 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
   }
 }
 
+extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> where Self == Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {
+  /// Creates a native callback from an escaping Swift closure.
+  public static func native(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) -> Self {
+    return Self(closure)
+  }
+}
+
 extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
   func toCpp() -> Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {
     if let value = self as? Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {

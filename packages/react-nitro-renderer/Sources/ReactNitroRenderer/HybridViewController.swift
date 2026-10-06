@@ -13,7 +13,7 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
                                  action: #selector(handleKeyCommand(_:)))
       self.onKeyPressedListeners[command] = onPress
       self.addKeyCommand(command)
-      return ListenerSubscription(remove: Callback_void {
+      return ListenerSubscription(remove: .native {
         self.removeKeyCommand(command)
         self.onKeyPressedListeners.removeValue(forKey: command)
       })

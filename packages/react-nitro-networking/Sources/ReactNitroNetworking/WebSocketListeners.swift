@@ -26,7 +26,7 @@ final class WebSocketListeners<Value> {
         onAdded()
       }
     }
-    return ListenerSubscription(remove: Callback_void { [weak self] in
+    return ListenerSubscription(remove: .native { [weak self] in
       guard let self else { return }
       self.queue.async { self.listeners.removeValue(forKey: id) }
     })

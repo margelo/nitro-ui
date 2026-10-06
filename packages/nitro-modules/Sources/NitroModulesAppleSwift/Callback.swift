@@ -33,6 +33,14 @@ public extension InlineCallback {
  *
  * `Callback` can be invoked sync (which has to be called on the JS Runtime
  * context/Thread) or async (which returns a `Promise<T>` and uses the `Dispatcher`)
+ *
+ * Create a native callback with `.native { ... }` using a signature from your
+ * Nitrogen specs, for example:
+ * ```swift
+ * let callback: any Callback<Double, Void> = .native { value in
+ *   print(value)
+ * }
+ * ```
  */
 public protocol Callback<Arguments, Return> {
   associatedtype Arguments

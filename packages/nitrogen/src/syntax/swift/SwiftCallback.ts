@@ -172,6 +172,13 @@ extension ${swiftClassName}: Callback {
   }
 }
 
+extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> where Self == ${swiftClassName} {
+  /// Creates a native callback from an escaping Swift closure.
+  public static func native(_ closure: @escaping (${swiftParameterTypes.join(', ')}) -> ${swiftReturnType}) -> Self {
+    return Self(closure)
+  }
+}
+
 extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
   func toCpp() -> ${swiftClassName} {
     if let value = self as? ${swiftClassName} {

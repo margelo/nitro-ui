@@ -33,6 +33,13 @@ extension Callback_void_std__exception_ptr: Callback {
   }
 }
 
+extension Callback<(any Error), Void> where Self == Callback_void_std__exception_ptr {
+  /// Creates a native callback from an escaping Swift closure.
+  public static func native(_ closure: @escaping (any Error) -> Void) -> Self {
+    return Self(closure)
+  }
+}
+
 extension Callback<(any Error), Void> {
   func toCpp() -> Callback_void_std__exception_ptr {
     if let value = self as? Callback_void_std__exception_ptr {
