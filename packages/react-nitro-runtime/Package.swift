@@ -27,13 +27,19 @@ let package = Package(
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
             ],
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroRuntime",
             dependencies: [
                 "ReactNitroRuntimeCxx",
                 .product(name: "NitroModules", package: "nitro-modules"),
+            ],
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
                 .interoperabilityMode(.Cxx),

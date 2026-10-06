@@ -30,6 +30,7 @@ let package = Package(
                 .product(name: "HermesJSI", package: "react-nitro-hermes"),
             ],
             cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
                 .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
             ]
         ),
@@ -37,6 +38,7 @@ let package = Package(
             name: "NitroModulesAppleCxx",
             dependencies: ["NitroModulesCxx"],
             cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
                 .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
             ]
         ),
@@ -46,6 +48,9 @@ let package = Package(
                 "NitroModulesCxx",
                 "NitroModulesAppleCxx",
                 .product(name: "SimdUTF", package: "simdutf-swift"),
+            ],
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
                 // Temporarily relax concurrency checking while migrating Promise to Swift 6.

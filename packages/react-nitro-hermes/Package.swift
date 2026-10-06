@@ -692,7 +692,10 @@ let package = Package(
             name: "HermesSmokeTest",
             dependencies: ["Hermes"],
             path: "Tests/HermesSmokeTest",
-            cxxSettings: [.unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
+            ]
         ),
     ],
     // Hermes' bundled LLVM headers require C++17 with current libc++.

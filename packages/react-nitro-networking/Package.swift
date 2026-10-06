@@ -23,12 +23,18 @@ let package = Package(
             ],
             path: "nitrogen/generated/shared/c++",
             publicHeadersPath: ".",
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroNetworkingAppleCxx",
             dependencies: ["ReactNitroNetworkingCxx"],
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroNetworking",
@@ -50,6 +56,9 @@ let package = Package(
                 "Sources/ReactNitroNetworking",
                 "nitrogen/generated/ios/swift",
                 "nitrogen/generated/ios/ReactNitroNetworkingAutolinking.swift",
+            ],
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
                 // Match the relaxed concurrency checking used by the renderer.
@@ -74,6 +83,7 @@ let package = Package(
             ],
             publicHeadersPath: "c++",
             cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
                 .unsafeFlags(["-Wno-nullability-extension"]),
                 .headerSearchPath("."),
                 .headerSearchPath("c++"),

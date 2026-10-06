@@ -24,7 +24,10 @@ let package = Package(
             ],
             path: "nitrogen/generated/shared/c++",
             publicHeadersPath: ".",
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroRendererAppleCxx",
@@ -32,7 +35,10 @@ let package = Package(
                 "ReactNitroRendererCxx",
                 .product(name: "Yoga", package: "react-nitro-yoga"),
             ],
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroRenderer",
@@ -54,6 +60,9 @@ let package = Package(
                 "Sources/ReactNitroRenderer",
                 "nitrogen/generated/ios/swift",
                 "nitrogen/generated/ios/ReactNitroRendererAutolinking.swift",
+            ],
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
                 // JS calls UIKit synchronously on the UI thread; relax checking for now.
@@ -78,6 +87,7 @@ let package = Package(
             ],
             publicHeadersPath: "c++",
             cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
                 .unsafeFlags(["-Wno-nullability-extension"]),
                 .headerSearchPath("."),
                 .headerSearchPath("c++"),

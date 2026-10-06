@@ -23,12 +23,18 @@ let package = Package(
             ],
             path: "nitrogen/generated/shared/c++",
             publicHeadersPath: ".",
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroCoreAppleCxx",
             dependencies: ["ReactNitroCoreCxx"],
-            cxxSettings: [.unsafeFlags(["-Wno-nullability-extension"])]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .unsafeFlags(["-Wno-nullability-extension"]),
+            ]
         ),
         .target(
             name: "ReactNitroCore",
@@ -51,6 +57,9 @@ let package = Package(
                 "nitrogen/generated/ios/swift",
                 "nitrogen/generated/ios/ReactNitroCoreAutolinking.swift",
             ],
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+            ],
             swiftSettings: [
                 .interoperabilityMode(.Cxx),
                 .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
@@ -71,6 +80,7 @@ let package = Package(
             ],
             publicHeadersPath: "c++",
             cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
                 .unsafeFlags(["-Wno-nullability-extension"]),
                 .headerSearchPath("."),
                 .headerSearchPath("c++"),

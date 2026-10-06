@@ -24,7 +24,10 @@ let package = Package(
             path: "yoga",
             sources: ["yoga"],
             publicHeadersPath: ".",
-            cxxSettings: [.headerSearchPath(".")]
+            cxxSettings: [
+                .define("NDEBUG", .when(configuration: .release)),
+                .headerSearchPath("."),
+            ]
         ),
         .target(
             name: "ReactNitroYoga",
