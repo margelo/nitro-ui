@@ -6,22 +6,14 @@ import type { SwiftEnumType } from './types/SwiftEnumType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 
 /** Escape UTF-8 bytes, including embedded NULs, without extending an escape. */
-function cppStringLiteral(value: string): {
-  code: string
-  size: number
-  ascii: boolean
-} {
+function cppStringLiteral(value: string): string {
   const bytes = Buffer.from(value, 'utf8')
   const body = Array.from(bytes, (byte) => {
     if (byte === 0x22 || byte === 0x5c) return `\\${String.fromCharCode(byte)}`
     if (byte >= 0x20 && byte <= 0x7e) return String.fromCharCode(byte)
     return `\\${byte.toString(8).padStart(3, '0')}`
   }).join('')
-  return {
-    code: `"${body}"`,
-    size: bytes.length,
-    ascii: bytes.every((byte) => byte < 128),
-  }
+  return `"${body}"`
 }
 
 function swiftStringLiteral(value: string): string {
@@ -116,9 +108,7 @@ public extension ${enumType.enumName} {
       enumType.enumMembers
         .map((member) => {
           const literal = cppStringLiteral(member.stringValue)
-          return `case hashString(${literal.code}):
-  if (string == std::string_view(${literal.code}, ${literal.size})) { ${result(member.value)} }
-  break;`
+          return `case hashString(${literal}): ${result(member.value)}`
         })
         .join('\n')
     fromJSIBody = `
@@ -151,10 +141,7 @@ switch (value.getRawValue()) {
     enumType.enumMembers
       .map((member) => {
         const literal = cppStringLiteral(member.stringValue)
-        const factory = literal.ascii
-          ? `jsi::String::createFromAscii(runtime, ${literal.code}, ${literal.size})`
-          : `jsi::String::createFromUtf8(runtime, reinterpret_cast<const uint8_t*>(${literal.code}), ${literal.size})`
-        return `case ${member.value}: return ${factory};`
+        return `case ${member.value}: return createJSIString<${literal}>(runtime);`
       })
       .join('\n'),
     '  ',
@@ -212,7 +199,7 @@ ${
           space: 'system',
         },
         {
-          name: 'string_view',
+          name: 'NitroModulesCxx/JSIString.hpp',
           language: 'c++',
           space: 'system',
         },

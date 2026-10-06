@@ -8,7 +8,7 @@
 #include "JSIConverter+ResponseType.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroHash.hpp>
-#include <string_view>
+#include <NitroModulesCxx/JSIString.hpp>
 
 namespace margelo::nitro {
 
@@ -16,24 +16,12 @@ namespace margelo::nitro {
     if (!value.isString()) { throw std::invalid_argument("Invalid value for ResponseType"); }
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("basic"):
-        if (string == std::string_view("basic", 5)) { return ReactNitroNetworking::ResponseType::fromRawValue(0); }
-        break;
-      case hashString("cors"):
-        if (string == std::string_view("cors", 4)) { return ReactNitroNetworking::ResponseType::fromRawValue(1); }
-        break;
-      case hashString("default"):
-        if (string == std::string_view("default", 7)) { return ReactNitroNetworking::ResponseType::fromRawValue(2); }
-        break;
-      case hashString("error"):
-        if (string == std::string_view("error", 5)) { return ReactNitroNetworking::ResponseType::fromRawValue(3); }
-        break;
-      case hashString("opaque"):
-        if (string == std::string_view("opaque", 6)) { return ReactNitroNetworking::ResponseType::fromRawValue(4); }
-        break;
-      case hashString("opaqueredirect"):
-        if (string == std::string_view("opaqueredirect", 14)) { return ReactNitroNetworking::ResponseType::fromRawValue(5); }
-        break;
+      case hashString("basic"): return ReactNitroNetworking::ResponseType::fromRawValue(0);
+      case hashString("cors"): return ReactNitroNetworking::ResponseType::fromRawValue(1);
+      case hashString("default"): return ReactNitroNetworking::ResponseType::fromRawValue(2);
+      case hashString("error"): return ReactNitroNetworking::ResponseType::fromRawValue(3);
+      case hashString("opaque"): return ReactNitroNetworking::ResponseType::fromRawValue(4);
+      case hashString("opaqueredirect"): return ReactNitroNetworking::ResponseType::fromRawValue(5);
       default: break;
     }
     throw std::invalid_argument("Invalid value for ResponseType");
@@ -41,12 +29,12 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<ReactNitroNetworking::ResponseType>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::ResponseType& value) {
     switch (value.getRawValue()) {
-      case 0: return jsi::String::createFromAscii(runtime, "basic", 5);
-      case 1: return jsi::String::createFromAscii(runtime, "cors", 4);
-      case 2: return jsi::String::createFromAscii(runtime, "default", 7);
-      case 3: return jsi::String::createFromAscii(runtime, "error", 5);
-      case 4: return jsi::String::createFromAscii(runtime, "opaque", 6);
-      case 5: return jsi::String::createFromAscii(runtime, "opaqueredirect", 14);
+      case 0: return createJSIString<"basic">(runtime);
+      case 1: return createJSIString<"cors">(runtime);
+      case 2: return createJSIString<"default">(runtime);
+      case 3: return createJSIString<"error">(runtime);
+      case 4: return createJSIString<"opaque">(runtime);
+      case 5: return createJSIString<"opaqueredirect">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert ResponseType to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -56,24 +44,12 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("basic"):
-        if (string == std::string_view("basic", 5)) { return true; }
-        break;
-      case hashString("cors"):
-        if (string == std::string_view("cors", 4)) { return true; }
-        break;
-      case hashString("default"):
-        if (string == std::string_view("default", 7)) { return true; }
-        break;
-      case hashString("error"):
-        if (string == std::string_view("error", 5)) { return true; }
-        break;
-      case hashString("opaque"):
-        if (string == std::string_view("opaque", 6)) { return true; }
-        break;
-      case hashString("opaqueredirect"):
-        if (string == std::string_view("opaqueredirect", 14)) { return true; }
-        break;
+      case hashString("basic"): return true;
+      case hashString("cors"): return true;
+      case hashString("default"): return true;
+      case hashString("error"): return true;
+      case hashString("opaque"): return true;
+      case hashString("opaqueredirect"): return true;
       default: break;
     }
     return false;

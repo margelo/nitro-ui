@@ -8,7 +8,7 @@
 #include "JSIConverter+ModifierKey.hpp"
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/NitroHash.hpp>
-#include <string_view>
+#include <NitroModulesCxx/JSIString.hpp>
 
 namespace margelo::nitro {
 
@@ -16,18 +16,10 @@ namespace margelo::nitro {
     if (!value.isString()) { throw std::invalid_argument("Invalid value for ModifierKey"); }
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("command"):
-        if (string == std::string_view("command", 7)) { return ReactNitroRenderer::ModifierKey::fromRawValue(0); }
-        break;
-      case hashString("alternate"):
-        if (string == std::string_view("alternate", 9)) { return ReactNitroRenderer::ModifierKey::fromRawValue(1); }
-        break;
-      case hashString("control"):
-        if (string == std::string_view("control", 7)) { return ReactNitroRenderer::ModifierKey::fromRawValue(2); }
-        break;
-      case hashString("shift"):
-        if (string == std::string_view("shift", 5)) { return ReactNitroRenderer::ModifierKey::fromRawValue(3); }
-        break;
+      case hashString("command"): return ReactNitroRenderer::ModifierKey::fromRawValue(0);
+      case hashString("alternate"): return ReactNitroRenderer::ModifierKey::fromRawValue(1);
+      case hashString("control"): return ReactNitroRenderer::ModifierKey::fromRawValue(2);
+      case hashString("shift"): return ReactNitroRenderer::ModifierKey::fromRawValue(3);
       default: break;
     }
     throw std::invalid_argument("Invalid value for ModifierKey");
@@ -35,10 +27,10 @@ namespace margelo::nitro {
 
   jsi::Value JSIConverter<ReactNitroRenderer::ModifierKey>::toJSI(jsi::Runtime& runtime, const ReactNitroRenderer::ModifierKey& value) {
     switch (value.getRawValue()) {
-      case 0: return jsi::String::createFromAscii(runtime, "command", 7);
-      case 1: return jsi::String::createFromAscii(runtime, "alternate", 9);
-      case 2: return jsi::String::createFromAscii(runtime, "control", 7);
-      case 3: return jsi::String::createFromAscii(runtime, "shift", 5);
+      case 0: return createJSIString<"command">(runtime);
+      case 1: return createJSIString<"alternate">(runtime);
+      case 2: return createJSIString<"control">(runtime);
+      case 3: return createJSIString<"shift">(runtime);
       default: [[unlikely]]
         throw std::invalid_argument("Cannot convert ModifierKey to JS - invalid value: " + std::to_string(value.getRawValue()) + "!");
     }
@@ -48,18 +40,10 @@ namespace margelo::nitro {
     if (!value.isString()) return false;
     const auto string = value.getString(runtime).utf8(runtime);
     switch (hashString(string)) {
-      case hashString("command"):
-        if (string == std::string_view("command", 7)) { return true; }
-        break;
-      case hashString("alternate"):
-        if (string == std::string_view("alternate", 9)) { return true; }
-        break;
-      case hashString("control"):
-        if (string == std::string_view("control", 7)) { return true; }
-        break;
-      case hashString("shift"):
-        if (string == std::string_view("shift", 5)) { return true; }
-        break;
+      case hashString("command"): return true;
+      case hashString("alternate"): return true;
+      case hashString("control"): return true;
+      case hashString("shift"): return true;
       default: break;
     }
     return false;
