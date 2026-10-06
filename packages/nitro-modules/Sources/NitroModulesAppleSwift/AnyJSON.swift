@@ -12,6 +12,12 @@ import NitroModulesAppleCxx
 public struct AnyJSON {
   private let data: Data
 
+  /// Creates a JSON value from already encoded UTF-8 JSON data.
+  /// The data is stored without validating or re-encoding it.
+  public init(data: Data) {
+    self.data = data
+  }
+
   public init(bytes: UnsafePointer<UInt8>, length: Int) {
     self.data = Data(bytes: bytes, count: length)
   }
