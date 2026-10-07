@@ -10,6 +10,7 @@ internal import NitroModulesAppleSwift
 
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
+  associatedtype AllowedChildrenType
   var view: ViewType { get }
   var yogaNode: YGNode { get }
   var yogaNodePtr: Double { get }
@@ -56,30 +57,32 @@ public extension View {
   }
 
   func appendChild(child: any HybridViewSpec) throws {
-    guard let child = child as? any View else {
-      throw RuntimeError("Expected child to be a HybridView")
-    }
-
-    
-    view.addSubview(child.view)
+    let childView = try getAllowedChildView(child: child)
+    view.addSubview(childView)
   }
   
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
-    guard let child = child as? any View else {
-      throw RuntimeError("Expected child to be a HybridView")
-    }
-    guard let beforeChild = beforeChild as? any View else {
-      throw RuntimeError("Expected beforeChild to be a HybridView")
-    }
-    
-    view.insertSubview(child.view, belowSubview: beforeChild.view)
+    let childView = try getAllowedChildView(child: child)
+    let beforeChildView = try getAllowedChildView(child: beforeChild)
+    view.insertSubview(childView, belowSubview: beforeChildView)
   }
   
   func removeChild(child: any HybridViewSpec) throws {
+    let childView = try getAllowedChildView(child: child)
+    childView.removeFromSuperview()
+  }
+
+  private func getAllowedChildView(child: any HybridViewSpec) throws -> UIView {
+    if AllowedChildrenType.self == Never.self {
+      throw RuntimeError("This View does not support children!")
+    }
+    guard child is AllowedChildrenType else {
+      let expectedType = String(describing: AllowedChildrenType.self)
+      throw RuntimeError("Unsupported child View type. Expected \(expectedType).")
+    }
     guard let child = child as? any View else {
       throw RuntimeError("Expected child to be a HybridView")
     }
-    
-    child.view.removeFromSuperview()
+    return child.view
   }
 }

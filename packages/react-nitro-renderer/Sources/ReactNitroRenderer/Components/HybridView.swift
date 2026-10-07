@@ -2,6 +2,8 @@ internal import NitroModulesAppleSwift
 internal import UIKit
 
 class HybridView: HybridViewSpec, View {
+  typealias AllowedChildrenType = any View
+
   let yogaNode = YGNode()
   
   let view: UIView

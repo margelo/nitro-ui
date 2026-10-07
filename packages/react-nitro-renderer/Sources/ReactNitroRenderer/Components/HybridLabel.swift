@@ -3,6 +3,8 @@ internal import UIKit
 internal import yoga
 
 class HybridLabel: HybridLabelSpec, View {
+  typealias AllowedChildrenType = Never
+
   let view: UILabel
   let yogaNode: YGNode
 
