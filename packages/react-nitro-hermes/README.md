@@ -59,7 +59,7 @@ exception and RTTI boundaries between components.
 The package uses C++17, matching this Hermes release. Internal symbols remain
 visible across SwiftPM's intermediate target links; the final app link can strip
 unused code.
-The generated headers and embedded built-in JavaScript bytecode are checked in,
+The generated headers, native internal JavaScript unit, and extension bytecode are checked in,
 so normal builds only require Xcode. Public headers are relative symlinks into
 the submodule.
 
@@ -69,15 +69,17 @@ SwiftPM restricts products with unsafe flags in versioned remote dependencies.
 
 After changing the Hermes submodule, review the source lists and build settings
 in `Package.swift` against upstream CMake, update `HERMES_RELEASE_VERSION`, and
-regenerate the configuration headers, built-in bytecode, and header links on macOS:
+regenerate the configuration headers, native internal JavaScript, extension bytecode, and header links on macOS:
 
 ```sh
 brew install cmake ninja
 python3 scripts/generate.py
 ```
 
-The generator requires Python 3.9+ and builds the pinned host `hermesc` to produce
-matching built-in bytecode. It does not modify `Package.swift` or the submodule.
+The generator requires Python 3.9+ and builds the pinned host `hermesc` and
+`shermes`. Promise, async helpers, and iterator helpers are compiled through C
+into machine code with `HERMESVM_INTERNAL_JAVASCRIPT_NATIVE`. Extension JavaScript
+still uses matching embedded bytecode. It does not modify `Package.swift` or the submodule.
 Commit the updated submodule pin, manifest, generated files, and header symlinks
 together.
 

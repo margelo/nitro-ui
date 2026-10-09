@@ -15,6 +15,7 @@ let hermesCSettings: [CSetting] = [
     .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.3\""),
     .define("HERMES_USE_BOOST_CONTEXT", to: "0"),
     .define("STATIC_HERMES"),
+    .define("HERMESVM_INTERNAL_JAVASCRIPT_NATIVE"),
     .define("NDEBUG", .when(configuration: .release)),
     // Swift Build partially links each target. Keep shared symbols visible
     // so they survive those intermediate links.
@@ -38,6 +39,7 @@ let hermesCxxSettings: [CXXSetting] = [
     .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.3\""),
     .define("HERMES_USE_BOOST_CONTEXT", to: "0"),
     .define("STATIC_HERMES"),
+    .define("HERMESVM_INTERNAL_JAVASCRIPT_NATIVE"),
     .define("NDEBUG", .when(configuration: .release)),
     .unsafeFlags([
         "-fno-strict-aliasing",
@@ -398,7 +400,7 @@ let package = Package(
                 "hermes/lib/IRGen/IRGen.cpp",
                 "hermes/lib/Inst/InstDecode.cpp",
                 "hermes/lib/Inst/InstDecode2.cpp",
-                "hermes/lib/InternalJavaScript/InternalBytecode.cpp",
+                "Generated/internal_unit.c",
                 "hermes/lib/Optimizer/PassManager/PassManager.cpp",
                 "hermes/lib/Optimizer/PassManager/Pipeline.cpp",
                 "hermes/lib/Optimizer/Scalar/Auditor.cpp",
@@ -699,5 +701,6 @@ let package = Package(
         ),
     ],
     // Hermes' bundled LLVM headers require C++17 with current libc++.
+    cLanguageStandard: .gnu11,
     cxxLanguageStandard: .cxx17
 )
