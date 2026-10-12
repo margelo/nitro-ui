@@ -51,6 +51,8 @@ export function canConvertSwiftType(type: Type): boolean {
       return canConvertSwiftType(getTypeAs(type, ArrayType).itemType)
     case 'optional':
       return canConvertSwiftType(getTypeAs(type, OptionalType).wrappingType)
+    case 'promise':
+      return canConvertSwiftType(getTypeAs(type, PromiseType).resultingType)
     default:
       return false
   }

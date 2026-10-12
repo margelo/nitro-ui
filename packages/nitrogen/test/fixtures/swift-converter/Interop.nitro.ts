@@ -8,10 +8,15 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoJSON(value: AnyJSON): AnyJSON
   echoNull(value: null): null
   echoBuffer(value: ArrayBuffer): ArrayBuffer
+  promiseVoid(): Promise<void>
+  promiseNumber(): Promise<number>
+  promiseBuffer(): Promise<ArrayBuffer>
+  promise(value: string): Promise<string>
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {
   text?: string
   echo(swiftResult: string): string
   fail(): void
+  promise(value: string): Promise<string>
 }

@@ -7,6 +7,20 @@
 using namespace margelo::nitro;
 using namespace margelo::nitro::interoptest;
 
+struct FallibleValue {};
+namespace margelo::nitro {
+template <>
+struct SwiftConverter<FallibleValue> {
+  using SwiftType = swift::String;
+  static FallibleValue fromSwift(const SwiftType&) {
+    throw std::runtime_error("conversion");
+  }
+  static SwiftType toSwift(const FallibleValue&) {
+    throw std::runtime_error("conversion");
+  }
+};
+} // namespace margelo::nitro
+
 
 int main() {
   struct Unsupported {};
@@ -30,6 +44,25 @@ int main() {
   using SwiftNestedOptional = swift::Optional<swift::Optional<swift::String>>;
   assert((SwiftConverter<NestedOptional, SwiftNestedOptional>::fromSwift(
               SwiftConverter<NestedOptional, SwiftNestedOptional>::toSwift(nested)) == nested));
+  auto pending = Promise<std::string>::pending();
+  auto swiftPending = SwiftConverter<Promise<std::string>>::toSwift(pending);
+  auto roundTrip = SwiftConverter<Promise<std::string>>::fromSwift(swiftPending);
+  assert(roundTrip.isPending());
+  pending.resolve("later");
+  assert(roundTrip.await().get() == "later");
+  auto rejected = Promise<std::string>::pending();
+  auto convertedRejected = SwiftConverter<Promise<std::string>>::toSwift(rejected);
+  auto exception = std::make_exception_ptr(std::runtime_error("rejected"));
+  rejected.reject(std::exception_ptr(exception));
+  assert(*convertedRejected.getErrorOrNull() == exception);
+  auto voidPromise = Promise<void>::pending();
+  auto convertedVoid = SwiftConverter<Promise<void>>::toSwift(voidPromise);
+  voidPromise.resolve();
+  assert(convertedVoid.isResolved());
+  auto fallible = Promise<FallibleValue>::pending();
+  auto failedConversion = SwiftConverter<Promise<FallibleValue>>::toSwift(fallible);
+  fallible.resolve(FallibleValue{});
+  assert(failedConversion.getErrorOrNull());
   auto native = InteropTest::createNativeCounter();
   auto counter = InteropTest::HybridCounterSpec_cxx::getCxxPart(native);
   assert(counter->getText() == "initial");
@@ -44,5 +77,6 @@ int main() {
   } catch (const std::exception& error) {
     assert(std::string(error.what()).find("Swift failure") != std::string::npos);
   }
+  assert(counter->promise("resolved").await().get() == "resolved");
   std::cout << "Native Swift converter assertions passed\n";
 }

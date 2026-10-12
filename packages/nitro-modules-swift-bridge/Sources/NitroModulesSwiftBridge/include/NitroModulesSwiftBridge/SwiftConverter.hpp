@@ -60,6 +60,12 @@ struct SwiftConverter<T> final {
   }
 };
 
+// Void has no value to convert, but is a valid callback result.
+template <>
+struct SwiftConverter<void> final {
+  using SwiftType = void;
+};
+
 /**
  * Requires a bidirectional converter whose SwiftType can be used in Swift generics.
  * Unsupported types evaluate to false, including unsupported elements in arrays and optionals.
@@ -76,4 +82,5 @@ concept SwiftConvertible = requires(const T& cppValue, const typename SwiftConve
 #include <NitroModulesSwiftBridge/SwiftConverter+AnyJSON.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Array.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Optional.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter+Promise.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
