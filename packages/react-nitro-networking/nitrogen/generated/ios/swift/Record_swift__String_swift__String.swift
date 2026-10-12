@@ -35,7 +35,8 @@ public struct Record_swift__String_swift__String {
       self.iterator = dictionary.makeIterator()
     }
 
-    public mutating func next(key: inout String, value: inout String) -> Bool {
+    // Optional output slots also support values without a default initializer.
+    public mutating func next(key: inout String?, value: inout String?) -> Bool {
       guard let entry = iterator.next() else {
         return false
       }

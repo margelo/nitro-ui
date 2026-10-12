@@ -103,6 +103,9 @@ and weak dispatcher. Each resulting callback keeps the usual sync, async, and
 fire-and-forget behavior.
 
 Nitrogen emits `SwiftConverter+Type.hpp` and `.cpp` beside generated Swift types.
+Structural types use `SwiftConverter<T, SwiftType>` because different modules can
+wrap the same C++ type in different Swift types. The explicit target also works
+recursively in arrays, optionals, promises, and callbacks.
 
 Build from this directory with Xcode's Swift 6.4 toolchain:
 

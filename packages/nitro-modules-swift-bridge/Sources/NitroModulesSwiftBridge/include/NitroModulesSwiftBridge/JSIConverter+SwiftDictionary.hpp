@@ -9,8 +9,8 @@ namespace margelo::nitro {
 // Dictionary's Hashable constraint is not exported to C++. Nitrogen supplies a
 // concrete Swift facade; all iteration and JSI conversion stays here.
 template <typename Dictionary, typename Key, typename Value>
-  requires requires(Dictionary& dictionary, const Dictionary& constDictionary, swift::Int size, const Key& key,
-                    const Value& value, Key& cursorKey, Value& cursorValue) {
+  requires requires(Dictionary& dictionary, const Dictionary& constDictionary, swift::Int size, const Key& key, const Value& value,
+                    swift::Optional<Key>& cursorKey, swift::Optional<Value>& cursorValue) {
     { Dictionary::init(size) } -> std::same_as<Dictionary>;
     { dictionary.set(key, value) } -> std::same_as<void>;
     { constDictionary.makeCursor().next(cursorKey, cursorValue) } -> std::same_as<bool>;
@@ -32,11 +32,11 @@ struct SwiftDictionaryJSIConverter {
   static jsi::Value toJSI(jsi::Runtime& runtime, const Dictionary& dictionary) {
     jsi::Object object(runtime);
     auto cursor = dictionary.makeCursor();
-    auto swiftKey = makeEmptyValue<Key>();
-    auto swiftValue = makeEmptyValue<Value>();
+    auto swiftKey = swift::Optional<Key>::none();
+    auto swiftValue = swift::Optional<Value>::none();
     while (cursor.next(swiftKey, swiftValue)) {
-      auto key = JSIConverter<Key>::toJSI(runtime, swiftKey);
-      auto value = JSIConverter<Value>::toJSI(runtime, swiftValue);
+      auto key = JSIConverter<Key>::toJSI(runtime, swiftKey.get());
+      auto value = JSIConverter<Value>::toJSI(runtime, swiftValue.get());
       object.setProperty(runtime, key, std::move(value));
     }
     return object;
@@ -55,17 +55,7 @@ struct SwiftDictionaryJSIConverter {
       return true;
     }
     auto key = keys.getValueAtIndex(runtime, 0);
-    return JSIConverter<Key>::canConvert(runtime, key) &&
-           JSIConverter<Value>::canConvert(runtime, object.getProperty(runtime, key));
-  }
-private:
-  template <typename T>
-  static T makeEmptyValue() {
-    if constexpr (requires { T::init(); }) {
-      return T::init();
-    } else {
-      return T{};
-    }
+    return JSIConverter<Key>::canConvert(runtime, key) && JSIConverter<Value>::canConvert(runtime, object.getProperty(runtime, key));
   }
 };
 

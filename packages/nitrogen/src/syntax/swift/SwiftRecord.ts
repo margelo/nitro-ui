@@ -1,3 +1,4 @@
+import { createSwiftConverter } from './SwiftConverter.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
@@ -61,16 +62,40 @@ public struct ${swiftStructName} {
       self.iterator = dictionary.makeIterator()
     }
 
-    public mutating func next(key: inout ${swiftKeyType.getCode('swift')}, value: inout ${swiftValueType.getCode('swift')}) -> Bool {
+    // Optional output slots also support values without a default initializer.
+    public mutating func next(key: inout ${swiftKeyType.getCode('swift')}?, value: inout ${swiftValueType.getCode('swift')}?) -> Bool {
       ${indent(enumerateBody, '      ')}
     }
   }
 }
 `.trim(),
   }
-  const cppDictionaryConverter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
+  const jsiDictionaryConverter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
+  const cppDictionaryType = type.type.getCode('c++', { fullyQualified: true })
+  const nativeDictionaryConverter = `SwiftDictionaryConverter<${cppDictionaryType}, SwiftType, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
+  const swiftToCppConverterCode = `return ${nativeDictionaryConverter}::fromSwift(value);`
+  const cppToSwiftConverterCode = `return ${nativeDictionaryConverter}::toSwift(value);`
+  const jsToSwiftConverterCode = `return ${jsiDictionaryConverter}::fromJSI(runtime, value);`
+  const swiftToJSConverterCode = `return ${jsiDictionaryConverter}::toJSI(runtime, value);`
+  const jsCanConvertCode = `return ${jsiDictionaryConverter}::canConvert(runtime, value);`
   return [
     swiftFile,
+    ...createSwiftConverter({
+      name: type.name,
+      cppType: type.type,
+      swiftType: type,
+      fromSwift: swiftToCppConverterCode,
+      toSwift: cppToSwiftConverterCode,
+      imports: [
+        {
+          language: 'c++',
+          declaration: {
+            name: 'NitroModulesSwiftBridge/SwiftConverter+Dictionary.hpp',
+            space: 'system',
+          },
+        },
+      ],
+    }),
     ...createSwiftJSIConverter({
       name: swiftStructName,
       cppType: type.getCode('c++'),
@@ -84,9 +109,9 @@ public struct ${swiftStructName} {
           },
         },
       ],
-      fromJSI: `return ${cppDictionaryConverter}::fromJSI(runtime, value);`,
-      toJSI: `return ${cppDictionaryConverter}::toJSI(runtime, value);`,
-      canConvert: `return ${cppDictionaryConverter}::canConvert(runtime, value);`,
+      fromJSI: jsToSwiftConverterCode,
+      toJSI: swiftToJSConverterCode,
+      canConvert: jsCanConvertCode,
     }),
   ]
 }

@@ -41,6 +41,7 @@
 #include "SwiftConverter+HybridNetworkingSpec_cxx.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include "JSIConverter+Record_swift__String_swift__String.hpp"
+#include "SwiftConverter+Record_swift__String_swift__String.hpp"
 #include "JSIConverter+ResponseType.hpp"
 #include "SwiftConverter+ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>

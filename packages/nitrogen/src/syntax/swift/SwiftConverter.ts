@@ -5,6 +5,7 @@ import { getTypeAs } from '../types/getTypeAs.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { OptionalType } from '../types/OptionalType.js'
+import { RecordType } from '../types/RecordType.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { indent } from '../../utils.js'
 import { getImportsCode } from '../getImportCode.js'
@@ -44,6 +45,10 @@ export function canConvertSwiftType(type: Type): boolean {
       const callback = getTypeAs(type, CallbackType)
       return [callback.returnType, ...callback.parameters].every(canConvertSwiftType)
     }
+    case 'record': {
+      const record = getTypeAs(type, RecordType)
+      return canConvertSwiftType(record.keyType) && canConvertSwiftType(record.valueType)
+    }
     default:
       return false
   }
@@ -69,13 +74,20 @@ export function createSwiftConverter({
 }: SwiftConverterImplementation): SourceFile[] {
   const converterName = `SwiftConverter+${name}`
   const cppType = type.getCode('c++', { fullyQualified: true })
-  const specialization = `SwiftConverter<${cppType}>`
+  // Structural types can have a different Swift wrapper in each module.
+  let specialization: string
+  if (type.kind === 'record') {
+    specialization = `SwiftConverter<${cppType}, ${swiftType.getCode('c++')}>`
+  } else {
+    specialization = `SwiftConverter<${cppType}>`
+  }
   const cppImports = type.getRequiredImports('c++')
   const declarationIncludes = getImportsCode(cppImports, 'declaration')
   const implementationIncludes = getImportsCode(
     [...cppImports, ...imports],
     'implementation'
   )
+
   const cppHeaderCode = `
 ${createFileMetadataString(`${converterName}.hpp`)}
 
