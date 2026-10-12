@@ -152,11 +152,11 @@ export class HybridObjectType implements Type {
     switch (language) {
       case 'c++': {
         imports.push({
-          language: 'c++',
+          language,
           declaration: { name: 'memory', space: 'system' },
         })
         imports.push({
-          language: 'c++',
+          language,
           declaration: {
             forwardDeclaration: getForwardDeclaration(
               'class',
@@ -171,7 +171,7 @@ export class HybridObjectType implements Type {
       case 'kotlin': {
         if (this.sourceConfig.isExternalConfig) {
           imports.push({
-            language: 'kotlin',
+            language,
             name: this.sourceConfig.getAndroidPackage(
               'java/kotlin',
               name.HybridTSpec
@@ -183,7 +183,7 @@ export class HybridObjectType implements Type {
       case 'swift': {
         if (this.sourceConfig.isExternalConfig) {
           imports.push({
-            language: 'swift',
+            language,
             name: this.sourceConfig.getIosModuleName(),
             access: 'public',
           })

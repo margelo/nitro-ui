@@ -35,11 +35,13 @@ export class StringType implements Type {
 
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'string', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'string', space: 'system' },
+        })
+        break
     }
     return imports
   }

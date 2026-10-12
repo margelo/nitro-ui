@@ -56,11 +56,13 @@ export class ArrayType implements Type {
     const imports: SourceImport[] = [
       ...this.itemType.getRequiredImports(language),
     ]
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'vector', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'vector', space: 'system' },
+        })
+        break
     }
     return imports
   }

@@ -37,11 +37,11 @@ export class AnyHybridObjectType implements Type {
       case 'c++':
         imports.push(
           {
-            language: 'c++',
+            language,
             declaration: { name: 'memory', space: 'system' },
           },
           {
-            language: 'c++',
+            language,
             declaration: {
               forwardDeclaration: getForwardDeclaration(
                 'class',

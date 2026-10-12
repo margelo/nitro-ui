@@ -35,11 +35,13 @@ export class ErrorType implements Type {
   }
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'exception', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'exception', space: 'system' },
+        })
+        break
     }
     return imports
   }

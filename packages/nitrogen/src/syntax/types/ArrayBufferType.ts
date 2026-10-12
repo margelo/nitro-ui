@@ -37,7 +37,7 @@ export class ArrayBufferType implements Type {
     switch (language) {
       case 'c++':
         imports.push({
-          language: 'c++',
+          language,
           declaration: {
             name: 'NitroModulesCxx/ArrayBuffer.hpp',
             space: 'system',
@@ -47,14 +47,14 @@ export class ArrayBufferType implements Type {
       case 'swift':
         imports.push({
           name: 'NitroModulesAppleSwift',
-          language: 'swift',
+          language,
           access: 'public',
         })
         break
       case 'kotlin':
         imports.push({
           name: 'com.margelo.nitro.core.ArrayBuffer',
-          language: 'kotlin',
+          language,
         })
         break
     }

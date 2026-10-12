@@ -75,108 +75,110 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
 
     const imports = this.type.getRequiredImports(language)
 
-    if (language === 'c++') {
-      // All C++ imports we need for the JNI bridge
-      switch (this.type.kind) {
-        case 'enum':
-          const enumType = getTypeAs(this.type, EnumType)
-          imports.push({
-            language: 'c++',
-            declaration: { name: `J${enumType.enumName}.hpp`, space: 'user' },
-          })
-          break
-        case 'struct':
-          const structType = getTypeAs(this.type, StructType)
-          imports.push({
-            language: 'c++',
-            declaration: {
-              name: `J${structType.structName}.hpp`,
-              space: 'user',
-            },
-          })
-          break
-        case 'callback':
-          const callbackType = getTypeAs(this.type, CallbackType)
-          imports.push({
-            language: 'c++',
-            declaration: {
-              name: `J${callbackType.specializationName}.hpp`,
-              space: 'user',
-            },
-          })
-          imports.push({
-            language: 'c++',
-            declaration: {
-              name: `NitroModules/JNICallable.hpp`,
-              space: 'system',
-            },
-          })
-          break
-        case 'null':
-          imports.push({
-            language: 'c++',
-            declaration: { name: `NitroModules/JNull.hpp`, space: 'system' },
-          })
-          break
-        case 'array-buffer':
-          imports.push({
-            language: 'c++',
-            declaration: {
-              name: 'NitroModules/JArrayBuffer.hpp',
-              space: 'system',
-            },
-          })
-          break
-        case 'promise':
-          imports.push({
-            language: 'c++',
-            declaration: { name: 'NitroModules/JPromise.hpp', space: 'system' },
-          })
-          const promiseType = getTypeAs(this.type, PromiseType)
-          if (promiseType.resultingType.kind === 'void') {
-            // Promise<void> uses JUnit
+    switch (language) {
+      case 'c++':
+        // All C++ imports we need for the JNI bridge
+        switch (this.type.kind) {
+          case 'enum':
+            const enumType = getTypeAs(this.type, EnumType)
             imports.push({
-              language: 'c++',
-              declaration: { name: 'NitroModules/JUnit.hpp', space: 'system' },
+              language,
+              declaration: { name: `J${enumType.enumName}.hpp`, space: 'user' },
             })
-          }
-          break
-        case 'date':
-          imports.push({
-            language: 'c++',
-            declaration: { name: 'NitroModules/JInstant.hpp', space: 'system' },
-          })
-          break
-        case 'variant':
-          const variantType = getTypeAs(this.type, VariantType)
-          const variantName = variantType.getAliasName('kotlin')
-          imports.push({
-            language: 'c++',
-            declaration: { name: `J${variantName}.hpp`, space: 'user' },
-          })
-          break
-        case 'hybrid-object': {
-          const hybridObjectType = getTypeAs(this.type, HybridObjectType)
-          const name = getHybridObjectName(hybridObjectType.hybridObjectName)
-          if (hybridObjectType.sourceConfig.isExternalConfig) {
-            // It's an externally imported type
+            break
+          case 'struct':
+            const structType = getTypeAs(this.type, StructType)
             imports.push({
-              language: 'c++',
+              language,
               declaration: {
-                name: `${hybridObjectType.sourceConfig.getAndroidCxxLibName()}/${name.JHybridTSpec}.hpp`,
+                name: `J${structType.structName}.hpp`,
+                space: 'user',
+              },
+            })
+            break
+          case 'callback':
+            const callbackType = getTypeAs(this.type, CallbackType)
+            imports.push({
+              language,
+              declaration: {
+                name: `J${callbackType.specializationName}.hpp`,
+                space: 'user',
+              },
+            })
+            imports.push({
+              language,
+              declaration: {
+                name: `NitroModules/JNICallable.hpp`,
                 space: 'system',
               },
             })
-          } else {
-            // It's our custom type
+            break
+          case 'null':
             imports.push({
-              language: 'c++',
-              declaration: { name: `${name.JHybridTSpec}.hpp`, space: 'user' },
+              language,
+              declaration: { name: `NitroModules/JNull.hpp`, space: 'system' },
             })
+            break
+          case 'array-buffer':
+            imports.push({
+              language,
+              declaration: {
+                name: 'NitroModules/JArrayBuffer.hpp',
+                space: 'system',
+              },
+            })
+            break
+          case 'promise':
+            imports.push({
+              language,
+              declaration: { name: 'NitroModules/JPromise.hpp', space: 'system' },
+            })
+            const promiseType = getTypeAs(this.type, PromiseType)
+            if (promiseType.resultingType.kind === 'void') {
+              // Promise<void> uses JUnit
+              imports.push({
+                language,
+                declaration: { name: 'NitroModules/JUnit.hpp', space: 'system' },
+              })
+            }
+            break
+          case 'date':
+            imports.push({
+              language,
+              declaration: { name: 'NitroModules/JInstant.hpp', space: 'system' },
+            })
+            break
+          case 'variant':
+            const variantType = getTypeAs(this.type, VariantType)
+            const variantName = variantType.getAliasName('kotlin')
+            imports.push({
+              language,
+              declaration: { name: `J${variantName}.hpp`, space: 'user' },
+            })
+            break
+          case 'hybrid-object': {
+            const hybridObjectType = getTypeAs(this.type, HybridObjectType)
+            const name = getHybridObjectName(hybridObjectType.hybridObjectName)
+            if (hybridObjectType.sourceConfig.isExternalConfig) {
+              // It's an externally imported type
+              imports.push({
+                language,
+                declaration: {
+                  name: `${hybridObjectType.sourceConfig.getAndroidCxxLibName()}/${name.JHybridTSpec}.hpp`,
+                  space: 'system',
+                },
+              })
+            } else {
+              // It's our custom type
+              imports.push({
+                language,
+                declaration: { name: `${name.JHybridTSpec}.hpp`, space: 'user' },
+              })
+            }
+            break
           }
-          break
         }
-      }
+        break
     }
 
     // Recursively look into referenced types (e.g. the `T` of a `optional<T>`, or `T` of a `T[]`)

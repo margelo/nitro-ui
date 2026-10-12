@@ -86,19 +86,25 @@ export class SwiftHybridObjectType
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language !== 'c++') return super.getRequiredImports(language)
-    const imports: SourceImport[] = [
-      {
-        language: 'c++',
-        declaration: { forwardDeclaration: this.forwardDeclaration },
-        implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
-      },
-    ]
-    if (context === 'implementation') {
-      imports.push(...this.type.getRequiredImports('c++'), {
-        language: 'c++',
-        declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-      })
+    const imports: SourceImport[] = []
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { forwardDeclaration: this.forwardDeclaration },
+          implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
+        })
+        if (context === 'implementation') {
+          imports.push(...this.type.getRequiredImports(language), {
+            language,
+            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+          })
+        }
+        break
+      case 'swift':
+      case 'kotlin':
+        imports.push(...super.getRequiredImports(language))
+        break
     }
     return imports
   }

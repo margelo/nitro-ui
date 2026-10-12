@@ -36,20 +36,20 @@ export class NullType implements Type {
     switch (language) {
       case 'c++':
         imports.push({
-          language: language,
+          language,
           declaration: { name: 'NitroModulesCxx/Null.hpp', space: 'system' },
         })
         break
       case 'swift':
         imports.push({
-          language: language,
+          language,
           name: 'NitroModulesAppleSwift',
           access: 'public',
         })
         break
       case 'kotlin':
         imports.push({
-          language: language,
+          language,
           name: 'com.margelo.nitro.core.NullType',
         })
         break

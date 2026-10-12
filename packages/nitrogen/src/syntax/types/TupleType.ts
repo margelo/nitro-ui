@@ -42,11 +42,13 @@ export class TupleType implements Type {
     const imports = this.itemTypes.flatMap((t) =>
       t.getRequiredImports(language)
     )
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'tuple', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'tuple', space: 'system' },
+        })
+        break
     }
     return imports
   }

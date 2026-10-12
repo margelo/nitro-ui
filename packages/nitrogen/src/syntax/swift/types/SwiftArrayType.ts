@@ -64,19 +64,19 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language !== 'c++') return super.getRequiredImports(language)
-    const imports: SourceImport[] = this.itemType.getRequiredImports(
-      'c++',
-      context
-    )
-    if (context === 'implementation') {
-      imports.push({
-        language: 'c++',
-        declaration: {
-          name: 'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp',
-          space: 'system',
-        },
-      })
+    const imports = this.itemType.getRequiredImports(language, context)
+    switch (language) {
+      case 'c++':
+        if (context === 'implementation') {
+          imports.push({
+            language,
+            declaration: {
+              name: 'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp',
+              space: 'system',
+            },
+          })
+        }
+        break
     }
     return imports
   }

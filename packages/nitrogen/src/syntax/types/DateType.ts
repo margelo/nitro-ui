@@ -34,11 +34,13 @@ export class DateType implements Type {
   }
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'chrono', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'chrono', space: 'system' },
+        })
+        break
     }
     return imports
   }

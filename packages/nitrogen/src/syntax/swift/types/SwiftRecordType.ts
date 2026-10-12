@@ -79,22 +79,30 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language === 'swift') return []
-    if (language !== 'c++') return super.getRequiredImports(language)
-    const imports: SourceImport[] = [
-      ...this.keyType.getRequiredImports('c++', context),
-      ...this.valueType.getRequiredImports('c++', context),
-      {
-        language: 'c++',
-        declaration: { forwardDeclaration: this.forwardDeclaration },
-        implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
-      },
-    ]
-    if (context === 'implementation') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-      })
+    const imports: SourceImport[] = []
+    switch (language) {
+      case 'c++':
+        imports.push(
+          ...this.keyType.getRequiredImports(language, context),
+          ...this.valueType.getRequiredImports(language, context),
+          {
+            language,
+            declaration: { forwardDeclaration: this.forwardDeclaration },
+            implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
+          }
+        )
+        if (context === 'implementation') {
+          imports.push({
+            language,
+            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+          })
+        }
+        break
+      case 'swift':
+        break
+      case 'kotlin':
+        imports.push(...super.getRequiredImports(language))
+        break
     }
     return imports
   }

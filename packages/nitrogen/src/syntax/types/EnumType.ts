@@ -131,11 +131,13 @@ export class EnumType implements Type {
   }
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: this.declarationFile.name, space: 'user' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: this.declarationFile.name, space: 'user' },
+        })
+        break
     }
     return imports
   }

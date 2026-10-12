@@ -54,26 +54,29 @@ export class SwiftResultType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language === 'swift') {
-      return [
-        {
-          language: 'swift',
+    const imports: SourceImport[] = []
+    switch (language) {
+      case 'c++':
+        imports.push(
+          {
+            language,
+            declaration: {
+              name: 'NitroModulesAppleCxx/Result.hpp',
+              space: 'system',
+            },
+          },
+          ...this.payload.getRequiredImports(language, context)
+        )
+        break
+      case 'swift':
+        imports.push({
+          language,
           name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
           access: 'public',
-        },
-      ]
+        })
+        break
     }
-    if (language !== 'c++') return []
-    return [
-      {
-        language: 'c++',
-        declaration: {
-          name: 'NitroModulesAppleCxx/Result.hpp',
-          space: 'system',
-        },
-      },
-      ...this.payload.getRequiredImports('c++', context),
-    ]
+    return imports
   }
   getExtraFiles(): SourceFile[] {
     return []

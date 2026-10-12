@@ -49,21 +49,21 @@ export class PromiseType implements Type {
     switch (language) {
       case 'c++':
         imports.push({
-          language: 'c++',
+          language,
           declaration: { name: 'NitroModulesCxx/Promise.hpp', space: 'system' },
         })
         break
       case 'swift':
         imports.push({
           name: 'NitroModulesAppleSwift',
-          language: 'swift',
+          language,
           access: 'public',
         })
         break
       case 'kotlin':
         imports.push({
           name: 'com.margelo.nitro.core.Promise',
-          language: 'kotlin',
+          language,
         })
         break
     }

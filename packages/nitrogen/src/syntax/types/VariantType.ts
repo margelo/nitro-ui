@@ -83,11 +83,13 @@ export class VariantType implements Type {
   }
   getRequiredImports(language: Language): SourceImport[] {
     const imports = this.variants.flatMap((v) => v.getRequiredImports(language))
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'variant', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'variant', space: 'system' },
+        })
+        break
     }
     return imports
   }

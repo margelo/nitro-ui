@@ -34,10 +34,13 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
   }
 
   override getRequiredImports(language: Language): SourceImport[] {
-    if (language === 'swift') {
-      return [{ language: 'swift', name: 'CxxStdlib', access: 'public' }]
+    const imports = super.getRequiredImports(language)
+    switch (language) {
+      case 'swift':
+        imports.push({ language, name: 'CxxStdlib', access: 'public' })
+        break
     }
-    return super.getRequiredImports(language)
+    return imports
   }
 
   get requiredCppHelpers(): CppHelper[] {

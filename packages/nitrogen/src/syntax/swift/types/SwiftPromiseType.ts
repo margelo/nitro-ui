@@ -68,23 +68,29 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language === 'swift') {
-      return [
-        {
-          language: 'swift',
+    const imports: SourceImport[] = []
+    switch (language) {
+      case 'c++':
+        imports.push(
+          ...this.resultingType.getRequiredImports(language, context),
+          {
+            language,
+            declaration: { name: 'NitroModulesCxx/Promise.hpp', space: 'system' },
+          }
+        )
+        break
+      case 'swift':
+        imports.push({
+          language,
           name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
           access: 'public',
-        },
-      ]
+        })
+        break
+      case 'kotlin':
+        imports.push(...super.getRequiredImports(language))
+        break
     }
-    if (language !== 'c++') return super.getRequiredImports(language)
-    return [
-      ...this.resultingType.getRequiredImports('c++', context),
-      {
-        language: 'c++',
-        declaration: { name: 'NitroModulesCxx/Promise.hpp', space: 'system' },
-      },
-    ]
+    return imports
   }
   private createCppHelpers(): CppHelper[] {
     const alias = this.specializationName

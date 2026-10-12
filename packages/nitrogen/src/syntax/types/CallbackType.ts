@@ -99,21 +99,24 @@ export class CallbackType implements Type {
       ...this.returnType.getRequiredImports(language),
       ...this.parameters.flatMap((p) => p.getRequiredImports(language)),
     ]
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
-      })
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'functional', space: 'system' },
-      })
-    } else if (language === 'swift') {
-      imports.push({
-        language: 'swift',
-        name: 'NitroModulesAppleSwift',
-        access: 'public',
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
+        })
+        imports.push({
+          language,
+          declaration: { name: 'functional', space: 'system' },
+        })
+        break
+      case 'swift':
+        imports.push({
+          language,
+          name: 'NitroModulesAppleSwift',
+          access: 'public',
+        })
+        break
     }
     return imports
   }

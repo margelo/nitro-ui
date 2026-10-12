@@ -52,11 +52,13 @@ export class RecordType implements Type {
       ...this.keyType.getRequiredImports(language),
       ...this.valueType.getRequiredImports(language),
     ]
-    if (language === 'c++') {
-      imports.push({
-        language: 'c++',
-        declaration: { name: 'unordered_map', space: 'system' },
-      })
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: { name: 'unordered_map', space: 'system' },
+        })
+        break
     }
     return imports
   }

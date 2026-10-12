@@ -99,24 +99,32 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language === 'swift') {
-      return [
-        {
-          language: 'swift',
+    const imports: SourceImport[] = []
+    switch (language) {
+      case 'c++':
+        imports.push(
+          ...this.returnType.getRequiredImports(language, context),
+          ...this.parameters.flatMap((p) =>
+            p.getRequiredImports(language, context)
+          ),
+          {
+            language,
+            declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
+          }
+        )
+        break
+      case 'swift':
+        imports.push({
+          language,
           name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
           access: 'public',
-        },
-      ]
+        })
+        break
+      case 'kotlin':
+        imports.push(...super.getRequiredImports(language))
+        break
     }
-    if (language !== 'c++') return super.getRequiredImports(language)
-    return [
-      ...this.returnType.getRequiredImports('c++', context),
-      ...this.parameters.flatMap((p) => p.getRequiredImports('c++', context)),
-      {
-        language: 'c++',
-        declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
-      },
-    ]
+    return imports
   }
   get needsResultPointer(): boolean {
     return !this.returnType.canImportFromCpp

@@ -44,27 +44,33 @@ export class SwiftStringType extends StringType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
-    if (language !== 'c++') return super.getRequiredImports(language)
-    const imports: SourceImport[] = [
-      {
-        language: 'c++',
-        declaration: {
-          forwardDeclaration: 'namespace swift { class String; }',
-        },
-        implementation: {
-          name: 'NitroModulesAppleSwift-Swift.h',
-          space: 'user',
-        },
-      },
-    ]
-    if (context === 'implementation') {
-      imports.push({
-        language: 'c++',
-        declaration: {
-          name: 'NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp',
-          space: 'system',
-        },
-      })
+    const imports: SourceImport[] = []
+    switch (language) {
+      case 'c++':
+        imports.push({
+          language,
+          declaration: {
+            forwardDeclaration: 'namespace swift { class String; }',
+          },
+          implementation: {
+            name: 'NitroModulesAppleSwift-Swift.h',
+            space: 'user',
+          },
+        })
+        if (context === 'implementation') {
+          imports.push({
+            language,
+            declaration: {
+              name: 'NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp',
+              space: 'system',
+            },
+          })
+        }
+        break
+      case 'swift':
+      case 'kotlin':
+        imports.push(...super.getRequiredImports(language))
+        break
     }
     return imports
   }
