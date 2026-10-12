@@ -22,6 +22,7 @@ struct SwiftConverter<FallibleValue> {
 } // namespace margelo::nitro
 
 void testJSCallbacks();
+void testVariantJSCallbacks();
 
 int main() {
   struct Unsupported {};
@@ -108,6 +109,22 @@ int main() {
   assert((SwiftConverter<Records, SwiftRecords>::fromSwift(SwiftConverter<Records, SwiftRecords>::toSwift(records)) == records));
   NativeFields fields(42, "hello", {"one", "two"}, Status::OK, std::nullopt);
   assert((SwiftConverter<NativeFields>::fromSwift(SwiftConverter<NativeFields>::toSwift(fields)) == fields));
+  using Variant = std::variant<std::string, double>;
+  for (const Variant& variant : {Variant("string"), Variant(42.0)}) {
+    assert((SwiftConverter<Variant, InteropTest::Variant_String_Double_cxx>::fromSwift(
+                SwiftConverter<Variant, InteropTest::Variant_String_Double_cxx>::toSwift(variant)) == variant));
+  }
+  using BufferVariant = std::variant<ArrayBuffer, std::string>;
+  auto buffer = ArrayBuffer::allocate(4);
+  BufferVariant bufferVariant(buffer);
+  assert((SwiftConverter<BufferVariant, InteropTest::Variant_ArrayBuffer_String_cxx>::fromSwift(
+              SwiftConverter<BufferVariant, InteropTest::Variant_ArrayBuffer_String_cxx>::toSwift(bufferVariant)) == bufferVariant));
+  using OptionalVariant = std::optional<Variant>;
+  using SwiftOptionalVariant = swift::Optional<InteropTest::Variant_String_Double_cxx>;
+  OptionalVariant optionalVariant(Variant(123.0));
+  assert((SwiftConverter<OptionalVariant, SwiftOptionalVariant>::fromSwift(
+              SwiftConverter<OptionalVariant, SwiftOptionalVariant>::toSwift(optionalVariant)) == optionalVariant));
+  testVariantJSCallbacks();
   auto native = InteropTest::createNativeCounter();
   auto counter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(native);
   assert(counter->getText() == "initial");

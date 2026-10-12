@@ -37,6 +37,13 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoRecord(value: Record<string, number>): Record<string, number>
   nestedRecords(value: Record<string, number>[]): Record<string, number>[]
   echoNativeFields(value: NativeFields): NativeFields
+  echoVariant(value: string | number): string | number
+  bufferVariant(value: ArrayBuffer | string): ArrayBuffer | string
+  optionalVariant(value?: string | number): string | number | undefined
+  variantPromise(): Promise<string | number>
+  variantResult(value: (input: string | number) => string | number): void
+  variantCallback(value: (input: string | number) => void): void
+  otherVariantCallback(value: (input: boolean | string) => void): void
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {

@@ -3,10 +3,6 @@ import { CallbackType } from '../types/CallbackType.js'
 import { PromiseType } from '../types/PromiseType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
-import { ArrayType } from '../types/ArrayType.js'
-import { OptionalType } from '../types/OptionalType.js'
-import { RecordType } from '../types/RecordType.js'
-import { StructType } from '../types/StructType.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { indent } from '../../utils.js'
 import { includeHeader } from '../c++/includeNitroHeader.js'
@@ -39,43 +35,6 @@ export function getSwiftConverter(type: Type): string {
     ? `, ${wrapSwiftType(type).getCode('c++')}`
     : ''
   return `SwiftConverter<${cppType}${target}>`
-}
-
-// Keep the existing throwing stub until every type in a method has a converter.
-export function canConvertSwiftType(type: Type): boolean {
-  switch (type.kind) {
-    case 'number':
-    case 'boolean':
-    case 'int64':
-    case 'uint64':
-    case 'array-buffer':
-    case 'null':
-    case 'string':
-    case 'any-json':
-    case 'error':
-    case 'void':
-    case 'hybrid-object':
-    case 'enum':
-      return true
-    case 'array':
-      return canConvertSwiftType(getTypeAs(type, ArrayType).itemType)
-    case 'optional':
-      return canConvertSwiftType(getTypeAs(type, OptionalType).wrappingType)
-    case 'promise':
-      return canConvertSwiftType(getTypeAs(type, PromiseType).resultingType)
-    case 'callback': {
-      const callback = getTypeAs(type, CallbackType)
-      return [callback.returnType, ...callback.parameters].every(canConvertSwiftType)
-    }
-    case 'record': {
-      const record = getTypeAs(type, RecordType)
-      return canConvertSwiftType(record.keyType) && canConvertSwiftType(record.valueType)
-    }
-    case 'struct':
-      return getTypeAs(type, StructType).properties.every(canConvertSwiftType)
-    default:
-      return false
-  }
 }
 
 /** Emit the native converter beside the type's JSI converter. */

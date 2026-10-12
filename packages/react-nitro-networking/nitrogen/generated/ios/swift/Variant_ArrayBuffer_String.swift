@@ -29,8 +29,7 @@ public extension Variant_ArrayBuffer_String {
   }
 }
 
-// Swift's C++ header cannot export enum cases containing imported C++ values yet.
-// Keep the payload private to Swift until Variant JSI conversion is implemented.
+// Raw Swift storage keeps associated values containing imported C++ types exportable.
 @_expose(Cxx)
 public struct Variant_ArrayBuffer_String_cxx {
   let value: Variant_ArrayBuffer_String
@@ -38,4 +37,35 @@ public struct Variant_ArrayBuffer_String_cxx {
   init(_ value: Variant_ArrayBuffer_String) {
     self.value = value
   }
+
+  public var index: Int {
+    switch value {
+      case .first: return 0
+      case .second: return 1
+    }
+  }
+
+  @_spi(NitroCxx)
+    public static func initializeFirst(_ payload: ArrayBuffer, result: UnsafeMutableRawPointer) {
+
+      result.assumingMemoryBound(to: Self.self).initialize(to: Self(.first(payload)))
+    }
+
+    @_spi(NitroCxx)
+    public borrowing func getFirst() -> ArrayBuffer {
+      guard case .first(let payload) = value else { preconditionFailure("Invalid variant case") }
+      return payload
+    }
+
+  @_spi(NitroCxx)
+    public static func initializeSecond(_ payload: String, result: UnsafeMutableRawPointer) {
+
+      result.assumingMemoryBound(to: Self.self).initialize(to: Self(.second(payload)))
+    }
+
+    @_spi(NitroCxx)
+    public borrowing func getSecond() -> String {
+      guard case .second(let payload) = value else { preconditionFailure("Invalid variant case") }
+      return payload
+    }
 }

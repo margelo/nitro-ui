@@ -18,6 +18,7 @@
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
+#include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <optional>
 
