@@ -17,9 +17,12 @@ extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx: Ca
   public typealias AsyncResult = margelo.nitro.networking.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
-  public func callSync(_ arguments: Arguments) -> Return {
-    return withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { (param0: UnsafePointer<Variant_ArrayBuffer_String_cxx>) -> Return in
-      return bridge.callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(self, param0)
+  public func callSync(_ arguments: Arguments) throws -> Return {
+    return try withUnsafePointer(to: Variant_ArrayBuffer_String_cxx(arguments)) { (param0: UnsafePointer<Variant_ArrayBuffer_String_cxx>) -> Return in
+      let __result = bridge.callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(self, param0)
+      if __result.hasError() {
+        throw RuntimeError.from(cppError: __result.error())
+      }
     }
   }
   public func callAsync(_ arguments: Arguments) -> AsyncResult {
@@ -32,16 +35,21 @@ extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx: Ca
       bridge.callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(self, param0)
     }
   }
-  public init(_ closure: @escaping (Variant_ArrayBuffer_String) -> Return) {
-    self = bridge.create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(.init { (param0: UnsafeRawPointer?) -> Void in
-      closure(param0!.load(as: Variant_ArrayBuffer_String_cxx.self).value)
+  public init(_ closure: @escaping (Variant_ArrayBuffer_String) throws -> Return) {
+    self = bridge.create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(.init { (param0: UnsafeRawPointer?) -> bridge.Result_void in
+      do {
+        try closure(param0!.load(as: Variant_ArrayBuffer_String_cxx.self).value)
+        return bridge.Result_void.withValue()
+      } catch {
+        return bridge.Result_void.withError(error.toCpp())
+      }
     })
   }
 }
 
 extension Callback<(Variant_ArrayBuffer_String), Void> where Self == Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx {
   /// Creates a native callback from an escaping Swift closure.
-  public static func native(_ closure: @escaping (Variant_ArrayBuffer_String) -> Void) -> Self {
+  public static func native(_ closure: @escaping (Variant_ArrayBuffer_String) throws -> Void) -> Self {
     return Self(closure)
   }
 }
@@ -52,7 +60,7 @@ extension Callback<(Variant_ArrayBuffer_String), Void> {
       return value
     }
     return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx { (param0: Variant_ArrayBuffer_String) -> Void in
-      self.callSync((param0))
+      try self.callSync((param0))
     }
   }
 }

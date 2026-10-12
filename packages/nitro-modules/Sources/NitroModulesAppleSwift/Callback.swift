@@ -45,16 +45,16 @@ public protocol Callback<Arguments, Return> {
   associatedtype Return
   associatedtype AsyncResult: Promise<Return>
 
-  // TODO: Make callSync throwable
-  func callSync(_ arguments: Arguments) -> Return
+  /// Invokes this callback synchronously, throwing if the callback fails.
+  func callSync(_ arguments: Arguments) throws -> Return
   func callAsync(_ arguments: Arguments) -> AsyncResult
   func callAndForget(_ arguments: Arguments) -> Void
 }
 
 /// Extension to spread out the single tuple-argument into separate parameters
 public extension Callback {
-  func callSync<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
-    return callSync((repeat each args))
+  func callSync<each A>(_ args: repeat each A) throws -> Return where Arguments == (repeat each A) {
+    return try callSync((repeat each args))
   }
   func callAsync<each A>(_ args: repeat each A) -> AsyncResult where Arguments == (repeat each A) {
     return callAsync((repeat each args))

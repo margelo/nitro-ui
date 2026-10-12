@@ -17,6 +17,7 @@
 #include "JSIConverter+HybridWindowSceneSpec_cxx.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <optional>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include "HybridApplicationSpecSwift.hpp"
 #include "HybridViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
@@ -72,8 +73,13 @@ namespace margelo::nitro::renderer::swift_bridge {
     });
   }
 
-  void callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) {
-    NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0)));
+  Result<void> callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) noexcept {
+    try {
+      NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0)));
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
   }
 
   Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0) {
@@ -84,13 +90,22 @@ namespace margelo::nitro::renderer::swift_bridge {
     callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0));
   }
 
-  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<void(void* NON_NULL, const void* NON_NULL param0)> closure) {
+  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<Result<void>(void* NON_NULL, const void* NON_NULL param0)> closure) {
     return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& param0) -> ReactNitroRenderer::HybridWindowSpec_cxx {
-      return NitroModulesAppleSwift::makeSwiftValue<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) {
-        NitroModulesAppleSwift::withSwiftValue(param0, [&](const void* param0) {
-          closure(result, param0);
-        });
+      std::optional<Result<ReactNitroRenderer::HybridWindowSpec_cxx>> __result;
+      NitroModulesAppleSwift::withSwiftValue(param0, [&](const void* param0) {
+        try {
+          __result.emplace(withSwiftResult<ReactNitroRenderer::HybridWindowSpec_cxx>([&](void* result) {
+            return closure(result, param0);
+          }));
+        } catch (...) {
+          __result.emplace(Result<ReactNitroRenderer::HybridWindowSpec_cxx>::withError(std::current_exception()));
+        }
       });
+      if (__result->hasError()) [[unlikely]] {
+        std::rethrow_exception(__result->error());
+      }
+      return std::move(__result->value());
     });
   }
 
@@ -144,5 +159,23 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridUIManagerSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridUIManagerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Result<void> callSync_Callback_void(const Callback_void& callback) noexcept {
+    try {
+      callback.callSync();
+      return Result<void>::withValue();
+    } catch (...) {
+      return Result<void>::withError(std::current_exception());
+    }
+  }
+
+  Callback_void create_Callback_void(std::function<Result<void>()> closure) {
+    return Callback_void::make([closure = std::move(closure)]() -> void {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 } // namespace margelo::nitro::renderer::swift_bridge

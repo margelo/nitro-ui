@@ -22,7 +22,7 @@ public struct RegisterRootCallback {
       throw RuntimeError("No `onSceneCreated` listener was installed - was `registerRoot(..)` called?")
     }
     let hybridWindowScene = HybridWindowScene(scene: scene)
-    let hybridWindow = onSceneCreated.callSync(hybridWindowScene)
+    let hybridWindow = try onSceneCreated.callSync(hybridWindowScene)
     guard let window = hybridWindow as? any Window else {
       throw RuntimeError("Returned `HybridWindow` is not of type `Window`!")
     }

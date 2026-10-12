@@ -1,7 +1,13 @@
+internal import Foundation
 internal import NitroModulesAppleSwift
+internal import OSLog
 internal import UIKit
 
 class HybridViewController: HybridViewControllerSpec, ViewController {
+  private let logger = Logger(
+    subsystem: Bundle.main.bundleIdentifier ?? "com.margelo.nitro",
+    category: "JavaScript"
+  )
   let viewController = CustomViewController()
   
   class CustomViewController: UIViewController {
@@ -34,21 +40,33 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
       throw RuntimeError("`other` is not of type `ViewController`!")
     }
     self.viewController.present(otherViewController.viewController,
-                                animated: animated) {
-      completion.callSync()
+                                animated: animated) { [logger] in
+      do {
+        try completion.callSync()
+      } catch {
+        logger.error("Presentation completion callback failed: \(error.localizedDescription, privacy: .public)")
+      }
     }
   }
   
   func dismiss(animated: Bool, completion: any Callback<(), Void>) throws {
-    self.viewController.dismiss(animated: animated) {
-      completion.callSync()
+    self.viewController.dismiss(animated: animated) { [logger] in
+      do {
+        try completion.callSync()
+      } catch {
+        logger.error("Dismissal completion callback failed: \(error.localizedDescription, privacy: .public)")
+      }
     }
   }
   
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription {
     self.viewController.addOnKeyPressedListener(key: key,
-                                                modifiers: modifiers) {
-      onPress.callSync()
+                                                modifiers: modifiers) { [logger] in
+      do {
+        try onPress.callSync()
+      } catch {
+        logger.error("Key press callback failed: \(error.localizedDescription, privacy: .public)")
+      }
     }
   }
   

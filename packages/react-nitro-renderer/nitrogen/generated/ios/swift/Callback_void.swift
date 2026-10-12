@@ -17,8 +17,11 @@ extension Callback_void: Callback {
   public typealias AsyncResult = margelo.nitro.renderer.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
-  public borrowing func callSync(_ arguments: Arguments) -> Return {
-    return __callSync()
+  public func callSync(_ arguments: Arguments) throws -> Return {
+    let __result = bridge.callSync_Callback_void(self)
+    if __result.hasError() {
+      throw RuntimeError.from(cppError: __result.error())
+    }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
     return __callAsync()
@@ -26,16 +29,21 @@ extension Callback_void: Callback {
   public borrowing func callAndForget(_ arguments: Arguments) {
     __callAndForget()
   }
-  public init(_ closure: @escaping () -> Return) {
-    self = Self.make(.init { () -> Void in
-      closure()
+  public init(_ closure: @escaping () throws -> Return) {
+    self = bridge.create_Callback_void(.init { () -> bridge.Result_void in
+      do {
+        try closure()
+        return bridge.Result_void.withValue()
+      } catch {
+        return bridge.Result_void.withError(error.toCpp())
+      }
     })
   }
 }
 
 extension Callback<(), Void> where Self == Callback_void {
   /// Creates a native callback from an escaping Swift closure.
-  public static func native(_ closure: @escaping () -> Void) -> Self {
+  public static func native(_ closure: @escaping () throws -> Void) -> Self {
     return Self(closure)
   }
 }
@@ -46,7 +54,7 @@ extension Callback<(), Void> {
       return value
     }
     return Callback_void { () -> Void in
-      self.callSync(())
+      try self.callSync(())
     }
   }
 }

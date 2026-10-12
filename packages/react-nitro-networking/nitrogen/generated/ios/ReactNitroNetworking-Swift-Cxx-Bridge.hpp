@@ -68,13 +68,17 @@ namespace margelo::nitro::networking::swift_bridge {
   using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>>;
   using Result_Promise_swift__String_ = Result<Promise<swift::String>>;
   using Promise_void = Promise<void>;
+  using Result_void = Result<void>;
   using Callback_void = Callback<void()>;
+  Result<void> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void>()> closure);
   using Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>;
-  void callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
+  Result<void> callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
-  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<void(const void* NON_NULL param0)> closure);
+  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void>(const void* NON_NULL param0)> closure);
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
+  Result<void> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
+  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void>(const std::exception_ptr& param0)> closure);
   using Result_Promise_void_ = Result<Promise<void>>;
-  using Result_void = Result<void>;
 } // namespace margelo::nitro::networking::swift_bridge

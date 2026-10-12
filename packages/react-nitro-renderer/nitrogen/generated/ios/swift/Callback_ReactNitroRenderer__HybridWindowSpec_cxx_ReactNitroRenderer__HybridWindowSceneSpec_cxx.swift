@@ -17,10 +17,13 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
   public typealias AsyncResult = margelo.nitro.renderer.swift_bridge.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
-  public func callSync(_ arguments: Arguments) -> Return {
-    return withUnsafePointer(to: arguments.getCxxWrapper()) { (param0: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Return in
-      return withUnsafeTemporaryAllocation(of: HybridWindowSpec_cxx.self, capacity: 1) { (result: UnsafeMutableBufferPointer<HybridWindowSpec_cxx>) -> Return in
-        bridge.callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(self, param0, result.baseAddress!)
+  public func callSync(_ arguments: Arguments) throws -> Return {
+    return try withUnsafePointer(to: arguments.getCxxWrapper()) { (param0: UnsafePointer<HybridWindowSceneSpec_cxx>) -> Return in
+      return try withUnsafeTemporaryAllocation(of: HybridWindowSpec_cxx.self, capacity: 1) { (result: UnsafeMutableBufferPointer<HybridWindowSpec_cxx>) -> Return in
+        let __result = bridge.callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(self, param0, result.baseAddress!)
+        if __result.hasError() {
+          throw RuntimeError.from(cppError: __result.error())
+        }
         let value = result.baseAddress!.move()
         return value.getHybridWindowSpec()
       }
@@ -36,17 +39,22 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
       bridge.callAndForget_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(self, param0)
     }
   }
-  public init(_ closure: @escaping ((any HybridWindowSceneSpec)) -> Return) {
-    self = bridge.create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(.init { (result: UnsafeMutableRawPointer?, param0: UnsafeRawPointer?) -> Void in
-      let value = closure(param0!.load(as: HybridWindowSceneSpec_cxx.self).getHybridWindowSceneSpec()).getCxxWrapper()
-      result!.assumingMemoryBound(to: HybridWindowSpec_cxx.self).initialize(to: value)
+  public init(_ closure: @escaping ((any HybridWindowSceneSpec)) throws -> Return) {
+    self = bridge.create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(.init { (result: UnsafeMutableRawPointer?, param0: UnsafeRawPointer?) -> bridge.Result_void in
+      do {
+        let value = try closure(param0!.load(as: HybridWindowSceneSpec_cxx.self).getHybridWindowSceneSpec())
+        result!.assumingMemoryBound(to: HybridWindowSpec_cxx.self).initialize(to: value.getCxxWrapper())
+        return bridge.Result_void.withValue()
+      } catch {
+        return bridge.Result_void.withError(error.toCpp())
+      }
     })
   }
 }
 
 extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> where Self == Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx {
   /// Creates a native callback from an escaping Swift closure.
-  public static func native(_ closure: @escaping ((any HybridWindowSceneSpec)) -> (any HybridWindowSpec)) -> Self {
+  public static func native(_ closure: @escaping ((any HybridWindowSceneSpec)) throws -> (any HybridWindowSpec)) -> Self {
     return Self(closure)
   }
 }
@@ -57,7 +65,7 @@ extension Callback<((any HybridWindowSceneSpec)), (any HybridWindowSpec)> {
       return value
     }
     return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx { (param0: (any HybridWindowSceneSpec)) -> (any HybridWindowSpec) in
-      self.callSync((param0))
+      try self.callSync((param0))
     }
   }
 }

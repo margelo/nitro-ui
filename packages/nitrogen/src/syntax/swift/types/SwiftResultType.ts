@@ -5,7 +5,7 @@ import { escapeCppName } from '../../helpers.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
 
-/** A result introduced when lowering a Swift method or accessor. */
+/** A result introduced when lowering a Swift method, accessor or callback. */
 export class SwiftResultType implements SwiftType {
   constructor(readonly payload: SwiftType) {}
 

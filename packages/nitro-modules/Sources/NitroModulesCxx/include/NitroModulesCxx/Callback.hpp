@@ -11,9 +11,11 @@
 #include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <cassert>
+#include <exception>
 #include <functional>
 #include <jsi/jsi.h>
 #include <memory>
@@ -95,12 +97,16 @@ public:
   [[nodiscard]] Promise<R> callAsync(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
-      if constexpr (std::is_void_v<R>) {
-        (*nativeCallback)(std::forward<Args>(args)...);
-        return Promise<R>::resolved();
-      } else {
-        R result = (*nativeCallback)(std::forward<Args>(args)...);
-        return Promise<R>::resolved(std::move(result));
+      try {
+        if constexpr (std::is_void_v<R>) {
+          (*nativeCallback)(std::forward<Args>(args)...);
+          return Promise<R>::resolved();
+        } else {
+          R result = (*nativeCallback)(std::forward<Args>(args)...);
+          return Promise<R>::resolved(std::move(result));
+        }
+      } catch (...) {
+        return Promise<R>::rejected(std::current_exception());
       }
     } else {
       // It holds a JS Callback (`jsi::Function`)
@@ -112,7 +118,13 @@ public:
   void callAndForget(Args... args) const SWIFT_PRIVATE {
     if (auto* nativeCallback = std::get_if<NativeCallback>(&_impl)) {
       // It holds a native Callback (`std::function`)
-      (*nativeCallback)(std::forward<Args>(args)...);
+      try {
+        (*nativeCallback)(std::forward<Args>(args)...);
+      } catch (const std::exception& error) {
+        Logger::log(LogLevel::Error, "Callback", "Native callback failed: %s", error.what());
+      } catch (...) {
+        Logger::log(LogLevel::Error, "Callback", "Native callback failed with an unknown exception.");
+      }
     } else {
       // It holds a JS Callback (`jsi::Function`)
       const auto& jsCallback = std::get<JSCallback>(_impl);
