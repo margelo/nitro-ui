@@ -2,7 +2,7 @@
 
 import PackageDescription
 
-// Sources and settings match the pinned Hermes V1 release. Review them when
+// Sources and settings match the pinned Hermes static_h revision. Review them when
 // updating the submodule; scripts/generate.py only refreshes generated inputs.
 let hermesCSettings: [CSetting] = [
     .define("HERMESVM_ALLOW_CONCURRENT_GC"),
@@ -12,7 +12,7 @@ let hermesCSettings: [CSetting] = [
     .define("HERMES_CHECK_NATIVE_STACK"),
     .define("HERMES_ENABLE_INTL"),
     .define("HERMES_ENABLE_UNICODE_REGEXP_PROPERTY_ESCAPES"),
-    .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.3\""),
+    .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.0\""),
     .define("HERMES_USE_BOOST_CONTEXT", to: "0"),
     .define("STATIC_HERMES"),
     .define("NDEBUG", .when(configuration: .release)),
@@ -35,7 +35,7 @@ let hermesCxxSettings: [CXXSetting] = [
     .define("HERMES_CHECK_NATIVE_STACK"),
     .define("HERMES_ENABLE_INTL"),
     .define("HERMES_ENABLE_UNICODE_REGEXP_PROPERTY_ESCAPES"),
-    .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.3\""),
+    .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.0\""),
     .define("HERMES_USE_BOOST_CONTEXT", to: "0"),
     .define("STATIC_HERMES"),
     .define("NDEBUG", .when(configuration: .release)),
@@ -85,6 +85,7 @@ let package = Package(
                 "hermes/API/hermes/extensions/Intrinsics.cpp",
                 "hermes/API/hermes/extensions/JSIUtils.cpp",
                 "hermes/API/hermes/extensions/TextEncoder.cpp",
+                "hermes/API/hermes/extensions/Worker.cpp",
                 "hermes/API/hermes/extensions/contrib/ContribDummy.cpp",
                 "hermes/API/hermes/extensions/contrib/ContribExtensions.cpp",
                 "hermes/API/hermes/extensions/contrib/TextDecoder.cpp",
@@ -339,6 +340,7 @@ let package = Package(
                 "hermes/lib/AST/StripTS.cpp",
                 "hermes/lib/AST/TS2Flow.cpp",
                 "hermes/lib/AST/TransformAST.cpp",
+                "hermes/lib/AST/TransformDecorate.cpp",
                 "hermes/lib/AST2JS/AST2JS.cpp",
                 "hermes/lib/BCGen/BackendContext.cpp",
                 "hermes/lib/BCGen/Exceptions.cpp",
@@ -388,6 +390,7 @@ let package = Package(
                 "hermes/lib/IR/IRUtils.cpp",
                 "hermes/lib/IR/IRVerifier.cpp",
                 "hermes/lib/IR/Instrs.cpp",
+                "hermes/lib/IR/TypeContext.cpp",
                 "hermes/lib/IRGen/ESTreeIRGen-except.cpp",
                 "hermes/lib/IRGen/ESTreeIRGen-expr.cpp",
                 "hermes/lib/IRGen/ESTreeIRGen-func.cpp",
@@ -498,6 +501,7 @@ let package = Package(
                 "hermes/lib/Support/StringTable.cpp",
                 "hermes/lib/Support/UTF16Stream.cpp",
                 "hermes/lib/Support/UTF8.cpp",
+                "hermes/lib/TypedLib/TypedLib.cpp",
                 "hermes/lib/Utils/Dumper.cpp",
                 "hermes/lib/VM/ArrayStorage.cpp",
                 "hermes/lib/VM/BasicBlockExecutionInfo.cpp",

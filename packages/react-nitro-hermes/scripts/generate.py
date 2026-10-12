@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Hermes configuration headers, built-in bytecode, and public header links."""
+"""Regenerate Hermes configuration, bytecode, typed-library data, and header links."""
 
 import json
 import os
@@ -30,7 +30,7 @@ def main():
     ], check=True)
     subprocess.run([
         "cmake", "--build", str(BUILD), "--target", "InternalBytecodeInclude",
-        "ExtensionsBytecodeInclude", "--parallel", "10",
+        "ExtensionsBytecodeInclude", "TypedLibInclude", "--parallel", "10",
     ], check=True)
 
     GENERATED.mkdir(exist_ok=True)
@@ -40,6 +40,8 @@ def main():
         "lib/config/libhermesvm-config.h": "libhermesvm-config.h",
         "lib/InternalJavaScript/InternalBytecode.inc": "InternalBytecode.inc",
         "API/hermes/extensions/ExtensionsBytecode.inc": "ExtensionsBytecode.inc",
+        "lib/TypedLib/TypedLib.inc": "TypedLib.inc",
+        "lib/TypedLib/TypedLanguage.inc": "TypedLanguage.inc",
     }
     for original, relative in generated_files.items():
         destination = GENERATED / "include" / relative

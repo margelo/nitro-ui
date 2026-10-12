@@ -1,7 +1,8 @@
 # React Nitro Hermes
 
-An Apple Swift package that builds **Hermes V1 `260318099.0.3`** and its matching
-JSI implementation directly from the `hermes/` Git submodule. Requires Swift 6.4
+An Apple Swift package that builds **Hermes `static_h` at `820aa0d4b5`** and its matching
+JSI implementation directly from the `hermes/` Git submodule. This pins the upstream
+development branch, whose package version is `260318099.0.0`. Requires Swift 6.4
 (Xcode 27), and supports iOS 16+ and macOS 12+ on 64-bit Apple architectures.
 
 The `Hermes` library product includes the JavaScript compiler and VM, Hades GC,
@@ -54,14 +55,14 @@ runtime, and use a bytecode compiler from the same Hermes version.
 ## Build inputs
 
 `Package.swift` declares the source files, definitions, and include paths for the
-pinned Hermes release. SwiftPM compiles those files directly, preserving the
+pinned Hermes revision. SwiftPM compiles those files directly, preserving the
 exception and RTTI boundaries between components.
-The package uses C++17, matching this Hermes release. Internal symbols remain
+The package uses C++17, matching this Hermes revision. Internal symbols remain
 visible across SwiftPM's intermediate target links; the final app link can strip
 unused code.
-The generated headers and embedded built-in JavaScript bytecode are checked in,
-so normal builds only require Xcode. Public headers are relative symlinks into
-the submodule.
+The generated headers, built-in JavaScript bytecode, and embedded typed-library
+data are checked in, so normal builds only require Xcode. Public headers are
+relative symlinks into the submodule.
 
 The package uses compiler flags to preserve Hermes' aliasing, exception, and RTTI
 requirements. It is intended for local package dependencies in this monorepo;
@@ -69,7 +70,8 @@ SwiftPM restricts products with unsafe flags in versioned remote dependencies.
 
 After changing the Hermes submodule, review the source lists and build settings
 in `Package.swift` against upstream CMake, update `HERMES_RELEASE_VERSION`, and
-regenerate the configuration headers, built-in bytecode, and header links on macOS:
+regenerate the configuration headers, built-in bytecode, typed-library data, and
+header links on macOS:
 
 ```sh
 brew install cmake ninja
@@ -80,6 +82,18 @@ The generator requires Python 3.9+ and builds the pinned host `hermesc` to produ
 matching built-in bytecode. It does not modify `Package.swift` or the submodule.
 Commit the updated submodule pin, manifest, generated files, and header symlinks
 together.
+
+Rebuild the matching Static Hermes compiler and regenerate its native units after
+an upgrade. For Yoga, run these commands from the repository root:
+
+```sh
+bun run --cwd packages/react-nitro-hermes build
+bun run --cwd packages/react-nitro-yoga build
+```
+
+Commit changes to `packages/react-nitro-yoga/Generated/yoga.c` with the Hermes
+upgrade, then rebuild the app so that the generated C and VM use matching headers.
+Recompile any persisted Hermes bytecode with the matching compiler as well.
 
 ## Verification
 
