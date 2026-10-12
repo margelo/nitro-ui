@@ -30,12 +30,15 @@
 #include <memory>
 #include "HybridResponseSpec.hpp"
 #include "JSIConverter+HybridResponseSpec_cxx.hpp"
+#include "SwiftConverter+HybridResponseSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include "HybridWebSocketSpec.hpp"
 #include "JSIConverter+HybridWebSocketSpec_cxx.hpp"
+#include "SwiftConverter+HybridWebSocketSpec_cxx.hpp"
 #include "HybridNetworkingSpec.hpp"
 #include "JSIConverter+HybridNetworkingSpec_cxx.hpp"
+#include "SwiftConverter+HybridNetworkingSpec_cxx.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include "JSIConverter+Record_swift__String_swift__String.hpp"
 #include "JSIConverter+ResponseType.hpp"

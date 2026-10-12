@@ -19,7 +19,8 @@ namespace margelo::nitro::renderer {
   // Properties
 
   std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
-    throw std::runtime_error("Window.getScreen: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getScreen_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScreenSpec>, ReactNitroRenderer::HybridScreenSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen_Swift() {

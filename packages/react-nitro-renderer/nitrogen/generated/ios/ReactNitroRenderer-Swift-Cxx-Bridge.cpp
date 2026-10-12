@@ -12,9 +12,11 @@
 #include <memory>
 #include "HybridWindowSpec.hpp"
 #include "JSIConverter+HybridWindowSpec_cxx.hpp"
+#include "SwiftConverter+HybridWindowSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include "HybridWindowSceneSpec.hpp"
 #include "JSIConverter+HybridWindowSceneSpec_cxx.hpp"
+#include "SwiftConverter+HybridWindowSceneSpec_cxx.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <optional>
 #include "HybridApplicationSpecSwift.hpp"

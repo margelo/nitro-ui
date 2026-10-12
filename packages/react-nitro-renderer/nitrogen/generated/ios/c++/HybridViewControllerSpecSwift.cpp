@@ -19,7 +19,8 @@ namespace margelo::nitro::renderer {
   // Properties
 
   std::shared_ptr<HybridViewSpec> HybridViewControllerSpecSwift::getView() {
-    throw std::runtime_error("ViewController.getView: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getView_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridViewSpec_cxx HybridViewControllerSpecSwift::getView_Swift() {
@@ -29,7 +30,7 @@ namespace margelo::nitro::renderer {
   // Methods
 
   void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) {
-    throw std::runtime_error("ViewController.present: direct C++ to Swift conversion is not yet implemented");
+    present_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::toSwift(other), SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
   }
 
   void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {

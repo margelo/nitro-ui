@@ -31,11 +31,15 @@
 #include <memory>
 #include "HybridAnimationFrameSchedulerSpec.hpp"
 #include "JSIConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
+#include "SwiftConverter+HybridAnimationFrameSchedulerSpec_cxx.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include "HybridLoggerSpec.hpp"
 #include "JSIConverter+HybridLoggerSpec_cxx.hpp"
+#include "SwiftConverter+HybridLoggerSpec_cxx.hpp"
 #include "HybridPerformanceSpec.hpp"
 #include "JSIConverter+HybridPerformanceSpec_cxx.hpp"
+#include "SwiftConverter+HybridPerformanceSpec_cxx.hpp"
 #include "HybridTimersSpec.hpp"
 #include "JSIConverter+HybridTimersSpec_cxx.hpp"
+#include "SwiftConverter+HybridTimersSpec_cxx.hpp"

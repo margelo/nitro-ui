@@ -95,10 +95,17 @@ export class SwiftHybridObjectType
           implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
         })
         if (context === 'implementation') {
-          imports.push(...this.type.getRequiredImports(language), {
-            language,
-            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-          })
+          imports.push(
+            ...this.type.getRequiredImports(language),
+            {
+              language,
+              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+            },
+            {
+              language,
+              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+            }
+          )
         }
         break
       case 'swift':
