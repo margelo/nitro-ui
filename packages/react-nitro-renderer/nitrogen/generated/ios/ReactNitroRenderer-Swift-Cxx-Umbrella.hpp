@@ -61,4 +61,5 @@
 #include "SwiftConverter+HybridUIManagerSpec_cxx.hpp"
 #include "JSIConverter+ListenerSubscription.hpp"
 #include "JSIConverter+ModifierKey.hpp"
+#include "SwiftConverter+ModifierKey.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>

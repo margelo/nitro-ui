@@ -1,5 +1,7 @@
 import type { AnyJSON, HybridObject } from 'nitro-modules'
 
+export type Status = 'ok' | 'failed'
+
 export interface Interop extends HybridObject<{ ios: 'swift' }> {
   title?: string
   echo(value: string): string
@@ -24,6 +26,7 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   mixedCallback(value: (a: string, b: number, c: string) => string): void
   echoObject(value: Interop): Interop
   objectFromJSON(value: AnyJSON): Interop
+  echoStatus(value: Status): Status
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {

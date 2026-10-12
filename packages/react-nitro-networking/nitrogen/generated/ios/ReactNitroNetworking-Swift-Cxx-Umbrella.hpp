@@ -43,6 +43,7 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 #include "JSIConverter+Record_swift__String_swift__String.hpp"
 #include "JSIConverter+ResponseType.hpp"
+#include "SwiftConverter+ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include <NitroModulesCxx/Callback.hpp>

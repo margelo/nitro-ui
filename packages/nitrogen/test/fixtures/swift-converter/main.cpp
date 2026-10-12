@@ -88,6 +88,14 @@ int main() {
   assert(convertedVoidCallback.callAsync("void").isResolved());
   assert(voidCalls == 2);
   testJSCallbacks();
+  for (auto status : {Status::OK, Status::FAILED}) {
+    assert(SwiftConverter<Status>::fromSwift(SwiftConverter<Status>::toSwift(status)) == status);
+  }
+  try {
+    SwiftConverter<Status>::toSwift(static_cast<Status>(99));
+    assert(false);
+  } catch (const std::invalid_argument&) {
+  }
   auto native = InteropTest::createNativeCounter();
   auto counter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(native);
   assert(counter->getText() == "initial");

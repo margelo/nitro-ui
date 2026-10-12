@@ -1,3 +1,4 @@
+import { createSwiftConverter } from './SwiftConverter.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent, toLowerCamelCase } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -161,6 +162,19 @@ ${
   }
   return [
     swiftFile,
+    ...createSwiftConverter(
+      type.name,
+      enumType,
+      type,
+      `return static_cast<${enumType.getCode('c++', { fullyQualified: true })}>(value.getRawValue());`,
+      `
+const auto rawValue = static_cast<int32_t>(value);
+if (${[...new Set(enumType.enumMembers.map((m) => m.value))].map((v) => `rawValue != ${v}`).join(' && ')}) {
+  throw std::invalid_argument("Invalid value for ${enumType.enumName}");
+}
+return SwiftType::fromRawValue(rawValue);
+`.trim()
+    ),
     ...createSwiftJSIConverter({
       name: type.name,
       cppType: cppEnumType,
