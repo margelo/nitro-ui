@@ -100,6 +100,8 @@ Callback converters wrap native functions and reuse JS functions with their runt
 and weak dispatcher. Each resulting callback keeps the usual sync, async, and
 fire-and-forget behavior.
 
+Nitrogen emits `SwiftConverter+Type.hpp` and `.cpp` beside generated Swift types.
+
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
 ```sh

@@ -19,7 +19,8 @@ namespace margelo::nitro::renderer {
   // Properties
 
   std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWindows() {
-    throw std::runtime_error("WindowScene.getWindows: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getWindows_Swift();
+    return SwiftConverter<std::vector<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>>, swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx>>::fromSwift(__result);
   }
 
   swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> HybridWindowSceneSpecSwift::getWindows_Swift() {

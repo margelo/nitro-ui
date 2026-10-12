@@ -1,3 +1,4 @@
+import { createSwiftConverter } from './SwiftConverter.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
@@ -36,13 +37,22 @@ return ${cppWrapperType}::fromUnsafe(${getSwiftPartFunction}(hybridSpec));
 auto hybridSpec = ${cppWrapperType}::getCxxPart(value);
 return ${cppHybridObjectConverter}::toJSI(runtime, hybridSpec);
 `.trim()
-  return createSwiftJSIConverter({
-    name: type.name,
-    cppType: cppWrapperType,
-    forwardDeclaration: type.forwardDeclaration,
-    imports: [],
-    fromJSI: fromJSIBody,
-    toJSI: toJSIBody,
-    canConvert: `return ${cppHybridObjectConverter}::canConvert(runtime, value);`,
-  })
+  return [
+    ...createSwiftConverter(
+      type.name,
+      hybridObjectType,
+      type,
+      `return SwiftType::getCxxPart(value);`,
+      `return SwiftType::fromUnsafe(${getSwiftPartFunction}(value));`
+    ),
+    ...createSwiftJSIConverter({
+      name: type.name,
+      cppType: cppWrapperType,
+      forwardDeclaration: type.forwardDeclaration,
+      imports: [],
+      fromJSI: fromJSIBody,
+      toJSI: toJSIBody,
+      canConvert: `return ${cppHybridObjectConverter}::canConvert(runtime, value);`,
+    }),
+  ]
 }

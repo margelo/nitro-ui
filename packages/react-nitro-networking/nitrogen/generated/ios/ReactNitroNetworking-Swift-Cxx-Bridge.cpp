@@ -10,6 +10,7 @@
 #include <memory>
 #include "HybridResponseSpec.hpp"
 #include "JSIConverter+HybridResponseSpec_cxx.hpp"
+#include "SwiftConverter+HybridResponseSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include "HybridWebSocketSpecSwift.hpp"
 #include "HybridNetworkingSpecSwift.hpp"

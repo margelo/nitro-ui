@@ -6,6 +6,7 @@ final class NativeCounter: HybridCounterSpec {
   func fail() throws { throw RuntimeError("Swift failure") }
   func promise(value: String) throws -> any Promise<String> { .resolved(with: value) }
   func callback(value: any Callback<(String), String>) throws -> String { value.callSync("callback") }
+  func echoObject(value: any HybridCounterSpec) throws -> any HybridCounterSpec { value }
 }
 
 @_expose(Cxx)

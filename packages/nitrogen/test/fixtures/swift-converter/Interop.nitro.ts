@@ -22,6 +22,8 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   countCallback(value: (input: string) => number): void
   stringCallback(value: () => string): void
   mixedCallback(value: (a: string, b: number, c: string) => string): void
+  echoObject(value: Interop): Interop
+  objectFromJSON(value: AnyJSON): Interop
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {
@@ -30,4 +32,5 @@ export interface Counter extends HybridObject<{ ios: 'swift' }> {
   fail(): void
   promise(value: string): Promise<string>
   callback(value: (input: string) => string): string
+  echoObject(value: Counter): Counter
 }

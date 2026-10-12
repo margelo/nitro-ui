@@ -89,7 +89,7 @@ int main() {
   assert(voidCalls == 2);
   testJSCallbacks();
   auto native = InteropTest::createNativeCounter();
-  auto counter = InteropTest::HybridCounterSpec_cxx::getCxxPart(native);
+  auto counter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(native);
   assert(counter->getText() == "initial");
   counter->setText(std::nullopt);
   assert(!counter->getText());
@@ -105,5 +105,8 @@ int main() {
   assert(counter->promise("resolved").await().get() == "resolved");
   auto callback = Callback<std::string(const std::string&)>::make([](const std::string& s) { return s + "!"; });
   assert(counter->callback(callback) == "callback!");
+  auto swiftCounter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::toSwift(counter);
+  assert(SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(swiftCounter) == counter);
+  assert(counter->echoObject(counter) == counter);
   std::cout << "Native Swift converter assertions passed\n";
 }

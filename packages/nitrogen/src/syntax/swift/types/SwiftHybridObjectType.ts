@@ -96,11 +96,11 @@ export class SwiftHybridObjectType
       },
     ]
     if (context === 'implementation') {
-      imports.push(...this.type.getRequiredImports('c++'), {
-        language: 'c++',
-        name: `JSIConverter+${this.name}.hpp`,
-        space: 'user',
-      })
+      imports.push(
+        ...this.type.getRequiredImports('c++'),
+        { language: 'c++', name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+        { language: 'c++', name: `SwiftConverter+${this.name}.hpp`, space: 'user' }
+      )
     }
     return imports
   }

@@ -21,7 +21,8 @@ namespace margelo::nitro::renderer {
   // Methods
 
   std::shared_ptr<HybridViewControllerSpec> HybridApplicationSpecSwift::createViewController() {
-    throw std::runtime_error("Application.createViewController: direct C++ to Swift conversion is not yet implemented");
+    auto __result = createViewController_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridViewControllerSpec_cxx HybridApplicationSpecSwift::createViewController_Swift() {
@@ -33,7 +34,8 @@ namespace margelo::nitro::renderer {
   }
 
   std::shared_ptr<HybridWindowSpec> HybridApplicationSpecSwift::createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) {
-    throw std::runtime_error("Application.createWindow: direct C++ to Swift conversion is not yet implemented");
+    auto __result = createWindow_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpec>>::toSwift(scene), SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>>::toSwift(viewController));
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridWindowSpec_cxx HybridApplicationSpecSwift::createWindow_Swift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ReactNitroRenderer::HybridViewControllerSpec_cxx& viewController) {
@@ -45,7 +47,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
-    throw std::runtime_error("Application.registerRoot: direct C++ to Swift conversion is not yet implemented");
+    registerRoot_Swift(SwiftConverter<Callback<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>(const std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpec>& /* scene */)>>::toSwift(onSceneCreated));
   }
 
   void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {

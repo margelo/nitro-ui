@@ -75,7 +75,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::appendChild(const std::shared_ptr<HybridViewSpec>& child) {
-    throw std::runtime_error("View.appendChild: direct C++ to Swift conversion is not yet implemented");
+    appendChild_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>::toSwift(child));
   }
 
   void HybridViewSpecSwift::appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
@@ -86,7 +86,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) {
-    throw std::runtime_error("View.insertBefore: direct C++ to Swift conversion is not yet implemented");
+    insertBefore_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>::toSwift(child), SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>::toSwift(beforeChild));
   }
 
   void HybridViewSpecSwift::insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild) {
@@ -97,7 +97,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::removeChild(const std::shared_ptr<HybridViewSpec>& child) {
-    throw std::runtime_error("View.removeChild: direct C++ to Swift conversion is not yet implemented");
+    removeChild_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>::toSwift(child));
   }
 
   void HybridViewSpecSwift::removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
