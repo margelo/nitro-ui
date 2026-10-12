@@ -1,4 +1,3 @@
-import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent, toLowerCamelCase } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
@@ -25,8 +24,6 @@ case .${toLowerCamelCase(m.name)}:
 
   const swiftCode = `
 ${createFileMetadataString(`${enumType.enumName}.swift`)}
-
-import ${NitroConfig.current.getIosModuleName()}AppleCxx
 
 /**
  * Represents the JS ${enumType.jsType} \`${enumType.enumName}\`.

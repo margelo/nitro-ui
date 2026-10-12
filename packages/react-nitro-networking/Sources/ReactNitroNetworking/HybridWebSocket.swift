@@ -1,6 +1,7 @@
-import Darwin
-import Foundation
-import NitroModulesAppleSwift
+internal import Darwin
+internal import Foundation
+internal import NitroModulesAppleSwift
+internal import NitroModulesCxx
 
 final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private let task: URLSessionWebSocketTask

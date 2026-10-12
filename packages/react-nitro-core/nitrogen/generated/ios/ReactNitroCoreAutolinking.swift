@@ -5,8 +5,8 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import ReactNitroCoreAppleCxx
+private import NitroModulesAppleSwift
+public import ReactNitroCoreAppleCxx
 
 // TODO: Use empty enums once Swift supports exporting them as namespaces
 //       See: https://github.com/swiftlang/swift/pull/83616

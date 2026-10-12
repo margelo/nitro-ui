@@ -61,6 +61,8 @@ let package = Package(
                 .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
+                .enableUpcomingFeature("InternalImportsByDefault"),
+                .enableUpcomingFeature("MemberImportVisibility"),
                 // Match the relaxed concurrency checking used by the renderer.
                 .swiftLanguageMode(.v5),
                 .unsafeFlags(["-strict-concurrency=minimal"]),

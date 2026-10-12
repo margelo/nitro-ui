@@ -1,4 +1,4 @@
-import Foundation
+internal import Foundation
 
 final class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
   private(set) var redirected = false

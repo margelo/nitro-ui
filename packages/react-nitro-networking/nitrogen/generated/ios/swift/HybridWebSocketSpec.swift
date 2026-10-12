@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
+public import NitroModulesAppleSwift
 
 /// See ``HybridWebSocketSpec``
 public protocol HybridWebSocketSpec_protocol: HybridObject {

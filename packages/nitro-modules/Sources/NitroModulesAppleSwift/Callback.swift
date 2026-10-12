@@ -5,8 +5,6 @@
 //  Created by Marc Rousavy on 20.09.26.
 //
 
-import NitroModulesCxx
-
 /**
  * A borrowed/inline Callback to either JS or native.
  *

@@ -79,6 +79,7 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
+    if (language === 'swift') return []
     if (language !== 'c++') return super.getRequiredImports(language)
     const imports: SourceImport[] = [
       ...this.keyType.getRequiredImports('c++', context),

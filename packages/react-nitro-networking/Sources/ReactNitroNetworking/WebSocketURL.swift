@@ -1,5 +1,5 @@
-import Foundation
-import NitroModulesAppleSwift
+internal import Foundation
+internal import NitroModulesAppleSwift
 
 enum WebSocketURL {
   static func parse(_ value: String) throws -> URL {

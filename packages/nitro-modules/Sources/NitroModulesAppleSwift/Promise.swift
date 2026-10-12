@@ -5,8 +5,6 @@
 //  Created by Marc Rousavy on 15.08.24.
 //
 
-import Foundation
-
 /**
  * Represents a JS `Promise`.
  *

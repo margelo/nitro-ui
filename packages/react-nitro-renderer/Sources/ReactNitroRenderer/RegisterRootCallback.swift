@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-import NitroModulesAppleSwift
-import UIKit
+internal import NitroModulesAppleSwift
+public import UIKit
 
 // TODO: Do we want to put this into something like AppDelegate or SceneDelegate instead? Like "ReactHost" or whatever?
 public struct RegisterRootCallback {

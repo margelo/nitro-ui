@@ -1,9 +1,9 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
-import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
+import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftPromiseType } from './types/SwiftPromiseType.js'
-import { getImportCode } from '../getImportCode.js'
+import { getImportsCode } from '../getImportCode.js'
 
 export function createSwiftPromiseBridge(
   type: SwiftPromiseType
@@ -12,14 +12,17 @@ export function createSwiftPromiseBridge(
   const swiftClassName = type.specializationName
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
 
-  const swiftRequiredImports = [
-    ...promiseType.getRequiredImports('swift').map((i) => getImportCode(i)),
-    'import NitroModulesAppleSwift',
-    'import CxxStdlib',
-    'import Dispatch',
-    `import ${NitroConfig.current.getIosModuleName()}AppleCxx`,
-  ]
-  const swiftImports = swiftRequiredImports.filter(isNotDuplicate)
+  const swiftImports = getImportsCode([
+    { language: 'swift', name: 'NitroModulesAppleSwift', access: 'public' },
+    { language: 'swift', name: 'CxxStdlib', access: 'internal' },
+    { language: 'swift', name: 'Dispatch', access: 'public' },
+    {
+      language: 'swift',
+      name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+      access: 'public',
+    },
+    ...promiseType.getRequiredImports('swift'),
+  ])
 
   const swiftResultType = promiseType.resultingType.getCode('swift')
   const bridgedResultType = type.resultingType
@@ -115,7 +118,7 @@ public static func resolved(with result: ${swiftResultType}) -> Self {
   const swiftCode = `
 ${createFileMetadataString(`${swiftClassName}.swift`)}
 
-${swiftImports.join('\n')}
+${swiftImports}
 
 public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 

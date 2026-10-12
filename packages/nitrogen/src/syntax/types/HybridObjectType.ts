@@ -185,6 +185,7 @@ export class HybridObjectType implements Type {
           imports.push({
             language: 'swift',
             name: this.sourceConfig.getIosModuleName(),
+            access: 'public',
           })
         }
         break

@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 04.06.25.
 //
 
-import Foundation
-import NitroModulesAppleCxx
+public import Foundation
+public import NitroModulesAppleCxx
 
 extension Date {
   /**

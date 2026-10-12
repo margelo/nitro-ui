@@ -5,8 +5,6 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import ReactNitroRendererAppleCxx
-
 /**
  * Represents the JS union `ModifierKey`.
  */

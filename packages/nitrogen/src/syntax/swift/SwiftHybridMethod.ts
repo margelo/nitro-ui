@@ -8,6 +8,7 @@ import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.j
 import { SwiftVoidType } from './types/SwiftVoidType.js'
 import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
+import { getSwiftImports } from './getSwiftImports.js'
 
 export function createSwiftHybridMethod(
   spec: HybridObjectSpec,
@@ -243,7 +244,15 @@ public final func ${method.name}(${swiftParameterDeclarations.join(', ')}) -> ${
 }
 `.trim(),
   ]
+  const publicSwiftTypes = [
+    ...swiftParameterTypes.filter((_, index) => !needsParameterPointers[index]),
+    wrapsResult ? resultType : swiftResultType,
+  ]
   return {
+    swiftImports: [
+      ...getSwiftImports(publicSwiftTypes, 'public'),
+      ...getSwiftImports([swiftResultType, ...swiftParameterTypes], 'internal'),
+    ],
     cppHeaderDeclarations,
     cppMethodImplementations,
     swiftMethodImplementations,

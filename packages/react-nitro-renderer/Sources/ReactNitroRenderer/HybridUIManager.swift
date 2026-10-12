@@ -5,7 +5,7 @@
 //  Created by Hanno Gödecke on 18.09.2026.
 //
 
-import Foundation
+internal import Foundation
 
 class HybridUIManager: HybridUIManagerSpec {
   func createView() throws -> any HybridViewSpec {

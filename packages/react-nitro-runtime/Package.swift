@@ -42,6 +42,8 @@ let package = Package(
                 .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
+                .enableUpcomingFeature("InternalImportsByDefault"),
+                .enableUpcomingFeature("MemberImportVisibility"),
                 .interoperabilityMode(.Cxx),
                 .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
             ]

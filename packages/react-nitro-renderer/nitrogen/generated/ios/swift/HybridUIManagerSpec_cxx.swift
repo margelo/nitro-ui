@@ -4,10 +4,9 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroRendererAppleCxx
-
+internal import NitroModulesAppleSwift
+internal import CxxStdlib
+public import ReactNitroRendererAppleCxx
 
 /**
  * A class implementation that bridges HybridUIManagerSpec over to C++.

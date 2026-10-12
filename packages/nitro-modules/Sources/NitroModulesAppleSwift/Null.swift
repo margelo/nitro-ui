@@ -5,7 +5,7 @@
 //  Created by Marc Rousavy on 10.11.25
 //
 
-import NitroModulesCxx
+public import NitroModulesAppleCxx
 
 /**
  * Represents an explicit `null` from JS.

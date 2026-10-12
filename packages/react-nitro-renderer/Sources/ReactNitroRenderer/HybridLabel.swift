@@ -1,6 +1,6 @@
-import NitroModulesAppleSwift
-import UIKit
-import yoga
+internal import NitroModulesAppleSwift
+internal import UIKit
+internal import yoga
 
 class HybridLabel: HybridLabelSpec, View {
   let view: UILabel

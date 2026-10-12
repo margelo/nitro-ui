@@ -1,4 +1,4 @@
-import UIKit
+internal import UIKit
 
 extension UIColor {
   convenience init(rgba: UInt32) {

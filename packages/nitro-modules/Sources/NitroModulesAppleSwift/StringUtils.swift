@@ -3,9 +3,9 @@
 //  NitroModules
 //
 
-import Foundation
-import NitroModulesAppleCxx
-import SimdUTF
+internal import Foundation
+public import NitroModulesAppleCxx
+internal import SimdUTF
 
 @_expose(Cxx)
 public final class StringUtils {

@@ -5,9 +5,8 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroNetworkingAppleCxx
+internal import NitroModulesAppleSwift
+internal import CxxStdlib
 
 @_expose(Cxx)
 public struct Record_swift__String_swift__String {

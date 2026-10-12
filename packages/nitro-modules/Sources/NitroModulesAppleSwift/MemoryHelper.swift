@@ -5,7 +5,7 @@
 //  Created by Marc Rousavy on 17.12.2024.
 //
 
-import Darwin
+internal import Darwin
 
 public final class MemoryHelper {
   /**

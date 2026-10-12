@@ -65,6 +65,8 @@ let package = Package(
                 .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
+                .enableUpcomingFeature("InternalImportsByDefault"),
+                .enableUpcomingFeature("MemberImportVisibility"),
                 // JS calls UIKit synchronously on the UI thread; relax checking for now.
                 .swiftLanguageMode(.v5),
                 .unsafeFlags(["-strict-concurrency=minimal"]),

@@ -1,4 +1,4 @@
-import UIKit
+internal import UIKit
 
 extension UIColor {
   /// The color packed as 0xRRGGBBAA, or nil if it cannot be converted to RGB.

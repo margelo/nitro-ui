@@ -5,10 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroRendererAppleCxx
-
+public import NitroModulesAppleSwift
+public import ReactNitroRendererAppleCxx
+internal import CxxStdlib
 
 @_expose(Cxx)
 public struct ListenerSubscription {

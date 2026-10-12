@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
+public import NitroModulesAppleSwift
 
 /// See ``HybridUIManagerSpec``
 public protocol HybridUIManagerSpec_protocol: HybridObject {

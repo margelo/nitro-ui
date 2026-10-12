@@ -1,4 +1,4 @@
-import yoga
+public import yoga
 
 public struct YGNode: ~Copyable {
   typealias MeasureFunction = (Float, YGMeasureMode, Float, YGMeasureMode) -> YGSize

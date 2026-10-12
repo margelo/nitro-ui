@@ -54,6 +54,15 @@ export class SwiftResultType implements SwiftType {
     language: Language,
     context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
+    if (language === 'swift') {
+      return [
+        {
+          language: 'swift',
+          name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+          access: 'public',
+        },
+      ]
+    }
     if (language !== 'c++') return []
     return [
       {

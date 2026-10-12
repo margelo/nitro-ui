@@ -4,10 +4,9 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroNetworkingAppleCxx
-import NitroModulesAppleSwift
+internal import NitroModulesAppleSwift
+internal import CxxStdlib
+public import ReactNitroNetworkingAppleCxx
 
 /**
  * A class implementation that bridges HybridWebSocketSpec over to C++.

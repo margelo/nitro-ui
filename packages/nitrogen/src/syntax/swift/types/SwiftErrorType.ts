@@ -1,3 +1,4 @@
+import type { SourceImport } from '../../SourceFile.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { ErrorType } from '../../types/ErrorType.js'
@@ -30,6 +31,13 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
       default:
         return super.getCode(language)
     }
+  }
+
+  override getRequiredImports(language: Language): SourceImport[] {
+    if (language === 'swift') {
+      return [{ language: 'swift', name: 'CxxStdlib', access: 'public' }]
+    }
+    return super.getRequiredImports(language)
   }
 
   get requiredCppHelpers(): CppHelper[] {

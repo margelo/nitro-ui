@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-import NitroModulesAppleSwift
-import Foundation
+internal import NitroModulesAppleSwift
+internal import Foundation
 
 class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes

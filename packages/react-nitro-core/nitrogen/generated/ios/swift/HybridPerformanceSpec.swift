@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
+public import NitroModulesAppleSwift
 
 /// See ``HybridPerformanceSpec``
 public protocol HybridPerformanceSpec_protocol: HybridObject {

@@ -1,5 +1,5 @@
-import NitroModulesAppleSwift
-import Foundation
+internal import NitroModulesAppleSwift
+internal import Foundation
 
 final class HybridNetworking: HybridNetworkingSpec {
   private let session = URLSession(configuration: .default)

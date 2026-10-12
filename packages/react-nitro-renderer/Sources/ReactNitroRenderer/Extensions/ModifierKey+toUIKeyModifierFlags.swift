@@ -5,7 +5,7 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-import UIKit
+internal import UIKit
 
 extension ModifierKey {
   func toUIKeyModifierFlags() -> UIKeyModifierFlags {

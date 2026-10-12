@@ -1,7 +1,7 @@
-import CxxStdlib
-import Foundation
-import NitroModulesAppleSwift
-import ReactNitroRuntimeCxx
+internal import CxxStdlib
+public import Foundation
+internal import NitroModulesAppleSwift
+internal import ReactNitroRuntimeCxx
 
 /// A Hermes runtime with Nitro and the core and renderer HybridObjects installed.
 /// JavaScript runs on the main thread so it can call UIKit synchronously.

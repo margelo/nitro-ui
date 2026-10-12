@@ -5,9 +5,9 @@
 //  Created by Marc Rousavy on 17.07.24.
 //
 
-import CxxStdlib
-import Foundation
-import NitroModulesAppleCxx
+internal import CxxStdlib
+public import Foundation
+public import NitroModulesAppleCxx
 
 public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 

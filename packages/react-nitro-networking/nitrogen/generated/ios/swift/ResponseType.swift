@@ -5,8 +5,6 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import ReactNitroNetworkingAppleCxx
-
 /**
  * Represents the JS union `ResponseType`.
  */

@@ -1,5 +1,5 @@
-import Foundation
-import NitroModulesAppleSwift
+internal import Foundation
+internal import NitroModulesAppleSwift
 
 final class HybridTimers: HybridTimersSpec {
   private let queue = DispatchQueue(label: "com.margelo.nitro.timers")

@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import Dispatch
-import ReactNitroNetworkingAppleCxx
+public import NitroModulesAppleSwift
+internal import CxxStdlib
+public import Dispatch
+public import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_void = margelo.nitro.networking.swift_bridge.Promise_void
 

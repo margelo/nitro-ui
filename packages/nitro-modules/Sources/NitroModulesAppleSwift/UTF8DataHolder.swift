@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 02.10.26.
 //
 
-import Foundation
-import SimdUTF
+public import Foundation
+internal import SimdUTF
 
 /// Accumulates borrowed ASCII and UTF-16 chunks as owned UTF-8 bytes.
 @_expose(Cxx)

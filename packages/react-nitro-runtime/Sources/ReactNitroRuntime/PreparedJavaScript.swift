@@ -1,4 +1,4 @@
-import ReactNitroRuntimeCxx
+internal import ReactNitroRuntimeCxx
 
 /// JavaScript prepared by a runtime for later execution.
 /// Keep the source file unchanged while this value is alive: its contents are memory mapped.

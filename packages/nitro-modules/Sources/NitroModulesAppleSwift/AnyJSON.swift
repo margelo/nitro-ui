@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 02.10.26.
 //
 
-import Foundation
-import NitroModulesAppleCxx
+public import Foundation
+public import NitroModulesAppleCxx
 
 @_expose(Cxx)
 public struct AnyJSON {

@@ -1,5 +1,5 @@
-import Foundation
-import NitroModulesAppleSwift
+internal import Foundation
+internal import NitroModulesAppleSwift
 
 /// All registry state and emissions belong to the socket's serial queue.
 final class WebSocketListeners<Value> {

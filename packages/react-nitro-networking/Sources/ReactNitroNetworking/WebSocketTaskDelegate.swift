@@ -1,4 +1,4 @@
-import Foundation
+internal import Foundation
 
 final class WebSocketTaskDelegate: NSObject, URLSessionWebSocketDelegate {
   weak var socket: HybridWebSocket?

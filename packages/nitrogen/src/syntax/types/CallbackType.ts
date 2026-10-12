@@ -108,6 +108,12 @@ export class CallbackType implements Type {
         language: 'c++',
         declaration: { name: 'functional', space: 'system' },
       })
+    } else if (language === 'swift') {
+      imports.push({
+        language: 'swift',
+        name: 'NitroModulesAppleSwift',
+        access: 'public',
+      })
     }
     return imports
   }

@@ -1,6 +1,6 @@
-import Darwin
-import Foundation
-import NitroModulesAppleSwift
+internal import Darwin
+internal import Foundation
+internal import NitroModulesAppleSwift
 
 final class HybridPerformance: HybridPerformanceSpec {
   private let monotonicOrigin: UInt64

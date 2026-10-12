@@ -1,9 +1,9 @@
-import Foundation
-import NitroModulesAppleSwift
-import QuartzCore
+internal import Foundation
+internal import NitroModulesAppleSwift
+internal import QuartzCore
 
 #if os(macOS)
-  import CoreVideo
+  internal import CoreVideo
 #endif
 
 /// Delivers native display timestamps on the main queue.

@@ -4,10 +4,9 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroCoreAppleCxx
-
+internal import NitroModulesAppleSwift
+internal import CxxStdlib
+public import ReactNitroCoreAppleCxx
 
 /**
  * A class implementation that bridges HybridTimersSpec over to C++.

@@ -44,6 +44,7 @@ export class NullType implements Type {
         imports.push({
           language: language,
           name: 'NitroModulesAppleSwift',
+          access: 'public',
         })
         break
       case 'kotlin':

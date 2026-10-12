@@ -1,6 +1,6 @@
-import Foundation
-import NitroModulesAppleSwift
-import QuartzCore
+internal import Foundation
+internal import NitroModulesAppleSwift
+internal import QuartzCore
 
 /// Owns frame requests separately from the platform display link.
 final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {

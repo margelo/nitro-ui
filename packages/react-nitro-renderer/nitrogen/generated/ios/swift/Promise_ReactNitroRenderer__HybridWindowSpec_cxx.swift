@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import Dispatch
-import ReactNitroRendererAppleCxx
+public import NitroModulesAppleSwift
+internal import CxxStdlib
+public import Dispatch
+public import ReactNitroRendererAppleCxx
 
 public typealias Promise_ReactNitroRenderer__HybridWindowSpec_cxx = margelo.nitro.renderer.swift_bridge.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
 

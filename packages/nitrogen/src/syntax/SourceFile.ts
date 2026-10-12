@@ -51,7 +51,14 @@ export type SourceImport<L extends Language = Language> = L extends 'c++'
        */
       implementation?: { name: string; space: 'user' | 'system' }
     }
-  : { language: L; name: string }
+  : L extends 'swift'
+    ? {
+        language: L
+        name: string
+        /** The widest declaration visibility that may reference this module. */
+        access: 'private' | 'internal' | 'public'
+      }
+    : { language: L; name: string }
 
 type GroupedFiles = Record<SourceFile['platform'], SourceFile[]>
 

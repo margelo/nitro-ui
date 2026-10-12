@@ -1,5 +1,5 @@
-import NitroModulesAppleSwift
-import UIKit
+internal import NitroModulesAppleSwift
+internal import UIKit
 
 final class HybridScreen: HybridScreenSpec {
   private let screen: UIScreen

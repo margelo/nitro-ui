@@ -48,6 +48,7 @@ export class ArrayBufferType implements Type {
         imports.push({
           name: 'NitroModulesAppleSwift',
           language: 'swift',
+          access: 'public',
         })
         break
       case 'kotlin':

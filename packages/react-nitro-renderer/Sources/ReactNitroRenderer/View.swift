@@ -5,9 +5,8 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-import UIKit
-import NitroModulesAppleSwift
-import yoga
+public import UIKit
+internal import NitroModulesAppleSwift
 
 public protocol View: AnyObject {
   associatedtype ViewType: UIView

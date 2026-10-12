@@ -1,5 +1,5 @@
-import NitroModulesAppleSwift
-import UIKit
+internal import NitroModulesAppleSwift
+internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {
   func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {

@@ -5,8 +5,9 @@
 //  Created by Marc Rousavy on 17.07.24.
 //
 
-import Foundation
-import NitroModulesAppleCxx
+public import CxxStdlib
+public import Foundation
+internal import NitroModulesAppleCxx
 
 /// Represents an error that occurred at any point during the application's runtime.
 ///

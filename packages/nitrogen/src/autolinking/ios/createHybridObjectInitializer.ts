@@ -1,4 +1,5 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
+import { getImportsCode } from '../../syntax/getImportCode.js'
 import { createCppHybridObjectRegistration } from '../../syntax/c++/CppHybridObjectRegistration.js'
 import { createFileMetadataString } from '../../syntax/helpers.js'
 import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
@@ -101,11 +102,18 @@ namespace ${namespace} {
 } // namespace ${namespace}
   `.trim()
 
+  const swiftImports = getImportsCode([
+    { language: 'swift', name: 'NitroModulesAppleSwift', access: 'private' },
+    {
+      language: 'swift',
+      name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+      access: 'public',
+    },
+  ])
   const swiftCode = `
 ${createFileMetadataString(`${autolinkingClassName}.swift`)}
 
-import NitroModulesAppleSwift
-import ${NitroConfig.current.getIosModuleName()}AppleCxx
+${swiftImports}
 
 // TODO: Use empty enums once Swift supports exporting them as namespaces
 //       See: https://github.com/swiftlang/swift/pull/83616

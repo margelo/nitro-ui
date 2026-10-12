@@ -53,6 +53,8 @@ let package = Package(
                 .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [
+                .enableUpcomingFeature("InternalImportsByDefault"),
+                .enableUpcomingFeature("MemberImportVisibility"),
                 // Temporarily relax concurrency checking while migrating Promise to Swift 6.
                 .swiftLanguageMode(.v5),
                 .unsafeFlags(["-strict-concurrency=minimal"]),

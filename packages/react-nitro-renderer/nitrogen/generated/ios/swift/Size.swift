@@ -5,10 +5,8 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
-import CxxStdlib
-import ReactNitroRendererAppleCxx
-
+internal import NitroModulesAppleSwift
+internal import CxxStdlib
 
 @_expose(Cxx)
 public struct Size {
