@@ -29,6 +29,7 @@ export class SwiftEnumType extends EnumType implements SwiftType {
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
     return value
   }

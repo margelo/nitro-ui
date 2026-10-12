@@ -37,6 +37,7 @@ export class SwiftVariantType extends VariantType implements SwiftType {
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = true
+  readonly requiresExplicitSwiftTarget = true
   fromSwift(value: string): string {
     return `${this.name}_cxx(${value})`
   }

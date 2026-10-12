@@ -17,6 +17,7 @@ export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
   }
 
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
     return value
   }

@@ -49,6 +49,12 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
 
   readonly canImportFromCpp = true
 
+  get requiresExplicitSwiftTarget(): boolean {
+    return (
+      this.returnType.requiresExplicitSwiftTarget ||
+      this.parameters.some((p) => p.requiresExplicitSwiftTarget)
+    )
+  }
   get needsSwiftConversion(): boolean {
     return true
   }

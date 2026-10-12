@@ -20,6 +20,7 @@ export class SwiftStringType extends StringType implements SwiftType {
   }
 
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
     return value
   }

@@ -27,6 +27,9 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     // https://github.com/swiftlang/swift/issues/76024
     return false
   }
+  get requiresExplicitSwiftTarget(): boolean {
+    return this.wrappingType.requiresExplicitSwiftTarget
+  }
   get needsSwiftConversion(): boolean {
     return this.wrappingType.needsSwiftConversion
   }

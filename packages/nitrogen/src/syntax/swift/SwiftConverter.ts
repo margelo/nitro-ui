@@ -33,9 +33,8 @@ export function createSwiftConverter({
 }: SwiftConverterImplementation): SourceFile[] {
   const converterName = `SwiftConverter+${name}`
   const cppType = type.getCode('c++', { fullyQualified: true })
-  // Structural types can have a different Swift wrapper in each module.
   let specialization: string
-  if (type.kind === 'record' || type.kind === 'variant') {
+  if (swiftType.requiresExplicitSwiftTarget) {
     specialization = `SwiftConverter<${cppType}, ${swiftType.getCode('c++')}>`
   } else {
     specialization = `SwiftConverter<${cppType}>`

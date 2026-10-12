@@ -29,6 +29,9 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
 
   readonly canImportFromCpp = true
 
+  get requiresExplicitSwiftTarget(): boolean {
+    return this.resultingType.requiresExplicitSwiftTarget
+  }
   get needsSwiftConversion(): boolean {
     return true
   }

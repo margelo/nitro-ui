@@ -19,6 +19,11 @@ export interface SwiftType extends Type {
   readonly isReferenceType: boolean
   /** Whether the public Swift API needs conversion to this representation. */
   readonly needsSwiftConversion: boolean
+  /**
+   * Whether the native C++ type can map to multiple Swift representations,
+   * requiring an explicit Swift target in its SwiftConverter specialization.
+   */
+  readonly requiresExplicitSwiftTarget: boolean
   fromSwift(value: string): string
   toSwift(value: string): string
 }

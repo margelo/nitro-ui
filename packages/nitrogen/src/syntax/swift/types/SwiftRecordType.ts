@@ -24,6 +24,8 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   get name(): string {
     return this.specializationName
   }
+  readonly requiresExplicitSwiftTarget = true
+
   get needsSwiftConversion(): boolean {
     return true
   }

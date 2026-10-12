@@ -38,6 +38,8 @@ export class SwiftHybridObjectType
   get moduleName(): string {
     return this.type.sourceConfig.getIosModuleName()
   }
+  readonly requiresExplicitSwiftTarget = false
+
   get needsSwiftConversion(): boolean {
     return true
   }

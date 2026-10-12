@@ -18,6 +18,9 @@ export class SwiftNamedType
   get canImportFromCpp(): boolean {
     return this.type.canImportFromCpp
   }
+  get requiresExplicitSwiftTarget(): boolean {
+    return this.type.requiresExplicitSwiftTarget
+  }
   get needsSwiftConversion(): boolean {
     return this.type.needsSwiftConversion
   }

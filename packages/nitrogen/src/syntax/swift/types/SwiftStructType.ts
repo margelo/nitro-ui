@@ -40,6 +40,7 @@ export class SwiftStructType extends StructType implements SwiftType {
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
     return value
   }

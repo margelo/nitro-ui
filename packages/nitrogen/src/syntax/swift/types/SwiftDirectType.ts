@@ -30,6 +30,8 @@ export class SwiftDirectType implements SwiftType {
   get canImportFromCpp(): boolean {
     return true
   }
+  readonly requiresExplicitSwiftTarget = false
+
   get needsSwiftConversion(): boolean {
     return false
   }
