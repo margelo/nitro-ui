@@ -7,20 +7,23 @@
 
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
-
+#include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <string>
+#include <variant>
+#include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
 
 namespace margelo::nitro {
 
   ReactNitroNetworking::Variant_ArrayBuffer_String_cxx JSIConverter<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    throw std::runtime_error("Variant JSI conversion is not yet implemented");
+    return SwiftConverter<std::variant<ArrayBuffer, std::string>, ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>::toSwift(JSIConverter<std::variant<ArrayBuffer, std::string>>::fromJSI(runtime, value));
   }
 
   jsi::Value JSIConverter<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>::toJSI(jsi::Runtime& runtime, const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& value) {
-    throw std::runtime_error("Variant JSI conversion is not yet implemented");
+    return JSIConverter<std::variant<ArrayBuffer, std::string>>::toJSI(runtime, SwiftConverter<std::variant<ArrayBuffer, std::string>, ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>::fromSwift(value));
   }
 
   bool JSIConverter<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    throw std::runtime_error("Variant JSI conversion is not yet implemented");
+    return JSIConverter<std::variant<ArrayBuffer, std::string>>::canConvert(runtime, value);
   }
 
 } // namespace margelo::nitro

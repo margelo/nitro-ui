@@ -84,10 +84,16 @@ export class SwiftVariantType extends VariantType implements SwiftType {
           }
         )
         if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-          })
+          imports.push(
+            {
+              language,
+              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+            },
+            {
+              language,
+              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+            }
+          )
         }
         break
       case 'swift':
