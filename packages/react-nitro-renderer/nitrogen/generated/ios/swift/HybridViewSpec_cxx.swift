@@ -135,10 +135,10 @@ open class HybridViewSpec_cxx {
 
   // Methods
 
-  public final func getFrame(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getFrame(__resultConsumer: margelo.nitro.SwiftResultConsumer) -> bridge.Result_void {
     do {
       let value = try __implementation.getFrame()
-      __outResult.assumingMemoryBound(to: Frame.self).initialize(to: value)
+      withUnsafePointer(to: value) { __resultConsumer.call($0) }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

@@ -1,7 +1,10 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModulesAppleCxx/SwiftResultConsumer.hpp>
 #include <concepts>
+#include <optional>
+#include <utility>
 
 // The consuming translation unit includes the compiler-generated Swift definitions.
 #ifndef SWIFT_SWIFT_H
@@ -9,6 +12,43 @@
 #endif
 
 namespace margelo::nitro {
+
+/**
+ * Copies a result while Swift lends it, then returns the owning value.
+ * The invoker calls the consumer exactly once on success and returns a successful
+ * Result<void>, or returns an error without calling the consumer.
+ */
+template <typename T, typename Invoker>
+  requires requires(Invoker& invoker, const SwiftResultConsumer& consumer) {
+    { invoker(consumer) } -> std::same_as<Result<void>>;
+  }
+T withSwiftResultConsumer(Invoker&& invoker) {
+  struct State {
+    std::optional<T> result;
+    std::exception_ptr error;
+  } state;
+  SwiftResultConsumer consumer(&state, [](void* context, const void* storage) noexcept {
+    auto& state = *static_cast<State*>(context);
+    try {
+      // Construct T in place without copying a temporary Swift wrapper.
+      struct CopyFromSwift {
+        const void* storage;
+        operator T() const { return NitroModulesAppleSwift::copySwiftValue<T>(storage); }
+      };
+      state.result.emplace(CopyFromSwift{storage});
+    } catch (...) {
+      state.error = std::current_exception();
+    }
+  });
+  auto status = invoker(consumer);
+  if (status.hasError()) [[unlikely]] {
+    std::rethrow_exception(status.error());
+  }
+  if (state.error != nullptr) [[unlikely]] {
+    std::rethrow_exception(state.error);
+  }
+  return std::move(state.result.value());
+}
 
 /**
  * Calls initializer with Swift-owned storage for T. The initializer returns

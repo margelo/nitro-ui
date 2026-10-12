@@ -157,10 +157,10 @@ open class HybridViewControllerSpec_cxx {
     }
   }
 
-  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.swift_bridge.Callback_void, __resultConsumer: margelo.nitro.SwiftResultConsumer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      withUnsafePointer(to: value) { __resultConsumer.call($0) }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

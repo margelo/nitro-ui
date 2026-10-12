@@ -1,6 +1,7 @@
 #pragma once
 
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <NitroModulesAppleCxx/SwiftResultConsumer.hpp>
 #include <functional>
 
 namespace margelo::nitro {

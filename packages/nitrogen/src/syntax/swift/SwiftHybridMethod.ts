@@ -62,15 +62,17 @@ return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
   const needsParameterPointers = swiftParameterTypes.map(
     (type) => !type.canExportToCpp
   )
+  const hasBorrowedParameters = needsParameterPointers.some(Boolean)
   // A class reference can cross the result boundary as an owned opaque pointer.
   const returnsRetainedObject = isThrowing && swiftResultType.isReferenceType
   // Swift cannot import Result<T> while a Swift-native T is incomplete.
-  // Return Result<void> alongside its value buffer; Core constructs Result<T>.
+  // Share its value through Swift storage and return Result<void> for errors.
   const needsResultPointer =
     !swiftResultType.canExportToCpp ||
-    (isThrowing &&
-      !swiftResultType.canImportFromCpp &&
-      !returnsRetainedObject)
+    (isThrowing && !swiftResultType.canImportFromCpp && !returnsRetainedObject)
+  // Return an owning value after the Swift consumer scope has finished.
+  // Borrowed arguments retain the existing Result<T> path to contain errors.
+  const usesResultConsumer = needsResultPointer && !hasBorrowedParameters
   const wrapsResult =
     isThrowing ||
     needsResultPointer ||
@@ -96,11 +98,13 @@ return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
       ? `__${p.type.escapedName}Pointer`
       : p.type.escapedName
   )
-  if (needsResultPointer) cppArguments.push('__outResult')
+  if (needsResultPointer) {
+    cppArguments.push(usesResultConsumer ? '__resultConsumer' : '__outResult')
+  }
   let cppSwiftInvocation = `_swiftPart.${method.name}(${cppArguments.join(', ')})`
   if (needsResultPointer) {
     cppSwiftInvocation = `
-withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
+${usesResultConsumer ? 'withSwiftResultConsumer' : 'withSwiftResult'}<${swiftResultType.getCode('c++')}>([&](${usesResultConsumer ? 'const SwiftResultConsumer& __resultConsumer' : 'void* __outResult'}) {
   return ${cppSwiftInvocation};
 })
 `.trim()
@@ -136,12 +140,12 @@ std::optional<${cppResultType}> __result;
 ${cppBorrowedInvocation}
 `.trim()
     cppResultAccess = '__result->'
-  } else if (wrapsResult) {
+  } else if (wrapsResult && !usesResultConsumer) {
     cppMethodBody = `auto __result = ${cppSwiftInvocation};`
   } else {
     cppMethodBody = `return ${cppSwiftInvocation};`
   }
-  if (wrapsResult) {
+  if (wrapsResult && !usesResultConsumer) {
     cppMethodBody = `
 ${cppMethodBody}
 if (${cppResultAccess}hasError()) [[unlikely]] {
@@ -184,7 +188,11 @@ return std::move(${cppResultAccess}value());
       : p.getCode('swift')
   )
   if (needsResultPointer) {
-    swiftParameterDeclarations.push('__outResult: UnsafeMutableRawPointer')
+    swiftParameterDeclarations.push(
+      usesResultConsumer
+        ? '__resultConsumer: margelo.nitro.SwiftResultConsumer'
+        : '__outResult: UnsafeMutableRawPointer'
+    )
   }
   const swiftArguments = method.parameters.map((parameter, index) => {
     const swiftParameterType = swiftParameterTypes[index]!
@@ -220,7 +228,7 @@ return std::move(${cppResultAccess}value());
     if (needsResultPointer) {
       swiftMethodBody = `
 ${swiftMethodBody}
-__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift')}.self).initialize(to: ${swiftConvertedResult})
+${usesResultConsumer ? `withUnsafePointer(to: ${swiftConvertedResult}) { __resultConsumer.call($0) }` : `__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift')}.self).initialize(to: ${swiftConvertedResult})`}
 `.trim()
     } else if (wrapsResult) {
       swiftMethodBody = `

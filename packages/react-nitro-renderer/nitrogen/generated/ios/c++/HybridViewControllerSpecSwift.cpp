@@ -68,13 +68,9 @@ namespace margelo::nitro::renderer {
   }
 
   ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    auto __result = withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
-      return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
+    return withSwiftResultConsumer<ReactNitroRenderer::ListenerSubscription>([&](const SwiftResultConsumer& __resultConsumer) {
+      return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __resultConsumer);
     });
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return std::move(__result.value());
   }
 
   void HybridViewControllerSpecSwift::loadHybridMethods() {
