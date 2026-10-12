@@ -7,6 +7,11 @@ final class NativeCounter: HybridCounterSpec {
   func promise(value: String) throws -> any Promise<String> { .resolved(with: value) }
   func callback(value: any Callback<(String), String>) throws -> String { value.callSync("callback") }
   func echoObject(value: any HybridCounterSpec) throws -> any HybridCounterSpec { value }
+  func echoStatus(value: Status) throws -> Status { value }
+  func echoRecord(value: Dictionary<String, Double>) throws -> Dictionary<String, Double> { value }
+  func echoNativeFields(value: NativeFields) throws -> NativeFields { value }
+  func echoVariant(value: Variant_String_Double) throws -> Variant_String_Double { value }
+  func bufferVariant(value: Variant_ArrayBuffer_String) throws -> Variant_ArrayBuffer_String { value }
 }
 
 @_expose(Cxx)

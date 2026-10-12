@@ -145,5 +145,14 @@ int main() {
   auto swiftCounter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::toSwift(counter);
   assert(SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(swiftCounter) == counter);
   assert(counter->echoObject(counter) == counter);
+  assert(counter->echoStatus(Status::FAILED) == Status::FAILED);
+  assert(counter->echoRecord(record) == record);
+  assert(counter->echoRecord({}).empty());
+  assert(counter->echoNativeFields(fields) == fields);
+  for (const Variant& variant : {Variant("native"), Variant(84.0)}) {
+    assert(counter->echoVariant(variant) == variant);
+  }
+  assert(counter->bufferVariant(bufferVariant) == bufferVariant);
+  assert(counter->bufferVariant(BufferVariant("buffer alternative")) == BufferVariant("buffer alternative"));
   std::cout << "Native Swift converter assertions passed\n";
 }

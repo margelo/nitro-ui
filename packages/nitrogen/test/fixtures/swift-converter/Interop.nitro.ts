@@ -53,4 +53,9 @@ export interface Counter extends HybridObject<{ ios: 'swift' }> {
   promise(value: string): Promise<string>
   callback(value: (input: string) => string): string
   echoObject(value: Counter): Counter
+  echoStatus(value: Status): Status
+  echoRecord(value: Record<string, number>): Record<string, number>
+  echoNativeFields(value: NativeFields): NativeFields
+  echoVariant(value: string | number): string | number
+  bufferVariant(value: ArrayBuffer | string): ArrayBuffer | string
 }
