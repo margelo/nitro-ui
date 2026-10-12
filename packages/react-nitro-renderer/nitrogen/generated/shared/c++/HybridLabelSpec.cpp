@@ -6,6 +6,8 @@
 ///
 
 #include "HybridLabelSpec.hpp"
+#include <string>
+#include <optional>
 
 namespace margelo::nitro::renderer {
 

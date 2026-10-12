@@ -22,7 +22,10 @@ export function createCppHybridObjectRegistration({
 }: Props): CppHybridObjectRegistration {
   return {
     requiredImports: [
-      { name: `${cppClassName}.hpp`, language: 'c++', space: 'user' },
+      {
+        language: 'c++',
+        declaration: { name: `${cppClassName}.hpp`, space: 'user' },
+      },
     ],
     cppCode: `
 HybridObjectRegistry::registerHybridObjectConstructor(

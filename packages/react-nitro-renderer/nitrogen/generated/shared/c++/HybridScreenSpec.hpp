@@ -7,9 +7,6 @@
 
 #pragma once
 
-// Forward declaration of `Size` to properly resolve imports.
-namespace margelo::nitro::renderer { struct Size; }
-
 #include <NitroModulesCxx/HybridObject.hpp>
 #include "Size.hpp"
 

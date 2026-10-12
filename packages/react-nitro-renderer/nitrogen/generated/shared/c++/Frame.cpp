@@ -6,7 +6,6 @@
 ///
 
 #include "Frame.hpp"
-
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 

@@ -133,6 +133,17 @@ export class HybridObjectType implements Type {
     return this.sourceConfig.getIosModuleName()
   }
 
+  getCppHeader(): { name: string; space: 'user' | 'system' } {
+    const { HybridTSpec } = getHybridObjectName(this.hybridObjectName)
+    if (this.sourceConfig.isExternalConfig) {
+      return {
+        name: `${this.getExternalCxxImportName()}/${HybridTSpec}.hpp`,
+        space: 'system',
+      }
+    }
+    return { name: `${HybridTSpec}.hpp`, space: 'user' }
+  }
+
   getRequiredImports(language: Language): SourceImport[] {
     const name = getHybridObjectName(this.hybridObjectName)
     const cxxNamespace = this.sourceConfig.getCxxNamespace('c++')
@@ -142,33 +153,19 @@ export class HybridObjectType implements Type {
       case 'c++': {
         imports.push({
           language: 'c++',
-          name: 'memory',
-          space: 'system',
+          declaration: { name: 'memory', space: 'system' },
         })
-        if (this.sourceConfig.isExternalConfig) {
-          const cxxImport = this.getExternalCxxImportName()
-          imports.push({
-            name: `${cxxImport}/${name.HybridTSpec}.hpp`,
+        imports.push({
+          language: 'c++',
+          declaration: {
             forwardDeclaration: getForwardDeclaration(
               'class',
               name.HybridTSpec,
               cxxNamespace
             ),
-            language: 'c++',
-            space: 'system',
-          })
-        } else {
-          imports.push({
-            name: `${name.HybridTSpec}.hpp`,
-            forwardDeclaration: getForwardDeclaration(
-              'class',
-              name.HybridTSpec,
-              cxxNamespace
-            ),
-            language: 'c++',
-            space: 'user',
-          })
-        }
+          },
+          implementation: this.getCppHeader(),
+        })
         break
       }
       case 'kotlin': {
@@ -179,7 +176,6 @@ export class HybridObjectType implements Type {
               'java/kotlin',
               name.HybridTSpec
             ),
-            space: 'system',
           })
         }
         break
@@ -189,7 +185,6 @@ export class HybridObjectType implements Type {
           imports.push({
             language: 'swift',
             name: this.sourceConfig.getIosModuleName(),
-            space: 'system',
           })
         }
         break

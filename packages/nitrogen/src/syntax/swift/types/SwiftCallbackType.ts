@@ -97,7 +97,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
 
   override getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     if (language !== 'c++') return super.getRequiredImports(language)
     return [
@@ -105,8 +105,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
       ...this.parameters.flatMap((p) => p.getRequiredImports('c++', context)),
       {
         language: 'c++',
-        name: 'NitroModulesCxx/Callback.hpp',
-        space: 'system',
+        declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
       },
     ]
   }
@@ -126,7 +125,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
       {
         header: {
           code: `using ${alias} = ${this.getCode('c++')};`,
-          requiredImports: this.getRequiredImports('c++', 'header'),
+          requiredImports: this.getRequiredImports('c++', 'declaration'),
         },
       },
     ]
@@ -219,7 +218,10 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
 }`,
         requiredImports: [
           ...imports,
-          { language: 'c++', name: 'optional', space: 'system' },
+          {
+            language: 'c++',
+            declaration: { name: 'optional', space: 'system' },
+          },
         ],
       },
     })

@@ -28,14 +28,12 @@ export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
     ),
     {
       name: 'com.margelo.nitro.core.HybridObject',
-      space: 'system',
       language: 'kotlin',
     },
   ]
   if (spec.isHybridView) {
     extraImports.push({
       name: 'com.margelo.nitro.views.HybridView',
-      space: 'system',
       language: 'kotlin',
     })
   }

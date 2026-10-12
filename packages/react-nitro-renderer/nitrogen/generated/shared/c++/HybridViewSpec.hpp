@@ -7,16 +7,12 @@
 
 #pragma once
 
-// Forward declaration of `Frame` to properly resolve imports.
-namespace margelo::nitro::renderer { struct Frame; }
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <optional>
 #include "Frame.hpp"
 #include <memory>
-#include "HybridViewSpec.hpp"
+// Forward declaration of `HybridViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewSpec; }
 
 namespace margelo::nitro::renderer {
 

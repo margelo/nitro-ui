@@ -7,12 +7,9 @@
 #pragma once
 
 #include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesAppleCxx/Result.hpp>
-#include <NitroModulesCxx/Promise.hpp>
-#include <memory>
-
 // Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
+#include <NitroModulesAppleCxx/Result.hpp>
 namespace swift { class String; }
 // Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
@@ -20,6 +17,8 @@ namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
+#include <NitroModulesCxx/Promise.hpp>
+#include <memory>
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
 // Forward declaration of `HybridLoggerSpec` to properly resolve imports.

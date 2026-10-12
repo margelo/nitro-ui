@@ -45,8 +45,7 @@ export class TupleType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'tuple',
-        space: 'system',
+        declaration: { name: 'tuple', space: 'system' },
       })
     }
     return imports

@@ -113,7 +113,7 @@ data class ${structType.structName}(
     .flatMap((p) => getReferencedTypes(p))
     .map((t) => new KotlinCxxBridgedType(t))
     .flatMap((t) => t.getRequiredImports('c++'))
-  const includes = imports
+  const implementationIncludes = imports
     .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
     .sort()
@@ -125,8 +125,6 @@ ${createFileMetadataString(`J${structType.structName}.hpp`)}
 
 #include <fbjni/fbjni.h>
 #include "${structType.declarationFile.name}"
-
-${includes.join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -162,6 +160,8 @@ namespace ${cxxNamespace} {
 ${createFileMetadataString(`J${structType.structName}.cpp`)}
 
 #include "J${structType.structName}.hpp"
+
+${implementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 

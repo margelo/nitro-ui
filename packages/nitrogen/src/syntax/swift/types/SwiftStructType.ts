@@ -71,23 +71,21 @@ export class SwiftStructType extends StructType implements SwiftType {
 
   override getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     if (language !== 'c++') return super.getRequiredImports(language)
     const imports: SourceImport[] = [
       ...this.properties.flatMap((p) => p.getRequiredImports('c++', context)),
       {
         language: 'c++',
-        name: `${this.moduleName}-Swift.h`,
-        space: 'user',
-        forwardDeclaration: this.forwardDeclaration,
+        declaration: { forwardDeclaration: this.forwardDeclaration },
+        implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
       },
     ]
     if (context === 'implementation') {
       imports.push({
         language: 'c++',
-        name: `JSIConverter+${this.name}.hpp`,
-        space: 'user',
+        declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
       })
     }
     return imports

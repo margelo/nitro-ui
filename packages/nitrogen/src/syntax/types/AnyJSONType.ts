@@ -35,23 +35,20 @@ export class AnyJSONType implements Type {
     switch (language) {
       case 'c++':
         imports.push({
-          name: 'NitroModulesCxx/AnyJSON.hpp',
           language: 'c++',
-          space: 'system',
+          declaration: { name: 'NitroModulesCxx/AnyJSON.hpp', space: 'system' },
         })
         break
       case 'swift':
         imports.push({
           name: 'NitroModulesAppleSwift',
           language: 'swift',
-          space: 'system',
         })
         break
       case 'kotlin':
         imports.push({
           name: 'com.margelo.nitro.core.AnyJSON',
           language: 'kotlin',
-          space: 'system',
         })
         break
     }

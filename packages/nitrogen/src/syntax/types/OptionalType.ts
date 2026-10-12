@@ -60,8 +60,7 @@ export class OptionalType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'optional',
-        space: 'system',
+        declaration: { name: 'optional', space: 'system' },
       })
     }
     return imports

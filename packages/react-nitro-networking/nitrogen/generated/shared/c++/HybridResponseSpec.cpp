@@ -6,6 +6,11 @@
 ///
 
 #include "HybridResponseSpec.hpp"
+#include <string>
+#include <unordered_map>
+#include "ResponseType.hpp"
+#include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesCxx/Promise.hpp>
 
 namespace margelo::nitro::networking {
 

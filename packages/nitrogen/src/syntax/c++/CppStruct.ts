@@ -68,38 +68,48 @@ export function createCppStruct(
   }
 
   // Get C++ includes for each extra-file we need to include
-  const includedTypes: SourceImport[] = [
+  const includedTypes = properties.flatMap((r) => r.getRequiredImports('c++'))
+  const declarationImports: SourceImport[] = [
     {
       language: 'c++',
-      name: 'NitroModulesCxx/JSIConverter.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/JSIConverter.hpp',
+        space: 'system',
+      },
     },
     {
       language: 'c++',
-      name: 'NitroModulesCxx/NitroDefines.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/NitroDefines.hpp',
+        space: 'system',
+      },
     },
-    ...properties.flatMap((r) => r.getRequiredImports('c++')),
+    ...includedTypes,
   ]
   const implementationImports: SourceImport[] = [
     {
       language: 'c++',
-      name: 'NitroModulesCxx/JSIHelpers.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/JSIHelpers.hpp',
+        space: 'system',
+      },
     },
     {
       language: 'c++',
-      name: 'NitroModulesCxx/PropNameIDCache.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/PropNameIDCache.hpp',
+        space: 'system',
+      },
     },
+    ...includedTypes,
   ]
-  const cppForwardDeclarations = includedTypes
-    .map((i) => i.forwardDeclaration)
-    .filter((v) => v != null)
+  const cppDeclarationIncludes = declarationImports
+    .map((i) => getImportCode(i, 'declaration'))
     .filter(isNotDuplicate)
-  const cppExtraIncludes = includedTypes
-    .map((i) => getImportCode(i, 'implementation'))
-    .filter(isNotDuplicate)
+  const cppImplementationIncludes = [
+    `#include "${typename}.hpp"`,
+    ...implementationImports.map((i) => getImportCode(i, 'implementation')),
+  ].filter(isNotDuplicate)
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
 
   const cppCode = `
@@ -107,9 +117,7 @@ ${createFileMetadataString(`${typename}.hpp`)}
 
 #pragma once
 
-${cppForwardDeclarations.join('\n')}
-
-${cppExtraIncludes.join('\n')}
+${cppDeclarationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -145,9 +153,7 @@ namespace margelo::nitro {
   const cppImplementationCode = `
 ${createFileMetadataString(`${typename}.cpp`)}
 
-#include "${typename}.hpp"
-
-${implementationImports.map((i) => getImportCode(i, 'implementation')).join('\n')}
+${cppImplementationIncludes.join('\n')}
 
 namespace margelo::nitro {
 

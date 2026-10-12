@@ -6,21 +6,16 @@
 ///
 #pragma once
 
-#include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesAppleCxx/Result.hpp>
-#include <memory>
-#include <NitroModulesCxx/Promise.hpp>
-#include "HybridLabelSpec.hpp"
-#include "HybridViewSpec.hpp"
-
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 // Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
+#include <NitroModulesCxx/Callback.hpp>
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
+#include <NitroModulesAppleCxx/Result.hpp>
 namespace swift { class String; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace ReactNitroRenderer { class Frame; }
@@ -38,12 +33,14 @@ namespace ReactNitroRenderer { class HybridUIManagerSpec_cxx; }
 namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
+#include <memory>
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
 // Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
+#include <NitroModulesCxx/Promise.hpp>
 // Forward declaration of `HybridApplicationSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
@@ -99,7 +96,7 @@ namespace margelo::nitro::renderer::swift_bridge {
   inline std__weak_ptr_HybridLabelSpec_ weakify_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
   std__shared_ptr_HybridLabelSpec_ create_std__shared_ptr_HybridLabelSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value);
-  inline std::shared_ptr<HybridViewSpec> upcast_Label_to_View(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
+  std::shared_ptr<HybridViewSpec> upcast_Label_to_View(const std__shared_ptr_HybridLabelSpec_& value);
   using std__shared_ptr_HybridScreenSpec_ = std::shared_ptr<HybridScreenSpec>;
   using std__weak_ptr_HybridScreenSpec_ = std::weak_ptr<HybridScreenSpec>;
   inline std__weak_ptr_HybridScreenSpec_ weakify_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value) { return value; }

@@ -38,18 +38,21 @@ export class AnyHybridObjectType implements Type {
         imports.push(
           {
             language: 'c++',
-            name: 'memory',
-            space: 'system',
+            declaration: { name: 'memory', space: 'system' },
           },
           {
-            name: `NitroModulesCxx/HybridObject.hpp`,
-            forwardDeclaration: getForwardDeclaration(
-              'class',
-              'HybridObject',
-              'margelo::nitro'
-            ),
             language: 'c++',
-            space: 'system',
+            declaration: {
+              forwardDeclaration: getForwardDeclaration(
+                'class',
+                'HybridObject',
+                'margelo::nitro'
+              ),
+            },
+            implementation: {
+              name: `NitroModulesCxx/HybridObject.hpp`,
+              space: 'system',
+            },
           }
         )
         break

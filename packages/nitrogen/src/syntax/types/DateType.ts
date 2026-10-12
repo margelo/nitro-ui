@@ -36,9 +36,8 @@ export class DateType implements Type {
     const imports: SourceImport[] = []
     if (language === 'c++') {
       imports.push({
-        name: 'chrono',
         language: 'c++',
-        space: 'system',
+        declaration: { name: 'chrono', space: 'system' },
       })
     }
     return imports

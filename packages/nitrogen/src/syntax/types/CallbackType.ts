@@ -102,13 +102,11 @@ export class CallbackType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'NitroModulesCxx/Callback.hpp',
-        space: 'system',
+        declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
       })
       imports.push({
         language: 'c++',
-        name: 'functional',
-        space: 'system',
+        declaration: { name: 'functional', space: 'system' },
       })
     }
     return imports

@@ -9,7 +9,7 @@ export interface SwiftType extends Type {
   /** Header imports may forward-declare types; implementations need their definitions. */
   getRequiredImports(
     language: Language,
-    context?: 'header' | 'implementation'
+    context?: 'declaration' | 'implementation'
   ): SourceImport[]
   /** Whether Swift can import this C++ representation directly. */
   readonly canImportFromCpp: boolean

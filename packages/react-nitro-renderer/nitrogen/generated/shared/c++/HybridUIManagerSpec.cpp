@@ -6,6 +6,9 @@
 ///
 
 #include "HybridUIManagerSpec.hpp"
+#include <memory>
+#include "HybridViewSpec.hpp"
+#include "HybridLabelSpec.hpp"
 
 namespace margelo::nitro::renderer {
 

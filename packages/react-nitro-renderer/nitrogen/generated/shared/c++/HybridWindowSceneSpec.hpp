@@ -7,12 +7,10 @@
 
 #pragma once
 
-// Forward declaration of `HybridWindowSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridWindowSpec; }
-
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <memory>
-#include "HybridWindowSpec.hpp"
+// Forward declaration of `HybridWindowSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridWindowSpec; }
 #include <vector>
 
 namespace margelo::nitro::renderer {

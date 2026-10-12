@@ -182,11 +182,19 @@ ${bridge.asJniReferenceType('local')} ${namespace}::${innerName}::getValue() con
     `.trim()
   })
 
-  const includes = new KotlinCxxBridgedType(variant)
-    .getRequiredImports('c++')
-    .filter((i) => i.name !== `J${kotlinName}.hpp`)
-    .map((i) => getImportCode(i, 'implementation'))
+  const imports = [
+    ...variant.getRequiredImports('c++'),
+    ...variant.variants.flatMap((type) =>
+      new KotlinCxxBridgedType(type).getRequiredImports('c++')
+    ),
+  ]
+  const declarationIncludes = imports
+    .map((i) => getImportCode(i, 'declaration'))
     .filter(isNotDuplicate)
+  const implementationIncludes = [
+    `#include "J${kotlinName}.hpp"`,
+    ...imports.map((i) => getImportCode(i, 'implementation')),
+  ].filter(isNotDuplicate)
 
   const fbjniHeaderCode = `
 ${createFileMetadataString(`J${kotlinName}.hpp`)}
@@ -196,7 +204,7 @@ ${createFileMetadataString(`J${kotlinName}.hpp`)}
 #include <fbjni/fbjni.h>
 #include <variant>
 
-${includes.join('\n')}
+${declarationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -224,7 +232,7 @@ namespace ${cxxNamespace} {
   const fbjniImplementationCode = `
 ${createFileMetadataString(`J${kotlinName}.cpp`)}
 
-#include "J${kotlinName}.hpp"
+${implementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
   ${indent(cppCreateImplementations.join('\n\n'), '  ')}

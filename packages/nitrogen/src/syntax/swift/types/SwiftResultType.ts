@@ -44,7 +44,7 @@ export class SwiftResultType implements SwiftType {
       {
         header: {
           code: `using ${this.specializationName} = ${this.getCode('c++')};`,
-          requiredImports: this.getRequiredImports('c++', 'header'),
+          requiredImports: this.getRequiredImports('c++', 'declaration'),
         },
       },
     ]
@@ -52,14 +52,16 @@ export class SwiftResultType implements SwiftType {
 
   getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     if (language !== 'c++') return []
     return [
       {
         language: 'c++',
-        space: 'system',
-        name: 'NitroModulesAppleCxx/Result.hpp',
+        declaration: {
+          name: 'NitroModulesAppleCxx/Result.hpp',
+          space: 'system',
+        },
       },
       ...this.payload.getRequiredImports('c++', context),
     ]

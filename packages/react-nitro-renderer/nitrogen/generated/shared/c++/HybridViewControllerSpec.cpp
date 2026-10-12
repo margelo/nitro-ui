@@ -6,6 +6,14 @@
 ///
 
 #include "HybridViewControllerSpec.hpp"
+#include <memory>
+#include "HybridViewSpec.hpp"
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
+#include "ListenerSubscription.hpp"
+#include <string>
+#include "ModifierKey.hpp"
+#include <vector>
 
 namespace margelo::nitro::renderer {
 

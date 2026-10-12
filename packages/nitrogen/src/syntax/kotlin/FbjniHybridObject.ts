@@ -1,5 +1,4 @@
 import { indent } from '../../utils.js'
-import { getForwardDeclaration } from '../c++/getForwardDeclaration.js'
 import { getAllTypes } from '../getAllTypes.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
@@ -62,7 +61,7 @@ export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
     cxxPartBaseClass = `${baseTypename}::CxxPart`
     constructorCalls.push(`${baseTypename}(javaPart)`)
   }
-  const cppImports: SourceImport[] = []
+  const cppImports: SourceImport<'c++'>[] = []
   for (const base of spec.baseTypes) {
     const { JHybridTSpec } = getHybridObjectName(base.name)
 
@@ -71,13 +70,10 @@ export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
       : `${JHybridTSpec}.hpp`
     cppImports.push({
       language: 'c++',
-      name: headerName,
-      space: base.config.isExternalConfig ? 'system' : 'user',
-      forwardDeclaration: getForwardDeclaration(
-        'class',
-        JHybridTSpec,
-        base.config.getCxxNamespace('c++')
-      ),
+      declaration: {
+        name: headerName,
+        space: base.config.isExternalConfig ? 'system' : 'user',
+      },
     })
   }
 
@@ -90,11 +86,7 @@ ${createFileMetadataString(`${name.HybridTSpec}.hpp`)}
 #include <fbjni/fbjni.h>
 #include "${name.HybridTSpec}.hpp"
 
-${cppImports
-  .map((i) => i.forwardDeclaration)
-  .filter((f) => f != null)
-  .join('\n')}
-${cppImports.map((i) => getImportCode(i, 'implementation')).join('\n')}
+${cppImports.map((i) => getImportCode(i, 'declaration')).join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -149,9 +141,8 @@ namespace ${cxxNamespace} {
     namespace: cxxNamespace,
     className: `${name.JHybridTSpec}::CxxPart`,
     import: {
-      name: `${name.JHybridTSpec}.hpp`,
-      space: 'user',
       language: 'c++',
+      declaration: { name: `${name.JHybridTSpec}.hpp`, space: 'user' },
     },
   })
 
@@ -167,22 +158,15 @@ namespace ${cxxNamespace} {
     .map((t) => new KotlinCxxBridgedType(t))
     .flatMap((t) => t.getRequiredImports('c++'))
     .filter((i) => i != null)
-  const cppIncludes = jniImports
-    .map((i) => getImportCode(i, 'implementation'))
-    .filter(isNotDuplicate)
-  const cppForwardDeclarations = jniImports
-    .map((i) => i.forwardDeclaration)
-    .filter((d) => d != null)
-    .filter(isNotDuplicate)
+  const cppImplementationIncludes = [
+    `#include "${name.JHybridTSpec}.hpp"`,
+    ...jniImports.map((i) => getImportCode(i, 'implementation')),
+  ].filter(isNotDuplicate)
 
   const cppImplCode = `
 ${createFileMetadataString(`${name.JHybridTSpec}.cpp`)}
 
-#include "${name.JHybridTSpec}.hpp"
-
-${cppForwardDeclarations.join('\n')}
-
-${cppIncludes.join('\n')}
+${cppImplementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 

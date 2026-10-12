@@ -7,9 +7,6 @@
 
 #pragma once
 
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace margelo::nitro::networking { struct ListenerSubscription; }
-
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>

@@ -55,8 +55,7 @@ export class RecordType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'unordered_map',
-        space: 'system',
+        declaration: { name: 'unordered_map', space: 'system' },
       })
     }
     return imports

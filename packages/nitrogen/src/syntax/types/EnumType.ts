@@ -135,14 +135,15 @@ export class EnumType implements Type {
     if (language === 'c++') {
       const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
       imports.push({
-        name: this.declarationFile.name,
-        language: this.declarationFile.language,
-        forwardDeclaration: getForwardDeclaration(
-          'enum class',
-          this.enumName,
-          cxxNamespace
-        ),
-        space: 'user',
+        language: 'c++',
+        declaration: {
+          forwardDeclaration: getForwardDeclaration(
+            'enum class',
+            this.enumName,
+            cxxNamespace
+          ),
+        },
+        implementation: { name: this.declarationFile.name, space: 'user' },
       })
     }
     return imports

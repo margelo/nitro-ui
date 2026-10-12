@@ -82,66 +82,69 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           const enumType = getTypeAs(this.type, EnumType)
           imports.push({
             language: 'c++',
-            name: `J${enumType.enumName}.hpp`,
-            space: 'user',
+            declaration: { name: `J${enumType.enumName}.hpp`, space: 'user' },
           })
           break
         case 'struct':
           const structType = getTypeAs(this.type, StructType)
           imports.push({
             language: 'c++',
-            name: `J${structType.structName}.hpp`,
-            space: 'user',
+            declaration: {
+              name: `J${structType.structName}.hpp`,
+              space: 'user',
+            },
           })
           break
         case 'callback':
           const callbackType = getTypeAs(this.type, CallbackType)
           imports.push({
             language: 'c++',
-            name: `J${callbackType.specializationName}.hpp`,
-            space: 'user',
+            declaration: {
+              name: `J${callbackType.specializationName}.hpp`,
+              space: 'user',
+            },
           })
           imports.push({
             language: 'c++',
-            name: `NitroModules/JNICallable.hpp`,
-            space: 'system',
+            declaration: {
+              name: `NitroModules/JNICallable.hpp`,
+              space: 'system',
+            },
           })
           break
         case 'null':
           imports.push({
             language: 'c++',
-            name: `NitroModules/JNull.hpp`,
-            space: 'system',
+            declaration: { name: `NitroModules/JNull.hpp`, space: 'system' },
           })
           break
         case 'array-buffer':
           imports.push({
             language: 'c++',
-            name: 'NitroModules/JArrayBuffer.hpp',
-            space: 'system',
+            declaration: {
+              name: 'NitroModules/JArrayBuffer.hpp',
+              space: 'system',
+            },
           })
           break
         case 'promise':
           imports.push({
             language: 'c++',
-            name: 'NitroModules/JPromise.hpp',
-            space: 'system',
+            declaration: { name: 'NitroModules/JPromise.hpp', space: 'system' },
           })
           const promiseType = getTypeAs(this.type, PromiseType)
           if (promiseType.resultingType.kind === 'void') {
             // Promise<void> uses JUnit
             imports.push({
               language: 'c++',
-              name: 'NitroModules/JUnit.hpp',
-              space: 'system',
+              declaration: { name: 'NitroModules/JUnit.hpp', space: 'system' },
             })
           }
           break
         case 'date':
           imports.push({
             language: 'c++',
-            name: 'NitroModules/JInstant.hpp',
-            space: 'system',
+            declaration: { name: 'NitroModules/JInstant.hpp', space: 'system' },
           })
           break
         case 'variant':
@@ -149,8 +152,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           const variantName = variantType.getAliasName('kotlin')
           imports.push({
             language: 'c++',
-            name: `J${variantName}.hpp`,
-            space: 'user',
+            declaration: { name: `J${variantName}.hpp`, space: 'user' },
           })
           break
         case 'hybrid-object': {
@@ -160,15 +162,16 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             // It's an externally imported type
             imports.push({
               language: 'c++',
-              name: `${hybridObjectType.sourceConfig.getAndroidCxxLibName()}/${name.JHybridTSpec}.hpp`,
-              space: 'system',
+              declaration: {
+                name: `${hybridObjectType.sourceConfig.getAndroidCxxLibName()}/${name.JHybridTSpec}.hpp`,
+                space: 'system',
+              },
             })
           } else {
             // It's our custom type
             imports.push({
               language: 'c++',
-              name: `${name.JHybridTSpec}.hpp`,
-              space: 'user',
+              declaration: { name: `${name.JHybridTSpec}.hpp`, space: 'user' },
             })
           }
           break

@@ -175,11 +175,19 @@ return ${bridgedReturn.parseFromKotlinToCpp('__result', 'c++', true)};
       ? bridgedReturn.asJniReferenceType('global')
       : bridgedReturn.asJniReferenceType('local')
 
-  const bridged = new KotlinCxxBridgedType(callbackType)
-  const imports = bridged
-    .getRequiredImports('c++')
-    .filter((i) => i.name !== `J${name}.hpp`)
-  const includes = imports.map((i) => getImportCode(i, 'implementation')).filter(isNotDuplicate)
+  const imports = [
+    ...callbackType.getRequiredImports('c++'),
+    ...[callbackType.returnType, ...callbackType.parameters].flatMap((type) =>
+      new KotlinCxxBridgedType(type).getRequiredImports('c++')
+    ),
+  ]
+  const declarationIncludes = imports
+    .map((i) => getImportCode(i, 'declaration'))
+    .filter(isNotDuplicate)
+  const implementationIncludes = [
+    `#include "J${name}.hpp"`,
+    ...imports.map((i) => getImportCode(i, 'implementation')),
+  ].filter(isNotDuplicate)
 
   const fbjniCode = `
 ${createFileMetadataString(`J${name}.hpp`)}
@@ -189,7 +197,7 @@ ${createFileMetadataString(`J${name}.hpp`)}
 #include <fbjni/fbjni.h>
 #include <functional>
 
-${includes.join('\n')}
+${declarationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -247,7 +255,7 @@ namespace ${cxxNamespace} {
   const fbjniImplementationCode = `
 ${createFileMetadataString(`J${name}.cpp`)}
 
-#include "J${name}.hpp"
+${implementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -277,9 +285,8 @@ namespace ${cxxNamespace} {
     namespace: cxxNamespace,
     className: `J${name}_cxx`,
     import: {
-      name: `J${name}.hpp`,
-      space: 'user',
       language: 'c++',
+      declaration: { name: `J${name}.hpp`, space: 'user' },
     },
   })
 

@@ -40,18 +40,24 @@ export function createCppUnion(
   const imports: SourceImport[] = [
     {
       language: 'c++',
-      name: 'NitroModulesCxx/NitroHash.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/NitroHash.hpp',
+        space: 'system',
+      },
     },
     {
       language: 'c++',
-      name: 'NitroModulesCxx/JSIConverter.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/JSIConverter.hpp',
+        space: 'system',
+      },
     },
     {
       language: 'c++',
-      name: 'NitroModulesCxx/NitroDefines.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/NitroDefines.hpp',
+        space: 'system',
+      },
     },
   ]
 

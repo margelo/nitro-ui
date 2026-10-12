@@ -40,9 +40,8 @@ export class CustomType implements Type {
     const imports: SourceImport[] = []
     if (language === 'c++') {
       imports.push({
-        name: this.typeConfig.include,
         language: 'c++',
-        space: 'user',
+        declaration: { name: this.typeConfig.include, space: 'user' },
       })
     }
     return imports

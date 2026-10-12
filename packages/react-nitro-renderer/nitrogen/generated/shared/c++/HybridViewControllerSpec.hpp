@@ -7,24 +7,18 @@
 
 #pragma once
 
+#include <NitroModulesCxx/HybridObject.hpp>
+#include <memory>
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace margelo::nitro::renderer { struct ListenerSubscription; }
-// Forward declaration of `ModifierKey` to properly resolve imports.
-namespace margelo::nitro::renderer { enum class ModifierKey; }
-
-#include <NitroModulesCxx/HybridObject.hpp>
-#include <memory>
-#include "HybridViewSpec.hpp"
-#include "HybridViewControllerSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 #include "ListenerSubscription.hpp"
 #include <string>
-#include "ModifierKey.hpp"
+// Forward declaration of `ModifierKey` to properly resolve imports.
+namespace margelo::nitro::renderer { enum class ModifierKey; }
 #include <vector>
 
 namespace margelo::nitro::renderer {

@@ -70,13 +70,17 @@ switch (integer) {
   const imports: SourceImport[] = [
     {
       language: 'c++',
-      name: 'NitroModulesCxx/JSIConverter.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/JSIConverter.hpp',
+        space: 'system',
+      },
     },
     {
       language: 'c++',
-      name: 'NitroModulesCxx/NitroDefines.hpp',
-      space: 'system',
+      declaration: {
+        name: 'NitroModulesCxx/NitroDefines.hpp',
+        space: 'system',
+      },
     },
   ]
 

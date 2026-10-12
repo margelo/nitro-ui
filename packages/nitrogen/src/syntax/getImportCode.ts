@@ -5,20 +5,29 @@ export function getImportCode(
   context: 'declaration' | 'implementation' = 'declaration'
 ): string {
   switch (sourceImport.language) {
-    case 'c++':
-      if (context === 'declaration' && sourceImport.forwardDeclaration != null) {
-        return sourceImport.forwardDeclaration
+    case 'c++': {
+      const declaration = sourceImport.declaration
+      if (context === 'implementation') {
+        const implementation =
+          sourceImport.implementation ??
+          ('name' in declaration ? declaration : undefined)
+        return implementation == null
+          ? ''
+          : includeHeader(implementation.name, implementation.space)
       }
-      return includeHeader(sourceImport.name, sourceImport.space)
+      return 'forwardDeclaration' in declaration
+        ? declaration.forwardDeclaration
+        : includeHeader(declaration.name, declaration.space)
+    }
     case 'swift':
-      if (sourceImport.forwardDeclaration != null) {
+      if ('declaration' in sourceImport || 'forwardDeclaration' in sourceImport) {
         throw new Error(
           `Forward declarations are not supported in ${sourceImport.language}`
         )
       }
       return `import ${sourceImport.name}`
     case 'kotlin':
-      if (sourceImport.forwardDeclaration != null) {
+      if ('declaration' in sourceImport || 'forwardDeclaration' in sourceImport) {
         throw new Error(
           `Forward declarations are not supported in ${sourceImport.language}`
         )

@@ -6,6 +6,7 @@
 ///
 
 #include "HybridLoggerSpec.hpp"
+#include <string>
 
 namespace margelo::nitro::core {
 

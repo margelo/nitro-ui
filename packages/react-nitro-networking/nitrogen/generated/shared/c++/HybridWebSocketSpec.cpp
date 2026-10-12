@@ -6,6 +6,14 @@
 ///
 
 #include "HybridWebSocketSpec.hpp"
+#include <NitroModulesCxx/Promise.hpp>
+#include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <string>
+#include <variant>
+#include "ListenerSubscription.hpp"
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
+#include <exception>
 
 namespace margelo::nitro::networking {
 

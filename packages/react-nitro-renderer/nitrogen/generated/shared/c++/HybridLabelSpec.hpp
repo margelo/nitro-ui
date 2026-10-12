@@ -7,13 +7,9 @@
 
 #pragma once
 
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <string>
 #include <optional>
-#include <memory>
 #include "HybridViewSpec.hpp"
 
 namespace margelo::nitro::renderer {

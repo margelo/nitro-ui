@@ -6,6 +6,7 @@
 ///
 
 #include "HybridScreenSpec.hpp"
+#include "Size.hpp"
 
 namespace margelo::nitro::renderer {
 

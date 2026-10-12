@@ -7,17 +7,14 @@
 
 #pragma once
 
-// Forward declaration of `HybridResponseSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridResponseSpec; }
-// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridWebSocketSpec; }
-
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <memory>
-#include "HybridResponseSpec.hpp"
+// Forward declaration of `HybridResponseSpec` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridResponseSpec; }
 #include <NitroModulesCxx/Promise.hpp>
 #include <string>
-#include "HybridWebSocketSpec.hpp"
+// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 
 namespace margelo::nitro::networking {
 

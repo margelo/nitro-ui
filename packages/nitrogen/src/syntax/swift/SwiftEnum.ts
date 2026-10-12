@@ -167,14 +167,18 @@ ${
       forwardDeclaration: type.forwardDeclaration,
       imports: [
         {
-          name: 'NitroModulesCxx/NitroHash.hpp',
           language: 'c++',
-          space: 'system',
+          declaration: {
+            name: 'NitroModulesCxx/NitroHash.hpp',
+            space: 'system',
+          },
         },
         {
-          name: 'NitroModulesCxx/JSIString.hpp',
           language: 'c++',
-          space: 'system',
+          declaration: {
+            name: 'NitroModulesCxx/JSIString.hpp',
+            space: 'system',
+          },
         },
       ],
       fromJSI: fromJSIBody,

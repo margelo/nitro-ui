@@ -57,7 +57,10 @@ public static func create${hybridObjectName}() -> ${namespace}.${bridge.strong} 
 }
 `.trim(),
     requiredImports: [
-      { name: `${HybridTSpecSwift}.hpp`, language: 'c++', space: 'user' },
+      {
+        language: 'c++',
+        declaration: { name: `${HybridTSpecSwift}.hpp`, space: 'user' },
+      },
     ],
     cppCode: `
 HybridObjectRegistry::registerHybridObjectConstructor(

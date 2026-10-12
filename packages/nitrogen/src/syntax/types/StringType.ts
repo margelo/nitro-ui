@@ -38,8 +38,7 @@ export class StringType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'string',
-        space: 'system',
+        declaration: { name: 'string', space: 'system' },
       })
     }
     return imports

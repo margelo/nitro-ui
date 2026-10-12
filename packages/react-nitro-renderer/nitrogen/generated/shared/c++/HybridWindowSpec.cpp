@@ -6,6 +6,8 @@
 ///
 
 #include "HybridWindowSpec.hpp"
+#include <memory>
+#include "HybridScreenSpec.hpp"
 
 namespace margelo::nitro::renderer {
 

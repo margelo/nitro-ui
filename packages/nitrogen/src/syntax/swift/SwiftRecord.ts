@@ -80,9 +80,11 @@ public struct ${swiftStructName} {
       forwardDeclaration: type.forwardDeclaration,
       imports: [
         {
-          name: 'NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp',
           language: 'c++',
-          space: 'system',
+          declaration: {
+            name: 'NitroModulesSwiftBridge/JSIConverter+SwiftDictionary.hpp',
+            space: 'system',
+          },
         },
       ],
       fromJSI: `return ${cppDictionaryConverter}::fromJSI(runtime, value);`,

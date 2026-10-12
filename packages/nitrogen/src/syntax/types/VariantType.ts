@@ -86,8 +86,7 @@ export class VariantType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'variant',
-        space: 'system',
+        declaration: { name: 'variant', space: 'system' },
       })
     }
     return imports

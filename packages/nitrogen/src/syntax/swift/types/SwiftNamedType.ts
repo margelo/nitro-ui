@@ -33,7 +33,7 @@ export class SwiftNamedType
 
   override getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     return this.type.getRequiredImports(language, context)
   }

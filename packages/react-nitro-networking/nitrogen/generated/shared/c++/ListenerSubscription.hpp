@@ -7,8 +7,6 @@
 
 #pragma once
 
-
-
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/Callback.hpp>

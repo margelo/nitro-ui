@@ -84,22 +84,20 @@ export class SwiftHybridObjectType
 
   override getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     if (language !== 'c++') return super.getRequiredImports(language)
     const imports: SourceImport[] = [
       {
         language: 'c++',
-        name: `${this.moduleName}-Swift.h`,
-        space: 'user',
-        forwardDeclaration: this.forwardDeclaration,
+        declaration: { forwardDeclaration: this.forwardDeclaration },
+        implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
       },
     ]
     if (context === 'implementation') {
       imports.push(...this.type.getRequiredImports('c++'), {
         language: 'c++',
-        name: `JSIConverter+${this.name}.hpp`,
-        space: 'user',
+        declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
       })
     }
     return imports
@@ -129,8 +127,10 @@ export class SwiftHybridObjectType
       implementationImports = [
         {
           language: 'c++',
-          space: 'system',
-          name: `${type.sourceConfig.getIosModuleName()}/${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`,
+          declaration: {
+            name: `${type.sourceConfig.getIosModuleName()}/${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`,
+            space: 'system',
+          },
         },
       ]
     } else {
@@ -146,8 +146,7 @@ return wrapper->getSwiftPart().toUnsafe();`
       implementationImports = [
         {
           language: 'c++',
-          space: 'user',
-          name: `${names.HybridTSpecSwift}.hpp`,
+          declaration: { name: `${names.HybridTSpecSwift}.hpp`, space: 'user' },
         },
       ]
     }
@@ -184,18 +183,20 @@ return wrapper->getSwiftPart().toUnsafe();`
           requiredImports: implementationImports,
         },
       },
-      ...type.baseTypes.map(
-        (base): CppHelper => ({
+      ...type.baseTypes.map((base): CppHelper => {
+        const signature = `${base.getCode('c++')} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value)`
+        const imports = [...headerImports, ...base.getRequiredImports('c++')]
+        return {
           header: {
-            code: `inline ${base.getCode('c++')} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value) { return value; }`,
-            // A shared_ptr upcast needs the derived and base class definitions.
-            requiredImports: [
-              ...headerImports,
-              ...base.getRequiredImports('c++'),
-            ].map((i) => ({ ...i, forwardDeclaration: undefined })),
+            code: `${signature};`,
+            requiredImports: imports,
           },
-        })
-      ),
+          implementation: {
+            code: `${signature} { return value; }`,
+            requiredImports: imports,
+          },
+        }
+      }),
     ]
   }
 }

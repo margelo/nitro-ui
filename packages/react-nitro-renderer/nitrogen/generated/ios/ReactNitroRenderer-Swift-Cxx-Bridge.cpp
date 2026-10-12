@@ -20,6 +20,8 @@
 #include "HybridApplicationSpecSwift.hpp"
 #include "HybridViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
+#include "HybridLabelSpec.hpp"
+#include "HybridViewSpec.hpp"
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridUIManagerSpecSwift.hpp"
 
@@ -121,6 +123,8 @@ namespace margelo::nitro::renderer::swift_bridge {
     if (!wrapper) throw std::runtime_error("HybridLabelSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
+
+  std::shared_ptr<HybridViewSpec> upcast_Label_to_View(const std__shared_ptr_HybridLabelSpec_& value) { return value; }
 
   std__shared_ptr_HybridScreenSpec_ create_std__shared_ptr_HybridScreenSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridScreenSpecSwift>(ReactNitroRenderer::HybridScreenSpec_cxx::fromUnsafe(pointer));

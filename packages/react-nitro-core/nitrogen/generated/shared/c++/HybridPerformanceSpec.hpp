@@ -7,8 +7,6 @@
 
 #pragma once
 
-
-
 #include <NitroModulesCxx/HybridObject.hpp>
 
 namespace margelo::nitro::core {

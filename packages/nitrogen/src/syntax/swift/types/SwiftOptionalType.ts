@@ -62,7 +62,7 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
 
   override getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     if (language !== 'c++') return super.getRequiredImports(language)
     const imports: SourceImport[] = this.wrappingType.getRequiredImports(
@@ -72,8 +72,10 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     if (context === 'implementation') {
       imports.push({
         language: 'c++',
-        name: 'NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp',
-        space: 'system',
+        declaration: {
+          name: 'NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp',
+          space: 'system',
+        },
       })
     }
     return imports

@@ -6,9 +6,10 @@
 ///
 
 #include "ListenerSubscription.hpp"
-
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
 
 namespace margelo::nitro {
 

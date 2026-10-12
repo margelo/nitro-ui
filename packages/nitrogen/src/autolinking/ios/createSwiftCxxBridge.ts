@@ -14,20 +14,14 @@ export function createSwiftCxxBridge(types: SwiftType[]): SourceFile[] {
   const cppNamespace = NitroConfig.current.getSwiftBridgeNamespace('c++')
   const helpers = types.flatMap((type) => type.requiredCppHelpers)
   const headerImports = [
-    ...types.flatMap((type) => type.getRequiredImports('c++', 'header')),
+    ...types.flatMap((type) => type.getRequiredImports('c++', 'declaration')),
     ...helpers.flatMap((helper) => helper.header.requiredImports),
   ]
   const declarations = helpers
     .map((helper) => helper.header.code)
     .filter(isNotDuplicate)
-  const includes = headerImports
-    .filter((i) => i.forwardDeclaration == null)
-    .map((i) => getImportCode(i, 'implementation'))
-    .filter(isNotDuplicate)
-  const forwardDeclarations = headerImports
-    .flatMap((i) =>
-      i.forwardDeclaration == null ? [] : [i.forwardDeclaration]
-    )
+  const declarationIncludes = headerImports
+    .map((i) => getImportCode(i, 'declaration'))
     .filter(isNotDuplicate)
   const implementations = helpers.flatMap((helper) =>
     helper.implementation == null ? [] : [helper.implementation]
@@ -48,9 +42,7 @@ export function createSwiftCxxBridge(types: SwiftType[]): SourceFile[] {
 ${createFileMetadataString(`${bridgeHeaderName}.hpp`)}
 #pragma once
 
-${includes.join('\n')}
-
-${forwardDeclarations.join('\n')}
+${declarationIncludes.join('\n')}
 
 namespace ${cppNamespace} {
   ${indent(declarations.join('\n'), '  ')}

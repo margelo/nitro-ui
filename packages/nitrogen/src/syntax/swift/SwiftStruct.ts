@@ -104,9 +104,11 @@ return ${cppPropertyChecks.join(' && ')};
       forwardDeclaration: swiftType.forwardDeclaration,
       imports: [
         {
-          name: 'NitroModulesCxx/PropNameIDCache.hpp',
           language: 'c++',
-          space: 'system',
+          declaration: {
+            name: 'NitroModulesCxx/PropNameIDCache.hpp',
+            space: 'system',
+          },
         },
       ],
       fromJSI: fromJSIBody,

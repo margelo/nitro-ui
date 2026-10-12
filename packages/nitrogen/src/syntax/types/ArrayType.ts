@@ -58,9 +58,8 @@ export class ArrayType implements Type {
     ]
     if (language === 'c++') {
       imports.push({
-        name: 'vector',
         language: 'c++',
-        space: 'system',
+        declaration: { name: 'vector', space: 'system' },
       })
     }
     return imports

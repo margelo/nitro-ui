@@ -31,11 +31,16 @@ export function createJNIHybridObjectRegistration({
 
   return {
     requiredImports: [
-      { name: `${JHybridTSpec}.hpp`, language: 'c++', space: 'user' },
       {
-        name: 'NitroModules/DefaultConstructableObject.hpp',
         language: 'c++',
-        space: 'system',
+        declaration: { name: `${JHybridTSpec}.hpp`, space: 'user' },
+      },
+      {
+        language: 'c++',
+        declaration: {
+          name: 'NitroModules/DefaultConstructableObject.hpp',
+          space: 'system',
+        },
       },
     ],
     cppDefinition: `

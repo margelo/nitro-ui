@@ -1,7 +1,6 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import type { Language } from '../../getPlatformSpecs.js'
 import { createCppStruct } from '../c++/CppStruct.js'
-import { getForwardDeclaration } from '../c++/getForwardDeclaration.js'
 import {
   type FileWithReferencedTypes,
   type SourceFile,
@@ -75,16 +74,9 @@ export class StructType implements Type {
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
     if (language === 'c++') {
-      const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
       imports.push({
-        name: this.declarationFile.name,
-        language: this.declarationFile.language,
-        forwardDeclaration: getForwardDeclaration(
-          'struct',
-          this.structName,
-          cxxNamespace
-        ),
-        space: 'user',
+        language: 'c++',
+        declaration: { name: this.declarationFile.name, space: 'user' },
       })
     }
     return imports

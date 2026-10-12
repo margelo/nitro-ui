@@ -66,15 +66,14 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
 
   override getRequiredImports(
     language: Language,
-    context: 'header' | 'implementation' = 'implementation'
+    context: 'declaration' | 'implementation' = 'implementation'
   ): SourceImport[] {
     if (language !== 'c++') return super.getRequiredImports(language)
     return [
       ...this.resultingType.getRequiredImports('c++', context),
       {
         language: 'c++',
-        name: 'NitroModulesCxx/Promise.hpp',
-        space: 'system',
+        declaration: { name: 'NitroModulesCxx/Promise.hpp', space: 'system' },
       },
     ]
   }
@@ -84,7 +83,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
       {
         header: {
           code: `using ${alias} = ${this.getCode('c++')};`,
-          requiredImports: this.getRequiredImports('c++', 'header'),
+          requiredImports: this.getRequiredImports('c++', 'declaration'),
         },
       },
     ]

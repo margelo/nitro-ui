@@ -6,28 +6,27 @@
 ///
 #pragma once
 
-#include <NitroModulesCxx/Promise.hpp>
-#include <NitroModulesAppleCxx/Result.hpp>
-#include <NitroModulesCxx/ArrayBuffer.hpp>
-#include <NitroModulesCxx/Callback.hpp>
-#include <exception>
-#include <memory>
-
 // Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
+#include <NitroModulesCxx/Promise.hpp>
 namespace swift { class String; }
 // Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 // Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
+#include <NitroModulesAppleCxx/Result.hpp>
 // Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
 namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
+#include <NitroModulesCxx/ArrayBuffer.hpp>
 // Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
+#include <NitroModulesCxx/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
+#include <exception>
+#include <memory>
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
 // Forward declaration of `HybridWebSocketSpec` to properly resolve imports.

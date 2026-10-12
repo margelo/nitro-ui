@@ -6,6 +6,9 @@
 ///
 
 #include "HybridViewSpec.hpp"
+#include <optional>
+#include "Frame.hpp"
+#include <memory>
 
 namespace margelo::nitro::renderer {
 

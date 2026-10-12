@@ -12,27 +12,33 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
     ...spec.properties.flatMap((p) => p.getExtraFiles()),
     ...spec.methods.flatMap((m) => m.getExtraFiles()),
   ]
-  const extraIncludes: SourceImport[] = [
-    {
-      language: 'c++',
-      name: 'NitroModulesCxx/HybridObject.hpp',
-      space: 'system',
-    },
+  const memberImports = [
     ...spec.properties.flatMap((p) => p.getRequiredImports('c++')),
     ...spec.methods.flatMap((m) => m.getRequiredImports('c++')),
-    ...spec.baseTypes.flatMap((b) =>
-      new HybridObjectType(b).getRequiredImports('c++')
-    ),
   ]
-  const cppForwardDeclarations = extraIncludes
-    .map((i) => i.forwardDeclaration)
-    .filter((v) => v != null)
-    .filter(isNotDuplicate)
-  const cppExtraIncludes = extraIncludes
-    .map((i) => getImportCode(i, 'implementation'))
+  const declarationImports: SourceImport[] = [
+    {
+      language: 'c++',
+      declaration: {
+        name: 'NitroModulesCxx/HybridObject.hpp',
+        space: 'system',
+      },
+    },
+    ...memberImports,
+    ...spec.baseTypes.map((base): SourceImport => ({
+      language: 'c++',
+      declaration: new HybridObjectType(base).getCppHeader(),
+    })),
+  ]
+  const cppDeclarationIncludes = declarationImports
+    .map((i) => getImportCode(i, 'declaration'))
     .filter(isNotDuplicate)
   const cxxNamespace = spec.config.getCxxNamespace('c++')
   const name = getHybridObjectName(spec.name)
+  const cppImplementationIncludes = [
+    `#include "${name.HybridTSpec}.hpp"`,
+    ...memberImports.map((i) => getImportCode(i, 'implementation')),
+  ].filter(isNotDuplicate)
 
   const properties = spec.properties.map((p) =>
     p.getCode('c++', { virtual: true })
@@ -54,9 +60,7 @@ ${createFileMetadataString(`${name.HybridTSpec}.hpp`)}
 
 #pragma once
 
-${cppForwardDeclarations.join('\n')}
-
-${cppExtraIncludes.join('\n')}
+${cppDeclarationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -137,7 +141,7 @@ namespace ${cxxNamespace} {
   const cppBodyCode = `
 ${createFileMetadataString(`${name.HybridTSpec}.cpp`)}
 
-#include "${name.HybridTSpec}.hpp"
+${cppImplementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 

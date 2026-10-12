@@ -38,8 +38,7 @@ export class ErrorType implements Type {
     if (language === 'c++') {
       imports.push({
         language: 'c++',
-        name: 'exception',
-        space: 'system',
+        declaration: { name: 'exception', space: 'system' },
       })
     }
     return imports
