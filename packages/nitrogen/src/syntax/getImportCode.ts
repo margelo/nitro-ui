@@ -1,5 +1,12 @@
 import type { SourceImport } from './SourceFile.js'
 
+export function getImplementationInclude(sourceImport: SourceImport<'c++'>) {
+  return (
+    sourceImport.implementation ??
+    ('name' in sourceImport.declaration ? sourceImport.declaration : undefined)
+  )
+}
+
 export function getImportCode(
   sourceImport: SourceImport,
   context: 'declaration' | 'implementation' = 'declaration'
@@ -8,9 +15,7 @@ export function getImportCode(
     case 'c++': {
       const declaration = sourceImport.declaration
       if (context === 'implementation') {
-        const implementation =
-          sourceImport.implementation ??
-          ('name' in declaration ? declaration : undefined)
+        const implementation = getImplementationInclude(sourceImport)
         return implementation == null
           ? ''
           : includeHeader(implementation.name, implementation.space)
