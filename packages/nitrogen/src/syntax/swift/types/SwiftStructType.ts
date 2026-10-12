@@ -83,7 +83,6 @@ export class SwiftStructType extends StructType implements SwiftType {
           {
             language,
             declaration: { forwardDeclaration: this.forwardDeclaration },
-            implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
           }
         )
         if (context === 'implementation') {

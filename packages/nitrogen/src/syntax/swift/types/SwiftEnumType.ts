@@ -68,7 +68,6 @@ export class SwiftEnumType extends EnumType implements SwiftType {
         imports.push({
           language,
           declaration: { forwardDeclaration: this.forwardDeclaration },
-          implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
         })
         if (context === 'implementation') {
           imports.push(

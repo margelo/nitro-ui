@@ -49,6 +49,8 @@ export class SwiftHybridObjectType
   }
 
   override getExtraFiles(): SourceFile[] {
+    // External converters are provided by their module's private umbrella.
+    if (this.sourceConfig.isExternalConfig) return []
     return createSwiftHybridObjectConverter(this)
   }
 
@@ -92,20 +94,21 @@ export class SwiftHybridObjectType
         imports.push({
           language,
           declaration: { forwardDeclaration: this.forwardDeclaration },
-          implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
         })
         if (context === 'implementation') {
-          imports.push(
-            ...this.type.getRequiredImports(language),
-            {
-              language,
-              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-            },
-            {
-              language,
-              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
-            }
-          )
+          imports.push(...this.type.getRequiredImports(language))
+          if (!this.sourceConfig.isExternalConfig) {
+            imports.push(
+              {
+                language,
+                declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+              },
+              {
+                language,
+                declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+              }
+            )
+          }
         }
         break
       case 'swift':

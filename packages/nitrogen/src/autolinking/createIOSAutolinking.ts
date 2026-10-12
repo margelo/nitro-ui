@@ -7,13 +7,22 @@ import { NitroConfig } from '../config/NitroConfig.js'
 import { createFileMetadataString } from '../syntax/helpers.js'
 import { getAllKnownTypes } from '../syntax/createType.js'
 import { wrapSwiftType } from '../syntax/swift/wrapSwiftType.js'
+import type { HybridObjectSpec } from '../syntax/HybridObjectSpec.js'
+import { getModuleDependencies } from '../syntax/getModuleDependencies.js'
 
 interface IOSAutolinking extends Autolinking {}
 
-export function createIOSAutolinking(): IOSAutolinking {
+export function createIOSAutolinking(specs: HybridObjectSpec[]): IOSAutolinking {
   const swiftTypes = getAllKnownTypes('swift').map(wrapSwiftType)
+  const moduleDependencies = getModuleDependencies(
+    specs.filter((spec) => spec.language === 'swift'),
+    NitroConfig.current
+  )
   const swiftCxxBridge = createSwiftCxxBridge(swiftTypes)
-  const swiftUmbrellaHeader = createSwiftUmbrellaHeader(swiftTypes)
+  const swiftUmbrellaHeader = createSwiftUmbrellaHeader(
+    swiftTypes,
+    moduleDependencies
+  )
   const hybridObjectInitializer = createHybridObjectIntializer()
   const swiftBridgeModuleMap: SourceFile = {
     name: 'module.modulemap',

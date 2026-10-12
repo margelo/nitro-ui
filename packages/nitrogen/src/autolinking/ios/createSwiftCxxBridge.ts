@@ -37,7 +37,7 @@ export function createSwiftCxxBridge(types: SwiftType[]): SourceFile[] {
       name: `${bridgeHeaderName}.hpp`,
       language: 'c++',
       platform: 'ios',
-      subdirectory: [],
+      subdirectory: ['c++'],
       content: `
 ${createFileMetadataString(`${bridgeHeaderName}.hpp`)}
 #pragma once

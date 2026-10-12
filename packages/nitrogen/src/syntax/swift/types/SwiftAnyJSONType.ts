@@ -51,8 +51,8 @@ export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
               'namespace NitroModulesAppleSwift { class AnyJSON; }',
           },
           implementation: {
-            name: 'NitroModulesAppleSwift-Swift.h',
-            space: 'user',
+            name: 'NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp',
+            space: 'system',
           },
         })
         if (context === 'implementation') {

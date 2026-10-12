@@ -5,12 +5,9 @@
 //  Created by Marc Rousavy on 29.09.26.
 //
 
-#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
-#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
 #include <NitroModulesCxx/CommonGlobals.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftAnyJSON.hpp>
-
-#include "NitroModulesAppleSwift-Swift.h"
+#include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 
 #include <cassert>
 #include <exception>

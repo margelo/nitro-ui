@@ -88,7 +88,6 @@ export class SwiftRecordType extends RecordType implements SwiftType {
           {
             language,
             declaration: { forwardDeclaration: this.forwardDeclaration },
-            implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
           }
         )
         if (context === 'implementation') {

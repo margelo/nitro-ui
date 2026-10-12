@@ -3,10 +3,7 @@
 //  NitroModulesSwiftBridge
 //
 
-#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
-#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
-
-#include "NitroModulesAppleSwift-Swift.h"
+#include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 
 #include <NitroModulesSwiftBridge/SwiftConverter+AnyJSON.hpp>
 

@@ -29,29 +29,23 @@ export function getImportsCode(
     .join('\n')
 }
 
-export function getImplementationInclude(sourceImport: SourceImport<'c++'>) {
-  return (
-    sourceImport.implementation ??
-    ('name' in sourceImport.declaration ? sourceImport.declaration : undefined)
-  )
-}
-
 export function getImportCode(
   sourceImport: SourceImport,
   context: 'declaration' | 'implementation' = 'declaration'
 ): string {
   switch (sourceImport.language) {
     case 'c++': {
-      const declaration = sourceImport.declaration
-      if (context === 'implementation') {
-        const implementation = getImplementationInclude(sourceImport)
-        return implementation == null
-          ? ''
-          : includeHeader(implementation.name, implementation.space)
+      const { declaration, implementation } = sourceImport
+      if (context === 'implementation' && implementation != null) {
+        return includeHeader(implementation.name, implementation.space)
       }
-      return 'forwardDeclaration' in declaration
-        ? declaration.forwardDeclaration
-        : includeHeader(declaration.name, declaration.space)
+      if ('name' in declaration) {
+        return includeHeader(declaration.name, declaration.space)
+      }
+      if (context === 'declaration') {
+        return declaration.forwardDeclaration
+      }
+      return ''
     }
     case 'swift':
       if ('declaration' in sourceImport || 'forwardDeclaration' in sourceImport) {

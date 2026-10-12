@@ -24,7 +24,7 @@ import { isMemberOverridingFromBase } from './syntax/isMemberOverridingFromBase.
 export function generatePlatformFiles(
   interfaceType: Type,
   language: Language
-): SourceFile[] {
+): { spec: HybridObjectSpec; files: SourceFile[] } {
   const spec = getHybridObjectSpec(interfaceType, language)
 
   // TODO: We currently just call this so the HybridObject itself is a "known type".
@@ -34,11 +34,11 @@ export function generatePlatformFiles(
 
   switch (language) {
     case 'c++':
-      return generateCppFiles(spec)
+      return { spec, files: generateCppFiles(spec) }
     case 'swift':
-      return generateSwiftFiles(spec)
+      return { spec, files: generateSwiftFiles(spec) }
     case 'kotlin':
-      return generateKotlinFiles(spec)
+      return { spec, files: generateKotlinFiles(spec) }
     default:
       throw new Error(`Language "${language}" is not supported!`)
   }

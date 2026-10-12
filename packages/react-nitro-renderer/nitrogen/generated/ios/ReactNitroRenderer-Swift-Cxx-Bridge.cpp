@@ -8,7 +8,7 @@
 #include "HybridViewControllerSpecSwift.hpp"
 #include "HybridWindowSpecSwift.hpp"
 #include "HybridWindowSceneSpecSwift.hpp"
-#include "ReactNitroRenderer-Swift.h"
+
 #include <memory>
 #include "HybridWindowSpec.hpp"
 #include "JSIConverter+HybridWindowSpec_cxx.hpp"
