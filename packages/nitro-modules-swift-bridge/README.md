@@ -58,6 +58,7 @@ Values roundTrip = SwiftConverter<Values>::fromSwift(swiftValues);
 | `margelo::nitro::AnyJSON` | `NitroModulesAppleSwift::AnyJSON` |
 | `std::optional<T>` | `swift::Optional<SwiftConverter<T>::SwiftType>` |
 | `Promise<T>` | `Promise<SwiftConverter<T>::SwiftType>` |
+| `Callback<R(Args...)>` | `Callback` with converted arguments and return type |
 | `std::vector<T>` | `swift::Array<SwiftConverter<T>::SwiftType>` |
 
 Arrays and optionals convert their elements recursively, preserving empty
@@ -96,6 +97,10 @@ representation.
 
 Promises convert resolved values and forward rejections to the destination promise.
 Conversion errors propagate as C++ exceptions.
+
+Callback converters wrap native functions and reuse JS functions with their runtime
+and weak dispatcher. Each resulting callback keeps the usual sync, async, and
+fire-and-forget behavior.
 
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
