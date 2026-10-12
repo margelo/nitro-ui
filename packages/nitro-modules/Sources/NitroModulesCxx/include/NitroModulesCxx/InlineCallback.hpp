@@ -101,6 +101,7 @@ public:
 private:
   struct JSCallback {
     friend InlineCallback;
+    friend JSIConverter<InlineCallback>;
   public:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
     R operator()(Args&&... args) const {

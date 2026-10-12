@@ -8,6 +8,7 @@
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
+#include <cassert>
 #include <jsi/jsi.h>
 #include <memory>
 #include <type_traits>
@@ -50,7 +51,7 @@ struct JSIConverter<ArrayBuffer> final {
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const ArrayBuffer& buffer) {
     if (auto* jsBuffer = std::get_if<JSArrayBuffer>(&buffer._impl)) {
       // It's already a JS ArrayBuffer! Just return as-is (copy the reference).
-      // TODO: Check that &runtime == &jsBuffer->_runtime.get() before reusing a JS object across runtimes.
+      assert(&runtime == &jsBuffer->_runtime.get() && "Cannot reuse a JS ArrayBuffer across different JS Runtimes!");
       jsi::ArrayBuffer& arrayBuffer = *jsBuffer->_jsReference;
       return jsi::Value(runtime, arrayBuffer);
     } else {

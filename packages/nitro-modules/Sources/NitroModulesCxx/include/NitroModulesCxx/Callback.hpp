@@ -50,6 +50,7 @@ private:
  */
 template <typename R, typename... Args>
 class Callback<R(Args...)> final {
+  friend JSIConverter<Callback>;
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
@@ -121,6 +122,7 @@ public:
 
 private:
   struct JSCallback {
+    friend JSIConverter<Callback>;
   public:
     JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function, const std::shared_ptr<Dispatcher>& dispatcher):
       _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }

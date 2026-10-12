@@ -16,6 +16,7 @@ class Callback;
 #include <NitroModulesCxx/InlineCallback.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
+#include <cassert>
 #include <jsi/jsi.h>
 #include <type_traits>
 #include <utility>
@@ -38,7 +39,6 @@ template <typename R, typename... Args>
 struct JSIConverter<InlineCallback<R(Args...)>> final {
   // TODO: Implement `InlineCallback` caching via `jsi::NativeState` on the JS object?
   //       In fromJSI() we can try unwrapping JSCallback from the JS Object's NativeState
-  //       In toJSI() we can pass a JSI Function directly to JS instead of wrapping it in a jsi::HostFunction
 
   static inline InlineCallback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg)
     requires JSICallbackDecodable<R, Args...>
@@ -50,6 +50,10 @@ struct JSIConverter<InlineCallback<R(Args...)>> final {
   static inline jsi::Value toJSI(jsi::Runtime& runtime, const InlineCallback<R(Args...)>& callback)
     requires JSICallbackEncodable<R, Args...>
   {
+    if (auto* jsCallback = std::get_if<typename InlineCallback<R(Args...)>::JSCallback>(&callback._impl)) {
+      assert(&runtime == &jsCallback->_runtime && "Cannot reuse a JS Callback across different JS Runtimes!");
+      return jsi::Value(runtime, jsCallback->_function);
+    }
     Callback<R(Args...)> escaped = callback.escape();
     return JSIConverter<Callback<R(Args...)>>::toJSI(runtime, std::move(escaped));
   }
@@ -68,7 +72,6 @@ template <typename R, typename... Args>
 struct JSIConverter<Callback<R(Args...)>> final {
   // TODO: Implement `Callback` caching via `jsi::NativeState` on the JS object?
   //       In fromJSI() we can try unwrapping JSCallback from the JS Object's NativeState
-  //       In toJSI() we can pass a JSI Function directly to JS instead of wrapping it in a jsi::HostFunction
 
   static inline Callback<R(Args...)> fromJSI(jsi::Runtime& runtime, const jsi::Value& arg)
     requires JSICallbackDecodable<R, Args...>
@@ -80,12 +83,15 @@ struct JSIConverter<Callback<R(Args...)>> final {
   static inline jsi::Value toJSI(jsi::Runtime& runtime, Callback<R(Args...)>&& callback)
     requires JSICallbackEncodable<R, Args...>
   {
+    if (auto* jsCallback = std::get_if<typename Callback<R(Args...)>::JSCallback>(&callback._impl)) {
+      assert(&runtime == &jsCallback->_runtime && "Cannot reuse a JS Callback across different JS Runtimes!");
+      jsCallback->assertFunctionNotNull(jsCallback->_function);
+      return jsi::Value(runtime, *jsCallback->_function);
+    }
     jsi::HostFunctionType jsFunction = [callback = std::move(callback)](jsi::Runtime& runtime,  //
                                                                         const jsi::Value&,      //
                                                                         const jsi::Value* args, //
                                                                         size_t count) -> jsi::Value {
-      // TODO: If `JSCallback` holds a JSImpl, we can call that directly,
-      //       otherwise this goes a full roundtrip through the `JSIConverter`.
       if (count != sizeof...(Args)) [[unlikely]] {
         throw jsi::JSError(runtime, "Callback expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
                                         std::to_string(count) + "!");
@@ -117,8 +123,6 @@ private:
   template <size_t... Is>
   static inline jsi::Value callCallback(jsi::Runtime& runtime, const Callback<R(Args...)>& callback, const jsi::Value* args,
                                         std::index_sequence<Is...>) {
-    // TODO: `callSync(..)` only works if this is the same JS Runtime the Callback was created on.
-    //       We should add code to verify that `runtime == callback.runtime`, otherwise we would need `callAsync(..)`
     if constexpr (std::is_void_v<R>) {
       callback.callSync(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, args[Is])...);
       return jsi::Value::undefined();
