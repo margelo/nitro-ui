@@ -4,7 +4,7 @@ description: Apply react-nitro's typing rules when writing or reviewing TypeScri
 ---
 
 - Never use `as Type` or angle-bracket type assertions. `as const` is allowed.
-- Define APIs with explicit parameter and return types, typed objects, or generics so values have the correct types from the start. Use `satisfies` to check compatibility while preserving inference.
+- Define values and APIs so the compiler checks their types from the start. Type annotations (`const value: Type = { ... }`) and `satisfies` (`const value = { ... } satisfies Type`) are equally acceptable. Contextual typing from function parameters or return types, generics, and other typing mechanisms are also valid. Choose whichever fits; `satisfies` is optional.
 - Never use `any`, explicitly or implicitly. Use concrete types or generics for known values and `unknown` for data that has not been validated.
 - When parsing unknown data, validate it with `zod` or an equivalent runtime schema validator and derive the type from the schema. `satisfies` does not validate runtime data.
 - Never use non-null assertions (`value!`) or definite-assignment assertions (`field!: Type`). Model optional values and initialization accurately, and narrow or handle missing values explicitly.
