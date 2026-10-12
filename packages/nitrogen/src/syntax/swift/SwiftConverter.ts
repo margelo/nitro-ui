@@ -1,4 +1,5 @@
 import type { Type } from '../types/Type.js'
+import { PromiseType } from '../types/PromiseType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { ArrayType } from '../types/ArrayType.js'
@@ -28,6 +29,8 @@ export function canConvertSwiftType(type: Type): boolean {
       return canConvertSwiftType(getTypeAs(type, ArrayType).itemType)
     case 'optional':
       return canConvertSwiftType(getTypeAs(type, OptionalType).wrappingType)
+    case 'promise':
+      return canConvertSwiftType(getTypeAs(type, PromiseType).resultingType)
     default:
       return false
   }

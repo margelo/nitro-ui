@@ -91,7 +91,8 @@ namespace margelo::nitro::networking {
   // Methods
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer() {
-    throw std::runtime_error("Response.arrayBuffer: direct C++ to Swift conversion is not yet implemented");
+    auto __result = arrayBuffer_Swift();
+    return SwiftConverter<Promise<ArrayBuffer>, Promise<ArrayBuffer>>::fromSwift(__result);
   }
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer_Swift() {
@@ -103,7 +104,8 @@ namespace margelo::nitro::networking {
   }
 
   Promise<std::string> HybridResponseSpecSwift::json() {
-    throw std::runtime_error("Response.json: direct C++ to Swift conversion is not yet implemented");
+    auto __result = json_Swift();
+    return SwiftConverter<Promise<std::string>, Promise<swift::String>>::fromSwift(__result);
   }
 
   Promise<swift::String> HybridResponseSpecSwift::json_Swift() {
@@ -115,7 +117,8 @@ namespace margelo::nitro::networking {
   }
 
   Promise<std::string> HybridResponseSpecSwift::text() {
-    throw std::runtime_error("Response.text: direct C++ to Swift conversion is not yet implemented");
+    auto __result = text_Swift();
+    return SwiftConverter<Promise<std::string>, Promise<swift::String>>::fromSwift(__result);
   }
 
   Promise<swift::String> HybridResponseSpecSwift::text_Swift() {

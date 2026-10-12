@@ -57,6 +57,7 @@ Values roundTrip = SwiftConverter<Values>::fromSwift(swiftValues);
 | `std::string` | `swift::String` |
 | `margelo::nitro::AnyJSON` | `NitroModulesAppleSwift::AnyJSON` |
 | `std::optional<T>` | `swift::Optional<SwiftConverter<T>::SwiftType>` |
+| `Promise<T>` | `Promise<SwiftConverter<T>::SwiftType>` |
 | `std::vector<T>` | `swift::Array<SwiftConverter<T>::SwiftType>` |
 
 Arrays and optionals convert their elements recursively, preserving empty
@@ -92,6 +93,9 @@ Methods whose types do not yet have native converters keep their throwing stub.
 Generated calls always specify both types with `SwiftConverter<CppType, SwiftType>`.
 The one-argument form remains available when the C++ type has a default Swift
 representation.
+
+Promises convert resolved values and forward rejections to the destination promise.
+Conversion errors propagate as C++ exceptions.
 
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
