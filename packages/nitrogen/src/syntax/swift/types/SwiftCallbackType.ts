@@ -195,20 +195,22 @@ using ${alias} = ${callbackType};
     const syncSignature = `${syncResultType} callSync_${alias}(${syncParameters.join(', ')}) noexcept`
     const isVoid = this.returnType.kind === 'void'
     let swiftToCppSyncBody: string
-    if (this.needsResultPointer) {
-      swiftToCppSyncBody = `
-NitroModulesAppleSwift::initializeSwiftValue(result, ${invocation});
-return ${syncResultType}::withValue();
-`.trim()
-    } else if (isVoid) {
+    if (isVoid) {
       swiftToCppSyncBody = `
 ${invocation};
 return ${syncResultType}::withValue();
 `.trim()
     } else {
-      swiftToCppSyncBody = `
+      if (this.needsResultPointer) {
+        swiftToCppSyncBody = `
+NitroModulesAppleSwift::initializeSwiftValue(result, ${invocation});
+return ${syncResultType}::withValue();
+`.trim()
+      } else {
+        swiftToCppSyncBody = `
 return ${syncResultType}::withValue(${invocation});
 `.trim()
+      }
     }
     const swiftToCppSyncDeclarationCode = `
 ${syncSignature};
