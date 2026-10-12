@@ -1,6 +1,6 @@
 import type { Type } from '../types/Type.js'
-import { wrapSwiftType } from './wrapSwiftType.js'
 import { getTypeAs } from '../types/getTypeAs.js'
+import { wrapSwiftType } from './wrapSwiftType.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { OptionalType } from '../types/OptionalType.js'
 
