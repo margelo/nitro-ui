@@ -91,11 +91,18 @@ export class SwiftRecordType extends RecordType implements SwiftType {
       },
     ]
     if (context === 'implementation') {
-      imports.push({
-        language: 'c++',
-        name: `JSIConverter+${this.name}.hpp`,
-        space: 'user',
-      })
+      imports.push(
+        {
+          language: 'c++',
+          name: `JSIConverter+${this.name}.hpp`,
+          space: 'user',
+        },
+        {
+          language: 'c++',
+          name: `SwiftConverter+${this.name}.hpp`,
+          space: 'user',
+        }
+      )
     }
     return imports
   }

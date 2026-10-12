@@ -19,7 +19,8 @@ namespace margelo::nitro::networking {
   // Properties
 
   std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() {
-    throw std::runtime_error("Response.getHeaders: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getHeaders_Swift();
+    return SwiftConverter<std::unordered_map<std::string, std::string>, ReactNitroNetworking::Record_swift__String_swift__String>::fromSwift(__result);
   }
 
   ReactNitroNetworking::Record_swift__String_swift__String HybridResponseSpecSwift::getHeaders_Swift() {

@@ -5,6 +5,7 @@ import { getTypeAs } from '../types/getTypeAs.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { OptionalType } from '../types/OptionalType.js'
+import { RecordType } from '../types/RecordType.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { indent } from '../../utils.js'
 import { includeHeader } from '../c++/includeNitroHeader.js'
@@ -64,6 +65,10 @@ export function canConvertSwiftType(type: Type): boolean {
     case 'callback': {
       const callback = getTypeAs(type, CallbackType)
       return [callback.returnType, ...callback.parameters].every(canConvertSwiftType)
+    }
+    case 'record': {
+      const record = getTypeAs(type, RecordType)
+      return canConvertSwiftType(record.keyType) && canConvertSwiftType(record.valueType)
     }
     default:
       return false

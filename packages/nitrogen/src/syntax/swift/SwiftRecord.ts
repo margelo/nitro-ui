@@ -1,3 +1,4 @@
+import { createSwiftConverter } from './SwiftConverter.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
@@ -63,7 +64,8 @@ public struct ${swiftStructName} {
       self.iterator = dictionary.makeIterator()
     }
 
-    public mutating func next(key: inout ${swiftKeyType.getCode('swift')}, value: inout ${swiftValueType.getCode('swift')}) -> Bool {
+    // Optional output slots also support values without a default initializer.
+    public mutating func next(key: inout ${swiftKeyType.getCode('swift')}?, value: inout ${swiftValueType.getCode('swift')}?) -> Bool {
       ${indent(enumerateBody, '      ')}
     }
   }
@@ -73,6 +75,20 @@ public struct ${swiftStructName} {
   const cppDictionaryConverter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
   return [
     swiftFile,
+    ...createSwiftConverter(
+      type.name,
+      type.type,
+      type,
+      `return SwiftDictionaryConverter<${type.type.getCode('c++', { fullyQualified: true })}, SwiftType, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>::fromSwift(value);`,
+      `return SwiftDictionaryConverter<${type.type.getCode('c++', { fullyQualified: true })}, SwiftType, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>::toSwift(value);`,
+      [
+        {
+          name: 'NitroModulesSwiftBridge/SwiftConverter+Dictionary.hpp',
+          language: 'c++',
+          space: 'system',
+        },
+      ]
+    ),
     ...createSwiftJSIConverter({
       name: swiftStructName,
       cppType: type.getCode('c++'),

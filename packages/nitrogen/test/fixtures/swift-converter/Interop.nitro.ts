@@ -27,6 +27,8 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoObject(value: Interop): Interop
   objectFromJSON(value: AnyJSON): Interop
   echoStatus(value: Status): Status
+  echoRecord(value: Record<string, number>): Record<string, number>
+  nestedRecords(value: Record<string, number>[]): Record<string, number>[]
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {

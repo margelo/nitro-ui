@@ -96,6 +96,16 @@ int main() {
     assert(false);
   } catch (const std::invalid_argument&) {
   }
+  using Record = std::unordered_map<std::string, double>;
+  Record record = {{"one", 1}, {"two", 2}};
+  assert((SwiftConverter<Record, InteropTest::Record_swift__String_double>::fromSwift(
+              SwiftConverter<Record, InteropTest::Record_swift__String_double>::toSwift(record)) == record));
+  assert((SwiftConverter<Record, InteropTest::Record_swift__String_double>::fromSwift(
+              SwiftConverter<Record, InteropTest::Record_swift__String_double>::toSwift({})).empty()));
+  using Records = std::vector<Record>;
+  using SwiftRecords = swift::Array<InteropTest::Record_swift__String_double>;
+  Records records{record, {}};
+  assert((SwiftConverter<Records, SwiftRecords>::fromSwift(SwiftConverter<Records, SwiftRecords>::toSwift(records)) == records));
   auto native = InteropTest::createNativeCounter();
   auto counter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(native);
   assert(counter->getText() == "initial");
