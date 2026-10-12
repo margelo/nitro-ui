@@ -44,7 +44,8 @@ namespace margelo::nitro::networking {
   }
 
   ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener(const Callback<void()>& listener) {
-    throw std::runtime_error("WebSocket.addOnOpenedListener: direct C++ to Swift conversion is not yet implemented");
+    auto __result = addOnOpenedListener_Swift(SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(listener));
+    return SwiftConverter<margelo::nitro::networking::ListenerSubscription, ReactNitroNetworking::ListenerSubscription>::fromSwift(__result);
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener_Swift(const Callback<void()>& listener) {
@@ -72,7 +73,8 @@ namespace margelo::nitro::networking {
   }
 
   ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener(const Callback<void()>& listener) {
-    throw std::runtime_error("WebSocket.addOnClosedListener: direct C++ to Swift conversion is not yet implemented");
+    auto __result = addOnClosedListener_Swift(SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(listener));
+    return SwiftConverter<margelo::nitro::networking::ListenerSubscription, ReactNitroNetworking::ListenerSubscription>::fromSwift(__result);
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener_Swift(const Callback<void()>& listener) {
@@ -86,7 +88,8 @@ namespace margelo::nitro::networking {
   }
 
   ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) {
-    throw std::runtime_error("WebSocket.addOnErrorListener: direct C++ to Swift conversion is not yet implemented");
+    auto __result = addOnErrorListener_Swift(SwiftConverter<Callback<void(const std::exception_ptr& /* error */)>, Callback<void(const std::exception_ptr&)>>::toSwift(listener));
+    return SwiftConverter<margelo::nitro::networking::ListenerSubscription, ReactNitroNetworking::ListenerSubscription>::fromSwift(__result);
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener) {

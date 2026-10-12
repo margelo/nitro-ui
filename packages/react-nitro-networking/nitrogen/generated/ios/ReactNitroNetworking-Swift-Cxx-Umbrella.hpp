@@ -48,4 +48,5 @@
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include "JSIConverter+ListenerSubscription.hpp"
+#include "SwiftConverter+ListenerSubscription.hpp"
 #include <exception>

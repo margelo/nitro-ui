@@ -63,7 +63,8 @@ namespace margelo::nitro::renderer {
   }
 
   ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    throw std::runtime_error("ViewController.addOnKeyPressedListener: direct C++ to Swift conversion is not yet implemented");
+    auto __result = addOnKeyPressedListener_Swift(SwiftConverter<std::string, swift::String>::toSwift(key), SwiftConverter<std::vector<margelo::nitro::renderer::ModifierKey>, swift::Array<ReactNitroRenderer::ModifierKey>>::toSwift(modifiers), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(onPress));
+    return SwiftConverter<margelo::nitro::renderer::ListenerSubscription, ReactNitroRenderer::ListenerSubscription>::fromSwift(__result);
   }
 
   ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {

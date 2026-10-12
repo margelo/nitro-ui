@@ -19,7 +19,8 @@ namespace margelo::nitro::renderer {
   // Properties
 
   Size HybridScreenSpecSwift::getSize() {
-    throw std::runtime_error("Screen.getSize: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getSize_Swift();
+    return SwiftConverter<margelo::nitro::renderer::Size, ReactNitroRenderer::Size>::fromSwift(__result);
   }
 
   ReactNitroRenderer::Size HybridScreenSpecSwift::getSize_Swift() {
