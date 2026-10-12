@@ -27,7 +27,7 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
     return `RuntimeError.from(cppError: ${value})`
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'swift':
         return 'std.exception_ptr'

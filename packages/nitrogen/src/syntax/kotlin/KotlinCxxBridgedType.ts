@@ -256,7 +256,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             // JNI does not use `bool`, so it is a jboolean instead.
             return 'jboolean'
           }
-          return this.type.getCode(language)
+          return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'uint64':
         // ULong is unfortunately not representable in JNI. It's long + cast
@@ -270,7 +270,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'kotlin':
             return 'Long'
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'array':
         const array = getTypeAs(this.type, ArrayType)
@@ -305,14 +305,14 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
                 return `Array<${bridgedItem.getTypeCode(language)}>`
             }
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'string':
         switch (language) {
           case 'c++':
             return 'jni::JString'
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'record': {
         switch (language) {
@@ -326,7 +326,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             ).getTypeCode(language, true)
             return `jni::JMap<${keyType}, ${valueType}>`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       }
       case 'enum':
@@ -335,7 +335,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             const enumType = getTypeAs(this.type, EnumType)
             return `J${enumType.enumName}`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'struct':
         switch (language) {
@@ -343,7 +343,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             const structType = getTypeAs(this.type, StructType)
             return `J${structType.structName}`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'callback':
         const callbackType = getTypeAs(this.type, CallbackType)
@@ -353,7 +353,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'kotlin':
             return callbackType.specializationName
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'hybrid-object': {
         switch (language) {
@@ -362,7 +362,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
             const fullName = this.getFullJHybridObjectName(hybridObjectType)
             return `${fullName}::JavaPart`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       }
       case 'null':
@@ -370,21 +370,21 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'c++':
             return `JNull`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'array-buffer':
         switch (language) {
           case 'c++':
             return `JArrayBuffer::javaobject`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'date':
         switch (language) {
           case 'c++':
             return `JInstant`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'variant': {
         const variant = getTypeAs(this.type, VariantType)
@@ -395,7 +395,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'kotlin':
             return name
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       }
       case 'promise':
@@ -403,7 +403,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'c++':
             return `JPromise::javaobject`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       case 'optional': {
         const optional = getTypeAs(this.type, OptionalType)
@@ -427,7 +427,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'kotlin':
             return `${bridgedWrappingType.getTypeCode(language)}?`
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       }
       case 'error':
@@ -435,10 +435,10 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
           case 'c++':
             return 'jni::JThrowable'
           default:
-            return this.type.getCode(language)
+            return this.type.getCode(language, { context: 'type-argument' })
         }
       default:
-        return this.type.getCode(language)
+        return this.type.getCode(language, { context: 'type-argument' })
     }
   }
 
@@ -702,7 +702,9 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
         switch (language) {
           case 'c++': {
             const promise = getTypeAs(this.type, PromiseType)
-            const resolvingType = promise.resultingType.getCode('c++')
+            const resolvingType = promise.resultingType.getCode('c++', {
+              context: 'type-argument',
+            })
             const bridge = new KotlinCxxBridgedType(promise.resultingType)
             if (promise.resultingType.kind === 'void') {
               // void: resolve()
@@ -876,13 +878,15 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
         const callbackType = getTypeAs(this.type, CallbackType)
         switch (language) {
           case 'c++': {
-            const returnType = callbackType.returnType.getCode('c++')
+            const returnType = callbackType.returnType.getCode('c++', {
+              context: 'return',
+            })
             const paramTypes = callbackType.parameters.map((p) =>
-              p.getCode('c++')
+              p.getCode('c++', { context: 'value' })
             )
             const jniType = `J${callbackType.specializationName}_cxx`
             return `
-[&]() -> ${callbackType.getCode('c++')} {
+[&]() -> ${callbackType.getCode('c++', { context: 'return' })} {
   if (${parameterName}->isInstanceOf(${jniType}::javaClassStatic())) [[likely]] {
     auto downcast = jni::static_ref_cast<${jniType}::javaobject>(${parameterName});
     return downcast->cthis()->getCallback();
@@ -924,7 +928,7 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
               'c++',
               true
             )
-            const cxxType = this.type.getCode('c++')
+            const cxxType = this.type.getCode('c++', { context: 'value' })
             return `
 [&]() {
   ${cxxType} __map;
@@ -944,7 +948,9 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
         const bridge = new KotlinCxxBridgedType(array.itemType)
         switch (language) {
           case 'c++': {
-            const itemType = array.itemType.getCode('c++')
+            const itemType = array.itemType.getCode('c++', {
+              context: 'type-argument',
+            })
             switch (array.itemType.kind) {
               case 'number':
               case 'boolean':
@@ -1005,7 +1011,9 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
         switch (language) {
           case 'c++':
             const promise = getTypeAs(this.type, PromiseType)
-            const actualCppType = promise.resultingType.getCode('c++')
+            const actualCppType = promise.resultingType.getCode('c++', {
+              context: 'type-argument',
+            })
             const resultingType = new KotlinCxxBridgedType(
               promise.resultingType
             )

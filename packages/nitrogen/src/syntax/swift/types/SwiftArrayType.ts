@@ -44,7 +44,7 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     return value
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     const itemCode = this.itemType.getCode(language, {
       ...options,
       context: 'type-argument',
@@ -52,7 +52,7 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     switch (language) {
       case 'c++': {
         const type = `swift::Array<${itemCode}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `[${itemCode}]`

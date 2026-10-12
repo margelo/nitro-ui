@@ -20,7 +20,9 @@ export class CallbackType implements Type {
     return (
       'Callback_' +
       [this.returnType, ...this.parameters]
-        .map((p) => escapeCppName(p.getCode('c++')))
+        .map((p) =>
+          escapeCppName(p.getCode('c++', { context: 'type-argument' }))
+        )
         .join('_')
     )
   }
@@ -29,7 +31,7 @@ export class CallbackType implements Type {
     const paramsJs = this.parameters
       .map((p) => `${p.name}: ${p.kind}`)
       .join(', ')
-    const returnType = this.returnType.getCode('c++')
+    const returnType = this.returnType.getCode('c++', { context: 'return' })
     return `(${paramsJs}) => ${returnType}`
   }
 
@@ -40,7 +42,7 @@ export class CallbackType implements Type {
     return false
   }
 
-  getCode(language: Language, options: GetCallbackCodeOptions = {}): string {
+  getCode(language: Language, options: GetCallbackCodeOptions): string {
     const includeNameInfo = options.includeNameInfo ?? true
     switch (language) {
       case 'c++': {

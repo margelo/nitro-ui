@@ -58,7 +58,7 @@ export class VariantType implements Type {
     return this.aliasName
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     const types = this.variants
       .map((v) =>
         v.getCode(language, { ...options, context: 'type-argument' })
@@ -68,7 +68,7 @@ export class VariantType implements Type {
     switch (language) {
       case 'c++': {
         const type = `std::variant<${types.join(', ')}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
       case 'kotlin':

@@ -69,11 +69,11 @@ export class SwiftHybridObjectType
     return getForwardDeclaration('class', this.name, this.moduleName)
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const type = `${this.moduleName}::${this.name}`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return this.name
@@ -174,13 +174,13 @@ return wrapper->getSwiftPart().toUnsafe();`
     return [
       {
         header: {
-          code: `using ${bridge.strong} = ${type.getCode('c++')};`,
+          code: `using ${bridge.strong} = ${type.getCode('c++', { context: 'value' })};`,
           requiredImports: headerImports,
         },
       },
       {
         header: {
-          code: `using ${bridge.weak} = ${type.getCode('c++', { mode: 'weak' })};`,
+          code: `using ${bridge.weak} = ${type.getCode('c++', { context: 'value', mode: 'weak' })};`,
           requiredImports: headerImports,
         },
       },
@@ -205,7 +205,7 @@ return wrapper->getSwiftPart().toUnsafe();`
         },
       },
       ...type.baseTypes.map((base): CppHelper => {
-        const signature = `${base.getCode('c++')} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value)`
+        const signature = `${base.getCode('c++', { context: 'value' })} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value)`
         const imports = [...headerImports, ...base.getRequiredImports('c++')]
         return {
           header: {

@@ -211,7 +211,7 @@ function createKotlinConstructor(structType: StructType): string {
   )
   if (needsSpecialHandling) {
     const kotlinParams = structType.properties.map(
-      (p) => `${p.escapedName}: ${p.getCode('kotlin')}`
+      (p) => `${p.escapedName}: ${p.getCode('kotlin', { context: 'parameter' })}`
     )
     const paramsForward = bridgedProperties.map(({ name, type }) =>
       type.parseFromKotlinToCpp(name, 'kotlin')

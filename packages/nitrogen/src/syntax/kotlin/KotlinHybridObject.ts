@@ -48,7 +48,7 @@ export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
     }
     const base = spec.baseTypes[0]!
     const baseHybrid = new HybridObjectType(base)
-    kotlinBase = baseHybrid.getCode('kotlin')
+    kotlinBase = baseHybrid.getCode('kotlin', { context: 'value' })
     cxxPartBase = `${kotlinBase}.CxxPart`
   }
 

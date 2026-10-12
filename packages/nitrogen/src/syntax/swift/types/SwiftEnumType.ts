@@ -45,7 +45,7 @@ export class SwiftEnumType extends EnumType implements SwiftType {
     return getForwardDeclaration('class', this.name, this.moduleName)
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return `${this.moduleName}::${this.name}`

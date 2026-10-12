@@ -45,7 +45,7 @@ export class StructType implements Type {
 
   getCode(
     language: Language,
-    { fullyQualified, context }: GetCodeOptions = {}
+    { fullyQualified, context }: GetCodeOptions
   ): string {
     switch (language) {
       case 'c++': {

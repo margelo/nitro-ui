@@ -13,7 +13,11 @@ export class RecordType implements Type {
   }
 
   get specializationName(): string {
-    return `Record_${escapeCppName(this.keyType.getCode('c++'))}_${escapeCppName(this.valueType.getCode('c++'))}`
+    const keyType = this.keyType.getCode('c++', { context: 'type-argument' })
+    const valueType = this.valueType.getCode('c++', { context: 'type-argument' })
+    const keyName = escapeCppName(keyType)
+    const valueName = escapeCppName(valueType)
+    return `Record_${keyName}_${valueName}`
   }
 
   get kind(): TypeKind {
@@ -23,7 +27,7 @@ export class RecordType implements Type {
     return this.keyType.isEquatable && this.valueType.isEquatable
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     const keyCode = this.keyType.getCode(language, {
       ...options,
       context: 'type-argument',
@@ -36,7 +40,7 @@ export class RecordType implements Type {
     switch (language) {
       case 'c++': {
         const type = `std::unordered_map<${keyCode}, ${valueCode}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `Dictionary<${keyCode}, ${valueCode}>`

@@ -141,7 +141,7 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
 
   /**
    * Gets (or creates) the C++ part of this Hybrid Object.
-   * The C++ part is a \`${type.getCode('c++')}\`.
+   * The C++ part is a \`${type.getCode('c++', { context: 'value' })}\`.
    */
   public func getCxxPart() -> bridge.${bridgeNames.strong} {
     let cached = __cxxPart.lock()

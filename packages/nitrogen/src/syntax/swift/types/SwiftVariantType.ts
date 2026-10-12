@@ -53,11 +53,11 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     return getForwardDeclaration('class', `${this.name}_cxx`, this.moduleName)
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const type = `${this.moduleName}::${this.name}_cxx`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `${this.name}_cxx`

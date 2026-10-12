@@ -19,10 +19,10 @@ export class CustomType implements Type {
     return false
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
-        return options?.context === 'parameter' &&
+        return options.context === 'parameter' &&
           this.typeConfig.canBePassedByReference
           ? `const ${this.typeName}&`
           : this.typeName

@@ -24,7 +24,7 @@ export class OptionalType implements Type {
     }
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     const wrapping = this.wrappingType.getCode(language, {
       ...options,
       context: 'type-argument',
@@ -32,7 +32,7 @@ export class OptionalType implements Type {
     switch (language) {
       case 'c++': {
         const type = `std::optional<${wrapping}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         if (this.needsBraces) {

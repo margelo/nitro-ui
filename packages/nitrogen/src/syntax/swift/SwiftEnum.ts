@@ -70,7 +70,7 @@ public extension ${enumType.enumName} {
     subdirectory: [],
   }
 
-  const cppEnumType = type.getCode('c++')
+  const cppEnumType = type.getCode('c++', { context: 'value' })
   const enumMemberValues = enumType.enumMembers.map((member) => member.value)
   const enumValues = [...new Set(enumMemberValues)]
   const invalidValue = `throw std::invalid_argument("Invalid value for ${enumType.enumName}");`
@@ -157,7 +157,7 @@ ${canConvertIntegerBody}
 `.trim()
   }
   const swiftToCppConverterCode = `
-return static_cast<${enumType.getCode('c++', { fullyQualified: true })}>(value.getRawValue());
+return static_cast<${enumType.getCode('c++', { context: 'value', fullyQualified: true })}>(value.getRawValue());
 `.trim()
   const enumMemberComparisons = enumValues.map((value) => `rawValue != ${value}`)
   const cppToSwiftConverterCode = `

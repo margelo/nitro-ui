@@ -2,6 +2,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 
 export class SwiftUnsafeVoidPointerType implements SwiftType {
   readonly kind = 'unsafe-void-pointer'
@@ -19,7 +20,7 @@ export class SwiftUnsafeVoidPointerType implements SwiftType {
     return value
   }
 
-  getCode(language: Language): string {
+  getCode(language: Language, _options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return 'void*'

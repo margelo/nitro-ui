@@ -38,7 +38,9 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     return (
       'Callback_' +
       [this.returnType, ...this.parameters]
-        .map((t) => escapeCppName(t.getCode('c++')))
+        .map((t) =>
+          escapeCppName(t.getCode('c++', { context: 'type-argument' }))
+        )
         .join('_')
     )
   }
@@ -69,7 +71,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
 
   override getCode(
     language: Language,
-    options?: GetCallbackCodeOptions
+    options: GetCallbackCodeOptions
   ): string {
     switch (language) {
       case 'c++': {
@@ -81,7 +83,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
           context: 'return',
         })
         const type = `Callback<${returnType}(${parameters.join(', ')})>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
@@ -157,7 +159,7 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
 
   private createCppHelpers(): CppHelper[] {
     const alias = this.specializationName
-    const callbackType = this.getCode('c++')
+    const callbackType = this.getCode('c++', { context: 'value' })
     const callbackAliasCode = `
 using ${alias} = ${callbackType};
 `.trim()
@@ -170,7 +172,7 @@ using ${alias} = ${callbackType};
       },
     ]
 
-    const returnType = this.returnType.getCode('c++')
+    const returnType = this.returnType.getCode('c++', { context: 'return' })
     const parameters = this.parameters.map((p) => {
       const type = p.getCode('c++', { context: 'parameter' })
       return `${type} ${p.escapedName}`
@@ -182,7 +184,7 @@ using ${alias} = ${callbackType};
     // Swift storage and its exported C++ wrapper have different layouts.
     const argumentsCpp = this.parameters.map((p) => {
       if (p.canImportFromCpp) return p.escapedName
-      const type = p.getCode('c++')
+      const type = p.getCode('c++', { context: 'type-argument' })
       return `NitroModulesAppleSwift::copySwiftValue<${type}>(${p.escapedName})`
     })
     const callParameters = [`const ${alias}& callback`, ...adapterParameters]
@@ -193,7 +195,7 @@ using ${alias} = ${callbackType};
     // merged, available in our minimum Swift toolchain, and support our reference
     // and aggregate callback signatures. Native Swift callbacks still need the
     // reverse error bridge below.
-    const syncResultType = this.syncResult.getCode('c++')
+    const syncResultType = this.syncResult.getCode('c++', { context: 'return' })
     const syncParameters = [...callParameters]
     if (this.needsResultPointer) syncParameters.push('void* NON_NULL result')
     const syncSignature = `${syncResultType} callSync_${alias}(${syncParameters.join(', ')}) noexcept`

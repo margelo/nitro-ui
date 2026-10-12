@@ -24,7 +24,7 @@ export function createSwiftPromiseBridge(
     ...promiseType.getRequiredImports('swift'),
   ])
 
-  const swiftResultType = promiseType.resultingType.getCode('swift')
+  const swiftResultType = promiseType.resultingType.getCode('swift', { context: 'type-argument' })
   const bridgedResultType = type.resultingType
   const pendingCall = bridgedResultType.canImportFromCpp
     ? `${swiftClassName}.__pending()`
@@ -50,20 +50,20 @@ addOnResolvedListener(.init { () -> Void in
     if (bridgedResultType.canImportFromCpp) {
       resolveBody = `resolve(consuming: ${bridgedResultType.fromSwift('result')})`
       addOnResolvedListenerBody = `
-addOnResolvedListener(.init { (value: ${bridgedResultType.getCode('swift')}) -> Void in
+addOnResolvedListener(.init { (value: ${bridgedResultType.getCode('swift', { context: 'type-argument' })}) -> Void in
   listener(${bridgedResultType.toSwift('value')})
 })
 `.trim()
     } else {
       resolveBody = `
-withUnsafePointer(to: ${bridgedResultType.fromSwift('result')}) { (pointer: UnsafePointer<${bridgedResultType.getCode('swift')}>) -> Void in
+withUnsafePointer(to: ${bridgedResultType.fromSwift('result')}) { (pointer: UnsafePointer<${bridgedResultType.getCode('swift', { context: 'type-argument' })}>) -> Void in
   bridge.resolve_${swiftClassName}(self, pointer)
 }
 `.trim()
       // Swift drops nullability annotations from std::function template parameters.
       addOnResolvedListenerBody = `
 bridge.listen_${swiftClassName}(self, .init { (pointer: UnsafeRawPointer?) -> Void in
-  let value = pointer!.load(as: ${bridgedResultType.getCode('swift')}.self)
+  let value = pointer!.load(as: ${bridgedResultType.getCode('swift', { context: 'value' })}.self)
   listener(${bridgedResultType.toSwift('value')})
 })
 `.trim()

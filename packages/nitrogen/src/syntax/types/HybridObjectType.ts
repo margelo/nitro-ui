@@ -70,7 +70,7 @@ export class HybridObjectType implements Type {
 
   getCode(
     language: Language,
-    options: GetHybridObjectCodeOptions = {}
+    options: GetHybridObjectCodeOptions
   ): string {
     const name = getHybridObjectName(this.hybridObjectName)
     const mode = options.mode ?? 'strong'

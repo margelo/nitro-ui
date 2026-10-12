@@ -29,11 +29,11 @@ export class SwiftStringType extends StringType implements SwiftType {
     return value
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const type = 'swift::String'
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       default:
         return super.getCode(language, options)

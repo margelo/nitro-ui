@@ -11,7 +11,7 @@ export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftStructName = type.name
   const swiftKeyType = type.keyType
   const swiftValueType = type.valueType
-  const swiftDictionaryType = type.type.getCode('swift')
+  const swiftDictionaryType = type.type.getCode('swift', { context: 'property' })
   const swiftImports = getImportsCode([
     ...getSwiftImports([type.type, swiftKeyType, swiftValueType], 'public'),
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
@@ -47,7 +47,7 @@ public struct ${swiftStructName} {
     self.storage = .init(minimumCapacity: minimumCapacity)
   }
 
-  public mutating func set(key: ${swiftKeyType.getCode('swift')}, value: ${swiftValueType.getCode('swift')}) {
+  public mutating func set(key: ${swiftKeyType.getCode('swift', { context: 'property' })}, value: ${swiftValueType.getCode('swift', { context: 'property' })}) {
     storage[${swiftKeyType.toSwift('key')}] = ${swiftValueType.toSwift('value')}
   }
 
@@ -63,16 +63,19 @@ public struct ${swiftStructName} {
     }
 
     // Optional output slots also support values without a default initializer.
-    public mutating func next(key: inout ${swiftKeyType.getCode('swift')}?, value: inout ${swiftValueType.getCode('swift')}?) -> Bool {
+    public mutating func next(key: inout ${swiftKeyType.getCode('swift', { context: 'property' })}?, value: inout ${swiftValueType.getCode('swift', { context: 'property' })}?) -> Bool {
       ${indent(enumerateBody, '      ')}
     }
   }
 }
 `.trim(),
   }
-  const jsiDictionaryConverter = `SwiftDictionaryJSIConverter<${type.getCode('c++')}, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
-  const cppDictionaryType = type.type.getCode('c++', { fullyQualified: true })
-  const nativeDictionaryConverter = `SwiftDictionaryConverter<${cppDictionaryType}, SwiftType, ${swiftKeyType.getCode('c++')}, ${swiftValueType.getCode('c++')}>`
+  const jsiDictionaryConverter = `SwiftDictionaryJSIConverter<${type.getCode('c++', { context: 'type-argument' })}, ${swiftKeyType.getCode('c++', { context: 'type-argument' })}, ${swiftValueType.getCode('c++', { context: 'type-argument' })}>`
+  const cppDictionaryType = type.type.getCode('c++', {
+    context: 'type-argument',
+    fullyQualified: true,
+  })
+  const nativeDictionaryConverter = `SwiftDictionaryConverter<${cppDictionaryType}, SwiftType, ${swiftKeyType.getCode('c++', { context: 'type-argument' })}, ${swiftValueType.getCode('c++', { context: 'type-argument' })}>`
   const swiftToCppConverterCode = `return ${nativeDictionaryConverter}::fromSwift(value);`
   const cppToSwiftConverterCode = `return ${nativeDictionaryConverter}::toSwift(value);`
   const jsToSwiftConverterCode = `return ${jsiDictionaryConverter}::fromJSI(runtime, value);`
@@ -98,7 +101,7 @@ public struct ${swiftStructName} {
     }),
     ...createSwiftJSIConverter({
       name: swiftStructName,
-      cppType: type.getCode('c++'),
+      cppType: type.getCode('c++', { context: 'value' }),
       forwardDeclaration: type.forwardDeclaration,
       imports: [
         {

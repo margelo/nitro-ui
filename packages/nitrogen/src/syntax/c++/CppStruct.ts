@@ -21,16 +21,20 @@ export function createCppStruct(
   )
   // Get C++ code for all struct members
   const cppStructProps = properties
-    .map((p) => `${p.getCode('c++')} ${p.escapedName}     SWIFT_PRIVATE;`)
+    .map(
+      (p) =>
+        `${p.getCode('c++', { context: 'property' })} ${p.escapedName}     SWIFT_PRIVATE;`
+    )
     .join('\n')
   const cppConstructorParams = properties
-    .map((p) => `${p.getCode('c++')} ${p.escapedName}`)
+    .map((p) => `${p.getCode('c++', { context: 'value' })} ${p.escapedName}`)
     .join(', ')
   const cppInitializerParams = properties
     .map((p) => `${p.escapedName}(${p.escapedName})`)
     .join(', ')
   // Get C++ code for converting each member from a jsi::Value
   const codeOptions: GetCallbackCodeOptions = {
+    context: 'type-argument',
     fullyQualified: true,
     includeNameInfo: false,
   }

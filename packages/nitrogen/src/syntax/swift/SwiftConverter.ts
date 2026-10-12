@@ -8,8 +8,11 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { SwiftType } from './types/SwiftType.js'
 
 export function getSwiftConverter(type: Type): string {
-  const cppType = type.getCode('c++', { fullyQualified: true })
-  const swiftType = wrapSwiftType(type).getCode('c++')
+  const cppType = type.getCode('c++', {
+    context: 'type-argument',
+    fullyQualified: true,
+  })
+  const swiftType = wrapSwiftType(type).getCode('c++', { context: 'type-argument' })
   return `SwiftConverter<${cppType}, ${swiftType}>`
 }
 
@@ -32,10 +35,13 @@ export function createSwiftConverter({
   imports = [],
 }: SwiftConverterImplementation): SourceFile[] {
   const converterName = `SwiftConverter+${name}`
-  const cppType = type.getCode('c++', { fullyQualified: true })
+  const cppType = type.getCode('c++', {
+    context: 'type-argument',
+    fullyQualified: true,
+  })
   let specialization: string
   if (swiftType.requiresExplicitSwiftTarget) {
-    specialization = `SwiftConverter<${cppType}, ${swiftType.getCode('c++')}>`
+    specialization = `SwiftConverter<${cppType}, ${swiftType.getCode('c++', { context: 'type-argument' })}>`
   } else {
     specialization = `SwiftConverter<${cppType}>`
   }
@@ -58,7 +64,7 @@ namespace margelo::nitro {
 
   template <>
   struct ${specialization} final {
-    using SwiftType = ${swiftType.getCode('c++')};
+    using SwiftType = ${swiftType.getCode('c++', { context: 'value' })};
 
     static ${cppType} fromSwift(const SwiftType& value);
     static SwiftType toSwift(const ${cppType}& value);

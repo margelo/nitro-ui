@@ -19,7 +19,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   }
 
   override get specializationName(): string {
-    return `Promise_${escapeCppName(this.resultingType.getCode('c++'))}`
+    return `Promise_${escapeCppName(this.resultingType.getCode('c++', { context: 'type-argument' }))}`
   }
   get canExportToCpp(): boolean {
     return true
@@ -43,7 +43,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     return `${value}.toCpp()`
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const resultingCode = this.resultingType.getCode(language, {
@@ -51,7 +51,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
           context: 'type-argument',
         })
         const type = `Promise<${resultingCode}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
@@ -107,7 +107,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     const helpers: CppHelper[] = [
       {
         header: {
-          code: `using ${alias} = ${this.getCode('c++')};`,
+          code: `using ${alias} = ${this.getCode('c++', { context: 'value' })};`,
           requiredImports: this.getRequiredImports('c++', 'declaration'),
         },
       },
@@ -120,7 +120,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     const rejectedSignature = `void listenRejected_${alias}(const ${alias}& promise, std::function<void(const std::exception_ptr&)> listener)`
     const resolveSignature = `void resolve_${alias}(const ${alias}& promise, const void* NON_NULL value)`
     const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(const void* NON_NULL)> listener)`
-    const payload = this.resultingType.getCode('c++')
+    const payload = this.resultingType.getCode('c++', { context: 'type-argument' })
     helpers.push(
       {
         header: { code: `${createSignature};`, requiredImports: [] },

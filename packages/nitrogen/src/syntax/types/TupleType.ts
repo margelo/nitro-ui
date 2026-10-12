@@ -16,7 +16,7 @@ export class TupleType implements Type {
     return this.itemTypes.every((t) => t.isEquatable)
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     const types = this.itemTypes.map((t) =>
       t.getCode(language, { ...options, context: 'type-argument' })
     )
@@ -24,7 +24,7 @@ export class TupleType implements Type {
     switch (language) {
       case 'c++': {
         const type = `std::tuple<${types.join(', ')}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `(${types.join(', ')})`

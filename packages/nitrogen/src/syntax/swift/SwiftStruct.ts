@@ -12,16 +12,16 @@ export function createSwiftStructBridge(
 ): SourceFile[] {
   const structType = swiftType.type
   const swiftProperties = structType.properties.map(
-    (p) => `public let ${p.escapedName}: ${p.getCode('swift')}`
+    (p) => `public let ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`
   )
   const swiftInitializerParameters = structType.properties
-    .map((p) => `${p.escapedName}: ${p.getCode('swift')}`)
+    .map((p) => `${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`)
     .join(', ')
   const swiftPropertyInitializers = structType.properties.map(
     (p) => `self.${p.escapedName} = ${p.escapedName}`
   )
   const swiftBridgeInitializerParameters = swiftType.properties
-    .map((p) => `_ ${p.escapedName}: ${p.getCode('swift')}`)
+    .map((p) => `_ ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`)
     .join(', ')
   const swiftBridgeInitializerArguments = swiftType.properties
     .map((p) => `${p.escapedName}: ${p.toSwift(p.escapedName)}`)
@@ -30,7 +30,7 @@ export function createSwiftStructBridge(
     const swiftGetterBody = `return ${p.fromSwift(`self.${p.escapedName}`)}`
     return `
 @_spi(NitroCxx)
-public borrowing func get${capitalizeName(p.escapedName)}_cxx() -> ${p.getCode('swift')} {
+public borrowing func get${capitalizeName(p.escapedName)}_cxx() -> ${p.getCode('swift', { context: 'return' })} {
   ${swiftGetterBody}
 }
 `.trim()
@@ -71,18 +71,18 @@ public struct ${structType.structName} {
 `.trim(),
   }
 
-  const cppStructType = swiftType.getCode('c++')
+  const cppStructType = swiftType.getCode('c++', { context: 'value' })
   const cppInitializerArguments = swiftType.properties.map(
     (p) =>
-      `JSIConverter<${p.getCode('c++')}>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
+      `JSIConverter<${p.getCode('c++', { context: 'type-argument' })}>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
   )
   const cppPropertyConversions = swiftType.properties.map((p) => {
     const swiftGetterName = `get${capitalizeName(p.escapedName)}_cxx`
-    return `object.setProperty(runtime, PropNameIDCache::get(runtime, "${p.name}"), JSIConverter<${p.getCode('c++')}>::toJSI(runtime, value.${swiftGetterName}()));`
+    return `object.setProperty(runtime, PropNameIDCache::get(runtime, "${p.name}"), JSIConverter<${p.getCode('c++', { context: 'type-argument' })}>::toJSI(runtime, value.${swiftGetterName}()));`
   })
   const cppPropertyChecks = swiftType.properties.map(
     (p) =>
-      `JSIConverter<${p.getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
+      `JSIConverter<${p.getCode('c++', { context: 'type-argument' })}>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
   )
   const jsToSwiftConverterCode = `
 auto object = value.asObject(runtime);
@@ -99,7 +99,10 @@ auto object = value.getObject(runtime);
 if (!isPlainObject(runtime, object)) return false;
 return ${cppPropertyChecks.join(' && ')};
 `.trim()
-  const cppNativeStructType = structType.getCode('c++', { fullyQualified: true })
+  const cppNativeStructType = structType.getCode('c++', {
+    context: 'value',
+    fullyQualified: true,
+  })
   const cppInitializerValues = structType.properties.map(
     (property) =>
       `${getSwiftConverter(property)}::fromSwift(value.get${capitalizeName(property.escapedName)}_cxx())`

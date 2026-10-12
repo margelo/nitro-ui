@@ -7,9 +7,9 @@ import { escapeCppName } from '../helpers.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 
 export function getHybridObjectBridgeNames(type: HybridObjectType) {
-  const strongPointerAlias = escapeCppName(type.getCode('c++'))
+  const strongPointerAlias = escapeCppName(type.getCode('c++', { context: 'value' }))
   const weakPointerAlias = escapeCppName(
-    type.getCode('c++', { mode: 'weak' })
+    type.getCode('c++', { context: 'value', mode: 'weak' })
   )
   return {
     strong: strongPointerAlias,
@@ -24,9 +24,9 @@ export function createSwiftHybridObjectConverter(
   type: SwiftHybridObjectType
 ): SourceFile[] {
   const hybridObjectType = type.type
-  const cppWrapperType = type.getCode('c++')
+  const cppWrapperType = type.getCode('c++', { context: 'value' })
   const getSwiftPartFunction = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybridObjectType).get}`
-  const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { fullyQualified: true })}>`
+  const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { context: 'type-argument', fullyQualified: true })}>`
   const jsToSwiftConverterCode = `
 auto hybridSpec = ${cppHybridObjectConverter}::fromJSI(runtime, value);
 return ${cppWrapperType}::fromUnsafe(${getSwiftPartFunction}(hybridSpec));

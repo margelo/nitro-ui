@@ -87,7 +87,7 @@ return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
   const cppResultAlias = resultType.specializationName
   if (wrapsResult)
     addKnownType(
-      `swift-result:${resultType.getCode('c++')}`,
+      `swift-result:${resultType.getCode('c++', { context: 'value' })}`,
       resultType,
       'swift'
     )
@@ -100,7 +100,7 @@ return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
   let cppSwiftInvocation = `_swiftPart.${method.name}(${cppArguments.join(', ')})`
   if (needsResultPointer) {
     cppSwiftInvocation = `
-withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
+withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>([&](void* __outResult) {
   return ${cppSwiftInvocation};
 })
 `.trim()
@@ -113,8 +113,8 @@ withSwiftResult<${swiftResultType.getCode('c++')}>([&](void* __outResult) {
     )
   ) {
     const cppResultType = returnsRetainedObject
-      ? resultType.getCode('c++')
-      : `Result<${swiftResultType.getCode('c++')}>`
+      ? resultType.getCode('c++', { context: 'value' })
+      : `Result<${swiftResultType.getCode('c++', { context: 'type-argument' })}>`
     let cppBorrowedInvocation = `__result.emplace(${cppSwiftInvocation});`
     for (let i = method.parameters.length - 1; i >= 0; i--) {
       const parameter = method.parameters[i]!
@@ -151,7 +151,7 @@ if (${cppResultAccess}hasError()) [[unlikely]] {
     if (returnsRetainedObject) {
       cppMethodBody = `
 ${cppMethodBody}
-return ${swiftResultType.getCode('c++')}::fromUnsafe(${cppResultAccess}value());
+return ${swiftResultType.getCode('c++', { context: 'value' })}::fromUnsafe(${cppResultAccess}value());
 `.trim()
     } else if (!returnsVoid) {
       cppMethodBody = `
@@ -190,7 +190,7 @@ return std::move(${cppResultAccess}value());
     const swiftParameterType = swiftParameterTypes[index]!
     let swiftArgument = parameter.type.escapedName
     if (needsParameterPointers[index]) {
-      swiftArgument = `${swiftArgument}.load(as: ${swiftParameterType.getCode('swift')}.self)`
+      swiftArgument = `${swiftArgument}.load(as: ${swiftParameterType.getCode('swift', { context: 'type-argument' })}.self)`
     }
     return swiftParameterType.toSwift(swiftArgument)
   })
@@ -212,7 +212,7 @@ return std::move(${cppResultAccess}value());
       break
   }
   let swiftMethodBody = swiftInvocation
-  let swiftReturnType = swiftResultType.getCode('swift')
+  let swiftReturnType = swiftResultType.getCode('swift', { context: 'return' })
   if (!returnsVoid) {
     let swiftConvertedResult = swiftResultType.fromSwift('value')
     if (returnsRetainedObject) swiftConvertedResult += '.toUnsafe()'
@@ -220,7 +220,7 @@ return std::move(${cppResultAccess}value());
     if (needsResultPointer) {
       swiftMethodBody = `
 ${swiftMethodBody}
-__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift')}.self).initialize(to: ${swiftConvertedResult})
+__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift', { context: 'type-argument' })}.self).initialize(to: ${swiftConvertedResult})
 `.trim()
     } else if (wrapsResult) {
       swiftMethodBody = `

@@ -37,10 +37,10 @@ export type TypeContext =
 
 export interface GetCodeOptions {
   /**
-   * Where this type appears in generated code. Defaults to `value`.
+   * Where this type appears in generated code.
    * Wrappers pass `type-argument` when rendering their nested types.
    */
-  context?: TypeContext
+  context: TypeContext
   /**
    * Specifies whether the name (e.g. a C++ class name)
    * should use the fully qualified namespace name prefix.
@@ -65,9 +65,9 @@ export interface Type {
    *
    * E.g. for a `number` type, this would return `'double'` in C++.
    *
-   * The `options` parameter can specify custom options. Subclasses may have more options.
+   * The `options` parameter specifies the calling context and may include custom options.
    */
-  getCode(language: Language, options?: GetCodeOptions): string
+  getCode(language: Language, options: GetCodeOptions): string
   /**
    * Get all required extra files that need to be **created** for this type to properly work.
    *

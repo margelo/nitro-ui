@@ -12,11 +12,11 @@ export function createSwiftCallbackBridge(
   const swiftClassName = type.specializationName
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
   const swiftParameterTypes = type.type.parameters.map((parameter) =>
-    parameter.getCode('swift')
+    parameter.getCode('swift', { context: 'type-argument' })
   )
-  const swiftReturnType = type.type.returnType.getCode('swift')
-  const swiftBridgedReturnType = type.returnType.getCode('swift')
-  const swiftAsyncResultType = type.asyncResult.getCode('swift')
+  const swiftReturnType = type.type.returnType.getCode('swift', { context: 'return' })
+  const swiftBridgedReturnType = type.returnType.getCode('swift', { context: 'return' })
+  const swiftAsyncResultType = type.asyncResult.getCode('swift', { context: 'return' })
   const swiftResultType = `bridge.${type.syncResult.specializationName}`
   const isVoid = type.returnType.kind === 'void'
   const needsResultPointer = type.needsResultPointer
@@ -93,7 +93,7 @@ __callAndForget(${swiftCallArguments.join(', ')})
   const reversedSwiftArguments = swiftArguments.toReversed()
   for (const { parameter, argument } of reversedSwiftArguments) {
     if (parameter.canImportFromCpp) continue
-    const swiftParameterType = parameter.getCode('swift')
+    const swiftParameterType = parameter.getCode('swift', { context: 'type-argument' })
     swiftToCppCallSyncCode = `
 return try withUnsafePointer(to: ${argument}) { (${parameter.escapedName}: UnsafePointer<${swiftParameterType}>) -> Return in
   ${indent(swiftToCppCallSyncCode, '  ')}
@@ -114,13 +114,13 @@ return withUnsafePointer(to: ${argument}) { (${parameter.escapedName}: UnsafePoi
   const swiftClosureArguments = type.parameters.map((parameter) => {
     let argument = parameter.escapedName
     if (!parameter.canImportFromCpp) {
-      const swiftParameterType = parameter.getCode('swift')
+      const swiftParameterType = parameter.getCode('swift', { context: 'type-argument' })
       argument = `${parameter.escapedName}!.load(as: ${swiftParameterType}.self)`
     }
     return parameter.toSwift(argument)
   })
   const closureParameterDeclarations = type.parameters.map((parameter) => {
-    let swiftParameterType = parameter.getCode('swift')
+    let swiftParameterType = parameter.getCode('swift', { context: 'type-argument' })
     if (!parameter.canImportFromCpp) {
       swiftParameterType = 'UnsafeRawPointer?'
     }
@@ -166,7 +166,7 @@ self = bridge.create_${swiftClassName}(.init { (${closureParameterDeclarations.j
   )
   const swiftClosureParameterDeclarations = type.type.parameters.map(
     (parameter, index) => {
-      const swiftParameterType = parameter.getCode('swift')
+      const swiftParameterType = parameter.getCode('swift', { context: 'type-argument' })
       return `param${index}: ${swiftParameterType}`
     }
   )

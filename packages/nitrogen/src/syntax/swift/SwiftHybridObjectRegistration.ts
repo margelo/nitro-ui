@@ -66,7 +66,7 @@ public static func create${hybridObjectName}() -> ${namespace}.${bridge.strong} 
 HybridObjectRegistry::registerHybridObjectConstructor(
   "${hybridObjectName}",
   []() -> std::shared_ptr<HybridObject> {
-    ${type.getCode('c++')} hybridObject = ${getHybridObjectConstructorCall(hybridObjectName)}
+    ${type.getCode('c++', { context: 'value' })} hybridObject = ${getHybridObjectConstructorCall(hybridObjectName)}
     return hybridObject;
   }
 );

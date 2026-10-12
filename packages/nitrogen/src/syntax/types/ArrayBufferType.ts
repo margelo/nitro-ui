@@ -10,11 +10,11 @@ export class ArrayBufferType implements Type {
     return true
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const type = 'ArrayBuffer'
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return 'ArrayBuffer'

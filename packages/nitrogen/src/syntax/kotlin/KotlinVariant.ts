@@ -11,9 +11,11 @@ import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
 import { getImportCode } from '../getImportCode.js'
 
 export function createKotlinVariant(variant: VariantType): SourceFile[] {
-  const jsName = variant.variants.map((v) => v.getCode('kotlin')).join(' | ')
+  const jsName = variant.variants
+    .map((v) => v.getCode('kotlin', { context: 'value' }))
+    .join(' | ')
   const cxxName = variant
-    .getCode('c++')
+    .getCode('c++', { context: 'value' })
     .replaceAll('/* ', '')
     .replaceAll(' */', '')
   const kotlinName = variant.getAliasName('kotlin')
@@ -41,14 +43,14 @@ val is${innerName}: Boolean
     const bridge = new KotlinCxxBridgedType(v)
     const optional = new OptionalType(v)
     return `
-fun as${innerName}OrNull(): ${optional.getCode('kotlin')} {
+fun as${innerName}OrNull(): ${optional.getCode('kotlin', { context: 'return' })} {
   val value = (this as? ${innerName})?.value ?: return null
   return ${bridge.parseFromCppToKotlin('value', 'kotlin')}
 }
     `.trim()
   })
   const matchParameters = variant.cases.map(([label, v]) => {
-    return `${label}: (${v.getCode('kotlin')}) -> R`
+    return `${label}: (${v.getCode('kotlin', { context: 'parameter' })}) -> R`
   })
   const matchCases = variant.cases.map(([label, v]) => {
     const innerName = capitalizeName(label)
@@ -147,7 +149,7 @@ jni::local_ref<J${kotlinName}> J${kotlinName}::create_${i}(${bridge.asJniReferen
     const bridge = new KotlinCxxBridgedType(v)
     return `
 if (isInstanceOf(${namespace}::${innerName}::javaClassStatic())) {
-  // It's a \`${v.getCode('c++')}\`
+  // It's a \`${v.getCode('c++', { context: 'value' })}\`
   auto jniValue = static_cast<const ${namespace}::${innerName}*>(this)->getValue();
   return ${indent(bridge.parseFromKotlinToCpp('jniValue', 'c++'), '  ')};
 }
@@ -222,7 +224,7 @@ namespace ${cxxNamespace} {
 
     static jni::local_ref<J${kotlinName}> fromCpp(${cppParameterType} variant);
 
-    [[nodiscard]] ${variant.getCode('c++')} toCpp() const;
+    [[nodiscard]] ${variant.getCode('c++', { context: 'return' })} toCpp() const;
   };
 
   namespace ${namespace} {
@@ -250,7 +252,7 @@ namespace ${cxxNamespace} {
   /**
    * Converts J${kotlinName} to ${cxxName}
    */
-  ${variant.getCode('c++')} J${kotlinName}::toCpp() const {
+  ${variant.getCode('c++', { context: 'return' })} J${kotlinName}::toCpp() const {
     ${indent(cppGetIfs.join(' else '), '    ')}
     throw std::invalid_argument("Variant is unknown Kotlin instance!");
   }

@@ -10,12 +10,14 @@ import { getImportCode } from '../getImportCode.js'
 export function createKotlinCallback(callbackType: CallbackType): SourceFile[] {
   const name = callbackType.specializationName
   const packageName = NitroConfig.current.getAndroidPackage('java/kotlin')
-  const kotlinReturnType = callbackType.returnType.getCode('kotlin')
+  const kotlinReturnType = callbackType.returnType.getCode('kotlin', {
+    context: 'return',
+  })
   const kotlinParams = callbackType.parameters.map(
-    (p) => `${p.escapedName}: ${p.getCode('kotlin')}`
+    (p) => `${p.escapedName}: ${p.getCode('kotlin', { context: 'parameter' })}`
   )
   const kotlinParamTypes = callbackType.parameters.map((p) =>
-    p.getCode('kotlin')
+    p.getCode('kotlin', { context: 'parameter' })
   )
   const kotlinParamsForward = callbackType.parameters.map((p) => p.escapedName)
   const lambdaSignature = `(${kotlinParamTypes.join(', ')}) -> ${kotlinReturnType}`
@@ -111,7 +113,7 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
   )
   const bridgedReturn = new KotlinCxxBridgedType(callbackType.returnType)
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
-  const typename = callbackType.getCode('c++')
+  const typename = callbackType.getCode('c++', { context: 'value' })
 
   // call() Java -> C++
   const cppParams = callbackType.parameters.map((p) => {
@@ -157,7 +159,7 @@ method(${jniParamsForward.join(', ')});
   } else {
     // It returns a type!
     cppCallBody = `
-${callbackType.returnType.getCode('c++')} __result = _callback(${paramsForward.join(', ')});
+${callbackType.returnType.getCode('c++', { context: 'value' })} __result = _callback(${paramsForward.join(', ')});
 return ${bridgedReturn.parseFromCppToKotlin('__result', 'c++')};
 `.trim()
     jniCallBody = `
@@ -201,7 +203,7 @@ namespace ${cxxNamespace} {
   using namespace facebook;
 
   /**
-   * Represents the Java/Kotlin callback \`${callbackType.getCode('kotlin')}\`.
+   * Represents the Java/Kotlin callback \`${callbackType.getCode('kotlin', { context: 'value' })}\`.
    * This can be passed around between C++ and Java/Kotlin.
    */
   struct J${name}: public jni::JavaClass<J${name}> {
@@ -212,7 +214,7 @@ namespace ${cxxNamespace} {
     /**
      * Invokes the callback this \`J${name}\` instance holds through JNI.
      */
-    ${callbackType.returnType.getCode('c++')} invoke(${jniParams.join(', ')}) const;
+    ${callbackType.returnType.getCode('c++', { context: 'return' })} invoke(${jniParams.join(', ')}) const;
   };
 
   /**
@@ -256,7 +258,7 @@ ${implementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
-  ${callbackType.returnType.getCode('c++')} J${name}::invoke(${jniParams.join(', ')}) const {
+  ${callbackType.returnType.getCode('c++', { context: 'return' })} J${name}::invoke(${jniParams.join(', ')}) const {
     ${indent(jniCallBody, '    ')}
   }
 

@@ -16,7 +16,7 @@ export class ArrayType implements Type {
     return this.itemType.isEquatable
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     const itemCode = this.itemType.getCode(language, {
       ...options,
       context: 'type-argument',
@@ -25,7 +25,7 @@ export class ArrayType implements Type {
     switch (language) {
       case 'c++': {
         const type = `std::vector<${itemCode}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `[${itemCode}]`

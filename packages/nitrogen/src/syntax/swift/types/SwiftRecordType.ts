@@ -60,11 +60,11 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     return getForwardDeclaration('class', this.name, this.moduleName)
   }
 
-  override getCode(language: Language, options?: GetCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const type = `${this.moduleName}::${this.name}`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return this.name

@@ -102,7 +102,7 @@ export class EnumType implements Type {
 
   getCode(
     language: Language,
-    { fullyQualified }: GetCodeOptions = {}
+    { fullyQualified }: GetCodeOptions
   ): string {
     switch (language) {
       case 'c++':

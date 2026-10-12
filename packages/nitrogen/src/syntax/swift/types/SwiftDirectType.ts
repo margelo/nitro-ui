@@ -39,7 +39,7 @@ export class SwiftDirectType implements SwiftType {
     return value
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     return this.type.getCode(language, options)
   }
   getExtraFiles(): SourceFile[] {

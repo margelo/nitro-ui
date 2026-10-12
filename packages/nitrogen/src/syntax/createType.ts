@@ -81,7 +81,9 @@ function isOptionalType(type: TSMorphType): boolean {
 function removeDuplicates(types: Type[]): Type[] {
   return types.filter((t1, index, array) => {
     const firstIndexOfType = array.findIndex(
-      (t2) => t1.getCode('c++') === t2.getCode('c++')
+      (t2) =>
+        t1.getCode('c++', { context: 'value' }) ===
+        t2.getCode('c++', { context: 'value' })
     )
     return firstIndexOfType === index
   })

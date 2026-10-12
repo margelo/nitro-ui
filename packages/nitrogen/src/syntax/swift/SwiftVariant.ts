@@ -14,7 +14,7 @@ export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const imports = getSwiftImports(variantType.variants, 'public')
   const enumCases = variantType.cases
     .map(([label, v]) => {
-      const swiftCaseType = v.getCode('swift')
+      const swiftCaseType = v.getCode('swift', { context: 'property' })
       return `case ${label}(${swiftCaseType})`
     })
     .join('\n')
@@ -35,10 +35,10 @@ export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
     let accessor: string
     if (wrapped.canExportToCpp) {
       imports.push(...getSwiftImports([wrapped], 'public'))
-      parameter = `_ payload: ${wrapped.getCode('swift')}`
+      parameter = `_ payload: ${wrapped.getCode('swift', { context: 'property' })}`
       load = ''
       accessor = `
-public borrowing func get${name}() -> ${wrapped.getCode('swift')} {
+public borrowing func get${name}() -> ${wrapped.getCode('swift', { context: 'return' })} {
   guard case .${label}(let payload) = value else { preconditionFailure("Invalid variant case") }
   return ${wrapped.fromSwift('payload')}
 }
@@ -46,11 +46,11 @@ public borrowing func get${name}() -> ${wrapped.getCode('swift')} {
     } else {
       imports.push(...getSwiftImports([wrapped], 'internal'))
       parameter = '_ pointer: UnsafeRawPointer'
-      load = `let payload = pointer.load(as: ${wrapped.getCode('swift')}.self)`
+      load = `let payload = pointer.load(as: ${wrapped.getCode('swift', { context: 'value' })}.self)`
       accessor = `
 public borrowing func copy${name}(_ result: UnsafeMutableRawPointer) {
   guard case .${label}(let payload) = value else { preconditionFailure("Invalid variant case") }
-  result.assumingMemoryBound(to: ${wrapped.getCode('swift')}.self).initialize(to: ${wrapped.fromSwift('payload')})
+  result.assumingMemoryBound(to: ${wrapped.getCode('swift', { context: 'value' })}.self).initialize(to: ${wrapped.fromSwift('payload')})
 }
 `.trim()
     }
@@ -121,7 +121,10 @@ public struct ${swiftEnumName}_cxx {
     subdirectory: [],
   }
 
-  const cppVariantType = variantType.getCode('c++', { fullyQualified: true })
+  const cppVariantType = variantType.getCode('c++', {
+    context: 'value',
+    fullyQualified: true,
+  })
   const swiftToCppCases = variantType.cases.map(([label, inner], index) => {
     const name = capitalizeName(label)
     const wrapped = wrapSwiftType(inner)
@@ -130,7 +133,7 @@ public struct ${swiftEnumName}_cxx {
       payload = `value.get${name}()`
     } else {
       payload = `
-NitroModulesAppleSwift::makeSwiftValue<${wrapped.getCode('c++')}>([&](void* result) {
+NitroModulesAppleSwift::makeSwiftValue<${wrapped.getCode('c++', { context: 'type-argument' })}>([&](void* result) {
   value.copy${name}(result);
 })
 `.trim()
@@ -192,7 +195,7 @@ switch (value.index()) {
     }),
     ...createSwiftJSIConverter({
       name: type.name,
-      cppType: type.getCode('c++'),
+      cppType: type.getCode('c++', { context: 'value' }),
       forwardDeclaration: type.forwardDeclaration,
       imports: [
         ...variantType.getRequiredImports('c++'),

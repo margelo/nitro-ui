@@ -13,11 +13,11 @@ export class AnyHybridObjectType implements Type {
     return true
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const type = `std::shared_ptr<HybridObject>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       default:
         throw new Error(

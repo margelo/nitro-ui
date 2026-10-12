@@ -25,10 +25,10 @@ export class SwiftResultType implements SwiftType {
   }
 
   get specializationName(): string {
-    return `Result_${escapeCppName(this.payload.getCode('c++'))}`
+    return `Result_${escapeCppName(this.payload.getCode('c++', { context: 'type-argument' }))}`
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const payload = this.payload.getCode(language, {
@@ -36,7 +36,7 @@ export class SwiftResultType implements SwiftType {
           context: 'type-argument',
         })
         const type = `Result<${payload}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
@@ -50,7 +50,7 @@ export class SwiftResultType implements SwiftType {
       ...this.payload.requiredCppHelpers,
       {
         header: {
-          code: `using ${this.specializationName} = ${this.getCode('c++')};`,
+          code: `using ${this.specializationName} = ${this.getCode('c++', { context: 'value' })};`,
           requiredImports: this.getRequiredImports('c++', 'declaration'),
         },
       },

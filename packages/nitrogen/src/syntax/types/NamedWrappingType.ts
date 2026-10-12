@@ -21,7 +21,7 @@ export class NamedWrappingType<T extends Type> implements NamedType {
   get isEquatable(): boolean {
     return this.type.isEquatable
   }
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     return this.type.getCode(language, options)
   }
   getExtraFiles(): SourceFile[] {

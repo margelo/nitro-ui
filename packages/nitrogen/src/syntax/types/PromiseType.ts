@@ -11,7 +11,9 @@ export class PromiseType implements Type {
   }
 
   get specializationName(): string {
-    const resultingType = this.resultingType.getCode('c++')
+    const resultingType = this.resultingType.getCode('c++', {
+      context: 'type-argument',
+    })
     return `Promise_${escapeCppName(resultingType)}`
   }
 
@@ -22,7 +24,7 @@ export class PromiseType implements Type {
     return false
   }
 
-  getCode(language: Language, options?: GetCodeOptions): string {
+  getCode(language: Language, options: GetCodeOptions): string {
     const resultingCode = this.resultingType.getCode(language, {
       ...options,
       context: 'type-argument',
@@ -30,7 +32,7 @@ export class PromiseType implements Type {
     switch (language) {
       case 'c++': {
         const type = `Promise<${resultingCode}>`
-        return options?.context === 'parameter' ? `const ${type}&` : type
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `any Promise<${resultingCode}>`
