@@ -29,7 +29,7 @@ namespace margelo::nitro::renderer {
 
   std::optional<double> HybridViewSpecSwift::getBackgroundColor() {
     auto __result = getBackgroundColor_Swift();
-    return SwiftConverter<std::optional<double>>::fromSwift(__result);
+    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
   }
 
   swift::Optional<double> HybridViewSpecSwift::getBackgroundColor_Swift() {

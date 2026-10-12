@@ -89,6 +89,8 @@ Generated C++ HybridObject methods convert arguments before calling their `_Swif
 method and convert the result back to C++. JS calls the Swift signatures directly.
 Methods whose types do not yet have native converters keep their throwing stub.
 
+Arrays and optionals in generated calls specify their Swift target explicitly.
+
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
 ```sh

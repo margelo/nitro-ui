@@ -20,7 +20,7 @@ namespace margelo::nitro::renderer {
 
   std::optional<std::string> HybridLabelSpecSwift::getText() {
     auto __result = getText_Swift();
-    return SwiftConverter<std::optional<std::string>>::fromSwift(__result);
+    return SwiftConverter<std::optional<std::string>, swift::Optional<swift::String>>::fromSwift(__result);
   }
 
   swift::Optional<swift::String> HybridLabelSpecSwift::getText_Swift() {
@@ -28,7 +28,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridLabelSpecSwift::setText(const std::optional<std::string>& text) {
-    setText_Swift(SwiftConverter<std::optional<std::string>>::toSwift(text));
+    setText_Swift(SwiftConverter<std::optional<std::string>, swift::Optional<swift::String>>::toSwift(text));
   }
 
   void HybridLabelSpecSwift::setText_Swift(const swift::Optional<swift::String>& text) {
