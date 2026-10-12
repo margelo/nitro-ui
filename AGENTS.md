@@ -2,7 +2,7 @@
 
 - Include a real caller with a new API when practical. A narrow throwing stub is fine when another part is not implemented yet; keep prerequisite PRs buildable.
 - Apply review feedback to equivalent code throughout the affected PR stack.
-- Weigh recovery complexity against practical benefit. Propagation or an assertion can be acceptable for unexpected failures with no useful recovery, e.g. allocation failures in otherwise valid conversions. Check failure modes and caller behavior first; preserve errors for normal fallible calls instead of forcing success.
+- Weigh recovery complexity against practical benefit. Propagation or a runtime assertion can be acceptable for unexpected failures with no useful recovery, e.g. allocation failures in otherwise valid conversions. Check failure modes and caller behavior first; preserve errors for normal fallible calls instead of forcing success.
 - Put extra diagnostics for programming mistakes behind `NITRO_DEBUG`, including helpful assertions and early checks. Keep validation and error handling needed for release correctness or normal invalid input.
 - Keep new tests, fixtures, and benchmarks outside the repo unless requested otherwise. Do not remove existing tests.
 - Use the user's Git identity; no AI author or co-author.
@@ -10,5 +10,6 @@
 
 Use the relevant skill:
 
+- [TypeScript](.agents/skills/react-nitro-typescript/SKILL.md) for all TypeScript and TSX changes, including Nitrogen and generated TypeScript.
 - [Nitrogen](.agents/skills/react-nitro-nitrogen/SKILL.md) for generator changes.
 - [Swift/C++](.agents/skills/react-nitro-swift-cxx/SKILL.md) for converters and bridge changes.
