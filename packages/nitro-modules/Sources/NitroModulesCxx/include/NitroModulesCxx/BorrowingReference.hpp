@@ -29,15 +29,14 @@ namespace margelo::nitro {
  * A `WeakReference<T>` can be locked to get a `BorrowingReference<T>` again, assuming it has not been deleted yet.
  *
  * Default-constructed, moved-from, and reset (`ref = {}`) references have no value or shared state.
- * Casting or weakifying them returns an empty reference; `destroy()` is a no-op.
+ * Weakifying them returns an empty reference; `destroy()` is a no-op.
  */
 template <typename T>
 class BorrowingReference final {
 public:
   BorrowingReference() : _value(nullptr), _state(nullptr) {}
 
-  explicit BorrowingReference(T* NULLABLE value)
-      : _value(value), _state(new ReferenceState(value, [](const void* value) { delete static_cast<const T*>(value); })) {}
+  explicit BorrowingReference(T* NULLABLE value) : _value(value), _state(new ReferenceState()) {}
 
   BorrowingReference(const BorrowingReference& ref) : _value(ref._value), _state(ref._state) {
     if (_state != nullptr) {
@@ -92,18 +91,6 @@ private:
   // Adopts the strong reference that `WeakReference<T>::lock()` already acquired.
   explicit BorrowingReference(const WeakReference<T>& ref) : _value(ref._value), _state(ref._state) {}
 
-private:
-  // BorrowingReference<C> -> BorrowingReference<T> Cast-constructor
-  template <typename OldT>
-  BorrowingReference(T* NULLABLE value, const BorrowingReference<OldT>& originalRef) : _value(value), _state(originalRef._state) {
-    if (_state != nullptr) {
-      _state->strongRefCount++;
-    }
-  }
-
-  template <typename C>
-  friend class BorrowingReference;
-
 public:
   ~BorrowingReference() {
     if (_state == nullptr) {
@@ -113,18 +100,6 @@ public:
 
     // decrement strong ref count on destroy
     release();
-  }
-
-public:
-  /**
-   * Casts this `BorrowingReference<T>` to a `BorrowingReference<C>`.
-   */
-  template <typename C>
-  BorrowingReference<C> as() {
-    if (!hasValue()) {
-      return BorrowingReference<C>();
-    }
-    return BorrowingReference<C>(static_cast<C*>(_value), *this);
   }
 
 public:
@@ -231,7 +206,7 @@ private:
       // it has already been destroyed.
       return;
     }
-    _state->destroyValue();
+    delete _value;
     _value = nullptr;
     _state->isDeleted = true;
   }
