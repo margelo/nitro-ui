@@ -157,7 +157,6 @@ namespace ${cxxNamespace} {
   const jniImports = allTypes
     .map((t) => new KotlinCxxBridgedType(t))
     .flatMap((t) => t.getRequiredImports('c++'))
-    .filter((i) => i != null)
   const cppImplementationIncludes = [
     `#include "${name.JHybridTSpec}.hpp"`,
     ...jniImports.map((i) => getImportCode(i, 'implementation')),

@@ -10,8 +10,7 @@
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <string>
 #include <unordered_map>
-// Forward declaration of `ResponseType` to properly resolve imports.
-namespace margelo::nitro::networking { enum class ResponseType; }
+#include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 

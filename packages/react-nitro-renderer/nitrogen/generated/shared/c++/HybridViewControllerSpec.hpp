@@ -17,8 +17,7 @@ namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 #include <functional>
 #include "ListenerSubscription.hpp"
 #include <string>
-// Forward declaration of `ModifierKey` to properly resolve imports.
-namespace margelo::nitro::renderer { enum class ModifierKey; }
+#include "ModifierKey.hpp"
 #include <vector>
 
 namespace margelo::nitro::renderer {

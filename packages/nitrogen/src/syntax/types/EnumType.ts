@@ -1,7 +1,6 @@
 import { EnumDeclaration } from 'ts-morph'
 import { Type as TSMorphType, type ts } from 'ts-morph'
 import type { Language } from '../../getPlatformSpecs.js'
-import { getForwardDeclaration } from '../c++/getForwardDeclaration.js'
 import { type SourceFile, type SourceImport } from '../SourceFile.js'
 import type { GetCodeOptions, Type, TypeKind } from './Type.js'
 import { createCppEnum } from '../c++/CppEnum.js'
@@ -133,17 +132,9 @@ export class EnumType implements Type {
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
     if (language === 'c++') {
-      const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
       imports.push({
         language: 'c++',
-        declaration: {
-          forwardDeclaration: getForwardDeclaration(
-            'enum class',
-            this.enumName,
-            cxxNamespace
-          ),
-        },
-        implementation: { name: this.declarationFile.name, space: 'user' },
+        declaration: { name: this.declarationFile.name, space: 'user' },
       })
     }
     return imports
