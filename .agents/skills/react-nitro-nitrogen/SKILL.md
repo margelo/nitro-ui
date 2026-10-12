@@ -7,7 +7,7 @@ description: Apply react-nitro's review conventions when editing Nitrogen genera
 - Write emitted statements in multiline template literals with `.trim()` instead of escaped `\n` strings. `.join('\n')` separators are fine.
 - Name generated bodies by direction, e.g. `swiftToCppConverterCode`, before passing them to helpers. Do not bury multiline strings in arguments or object properties.
 - Use typed options objects destructured immediately in the parameter list for helpers with several code fragments or types, as in `createSwiftConverter` and `createSwiftJSIConverter`.
-- Compute cases, deduplicated values, and comparisons before templates; place their `.join(...)` inside the template. Shared renderers such as `getImportsCode()` can return complete strings.
+- Extract mapping, filtering, sorting, deduplication, comparisons, and other nontrivial expressions into named variables before generated-code templates. Split long chains into multiple variables when it improves readability. Interpolate the results, leaving only their final `.join(...)` inline. Shared renderers such as `getImportsCode()` can return complete strings.
 - Prefer `switch (language)` over `if` chains, ternaries, or inline language-check returns so additional languages fit the same dispatch. Collect imports in a shared result and pass import context through nested wrappers.
 - Avoid `??=` when it hides initialization.
 - Use `getImportCode()` / `getImportsCode()` for import rendering and deduplication. Model declaration and implementation dependencies separately; do not repair them by comparing emitted strings or overriding descriptors at the caller.
