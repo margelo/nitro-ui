@@ -189,6 +189,11 @@ using ${alias} = ${callbackType};
     const callParameters = [`const ${alias}& callback`, ...adapterParameters]
     const invocation = `callback.callSync(${argumentsCpp.join(', ')})`
     const imports = this.getRequiredImports('c++', 'implementation')
+    // TODO: Replace this callSync Result bridge with SWIFT_THROWS once
+    // https://github.com/swiftlang/swift/pull/92569 and its dependencies are
+    // merged, available in our minimum Swift toolchain, and support our reference
+    // and aggregate callback signatures. Native Swift callbacks still need the
+    // reverse error bridge below.
     const syncResultType = this.syncResult.getCode('c++')
     const syncParameters = [...callParameters]
     if (this.needsResultPointer) syncParameters.push('void* NON_NULL result')
