@@ -1,0 +1,7 @@
+{
+  "cxxNamespace": ["interoptest"],
+  "ios": { "iosModuleName": "InteropTest" },
+  "android": { "androidNamespace": ["interoptest"], "androidCxxLibName": "InteropTest" },
+  "autolinking": {},
+  "ignorePaths": ["**/node_modules", "**/.build"]
+}

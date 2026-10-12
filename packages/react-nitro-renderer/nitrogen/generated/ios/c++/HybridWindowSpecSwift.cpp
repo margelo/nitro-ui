@@ -6,7 +6,7 @@
 ///
 
 #include "HybridWindowSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -29,7 +29,7 @@ namespace margelo::nitro::renderer {
   // Methods
 
   void HybridWindowSpecSwift::makeKeyAndVisible() {
-    throw std::runtime_error("Window.makeKeyAndVisible: direct C++ to Swift conversion is not yet implemented");
+    makeKeyAndVisible_Swift();
   }
 
   void HybridWindowSpecSwift::makeKeyAndVisible_Swift() {

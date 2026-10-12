@@ -6,7 +6,7 @@
 ///
 
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -33,7 +33,7 @@ namespace margelo::nitro::core {
   }
 
   void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame(double id) {
-    throw std::runtime_error("AnimationFrameScheduler.cancelAnimationFrame: direct C++ to Swift conversion is not yet implemented");
+    cancelAnimationFrame_Swift(SwiftConverter<double>::toSwift(id));
   }
 
   void HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift(double id) {

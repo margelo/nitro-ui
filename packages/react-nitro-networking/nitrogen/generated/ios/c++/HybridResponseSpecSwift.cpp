@@ -6,7 +6,7 @@
 ///
 
 #include "HybridResponseSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -27,7 +27,8 @@ namespace margelo::nitro::networking {
   }
 
   double HybridResponseSpecSwift::getStatus() {
-    throw std::runtime_error("Response.getStatus: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getStatus_Swift();
+    return SwiftConverter<double>::fromSwift(__result);
   }
 
   double HybridResponseSpecSwift::getStatus_Swift() {
@@ -35,7 +36,8 @@ namespace margelo::nitro::networking {
   }
 
   bool HybridResponseSpecSwift::getOk() {
-    throw std::runtime_error("Response.getOk: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getOk_Swift();
+    return SwiftConverter<bool>::fromSwift(__result);
   }
 
   bool HybridResponseSpecSwift::getOk_Swift() {
@@ -43,7 +45,8 @@ namespace margelo::nitro::networking {
   }
 
   std::string HybridResponseSpecSwift::getStatusText() {
-    throw std::runtime_error("Response.getStatusText: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getStatusText_Swift();
+    return SwiftConverter<std::string>::fromSwift(__result);
   }
 
   swift::String HybridResponseSpecSwift::getStatusText_Swift() {
@@ -51,7 +54,8 @@ namespace margelo::nitro::networking {
   }
 
   std::string HybridResponseSpecSwift::getUrl() {
-    throw std::runtime_error("Response.getUrl: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getUrl_Swift();
+    return SwiftConverter<std::string>::fromSwift(__result);
   }
 
   swift::String HybridResponseSpecSwift::getUrl_Swift() {
@@ -59,7 +63,8 @@ namespace margelo::nitro::networking {
   }
 
   bool HybridResponseSpecSwift::getRedirected() {
-    throw std::runtime_error("Response.getRedirected: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getRedirected_Swift();
+    return SwiftConverter<bool>::fromSwift(__result);
   }
 
   bool HybridResponseSpecSwift::getRedirected_Swift() {
@@ -75,7 +80,8 @@ namespace margelo::nitro::networking {
   }
 
   bool HybridResponseSpecSwift::getBodyUsed() {
-    throw std::runtime_error("Response.getBodyUsed: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getBodyUsed_Swift();
+    return SwiftConverter<bool>::fromSwift(__result);
   }
 
   bool HybridResponseSpecSwift::getBodyUsed_Swift() {

@@ -6,7 +6,7 @@
 ///
 
 #include "HybridTimersSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -33,7 +33,7 @@ namespace margelo::nitro::core {
   }
 
   void HybridTimersSpecSwift::clearTimeout(double id) {
-    throw std::runtime_error("Timers.clearTimeout: direct C++ to Swift conversion is not yet implemented");
+    clearTimeout_Swift(SwiftConverter<double>::toSwift(id));
   }
 
   void HybridTimersSpecSwift::clearTimeout_Swift(double id) {
@@ -56,7 +56,7 @@ namespace margelo::nitro::core {
   }
 
   void HybridTimersSpecSwift::clearInterval(double id) {
-    throw std::runtime_error("Timers.clearInterval: direct C++ to Swift conversion is not yet implemented");
+    clearInterval_Swift(SwiftConverter<double>::toSwift(id));
   }
 
   void HybridTimersSpecSwift::clearInterval_Swift(double id) {

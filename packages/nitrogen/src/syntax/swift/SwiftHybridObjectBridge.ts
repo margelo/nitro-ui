@@ -285,7 +285,7 @@ void ${hybridObjectNames.HybridTSpecSwift}::loadHybridMethods() {
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}
 
 #include "${hybridObjectNames.HybridTSpecSwift}.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 

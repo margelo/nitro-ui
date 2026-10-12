@@ -6,7 +6,7 @@
 ///
 
 #include "HybridViewControllerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -51,7 +51,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::removeAllChildren() {
-    throw std::runtime_error("ViewController.removeAllChildren: direct C++ to Swift conversion is not yet implemented");
+    removeAllChildren_Swift();
   }
 
   void HybridViewControllerSpecSwift::removeAllChildren_Swift() {

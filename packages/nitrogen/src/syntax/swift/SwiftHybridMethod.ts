@@ -1,3 +1,4 @@
+import { canConvertSwiftType, getSwiftConverter } from './SwiftConverter.js'
 import { indent } from '../../utils.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
@@ -33,15 +34,25 @@ export function createSwiftHybridMethod(
     method.getCode('c++', { override: true }),
     swiftSpecializedMethod.getCode('c++'),
   ]
+  const returnsVoid = method.returnType.kind === 'void'
+  const cppConvertedArguments = method.parameters.map(
+    (p) => `${getSwiftConverter(p.type)}::toSwift(${p.type.escapedName})`
+  )
+  const cppForwardCall = `${swiftSpecializedMethod.name}(${cppConvertedArguments.join(', ')})`
+  const canForward = [method.returnType, ...method.parameters.map((p) => p.type)].every(canConvertSwiftType)
+  const cppForwardBody = !canForward
+    ? `throw std::runtime_error("${spec.name}.${method.name}: direct C++ to Swift conversion is not yet implemented");`
+    : returnsVoid
+    ? `${cppForwardCall};`
+    : `auto __result = ${cppForwardCall};\nreturn ${getSwiftConverter(method.returnType)}::fromSwift(__result);`
   // Non-throwing Swift accessors can still require throwing C++ conversion code.
   const cppMethodImplementations = [
     method.getCode(
       'c++',
       { classDefinitionName: hybridObjectNames.HybridTSpecSwift },
-      `throw std::runtime_error("${spec.name}.${method.name}: direct C++ to Swift conversion is not yet implemented");`
+      cppForwardBody
     ),
   ]
-  const returnsVoid = method.returnType.kind === 'void'
   const needsParameterPointers = swiftParameterTypes.map(
     (type) => !type.canExportToCpp
   )

@@ -6,7 +6,7 @@
 ///
 
 #include "HybridApplicationSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -56,7 +56,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridApplicationSpecSwift::reloadRuntime() {
-    throw std::runtime_error("Application.reloadRuntime: direct C++ to Swift conversion is not yet implemented");
+    reloadRuntime_Swift();
   }
 
   void HybridApplicationSpecSwift::reloadRuntime_Swift() {

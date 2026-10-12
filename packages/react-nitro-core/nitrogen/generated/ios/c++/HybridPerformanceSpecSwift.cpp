@@ -6,7 +6,7 @@
 ///
 
 #include "HybridPerformanceSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
@@ -19,7 +19,8 @@ namespace margelo::nitro::core {
   // Properties
 
   double HybridPerformanceSpecSwift::getTimeOrigin() {
-    throw std::runtime_error("Performance.getTimeOrigin: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getTimeOrigin_Swift();
+    return SwiftConverter<double>::fromSwift(__result);
   }
 
   double HybridPerformanceSpecSwift::getTimeOrigin_Swift() {
@@ -29,7 +30,8 @@ namespace margelo::nitro::core {
   // Methods
 
   double HybridPerformanceSpecSwift::now() {
-    throw std::runtime_error("Performance.now: direct C++ to Swift conversion is not yet implemented");
+    auto __result = now_Swift();
+    return SwiftConverter<double>::fromSwift(__result);
   }
 
   double HybridPerformanceSpecSwift::now_Swift() {

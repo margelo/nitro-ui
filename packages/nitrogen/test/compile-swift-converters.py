@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Build and run the native SwiftConverter fixture with Xcode's Swift toolchain.
+
+Run after bun install and bun run --cwd packages/nitro-modules build:
+  DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
+    python3 packages/nitrogen/test/compile-swift-converters.py
+"""
+from pathlib import Path
+import json
+import subprocess
+import tempfile
+
+root = Path(__file__).resolve().parents[3]
+fixture = Path(__file__).parent / "fixtures/swift-converter"
+bridge = root / "packages/nitro-modules-swift-bridge"
+subprocess.run(["xcrun", "swift", "build", "--package-path", str(bridge)], check=True)
+build = bridge / ".build/out"
+products = build / "Products/Debug"
+module_maps = build / "Intermediates.noindex/GeneratedModuleMaps"
+sdk = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
+
+def compile_fixture(fixture, work, module_name):
+    work.mkdir(exist_ok=True)
+    generated = work / "generated"
+    subprocess.run(["bun", str(root / "packages/nitrogen/src/index.ts"), "--out", str(generated)], cwd=fixture, check=True)
+    (work / "module.modulemap").write_text(
+        f'module {module_name}AppleCxx {{ header "{generated}/ios/{module_name}-Swift-Cxx-Bridge.hpp" requires cplusplus export * }}'
+    )
+    includes = [
+        root / "packages/nitro-modules/Sources/NitroModulesCxx/include",
+        root / "packages/nitro-modules/Sources/NitroModulesAppleCxx/include",
+        root / "packages/react-nitro-hermes/hermes/API/jsi",
+        bridge / "Sources/NitroModulesSwiftBridge/include",
+        generated / "shared/c++", generated / "ios", generated / "ios/c++",
+        work, module_maps,
+    ]
+    swift = ["xcrun", "swiftc", "-swift-version", "5", "-cxx-interoperability-mode=default",
+             "-Xcc", "-std=c++20", "-Xcc", "-DDEBUG=1", "-Xcc", "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG",
+             "-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib",
+             "-sdk", sdk, "-I", str(products)]
+    for module in ["NitroModulesCxx", "NitroModulesAppleCxx", "CSimdUTF"]:
+        swift += ["-Xcc", f"-fmodule-map-file={module_maps}/{module}.modulemap"]
+    swift += ["-Xcc", f"-fmodule-map-file={root}/packages/react-nitro-hermes/Modules/HermesJSI/module.modulemap"]
+    swift += ["-Xcc", f"-fmodule-map-file={work}/module.modulemap"]
+    for include in includes:
+        swift += ["-I", str(include)]
+    sources = sorted((generated / "ios/swift").glob("*.swift"))
+    native = fixture / "NativeCounter.swift"
+    if native.exists():
+        sources.append(native)
+    subprocess.run(swift + ["-parse-as-library", "-module-name", module_name, "-emit-module",
+                           "-emit-module-path", str(work / f"{module_name}.swiftmodule"),
+                           "-emit-clang-header-path", str(work / f"{module_name}-Swift.h"),
+                           "-emit-object", "-whole-module-optimization", "-o", str(work / f"{module_name}.o")]
+                   + [str(s) for s in sources], check=True)
+    cpp = ["xcrun", "clang++", "-std=c++20", "-DDEBUG=1", "-isysroot", sdk, "-Wno-nullability-extension",
+           "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_DEBUG"]
+    for include in includes:
+        cpp += ["-I", str(include)]
+    cpp_sources = sorted((generated / "ios/c++").glob("*.cpp"))
+    cpp_sources += sorted((generated / "shared/c++").glob("*.cpp"))
+    cpp_sources += [generated / f"ios/{module_name}-Swift-Cxx-Bridge.cpp"]
+    objects = [work / f"{module_name}.o"]
+    for index, source in enumerate(cpp_sources):
+        obj = work / f"source{index}.o"
+        subprocess.run(cpp + ["-c", str(source), "-o", str(obj)], check=True)
+        objects.append(obj)
+    return objects, swift, cpp, generated
+
+
+with tempfile.TemporaryDirectory(prefix="nitrogen-swift-converters-") as temporary:
+    work = Path(temporary)
+    objects, swift, cpp, generated = compile_fixture(fixture, work / "primary", "InteropTest")
+    main = work / "main.o"
+    subprocess.run(cpp + ["-c", str(fixture / "main.cpp"), "-o", str(main)], check=True)
+    executable = work / "SwiftConverterTests"
+    subprocess.run(swift + [str(obj) for obj in objects + [main]] +
+                   [str(products / "libNitroModulesSwiftBridge.a"), "-o", str(executable)], check=True)
+    subprocess.run([str(executable)], check=True)
+    print("SwiftConverter fixtures compiled and all native assertions passed.")
