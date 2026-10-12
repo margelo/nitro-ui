@@ -273,7 +273,7 @@ namespace ${cppNamespace} {
 `.trim()
   const cppClassImplementation = `
 std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
-  return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+  return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
 }
 
 ${cppMethodImplementations.join('\n\n')}
@@ -290,7 +290,7 @@ void ${hybridObjectNames.HybridTSpecSwift}::loadHybridMethods() {
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}
 
 #include "${hybridObjectNames.HybridTSpecSwift}.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 

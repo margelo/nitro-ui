@@ -6,14 +6,14 @@
 ///
 
 #include "HybridWebSocketSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::networking {
 
   std::string HybridWebSocketSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
@@ -33,7 +33,7 @@ namespace margelo::nitro::networking {
   }
 
   void HybridWebSocketSpecSwift::close() {
-    throw std::runtime_error("WebSocket.close: direct C++ to Swift conversion is not yet implemented");
+    close_Swift();
   }
 
   void HybridWebSocketSpecSwift::close_Swift() {

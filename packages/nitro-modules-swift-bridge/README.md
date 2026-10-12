@@ -85,6 +85,14 @@ types evaluate to `false` when checking the concept, including unsupported eleme
 inside nested containers; directly calling an unsupported converter fails at
 compile time.
 
+Generated C++ HybridObject methods convert arguments before calling their `_Swift`
+method and convert the result back to C++. JS calls the Swift signatures directly.
+Methods whose types do not yet have native converters keep their throwing stub.
+
+Generated calls always specify both types with `SwiftConverter<CppType, SwiftType>`.
+The one-argument form remains available when the C++ type has a default Swift
+representation.
+
 Build from this directory with Xcode's Swift 6.4 toolchain:
 
 ```sh

@@ -6,20 +6,21 @@
 ///
 
 #include "HybridViewSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridViewSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
 
   double HybridViewSpecSwift::getYogaNodePtr() {
-    throw std::runtime_error("View.getYogaNodePtr: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getYogaNodePtr_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
   }
 
   double HybridViewSpecSwift::getYogaNodePtr_Swift() {
@@ -27,7 +28,8 @@ namespace margelo::nitro::renderer {
   }
 
   std::optional<double> HybridViewSpecSwift::getBackgroundColor() {
-    throw std::runtime_error("View.getBackgroundColor: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getBackgroundColor_Swift();
+    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
   }
 
   swift::Optional<double> HybridViewSpecSwift::getBackgroundColor_Swift() {
@@ -62,7 +64,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setBackgroundColor(double color) {
-    throw std::runtime_error("View.setBackgroundColor: direct C++ to Swift conversion is not yet implemented");
+    setBackgroundColor_Swift(SwiftConverter<double, double>::toSwift(color));
   }
 
   void HybridViewSpecSwift::setBackgroundColor_Swift(double color) {
