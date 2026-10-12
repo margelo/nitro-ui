@@ -39,7 +39,8 @@ namespace margelo::nitro::renderer {
   // Methods
 
   Frame HybridViewSpecSwift::getFrame() {
-    throw std::runtime_error("View.getFrame: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getFrame_Swift();
+    return SwiftConverter<margelo::nitro::renderer::Frame>::fromSwift(__result);
   }
 
   ReactNitroRenderer::Frame HybridViewSpecSwift::getFrame_Swift() {
@@ -53,7 +54,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setFrame(const Frame& frame) {
-    throw std::runtime_error("View.setFrame: direct C++ to Swift conversion is not yet implemented");
+    setFrame_Swift(SwiftConverter<margelo::nitro::renderer::Frame>::toSwift(frame));
   }
 
   void HybridViewSpecSwift::setFrame_Swift(const ReactNitroRenderer::Frame& frame) {

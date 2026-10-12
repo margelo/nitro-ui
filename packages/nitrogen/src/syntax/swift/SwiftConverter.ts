@@ -6,6 +6,7 @@ import { wrapSwiftType } from './wrapSwiftType.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { OptionalType } from '../types/OptionalType.js'
 import { RecordType } from '../types/RecordType.js'
+import { StructType } from '../types/StructType.js'
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { indent } from '../../utils.js'
 import { includeHeader } from '../c++/includeNitroHeader.js'
@@ -70,6 +71,8 @@ export function canConvertSwiftType(type: Type): boolean {
       const record = getTypeAs(type, RecordType)
       return canConvertSwiftType(record.keyType) && canConvertSwiftType(record.valueType)
     }
+    case 'struct':
+      return getTypeAs(type, StructType).properties.every(canConvertSwiftType)
     default:
       return false
   }

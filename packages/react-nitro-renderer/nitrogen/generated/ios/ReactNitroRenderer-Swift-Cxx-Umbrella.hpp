@@ -46,6 +46,7 @@
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "JSIConverter+Frame.hpp"
+#include "SwiftConverter+Frame.hpp"
 #include "HybridViewSpec.hpp"
 #include "JSIConverter+HybridViewSpec_cxx.hpp"
 #include "SwiftConverter+HybridViewSpec_cxx.hpp"
@@ -53,6 +54,7 @@
 #include "JSIConverter+HybridLabelSpec_cxx.hpp"
 #include "SwiftConverter+HybridLabelSpec_cxx.hpp"
 #include "JSIConverter+Size.hpp"
+#include "SwiftConverter+Size.hpp"
 #include "HybridScreenSpec.hpp"
 #include "JSIConverter+HybridScreenSpec_cxx.hpp"
 #include "SwiftConverter+HybridScreenSpec_cxx.hpp"
@@ -60,6 +62,7 @@
 #include "JSIConverter+HybridUIManagerSpec_cxx.hpp"
 #include "SwiftConverter+HybridUIManagerSpec_cxx.hpp"
 #include "JSIConverter+ListenerSubscription.hpp"
+#include "SwiftConverter+ListenerSubscription.hpp"
 #include "JSIConverter+ModifierKey.hpp"
 #include "SwiftConverter+ModifierKey.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>

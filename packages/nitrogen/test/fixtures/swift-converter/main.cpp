@@ -106,6 +106,8 @@ int main() {
   using SwiftRecords = swift::Array<InteropTest::Record_swift__String_double>;
   Records records{record, {}};
   assert((SwiftConverter<Records, SwiftRecords>::fromSwift(SwiftConverter<Records, SwiftRecords>::toSwift(records)) == records));
+  NativeFields fields(42, "hello", {"one", "two"}, Status::OK, std::nullopt);
+  assert((SwiftConverter<NativeFields>::fromSwift(SwiftConverter<NativeFields>::toSwift(fields)) == fields));
   auto native = InteropTest::createNativeCounter();
   auto counter = SwiftConverter<std::shared_ptr<HybridCounterSpec>>::fromSwift(native);
   assert(counter->getText() == "initial");

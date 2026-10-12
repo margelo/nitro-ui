@@ -1,6 +1,13 @@
 import type { AnyJSON, HybridObject } from 'nitro-modules'
 
 export type Status = 'ok' | 'failed'
+export interface NativeFields {
+  x: number
+  label: string
+  tags: string[]
+  status: Status
+  URL?: string
+}
 
 export interface Interop extends HybridObject<{ ios: 'swift' }> {
   title?: string
@@ -29,6 +36,7 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   echoStatus(value: Status): Status
   echoRecord(value: Record<string, number>): Record<string, number>
   nestedRecords(value: Record<string, number>[]): Record<string, number>[]
+  echoNativeFields(value: NativeFields): NativeFields
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {

@@ -1,3 +1,4 @@
+import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { capitalizeName, indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
@@ -97,6 +98,13 @@ return ${cppPropertyChecks.join(' && ')};
 `.trim()
   return [
     swiftFile,
+    ...createSwiftConverter(
+      swiftType.name,
+      structType,
+      swiftType,
+      `return ${structType.getCode('c++', { fullyQualified: true })}(${structType.properties.map((p) => `${getSwiftConverter(p)}::fromSwift(value.get${capitalizeName(p.escapedName)}_cxx())`).join(', ')});`,
+      `return SwiftType::init_cxx(${structType.properties.map((p) => `${getSwiftConverter(p)}::toSwift(value.${p.escapedName})`).join(', ')});`
+    ),
     ...createSwiftJSIConverter({
       name: swiftType.name,
       cppType: cppStructType,
