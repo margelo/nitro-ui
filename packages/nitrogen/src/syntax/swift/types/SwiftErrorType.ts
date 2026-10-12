@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Language } from '../../../getPlatformSpecs.js'
@@ -26,12 +27,12 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
     return `RuntimeError.from(cppError: ${value})`
   }
 
-  override getCode(language: Language): string {
+  override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
       case 'swift':
         return 'std.exception_ptr'
       default:
-        return super.getCode(language)
+        return super.getCode(language, options)
     }
   }
 

@@ -36,10 +36,6 @@ export class StructType implements Type {
     }
   }
 
-  get canBePassedByReference(): boolean {
-    // It's a struct, heavy to copy.
-    return true
-  }
   get kind(): TypeKind {
     return 'struct'
   }
@@ -47,14 +43,18 @@ export class StructType implements Type {
     return this.properties.every((p) => p.isEquatable)
   }
 
-  getCode(language: Language, { fullyQualified }: GetCodeOptions = {}): string {
+  getCode(
+    language: Language,
+    { fullyQualified, context }: GetCodeOptions = {}
+  ): string {
     switch (language) {
-      case 'c++':
+      case 'c++': {
+        let type = this.structName
         if (fullyQualified) {
-          return NitroConfig.current.getCxxNamespace('c++', this.structName)
-        } else {
-          return this.structName
+          type = NitroConfig.current.getCxxNamespace('c++', this.structName)
         }
+        return context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return this.structName
       case 'kotlin':

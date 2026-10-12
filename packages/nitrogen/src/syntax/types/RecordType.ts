@@ -16,10 +16,6 @@ export class RecordType implements Type {
     return `Record_${escapeCppName(this.keyType.getCode('c++'))}_${escapeCppName(this.valueType.getCode('c++'))}`
   }
 
-  get canBePassedByReference(): boolean {
-    // It's a unordered_map<..>, heavy to copy.
-    return true
-  }
   get kind(): TypeKind {
     return 'record'
   }
@@ -28,12 +24,20 @@ export class RecordType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const keyCode = this.keyType.getCode(language, options)
-    const valueCode = this.valueType.getCode(language, options)
+    const keyCode = this.keyType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
+    const valueCode = this.valueType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
 
     switch (language) {
-      case 'c++':
-        return `std::unordered_map<${keyCode}, ${valueCode}>`
+      case 'c++': {
+        const type = `std::unordered_map<${keyCode}, ${valueCode}>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return `Dictionary<${keyCode}, ${valueCode}>`
       case 'kotlin':

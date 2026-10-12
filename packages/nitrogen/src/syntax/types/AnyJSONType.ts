@@ -1,13 +1,8 @@
 import type { Language } from '../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
-import type { Type, TypeKind } from './Type.js'
+import type { GetCodeOptions, Type, TypeKind } from './Type.js'
 
 export class AnyJSONType implements Type {
-  get canBePassedByReference(): boolean {
-    // It's a shared_ptr<..>, no ref.
-    return true
-  }
-
   get kind(): TypeKind {
     return 'any-json'
   }
@@ -15,10 +10,12 @@ export class AnyJSONType implements Type {
     return true
   }
 
-  getCode(language: Language): string {
+  getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return 'AnyJSON'
+      case 'c++': {
+        const type = 'AnyJSON'
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return 'AnyJSON'
       default:

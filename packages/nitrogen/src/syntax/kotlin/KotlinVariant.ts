@@ -3,7 +3,6 @@ import { capitalizeName, indent } from '../../utils.js'
 import {
   createFileMetadataString,
   isNotDuplicate,
-  toReferenceType,
 } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import { OptionalType } from '../types/OptionalType.js'
@@ -196,6 +195,8 @@ ${bridge.asJniReferenceType('local')} ${namespace}::${innerName}::getValue() con
     ...imports.map((i) => getImportCode(i, 'implementation')),
   ].filter(isNotDuplicate)
 
+  const cppParameterType = variant.getCode('c++', { context: 'parameter' })
+
   const fbjniHeaderCode = `
 ${createFileMetadataString(`J${kotlinName}.hpp`)}
 
@@ -219,7 +220,7 @@ namespace ${cxxNamespace} {
 
     ${indent(cppCreateDeclarations.join('\n'), '    ')}
 
-    static jni::local_ref<J${kotlinName}> fromCpp(${toReferenceType(variant.getCode('c++'))} variant);
+    static jni::local_ref<J${kotlinName}> fromCpp(${cppParameterType} variant);
 
     [[nodiscard]] ${variant.getCode('c++')} toCpp() const;
   };
@@ -237,7 +238,7 @@ ${implementationIncludes.join('\n')}
 namespace ${cxxNamespace} {
   ${indent(cppCreateImplementations.join('\n\n'), '  ')}
 
-  jni::local_ref<J${kotlinName}> J${kotlinName}::fromCpp(${toReferenceType(variant.getCode('c++'))} variant) {
+  jni::local_ref<J${kotlinName}> J${kotlinName}::fromCpp(${cppParameterType} variant) {
     switch (variant.index()) {
       ${indent(variantCases.join('\n'), '      ')}
       default: throw std::invalid_argument("Variant holds unknown index! (" + std::to_string(variant.index()) + ")");

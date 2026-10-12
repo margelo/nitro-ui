@@ -3,10 +3,6 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { Type, TypeKind } from './Type.js'
 
 export class VoidType implements Type {
-  get canBePassedByReference(): boolean {
-    // It's void.
-    return false
-  }
   get kind(): TypeKind {
     return 'void'
   }

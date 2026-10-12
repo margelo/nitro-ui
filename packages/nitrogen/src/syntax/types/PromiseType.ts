@@ -15,9 +15,6 @@ export class PromiseType implements Type {
     return `Promise_${escapeCppName(resultingType)}`
   }
 
-  get canBePassedByReference(): boolean {
-    return true
-  }
   get kind(): TypeKind {
     return 'promise'
   }
@@ -26,10 +23,15 @@ export class PromiseType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const resultingCode = this.resultingType.getCode(language, options)
+    const resultingCode = this.resultingType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
     switch (language) {
-      case 'c++':
-        return `Promise<${resultingCode}>`
+      case 'c++': {
+        const type = `Promise<${resultingCode}>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return `any Promise<${resultingCode}>`
       case 'kotlin':

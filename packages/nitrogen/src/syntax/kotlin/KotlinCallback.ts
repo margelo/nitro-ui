@@ -126,11 +126,8 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
 
   // call() C++ -> Java
   const jniParams = callbackType.parameters.map((p) => {
-    if (p.canBePassedByReference) {
-      return `const ${p.getCode('c++')}& ${p.escapedName}`
-    } else {
-      return `${p.getCode('c++')} ${p.escapedName}`
-    }
+    const type = p.getCode('c++', { context: 'parameter' })
+    return `${type} ${p.escapedName}`
   })
   const jniParamsForward = [
     'self()',

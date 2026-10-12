@@ -73,13 +73,15 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   ): string {
     switch (language) {
       case 'c++': {
-        const parameters = this.parameters.map((p) => {
-          const cppParameterType = p.getCode('c++', options)
-          if (p.canBePassedByReference) return `const ${cppParameterType}&`
-          return cppParameterType
+        const parameters = this.parameters.map((p) =>
+          p.getCode('c++', { ...options, context: 'parameter' })
+        )
+        const returnType = this.returnType.getCode('c++', {
+          ...options,
+          context: 'return',
         })
-        const returnType = this.returnType.getCode('c++')
-        return `Callback<${returnType}(${parameters.join(', ')})>`
+        const type = `Callback<${returnType}(${parameters.join(', ')})>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
@@ -170,10 +172,7 @@ using ${alias} = ${callbackType};
 
     const returnType = this.returnType.getCode('c++')
     const parameters = this.parameters.map((p) => {
-      const type = p.getCode('c++')
-      if (p.canBePassedByReference) {
-        return `const ${type}& ${p.escapedName}`
-      }
+      const type = p.getCode('c++', { context: 'parameter' })
       return `${type} ${p.escapedName}`
     })
     const adapterParameters = this.parameters.map((p, i) => {

@@ -9,10 +9,6 @@ export class OptionalType implements Type {
     this.wrappingType = wrappingType
   }
 
-  get canBePassedByReference(): boolean {
-    // depends whether the wrapping type is heavy to copy or not.
-    return this.wrappingType.canBePassedByReference
-  }
   get kind(): TypeKind {
     return 'optional'
   }
@@ -29,10 +25,15 @@ export class OptionalType implements Type {
   }
 
   getCode(language: Language, options?: GetCodeOptions): string {
-    const wrapping = this.wrappingType.getCode(language, options)
+    const wrapping = this.wrappingType.getCode(language, {
+      ...options,
+      context: 'type-argument',
+    })
     switch (language) {
-      case 'c++':
-        return `std::optional<${wrapping}>`
+      case 'c++': {
+        const type = `std::optional<${wrapping}>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         if (this.needsBraces) {
           return `(${wrapping})?`

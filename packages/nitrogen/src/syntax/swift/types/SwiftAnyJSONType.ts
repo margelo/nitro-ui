@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { Language } from '../../../getPlatformSpecs.js'
@@ -25,12 +26,14 @@ export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
     return value
   }
 
-  override getCode(language: Language): string {
+  override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return 'NitroModulesAppleSwift::AnyJSON'
+      case 'c++': {
+        const type = 'NitroModulesAppleSwift::AnyJSON'
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       default:
-        return super.getCode(language)
+        return super.getCode(language, options)
     }
   }
 

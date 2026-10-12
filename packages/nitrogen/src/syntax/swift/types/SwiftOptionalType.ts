@@ -48,8 +48,14 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
 
   override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return `swift::Optional<${this.wrappingType.getCode(language, options)}>`
+      case 'c++': {
+        const wrapping = this.wrappingType.getCode(language, {
+          ...options,
+          context: 'type-argument',
+        })
+        const type = `swift::Optional<${wrapping}>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       default:
         return super.getCode(language, options)
     }

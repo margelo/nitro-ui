@@ -13,7 +13,8 @@ description: Apply react-nitro's review conventions when editing Nitrogen genera
 - Avoid `??=` when it hides initialization.
 - Use `getImportCode()` / `getImportsCode()` for import rendering and deduplication. Model declaration and implementation dependencies separately; do not repair them by comparing emitted strings or overriding descriptors at the caller.
 - Collect module dependencies from specs and their type graph, including nested types and inheritance. Preserve ownership through wrapping; do not infer modules from include paths.
-- Put type-specific policy on `Type`/`SwiftType` as overridable properties or methods, e.g. `canBePassedByReference` and `requiresExplicitSwiftTarget`, rather than repeating `type.kind` checks in shared emitters.
+- Put type-specific policy on `Type`/`SwiftType` as overridable properties or methods, e.g. contextual `getCode()` and `requiresExplicitSwiftTarget`, rather than repeating `type.kind` checks in shared emitters.
+- In a PR stack, run Nitrogen at each atomic PR and commit its affected generated files in that PR. Keep every PR buildable with its own generated output; do not defer regeneration to the end of the stack.
 - Accept incidental blank lines from empty include blocks. Avoid arbitrary gaps between related literal includes.
 
 ```ts

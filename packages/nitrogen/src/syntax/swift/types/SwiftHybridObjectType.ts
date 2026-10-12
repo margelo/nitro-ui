@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import { indent } from '../../../utils.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
@@ -68,14 +69,16 @@ export class SwiftHybridObjectType
     return getForwardDeclaration('class', this.name, this.moduleName)
   }
 
-  override getCode(language: Language): string {
+  override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return `${this.moduleName}::${this.name}`
+      case 'c++': {
+        const type = `${this.moduleName}::${this.name}`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return this.name
       default:
-        return super.getCode(language)
+        return super.getCode(language, options)
     }
   }
 

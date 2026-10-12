@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile } from '../../SourceFile.js'
 import { VariantType } from '../../types/VariantType.js'
@@ -52,14 +53,16 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     return getForwardDeclaration('class', `${this.name}_cxx`, this.moduleName)
   }
 
-  override getCode(language: Language): string {
+  override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return `${this.moduleName}::${this.name}_cxx`
+      case 'c++': {
+        const type = `${this.moduleName}::${this.name}_cxx`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return `${this.name}_cxx`
       default:
-        return super.getCode(language)
+        return super.getCode(language, options)
     }
   }
 

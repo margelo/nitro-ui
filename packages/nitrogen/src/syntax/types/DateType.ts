@@ -3,11 +3,6 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { Type, TypeKind } from './Type.js'
 
 export class DateType implements Type {
-  get canBePassedByReference(): boolean {
-    // simple chrono value type
-    return false
-  }
-
   get kind(): TypeKind {
     return 'date'
   }

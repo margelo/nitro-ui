@@ -61,11 +61,6 @@ export class HybridObjectType implements Type {
     }
   }
 
-  get canBePassedByReference(): boolean {
-    // It's a shared_ptr<..>, no copy.
-    return true
-  }
-
   get kind(): TypeKind {
     return 'hybrid-object'
   }
@@ -84,16 +79,17 @@ export class HybridObjectType implements Type {
 
     switch (language) {
       case 'c++': {
-        const ptrType = mode === 'strong' ? 'std::shared_ptr' : 'std::weak_ptr'
+        const ptrType =
+          mode === 'strong' ? 'std::shared_ptr' : 'std::weak_ptr'
+        let typeName = name.HybridTSpec
         if (fullyQualified) {
-          const fullName = this.sourceConfig.getCxxNamespace(
+          typeName = this.sourceConfig.getCxxNamespace(
             'c++',
             name.HybridTSpec
           )
-          return `${ptrType}<${fullName}>`
-        } else {
-          return `${ptrType}<${name.HybridTSpec}>`
         }
+        const type = `${ptrType}<${typeName}>`
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift': {
         return `(any ${name.HybridTSpec})`

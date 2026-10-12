@@ -73,7 +73,7 @@ export class Method implements CodeNode {
 
     switch (language) {
       case 'c++': {
-        const returnType = this.returnType.getCode('c++')
+        const returnType = this.returnType.getCode('c++', { context: 'return' })
         const params = this.parameters.map((p) => p.getCode('c++'))
 
         // C++ modifiers start in the beginning
@@ -102,7 +102,7 @@ ${signature} {
       }
       case 'swift': {
         const params = this.parameters.map((p) => p.getCode('swift'))
-        const returnType = this.returnType.getCode('swift')
+        const returnType = this.returnType.getCode('swift', { context: 'return' })
         let signature = `func ${this.name}(${params.join(', ')}) throws -> ${returnType}`
 
         if (modifiers?.inline) signature = `@inline(__always)\n${signature}`
@@ -118,7 +118,7 @@ ${signature} {
       }
       case 'kotlin': {
         const params = this.parameters.map((p) => p.getCode('kotlin'))
-        const returnType = this.returnType.getCode('kotlin')
+        const returnType = this.returnType.getCode('kotlin', { context: 'return' })
         let signature = `fun ${this.name}(${params.join(', ')}): ${returnType}`
 
         if (modifiers?.inline) signature = `inline ${signature}`

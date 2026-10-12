@@ -32,10 +32,6 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
     return this.type.kind !== 'void'
   }
 
-  get canBePassedByReference(): boolean {
-    return this.type.canBePassedByReference
-  }
-
   get needsSpecialHandling(): boolean {
     switch (this.type.kind) {
       case 'callback':

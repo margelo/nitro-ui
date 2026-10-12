@@ -28,7 +28,19 @@ export type TypeKind =
   | 'unsafe-void-pointer'
   | 'swift-result'
 
+export type TypeContext =
+  | 'value'
+  | 'parameter'
+  | 'return'
+  | 'property'
+  | 'type-argument'
+
 export interface GetCodeOptions {
+  /**
+   * Where this type appears in generated code. Defaults to `value`.
+   * Wrappers pass `type-argument` when rendering their nested types.
+   */
+  context?: TypeContext
   /**
    * Specifies whether the name (e.g. a C++ class name)
    * should use the fully qualified namespace name prefix.
@@ -40,10 +52,6 @@ export interface GetCodeOptions {
  * Represents a TypeScript Type that can be represented in a native language (C++, Swift, Kotlin)
  */
 export interface Type {
-  /**
-   * Get whether this type can be passed by reference in C++ (`const T&` vs `T`)
-   */
-  readonly canBePassedByReference: boolean
   /**
    * Get the kind of the type.
    */

@@ -1,5 +1,5 @@
 import type { Language } from '../../getPlatformSpecs.js'
-import { escapeCppName, toReferenceType } from '../helpers.js'
+import { escapeCppName } from '../helpers.js'
 import { type SourceFile, type SourceImport } from '../SourceFile.js'
 import type { GetCodeOptions, NamedType, Type, TypeKind } from './Type.js'
 
@@ -33,11 +33,6 @@ export class CallbackType implements Type {
     return `(${paramsJs}) => ${returnType}`
   }
 
-  get canBePassedByReference(): boolean {
-    // It's a Callback<..>, heavy to copy.
-    return true
-  }
-
   get kind(): TypeKind {
     return 'callback'
   }
@@ -51,35 +46,53 @@ export class CallbackType implements Type {
       case 'c++': {
         const params = this.parameters
           .map((p) => {
-            const type = p.getCode('c++', options)
-            const code = p.canBePassedByReference ? toReferenceType(type) : type
+            const code = p.getCode('c++', {
+              ...options,
+              context: 'parameter',
+            })
             if (includeNameInfo) return `${code} /* ${p.name} */`
             else return code
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
-        return `Callback<${returnType}(${params})>`
+        const returnType = this.returnType.getCode(language, {
+          ...options,
+          context: 'return',
+        })
+        const type = `Callback<${returnType}(${params})>`
+        return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift': {
         const params = this.parameters
           .map((p) => {
-            if (includeNameInfo)
-              return `/* ${p.escapedName} */ ${p.getCode(language, options)}`
-            else return p.getCode(language, options)
+            const code = p.getCode(language, {
+              ...options,
+              context: 'type-argument',
+            })
+            if (includeNameInfo) return `/* ${p.escapedName} */ ${code}`
+            else return code
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
+        const returnType = this.returnType.getCode(language, {
+          ...options,
+          context: 'type-argument',
+        })
         return `any Callback<(${params}), ${returnType}>`
       }
       case 'kotlin': {
         const params = this.parameters
           .map((p) => {
-            if (includeNameInfo)
-              return `${p.escapedName}: ${p.getCode(language, options)}`
-            else return p.getCode(language, options)
+            const code = p.getCode(language, {
+              ...options,
+              context: 'parameter',
+            })
+            if (includeNameInfo) return `${p.escapedName}: ${code}`
+            else return code
           })
           .join(', ')
-        const returnType = this.returnType.getCode(language, options)
+        const returnType = this.returnType.getCode(language, {
+          ...options,
+          context: 'return',
+        })
         return `(${params}) -> ${returnType}`
       }
       default:

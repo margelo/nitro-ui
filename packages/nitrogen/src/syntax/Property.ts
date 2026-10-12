@@ -156,7 +156,7 @@ export class Property implements CodeNode {
         return lines.join('\n')
       }
       case 'swift': {
-        const type = this.type.getCode('swift')
+        const type = this.type.getCode('swift', { context: 'property' })
         let accessors: string
         if (body == null) {
           accessors = this.isReadonly ? `get` : `get set`
@@ -179,7 +179,7 @@ set {
         return `var ${this.name}: ${type} { ${accessors} }`
       }
       case 'kotlin': {
-        const type = this.type.getCode('kotlin')
+        const type = this.type.getCode('kotlin', { context: 'property' })
         let keyword = this.isReadonly ? 'val' : 'var'
         if (modifiers?.virtual) keyword = `abstract ${keyword}`
         const lines: string[] = []

@@ -34,10 +34,6 @@ export function isCallback(type: Type): boolean {
   }
 }
 
-export function toReferenceType(type: string): `const ${typeof type}&` {
-  return `const ${type}&`
-}
-
 export function escapeCppName(string: string): string {
   // Replace non-alphanumeric characters with underscores
   let escapedStr = string.replace(/[^a-zA-Z0-9_]/g, '_')

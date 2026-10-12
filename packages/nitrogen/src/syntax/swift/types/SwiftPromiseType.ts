@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
@@ -42,14 +43,20 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     return `${value}.toCpp()`
   }
 
-  override getCode(language: Language): string {
+  override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return `Promise<${this.resultingType.getCode('c++')}>`
+      case 'c++': {
+        const resultingCode = this.resultingType.getCode(language, {
+          ...options,
+          context: 'type-argument',
+        })
+        const type = `Promise<${resultingCode}>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
       default:
-        return super.getCode(language)
+        return super.getCode(language, options)
     }
   }
 

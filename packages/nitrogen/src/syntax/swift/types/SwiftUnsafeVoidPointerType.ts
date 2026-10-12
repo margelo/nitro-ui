@@ -5,7 +5,6 @@ import type { SwiftType } from './SwiftType.js'
 
 export class SwiftUnsafeVoidPointerType implements SwiftType {
   readonly kind = 'unsafe-void-pointer'
-  readonly canBePassedByReference = false
   readonly isEquatable = true
   readonly canImportFromCpp = true
   readonly canExportToCpp = true

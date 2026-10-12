@@ -14,9 +14,6 @@ export class SwiftDirectType implements SwiftType {
   get kind() {
     return this.type.kind
   }
-  get canBePassedByReference() {
-    return this.type.canBePassedByReference
-  }
   get isEquatable() {
     return this.type.isEquatable
   }

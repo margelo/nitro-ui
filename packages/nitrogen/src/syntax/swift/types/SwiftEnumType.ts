@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile } from '../../SourceFile.js'
 import { EnumType } from '../../types/EnumType.js'
@@ -44,14 +45,14 @@ export class SwiftEnumType extends EnumType implements SwiftType {
     return getForwardDeclaration('class', this.name, this.moduleName)
   }
 
-  override getCode(language: Language): string {
+  override getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return `${this.moduleName}::${this.name}`
       case 'swift':
         return this.name
       default:
-        return super.getCode(language)
+        return super.getCode(language, options)
     }
   }
 

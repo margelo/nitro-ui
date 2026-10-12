@@ -15,10 +15,6 @@ export interface BridgedType<
    */
   readonly hasType: boolean
   /**
-   * Whether this type can be passed by reference
-   */
-  readonly canBePassedByReference: boolean
-  /**
    * Whether this bridged type needs special handling, or can just be used as-is
    */
   readonly needsSpecialHandling: boolean

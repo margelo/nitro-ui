@@ -1,3 +1,4 @@
+import type { GetCodeOptions } from '../../types/Type.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
@@ -10,7 +11,6 @@ export class SwiftResultType implements SwiftType {
   constructor(readonly payload: SwiftType) {}
 
   readonly kind = 'swift-result'
-  readonly canBePassedByReference = true
   readonly isEquatable = false
   readonly canImportFromCpp = true
   readonly canExportToCpp = true
@@ -28,10 +28,16 @@ export class SwiftResultType implements SwiftType {
     return `Result_${escapeCppName(this.payload.getCode('c++'))}`
   }
 
-  getCode(language: Language): string {
+  getCode(language: Language, options?: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return `Result<${this.payload.getCode('c++')}>`
+      case 'c++': {
+        const payload = this.payload.getCode(language, {
+          ...options,
+          context: 'type-argument',
+        })
+        const type = `Result<${payload}>`
+        return options?.context === 'parameter' ? `const ${type}&` : type
+      }
       case 'swift':
         return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
       default:

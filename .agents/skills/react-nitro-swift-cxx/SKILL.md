@@ -10,3 +10,4 @@ description: Apply react-nitro's review decisions when editing native Swift conv
 - Foreign HybridObject converters come from their owning module. Shared runtime converters belong in `nitro-modules-swift-bridge`; generated module converters belong in that module's SwiftBridge target.
 - Collect Swift imports from both API types and wrapped types. Use `getSwiftImports()` and `getImportsCode()` for access levels and promotion; avoid blanket `@usableFromInline` fixes.
 - Optional dictionary cursor slots support types without default initializers. Do not lose that support for simpler iteration; Swift `.get()` can create owned values with allocation or retain/release costs.
+- In a PR stack, regenerate and commit affected bridge files in each atomic PR alongside its source changes. Keep each PR buildable; do not collect generated output in a final PR.
