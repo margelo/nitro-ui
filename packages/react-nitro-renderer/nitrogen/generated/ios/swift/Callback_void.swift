@@ -17,7 +17,7 @@ extension Callback_void: Callback {
   public typealias AsyncResult = margelo.nitro.renderer.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
-  public func callSync(_ arguments: Arguments) throws -> Return {
+  public borrowing func callSync(_ arguments: Arguments) throws -> Return {
     let __result = bridge.callSync_Callback_void(self)
     if __result.hasError() {
       throw RuntimeError.from(cppError: __result.error())

@@ -67,10 +67,11 @@ ${cppToSwiftReturnCode}
 
   let swiftToCppCallAsyncCode: string
   let swiftToCppCallAndForgetCode: string
-  let asyncCallingConvention: string
+  let callingConvention: string
   if (needsAdapter) {
-    // Passing self into the adapter consumes it in Swift's ownership model.
-    asyncCallingConvention = ''
+    // Capturing self in pointer closures around C++ adapters consumes it in
+    // Swift's ownership model.
+    callingConvention = ''
     swiftToCppCallAsyncCode = `
 return bridge.callAsync_${swiftClassName}(${swiftAdapterArguments.join(', ')})
 `.trim()
@@ -78,7 +79,7 @@ return bridge.callAsync_${swiftClassName}(${swiftAdapterArguments.join(', ')})
 bridge.callAndForget_${swiftClassName}(${swiftAdapterArguments.join(', ')})
 `.trim()
   } else {
-    asyncCallingConvention = 'borrowing '
+    callingConvention = 'borrowing '
     const swiftCallArguments = swiftArguments.map(({ argument }) => argument)
     swiftToCppCallAsyncCode = `
 return __callAsync(${swiftCallArguments.join(', ')})
@@ -194,13 +195,13 @@ extension ${swiftClassName}: Callback {
   public typealias AsyncResult = ${swiftAsyncResultType}
   private typealias bridge = ${bridgeNamespace}
 
-  public func callSync(_ arguments: Arguments) throws -> Return {
+  public ${callingConvention}func callSync(_ arguments: Arguments) throws -> Return {
     ${indent(swiftToCppCallSyncCode, '    ')}
   }
-  public ${asyncCallingConvention}func callAsync(_ arguments: Arguments) -> AsyncResult {
+  public ${callingConvention}func callAsync(_ arguments: Arguments) -> AsyncResult {
     ${indent(swiftToCppCallAsyncCode, '    ')}
   }
-  public ${asyncCallingConvention}func callAndForget(_ arguments: Arguments) {
+  public ${callingConvention}func callAndForget(_ arguments: Arguments) {
     ${indent(swiftToCppCallAndForgetCode, '    ')}
   }
   public init(_ closure: @escaping (${swiftParameterTypes.join(', ')}) throws -> Return) {

@@ -17,7 +17,7 @@ extension Callback_void_std__exception_ptr: Callback {
   public typealias AsyncResult = margelo.nitro.networking.swift_bridge.Promise_void
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
-  public func callSync(_ arguments: Arguments) throws -> Return {
+  public borrowing func callSync(_ arguments: Arguments) throws -> Return {
     let __result = bridge.callSync_Callback_void_std__exception_ptr(self, arguments.toCpp())
     if __result.hasError() {
       throw RuntimeError.from(cppError: __result.error())
