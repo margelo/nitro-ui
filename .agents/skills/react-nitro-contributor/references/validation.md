@@ -2,6 +2,8 @@
 
 Choose checks for the changed behavior. New tests, fixtures, and benchmark programs stay in a scratch directory outside the repository unless the user changes the policy in `AGENTS.md`. Preserve and use existing checks. Temporary checks still need meaningful assertions and reproducible commands.
 
+For documentation or skills alone, check metadata, links, source references, and realistic use. No native rebuild or spec generation is needed.
+
 ## Generator and TypeScript changes
 
 From the repository root, with dependencies installed:
@@ -19,7 +21,7 @@ bun run --cwd packages/react-nitro-core specs
 
 The other current consumers with a `specs` script are `react-nitro-networking` and `react-nitro-renderer`. `bun run specs` builds Nitrogen and regenerates all package specs. Use that when the change affects all consumers. Inspect generated diffs, including imports, empty bodies, and whitespace. For a generator refactor intended to preserve output, compare output before and after.
 
-`bun run typecheck` checks the workspace. Use it when a change crosses package boundaries. TypeScript checks do not establish that generated Swift or C++ compiles.
+`bun run typecheck` checks the workspace. Use it when a change crosses package boundaries. TypeScript checks do not establish that generated Swift or C++ compiles. An iOS build does not validate Kotlin/Android output; check the current Android support in `packages/nitrogen/src/nitrogen.ts` before promising end-to-end Android validation.
 
 ## Native changes
 
@@ -50,7 +52,9 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild \
 
 Choose architectures supported by the available SDK and relevant to the change. Record which were actually built. A simulator build does not establish device performance or Android behavior.
 
-For templates, compile concrete instantiations of the affected types. Building a library without callers may never instantiate the broken path. For structural-wrapper selection changes, use two modules wrapping the same structural C++ type. For dependency or header changes, compile the affected producer-consumer path with the supported include order; check standalone inclusion only when the header promises it.
+For templates, compile concrete instantiations of the affected types. Building a library without callers may never instantiate the broken path. For structural-wrapper selection changes, use two modules wrapping the same structural C++ type. For dependency or header changes, compile the affected producer-consumer path with the supported include order. Ordinary declaration headers must declare their own dependencies; native converter headers requiring Swift metadata must be checked with that preamble.
+
+For external dependencies, cover affected routes through properties, parameters, returns, nested containers, callbacks, or inheritance. Verify foreign converters are emitted only by their owner. For Swift visibility, compile exported signatures and body-only dependencies with the manifest's import-visibility features enabled.
 
 Useful converter checks depend on the edit: nested optional states, empty containers, counted strings with embedded nulls, native and JS callback dispatch, promise resolution/rejection, or malformed enum values. Run both debug and release when `NITRO_DEBUG` behavior changes. Release fixtures must use checks that remain active with `NDEBUG`.
 
@@ -66,6 +70,15 @@ Readable code can still add allocations, ownership traffic, or dispatch. Measure
 
 Keep benchmark sources, raw results, and reproduction commands together outside the repository. A background subagent can run independent measurements while implementation continues. Do not change production semantics merely to improve a benchmark without addressing the requested behavior.
 
+### Build and runtime measurements
+
+Moving code out of headers can change clean-build cost, incremental-build cost,
+and runtime optimization differently. Measure the metric the user asked about.
+Use the same compiler, configuration, architecture, optimization/LTO settings,
+and workload for both revisions. Distinguish compilation, linking, and execution.
+
+A small fixture with extra translation units does not establish the effect on a large module. For widely reused types, include multiple consumers and repeated signatures.
+
 ## Reporting
 
-State what passed and what was not exercised. If a failure also reproduces on the base branch, report that evidence separately from the change. Do not claim a runtime check from a compile or a native build from TypeScript typechecking. Once the relevant checks pass, repeat them only when a subsequent change or unresolved concern warrants it.
+State what passed and what was not exercised. Preserve a reproducer for compiler failures and compare against the base revision or an equivalent raw-header setup. If it also fails on the base, report that evidence separately from the change. Do not suppress diagnostics or expand the PR into unrelated compiler work just to claim a passing check. Do not claim a runtime check from a compile or a native build from TypeScript typechecking. Once the relevant checks pass, repeat them only when a subsequent change or unresolved concern warrants it.

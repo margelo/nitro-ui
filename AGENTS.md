@@ -10,8 +10,8 @@ Read the skills relevant to the task:
 | Work | Skill |
 | --- | --- |
 | Implementing or reviewing a change, choosing packages, verification, or preparing a PR | [react-nitro-contributor](.agents/skills/react-nitro-contributor/SKILL.md) |
-| Nitrogen templates, generated bindings, or generated imports | [nitrogen-codegen](.agents/skills/nitrogen-codegen/SKILL.md) |
-| Swift/C++ converters, Swift-generated headers, or bridge targets | [nitro-swift-cxx](.agents/skills/nitro-swift-cxx/SKILL.md) |
-| HybridObjects, JSI, callbacks, promises, dispatchers, or native ownership | [nitro-modules-core](.agents/skills/nitro-modules-core/SKILL.md) |
+| Nitrogen templates, generated bindings, or generated imports | [react-nitro-nitrogen](.agents/skills/react-nitro-nitrogen/SKILL.md) |
+| Swift/C++ converters, Swift-generated headers, or bridge targets | [react-nitro-swift-cxx](.agents/skills/react-nitro-swift-cxx/SKILL.md) |
+| HybridObjects, JSI, callbacks, promises, dispatchers, or native ownership | [react-nitro-core](.agents/skills/react-nitro-core/SKILL.md) |
 
-Read only the relevant skills and references. Follow the current source and manifests when paths or APIs change.
+Current user instructions take precedence. Read only the relevant skills and references. Follow the checked-out source and manifests when paths or APIs change; a discussion or proposed API is not an implemented contract.
