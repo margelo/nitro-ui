@@ -38,10 +38,15 @@ struct JSIConverter<ArrayBuffer> final {
     }
 #endif
 
+    jsi::ArrayBuffer jsArrayBuffer = std::move(object).getArrayBuffer(runtime);
+    if (auto mutableBuffer = jsArrayBuffer.tryGetMutableBuffer(runtime)) {
+      return ArrayBuffer(std::move(mutableBuffer));
+    }
+
     BorrowingReference<jsi::ArrayBuffer> borrowingArrayBuffer;
     {
       JSICacheReference cache = JSICache::getOrCreateCache(runtime);
-      borrowingArrayBuffer = cache.makeShared(object.getArrayBuffer(runtime));
+      borrowingArrayBuffer = cache.makeShared(std::move(jsArrayBuffer));
     }
     
     JSArrayBuffer jsBuffer(runtime, std::move(borrowingArrayBuffer));

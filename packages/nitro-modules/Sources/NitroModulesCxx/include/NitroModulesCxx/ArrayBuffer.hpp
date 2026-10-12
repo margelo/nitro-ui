@@ -88,8 +88,9 @@ public:
   ArrayBuffer& operator=(const ArrayBuffer&) = default;
   ArrayBuffer& operator=(ArrayBuffer&&) = default;
   /**
-   * Compares buffer handle identity, not byte contents. Copies share identity;
-   * separately created wrappers (including separate JS conversions) do not.
+   * Compares buffer handle identity, not byte contents. Copies and conversions
+   * that recover the same native backing buffer share identity. Separate wrappers
+   * around JS-managed storage do not.
    */
   bool operator==(const ArrayBuffer& other) const;
   ~ArrayBuffer() = default;
