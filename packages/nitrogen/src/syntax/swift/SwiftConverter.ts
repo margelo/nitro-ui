@@ -32,6 +32,7 @@ export function canConvertSwiftType(type: Type): boolean {
     case 'error':
     case 'void':
     case 'hybrid-object':
+    case 'enum':
       return true
     case 'array':
       return canConvertSwiftType(getTypeAs(type, ArrayType).itemType)

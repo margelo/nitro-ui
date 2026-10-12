@@ -72,7 +72,8 @@ namespace margelo::nitro::networking {
   }
 
   ResponseType HybridResponseSpecSwift::getType() {
-    throw std::runtime_error("Response.getType: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getType_Swift();
+    return SwiftConverter<margelo::nitro::networking::ResponseType, ReactNitroNetworking::ResponseType>::fromSwift(__result);
   }
 
   ReactNitroNetworking::ResponseType HybridResponseSpecSwift::getType_Swift() {

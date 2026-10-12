@@ -71,10 +71,16 @@ export class SwiftEnumType extends EnumType implements SwiftType {
           implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
         })
         if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-          })
+          imports.push(
+            {
+              language,
+              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+            },
+            {
+              language,
+              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+            }
+          )
         }
         break
       case 'swift':
