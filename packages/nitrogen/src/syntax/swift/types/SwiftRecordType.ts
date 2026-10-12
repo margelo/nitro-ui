@@ -24,6 +24,8 @@ export class SwiftRecordType extends RecordType implements SwiftType {
   get name(): string {
     return this.specializationName
   }
+  readonly requiresExplicitSwiftTarget = true
+
   get needsSwiftConversion(): boolean {
     return true
   }
@@ -88,14 +90,19 @@ export class SwiftRecordType extends RecordType implements SwiftType {
           {
             language,
             declaration: { forwardDeclaration: this.forwardDeclaration },
-            implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
           }
         )
         if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-          })
+          imports.push(
+            {
+              language,
+              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+            },
+            {
+              language,
+              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+            }
+          )
         }
         break
       case 'swift':

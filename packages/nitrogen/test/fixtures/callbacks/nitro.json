@@ -1,9 +1,0 @@
-{
-  "cxxNamespace": ["callbacktests"],
-  "ios": { "iosModuleName": "CallbackTests" },
-  "android": {
-    "androidNamespace": ["callbacktests"],
-    "androidCxxLibName": "CallbackTests"
-  },
-  "autolinking": {}
-}

@@ -6,20 +6,21 @@
 ///
 
 #include "HybridWindowSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridWindowSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
 
   std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
-    throw std::runtime_error("Window.getScreen: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getScreen_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScreenSpec>, ReactNitroRenderer::HybridScreenSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen_Swift() {
@@ -29,7 +30,7 @@ namespace margelo::nitro::renderer {
   // Methods
 
   void HybridWindowSpecSwift::makeKeyAndVisible() {
-    throw std::runtime_error("Window.makeKeyAndVisible: direct C++ to Swift conversion is not yet implemented");
+    makeKeyAndVisible_Swift();
   }
 
   void HybridWindowSpecSwift::makeKeyAndVisible_Swift() {

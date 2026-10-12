@@ -25,6 +25,9 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
   get canImportFromCpp(): boolean {
     return false
   }
+  get requiresExplicitSwiftTarget(): boolean {
+    return this.itemType.requiresExplicitSwiftTarget
+  }
   get needsSwiftConversion(): boolean {
     return this.itemType.needsSwiftConversion
   }

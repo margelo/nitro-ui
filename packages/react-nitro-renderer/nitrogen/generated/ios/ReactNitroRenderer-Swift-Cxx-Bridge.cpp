@@ -8,13 +8,15 @@
 #include "HybridViewControllerSpecSwift.hpp"
 #include "HybridWindowSpecSwift.hpp"
 #include "HybridWindowSceneSpecSwift.hpp"
-#include "ReactNitroRenderer-Swift.h"
+
 #include <memory>
 #include "HybridWindowSpec.hpp"
 #include "JSIConverter+HybridWindowSpec_cxx.hpp"
+#include "SwiftConverter+HybridWindowSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include "HybridWindowSceneSpec.hpp"
 #include "JSIConverter+HybridWindowSceneSpec_cxx.hpp"
+#include "SwiftConverter+HybridWindowSceneSpec_cxx.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <optional>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>

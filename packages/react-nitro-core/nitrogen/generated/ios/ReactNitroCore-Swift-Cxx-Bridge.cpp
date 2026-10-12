@@ -6,7 +6,6 @@
 ///
 #include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 #include <NitroModulesCxx/Callback.hpp>
-#include <optional>
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
 #include "HybridLoggerSpecSwift.hpp"
 #include "HybridPerformanceSpecSwift.hpp"

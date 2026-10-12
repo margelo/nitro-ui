@@ -6,14 +6,14 @@
 ///
 
 #include "HybridNetworkingSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::networking {
 
   std::string HybridNetworkingSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
@@ -21,7 +21,8 @@ namespace margelo::nitro::networking {
   // Methods
 
   Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
-    throw std::runtime_error("Networking.fetch: direct C++ to Swift conversion is not yet implemented");
+    auto __result = fetch_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
+    return SwiftConverter<Promise<std::shared_ptr<margelo::nitro::networking::HybridResponseSpec>>, Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>::fromSwift(__result);
   }
 
   Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
@@ -33,7 +34,8 @@ namespace margelo::nitro::networking {
   }
 
   std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
-    throw std::runtime_error("Networking.createWebSocket: direct C++ to Swift conversion is not yet implemented");
+    auto __result = createWebSocket_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
+    return SwiftConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>, ReactNitroNetworking::HybridWebSocketSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroNetworking::HybridWebSocketSpec_cxx HybridNetworkingSpecSwift::createWebSocket_Swift(const swift::String& url) {

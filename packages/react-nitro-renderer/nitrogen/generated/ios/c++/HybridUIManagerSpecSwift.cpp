@@ -6,14 +6,14 @@
 ///
 
 #include "HybridUIManagerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridUIManagerSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
@@ -21,7 +21,8 @@ namespace margelo::nitro::renderer {
   // Methods
 
   std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
-    throw std::runtime_error("UIManager.createView: direct C++ to Swift conversion is not yet implemented");
+    auto __result = createView_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridViewSpec_cxx HybridUIManagerSpecSwift::createView_Swift() {
@@ -33,7 +34,8 @@ namespace margelo::nitro::renderer {
   }
 
   std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
-    throw std::runtime_error("UIManager.createLabel: direct C++ to Swift conversion is not yet implemented");
+    auto __result = createLabel_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>, ReactNitroRenderer::HybridLabelSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridLabelSpec_cxx HybridUIManagerSpecSwift::createLabel_Swift() {

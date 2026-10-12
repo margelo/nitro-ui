@@ -27,7 +27,6 @@
   },
   "scripts": {
     "build": "bun tsc",
-    "test:swift": "bun test/runSwiftCallbacks.ts",
     "start": "tsc && node lib/index.js",
     "typecheck": "tsc --noEmit",
     "lint": "eslint \"**/*.{js,ts,tsx}\" --fix",

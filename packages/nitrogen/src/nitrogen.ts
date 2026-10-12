@@ -25,6 +25,7 @@ import type { Autolinking } from './autolinking/Autolinking.js'
 import { createGitAttributes } from './createGitAttributes.js'
 import type { PlatformSpec } from 'nitro-modules'
 import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
+import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 
 interface NitrogenOptions {
   baseDirectory: string
@@ -92,6 +93,10 @@ export async function runNitrogen({
   }
 
   const usedPlatforms: Platform[] = []
+  const specsByPlatform: Record<Platform, HybridObjectSpec[]> = {
+    ios: [],
+    android: [],
+  }
   const filesAfter: string[] = []
 
   for (const sourceFile of project.getSourceFiles()) {
@@ -136,8 +141,12 @@ export async function runNitrogen({
         let allFiles = platforms.flatMap((p) => {
           usedPlatforms.push(p)
           const language = platformSpec[p]!
-          const r = generatePlatformFiles(declaration.getType(), language)
-          return r
+          const { spec, files } = generatePlatformFiles(
+            declaration.getType(),
+            language
+          )
+          specsByPlatform[p].push(spec)
+          return files
         })
         allFiles = deduplicateFiles(allFiles)
         // Group the files by platform ({ ios: [], android: [], shared: [] })
@@ -199,7 +208,7 @@ export async function runNitrogen({
   const autolinkingFiles: Autolinking[] = []
 
   if (usedPlatforms.includes('ios')) {
-    autolinkingFiles.push(createIOSAutolinking())
+    autolinkingFiles.push(createIOSAutolinking(specsByPlatform.ios))
   }
   if (usedPlatforms.includes('android')) {
     throw new Error(

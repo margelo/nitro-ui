@@ -37,6 +37,7 @@ export class SwiftVariantType extends VariantType implements SwiftType {
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = true
+  readonly requiresExplicitSwiftTarget = true
   fromSwift(value: string): string {
     return `${this.name}_cxx(${value})`
   }
@@ -80,14 +81,19 @@ export class SwiftVariantType extends VariantType implements SwiftType {
           {
             language,
             declaration: { forwardDeclaration: this.forwardDeclaration },
-            implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
           }
         )
         if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-          })
+          imports.push(
+            {
+              language,
+              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+            },
+            {
+              language,
+              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+            }
+          )
         }
         break
       case 'swift':

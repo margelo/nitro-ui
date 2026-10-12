@@ -6,19 +6,21 @@
 ///
 #include "ReactNitroNetworking-Swift-Cxx-Umbrella.hpp"
 #include "HybridResponseSpecSwift.hpp"
-#include "ReactNitroNetworking-Swift.h"
+
 #include <memory>
 #include "HybridResponseSpec.hpp"
 #include "JSIConverter+HybridResponseSpec_cxx.hpp"
+#include "SwiftConverter+HybridResponseSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include "HybridWebSocketSpecSwift.hpp"
 #include "HybridNetworkingSpecSwift.hpp"
-#include "NitroModulesAppleSwift-Swift.h"
+#include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include <NitroModulesCxx/Callback.hpp>
-#include <optional>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
+#include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
+#include <optional>
 #include <exception>
 
 namespace margelo::nitro::networking::swift_bridge {

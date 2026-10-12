@@ -1,3 +1,4 @@
+import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
 import { capitalizeName, indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
@@ -83,23 +84,41 @@ public struct ${structType.structName} {
     (p) =>
       `JSIConverter<${p.getCode('c++')}>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "${p.name}")))`
   )
-  const fromJSIBody = `
+  const jsToSwiftConverterCode = `
 auto object = value.asObject(runtime);
 return ${cppStructType}::init_cxx(${cppInitializerArguments.join(', ')});
 `.trim()
-  const toJSIBody = `
+  const swiftToJSConverterCode = `
 jsi::Object object(runtime);
 ${cppPropertyConversions.join('\n')}
 return object;
 `.trim()
-  const canConvertBody = `
+  const jsCanConvertCode = `
 if (!value.isObject()) return false;
 auto object = value.getObject(runtime);
 if (!isPlainObject(runtime, object)) return false;
 return ${cppPropertyChecks.join(' && ')};
 `.trim()
+  const cppNativeStructType = structType.getCode('c++', { fullyQualified: true })
+  const cppInitializerValues = structType.properties.map(
+    (property) =>
+      `${getSwiftConverter(property)}::fromSwift(value.get${capitalizeName(property.escapedName)}_cxx())`
+  )
+  const swiftInitializerValues = structType.properties.map(
+    (property) =>
+      `${getSwiftConverter(property)}::toSwift(value.${property.escapedName})`
+  )
+  const swiftToCppConverterCode = `return ${cppNativeStructType}(${cppInitializerValues.join(', ')});`
+  const cppToSwiftConverterCode = `return SwiftType::init_cxx(${swiftInitializerValues.join(', ')});`
   return [
     swiftFile,
+    ...createSwiftConverter({
+      name: swiftType.name,
+      cppType: structType,
+      swiftType,
+      fromSwift: swiftToCppConverterCode,
+      toSwift: cppToSwiftConverterCode,
+    }),
     ...createSwiftJSIConverter({
       name: swiftType.name,
       cppType: cppStructType,
@@ -113,9 +132,9 @@ return ${cppPropertyChecks.join(' && ')};
           },
         },
       ],
-      fromJSI: fromJSIBody,
-      toJSI: toJSIBody,
-      canConvert: canConvertBody,
+      fromJSI: jsToSwiftConverterCode,
+      toJSI: swiftToJSConverterCode,
+      canConvert: jsCanConvertCode,
     }),
   ]
 }

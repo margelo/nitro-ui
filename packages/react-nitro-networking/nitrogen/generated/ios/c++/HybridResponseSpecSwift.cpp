@@ -6,20 +6,21 @@
 ///
 
 #include "HybridResponseSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::networking {
 
   std::string HybridResponseSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
 
   std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() {
-    throw std::runtime_error("Response.getHeaders: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getHeaders_Swift();
+    return SwiftConverter<std::unordered_map<std::string, std::string>, ReactNitroNetworking::Record_swift__String_swift__String>::fromSwift(__result);
   }
 
   ReactNitroNetworking::Record_swift__String_swift__String HybridResponseSpecSwift::getHeaders_Swift() {
@@ -27,7 +28,8 @@ namespace margelo::nitro::networking {
   }
 
   double HybridResponseSpecSwift::getStatus() {
-    throw std::runtime_error("Response.getStatus: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getStatus_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
   }
 
   double HybridResponseSpecSwift::getStatus_Swift() {
@@ -35,7 +37,8 @@ namespace margelo::nitro::networking {
   }
 
   bool HybridResponseSpecSwift::getOk() {
-    throw std::runtime_error("Response.getOk: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getOk_Swift();
+    return SwiftConverter<bool, bool>::fromSwift(__result);
   }
 
   bool HybridResponseSpecSwift::getOk_Swift() {
@@ -43,7 +46,8 @@ namespace margelo::nitro::networking {
   }
 
   std::string HybridResponseSpecSwift::getStatusText() {
-    throw std::runtime_error("Response.getStatusText: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getStatusText_Swift();
+    return SwiftConverter<std::string, swift::String>::fromSwift(__result);
   }
 
   swift::String HybridResponseSpecSwift::getStatusText_Swift() {
@@ -51,7 +55,8 @@ namespace margelo::nitro::networking {
   }
 
   std::string HybridResponseSpecSwift::getUrl() {
-    throw std::runtime_error("Response.getUrl: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getUrl_Swift();
+    return SwiftConverter<std::string, swift::String>::fromSwift(__result);
   }
 
   swift::String HybridResponseSpecSwift::getUrl_Swift() {
@@ -59,7 +64,8 @@ namespace margelo::nitro::networking {
   }
 
   bool HybridResponseSpecSwift::getRedirected() {
-    throw std::runtime_error("Response.getRedirected: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getRedirected_Swift();
+    return SwiftConverter<bool, bool>::fromSwift(__result);
   }
 
   bool HybridResponseSpecSwift::getRedirected_Swift() {
@@ -67,7 +73,8 @@ namespace margelo::nitro::networking {
   }
 
   ResponseType HybridResponseSpecSwift::getType() {
-    throw std::runtime_error("Response.getType: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getType_Swift();
+    return SwiftConverter<margelo::nitro::networking::ResponseType, ReactNitroNetworking::ResponseType>::fromSwift(__result);
   }
 
   ReactNitroNetworking::ResponseType HybridResponseSpecSwift::getType_Swift() {
@@ -75,7 +82,8 @@ namespace margelo::nitro::networking {
   }
 
   bool HybridResponseSpecSwift::getBodyUsed() {
-    throw std::runtime_error("Response.getBodyUsed: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getBodyUsed_Swift();
+    return SwiftConverter<bool, bool>::fromSwift(__result);
   }
 
   bool HybridResponseSpecSwift::getBodyUsed_Swift() {
@@ -85,7 +93,8 @@ namespace margelo::nitro::networking {
   // Methods
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer() {
-    throw std::runtime_error("Response.arrayBuffer: direct C++ to Swift conversion is not yet implemented");
+    auto __result = arrayBuffer_Swift();
+    return SwiftConverter<Promise<ArrayBuffer>, Promise<ArrayBuffer>>::fromSwift(__result);
   }
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer_Swift() {
@@ -97,7 +106,8 @@ namespace margelo::nitro::networking {
   }
 
   Promise<std::string> HybridResponseSpecSwift::json() {
-    throw std::runtime_error("Response.json: direct C++ to Swift conversion is not yet implemented");
+    auto __result = json_Swift();
+    return SwiftConverter<Promise<std::string>, Promise<swift::String>>::fromSwift(__result);
   }
 
   Promise<swift::String> HybridResponseSpecSwift::json_Swift() {
@@ -109,7 +119,8 @@ namespace margelo::nitro::networking {
   }
 
   Promise<std::string> HybridResponseSpecSwift::text() {
-    throw std::runtime_error("Response.text: direct C++ to Swift conversion is not yet implemented");
+    auto __result = text_Swift();
+    return SwiftConverter<Promise<std::string>, Promise<swift::String>>::fromSwift(__result);
   }
 
   Promise<swift::String> HybridResponseSpecSwift::text_Swift() {

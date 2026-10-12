@@ -18,9 +18,28 @@ namespace margelo::nitro {
  * Converts C++ type T to and from its SwiftType without a JavaScript runtime.
  * Types with Swift interop metadata (primitives, exported Swift types, and imported C++ types) pass through unchanged.
  * Specialize SwiftConverter<T> to provide a different Swift representation.
+ * Use SwiftConverter<T, SwiftTarget> when the same C++ type has different Swift representations across modules.
  */
-template <typename T>
+template <typename T, typename SwiftTarget = void>
 struct SwiftConverter final {
+  // Containers pass their element's Swift target explicitly. For example,
+  // SwiftConverter<std::string, swift::String> reuses SwiftConverter<std::string>.
+  static_assert(std::same_as<SwiftTarget, typename SwiftConverter<T>::SwiftType>,
+                "This Swift target needs its own SwiftConverter specialization.");
+  using SwiftType = SwiftTarget;
+
+  static T fromSwift(const SwiftType& value) {
+    return SwiftConverter<T>::fromSwift(value);
+  }
+
+  static SwiftType toSwift(const T& value) {
+    return SwiftConverter<T>::toSwift(value);
+  }
+};
+
+// Types without a default representation do not satisfy SwiftConvertible.
+template <typename T>
+struct SwiftConverter<T> final {
   SwiftConverter() = delete;
 };
 
@@ -41,6 +60,12 @@ struct SwiftConverter<T> final {
   }
 };
 
+// Void has no value to convert, but is a valid callback result.
+template <>
+struct SwiftConverter<void> final {
+  using SwiftType = void;
+};
+
 /**
  * Requires a bidirectional converter whose SwiftType can be used in Swift generics.
  * Unsupported types evaluate to false, including unsupported elements in arrays and optionals.
@@ -57,4 +82,6 @@ concept SwiftConvertible = requires(const T& cppValue, const typename SwiftConve
 #include <NitroModulesSwiftBridge/SwiftConverter+AnyJSON.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Array.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Optional.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter+Promise.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter+Callback.hpp>

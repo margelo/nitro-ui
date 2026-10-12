@@ -29,6 +29,7 @@ export class SwiftEnumType extends EnumType implements SwiftType {
 
   readonly canImportFromCpp = false
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
     return value
   }
@@ -68,13 +69,18 @@ export class SwiftEnumType extends EnumType implements SwiftType {
         imports.push({
           language,
           declaration: { forwardDeclaration: this.forwardDeclaration },
-          implementation: { name: `${this.moduleName}-Swift.h`, space: 'user' },
         })
         if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-          })
+          imports.push(
+            {
+              language,
+              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
+            },
+            {
+              language,
+              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
+            }
+          )
         }
         break
       case 'swift':

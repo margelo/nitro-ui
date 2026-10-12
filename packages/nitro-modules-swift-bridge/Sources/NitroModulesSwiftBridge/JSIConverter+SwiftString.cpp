@@ -6,13 +6,7 @@
 //
 
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
-
-// TODO: Remove AnyMapUtils import once we migrated it over to this package for direct Swift bindings
-#include <NitroModulesAppleCxx/StringBufferConsumer.hpp>
-#include <NitroModulesAppleCxx/SwiftValueCallbacks.hpp>
-
-// The generated header references SharedAnyMap, declared above.
-#include "NitroModulesAppleSwift-Swift.h"
+#include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 
 #include <CoreFoundation/CFString.h>
 #include <exception>

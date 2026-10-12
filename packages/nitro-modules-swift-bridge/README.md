@@ -57,6 +57,8 @@ Values roundTrip = SwiftConverter<Values>::fromSwift(swiftValues);
 | `std::string` | `swift::String` |
 | `margelo::nitro::AnyJSON` | `NitroModulesAppleSwift::AnyJSON` |
 | `std::optional<T>` | `swift::Optional<SwiftConverter<T>::SwiftType>` |
+| `Promise<T>` | `Promise<SwiftConverter<T>::SwiftType>` |
+| `Callback<R(Args...)>` | `Callback` with converted arguments and return type |
 | `std::vector<T>` | `swift::Array<SwiftConverter<T>::SwiftType>` |
 
 Arrays and optionals convert their elements recursively, preserving empty
@@ -84,6 +86,25 @@ Arrays and optionals require `SwiftConvertible` elements recursively. Unsupporte
 types evaluate to `false` when checking the concept, including unsupported elements
 inside nested containers; directly calling an unsupported converter fails at
 compile time.
+
+Generated C++ HybridObject methods convert arguments before calling their `_Swift`
+method and convert the result back to C++. JS calls the Swift signatures directly.
+
+Generated calls always specify both types with `SwiftConverter<CppType, SwiftType>`.
+The one-argument form remains available when the C++ type has a default Swift
+representation.
+
+Promises convert resolved values and forward rejections to the destination promise.
+Conversion errors propagate as C++ exceptions.
+
+Callback converters wrap native functions and reuse JS functions with their runtime
+and weak dispatcher. Each resulting callback keeps the usual sync, async, and
+fire-and-forget behavior.
+
+Nitrogen emits `SwiftConverter+Type.hpp` and `.cpp` beside generated Swift types.
+Structural types use `SwiftConverter<T, SwiftType>` because different modules can
+wrap the same C++ type in different Swift types. The explicit target also works
+recursively in arrays, optionals, promises, and callbacks.
 
 Build from this directory with Xcode's Swift 6.4 toolchain:
 

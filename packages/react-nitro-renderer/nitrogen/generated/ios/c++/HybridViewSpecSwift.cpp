@@ -6,20 +6,21 @@
 ///
 
 #include "HybridViewSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridViewSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
 
   double HybridViewSpecSwift::getYogaNodePtr() {
-    throw std::runtime_error("View.getYogaNodePtr: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getYogaNodePtr_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
   }
 
   double HybridViewSpecSwift::getYogaNodePtr_Swift() {
@@ -27,7 +28,8 @@ namespace margelo::nitro::renderer {
   }
 
   std::optional<double> HybridViewSpecSwift::getBackgroundColor() {
-    throw std::runtime_error("View.getBackgroundColor: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getBackgroundColor_Swift();
+    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
   }
 
   swift::Optional<double> HybridViewSpecSwift::getBackgroundColor_Swift() {
@@ -37,7 +39,8 @@ namespace margelo::nitro::renderer {
   // Methods
 
   Frame HybridViewSpecSwift::getFrame() {
-    throw std::runtime_error("View.getFrame: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getFrame_Swift();
+    return SwiftConverter<margelo::nitro::renderer::Frame, ReactNitroRenderer::Frame>::fromSwift(__result);
   }
 
   ReactNitroRenderer::Frame HybridViewSpecSwift::getFrame_Swift() {
@@ -51,7 +54,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setFrame(const Frame& frame) {
-    throw std::runtime_error("View.setFrame: direct C++ to Swift conversion is not yet implemented");
+    setFrame_Swift(SwiftConverter<margelo::nitro::renderer::Frame, ReactNitroRenderer::Frame>::toSwift(frame));
   }
 
   void HybridViewSpecSwift::setFrame_Swift(const ReactNitroRenderer::Frame& frame) {
@@ -62,7 +65,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setBackgroundColor(double color) {
-    throw std::runtime_error("View.setBackgroundColor: direct C++ to Swift conversion is not yet implemented");
+    setBackgroundColor_Swift(SwiftConverter<double, double>::toSwift(color));
   }
 
   void HybridViewSpecSwift::setBackgroundColor_Swift(double color) {
@@ -73,7 +76,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::appendChild(const std::shared_ptr<HybridViewSpec>& child) {
-    throw std::runtime_error("View.appendChild: direct C++ to Swift conversion is not yet implemented");
+    appendChild_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(child));
   }
 
   void HybridViewSpecSwift::appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
@@ -84,7 +87,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) {
-    throw std::runtime_error("View.insertBefore: direct C++ to Swift conversion is not yet implemented");
+    insertBefore_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(child), SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(beforeChild));
   }
 
   void HybridViewSpecSwift::insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild) {
@@ -95,7 +98,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::removeChild(const std::shared_ptr<HybridViewSpec>& child) {
-    throw std::runtime_error("View.removeChild: direct C++ to Swift conversion is not yet implemented");
+    removeChild_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(child));
   }
 
   void HybridViewSpecSwift::removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {

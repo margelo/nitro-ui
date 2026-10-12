@@ -15,11 +15,17 @@ template <typename T>
 WeakReference<T>::WeakReference(const BorrowingReference<T>& ref) {
   _value = ref._value;
   _state = ref._state;
-  _state->weakRefCount++;
+  if (_state != nullptr) {
+    _state->weakRefCount++;
+  }
 }
 
 template <typename T>
 BorrowingReference<T> WeakReference<T>::lock() const {
+  if (_state == nullptr) {
+    return BorrowingReference<T>();
+  }
+
   std::unique_lock lock(_state->mutex);
 
   if (_state->isDeleted) {

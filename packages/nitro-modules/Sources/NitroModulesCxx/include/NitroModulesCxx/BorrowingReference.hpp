@@ -27,6 +27,9 @@ namespace margelo::nitro {
  *
  * A `BorrowingReference<T>` can be weakified, which gives the user a `WeakReference<T>`.
  * A `WeakReference<T>` can be locked to get a `BorrowingReference<T>` again, assuming it has not been deleted yet.
+ *
+ * Default-constructed, moved-from, and reset (`ref = {}`) references have no value or shared state.
+ * Weakifying them returns an empty reference; `destroy()` is a no-op.
  */
 template <typename T>
 class BorrowingReference final {
@@ -88,16 +91,6 @@ private:
   // Adopts the strong reference that `WeakReference<T>::lock()` already acquired.
   explicit BorrowingReference(const WeakReference<T>& ref) : _value(ref._value), _state(ref._state) {}
 
-private:
-  // BorrowingReference<C> -> BorrowingReference<T> Cast-constructor
-  template <typename OldT>
-  BorrowingReference(T* NULLABLE value, const BorrowingReference<OldT>& originalRef) : _value(value), _state(originalRef._state) {
-    _state->strongRefCount++;
-  }
-
-  template <typename C>
-  friend class BorrowingReference;
-
 public:
   ~BorrowingReference() {
     if (_state == nullptr) {
@@ -107,15 +100,6 @@ public:
 
     // decrement strong ref count on destroy
     release();
-  }
-
-public:
-  /**
-   * Casts this `BorrowingReference<T>` to a `BorrowingReference<C>`.
-   */
-  template <typename C>
-  BorrowingReference<C> as() {
-    return BorrowingReference<C>(static_cast<C*>(_value), *this);
   }
 
 public:
@@ -140,6 +124,10 @@ public:
    * This can even be called if there are still multiple strong references to the value.
    */
   void destroy() {
+    if (_state == nullptr) {
+      return;
+    }
+
     std::unique_lock lock(_state->mutex);
 
     forceDestroyValue();
@@ -228,7 +216,7 @@ public:
 
 private:
   T* NULLABLE _value;
-  ReferenceState* NON_NULL _state;
+  ReferenceState* NULLABLE _state;
 };
 
 } // namespace margelo::nitro

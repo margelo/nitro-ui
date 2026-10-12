@@ -6,20 +6,21 @@
 ///
 
 #include "HybridViewControllerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridViewControllerSpecSwift::toString() {
-    return SwiftConverter<std::string>::fromSwift(_swiftPart.toString());
+    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
   }
 
   // Properties
 
   std::shared_ptr<HybridViewSpec> HybridViewControllerSpecSwift::getView() {
-    throw std::runtime_error("ViewController.getView: direct C++ to Swift conversion is not yet implemented");
+    auto __result = getView_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridViewSpec_cxx HybridViewControllerSpecSwift::getView_Swift() {
@@ -29,7 +30,7 @@ namespace margelo::nitro::renderer {
   // Methods
 
   void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) {
-    throw std::runtime_error("ViewController.present: direct C++ to Swift conversion is not yet implemented");
+    present_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::toSwift(other), SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
   }
 
   void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
@@ -40,7 +41,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::dismiss(bool animated, const Callback<void()>& completion) {
-    throw std::runtime_error("ViewController.dismiss: direct C++ to Swift conversion is not yet implemented");
+    dismiss_Swift(SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
   }
 
   void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {
@@ -51,7 +52,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::removeAllChildren() {
-    throw std::runtime_error("ViewController.removeAllChildren: direct C++ to Swift conversion is not yet implemented");
+    removeAllChildren_Swift();
   }
 
   void HybridViewControllerSpecSwift::removeAllChildren_Swift() {
@@ -62,7 +63,8 @@ namespace margelo::nitro::renderer {
   }
 
   ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    throw std::runtime_error("ViewController.addOnKeyPressedListener: direct C++ to Swift conversion is not yet implemented");
+    auto __result = addOnKeyPressedListener_Swift(SwiftConverter<std::string, swift::String>::toSwift(key), SwiftConverter<std::vector<margelo::nitro::renderer::ModifierKey>, swift::Array<ReactNitroRenderer::ModifierKey>>::toSwift(modifiers), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(onPress));
+    return SwiftConverter<margelo::nitro::renderer::ListenerSubscription, ReactNitroRenderer::ListenerSubscription>::fromSwift(__result);
   }
 
   ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {

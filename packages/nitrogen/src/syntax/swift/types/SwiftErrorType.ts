@@ -14,6 +14,8 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
 
   readonly canImportFromCpp = true
 
+  readonly requiresExplicitSwiftTarget = false
+
   get needsSwiftConversion(): boolean {
     return true
   }

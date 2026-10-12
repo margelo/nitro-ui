@@ -11,6 +11,7 @@ export class SwiftUnsafeVoidPointerType implements SwiftType {
   readonly canExportToCpp = true
   readonly isReferenceType = false
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
 
   fromSwift(value: string): string {
     return value

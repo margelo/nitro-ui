@@ -20,6 +20,7 @@ export class SwiftStringType extends StringType implements SwiftType {
   }
 
   readonly needsSwiftConversion = false
+  readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
     return value
   }
@@ -53,8 +54,8 @@ export class SwiftStringType extends StringType implements SwiftType {
             forwardDeclaration: 'namespace swift { class String; }',
           },
           implementation: {
-            name: 'NitroModulesAppleSwift-Swift.h',
-            space: 'user',
+            name: 'NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp',
+            space: 'system',
           },
         })
         if (context === 'implementation') {

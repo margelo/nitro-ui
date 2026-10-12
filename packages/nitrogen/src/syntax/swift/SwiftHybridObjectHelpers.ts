@@ -1,3 +1,4 @@
+import { createSwiftConverter } from './SwiftConverter.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
@@ -26,23 +27,35 @@ export function createSwiftHybridObjectConverter(
   const cppWrapperType = type.getCode('c++')
   const getSwiftPartFunction = `${NitroConfig.current.getSwiftBridgeNamespace('c++')}::${getHybridObjectBridgeNames(hybridObjectType).get}`
   const cppHybridObjectConverter = `JSIConverter<${hybridObjectType.getCode('c++', { fullyQualified: true })}>`
-  const fromJSIBody = `
+  const jsToSwiftConverterCode = `
 auto hybridSpec = ${cppHybridObjectConverter}::fromJSI(runtime, value);
 return ${cppWrapperType}::fromUnsafe(${getSwiftPartFunction}(hybridSpec));
 `.trim()
   // TODO: Call value.getCxxPart() once borrowing class methods export as const:
   // https://github.com/swiftlang/swift/pull/92862
-  const toJSIBody = `
+  const swiftToJSConverterCode = `
 auto hybridSpec = ${cppWrapperType}::getCxxPart(value);
 return ${cppHybridObjectConverter}::toJSI(runtime, hybridSpec);
 `.trim()
-  return createSwiftJSIConverter({
-    name: type.name,
-    cppType: cppWrapperType,
-    forwardDeclaration: type.forwardDeclaration,
-    imports: [],
-    fromJSI: fromJSIBody,
-    toJSI: toJSIBody,
-    canConvert: `return ${cppHybridObjectConverter}::canConvert(runtime, value);`,
-  })
+  const swiftToCppConverterCode = 'return SwiftType::getCxxPart(value);'
+  const cppToSwiftConverterCode = `return SwiftType::fromUnsafe(${getSwiftPartFunction}(value));`
+  const jsCanConvertCode = `return ${cppHybridObjectConverter}::canConvert(runtime, value);`
+  return [
+    ...createSwiftConverter({
+      name: type.name,
+      cppType: hybridObjectType,
+      swiftType: type,
+      fromSwift: swiftToCppConverterCode,
+      toSwift: cppToSwiftConverterCode,
+    }),
+    ...createSwiftJSIConverter({
+      name: type.name,
+      cppType: cppWrapperType,
+      forwardDeclaration: type.forwardDeclaration,
+      imports: [],
+      fromJSI: jsToSwiftConverterCode,
+      toJSI: swiftToJSConverterCode,
+      canConvert: jsCanConvertCode,
+    }),
+  ]
 }
