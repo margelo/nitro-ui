@@ -40,7 +40,7 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::dismiss(bool animated, const Callback<void()>& completion) {
-    throw std::runtime_error("ViewController.dismiss: direct C++ to Swift conversion is not yet implemented");
+    dismiss_Swift(SwiftConverter<bool>::toSwift(animated), SwiftConverter<Callback<void()>>::toSwift(completion));
   }
 
   void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {

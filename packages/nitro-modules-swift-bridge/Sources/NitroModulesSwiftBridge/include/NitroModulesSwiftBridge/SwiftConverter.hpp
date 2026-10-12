@@ -84,3 +84,5 @@ concept SwiftConvertible = requires(const T& cppValue, const typename SwiftConve
 #include <NitroModulesSwiftBridge/SwiftConverter+Optional.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+Promise.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter+String.hpp>
+
+#include <NitroModulesSwiftBridge/SwiftConverter+Callback.hpp>

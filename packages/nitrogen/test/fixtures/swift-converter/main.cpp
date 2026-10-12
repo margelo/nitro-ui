@@ -21,6 +21,7 @@ struct SwiftConverter<FallibleValue> {
 };
 } // namespace margelo::nitro
 
+void testJSCallbacks();
 
 int main() {
   struct Unsupported {};
@@ -63,6 +64,30 @@ int main() {
   auto failedConversion = SwiftConverter<Promise<FallibleValue>>::toSwift(fallible);
   fallible.resolve(FallibleValue{});
   assert(failedConversion.getErrorOrNull());
+  int nativeCalls = 0;
+  auto source = Callback<std::string(const std::string&)>::make([&](const std::string& value) {
+    ++nativeCalls;
+    return value + "!";
+  });
+  auto swiftCallback = SwiftConverter<decltype(source)>::toSwift(source);
+  assert(SwiftConverter<std::string>::fromSwift(swiftCallback.callSync(swift::String("swift"))) == "swift!");
+  auto convertedCallback = SwiftConverter<decltype(source)>::fromSwift(swiftCallback);
+  assert(convertedCallback.callSync("sync") == "sync!");
+  auto result = convertedCallback.callAsync("async");
+  assert(result.getResultOrNull() && result.await().get() == "async!");
+  convertedCallback.callAndForget("forget");
+  assert(nativeCalls == 4);
+  int voidCalls = 0;
+  auto voidCallback = Callback<void(const std::string&)>::make([&](const std::string& s) {
+    assert(s == "void");
+    ++voidCalls;
+  });
+  auto convertedVoidCallback =
+      SwiftConverter<decltype(voidCallback)>::fromSwift(SwiftConverter<decltype(voidCallback)>::toSwift(voidCallback));
+  convertedVoidCallback.callAndForget("void");
+  assert(convertedVoidCallback.callAsync("void").isResolved());
+  assert(voidCalls == 2);
+  testJSCallbacks();
   auto native = InteropTest::createNativeCounter();
   auto counter = InteropTest::HybridCounterSpec_cxx::getCxxPart(native);
   assert(counter->getText() == "initial");
@@ -78,5 +103,7 @@ int main() {
     assert(std::string(error.what()).find("Swift failure") != std::string::npos);
   }
   assert(counter->promise("resolved").await().get() == "resolved");
+  auto callback = Callback<std::string(const std::string&)>::make([](const std::string& s) { return s + "!"; });
+  assert(counter->callback(callback) == "callback!");
   std::cout << "Native Swift converter assertions passed\n";
 }

@@ -13,9 +13,12 @@ import tempfile
 root = Path(__file__).resolve().parents[3]
 fixture = Path(__file__).parent / "fixtures/swift-converter"
 bridge = root / "packages/nitro-modules-swift-bridge"
+hermes = root / "packages/react-nitro-hermes"
 subprocess.run(["xcrun", "swift", "build", "--package-path", str(bridge)], check=True)
+subprocess.run(["xcrun", "swift", "build", "--package-path", str(hermes), "--target", "Hermes"], check=True)
 build = bridge / ".build/out"
 products = build / "Products/Debug"
+hermes_products = hermes / ".build/out/Products/Debug"
 module_maps = build / "Intermediates.noindex/GeneratedModuleMaps"
 sdk = subprocess.check_output(["xcrun", "--show-sdk-path"], text=True).strip()
 
@@ -73,8 +76,20 @@ with tempfile.TemporaryDirectory(prefix="nitrogen-swift-converters-") as tempora
     objects, swift, cpp, generated = compile_fixture(fixture, work / "primary", "InteropTest")
     main = work / "main.o"
     subprocess.run(cpp + ["-c", str(fixture / "main.cpp"), "-o", str(main)], check=True)
+    callback_objects = []
+    for source in ["callbacks", "variants"]:
+        if not (fixture / f"{source}.cpp").exists():
+            continue
+        obj = work / f"{source}.o"
+        subprocess.run(cpp + ["-I", str(hermes / "hermes/API"), "-I", str(hermes / "hermes/public"),
+                              "-c", str(fixture / f"{source}.cpp"), "-o", str(obj)], check=True)
+        callback_objects.append(obj)
+    # NitroModulesSwiftBridge already includes HermesJSI; link the runtime for JS callback tests.
+    hermes_objects = [hermes_products / f"{target}.o" for target in
+                      ["Hermes", "HermesDTOA", "HermesIntl", "HermesLLVH", "HermesRuntimeTypeInfo", "HermesVM", "HermesZip"]]
     executable = work / "SwiftConverterTests"
-    subprocess.run(swift + [str(obj) for obj in objects + [main]] +
-                   [str(products / "libNitroModulesSwiftBridge.a"), "-o", str(executable)], check=True)
+    subprocess.run(swift + [str(obj) for obj in objects + [main] + callback_objects + hermes_objects] +
+                   [str(products / "libNitroModulesSwiftBridge.a"), "-framework", "Foundation", "-framework", "CoreFoundation",
+                    "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
-    print("SwiftConverter fixtures compiled and all native assertions passed.")
+    print("SwiftConverter fixtures compiled and all native and JS assertions passed.")

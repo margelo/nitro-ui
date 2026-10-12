@@ -12,6 +12,16 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   promiseNumber(): Promise<number>
   promiseBuffer(): Promise<ArrayBuffer>
   promise(value: string): Promise<string>
+  voidCallback(value: () => void): void
+  nullCallback(value: () => null): void
+  jsonCallback(value: (json: AnyJSON) => void): void
+  numberCallback(value: (x: number) => number): void
+  bufferCallback(value: (buffer: ArrayBuffer) => ArrayBuffer): void
+  nestedCallback(value: (callback: () => void) => void): void
+  callback(value: (input: string) => string): (input: string) => string
+  countCallback(value: (input: string) => number): void
+  stringCallback(value: () => string): void
+  mixedCallback(value: (a: string, b: number, c: string) => string): void
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {
@@ -19,4 +29,5 @@ export interface Counter extends HybridObject<{ ios: 'swift' }> {
   echo(swiftResult: string): string
   fail(): void
   promise(value: string): Promise<string>
+  callback(value: (input: string) => string): string
 }

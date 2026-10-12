@@ -53,6 +53,10 @@ export function canConvertSwiftType(type: Type): boolean {
       return canConvertSwiftType(getTypeAs(type, OptionalType).wrappingType)
     case 'promise':
       return canConvertSwiftType(getTypeAs(type, PromiseType).resultingType)
+    case 'callback': {
+      const callback = getTypeAs(type, CallbackType)
+      return [callback.returnType, ...callback.parameters].every(canConvertSwiftType)
+    }
     default:
       return false
   }
