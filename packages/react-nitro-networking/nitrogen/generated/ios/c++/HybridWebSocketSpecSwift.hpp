@@ -56,13 +56,13 @@ namespace margelo::nitro::networking {
     Promise<void> send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& data);
     void close() override;
     void close_Swift();
-    ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override;
+    ListenerSubscription addOnOpenedListener(const InlineCallback<void()>& listener) override;
     ReactNitroNetworking::ListenerSubscription addOnOpenedListener_Swift(const Callback<void()>& listener);
-    ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override;
+    ListenerSubscription addOnMessageReceivedListener(const InlineCallback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override;
     ReactNitroNetworking::ListenerSubscription addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>& listener);
-    ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override;
+    ListenerSubscription addOnClosedListener(const InlineCallback<void()>& listener) override;
     ReactNitroNetworking::ListenerSubscription addOnClosedListener_Swift(const Callback<void()>& listener);
-    ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override;
+    ListenerSubscription addOnErrorListener(const InlineCallback<void(const std::exception_ptr& /* error */)>& listener) override;
     ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener);
 
   protected:

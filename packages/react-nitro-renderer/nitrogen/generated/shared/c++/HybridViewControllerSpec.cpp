@@ -9,6 +9,7 @@
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 #include "ListenerSubscription.hpp"
 #include <string>

@@ -50,7 +50,11 @@ fun as${innerName}OrNull(): ${optional.getCode('kotlin', { context: 'return' })}
     `.trim()
   })
   const matchParameters = variant.cases.map(([label, v]) => {
-    return `${label}: (${v.getCode('kotlin', { context: 'parameter' })}) -> R`
+    const type = v.getCode('kotlin', {
+      context: 'parameter',
+      isNestedCallbackType: true,
+    })
+    return `${label}: (${type}) -> R`
   })
   const matchCases = variant.cases.map(([label, v]) => {
     const innerName = capitalizeName(label)

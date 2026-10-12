@@ -52,11 +52,11 @@ namespace margelo::nitro::core {
 
     // Properties
     // Methods
-    double setTimeout(const Callback<void()>& callback, double ms) override;
+    double setTimeout(const InlineCallback<void()>& callback, double ms) override;
     double setTimeout_Swift(const Callback<void()>& callback, double ms);
     void clearTimeout(double id) override;
     void clearTimeout_Swift(double id);
-    double setInterval(const Callback<void()>& callback, double ms) override;
+    double setInterval(const InlineCallback<void()>& callback, double ms) override;
     double setInterval_Swift(const Callback<void()>& callback, double ms);
     void clearInterval(double id) override;
     void clearInterval_Swift(double id);

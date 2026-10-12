@@ -31,6 +31,7 @@ export type TypeKind =
 export type TypeContext =
   | 'value'
   | 'parameter'
+  | 'parameter-type'
   | 'return'
   | 'property'
   | 'type-argument'
@@ -38,9 +39,16 @@ export type TypeContext =
 export interface GetCodeOptions {
   /**
    * Where this type appears in generated code.
+   * `parameter` renders a method parameter, including passing modifiers.
+   * `parameter-type` renders its bare type for converters and type aliases.
    * Wrappers pass `type-argument` when rendering their nested types.
    */
   context: TypeContext
+  /**
+   * Whether this type is an argument of another callback.
+   * Nested callbacks use the owning `Callback` representation.
+   */
+  isNestedCallbackType?: boolean
   /**
    * Specifies whether the name (e.g. a C++ class name)
    * should use the fully qualified namespace name prefix.

@@ -10,6 +10,7 @@
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::renderer {

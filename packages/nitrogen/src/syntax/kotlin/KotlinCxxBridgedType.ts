@@ -882,17 +882,23 @@ export class KotlinCxxBridgedType implements BridgedType<'kotlin', 'c++'> {
               context: 'return',
             })
             const paramTypes = callbackType.parameters.map((p) =>
-              p.getCode('c++', { context: 'value' })
+              p.getCode('c++', {
+                context: 'parameter',
+                isNestedCallbackType: true,
+              })
             )
             const jniType = `J${callbackType.specializationName}_cxx`
+            const cppCallbackType = callbackType.getCode('c++', {
+              context: 'return',
+            })
             return `
-[&]() -> ${callbackType.getCode('c++', { context: 'return' })} {
+[&]() -> ${cppCallbackType} {
   if (${parameterName}->isInstanceOf(${jniType}::javaClassStatic())) [[likely]] {
     auto downcast = jni::static_ref_cast<${jniType}::javaobject>(${parameterName});
     return downcast->cthis()->getCallback();
   } else {
-    auto ${parameterName}Ref = jni::make_global(${parameterName});
-    return JNICallable<J${callbackType.specializationName}, ${returnType}(${paramTypes.join(', ')})>(std::move(${parameterName}Ref));
+    auto __callbackRef = jni::make_global(${parameterName});
+    return ${cppCallbackType}::make(JNICallable<J${callbackType.specializationName}, ${returnType}(${paramTypes.join(', ')})>(std::move(__callbackRef)));
   }
 }()
             `.trim()

@@ -44,6 +44,9 @@ export class CallbackType implements Type {
 
   getCode(language: Language, options: GetCallbackCodeOptions): string {
     const includeNameInfo = options.includeNameInfo ?? true
+    const isInline =
+      !options.isNestedCallbackType &&
+      (options.context === 'parameter' || options.context === 'parameter-type')
     switch (language) {
       case 'c++': {
         const params = this.parameters
@@ -51,6 +54,7 @@ export class CallbackType implements Type {
             const code = p.getCode('c++', {
               ...options,
               context: 'parameter',
+              isNestedCallbackType: true,
             })
             if (includeNameInfo) return `${code} /* ${p.name} */`
             else return code
@@ -60,7 +64,8 @@ export class CallbackType implements Type {
           ...options,
           context: 'return',
         })
-        const type = `Callback<${returnType}(${params})>`
+        const name = isInline ? 'InlineCallback' : 'Callback'
+        const type = `${name}<${returnType}(${params})>`
         return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift': {
@@ -69,6 +74,7 @@ export class CallbackType implements Type {
             const code = p.getCode(language, {
               ...options,
               context: 'type-argument',
+              isNestedCallbackType: true,
             })
             if (includeNameInfo) return `/* ${p.escapedName} */ ${code}`
             else return code
@@ -86,6 +92,7 @@ export class CallbackType implements Type {
             const code = p.getCode(language, {
               ...options,
               context: 'parameter',
+              isNestedCallbackType: true,
             })
             if (includeNameInfo) return `${p.escapedName}: ${code}`
             else return code
@@ -119,6 +126,10 @@ export class CallbackType implements Type {
         imports.push({
           language,
           declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
+        })
+        imports.push({
+          language,
+          declaration: { name: 'NitroModulesCxx/InlineCallback.hpp', space: 'system' },
         })
         imports.push({
           language,

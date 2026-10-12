@@ -76,7 +76,11 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     switch (language) {
       case 'c++': {
         const parameters = this.parameters.map((p) =>
-          p.getCode('c++', { ...options, context: 'parameter' })
+          p.getCode('c++', {
+            ...options,
+            context: 'parameter',
+            isNestedCallbackType: true,
+          })
         )
         const returnType = this.returnType.getCode('c++', {
           ...options,
@@ -174,7 +178,10 @@ using ${alias} = ${callbackType};
 
     const returnType = this.returnType.getCode('c++', { context: 'return' })
     const parameters = this.parameters.map((p) => {
-      const type = p.getCode('c++', { context: 'parameter' })
+      const type = p.getCode('c++', {
+        context: 'parameter',
+        isNestedCallbackType: true,
+      })
       return `${type} ${p.escapedName}`
     })
     const adapterParameters = this.parameters.map((p, i) => {

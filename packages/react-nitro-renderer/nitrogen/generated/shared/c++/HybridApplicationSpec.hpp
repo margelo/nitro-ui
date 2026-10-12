@@ -16,6 +16,7 @@ namespace margelo::nitro::renderer { class HybridWindowSpec; }
 // Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::renderer {
@@ -51,7 +52,7 @@ namespace margelo::nitro::renderer {
       // Methods
       virtual std::shared_ptr<HybridViewControllerSpec> createViewController() = 0;
       virtual std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) = 0;
-      virtual void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;
+      virtual void registerRoot(const InlineCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;
       virtual void reloadRuntime() = 0;
 
     protected:

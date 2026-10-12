@@ -7,6 +7,7 @@
 
 #include "HybridAnimationFrameSchedulerSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::core {

@@ -14,6 +14,7 @@
 #include <variant>
 #include "ListenerSubscription.hpp"
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 #include <exception>
 
@@ -50,10 +51,10 @@ namespace margelo::nitro::networking {
       // Methods
       virtual Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) = 0;
       virtual void close() = 0;
-      virtual ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) = 0;
-      virtual ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) = 0;
-      virtual ListenerSubscription addOnClosedListener(const Callback<void()>& listener) = 0;
-      virtual ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) = 0;
+      virtual ListenerSubscription addOnOpenedListener(const InlineCallback<void()>& listener) = 0;
+      virtual ListenerSubscription addOnMessageReceivedListener(const InlineCallback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) = 0;
+      virtual ListenerSubscription addOnClosedListener(const InlineCallback<void()>& listener) = 0;
+      virtual ListenerSubscription addOnErrorListener(const InlineCallback<void(const std::exception_ptr& /* error */)>& listener) = 0;
 
     protected:
       // Hybrid Setup

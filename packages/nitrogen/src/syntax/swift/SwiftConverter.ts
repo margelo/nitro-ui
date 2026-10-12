@@ -7,12 +7,18 @@ import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { SwiftType } from './types/SwiftType.js'
 
-export function getSwiftConverter(type: Type): string {
+export function getSwiftConverter(
+  type: Type,
+  context: 'value' | 'parameter-type' = 'value',
+  swiftRepresentation: SwiftType = wrapSwiftType(type)
+): string {
   const cppType = type.getCode('c++', {
-    context: 'type-argument',
     fullyQualified: true,
+    context,
   })
-  const swiftType = wrapSwiftType(type).getCode('c++', { context: 'type-argument' })
+  const swiftType = swiftRepresentation.getCode('c++', {
+    context: 'type-argument',
+  })
   return `SwiftConverter<${cppType}, ${swiftType}>`
 }
 

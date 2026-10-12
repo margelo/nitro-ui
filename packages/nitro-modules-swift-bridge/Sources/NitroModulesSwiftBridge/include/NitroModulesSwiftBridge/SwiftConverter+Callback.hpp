@@ -1,6 +1,7 @@
 #pragma once
 
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 
 namespace margelo::nitro {
@@ -60,6 +61,17 @@ struct SwiftCallbackConverter<Callback<R(Args...)>, Callback<SwiftResult(SwiftAr
   }
 };
 
+template <typename R, typename... Args, typename SwiftResult, typename... SwiftArgs>
+struct SwiftCallbackConverter<InlineCallback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> {
+  using CppType = InlineCallback<R(Args...)>;
+  using SwiftType = Callback<SwiftResult(SwiftArgs...)>;
+
+  static SwiftType toSwift(const CppType& value) {
+    // An owning Swift representation must retain the inline callback.
+    return SwiftCallbackConverter<Callback<R(Args...)>, SwiftType>::toSwift(value.escape());
+  }
+};
+
 // Automatically select the Swift callback signature from the arguments' and result's default converters,
 // e.g. Callback<std::string(double)> -> Callback<swift::String(double)>.
 template <typename R, typename... Args>
@@ -68,8 +80,18 @@ template <typename R, typename... Args>
 struct SwiftConverter<Callback<R(Args...)>> final
     : SwiftCallbackConverter<Callback<R(Args...)>, Callback<typename SwiftConverter<R>::SwiftType(SwiftCallbackArgument<Args>...)>> {};
 
+template <typename R, typename... Args>
+  requires requires { typename SwiftConverter<R>::SwiftType; } &&
+           (requires { typename SwiftConverter<std::remove_cvref_t<Args>>::SwiftType; } && ...)
+struct SwiftConverter<InlineCallback<R(Args...)>> final
+    : SwiftCallbackConverter<InlineCallback<R(Args...)>, Callback<typename SwiftConverter<R>::SwiftType(SwiftCallbackArgument<Args>...)>> {};
+
 template <typename R, typename... Args, typename SwiftResult, typename... SwiftArgs>
 struct SwiftConverter<Callback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> final
     : SwiftCallbackConverter<Callback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> {};
+
+template <typename R, typename... Args, typename SwiftResult, typename... SwiftArgs>
+struct SwiftConverter<InlineCallback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> final
+    : SwiftCallbackConverter<InlineCallback<R(Args...)>, Callback<SwiftResult(SwiftArgs...)>> {};
 
 } // namespace margelo::nitro

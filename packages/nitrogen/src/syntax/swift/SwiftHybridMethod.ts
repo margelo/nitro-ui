@@ -37,7 +37,7 @@ export function createSwiftHybridMethod(
   ]
   const returnsVoid = method.returnType.kind === 'void'
   const cppConvertedArguments = method.parameters.map(
-    (p) => `${getSwiftConverter(p.type)}::toSwift(${p.type.escapedName})`
+    (p) => `${getSwiftConverter(p.type, 'parameter-type')}::toSwift(${p.type.escapedName})`
   )
   const cppForwardCall = `${swiftSpecializedMethod.name}(${cppConvertedArguments.join(', ')})`
   let cppForwardBody: string

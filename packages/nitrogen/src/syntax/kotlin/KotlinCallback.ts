@@ -13,11 +13,18 @@ export function createKotlinCallback(callbackType: CallbackType): SourceFile[] {
   const kotlinReturnType = callbackType.returnType.getCode('kotlin', {
     context: 'return',
   })
-  const kotlinParams = callbackType.parameters.map(
-    (p) => `${p.escapedName}: ${p.getCode('kotlin', { context: 'parameter' })}`
-  )
+  const kotlinParams = callbackType.parameters.map((p) => {
+    const type = p.getCode('kotlin', {
+      context: 'parameter',
+      isNestedCallbackType: true,
+    })
+    return `${p.escapedName}: ${type}`
+  })
   const kotlinParamTypes = callbackType.parameters.map((p) =>
-    p.getCode('kotlin', { context: 'parameter' })
+    p.getCode('kotlin', {
+      context: 'parameter',
+      isNestedCallbackType: true,
+    })
   )
   const kotlinParamsForward = callbackType.parameters.map((p) => p.escapedName)
   const lambdaSignature = `(${kotlinParamTypes.join(', ')}) -> ${kotlinReturnType}`
@@ -114,6 +121,9 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
   const bridgedReturn = new KotlinCxxBridgedType(callbackType.returnType)
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
   const typename = callbackType.getCode('c++', { context: 'value' })
+  const cppParameterType = callbackType.getCode('c++', {
+    context: 'parameter',
+  })
 
   // call() Java -> C++
   const cppParams = callbackType.parameters.map((p) => {
@@ -128,7 +138,10 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
 
   // call() C++ -> Java
   const jniParams = callbackType.parameters.map((p) => {
-    const type = p.getCode('c++', { context: 'parameter' })
+    const type = p.getCode('c++', {
+      context: 'parameter',
+      isNestedCallbackType: true,
+    })
     return `${type} ${p.escapedName}`
   })
   const jniParamsForward = [
@@ -151,7 +164,7 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
   let jniCallBody: string
   if (callbackType.returnType.kind === 'void') {
     // It returns void
-    cppCallBody = `_callback(${paramsForward.join(', ')});`
+    cppCallBody = `_callback.callAndForget(${paramsForward.join(', ')});`
     jniCallBody = `
 static const auto method = javaClassStatic()->getMethod<${jniSignature}>("invoke");
 method(${jniParamsForward.join(', ')});
@@ -159,7 +172,7 @@ method(${jniParamsForward.join(', ')});
   } else {
     // It returns a type!
     cppCallBody = `
-${callbackType.returnType.getCode('c++', { context: 'value' })} __result = _callback(${paramsForward.join(', ')});
+${callbackType.returnType.getCode('c++', { context: 'value' })} __result = _callback.callSync(${paramsForward.join(', ')});
 return ${bridgedReturn.parseFromCppToKotlin('__result', 'c++')};
 `.trim()
     jniCallBody = `
@@ -223,6 +236,7 @@ namespace ${cxxNamespace} {
   class J${name}_cxx final: public jni::HybridClass<J${name}_cxx, J${name}> {
   public:
     static jni::local_ref<J${name}::javaobject> fromCpp(const ${typename}& callback);
+    static jni::local_ref<J${name}::javaobject> fromCpp(${cppParameterType} callback);
 
   public:
     /**
@@ -264,6 +278,10 @@ namespace ${cxxNamespace} {
 
   jni::local_ref<J${name}::javaobject> J${name}_cxx::fromCpp(const ${typename}& callback) {
     return newObjectCxxArgs(callback);
+  }
+
+  jni::local_ref<J${name}::javaobject> J${name}_cxx::fromCpp(${cppParameterType} callback) {
+    return fromCpp(callback.escape());
   }
 
   ${fbjniReturnType} J${name}_cxx::invoke_cxx(${cppParams.join(', ')}) {

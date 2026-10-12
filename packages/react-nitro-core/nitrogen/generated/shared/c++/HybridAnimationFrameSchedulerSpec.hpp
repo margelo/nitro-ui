@@ -9,6 +9,7 @@
 
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::core {
@@ -42,7 +43,7 @@ namespace margelo::nitro::core {
 
     public:
       // Methods
-      virtual double requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) = 0;
+      virtual double requestAnimationFrame(const InlineCallback<void(double /* timestamp */)>& callback) = 0;
       virtual void cancelAnimationFrame(double id) = 0;
 
     protected:

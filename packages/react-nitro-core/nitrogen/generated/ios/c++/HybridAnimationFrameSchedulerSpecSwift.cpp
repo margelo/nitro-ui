@@ -20,8 +20,8 @@ namespace margelo::nitro::core {
 
   // Methods
 
-  double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const Callback<void(double /* timestamp */)>& callback) {
-    auto __result = requestAnimationFrame_Swift(SwiftConverter<Callback<void(double /* timestamp */)>, Callback<void(double)>>::toSwift(callback));
+  double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame(const InlineCallback<void(double /* timestamp */)>& callback) {
+    auto __result = requestAnimationFrame_Swift(SwiftConverter<InlineCallback<void(double /* timestamp */)>, Callback<void(double)>>::toSwift(callback));
     return SwiftConverter<double, double>::fromSwift(__result);
   }
 
