@@ -1,6 +1,5 @@
 import { indent } from '../../utils.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { includeHeader } from '../../syntax/c++/includeNitroHeader.js'
 import {
   createFileMetadataString,
   isNotDuplicate,
@@ -8,6 +7,7 @@ import {
 import type { SourceFile } from '../../syntax/SourceFile.js'
 import type { SwiftType } from '../../syntax/swift/types/SwiftType.js'
 import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
+import { getImportCode } from '../../syntax/getImportCode.js'
 
 export function createSwiftCxxBridge(types: SwiftType[]): SourceFile[] {
   const bridgeHeaderName = NitroConfig.current.getSwiftBridgeHeaderName()
@@ -22,7 +22,7 @@ export function createSwiftCxxBridge(types: SwiftType[]): SourceFile[] {
     .filter(isNotDuplicate)
   const includes = headerImports
     .filter((i) => i.forwardDeclaration == null)
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
   const forwardDeclarations = headerImports
     .flatMap((i) =>
@@ -34,7 +34,7 @@ export function createSwiftCxxBridge(types: SwiftType[]): SourceFile[] {
   )
   const implementationIncludes = implementations
     .flatMap((i) => i.requiredImports)
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
   const definitions = implementations.map((i) => i.code).filter(isNotDuplicate)
 

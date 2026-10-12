@@ -7,29 +7,12 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/JSIConverter.hpp>)
+
+
 #include <NitroModulesCxx/JSIConverter.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-#if __has_include(<NitroModulesCxx/NitroDefines.hpp>)
 #include <NitroModulesCxx/NitroDefines.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-#if __has_include(<NitroModulesCxx/JSIHelpers.hpp>)
 #include <NitroModulesCxx/JSIHelpers.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-#if __has_include(<NitroModulesCxx/PropNameIDCache.hpp>)
 #include <NitroModulesCxx/PropNameIDCache.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
-
-
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 

@@ -7,21 +7,9 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/NitroHash.hpp>)
 #include <NitroModulesCxx/NitroHash.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-#if __has_include(<NitroModulesCxx/JSIConverter.hpp>)
 #include <NitroModulesCxx/JSIConverter.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-#if __has_include(<NitroModulesCxx/NitroDefines.hpp>)
 #include <NitroModulesCxx/NitroDefines.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
 
 namespace margelo::nitro::renderer {
 

@@ -4,6 +4,7 @@ import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftRecordType } from './types/SwiftRecordType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftStructName = type.name
@@ -12,7 +13,7 @@ export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftDictionaryType = type.type.getCode('swift')
   const swiftImports = type.type
     .getRequiredImports('swift')
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
   swiftImports.push(
     'import NitroModulesAppleSwift',
     'import CxxStdlib',

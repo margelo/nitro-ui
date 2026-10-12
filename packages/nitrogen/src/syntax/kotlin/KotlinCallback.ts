@@ -1,11 +1,11 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { indent } from '../../utils.js'
-import { includeHeader } from '../c++/includeNitroHeader.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { CallbackType } from '../types/CallbackType.js'
 import { addJNINativeRegistration } from './JNINativeRegistrations.js'
 import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createKotlinCallback(callbackType: CallbackType): SourceFile[] {
   const name = callbackType.specializationName
@@ -22,7 +22,7 @@ export function createKotlinCallback(callbackType: CallbackType): SourceFile[] {
 
   const extraImports = callbackType
     .getRequiredImports('kotlin')
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
     .filter(isNotDuplicate)
 
   const kotlinCode = `
@@ -179,7 +179,7 @@ return ${bridgedReturn.parseFromKotlinToCpp('__result', 'c++', true)};
   const imports = bridged
     .getRequiredImports('c++')
     .filter((i) => i.name !== `J${name}.hpp`)
-  const includes = imports.map((i) => includeHeader(i)).filter(isNotDuplicate)
+  const includes = imports.map((i) => getImportCode(i, 'implementation')).filter(isNotDuplicate)
 
   const fbjniCode = `
 ${createFileMetadataString(`J${name}.hpp`)}

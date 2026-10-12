@@ -3,6 +3,7 @@ import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftPromiseType } from './types/SwiftPromiseType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createSwiftPromiseBridge(
   type: SwiftPromiseType
@@ -12,7 +13,7 @@ export function createSwiftPromiseBridge(
   const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
 
   const swiftRequiredImports = [
-    ...promiseType.getRequiredImports('swift').map((i) => `import ${i.name}`),
+    ...promiseType.getRequiredImports('swift').map((i) => getImportCode(i)),
     'import NitroModulesAppleSwift',
     'import CxxStdlib',
     'import Dispatch',

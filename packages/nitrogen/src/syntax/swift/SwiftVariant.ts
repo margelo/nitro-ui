@@ -3,6 +3,7 @@ import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftVariantType } from './types/SwiftVariantType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const variantType = type.type
@@ -23,7 +24,7 @@ export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
 
   const swiftImports = variantType.variants
     .flatMap((t) => t.getRequiredImports('swift'))
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
     .filter(isNotDuplicate)
 
   const swiftCode = `

@@ -7,15 +7,10 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `Size` to properly resolve imports.
 namespace margelo::nitro::renderer { struct Size; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include "Size.hpp"
 
 namespace margelo::nitro::renderer {

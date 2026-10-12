@@ -1,11 +1,11 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { createCppHybridObjectRegistration } from '../../syntax/c++/CppHybridObjectRegistration.js'
-import { includeHeader } from '../../syntax/c++/includeNitroHeader.js'
 import { createFileMetadataString } from '../../syntax/helpers.js'
 import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
 import { createSwiftHybridObjectRegistration } from '../../syntax/swift/SwiftHybridObjectRegistration.js'
 import { indent } from '../../utils.js'
 import { getUmbrellaHeaderName } from './createSwiftUmbrellaHeader.js'
+import { getImportCode } from '../../syntax/getImportCode.js'
 
 type SwiftFile = Omit<SourceFile, 'language'> & { language: 'swift' }
 
@@ -68,7 +68,7 @@ export function createHybridObjectIntializer(): [SourceFile, SourceFile, SwiftFi
   const umbrellaInclude = containsSwiftObjects
     ? `#include "${umbrellaHeaderName}"`
     : ''
-  const includes = cppImports.map((i) => includeHeader(i, true)).join('\n')
+  const includes = cppImports.map((i) => getImportCode(i, 'implementation')).join('\n')
 
   const cppHeaderCode = `
 ${createFileMetadataString(`${autolinkingClassName}.hpp`)}

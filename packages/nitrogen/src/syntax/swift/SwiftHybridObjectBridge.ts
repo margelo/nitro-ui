@@ -9,6 +9,7 @@ import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import type { SourceFile } from '../SourceFile.js'
 
 import { createSwiftHybridMethod } from './SwiftHybridMethod.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec
@@ -69,7 +70,7 @@ public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.ty
   )
   const swiftImports = [...spec.methods, ...spec.properties]
     .flatMap((m) => m.getRequiredImports('swift'))
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
     .filter(isNotDuplicate)
   const swiftCode = `
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecCxx}.swift`)}

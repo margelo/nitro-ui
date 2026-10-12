@@ -7,17 +7,12 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
 // Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include <memory>
 #include "HybridResponseSpec.hpp"
 #include <NitroModulesCxx/Promise.hpp>

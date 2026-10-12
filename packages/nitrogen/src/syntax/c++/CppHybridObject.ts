@@ -1,10 +1,10 @@
-import type { SourceFile } from '../SourceFile.js'
+import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import { indent } from '../../utils.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
-import { includeHeader, includeNitroHeader } from './includeNitroHeader.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
   // Extra includes
@@ -12,7 +12,12 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
     ...spec.properties.flatMap((p) => p.getExtraFiles()),
     ...spec.methods.flatMap((m) => m.getExtraFiles()),
   ]
-  const extraIncludes = [
+  const extraIncludes: SourceImport[] = [
+    {
+      language: 'c++',
+      name: 'NitroModulesCxx/HybridObject.hpp',
+      space: 'system',
+    },
     ...spec.properties.flatMap((p) => p.getRequiredImports('c++')),
     ...spec.methods.flatMap((m) => m.getRequiredImports('c++')),
     ...spec.baseTypes.flatMap((b) =>
@@ -24,7 +29,7 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
     .filter((v) => v != null)
     .filter(isNotDuplicate)
   const cppExtraIncludes = extraIncludes
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
   const cxxNamespace = spec.config.getCxxNamespace('c++')
   const name = getHybridObjectName(spec.name)
@@ -48,8 +53,6 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
 ${createFileMetadataString(`${name.HybridTSpec}.hpp`)}
 
 #pragma once
-
-${includeNitroHeader('HybridObject.hpp')}
 
 ${cppForwardDeclarations.join('\n')}
 

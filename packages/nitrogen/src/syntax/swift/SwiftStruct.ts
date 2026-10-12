@@ -4,6 +4,7 @@ import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftStructType } from './types/SwiftStructType.js'
 import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createSwiftStructBridge(
   swiftType: SwiftStructType
@@ -35,7 +36,7 @@ public borrowing func get${capitalizeName(p.escapedName)}_cxx() -> ${p.getCode('
   })
   const swiftImports = structType.properties
     .flatMap((p) => p.getRequiredImports('swift'))
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
   const swiftFile: SourceFile = {
     name: `${structType.structName}.swift`,
     language: 'swift',

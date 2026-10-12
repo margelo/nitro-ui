@@ -6,6 +6,7 @@ import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createSwiftHybridObject(
   spec: HybridObjectSpec
@@ -67,7 +68,7 @@ public ${hasBaseClass ? 'override func' : 'func'} getCxxWrapper() -> ${name.Hybr
 `.trim()
   )
 
-  const requiredImports = extraImports.map((i) => `import ${i.name}`)
+  const requiredImports = extraImports.map((i) => getImportCode(i))
   requiredImports.push('import NitroModulesAppleSwift')
   const imports = requiredImports.filter(isNotDuplicate)
 

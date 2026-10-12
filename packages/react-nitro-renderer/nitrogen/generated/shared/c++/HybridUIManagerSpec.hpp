@@ -7,17 +7,12 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridLabelSpec.hpp"

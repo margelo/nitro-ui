@@ -1,10 +1,10 @@
-import type { FileWithReferencedTypes } from '../SourceFile.js'
+import type { FileWithReferencedTypes, SourceImport } from '../SourceFile.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { NamedType } from '../types/Type.js'
-import { includeHeader, includeNitroHeader } from './includeNitroHeader.js'
 import { NitroConfig } from '../../config/NitroConfig.js'
 import type { GetCallbackCodeOptions } from '../types/CallbackType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createCppStruct(
   typename: string,
@@ -64,13 +64,35 @@ export function createCppStruct(
   }
 
   // Get C++ includes for each extra-file we need to include
-  const includedTypes = properties.flatMap((r) => r.getRequiredImports('c++'))
+  const includedTypes: SourceImport[] = [
+    {
+      language: 'c++',
+      name: 'NitroModulesCxx/JSIConverter.hpp',
+      space: 'system',
+    },
+    {
+      language: 'c++',
+      name: 'NitroModulesCxx/NitroDefines.hpp',
+      space: 'system',
+    },
+    {
+      language: 'c++',
+      name: 'NitroModulesCxx/JSIHelpers.hpp',
+      space: 'system',
+    },
+    {
+      language: 'c++',
+      name: 'NitroModulesCxx/PropNameIDCache.hpp',
+      space: 'system',
+    },
+    ...properties.flatMap((r) => r.getRequiredImports('c++')),
+  ]
   const cppForwardDeclarations = includedTypes
     .map((i) => i.forwardDeclaration)
     .filter((v) => v != null)
     .filter(isNotDuplicate)
   const cppExtraIncludes = includedTypes
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
 
@@ -78,11 +100,6 @@ export function createCppStruct(
 ${createFileMetadataString(`${typename}.hpp`)}
 
 #pragma once
-
-${includeNitroHeader('JSIConverter.hpp')}
-${includeNitroHeader('NitroDefines.hpp')}
-${includeNitroHeader('JSIHelpers.hpp')}
-${includeNitroHeader('PropNameIDCache.hpp')}
 
 ${cppForwardDeclarations.join('\n')}
 

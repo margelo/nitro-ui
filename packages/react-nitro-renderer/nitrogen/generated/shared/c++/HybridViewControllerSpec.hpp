@@ -7,12 +7,6 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
@@ -22,6 +16,7 @@ namespace margelo::nitro::renderer { struct ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace margelo::nitro::renderer { enum class ModifierKey; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include <memory>
 #include "HybridViewSpec.hpp"
 #include "HybridViewControllerSpec.hpp"

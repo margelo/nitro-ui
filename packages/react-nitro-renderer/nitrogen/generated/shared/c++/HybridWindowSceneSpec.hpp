@@ -7,15 +7,10 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include <memory>
 #include "HybridWindowSpec.hpp"
 #include <vector>

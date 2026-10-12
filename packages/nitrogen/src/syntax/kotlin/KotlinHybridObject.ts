@@ -9,6 +9,7 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createFbjniHybridObject } from './FbjniHybridObject.js'
 import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
   const name = getHybridObjectName(spec.name)
@@ -54,7 +55,7 @@ export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
   }
 
   const imports = extraImports
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
     .filter(isNotDuplicate)
 
   const javaPackage = spec.config.getAndroidPackage('java/kotlin')

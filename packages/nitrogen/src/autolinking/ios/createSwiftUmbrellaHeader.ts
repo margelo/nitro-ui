@@ -1,11 +1,11 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
-import { includeHeader } from '../../syntax/c++/includeNitroHeader.js'
 import type { SwiftType } from '../../syntax/swift/types/SwiftType.js'
 import {
   createFileMetadataString,
   isNotDuplicate,
 } from '../../syntax/helpers.js'
 import type { SourceFile } from '../../syntax/SourceFile.js'
+import { getImportCode } from '../../syntax/getImportCode.js'
 
 export function getUmbrellaHeaderName(): string {
   const moduleName = NitroConfig.current.getIosModuleName()
@@ -18,7 +18,7 @@ export function createSwiftUmbrellaHeader(types: SwiftType[]): SourceFile {
 
   const cppImplementationIncludes = types
     .flatMap((t) => t.getRequiredImports('c++', 'implementation'))
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
 
   const code = `

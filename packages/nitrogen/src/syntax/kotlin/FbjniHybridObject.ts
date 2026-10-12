@@ -1,6 +1,5 @@
 import { indent } from '../../utils.js'
 import { getForwardDeclaration } from '../c++/getForwardDeclaration.js'
-import { includeHeader } from '../c++/includeNitroHeader.js'
 import { getAllTypes } from '../getAllTypes.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
@@ -11,6 +10,7 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { Type } from '../types/Type.js'
 import { addJNINativeRegistration } from './JNINativeRegistrations.js'
 import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
   const name = getHybridObjectName(spec.name)
@@ -94,7 +94,7 @@ ${cppImports
   .map((i) => i.forwardDeclaration)
   .filter((f) => f != null)
   .join('\n')}
-${cppImports.map((i) => includeHeader(i)).join('\n')}
+${cppImports.map((i) => getImportCode(i, 'implementation')).join('\n')}
 
 namespace ${cxxNamespace} {
 
@@ -168,7 +168,7 @@ namespace ${cxxNamespace} {
     .flatMap((t) => t.getRequiredImports('c++'))
     .filter((i) => i != null)
   const cppIncludes = jniImports
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
   const cppForwardDeclarations = jniImports
     .map((i) => i.forwardDeclaration)

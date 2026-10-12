@@ -1,11 +1,11 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { capitalizeName, indent } from '../../utils.js'
-import { includeHeader } from '../c++/includeNitroHeader.js'
 import { getReferencedTypes } from '../getReferencedTypes.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { StructType } from '../types/StructType.js'
 import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { getImportCode } from '../getImportCode.js'
 
 interface BridgedProperty {
   name: string
@@ -40,7 +40,7 @@ val ${name}: ${type.getTypeCode('kotlin', false)}
 
   const extraImports = structType.properties
     .flatMap((t) => t.getRequiredImports('kotlin'))
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
     .filter(isNotDuplicate)
 
   const secondaryConstructor = createKotlinConstructor(structType)
@@ -114,7 +114,7 @@ data class ${structType.structName}(
     .map((t) => new KotlinCxxBridgedType(t))
     .flatMap((t) => t.getRequiredImports('c++'))
   const includes = imports
-    .map((i) => includeHeader(i))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
     .sort()
 

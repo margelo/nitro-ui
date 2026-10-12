@@ -1,8 +1,8 @@
 import { getUmbrellaHeaderName } from '../../autolinking/ios/createSwiftUmbrellaHeader.js'
 import { indent } from '../../utils.js'
-import { includeHeader } from '../c++/includeNitroHeader.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
+import { getImportCode } from '../getImportCode.js'
 
 interface SwiftJSIConverterImplementation {
   name: string
@@ -25,7 +25,7 @@ export function createSwiftJSIConverter({
   imports,
 }: SwiftJSIConverterImplementation): SourceFile[] {
   const converterName = `JSIConverter+${name}`
-  const includes = imports.map((i) => includeHeader(i)).filter(isNotDuplicate)
+  const includes = imports.map((i) => getImportCode(i, 'implementation')).filter(isNotDuplicate)
   return [
     {
       name: `${converterName}.hpp`,

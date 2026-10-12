@@ -7,14 +7,9 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
+
+
 #include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
-
-
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 

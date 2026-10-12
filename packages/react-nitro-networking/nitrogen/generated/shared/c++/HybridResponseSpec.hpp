@@ -7,15 +7,10 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace margelo::nitro::networking { enum class ResponseType; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include <string>
 #include <unordered_map>
 #include "ResponseType.hpp"

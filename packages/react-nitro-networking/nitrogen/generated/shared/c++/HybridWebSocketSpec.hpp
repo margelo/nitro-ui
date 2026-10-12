@@ -7,15 +7,10 @@
 
 #pragma once
 
-#if __has_include(<NitroModulesCxx/HybridObject.hpp>)
-#include <NitroModulesCxx/HybridObject.hpp>
-#else
-#error NitroModules cannot be found! Are you sure you installed NitroModules properly?
-#endif
-
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace margelo::nitro::networking { struct ListenerSubscription; }
 
+#include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <string>

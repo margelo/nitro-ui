@@ -1,6 +1,5 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { capitalizeName, indent } from '../../utils.js'
-import { includeHeader } from '../c++/includeNitroHeader.js'
 import {
   createFileMetadataString,
   isNotDuplicate,
@@ -10,6 +9,7 @@ import type { SourceFile } from '../SourceFile.js'
 import { OptionalType } from '../types/OptionalType.js'
 import { type VariantType } from '../types/VariantType.js'
 import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { getImportCode } from '../getImportCode.js'
 
 export function createKotlinVariant(variant: VariantType): SourceFile[] {
   const jsName = variant.variants.map((v) => v.getCode('kotlin')).join(' | ')
@@ -78,7 +78,7 @@ fun create(value: ${bridge.getTypeCode('kotlin')}): ${kotlinName} = ${innerName}
 
   const extraImports = variant.variants
     .flatMap((t) => t.getRequiredImports('kotlin'))
-    .map((i) => `import ${i.name}`)
+    .map((i) => getImportCode(i))
     .filter(isNotDuplicate)
 
   const code = `
@@ -173,7 +173,7 @@ public:
   const includes = new KotlinCxxBridgedType(variant)
     .getRequiredImports('c++')
     .filter((i) => i.name !== `J${kotlinName}.hpp`)
-    .map((i) => includeHeader(i, true))
+    .map((i) => getImportCode(i, 'implementation'))
     .filter(isNotDuplicate)
 
   const fbjniHeaderCode = `
