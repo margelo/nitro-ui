@@ -11,8 +11,6 @@
 
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
-#include <NitroModulesCxx/JSIHelpers.hpp>
-#include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
 
@@ -40,28 +38,9 @@ namespace margelo::nitro {
   // C++ ListenerSubscription <> JS ListenerSubscription (object)
   template <>
   struct JSIConverter<margelo::nitro::renderer::ListenerSubscription> final {
-    static inline margelo::nitro::renderer::ListenerSubscription fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-      jsi::Object obj = arg.asObject(runtime);
-      return margelo::nitro::renderer::ListenerSubscription(
-        JSIConverter<Callback<void()>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "remove")))
-      );
-    }
-    static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::renderer::ListenerSubscription& arg) {
-      jsi::Object obj(runtime);
-      obj.setProperty(runtime, PropNameIDCache::get(runtime, "remove"), JSIConverter<Callback<void()>>::toJSI(runtime, arg.remove));
-      return obj;
-    }
-    static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-      if (!value.isObject()) {
-        return false;
-      }
-      jsi::Object obj = value.getObject(runtime);
-      if (!nitro::isPlainObject(runtime, obj)) {
-        return false;
-      }
-      if (!JSIConverter<Callback<void()>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "remove")))) return false;
-      return true;
-    }
+    static margelo::nitro::renderer::ListenerSubscription fromJSI(jsi::Runtime& runtime, const jsi::Value& arg);
+    static jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::renderer::ListenerSubscription& arg);
+    static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
   };
 
 } // namespace margelo::nitro

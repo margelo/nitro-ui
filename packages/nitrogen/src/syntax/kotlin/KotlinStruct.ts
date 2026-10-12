@@ -145,19 +145,33 @@ namespace ${cxxNamespace} {
      */
     [[maybe_unused]]
     [[nodiscard]]
-    ${structType.structName} toCpp() const {
-      ${indent(jniStructInitializerBody, '      ')}
-    }
+    ${structType.structName} toCpp() const;
 
   public:
     /**
      * Create a Java/Kotlin-based struct by copying all values from the given C++ struct to Java.
      */
     [[maybe_unused]]
-    static jni::local_ref<J${structType.structName}::javaobject> fromCpp(const ${structType.structName}& value) {
-      ${indent(cppStructInitializerBody, '      ')}
-    }
+    static jni::local_ref<J${structType.structName}::javaobject> fromCpp(const ${structType.structName}& value);
   };
+
+} // namespace ${cxxNamespace}
+  `.trim()
+
+  const fbjniImplementationCode = `
+${createFileMetadataString(`J${structType.structName}.cpp`)}
+
+#include "J${structType.structName}.hpp"
+
+namespace ${cxxNamespace} {
+
+  ${structType.structName} J${structType.structName}::toCpp() const {
+    ${indent(jniStructInitializerBody, '    ')}
+  }
+
+  jni::local_ref<J${structType.structName}::javaobject> J${structType.structName}::fromCpp(const ${structType.structName}& value) {
+    ${indent(cppStructInitializerBody, '    ')}
+  }
 
 } // namespace ${cxxNamespace}
   `.trim()
@@ -174,6 +188,13 @@ namespace ${cxxNamespace} {
     content: fbjniCode,
     language: 'c++',
     name: `J${structType.structName}.hpp`,
+    subdirectory: [],
+    platform: 'android',
+  })
+  files.push({
+    content: fbjniImplementationCode,
+    language: 'c++',
+    name: `J${structType.structName}.cpp`,
     subdirectory: [],
     platform: 'android',
   })

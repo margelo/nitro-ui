@@ -13,11 +13,17 @@ export class StructType implements Type {
   readonly structName: string
   readonly properties: NamedType[]
   readonly declarationFile: FileWithReferencedTypes
+  readonly implementationFile: SourceFile
 
   constructor(structName: string, properties: NamedType[]) {
     this.structName = structName
     this.properties = properties
-    this.declarationFile = createCppStruct(structName, properties)
+    const [declarationFile, implementationFile] = createCppStruct(
+      structName,
+      properties
+    )
+    this.declarationFile = declarationFile
+    this.implementationFile = implementationFile
 
     if (this.structName.startsWith('__')) {
       throw new Error(
@@ -64,7 +70,7 @@ export class StructType implements Type {
     const referencedTypes = this.declarationFile.referencedTypes.flatMap((r) =>
       r.getExtraFiles()
     )
-    return [this.declarationFile, ...referencedTypes]
+    return [this.declarationFile, this.implementationFile, ...referencedTypes]
   }
   getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []

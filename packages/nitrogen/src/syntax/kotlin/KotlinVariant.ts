@@ -126,10 +126,14 @@ sealed class ${kotlinName} {
     'c++/jni',
     kotlinName
   )
-  const cppCreateFuncs = variant.variants.map((v, i) => {
+  const cppCreateDeclarations = variant.variants.map((v, i) => {
+    const bridge = new KotlinCxxBridgedType(v)
+    return `static jni::local_ref<J${kotlinName}> create_${i}(${bridge.asJniReferenceType('alias')} value);`
+  })
+  const cppCreateImplementations = variant.variants.map((v, i) => {
     const bridge = new KotlinCxxBridgedType(v)
     return `
-static jni::local_ref<J${kotlinName}> create_${i}(${bridge.asJniReferenceType('alias')} value) {
+jni::local_ref<J${kotlinName}> J${kotlinName}::create_${i}(${bridge.asJniReferenceType('alias')} value) {
   static const auto method = javaClassStatic()->getStaticMethod<J${kotlinName}(${bridge.asJniReferenceType('alias')})>("create");
   return method(javaClassStatic(), value);
 }
@@ -162,11 +166,19 @@ class ${innerName} final: public jni::JavaClass<${innerName}, J${kotlinName}> {
 public:
   static constexpr auto kJavaDescriptor = "L${descriptor};";
 
-  [[nodiscard]] ${bridge.asJniReferenceType('local')} getValue() const {
-    static const auto field = javaClassStatic()->getField<${bridge.getTypeCode('c++')}>("value");
-    return getFieldValue(field);
-  }
+  [[nodiscard]] ${bridge.asJniReferenceType('local')} getValue() const;
 };
+    `.trim()
+  })
+
+  const cppInnerImplementations = variant.cases.map(([label, v]) => {
+    const bridge = new KotlinCxxBridgedType(v)
+    const innerName = capitalizeName(label)
+    return `
+${bridge.asJniReferenceType('local')} ${namespace}::${innerName}::getValue() const {
+  static const auto field = javaClassStatic()->getField<${bridge.getTypeCode('c++')}>("value");
+  return getFieldValue(field);
+}
     `.trim()
   })
 
@@ -197,14 +209,9 @@ namespace ${cxxNamespace} {
   public:
     static constexpr auto kJavaDescriptor = "L${jniClassDescriptor};";
 
-    ${indent(cppCreateFuncs.join('\n'), '    ')}
+    ${indent(cppCreateDeclarations.join('\n'), '    ')}
 
-    static jni::local_ref<J${kotlinName}> fromCpp(${toReferenceType(variant.getCode('c++'))} variant) {
-      switch (variant.index()) {
-        ${indent(variantCases.join('\n'), '        ')}
-        default: throw std::invalid_argument("Variant holds unknown index! (" + std::to_string(variant.index()) + ")");
-      }
-    }
+    static jni::local_ref<J${kotlinName}> fromCpp(${toReferenceType(variant.getCode('c++'))} variant);
 
     [[nodiscard]] ${variant.getCode('c++')} toCpp() const;
   };
@@ -220,6 +227,17 @@ ${createFileMetadataString(`J${kotlinName}.cpp`)}
 #include "J${kotlinName}.hpp"
 
 namespace ${cxxNamespace} {
+  ${indent(cppCreateImplementations.join('\n\n'), '  ')}
+
+  jni::local_ref<J${kotlinName}> J${kotlinName}::fromCpp(${toReferenceType(variant.getCode('c++'))} variant) {
+    switch (variant.index()) {
+      ${indent(variantCases.join('\n'), '      ')}
+      default: throw std::invalid_argument("Variant holds unknown index! (" + std::to_string(variant.index()) + ")");
+    }
+  }
+
+  ${indent(cppInnerImplementations.join('\n\n'), '  ')}
+
   /**
    * Converts J${kotlinName} to ${cxxName}
    */

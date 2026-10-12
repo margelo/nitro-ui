@@ -207,9 +207,7 @@ namespace ${cxxNamespace} {
     /**
      * Invokes the callback this \`J${name}\` instance holds through JNI.
      */
-    ${callbackType.returnType.getCode('c++')} invoke(${jniParams.join(', ')}) const {
-      ${indent(jniCallBody, '      ')}
-    }
+    ${callbackType.returnType.getCode('c++')} invoke(${jniParams.join(', ')}) const;
   };
 
   /**
@@ -217,17 +215,13 @@ namespace ${cxxNamespace} {
    */
   class J${name}_cxx final: public jni::HybridClass<J${name}_cxx, J${name}> {
   public:
-    static jni::local_ref<J${name}::javaobject> fromCpp(const ${typename}& callback) {
-      return J${name}_cxx::newObjectCxxArgs(callback);
-    }
+    static jni::local_ref<J${name}::javaobject> fromCpp(const ${typename}& callback);
 
   public:
     /**
      * Invokes the C++ \`Callback<...>\` this \`J${name}_cxx\` instance holds.
      */
-    ${fbjniReturnType} invoke_cxx(${cppParams.join(', ')}) {
-      ${indent(cppCallBody, '      ')}
-    }
+    ${fbjniReturnType} invoke_cxx(${cppParams.join(', ')});
 
   public:
     [[nodiscard]]
@@ -237,17 +231,43 @@ namespace ${cxxNamespace} {
 
   public:
     static constexpr auto kJavaDescriptor = "L${jniClassDescriptor};";
-    static void registerNatives() {
-      registerHybrid({makeNativeMethod("invoke_cxx", J${name}_cxx::invoke_cxx)});
-    }
+    static void registerNatives();
 
   private:
-    explicit J${name}_cxx(const ${typename}& callback): _callback(callback) { }
+    explicit J${name}_cxx(const ${typename}& callback);
 
   private:
     friend HybridBase;
     ${typename} _callback;
   };
+
+} // namespace ${cxxNamespace}
+  `.trim()
+
+  const fbjniImplementationCode = `
+${createFileMetadataString(`J${name}.cpp`)}
+
+#include "J${name}.hpp"
+
+namespace ${cxxNamespace} {
+
+  ${callbackType.returnType.getCode('c++')} J${name}::invoke(${jniParams.join(', ')}) const {
+    ${indent(jniCallBody, '    ')}
+  }
+
+  jni::local_ref<J${name}::javaobject> J${name}_cxx::fromCpp(const ${typename}& callback) {
+    return newObjectCxxArgs(callback);
+  }
+
+  ${fbjniReturnType} J${name}_cxx::invoke_cxx(${cppParams.join(', ')}) {
+    ${indent(cppCallBody, '    ')}
+  }
+
+  void J${name}_cxx::registerNatives() {
+    registerHybrid({makeNativeMethod("invoke_cxx", J${name}_cxx::invoke_cxx)});
+  }
+
+  J${name}_cxx::J${name}_cxx(const ${typename}& callback): _callback(callback) { }
 
 } // namespace ${cxxNamespace}
   `.trim()
@@ -275,6 +295,13 @@ namespace ${cxxNamespace} {
     content: fbjniCode,
     language: 'c++',
     name: `J${name}.hpp`,
+    subdirectory: [],
+    platform: 'android',
+  })
+  files.push({
+    content: fbjniImplementationCode,
+    language: 'c++',
+    name: `J${name}.cpp`,
     subdirectory: [],
     platform: 'android',
   })
