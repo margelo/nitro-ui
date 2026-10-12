@@ -8,6 +8,12 @@ export interface NativeFields {
   status: Status
   URL?: string
 }
+export interface Payload {
+  name: string
+  tags: string[]
+  metadata: Record<string, number>
+  onChange: (value: string) => string
+}
 
 export interface Interop extends HybridObject<{ ios: 'swift' }> {
   title?: string
@@ -44,6 +50,8 @@ export interface Interop extends HybridObject<{ ios: 'swift' }> {
   variantResult(value: (input: string | number) => string | number): void
   variantCallback(value: (input: string | number) => void): void
   otherVariantCallback(value: (input: boolean | string) => void): void
+  echoPayload(value: Payload): Payload
+  payloadRecord(value: Record<string, Payload>): Record<string, Payload>
 }
 
 export interface Counter extends HybridObject<{ ios: 'swift' }> {

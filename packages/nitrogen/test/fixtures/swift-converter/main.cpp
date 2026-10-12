@@ -23,6 +23,7 @@ struct SwiftConverter<FallibleValue> {
 
 void testJSCallbacks();
 void testVariantJSCallbacks();
+void testOtherConverters();
 
 int main() {
   struct Unsupported {};
@@ -154,5 +155,14 @@ int main() {
   }
   assert(counter->bufferVariant(bufferVariant) == bufferVariant);
   assert(counter->bufferVariant(BufferVariant("buffer alternative")) == BufferVariant("buffer alternative"));
+  Payload payload("payload", {"tag"}, record, callback);
+  auto convertedPayload = SwiftConverter<Payload>::fromSwift(SwiftConverter<Payload>::toSwift(payload));
+  assert(convertedPayload.name == payload.name && convertedPayload.tags == payload.tags);
+  assert(convertedPayload.metadata == record && convertedPayload.onChange.callSync("payload") == "payload!");
+  using PayloadRecord = std::unordered_map<std::string, Payload>;
+  using PayloadRecordConverter = SwiftConverter<PayloadRecord, InteropTest::Record_swift__String_InteropTest__Payload>;
+  auto payloadRecord = PayloadRecordConverter::fromSwift(PayloadRecordConverter::toSwift({{"entry", payload}}));
+  assert(payloadRecord.at("entry").onChange.callSync("record") == "record!");
+  testOtherConverters();
   std::cout << "Native Swift converter assertions passed\n";
 }

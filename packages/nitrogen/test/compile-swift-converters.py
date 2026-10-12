@@ -74,6 +74,47 @@ def compile_fixture(fixture, work, module_name):
 with tempfile.TemporaryDirectory(prefix="nitrogen-swift-converters-") as temporary:
     work = Path(temporary)
     objects, swift, cpp, generated = compile_fixture(fixture, work / "primary", "InteropTest")
+    # The same structural types in another module must coexist in one executable
+    # without duplicate converter symbols or conflicting Swift wrapper types.
+    other_fixture = work / "other-fixture"
+    other_fixture.mkdir()
+    (other_fixture / "node_modules").symlink_to(root / "packages/nitrogen/node_modules")
+    config = json.loads((fixture / "nitro.json").read_text())
+    config["ios"]["iosModuleName"] = "OtherTest"
+    config["cxxNamespace"] = ["othertest"]
+    (other_fixture / "nitro.json").write_text(json.dumps(config))
+    (other_fixture / "Other.nitro.ts").write_text("""
+import type { HybridObject } from 'nitro-modules'
+export interface Other extends HybridObject<{ ios: 'swift' }> {
+  record(value: Record<string, number>): Record<string, number>
+  variant(value: string | number): string | number
+  bufferVariant(value: ArrayBuffer | string): ArrayBuffer | string
+}
+""")
+    other_objects, _, other_cpp, other_generated = compile_fixture(other_fixture, work / "other", "OtherTest")
+    other_test = work / "other-test.cpp"
+    other_test.write_text("""
+#include "OtherTest-Swift-Cxx-Umbrella.hpp"
+#include <cassert>
+void testOtherConverters() {
+  using namespace margelo::nitro;
+  using Record = std::unordered_map<std::string, double>;
+  using RecordConverter = SwiftConverter<Record, OtherTest::Record_swift__String_double>;
+  Record record{{"other", 3}};
+  assert(RecordConverter::fromSwift(RecordConverter::toSwift(record)) == record);
+  using Variant = std::variant<std::string, double>;
+  using VariantConverter = SwiftConverter<Variant, OtherTest::Variant_String_Double_cxx>;
+  using BufferVariant = std::variant<ArrayBuffer, std::string>;
+  using BufferConverter = SwiftConverter<BufferVariant, OtherTest::Variant_ArrayBuffer_String_cxx>;
+  BufferVariant buffer(ArrayBuffer::allocate(4));
+  assert(BufferConverter::fromSwift(BufferConverter::toSwift(buffer)) == buffer);
+  Variant variant(321.0);
+  assert(VariantConverter::fromSwift(VariantConverter::toSwift(variant)) == variant);
+}
+""")
+    other_test_object = work / "other-test.o"
+    subprocess.run(other_cpp + ["-c", str(other_test), "-o", str(other_test_object)], check=True)
+    other_objects.append(other_test_object)
     main = work / "main.o"
     subprocess.run(cpp + ["-c", str(fixture / "main.cpp"), "-o", str(main)], check=True)
     callback_objects = []
@@ -88,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix="nitrogen-swift-converters-") as tempora
     hermes_objects = [hermes_products / f"{target}.o" for target in
                       ["Hermes", "HermesDTOA", "HermesIntl", "HermesLLVH", "HermesRuntimeTypeInfo", "HermesVM", "HermesZip"]]
     executable = work / "SwiftConverterTests"
-    subprocess.run(swift + [str(obj) for obj in objects + [main] + callback_objects + hermes_objects] +
+    subprocess.run(swift + [str(obj) for obj in objects + other_objects + [main] + callback_objects + hermes_objects] +
                    [str(products / "libNitroModulesSwiftBridge.a"), "-framework", "Foundation", "-framework", "CoreFoundation",
                     "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
