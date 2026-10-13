@@ -4,7 +4,6 @@ import type { ResponseType } from '../ResponseType'
 @iOS({
   language: 'swift',
   implementation: {
-    module: 'ReactNitroNetworking',
     className: 'HybridResponse',
   },
 })

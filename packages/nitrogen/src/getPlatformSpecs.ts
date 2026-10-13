@@ -12,7 +12,6 @@ export type Language = z.infer<typeof languageSchema>
 
 const nativeNameSchema = z.string().min(1)
 const swiftImplementationSchema = z.strictObject({
-  module: nativeNameSchema,
   className: nativeNameSchema,
 })
 const cppIncludeSchema = z.string().refine(

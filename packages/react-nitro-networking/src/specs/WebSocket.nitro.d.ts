@@ -10,7 +10,6 @@ import type { Networking } from './Networking.nitro'
 @iOS({
   language: 'swift',
   implementation: {
-    module: 'ReactNitroNetworking',
     className: 'HybridWebSocket',
   },
 })

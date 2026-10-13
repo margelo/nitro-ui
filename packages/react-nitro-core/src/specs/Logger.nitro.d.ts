@@ -9,7 +9,6 @@ import { iOS, type HybridObject } from 'nitro-modules'
 @iOS({
   language: 'swift',
   implementation: {
-    module: 'ReactNitroCore',
     className: 'HybridLogger',
   },
 })

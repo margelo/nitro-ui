@@ -40,7 +40,7 @@ import { iOS, type HybridObject } from 'nitro-modules'
 
 @iOS({
   language: 'swift',
-  implementation: { module: 'MyModule', className: 'HybridImage' },
+  implementation: { className: 'HybridImage' },
 })
 export declare class Image extends HybridObject {
   readonly width: number
@@ -48,6 +48,6 @@ export declare class Image extends HybridObject {
 }
 ```
 
-Swift implementations use `{ module, className }`, C++ uses `{ include, className, namespace? }`, and Kotlin uses `{ className, package? }`. Namespace and package are optional arrays of segments within the declaring spec’s own `nitro.json` project. Omit them or use `[]` for that project’s `cxxNamespace` or `androidNamespace`. For a project configured with `['image']`, `['internal']` selects `margelo::nitro::image::internal` in C++ or `com.margelo.nitro.image.internal` in Kotlin. Imported specs use their owning project’s config. These options cannot select a namespace or package outside that project, and `null` is invalid. C++ headers include delimiters, such as `'<MyModule/HybridImage.hpp>'` or `'"HybridImage.hpp"'`.
+Swift implementations use `{ className }` and must be defined in the same Swift module as the generated spec. C++ uses `{ include, className, namespace? }`, and Kotlin uses `{ className, package? }`. Namespace and package are optional arrays of segments within the declaring spec’s own `nitro.json` project. Omit them or use `[]` for that project’s `cxxNamespace` or `androidNamespace`. For a project configured with `['image']`, `['internal']` selects `margelo::nitro::image::internal` in C++ or `com.margelo.nitro.image.internal` in Kotlin. Imported specs use their owning project’s config. These options cannot select a namespace or package outside that project, and `null` is invalid. C++ headers include delimiters, such as `'<MyModule/HybridImage.hpp>'` or `'"HybridImage.hpp"'`.
 
 Choose `implementation` or `allowMultipleImplementations: true` for each platform. `allowInheritance` defaults to `false`; inheritable bases must use `allowMultipleImplementations: true`. The generic `HybridObject<{ ... }>` platform argument is no longer supported. Ordinary interfaces remain supported as data types.

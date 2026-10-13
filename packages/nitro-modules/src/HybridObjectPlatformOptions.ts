@@ -3,12 +3,8 @@
  */
 export interface SwiftHybridObjectImplementation {
   /**
-   * The Swift module containing the implementation class.
-   * @example "NitroImage"
-   */
-  module: string
-  /**
    * The concrete Swift class you wrote to implement this HybridObject spec.
+   * Must be defined in the same Swift module as the generated spec.
    * @example "HybridImage"
    */
   className: string
@@ -66,7 +62,7 @@ interface HybridObjectImplementations {
  * ```ts
  * @iOS({
  *   language: 'swift',
- *   implementation: { module: 'NitroImage', className: 'HybridImage' },
+ *   implementation: { className: 'HybridImage' },
  * })
  * export declare class Image extends HybridObject {
  *   readonly width: number
@@ -87,7 +83,7 @@ export type HybridObjectPlatformOptions<
     | {
         /**
          * The native class implementing every instance of this spec.
-         * @example { module: "NitroImage", className: "HybridImage" }
+         * @example { className: "HybridImage" }
          */
         implementation: HybridObjectImplementations[L]
         /**

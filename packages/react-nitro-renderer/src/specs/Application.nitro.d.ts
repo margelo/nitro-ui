@@ -8,7 +8,6 @@ import type { ViewController } from './ViewController.nitro'
 @iOS({
   language: 'swift',
   implementation: {
-    module: 'ReactNitroRenderer',
     className: 'HybridApplication',
   },
 })

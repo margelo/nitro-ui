@@ -4,7 +4,6 @@ import type { View } from './View.nitro'
 @iOS({
   language: 'swift',
   implementation: {
-    module: 'ReactNitroRenderer',
     className: 'HybridLabel',
   },
 })

@@ -5,7 +5,6 @@ import type { Label } from './Label.nitro'
 @iOS({
   language: 'swift',
   implementation: {
-    module: 'ReactNitroRenderer',
     className: 'HybridUIManager',
   },
 })
