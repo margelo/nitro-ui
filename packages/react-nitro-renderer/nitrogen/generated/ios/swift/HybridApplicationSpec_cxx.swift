@@ -24,7 +24,7 @@ public final class HybridApplicationSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridApplicationSpec`.
    */
-  private let __implementation: HybridApplicationSpecImplementation
+  private let __implementation: HybridApplication
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridApplicationSpec_cxx {
    * Create a new `HybridApplicationSpec_cxx` that wraps the given `HybridApplicationSpec`.
    */
   public init(_ implementation: any HybridApplicationSpec) {
-    guard let implementation = implementation as? HybridApplicationSpecImplementation else {
-      preconditionFailure("Application selects ReactNitroRenderer.HybridApplication as its Swift implementation. Every instance must inherit ReactNitroRenderer.HybridApplication.")
+    guard let implementation = implementation as? HybridApplication else {
+      preconditionFailure("Application selects HybridApplication as its Swift implementation. Every instance must inherit HybridApplication.")
     }
     self.__implementation = implementation
 

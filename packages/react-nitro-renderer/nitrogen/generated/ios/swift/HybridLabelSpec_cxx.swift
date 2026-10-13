@@ -24,7 +24,7 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridLabelSpec`.
    */
-  private let __implementation: HybridLabelSpecImplementation
+  private let __implementation: HybridLabel
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
    * Create a new `HybridLabelSpec_cxx` that wraps the given `HybridLabelSpec`.
    */
   public init(_ implementation: any HybridLabelSpec) {
-    guard let implementation = implementation as? HybridLabelSpecImplementation else {
-      preconditionFailure("Label selects ReactNitroRenderer.HybridLabel as its Swift implementation. Every instance must inherit ReactNitroRenderer.HybridLabel.")
+    guard let implementation = implementation as? HybridLabel else {
+      preconditionFailure("Label selects HybridLabel as its Swift implementation. Every instance must inherit HybridLabel.")
     }
     self.__implementation = implementation
     super.init(implementation)

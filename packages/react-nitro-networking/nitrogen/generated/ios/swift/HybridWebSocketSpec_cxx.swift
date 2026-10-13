@@ -24,7 +24,7 @@ public final class HybridWebSocketSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridWebSocketSpec`.
    */
-  private let __implementation: HybridWebSocketSpecImplementation
+  private let __implementation: HybridWebSocket
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridWebSocketSpec_cxx {
    * Create a new `HybridWebSocketSpec_cxx` that wraps the given `HybridWebSocketSpec`.
    */
   public init(_ implementation: any HybridWebSocketSpec) {
-    guard let implementation = implementation as? HybridWebSocketSpecImplementation else {
-      preconditionFailure("WebSocket selects ReactNitroNetworking.HybridWebSocket as its Swift implementation. Every instance must inherit ReactNitroNetworking.HybridWebSocket.")
+    guard let implementation = implementation as? HybridWebSocket else {
+      preconditionFailure("WebSocket selects HybridWebSocket as its Swift implementation. Every instance must inherit HybridWebSocket.")
     }
     self.__implementation = implementation
 

@@ -24,7 +24,7 @@ public final class HybridNetworkingSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridNetworkingSpec`.
    */
-  private let __implementation: HybridNetworkingSpecImplementation
+  private let __implementation: HybridNetworking
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridNetworkingSpec_cxx {
    * Create a new `HybridNetworkingSpec_cxx` that wraps the given `HybridNetworkingSpec`.
    */
   public init(_ implementation: any HybridNetworkingSpec) {
-    guard let implementation = implementation as? HybridNetworkingSpecImplementation else {
-      preconditionFailure("Networking selects ReactNitroNetworking.HybridNetworking as its Swift implementation. Every instance must inherit ReactNitroNetworking.HybridNetworking.")
+    guard let implementation = implementation as? HybridNetworking else {
+      preconditionFailure("Networking selects HybridNetworking as its Swift implementation. Every instance must inherit HybridNetworking.")
     }
     self.__implementation = implementation
 

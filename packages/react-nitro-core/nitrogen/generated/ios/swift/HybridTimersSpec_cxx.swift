@@ -24,7 +24,7 @@ public final class HybridTimersSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridTimersSpec`.
    */
-  private let __implementation: HybridTimersSpecImplementation
+  private let __implementation: HybridTimers
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridTimersSpec_cxx {
    * Create a new `HybridTimersSpec_cxx` that wraps the given `HybridTimersSpec`.
    */
   public init(_ implementation: any HybridTimersSpec) {
-    guard let implementation = implementation as? HybridTimersSpecImplementation else {
-      preconditionFailure("Timers selects ReactNitroCore.HybridTimers as its Swift implementation. Every instance must inherit ReactNitroCore.HybridTimers.")
+    guard let implementation = implementation as? HybridTimers else {
+      preconditionFailure("Timers selects HybridTimers as its Swift implementation. Every instance must inherit HybridTimers.")
     }
     self.__implementation = implementation
 

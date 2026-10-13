@@ -24,7 +24,7 @@ public final class HybridLoggerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridLoggerSpec`.
    */
-  private let __implementation: HybridLoggerSpecImplementation
+  private let __implementation: HybridLogger
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridLoggerSpec_cxx {
    * Create a new `HybridLoggerSpec_cxx` that wraps the given `HybridLoggerSpec`.
    */
   public init(_ implementation: any HybridLoggerSpec) {
-    guard let implementation = implementation as? HybridLoggerSpecImplementation else {
-      preconditionFailure("Logger selects ReactNitroCore.HybridLogger as its Swift implementation. Every instance must inherit ReactNitroCore.HybridLogger.")
+    guard let implementation = implementation as? HybridLogger else {
+      preconditionFailure("Logger selects HybridLogger as its Swift implementation. Every instance must inherit HybridLogger.")
     }
     self.__implementation = implementation
 

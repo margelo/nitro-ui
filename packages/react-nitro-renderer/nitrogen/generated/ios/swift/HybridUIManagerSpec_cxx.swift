@@ -24,7 +24,7 @@ public final class HybridUIManagerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridUIManagerSpec`.
    */
-  private let __implementation: HybridUIManagerSpecImplementation
+  private let __implementation: HybridUIManager
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridUIManagerSpec_cxx {
    * Create a new `HybridUIManagerSpec_cxx` that wraps the given `HybridUIManagerSpec`.
    */
   public init(_ implementation: any HybridUIManagerSpec) {
-    guard let implementation = implementation as? HybridUIManagerSpecImplementation else {
-      preconditionFailure("UIManager selects ReactNitroRenderer.HybridUIManager as its Swift implementation. Every instance must inherit ReactNitroRenderer.HybridUIManager.")
+    guard let implementation = implementation as? HybridUIManager else {
+      preconditionFailure("UIManager selects HybridUIManager as its Swift implementation. Every instance must inherit HybridUIManager.")
     }
     self.__implementation = implementation
 

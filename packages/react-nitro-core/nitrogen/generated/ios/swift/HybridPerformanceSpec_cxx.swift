@@ -24,7 +24,7 @@ public final class HybridPerformanceSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridPerformanceSpec`.
    */
-  private let __implementation: HybridPerformanceSpecImplementation
+  private let __implementation: HybridPerformance
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridPerformanceSpec_cxx {
    * Create a new `HybridPerformanceSpec_cxx` that wraps the given `HybridPerformanceSpec`.
    */
   public init(_ implementation: any HybridPerformanceSpec) {
-    guard let implementation = implementation as? HybridPerformanceSpecImplementation else {
-      preconditionFailure("Performance selects ReactNitroCore.HybridPerformance as its Swift implementation. Every instance must inherit ReactNitroCore.HybridPerformance.")
+    guard let implementation = implementation as? HybridPerformance else {
+      preconditionFailure("Performance selects HybridPerformance as its Swift implementation. Every instance must inherit HybridPerformance.")
     }
     self.__implementation = implementation
 

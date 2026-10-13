@@ -10,7 +10,6 @@ import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { SwiftInstanceMethod } from './SwiftInstanceMethod.js'
 import { SwiftStaticMethod } from './SwiftStaticMethod.js'
 import { SwiftConstructor } from './SwiftConstructor.js'
-import { getSwiftHybridImplementationName } from './SwiftHybridImplementation.js'
 import { getImportsCode } from '../getImportCode.js'
 import { getSwiftImports } from './getSwiftImports.js'
 
@@ -37,11 +36,10 @@ export function createSwiftHybridObjectCxxBridge(
   let swiftImplementationType: string
   let swiftImplementationAssignment: string
   if (spec.implementation != null) {
-    const implementationName = `${spec.implementation.module}.${spec.implementation.className}`
-    swiftImplementationType = getSwiftHybridImplementationName(spec)
+    swiftImplementationType = spec.implementation.className
     swiftImplementationAssignment = `
 guard let implementation = implementation as? ${swiftImplementationType} else {
-  preconditionFailure("${spec.name} selects ${implementationName} as its Swift implementation. Every instance must inherit ${implementationName}.")
+  preconditionFailure("${spec.name} selects ${swiftImplementationType} as its Swift implementation. Every instance must inherit ${swiftImplementationType}.")
 }
 self.__implementation = implementation
 `.trim()

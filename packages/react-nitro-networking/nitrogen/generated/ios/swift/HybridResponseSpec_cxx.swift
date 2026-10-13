@@ -24,7 +24,7 @@ public final class HybridResponseSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridResponseSpec`.
    */
-  private let __implementation: HybridResponseSpecImplementation
+  private let __implementation: HybridResponse
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridResponseSpec_cxx {
    * Create a new `HybridResponseSpec_cxx` that wraps the given `HybridResponseSpec`.
    */
   public init(_ implementation: any HybridResponseSpec) {
-    guard let implementation = implementation as? HybridResponseSpecImplementation else {
-      preconditionFailure("Response selects ReactNitroNetworking.HybridResponse as its Swift implementation. Every instance must inherit ReactNitroNetworking.HybridResponse.")
+    guard let implementation = implementation as? HybridResponse else {
+      preconditionFailure("Response selects HybridResponse as its Swift implementation. Every instance must inherit HybridResponse.")
     }
     self.__implementation = implementation
 

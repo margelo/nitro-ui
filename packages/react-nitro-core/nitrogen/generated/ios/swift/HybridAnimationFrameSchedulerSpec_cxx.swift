@@ -24,7 +24,7 @@ public final class HybridAnimationFrameSchedulerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridAnimationFrameSchedulerSpec`.
    */
-  private let __implementation: HybridAnimationFrameSchedulerSpecImplementation
+  private let __implementation: HybridAnimationFrameScheduler
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,8 +35,8 @@ public final class HybridAnimationFrameSchedulerSpec_cxx {
    * Create a new `HybridAnimationFrameSchedulerSpec_cxx` that wraps the given `HybridAnimationFrameSchedulerSpec`.
    */
   public init(_ implementation: any HybridAnimationFrameSchedulerSpec) {
-    guard let implementation = implementation as? HybridAnimationFrameSchedulerSpecImplementation else {
-      preconditionFailure("AnimationFrameScheduler selects ReactNitroCore.HybridAnimationFrameScheduler as its Swift implementation. Every instance must inherit ReactNitroCore.HybridAnimationFrameScheduler.")
+    guard let implementation = implementation as? HybridAnimationFrameScheduler else {
+      preconditionFailure("AnimationFrameScheduler selects HybridAnimationFrameScheduler as its Swift implementation. Every instance must inherit HybridAnimationFrameScheduler.")
     }
     self.__implementation = implementation
 
