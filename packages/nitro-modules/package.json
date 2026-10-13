@@ -12,6 +12,6 @@
   "license": "MIT",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "build": "tsc --build"
+    "build": "tsc --build && node scripts/copy-hybrid-object.mjs"
   }
 }
