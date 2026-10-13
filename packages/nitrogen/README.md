@@ -8,7 +8,7 @@
 
 <br />
 
-**Nitrogen** is a code-generator that takes TypeScript interfaces and generates C++, Swift and Kotlin code and native bindings built on top of the [**react-native-nitro-modules**](../react-native-nitro-modules/) core APIs.
+**Nitrogen** is a code-generator that takes TypeScript declarations and generates C++, Swift and Kotlin code and native bindings built on top of the [**react-native-nitro-modules**](../react-native-nitro-modules/) core APIs.
 
 ## Installation
 
@@ -25,4 +25,10 @@ npx nitrogen
 
 ## Usage
 
+Nitrogen fails if no specs are found or if a `.nitro.d.ts` file contains no HybridObjects. Files containing only helper types should use `.ts` or `.d.ts`.
+
 See the [Nitrogen documentation](https://nitro.margelo.com/docs/concepts/nitrogen) for more information.
+
+Author specs in `.nitro.d.ts` files. Classes use `export declare class` and contain declarations only. Nitrogen rejects legacy `.nitro.ts` files.
+
+HybridObject specs use `export declare class` exclusively. Ordinary interfaces and type aliases remain supported for data types used by a spec.

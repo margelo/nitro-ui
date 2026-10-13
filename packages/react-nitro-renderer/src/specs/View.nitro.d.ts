@@ -1,7 +1,7 @@
 import type { HybridObject } from 'nitro-modules'
 import type { Frame } from './Frame'
 
-export interface View extends HybridObject<{ ios: 'swift' }> {
+export declare class View extends HybridObject<{ ios: 'swift' }> {
   /**
    * We interact with yoga from typescript using static hermes ffi, which
    * doesn't support complex types. This is the c-pointer to the yoga node of this view.

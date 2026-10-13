@@ -6,7 +6,7 @@ import type { WebSocket } from './WebSocket.nitro'
  * Provides native networking operations.
  * @see {@link Networking.fetch}
  */
-export interface Networking extends HybridObject<{ ios: 'swift' }> {
+export declare class Networking extends HybridObject<{ ios: 'swift' }> {
   fetch(url: string): Promise<Response>
 
   /**

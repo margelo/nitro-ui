@@ -105,13 +105,20 @@ export function toLowerCamelCase(string: string): string {
   return camelCaseString + camelCased.join('')
 }
 
-export function getBaseTypes(type: Type): Type[] {
+export function getDirectBaseTypes(type: Type): Type[] {
   const baseTypes = type.getBaseTypes()
   const symbol = type.getSymbol()
   if (symbol != null) {
     baseTypes.push(...symbol.getDeclaredType().getBaseTypes())
   }
-  const recursive = baseTypes.flatMap((b) => [b, ...getBaseTypes(b)])
+  return baseTypes.filter(isNotDuplicate)
+}
+
+export function getBaseTypes(type: Type): Type[] {
+  const recursive = getDirectBaseTypes(type).flatMap((base) => [
+    base,
+    ...getBaseTypes(base),
+  ])
   return recursive.filter(isNotDuplicate)
 }
 

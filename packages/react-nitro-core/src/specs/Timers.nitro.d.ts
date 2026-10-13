@@ -5,7 +5,7 @@ import type { HybridObject } from 'nitro-modules'
  * Pending work is cancelled when this object is disposed.
  * @see {@link Timers.setTimeout}
  */
-export interface Timers extends HybridObject<{ ios: 'swift' }> {
+export declare class Timers extends HybridObject<{ ios: 'swift' }> {
   /**
    * Schedules a callback once after `ms` milliseconds.
    * Non-finite, negative, or greater-than-32-bit delays become zero.

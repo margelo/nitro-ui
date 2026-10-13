@@ -1,7 +1,7 @@
 import type { HybridObject } from 'nitro-modules'
 import type { ResponseType } from '../ResponseType'
 
-export interface Response extends HybridObject<{ ios: 'swift' }> {
+export declare class Response extends HybridObject<{ ios: 'swift' }> {
   /** Response headers keyed by lowercase name; currently a record, not web Headers. */
   readonly headers: Record<string, string>
   /** HTTP status code, or 0 for a non-HTTP response. */

@@ -31,14 +31,7 @@ export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
       language: 'kotlin',
     },
   ]
-  if (spec.isHybridView) {
-    extraImports.push({
-      name: 'com.margelo.nitro.views.HybridView',
-      language: 'kotlin',
-    })
-  }
-
-  let kotlinBase = spec.isHybridView ? 'HybridView' : 'HybridObject'
+  let kotlinBase = 'HybridObject'
   let cxxPartBase = 'HybridObject.CxxPart'
   if (spec.baseTypes.length > 0) {
     if (spec.baseTypes.length > 1) {
@@ -129,10 +122,6 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
   })
   files.push(...cppFiles)
   files.push(...extraFiles)
-
-  if (spec.isHybridView) {
-    throw new Error("HybridViews aren't supported yet!")
-  }
 
   return files
 }

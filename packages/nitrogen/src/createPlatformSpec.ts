@@ -1,14 +1,9 @@
-import { Node, Type } from 'ts-morph'
+import { Node, Scope, Type } from 'ts-morph'
 import type { SourceFile } from './syntax/SourceFile.js'
 import { createCppHybridObject } from './syntax/c++/CppHybridObject.js'
 import {
-  extendsHybridObject,
-  isHybridView,
   isAnyHybridSubclass,
-  isDirectlyHybridObject,
   type Language,
-  isHybridViewProps,
-  isHybridViewMethods,
 } from './getPlatformSpecs.js'
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 import { Property } from './syntax/Property.js'
@@ -17,20 +12,23 @@ import { createSwiftHybridObject } from './syntax/swift/SwiftHybridObject.js'
 import { createKotlinHybridObject } from './syntax/kotlin/KotlinHybridObject.js'
 import { createType } from './syntax/createType.js'
 import { Parameter } from './syntax/Parameter.js'
-import { getBaseTypes, getHybridObjectNitroModuleConfig } from './utils.js'
+import {
+  getDirectBaseTypes,
+  getHybridObjectNitroModuleConfig,
+} from './utils.js'
 import { NitroConfig } from './config/NitroConfig.js'
 import { isMemberOverridingFromBase } from './syntax/isMemberOverridingFromBase.js'
 
 export function generatePlatformFiles(
-  interfaceType: Type,
+  hybridType: Type,
   language: Language
 ): { spec: HybridObjectSpec; files: SourceFile[] } {
-  const spec = getHybridObjectSpec(interfaceType, language)
+  const spec = getHybridObjectSpec(hybridType, language)
 
   // TODO: We currently just call this so the HybridObject itself is a "known type".
   // This causes the Swift Umbrella header to properly forward-declare it.
   // Without this, only Hybrid Objects that are actually used in public APIs will be forward-declared.
-  createType(language, interfaceType, false)
+  createType(language, hybridType, false)
 
   switch (language) {
     case 'c++':
@@ -50,108 +48,106 @@ function getHybridObjectSpec(
 ): HybridObjectSpec {
   const config = getHybridObjectNitroModuleConfig(type) ?? NitroConfig.current
 
-  if (isHybridView(type)) {
-    const symbol = type.getAliasSymbolOrThrow()
-    const name = symbol.getEscapedName()
-
-    // It's a Hybrid View - the `Props & Methods` types are just intersected together.
-    const unions = type.getIntersectionTypes()
-    const props = unions.find((t) => isHybridViewProps(t))
-    const methods = unions.find((t) => isHybridViewMethods(t))
-    if (props == null)
-      throw new Error(
-        `Props cannot be null! ${name}<...> (HybridView) requires type arguments.`
-      )
-    const propsSpec = getHybridObjectSpec(props, language)
-    const methodsSpec =
-      methods != null ? getHybridObjectSpec(methods, language) : undefined
-
-    return {
-      baseTypes: [],
-      isHybridView: true,
-      language: language,
-      methods: methodsSpec?.methods ?? [],
-      properties: propsSpec.properties,
-      name: name,
-      config: config,
-    }
-  }
-
   const symbol = type.getSymbolOrThrow()
   const name = symbol.getEscapedName()
+  const typeDeclarations = symbol.getDeclarations()
+  if (typeDeclarations.length > 1) {
+    throw new Error(
+      `${name}: HybridObject declaration merging is not supported. Declare all native members in a single class.`
+    )
+  }
+  const declaration = typeDeclarations.at(0)
+  if (!Node.isClassDeclaration(declaration)) {
+    throw new Error(`${name}: HybridObject specs must be declared as classes.`)
+  }
+  const sourceFile = declaration.getSourceFile()
+  const expectedSyntax = `Use \`export declare class ${name}\` in a .nitro.d.ts spec.`
+  if (!sourceFile.getBaseName().endsWith('.nitro.d.ts')) {
+    throw new Error(
+      `${name}: HybridObject classes must be declared in a .nitro.d.ts file. ${expectedSyntax}`
+    )
+  }
+  if (!declaration.isAmbient()) {
+    throw new Error(
+      `${name}: HybridObject classes must be ambient. ${expectedSyntax}`
+    )
+  }
+  if (!declaration.hasExportKeyword() || declaration.isDefaultExport()) {
+    throw new Error(
+      `${name}: HybridObject classes must be named exports. ${expectedSyntax}`
+    )
+  }
+  if (declaration.getConstructors().length > 0) {
+    throw new Error(
+      `${name}: HybridObject constructors are not supported yet. Omit the constructor and create instances natively.`
+    )
+  }
+  for (const member of declaration.getStaticMembers()) {
+    throw new Error(
+      `${name}.${member.getName()}: Static HybridObject members are not supported yet. Use an instance member for now.`
+    )
+  }
 
   const properties: Property[] = []
   const methods: Method[] = []
-  for (const prop of type.getProperties()) {
-    const declarations = prop.getDeclarations()
-    if (declarations.length > 1) {
+  for (const member of declaration.getInstanceMembers()) {
+    let scope = member.getScope()
+    if (Node.isPrivateIdentifier(member.getNameNode())) {
+      scope = Scope.Private
+    }
+    if (scope !== Scope.Public) {
       throw new Error(
-        `${name}: Function overloading is not supported! (In "${prop.getName()}")`
+        `${name}: HybridObject members must be public, but ${member.getName()} is ${scope}! Keep implementation details in the native class.`
       )
     }
-    let declaration = declarations[0]
-    if (declaration == null) {
+    const memberSymbol = member.getSymbolOrThrow()
+    const memberName = memberSymbol.getName()
+    if (memberSymbol.getDeclarations().length > 1) {
       throw new Error(
-        `${name}: Property "${prop.getName()}" does not have a type declaration!`
+        `${name}: Function overloading is not supported, but ${memberName} is declared multiple times!`
       )
     }
-
-    const parent = declaration.getParentOrThrow().getType()
-
-    if (parent === type) {
-      // it's an own property. declared literally here. fine.
-    } else if (
-      extendsHybridObject(parent, true) ||
-      isDirectlyHybridObject(parent)
-    ) {
-      // it's coming from a base class that is already a HybridObject. We can grab this via inheritance.
-      // don't generate this property natively.
-      continue
-    } else {
-      // it's coming from any TypeScript type that is not a HybridObject.
-      // Maybe just a literal interface, then we copy over the props.
-    }
-
-    if (Node.isPropertySignature(declaration)) {
-      const t = declaration.getType()
+    if (Node.isPropertyDeclaration(member)) {
+      const memberType = member.getType()
       const isOptional =
-        prop.isOptional() || t.getUnionTypes().some((u) => u.isUndefined())
+        memberSymbol.isOptional() ||
+        memberType.getUnionTypes().some((type) => type.isUndefined())
       const propType = createType(
         language,
-        t,
+        memberType,
         isOptional,
-        declaration.getTypeNode()
+        member.getTypeNode()
       )
       properties.push(
-        new Property(prop.getName(), propType, declaration.isReadonly())
+        new Property(memberName, propType, member.isReadonly())
       )
-    } else if (Node.isMethodSignature(declaration)) {
-      const returnType = declaration.getReturnType()
+    } else if (Node.isMethodDeclaration(member)) {
+      const returnType = member.getReturnType()
       const isOptional = returnType
         .getUnionTypes()
-        .some((t) => t.isUndefined())
+        .some((type) => type.isUndefined())
       const methodReturnType = createType(
         language,
         returnType,
         isOptional,
-        declaration.getReturnTypeNode()
+        member.getReturnTypeNode()
       )
-      const methodParameters = declaration
+      const parameters = member
         .getParameters()
-        .map((p) => new Parameter(p, language))
+        .map((parameter) => new Parameter(parameter, language))
       methods.push(
-        new Method(prop.getName(), methodReturnType, methodParameters)
+        new Method(memberName, methodReturnType, parameters)
       )
     } else {
       throw new Error(
-        `${name}: Property "${prop.getName()}" is neither a property, nor a method!`
+        `${name}: Property "${memberName}" is neither a property, nor a method!`
       )
     }
   }
 
-  const bases = getBaseTypes(type)
+  const bases = getDirectBaseTypes(type)
     .filter((t) => isAnyHybridSubclass(t))
-    .map((t) => getHybridObjectSpec(t, language))
+    .map((baseType) => getHybridObjectSpec(baseType, language))
 
   const spec: HybridObjectSpec = {
     language: language,
@@ -159,7 +155,6 @@ function getHybridObjectSpec(
     properties: properties,
     methods: methods,
     baseTypes: bases,
-    isHybridView: isHybridView(type),
     config: config,
   }
 

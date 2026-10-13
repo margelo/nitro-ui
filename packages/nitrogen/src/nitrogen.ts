@@ -3,7 +3,6 @@ import {
   extendsHybridObject,
   isHybridView,
   getHybridObjectPlatforms,
-  getHybridViewPlatforms,
   type Platform,
 } from './getPlatformSpecs.js'
 import { generatePlatformFiles } from './createPlatformSpec.js'
@@ -23,7 +22,6 @@ import { NitroConfig } from './config/NitroConfig.js'
 import { createIOSAutolinking } from './autolinking/createIOSAutolinking.js'
 import type { Autolinking } from './autolinking/Autolinking.js'
 import { createGitAttributes } from './createGitAttributes.js'
-import type { PlatformSpec } from 'nitro-modules'
 import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 
@@ -51,45 +49,70 @@ export async function runNitrogen({
       strict: true,
       strictNullChecks: true,
       noUncheckedIndexedAccess: true,
+      // Specs are authored declarations, so their ambient syntax must be checked.
+      skipLibCheck: false,
     },
   })
 
   const ignorePaths = NitroConfig.current.getIgnorePaths()
-  const globPattern = [path.join(baseDirectory, '**', '*.nitro.ts')]
-  ignorePaths.forEach((ignorePath) => {
-    globPattern.push('!' + path.join(baseDirectory, ignorePath))
-  })
-  // addSourceFilesAtPaths also loads directories recursively, ignoring the exclusions.
-  // Add only matched files so dependency and build directories aren't traversed again.
-  for (const filePath of project.getFileSystem().globSync(globPattern)) {
+  const ignoredGlobs = ignorePaths.map(
+    (ignorePath) => '!' + path.join(baseDirectory, ignorePath)
+  )
+  const legacySpecPaths = project.getFileSystem().globSync([
+    path.join(baseDirectory, '**', '*.nitro.ts'),
+    ...ignoredGlobs,
+  ])
+  if (legacySpecPaths.length > 0) {
+    throw new Error(
+      [
+        'Nitrogen no longer accepts .nitro.ts specs. Rename them to .nitro.d.ts.',
+        ...legacySpecPaths,
+      ].join('\n')
+    )
+  }
+  const specPaths = project.getFileSystem().globSync([
+    path.join(baseDirectory, '**', '*.nitro.d.ts'),
+    ...ignoredGlobs,
+  ])
+  specPaths.sort()
+  // Add matched files individually so excluded directories aren't traversed again.
+  for (const filePath of specPaths) {
     project.addSourceFileAtPath(filePath)
   }
 
-  // Loop through all source files to log them
+  // Report the selected spec files before resolving their imported types.
   Logger.info(
     chalk.reset(
       `🚀  Nitrogen ${chalk.bold(NITROGEN_VERSION)} runs at ${chalk.underline(prettifyDirectory(baseDirectory))}`
     )
   )
-  for (const dir of project.getDirectories()) {
-    const specs = dir.getSourceFiles().length
-    const relativePath = prettifyDirectory(dir.getPath())
+  for (const directory of project.getDirectories()) {
+    const specs = directory.getSourceFiles().length
+    const relativePath = prettifyDirectory(directory.getPath())
     Logger.info(
       `    🔍  Nitrogen found ${specs} spec${specs === 1 ? '' : 's'} in ${chalk.underline(relativePath)}`
     )
   }
 
-  // If no source files are found, we can exit
+  // A missing spec usually means Nitrogen is running from the wrong directory.
   if (project.getSourceFiles().length === 0) {
     const searchDir = prettifyDirectory(
-      path.join(path.resolve(baseDirectory), '**', '*.nitro.ts')
+      path.join(path.resolve(baseDirectory), '**', '*.nitro.d.ts')
     )
-    Logger.error(
-      `❌  Nitrogen didn't find any spec files in ${chalk.underline(searchDir)}! ` +
-        `To create a Nitro Module, create a TypeScript file with the "${chalk.underline('.nitro.ts')}" suffix ` +
-        'and export an interface that extends HybridObject<T>.'
+    throw new Error(
+      `Nitrogen didn't find any spec files in ${chalk.underline(searchDir)}. ` +
+        `To create a Nitro Module, create a TypeScript declaration file with the "${chalk.underline('.nitro.d.ts')}" suffix ` +
+        'and export a declared class that extends HybridObject<T>.'
     )
-    process.exit()
+  }
+
+  const program = project.getProgram()
+  const diagnostics = project.getSourceFiles().flatMap((sourceFile) => [
+    ...program.getSyntacticDiagnostics(sourceFile),
+    ...program.getSemanticDiagnostics(sourceFile),
+  ])
+  if (diagnostics.length > 0) {
+    throw new Error(project.formatDiagnosticsWithColorAndContext(diagnostics))
   }
 
   const usedPlatforms: Platform[] = []
@@ -104,30 +127,34 @@ export async function runNitrogen({
 
     const startedWithSpecs = generatedSpecs
 
-    // Find all interfaceDeclarations in the given file
-    const declarations = [
-      ...sourceFile.getInterfaces(),
-      ...sourceFile.getTypeAliases(),
-    ]
+    for (const declaration of sourceFile.getInterfaces()) {
+      if (extendsHybridObject(declaration.getType(), true)) {
+        throw new Error(
+          `${declaration.getName()}: HybridObject interfaces are no longer supported. Use export declare class in a .nitro.d.ts spec.`
+        )
+      }
+    }
+    for (const declaration of sourceFile.getTypeAliases()) {
+      if (isHybridView(declaration.getType())) {
+        throw new Error(
+          `${declaration.getName()}: HybridView specs are not supported. Use a declared HybridObject class instead.`
+        )
+      }
+    }
+    const declarations = sourceFile.getClasses()
     for (const declaration of declarations) {
-      let typeName = declaration.getName()
+      const typeName = declaration.getName() ?? '<anonymous>'
       try {
-        let platformSpec: PlatformSpec
-        if (isHybridView(declaration.getType())) {
-          // Hybrid View Props
-          platformSpec = getHybridViewPlatforms(declaration)
-        } else if (extendsHybridObject(declaration.getType(), true)) {
-          // Hybrid View
-          platformSpec = getHybridObjectPlatforms(declaration)
-        } else {
-          continue
-        }
-
-        const platforms = Object.keys(platformSpec) as Platform[]
+        if (!extendsHybridObject(declaration.getType(), true)) continue
+        const platformSpec = getHybridObjectPlatforms(declaration)
+        const allPlatforms: Platform[] = ['ios', 'android']
+        const platforms = allPlatforms.filter(
+          (platform) => platformSpec[platform] != null
+        )
         if (platforms.length === 0) {
           throw new Error(
             `${typeName} does not declare any platforms in HybridObject<T> - nothing can be generated. ` +
-              `For example, to generate a C++ HybridObject, use \`interface ${typeName} extends HybridObject<{ ios: 'c++', android: 'c++' }> { ... }\``
+              `For example, to generate a C++ HybridObject, use \`export declare class ${typeName} extends HybridObject<{ ios: 'c++', android: 'c++' }> { ... }\``
           )
         }
 
@@ -140,7 +167,10 @@ export async function runNitrogen({
         // Create all files and throw it into a big list
         let allFiles = platforms.flatMap((p) => {
           usedPlatforms.push(p)
-          const language = platformSpec[p]!
+          const language = platformSpec[p]
+          if (language == null) {
+            throw new Error(`${typeName}: Missing language for ${p}.`)
+          }
           const { spec, files } = generatePlatformFiles(
             declaration.getType(),
             language
@@ -194,10 +224,8 @@ export async function runNitrogen({
     }
 
     if (generatedSpecs === startedWithSpecs) {
-      Logger.error(
-        chalk.redBright(
-          `    ❌  No specs found in ${sourceFile.getBaseName()}!`
-        )
+      throw new Error(
+        `${sourceFile.getBaseName()}: No HybridObject specs found. Export a declared HybridObject class, or remove the .nitro suffix from this file.`
       )
     }
   }

@@ -6,7 +6,7 @@ import type { HybridObject } from 'nitro-modules'
  * Format objects, errors, and multiple arguments into a string before calling.
  * @see {@link Logger.info}
  */
-export interface Logger extends HybridObject<{ ios: 'swift' }> {
+export declare class Logger extends HybridObject<{ ios: 'swift' }> {
   /** Writes a debug message. */
   debug(message: string): void
 

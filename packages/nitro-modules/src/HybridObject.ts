@@ -22,7 +22,7 @@ export interface PlatformSpec {
  * @type Platforms: The type of platforms this HybridObject will be implemented in.
  * @example
  * ```ts
- * interface Photo extends HybridObject<{ ios: 'swift', android: 'kotlin' }> {
+ * export declare class Photo extends HybridObject<{ ios: 'swift', android: 'kotlin' }> {
  *   readonly width: number
  *   readonly height: number
  *   toArrayBuffer(): ArrayBuffer
@@ -30,7 +30,9 @@ export interface PlatformSpec {
  * }
  * ```
  */
-export interface HybridObject<Platforms extends PlatformSpec> {
+export declare abstract class HybridObject<Platforms extends PlatformSpec> {
+  protected constructor()
+
   /**
    * Holds a type-name describing the native `HybridObject` instance.
    *

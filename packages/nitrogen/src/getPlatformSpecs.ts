@@ -1,7 +1,7 @@
 import type { PlatformSpec } from 'nitro-modules'
-import type { InterfaceDeclaration, Type, TypeAliasDeclaration } from 'ts-morph'
+import type { ClassDeclaration, Type } from 'ts-morph'
 import { Symbol } from 'ts-morph'
-import { getBaseTypes } from './utils.js'
+import { getBaseTypes, getDirectBaseTypes } from './utils.js'
 
 export type Platform = keyof Required<PlatformSpec>
 export type Language = Required<PlatformSpec>[keyof PlatformSpec]
@@ -93,7 +93,7 @@ function isDirectlyType(type: Type, name: string): boolean {
 }
 
 function extendsType(type: Type, name: string, recursive: boolean): boolean {
-  for (const base of getBaseTypes(type)) {
+  for (const base of getDirectBaseTypes(type)) {
     const isHybrid = isDirectlyType(base, name)
     if (isHybrid) {
       return true
@@ -120,13 +120,6 @@ export function extendsHybridObject(type: Type, recursive: boolean): boolean {
   return extendsType(type, 'HybridObject', recursive)
 }
 
-export function isHybridViewProps(type: Type): boolean {
-  return extendsType(type, 'HybridViewProps', true)
-}
-export function isHybridViewMethods(type: Type): boolean {
-  return extendsType(type, 'HybridViewMethods', true)
-}
-
 export function isHybridView(type: Type): boolean {
   // HybridViews are type aliases for `HybridView`, and `Props & Methods` are just intersected together.
   const unionTypes = type.getIntersectionTypes()
@@ -141,21 +134,23 @@ export function isHybridView(type: Type): boolean {
 export function isAnyHybridSubclass(type: Type): boolean {
   if (isDirectlyHybridObject(type)) return false
 
-  if (isHybridView(type)) return true
-
   if (extendsHybridObject(type, true)) return true
 
   return false
 }
 
 /**
- * If the given interface ({@linkcode declaration}) extends `HybridObject`,
+ * If the given class ({@linkcode declaration}) extends `HybridObject`,
  * this method returns the platforms it exists on.
  * If it doesn't extend `HybridObject`, this returns `undefined`.
  */
 export function getHybridObjectPlatforms(
-  declaration: InterfaceDeclaration | TypeAliasDeclaration
+  declaration: ClassDeclaration
 ): PlatformSpec {
+  const name = declaration.getName()
+  if (name == null) {
+    throw new Error('HybridObject classes must have a name.')
+  }
   const base = getBaseTypes(declaration.getType()).find((t) =>
     isDirectlyHybridObject(t)
   )
@@ -175,32 +170,9 @@ export function getHybridObjectPlatforms(
     // it uses `HybridObject` without generic arguments. We throw as we don't know what to generate.
     throw new Error(
       `HybridObject ${declaration.getName()} does not declare any platforms in the \`HybridObject\` type argument! ` +
-        `Pass at least one platform (and language) to \`interface ${declaration.getName()} extends HybridObject<{ ... }>\``
+        `Pass at least one platform (and language) to \`export declare class ${name} extends HybridObject<{ ... }>\``
     )
   }
 
-  return getPlatformSpec(declaration.getName(), platformSpecsArgument)
-}
-
-export function getHybridViewPlatforms(
-  view: InterfaceDeclaration | TypeAliasDeclaration
-): PlatformSpec {
-  const hybridViewTag = view
-    .getType()
-    .getIntersectionTypes()
-    .find((type) => type.getSymbol()?.getName() === 'HybridViewTag')
-  if (hybridViewTag == null) {
-    throw new Error(
-      `${view.getName()} looks like a HybridView, but doesn't contain HybridViewTag<...>!`
-    )
-  }
-
-  const platformSpecArg = hybridViewTag.getTypeArguments()[0]
-  if (platformSpecArg == null) {
-    throw new Error(
-      `${view.getName()} does not declare any platforms in HybridView<...>!`
-    )
-  }
-
-  return getPlatformSpec(view.getName(), platformSpecArg)
+  return getPlatformSpec(name, platformSpecsArgument)
 }

@@ -35,10 +35,6 @@ export function createSwiftHybridObject(
     protocolBaseClasses.push(`${baseName.HybridTSpec}_protocol`)
     classBaseClasses.push(`${baseName.HybridTSpec}_base`)
   }
-  if (spec.isHybridView) {
-    protocolBaseClasses.push('HybridView')
-  }
-
   const hasBaseClass = classBaseClasses.length > 0
   const baseMembers: string[] = []
   baseMembers.push(
@@ -132,10 +128,6 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
   ]
   const swiftTypes = types.map(wrapSwiftType)
   files.push(...swiftTypes.flatMap((type) => type.getExtraFiles()))
-
-  if (spec.isHybridView) {
-    throw new Error("HybridViews aren't supported yet!")
-  }
 
   return files
 }

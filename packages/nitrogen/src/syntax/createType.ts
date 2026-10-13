@@ -22,12 +22,11 @@ import { TupleType } from './types/TupleType.js'
 import {
   isAnyHybridSubclass,
   isDirectlyAnyHybridObject,
-  isHybridView,
   type Language,
 } from '../getPlatformSpecs.js'
 import { AnyHybridObjectType } from './types/AnyHybridObjectType.js'
 import { ErrorType } from './types/ErrorType.js'
-import { getBaseTypes, getHybridObjectNitroModuleConfig } from '../utils.js'
+import { getDirectBaseTypes, getHybridObjectNitroModuleConfig } from '../utils.js'
 import { DateType } from './types/DateType.js'
 import { NitroConfig } from '../config/NitroConfig.js'
 import { CustomType } from './types/CustomType.js'
@@ -48,7 +47,7 @@ import { NullType } from './types/NullType.js'
 import { UInt64Type } from './types/UInt64Type.js'
 
 function getHybridObjectName(type: TSMorphType): string {
-  const symbol = isHybridView(type) ? type.getAliasSymbol() : type.getSymbol()
+  const symbol = type.getSymbol()
   if (symbol == null) {
     throw new Error(
       `Cannot get name of \`${type.getText()}\` - symbol not found!`
@@ -397,7 +396,7 @@ export function createType(
     } else if (isAnyHybridSubclass(type)) {
       // It is another HybridObject being referenced!
       const typename = getHybridObjectName(type)
-      const baseTypes = getBaseTypes(type)
+      const baseTypes = getDirectBaseTypes(type)
         .filter((t) => isAnyHybridSubclass(t))
         .map((b) => createType(language, b, false))
       const baseHybrids = baseTypes.filter((b) => b instanceof HybridObjectType)

@@ -7,7 +7,7 @@ import type { Networking } from './Networking.nitro'
  * Connecting starts automatically. Call {@linkcode WebSocket.close} when finished.
  * A closed socket cannot be reopened; create another socket to reconnect.
  */
-export interface WebSocket extends HybridObject<{ ios: 'swift' }> {
+export declare class WebSocket extends HybridObject<{ ios: 'swift' }> {
   /**
    * Sends one text or binary message, waiting for the connection if it is still opening.
    * Resolves when the message is sent, not when the peer acknowledges it.
