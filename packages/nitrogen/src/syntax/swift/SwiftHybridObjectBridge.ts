@@ -23,14 +23,17 @@ export function createSwiftHybridObjectCxxBridge(
   const bridgeNames = getHybridObjectBridgeNames(type)
   const baseHybridObjects = type.baseTypes.map((base) => {
     const name = getHybridObjectName(base.hybridObjectName)
-    let cppName = name.HybridTSpecSwift
-    let cppHeaderName = `${cppName}.hpp`
-    let cppHeaderSpace: 'user' | 'system' = 'user'
+    const headerName = `${name.HybridTSpecSwift}.hpp`
+    let cppName: string
+    let cppHeaderName: string
     if (base.sourceConfig.isExternalConfig) {
-      cppName = base.sourceConfig.getCxxNamespace('c++', cppName)
-      cppHeaderName = `${base.sourceConfig.getIosModuleName()}/${cppHeaderName}`
-      cppHeaderSpace = 'system'
+      cppName = base.sourceConfig.getCxxNamespace('c++', name.HybridTSpecSwift)
+      cppHeaderName = `${base.sourceConfig.getIosModuleName()}/${headerName}`
+    } else {
+      cppName = name.HybridTSpecSwift
+      cppHeaderName = headerName
     }
+    const cppHeaderSpace = base.sourceConfig.isExternalConfig ? 'system' : 'user'
     const cppImport: SourceImport = {
       language: 'c++',
       declaration: { name: cppHeaderName, space: cppHeaderSpace },
@@ -39,9 +42,11 @@ export function createSwiftHybridObjectCxxBridge(
   })
   const baseHybridObject = baseHybridObjects[0]
   const hasBase = baseHybridObjects.length > 0
-  let swiftSuperclass = ''
+  let swiftSuperclass: string
   if (baseHybridObject != null) {
     swiftSuperclass = `: ${baseHybridObject.name.HybridTSpecCxx}`
+  } else {
+    swiftSuperclass = ''
   }
   const cppBaseImports = getImportsCode(
     baseHybridObjects.map((base) => base.cppImport)

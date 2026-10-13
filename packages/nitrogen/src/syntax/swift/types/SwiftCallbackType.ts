@@ -298,9 +298,11 @@ withSwiftResult<${returnType}>([&](void* result) {
 })
 `.trim()
     }
-    let resultType = syncResultType
+    let resultType: string
     if (this.needsResultPointer) {
       resultType = `Result<${returnType}>`
+    } else {
+      resultType = syncResultType
     }
     const pointerParameters = this.parameters.filter((p) => !p.canImportFromCpp)
     const needsParameterPointers = pointerParameters.length > 0
