@@ -11,4 +11,5 @@ export type {
   KotlinHybridObjectImplementation,
 } from './HybridObjectPlatformOptions'
 export * from './NitroModules'
+export * from './NitroModulesProxy'
 export * from './Int64'

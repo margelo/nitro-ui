@@ -7,6 +7,7 @@
 
 #include <NitroModulesCxx/HybridClassRegistry.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
+#include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <cassert>
 
@@ -15,6 +16,7 @@ namespace margelo::nitro {
 std::unordered_map<std::string, std::shared_ptr<const HybridClass>>& HybridClassRegistry::getRegistry() {
   static std::unordered_map<std::string, std::shared_ptr<const HybridClass>> classes = {
     {"HybridObject", HybridObject::HybridClass::get()},
+    {"NitroModulesProxy", HybridNitroModulesProxy::HybridClass::get()},
   };
   return classes;
 }

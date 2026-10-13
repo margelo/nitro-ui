@@ -31,6 +31,24 @@ together per runtime. `getOrCreateJSClass(runtime)` returns both objects as a
 `JSClass`. JavaScript `instanceof`, static inheritance, and instance prototype
 chains use those objects.
 
+## Nitro Modules proxy
+
+`NitroModules` is the singleton installed by the native runtime. Use it to look up
+HybridObject classes and call the instance methods. `NitroModulesProxy` exports
+its native class with a private constructor, so JavaScript cannot create another
+proxy.
+
+```ts
+import { NitroModules, NitroModulesProxy } from 'nitro-modules'
+
+NitroModules instanceof NitroModulesProxy // true
+NitroModules.constructor === NitroModulesProxy // true
+NitroModules.getHybridClass('NitroModulesProxy') === NitroModulesProxy // true
+NitroModules.getHybridClass('Performance')
+```
+
+Native installation must finish before importing `nitro-modules`.
+
 ## C++ conversion concepts
 
 Include `<NitroModulesCxx/JSIConverter.hpp>` to use the converters and their C++20

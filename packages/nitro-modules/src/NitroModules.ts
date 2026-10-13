@@ -1,3 +1,8 @@
-import type { NitroModulesProxy } from "./NitroModulesProxy";
+import type { NitroModulesProxy } from './NitroModulesProxy'
 
-export const NitroModules = globalThis.NitroModulesProxy as NitroModulesProxy
+const proxy = globalThis.NitroModulesProxy
+if (proxy == null) {
+  throw new Error('Nitro Modules must be installed before importing nitro-modules.')
+}
+
+export const NitroModules: NitroModulesProxy = proxy

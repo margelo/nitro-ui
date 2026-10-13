@@ -22,7 +22,7 @@ public:
   /** Register the same descriptor returned by instances of this type. */
   static void registerHybridClass(const std::shared_ptr<const HybridClass>& hybridClass);
 
-  /** The built-in HybridObject type is always available and has no public constructor. */
+  /** The built-in HybridObject and NitroModulesProxy types have no public constructors. */
   static jsi::Function getHybridClass(jsi::Runtime& runtime, const std::string& name);
 
   static bool hasHybridClass(const std::string& name);

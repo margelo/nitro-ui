@@ -1,13 +1,20 @@
 import type { HybridObject } from './HybridObject'
 import type { BoxedHybridObject } from './BoxedHybridObject'
+import { NitroModules } from './NitroModules'
 
 /**
- * The Proxy class that acts as a main entry point for Nitro Modules in React Native.
+ * The native class of the {@linkcode NitroModules} singleton.
+ * Native installation creates the instance before JavaScript runs.
  *
- * This is a `HybridObject` on the native side as well, and is expected to be
- * installed into the runtime's `global` via the NativeModule/TurboModule's `install()` function.
+ * @example
+ * ```ts
+ * import { NitroModules, NitroModulesProxy } from 'nitro-modules'
+ *
+ * NitroModules instanceof NitroModulesProxy // true
+ * NitroModules.getHybridClass('Performance')
+ * ```
  */
-export declare class NitroModulesProxy extends HybridObject {
+declare class NitroModulesProxy extends HybridObject {
   /**
    * The native runtime creates this singleton during installation.
    */
@@ -103,3 +110,9 @@ export declare class NitroModulesProxy extends HybridObject {
    */
   debug_getTotalAllocatedHybridObjects(): number
 }
+
+type NativeNitroModulesProxy = NitroModulesProxy
+const NativeNitroModulesProxy: typeof NitroModulesProxy =
+  NitroModules.getHybridClass('NitroModulesProxy')
+
+export { NativeNitroModulesProxy as NitroModulesProxy }
