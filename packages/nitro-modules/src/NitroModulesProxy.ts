@@ -14,18 +14,15 @@ export declare class NitroModulesProxy extends HybridObject {
   private constructor()
 
   /**
-   * Create a new instance of the `HybridObject` {@linkcode T}.
-   *
-   * {@linkcode T} has to be registered beforehand under the name {@linkcode name}
-   * in the native Nitro Modules `HybridObjectRegistry`.
-   *
-   * @param name The name of the `HybridObject` under which it was registered at.
-   * @returns An instance of {@linkcode T}
-   * @throws an Error if {@linkcode T} has not been registered under the name {@linkcode name}.
+   * Returns the registered class and its shared prototype in this runtime.
+   * Nitrogen's generated exports provide the class type automatically.
+   * Classes without a public constructor can still be used with `instanceof`.
    */
-  createHybridObject<T extends HybridObject>(name: string): T
+  getHybridClass<T extends { readonly prototype: HybridObject }>(
+    name: string
+  ): T
   /**
-   * Returns whether a HybridObject under the given {@linkcode name} is registered, or not.
+   * Returns whether a HybridObject class is registered under the given {@linkcode name}.
    */
   hasHybridObject(name: string): boolean
   /**
@@ -33,7 +30,7 @@ export declare class NitroModulesProxy extends HybridObject {
    */
   isHybridObject(object: object): object is HybridObject
   /**
-   * Get a list of all registered Hybrid Objects.
+   * Gets the names of all registered HybridObject classes.
    */
   getAllHybridObjectNames(): string[]
 
@@ -62,7 +59,9 @@ export declare class NitroModulesProxy extends HybridObject {
    *
    * @example
    * ```ts
-   * const something = NitroModules.createHybridObject<Something>('Something')
+   * import { Something } from './Something.nitro'
+   *
+   * const something = new Something()
    * const boxed = NitroModules.box(something)
    * const context = Worklets.createContext('DummyContext')
    * context.runAsync(() => {

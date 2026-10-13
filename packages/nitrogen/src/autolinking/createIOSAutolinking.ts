@@ -1,6 +1,6 @@
 import type { Autolinking } from './Autolinking.js'
 import type { SourceFile } from '../syntax/SourceFile.js'
-import { createHybridObjectIntializer } from './ios/createHybridObjectInitializer.js'
+import { createHybridObjectInitializer } from './ios/createHybridObjectInitializer.js'
 import { createSwiftCxxBridge } from './ios/createSwiftCxxBridge.js'
 import { createSwiftUmbrellaHeader } from './ios/createSwiftUmbrellaHeader.js'
 import { NitroConfig } from '../config/NitroConfig.js'
@@ -23,7 +23,7 @@ export function createIOSAutolinking(specs: HybridObjectSpec[]): IOSAutolinking 
     swiftTypes,
     moduleDependencies
   )
-  const hybridObjectInitializer = createHybridObjectIntializer()
+  const hybridObjectInitializer = createHybridObjectInitializer(specs)
   const swiftBridgeModuleMap: SourceFile = {
     name: 'module.modulemap',
     language: 'c++',

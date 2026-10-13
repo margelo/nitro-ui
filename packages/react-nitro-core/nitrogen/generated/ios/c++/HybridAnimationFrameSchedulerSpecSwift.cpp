@@ -44,6 +44,21 @@ namespace margelo::nitro::core {
     }
   }
 
+  // Constructor
+
+  std::shared_ptr<HybridAnimationFrameSchedulerSpec> HybridAnimationFrameSchedulerSpecSwift::__constructor() {
+    auto __result = __constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>, ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx HybridAnimationFrameSchedulerSpecSwift::__constructor_Swift() {
+    auto __result = ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::__constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const Prototype>& HybridAnimationFrameSchedulerSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridAnimationFrameSchedulerSpecSwift>(
       HybridObject::HybridPrototype::get(),

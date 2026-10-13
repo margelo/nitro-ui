@@ -13,6 +13,8 @@ import { iOS, type HybridObject } from 'nitro-modules'
   },
 })
 export declare class Logger extends HybridObject {
+  public constructor()
+
   /** Writes a debug message. */
   debug(message: string): void
 

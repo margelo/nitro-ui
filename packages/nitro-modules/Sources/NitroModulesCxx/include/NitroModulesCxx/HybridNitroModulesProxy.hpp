@@ -34,7 +34,7 @@ public:
 
 public:
   // Hybrid Object Registry
-  std::shared_ptr<HybridObject> createHybridObject(const std::string& name);
+  jsi::Value getHybridClass(jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t count);
   bool hasHybridObject(const std::string& name);
   std::vector<std::string> getAllHybridObjectNames();
 

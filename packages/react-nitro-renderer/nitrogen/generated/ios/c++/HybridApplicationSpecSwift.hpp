@@ -66,6 +66,9 @@ namespace margelo::nitro::renderer {
     void registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     void reloadRuntime() override;
     void reloadRuntime_Swift();
+    // Constructor
+    static std::shared_ptr<HybridApplicationSpec> __constructor();
+    static ReactNitroRenderer::HybridApplicationSpec_cxx __constructor_Swift();
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

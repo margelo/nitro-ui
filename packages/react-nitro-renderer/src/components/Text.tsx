@@ -1,8 +1,7 @@
-import { uiManager } from "../UIManager";
+import { Label } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { ViewProps } from "./View";
-import type { Label } from "../specs/Label.nitro";
 
 export type TextProps = Omit<ViewProps, "children"> &
   Pick<Label, "text"> & {
@@ -11,7 +10,7 @@ export type TextProps = Omit<ViewProps, "children"> &
 
 export const Text = registerView(
   "Text",
-  () => uiManager.createLabel(),
+  () => new Label(),
   {
     ...viewPropsSetters,
     text: (view, newText) => {

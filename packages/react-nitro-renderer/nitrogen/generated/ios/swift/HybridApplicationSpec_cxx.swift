@@ -160,4 +160,15 @@ open class HybridApplicationSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  // Constructor
+
+  public static func __constructor() -> bridge.Result_void_ {
+    do {
+      let value = try HybridApplicationSpecImplementation()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
 }

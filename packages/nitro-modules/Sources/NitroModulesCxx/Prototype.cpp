@@ -79,10 +79,7 @@ jsi::Value Prototype::getObject(jsi::Runtime& runtime) const {
                                         });
 #endif
 
-  // Freeze the completed instance prototype in debug builds.
-#ifdef NITRO_DEBUG
-  CommonGlobals::Object::freeze(runtime, object);
-#endif
+  // The class registry installs prototype.constructor lazily, so this object cannot be frozen here.
 
   // 8. Throw it into our cache so the next lookup can be cached and therefore faster
   // Clone the JSI handle for the caller, then move the original into the cache.

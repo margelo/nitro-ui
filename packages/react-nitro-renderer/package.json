@@ -7,6 +7,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./hybrids": {
+      "types": "./src/hybrids.ts",
+      "default": "./src/hybrids.ts"
     }
   },
   "devDependencies": {

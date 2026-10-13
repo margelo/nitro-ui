@@ -1,4 +1,4 @@
-import { iOS } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-modules'
 import type { View } from './View.nitro'
 
 @iOS({
@@ -8,5 +8,7 @@ import type { View } from './View.nitro'
   },
 })
 export declare class Label extends View {
+  public constructor()
+
   text?: string
 }

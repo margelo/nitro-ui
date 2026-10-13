@@ -46,6 +46,21 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
   }
 
+  // Constructor
+
+  std::shared_ptr<HybridUIManagerSpec> HybridUIManagerSpecSwift::__constructor() {
+    auto __result = __constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpec>, ReactNitroRenderer::HybridUIManagerSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::HybridUIManagerSpec_cxx HybridUIManagerSpecSwift::__constructor_Swift() {
+    auto __result = ReactNitroRenderer::HybridUIManagerSpec_cxx::__constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const Prototype>& HybridUIManagerSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridUIManagerSpecSwift>(
       HybridObject::HybridPrototype::get(),

@@ -42,6 +42,21 @@ namespace margelo::nitro::core {
     return std::move(__result.value());
   }
 
+  // Constructor
+
+  std::shared_ptr<HybridPerformanceSpec> HybridPerformanceSpecSwift::__constructor() {
+    auto __result = __constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridPerformanceSpec>, ReactNitroCore::HybridPerformanceSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroCore::HybridPerformanceSpec_cxx HybridPerformanceSpecSwift::__constructor_Swift() {
+    auto __result = ReactNitroCore::HybridPerformanceSpec_cxx::__constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const Prototype>& HybridPerformanceSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridPerformanceSpecSwift>(
       HybridObject::HybridPrototype::get(),

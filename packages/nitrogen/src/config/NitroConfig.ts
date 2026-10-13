@@ -1,12 +1,7 @@
 import chalk from 'chalk'
 import { readUserConfig } from './getConfig.js'
 import { ANDROID_BASE_NAMESPACE, CXX_BASE_NAMESPACE } from './namespaces.js'
-import type {
-  AutolinkingAndroidImplementation,
-  AutolinkingIOSImplementation,
-  AutolinkingPlatformImplementation,
-  NitroUserConfig,
-} from './NitroUserConfig.js'
+import type { NitroUserConfig } from './NitroUserConfig.js'
 
 /**
  * Represents the properly parsed `nitro.json` config of the current executing directory.
@@ -102,57 +97,6 @@ export class NitroConfig {
   getAndroidPackageDirectory(...subPackage: string[]): string[] {
     const userPackage = this.config.android.androidNamespace
     return [...ANDROID_BASE_NAMESPACE, ...userPackage, ...subPackage]
-  }
-
-  /**
-   * Get the autolinking configuration of all HybridObjects.
-   * Those will be generated and default-constructed.
-   */
-  getAutolinkedHybridObjects(): NitroUserConfig['autolinking'] {
-    return this.config.autolinking
-  }
-
-  getPlatformAutolinkedImplementation(
-    hybridObjectName: string,
-    platform: string
-  ): AutolinkingPlatformImplementation | undefined {
-    const objectConfig = this.config.autolinking[hybridObjectName]
-    if (objectConfig == null) {
-      return undefined
-    }
-
-    // "all" applies to every platform and should automatically include
-    // future platforms without having to expand explicit key lists here.
-    if (objectConfig.all != null) {
-      return objectConfig.all
-    }
-    return objectConfig[platform]
-  }
-
-  getIosAutolinkedImplementation(
-    hybridObjectName: string
-  ): AutolinkingIOSImplementation | undefined {
-    const objectConfig = this.config.autolinking[hybridObjectName]
-    if (objectConfig == null) {
-      return undefined
-    }
-    if (objectConfig.all != null) {
-      return objectConfig.all
-    }
-    return objectConfig.ios
-  }
-
-  getAndroidAutolinkedImplementation(
-    hybridObjectName: string
-  ): AutolinkingAndroidImplementation | undefined {
-    const objectConfig = this.config.autolinking[hybridObjectName]
-    if (objectConfig == null) {
-      return undefined
-    }
-    if (objectConfig.all != null) {
-      return objectConfig.all
-    }
-    return objectConfig.android
   }
 
   /**

@@ -12,26 +12,6 @@
     ],
     "androidCxxLibName": "ReactNitroRenderer"
   },
-  "autolinking": {
-    "Application": {
-      "ios": {
-        "implementationClassName": "HybridApplication",
-        "language": "swift"
-      }
-    },
-    "UIManager": {
-      "ios": {
-        "implementationClassName": "HybridUIManager",
-        "language": "swift"
-      }
-    },
-    "Label": {
-      "ios": {
-        "implementationClassName": "HybridLabel",
-        "language": "swift"
-      }
-    }
-  },
   "ignorePaths": [
     "**/node_modules",
     "**/.build",

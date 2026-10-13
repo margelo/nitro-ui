@@ -37,6 +37,21 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  // Constructor
+
+  std::shared_ptr<HybridLabelSpec> HybridLabelSpecSwift::__constructor() {
+    auto __result = __constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>, ReactNitroRenderer::HybridLabelSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::HybridLabelSpec_cxx HybridLabelSpecSwift::__constructor_Swift() {
+    auto __result = ReactNitroRenderer::HybridLabelSpec_cxx::__constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const Prototype>& HybridLabelSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridLabelSpecSwift>(
       HybridViewSpecSwift::HybridPrototype::get(),

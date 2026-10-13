@@ -55,7 +55,6 @@ let package = Package(
             sources: [
                 "Sources/ReactNitroNetworking",
                 "nitrogen/generated/ios/swift",
-                "nitrogen/generated/ios/ReactNitroNetworkingAutolinking.swift",
             ],
             cxxSettings: [
                 .define("NDEBUG", .when(configuration: .release)),

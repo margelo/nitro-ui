@@ -63,6 +63,9 @@ namespace margelo::nitro::renderer {
     void setText(const std::optional<std::string>& text) override;
     void setText_Swift(const swift::Optional<swift::String>& text);
     // Methods
+    // Constructor
+    static std::shared_ptr<HybridLabelSpec> __constructor();
+    static ReactNitroRenderer::HybridLabelSpec_cxx __constructor_Swift();
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

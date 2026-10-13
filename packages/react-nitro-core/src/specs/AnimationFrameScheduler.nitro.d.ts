@@ -12,6 +12,8 @@ import { iOS, type HybridObject } from 'nitro-modules'
   },
 })
 export declare class AnimationFrameScheduler extends HybridObject {
+  public constructor()
+
   /**
    * Schedules a callback once on an upcoming display refresh.
    * The timestamp is monotonic milliseconds since this scheduler was created.

@@ -12,32 +12,6 @@
     ],
     "androidCxxLibName": "ReactNitroCore"
   },
-  "autolinking": {
-    "Logger": {
-      "ios": {
-        "implementationClassName": "HybridLogger",
-        "language": "swift"
-      }
-    },
-    "Performance": {
-      "ios": {
-        "implementationClassName": "HybridPerformance",
-        "language": "swift"
-      }
-    },
-    "Timers": {
-      "ios": {
-        "implementationClassName": "HybridTimers",
-        "language": "swift"
-      }
-    },
-    "AnimationFrameScheduler": {
-      "ios": {
-        "implementationClassName": "HybridAnimationFrameScheduler",
-        "language": "swift"
-      }
-    }
-  },
   "ignorePaths": [
     "**/node_modules",
     "**/.build",

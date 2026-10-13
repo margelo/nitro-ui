@@ -2,7 +2,6 @@ export * from './AnyHybridObject'
 export * from './AnyJSON'
 export * from './BoxedHybridObject'
 export * from './CustomType'
-export * from './getHybridObjectConstructor'
 export * from './HybridObject'
 export type {
   HybridObjectPlatformOptions,

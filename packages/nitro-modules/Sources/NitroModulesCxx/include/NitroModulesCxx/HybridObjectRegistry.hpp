@@ -8,46 +8,44 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <functional>
 #include <string>
+#include <optional>
+#include <unordered_map>
+#include <vector>
 
 namespace margelo::nitro {
 
 /**
- * A registry that holds initializers for HybridObjects.
- * This will be used to initialize them from JS using `NitroModules.createHybridObject<T>(name)`.
+ * Registers native HybridObject classes, their shared prototypes, constructors, and static methods.
+ * JavaScript accesses each class through `NitroModules.getHybridClass(name)`.
  */
 class HybridObjectRegistry {
 public:
   HybridObjectRegistry() = delete;
 
 public:
-  using HybridObjectConstructorFn = std::function<std::shared_ptr<HybridObject>()>;
+  /**
+   * Register a class independently of whether JavaScript may construct it.
+   * Use the same descriptor returned by instances of the registered class.
+   */
+  static void registerHybridClass(const std::string& name, const std::shared_ptr<const Prototype>& prototype,
+                                  std::optional<HybridFunction> constructor = std::nullopt,
+                                  std::vector<HybridFunction> staticMethods = {});
+
+  /** The built-in HybridObject class is always available and has no public constructor. */
+  static jsi::Function getHybridClass(jsi::Runtime& runtime, const std::string& name);
 
 public:
-  /**
-   * Registers the given HybridObject in the `HybridObjectRegistry`.
-   * It will be uniquely identified via its `hybridObjectName`, and can be initialized from
-   * JS using `NitroModules.createHybridObject<T>(name)` - which will call the `constructorFn` here.
-   */
-  static void registerHybridObjectConstructor(const std::string& hybridObjectName, HybridObjectConstructorFn&& constructorFn);
-
-  /**
-   * Unregisters a Hybrid Object with the given `hybridObjectName`.
-   * It is recommended to not use this method, as this makes HybridObject constructors unpredictable from JS.
-   */
-  static void unregisterHybridObjectConstructor(const std::string& hybridObjectName);
-
-  static std::shared_ptr<HybridObject> createHybridObject(const std::string& hybridObjectName);
   static bool hasHybridObject(const std::string& hybridObjectName);
   static std::vector<std::string> getAllHybridObjectNames();
 
 private:
-  static std::unordered_map<std::string, HybridObjectConstructorFn>& getRegistry();
-  static std::string getAllRegisteredHybridObjectNamesToString();
-
-private:
-  static constexpr auto TAG = "HybridObjectRegistry";
+  struct HybridClass {
+    std::shared_ptr<const Prototype> prototype;
+    std::optional<HybridFunction> constructor;
+    std::vector<HybridFunction> staticMethods;
+  };
+  static std::unordered_map<std::string, HybridClass>& getClassRegistry();
 };
 
 } // namespace margelo::nitro

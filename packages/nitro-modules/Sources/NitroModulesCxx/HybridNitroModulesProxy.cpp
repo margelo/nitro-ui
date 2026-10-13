@@ -16,7 +16,7 @@ const std::shared_ptr<const Prototype>& HybridNitroModulesProxy::HybridPrototype
   static const auto prototype = Prototype::create<HybridNitroModulesProxy>(
     HybridObject::HybridPrototype::get(),
     [](Prototype& prototype) {
-      prototype.registerHybridMethod("createHybridObject", &HybridNitroModulesProxy::createHybridObject);
+      prototype.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClass);
       prototype.registerHybridMethod("hasHybridObject", &HybridNitroModulesProxy::hasHybridObject);
       prototype.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
       prototype.registerHybridMethod("getAllHybridObjectNames", &HybridNitroModulesProxy::getAllHybridObjectNames);
@@ -37,8 +37,11 @@ const std::shared_ptr<const Prototype>& HybridNitroModulesProxy::HybridPrototype
 }
 
 // Hybrid Object Registry
-std::shared_ptr<HybridObject> HybridNitroModulesProxy::createHybridObject(const std::string& name) {
-  return HybridObjectRegistry::createHybridObject(name);
+jsi::Value HybridNitroModulesProxy::getHybridClass(jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t count) {
+  if (count != 1 || !args[0].isString()) {
+    throw jsi::JSError(runtime, "NitroModules.getHybridClass(name) expects one string argument.");
+  }
+  return HybridObjectRegistry::getHybridClass(runtime, args[0].getString(runtime).utf8(runtime));
 }
 
 bool HybridNitroModulesProxy::hasHybridObject(const std::string& name) {

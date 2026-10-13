@@ -12,14 +12,6 @@
     ],
     "androidCxxLibName": "ReactNitroNetworking"
   },
-  "autolinking": {
-    "Networking": {
-      "ios": {
-        "implementationClassName": "HybridNetworking",
-        "language": "swift"
-      }
-    }
-  },
   "ignorePaths": [
     "**/node_modules",
     "**/.build",

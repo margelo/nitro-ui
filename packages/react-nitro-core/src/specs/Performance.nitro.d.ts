@@ -11,6 +11,8 @@ import { iOS, type HybridObject } from 'nitro-modules'
   },
 })
 export declare class Performance extends HybridObject {
+  public constructor()
+
   /**
    * This object's creation time, in milliseconds since the Unix epoch.
    * Remains fixed even if the system clock changes.

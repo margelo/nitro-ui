@@ -7,45 +7,50 @@
 
 #include "ReactNitroCoreAutolinking.hpp"
 #include <NitroModulesCxx/HybridObjectRegistry.hpp>
-#include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
 #include <type_traits>
 
-#include "HybridLoggerSpecSwift.hpp"
-#include "HybridPerformanceSpecSwift.hpp"
-#include "HybridTimersSpecSwift.hpp"
+#include "HybridAnimationFrameSchedulerSpec.hpp"
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include "HybridLoggerSpec.hpp"
+#include "HybridLoggerSpecSwift.hpp"
+#include "HybridPerformanceSpec.hpp"
+#include "HybridPerformanceSpecSwift.hpp"
+#include "HybridTimersSpec.hpp"
+#include "HybridTimersSpecSwift.hpp"
 
 namespace margelo::nitro::core {
-  void registerHybridObjectConstructors() {
+
+
+  void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::core;
 
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "Logger",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridLoggerSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createLogger();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass(
+      "AnimationFrameScheduler", HybridAnimationFrameSchedulerSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("AnimationFrameScheduler", &HybridAnimationFrameSchedulerSpecSwift::__constructor_Swift),
+      {
+
       }
     );
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "Performance",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridPerformanceSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createPerformance();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass(
+      "Logger", HybridLoggerSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("Logger", &HybridLoggerSpecSwift::__constructor_Swift),
+      {
+
       }
     );
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "Timers",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridTimersSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createTimers();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass(
+      "Performance", HybridPerformanceSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("Performance", &HybridPerformanceSpecSwift::__constructor_Swift),
+      {
+
       }
     );
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "AnimationFrameScheduler",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridAnimationFrameSchedulerSpec> hybridObject = ReactNitroCore::ReactNitroCoreAutolinking::createAnimationFrameScheduler();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass(
+      "Timers", HybridTimersSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("Timers", &HybridTimersSpecSwift::__constructor_Swift),
+      {
+
       }
     );
   }

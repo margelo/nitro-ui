@@ -7,38 +7,57 @@
 
 #include "ReactNitroRendererAutolinking.hpp"
 #include <NitroModulesCxx/HybridObjectRegistry.hpp>
-#include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
 #include <type_traits>
 
+#include "HybridApplicationSpec.hpp"
 #include "HybridApplicationSpecSwift.hpp"
-#include "HybridUIManagerSpecSwift.hpp"
+#include "HybridLabelSpec.hpp"
 #include "HybridLabelSpecSwift.hpp"
+#include "HybridScreenSpec.hpp"
+#include "HybridScreenSpecSwift.hpp"
+#include "HybridUIManagerSpec.hpp"
+#include "HybridUIManagerSpecSwift.hpp"
+#include "HybridViewSpec.hpp"
+#include "HybridViewSpecSwift.hpp"
+#include "HybridViewControllerSpec.hpp"
+#include "HybridViewControllerSpecSwift.hpp"
+#include "HybridWindowSpec.hpp"
+#include "HybridWindowSpecSwift.hpp"
+#include "HybridWindowSceneSpec.hpp"
+#include "HybridWindowSceneSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
-  void registerHybridObjectConstructors() {
+
+
+  void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "Application",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridApplicationSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createApplication();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass(
+      "Application", HybridApplicationSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("Application", &HybridApplicationSpecSwift::__constructor_Swift),
+      {
+
       }
     );
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "UIManager",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridUIManagerSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createUIManager();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass(
+      "Label", HybridLabelSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("Label", &HybridLabelSpecSwift::__constructor_Swift),
+      {
+
       }
     );
-    HybridObjectRegistry::registerHybridObjectConstructor(
-      "Label",
-      []() -> std::shared_ptr<HybridObject> {
-        std::shared_ptr<HybridLabelSpec> hybridObject = ReactNitroRenderer::ReactNitroRendererAutolinking::createLabel();
-        return hybridObject;
+    HybridObjectRegistry::registerHybridClass("Screen", HybridScreenSpecSwift::HybridPrototype::get());
+    HybridObjectRegistry::registerHybridClass(
+      "UIManager", HybridUIManagerSpecSwift::HybridPrototype::get(),
+      HybridFunction::createStaticHybridFunction("UIManager", &HybridUIManagerSpecSwift::__constructor_Swift),
+      {
+
       }
     );
+    HybridObjectRegistry::registerHybridClass("View", HybridViewSpecSwift::HybridPrototype::get());
+    HybridObjectRegistry::registerHybridClass("ViewController", HybridViewControllerSpecSwift::HybridPrototype::get());
+    HybridObjectRegistry::registerHybridClass("Window", HybridWindowSpecSwift::HybridPrototype::get());
+    HybridObjectRegistry::registerHybridClass("WindowScene", HybridWindowSceneSpecSwift::HybridPrototype::get());
   }
 } // namespace margelo::nitro::renderer

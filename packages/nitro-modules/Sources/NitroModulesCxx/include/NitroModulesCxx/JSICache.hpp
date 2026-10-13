@@ -70,6 +70,9 @@ private:
   // Keeping the map here releases its entries with the Runtime, while makeShared()
   // registers each handle in _objectCache so teardown also invalidates external borrowers.
   std::unordered_map<std::type_index, BorrowingReference<jsi::Object>> _prototypeCache;
+  // Reuse constructors by registered class name.
+  // makeShared() also adds weak handles to _functionCache for runtime teardown.
+  std::unordered_map<std::string, BorrowingReference<jsi::Function>> _hybridClassCache;
 
 private:
   static inline std::unordered_map<jsi::Runtime*, std::weak_ptr<JSICache>> _globalCache;
@@ -98,7 +101,14 @@ public:
     _strongCache->_prototypeCache.insert_or_assign(type, makeShared(std::move(prototype)));
   }
 
+  BorrowingReference<jsi::Function> getHybridClass(const std::string& name) const {
+    auto entry = _strongCache->_hybridClassCache.find(name);
+    return entry == _strongCache->_hybridClassCache.end() ? BorrowingReference<jsi::Function>() : entry->second;
+  }
 
+  void setHybridClass(const std::string& name, jsi::Function&& constructor) {
+    _strongCache->_hybridClassCache.insert_or_assign(name, makeShared(std::move(constructor)));
+  }
 
   BorrowingReference<jsi::Value> makeShared(jsi::Value&& value) {
     BorrowingReference<jsi::Value> owning(new jsi::Value(std::move(value)));

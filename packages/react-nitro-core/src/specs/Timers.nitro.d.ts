@@ -12,6 +12,8 @@ import { iOS, type HybridObject } from 'nitro-modules'
   },
 })
 export declare class Timers extends HybridObject {
+  public constructor()
+
   /**
    * Schedules a callback once after `ms` milliseconds.
    * Non-finite, negative, or greater-than-32-bit delays become zero.

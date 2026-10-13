@@ -9,6 +9,8 @@ import type { Label } from './Label.nitro'
   },
 })
 export declare class UIManager extends HybridObject {
-    createView(): View
-    createLabel(): Label
+  public constructor()
+
+  createView(): View
+  createLabel(): Label
 }

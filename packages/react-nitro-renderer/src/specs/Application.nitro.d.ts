@@ -12,6 +12,8 @@ import type { ViewController } from './ViewController.nitro'
   },
 })
 export declare class Application extends HybridObject {
+  public constructor()
+
   createViewController(): ViewController
   createWindow(scene: WindowScene, viewController: ViewController): Window
   registerRoot(onSceneCreated: (scene: WindowScene) => Window): void

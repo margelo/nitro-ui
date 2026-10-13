@@ -7,99 +7,114 @@
 
 #include <NitroModulesCxx/HybridObjectRegistry.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
-#include <NitroModulesCxx/NitroLogger.hpp>
-#include <numeric>
+#include <NitroModulesCxx/CommonGlobals.hpp>
+#include <unordered_set>
 
 namespace margelo::nitro {
 
-std::unordered_map<std::string, HybridObjectRegistry::HybridObjectConstructorFn>& HybridObjectRegistry::getRegistry() {
-  static std::unordered_map<std::string, HybridObjectRegistry::HybridObjectConstructorFn> _constructorsMap;
-  return _constructorsMap;
+std::unordered_map<std::string, HybridObjectRegistry::HybridClass>& HybridObjectRegistry::getClassRegistry() {
+  static std::unordered_map<std::string, HybridClass> classes = {
+    {"HybridObject", HybridClass{HybridObject::HybridPrototype::get(), std::nullopt, {}}},
+  };
+  return classes;
+}
+
+void HybridObjectRegistry::registerHybridClass(const std::string& name, const std::shared_ptr<const Prototype>& prototype,
+                                               std::optional<HybridFunction> constructor, std::vector<HybridFunction> staticMethods) {
+#ifdef NITRO_DEBUG
+  if (getClassRegistry().contains(name)) {
+    throw std::runtime_error("HybridClass \"" + name + "\" is already registered.");
+  }
+  if (prototype == nullptr) {
+    throw std::invalid_argument("Cannot register HybridClass \"" + name + "\" without a prototype.");
+  }
+  for (const auto& [registeredName, definition] : getClassRegistry()) {
+    if (definition.prototype == prototype) {
+      throw std::runtime_error("Cannot register HybridClass \"" + name + "\" - its prototype is already registered as \"" + registeredName + "\".");
+    }
+  }
+  std::unordered_set<std::string> methodNames;
+  for (const auto& method : staticMethods) {
+    const auto& methodName = method.getName();
+    if (methodName == "prototype" || methodName == "name" || methodName == "length" || methodName == "caller" || methodName == "arguments") {
+      throw std::invalid_argument("Cannot register static method \"" + name + "." + methodName + "\" - this name is reserved by JavaScript functions.");
+    }
+    if (!methodNames.insert(methodName).second) {
+      throw std::invalid_argument("Static method \"" + name + "." + methodName + "\" is registered more than once.");
+    }
+  }
+#endif
+  getClassRegistry().try_emplace(name, HybridClass{prototype, std::move(constructor), std::move(staticMethods)});
+}
+
+jsi::Function HybridObjectRegistry::getHybridClass(jsi::Runtime& runtime, const std::string& name) {
+  {
+    auto cache = JSICache::getOrCreateCache(runtime);
+    auto cached = cache.getHybridClass(name);
+    if (cached != nullptr) {
+      return jsi::Value(runtime, *cached).asObject(runtime).asFunction(runtime);
+    }
+  }
+  auto entry = getClassRegistry().find(name);
+  if (entry == getClassRegistry().end()) {
+    throw jsi::JSError(runtime, "HybridClass \"" + name + "\" is not registered. Regenerate Nitrogen bindings and rebuild the native app.");
+  }
+  const HybridClass& definition = entry->second;
+  jsi::HostFunctionType construct;
+  size_t argumentCount = 0;
+  if (definition.constructor.has_value()) {
+    construct = definition.constructor->getHostFunction();
+    argumentCount = definition.constructor->getParamCount();
+  } else {
+    construct = [name](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value*, size_t) -> jsi::Value {
+      throw jsi::JSError(runtime, "HybridClass \"" + name + "\" has no public constructor.");
+    };
+  }
+  auto constructor = jsi::Function::createFromHostFunction(runtime, PropNameIDCache::get(runtime, name),
+                                                           static_cast<unsigned int>(argumentCount), std::move(construct));
+  auto prototype = definition.prototype->getObject(runtime);
+  CommonGlobals::Object::defineProperty(runtime, constructor, "prototype", PlainPropertyDescriptor{
+    .configurable = false, .enumerable = false, .value = jsi::Value(runtime, prototype), .writable = false,
+  });
+  CommonGlobals::Object::defineProperty(runtime, prototype, "constructor", PlainPropertyDescriptor{
+    .configurable = false, .enumerable = false, .value = jsi::Value(runtime, constructor), .writable = false,
+  });
+  for (const auto& method : definition.staticMethods) {
+    CommonGlobals::Object::defineProperty(runtime, constructor, method.getName().c_str(), PlainPropertyDescriptor{
+      .configurable = false, .enumerable = false, .value = method.toJSFunction(runtime), .writable = false,
+    });
+  }
+  if (definition.prototype->hasBase()) {
+    const auto& base = definition.prototype->getBase();
+    for (const auto& [baseName, baseDefinition] : getClassRegistry()) {
+      if (baseDefinition.prototype == base) {
+        auto baseConstructor = getHybridClass(runtime, baseName);
+        runtime.global().getPropertyAsObject(runtime, "Object").getPropertyAsFunction(runtime, "setPrototypeOf")
+          .call(runtime, constructor, baseConstructor);
+        break;
+      }
+    }
+  }
+  jsi::Function result = jsi::Value(runtime, constructor).asObject(runtime).asFunction(runtime);
+  {
+    auto cache = JSICache::getOrCreateCache(runtime);
+    cache.setHybridClass(name, std::move(constructor));
+  }
+  return result;
 }
 
 bool HybridObjectRegistry::hasHybridObject(const std::string& name) {
-  return getRegistry().contains(name);
+  return getClassRegistry().contains(name);
 }
 
 std::vector<std::string> HybridObjectRegistry::getAllHybridObjectNames() {
-  std::vector<std::string> keys;
-  keys.reserve(getRegistry().size());
-  for (const auto& entry : getRegistry()) {
-    keys.push_back(entry.first);
+  const auto& classes = getClassRegistry();
+  std::vector<std::string> names;
+  names.reserve(classes.size());
+  for (const auto& entry : classes) {
+    names.push_back(entry.first);
   }
-  return keys;
-}
-
-std::string HybridObjectRegistry::getAllRegisteredHybridObjectNamesToString() {
-  std::vector<std::string> names = getAllHybridObjectNames();
-  if (names.empty()) {
-    return "";
-  }
-  return std::accumulate(std::next(names.begin()), names.end(), names[0], [](std::string a, std::string b) { return a + ", " + b; });
-}
-
-void HybridObjectRegistry::registerHybridObjectConstructor(const std::string& hybridObjectName, HybridObjectConstructorFn&& constructorFn) {
-  Logger::log(LogLevel::Info, TAG, "Registering HybridObject \"%s\"...", hybridObjectName.c_str());
-  auto& map = HybridObjectRegistry::getRegistry();
-#ifdef NITRO_DEBUG
-  if (map.contains(hybridObjectName)) [[unlikely]] {
-    auto allObjectNames = getAllRegisteredHybridObjectNamesToString();
-    auto message =
-        "HybridObject \"" + hybridObjectName +
-        "\" has already been "
-        "registered in the Nitro Modules HybridObjectRegistry! Suggestions:\n"
-        "- If you just installed another library, maybe both libraries are using the same name?\n"
-        "- If you just registered your own HybridObject, maybe you accidentally called `registerHybridObjectConstructor(...)` twice?\n"
-        "- All registered HybridObjects: [" +
-        allObjectNames + "]";
-    throw std::runtime_error(message);
-  }
-#endif
-  map.insert({hybridObjectName, std::move(constructorFn)});
-  Logger::log(LogLevel::Info, TAG, "Successfully registered HybridObject \"%s\"!", hybridObjectName.c_str());
-}
-
-void HybridObjectRegistry::unregisterHybridObjectConstructor(const std::string& hybridObjectName) {
-  Logger::log(LogLevel::Info, TAG, "Unregistering HybridObject \"%s\"...", hybridObjectName.c_str());
-  auto& map = HybridObjectRegistry::getRegistry();
-  map.erase(hybridObjectName);
-}
-
-std::shared_ptr<HybridObject> HybridObjectRegistry::createHybridObject(const std::string& hybridObjectName) {
-  auto& map = HybridObjectRegistry::getRegistry();
-  auto fn = map.find(hybridObjectName);
-  if (fn == map.end()) [[unlikely]] {
-    auto allObjectNames = getAllRegisteredHybridObjectNamesToString();
-    auto message = "Cannot create an instance of HybridObject \"" + hybridObjectName +
-                   "\" - It has not yet been registered in the Nitro Modules HybridObjectRegistry! Suggestions:\n"
-                   "- If you use Nitrogen, make sure your `nitro.json` contains `" +
-                   hybridObjectName +
-                   "` on this platform.\n"
-                   "- If you use Nitrogen, make sure your library (*Package.kt)/app (MainApplication.kt) calls "
-                   "`$$androidCxxLibName$$OnLoad.initializeNative()` somewhere on app-startup.\n"
-                   "- If you use Nitrogen, make sure your `cpp-adapter.cpp`/`OnLoad.cpp` calls "
-                   "`margelo::nitro::$$cxxNamespace$$::registerNatives()` inside `facebook::jni::initialize(...)`.\n"
-                   "- If you use Nitrogen, inspect the generated `$$androidCxxLibName$$OnLoad.cpp` file.\n"
-                   "- If you don't use Nitrogen, make sure you called `HybridObjectRegistry.registerHybridObject(...)`."
-                   "- All registered HybridObjects: [" +
-                   allObjectNames + "]";
-    throw std::runtime_error(message);
-  }
-  std::shared_ptr<HybridObject> instance = fn->second();
-
-#ifdef NITRO_DEBUG
-  if (instance == nullptr) [[unlikely]] {
-    throw std::runtime_error("Failed to create HybridObject \"" + hybridObjectName + "\" - The constructor returned null!");
-  }
-  if (instance->getName() != hybridObjectName) [[unlikely]] {
-    throw std::runtime_error("HybridObject's name (\"" + instance->getName() +
-                             "\") "
-                             "does not match the name it was registered with (\"" +
-                             hybridObjectName + "\")!");
-  }
-#endif
-
-  return instance;
+  return names;
 }
 
 } // namespace margelo::nitro

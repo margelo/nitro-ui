@@ -33,7 +33,7 @@ Register the generated constructors before creating HybridObjects from JavaScrip
 ```cpp
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
-margelo::nitro::renderer::registerHybridObjectConstructors();
+margelo::nitro::renderer::registerHybridClasses();
 ```
 
 Build the Swift package from this directory:

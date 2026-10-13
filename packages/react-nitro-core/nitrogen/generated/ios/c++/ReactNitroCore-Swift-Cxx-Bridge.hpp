@@ -41,6 +41,7 @@ namespace margelo::nitro::core::swift_bridge {
   std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value);
   using Result_double = Result<double>;
+  using Result_void_ = Result<void*>;
   using std__shared_ptr_HybridLoggerSpec_ = std::shared_ptr<HybridLoggerSpec>;
   using std__weak_ptr_HybridLoggerSpec_ = std::weak_ptr<HybridLoggerSpec>;
   inline std__weak_ptr_HybridLoggerSpec_ weakify_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value) { return value; }
