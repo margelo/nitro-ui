@@ -24,7 +24,6 @@ public extension HybridNetworkingSpec_protocol {
 }
 
 /// See ``HybridNetworkingSpec``
-
 open class HybridNetworkingSpec_base {
   private weak var cxxWrapper: HybridNetworkingSpec_cxx? = nil
   public init() { }

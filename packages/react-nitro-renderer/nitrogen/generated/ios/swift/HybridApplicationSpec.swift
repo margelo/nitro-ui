@@ -24,7 +24,6 @@ public extension HybridApplicationSpec_protocol {
 }
 
 /// See ``HybridApplicationSpec``
-
 open class HybridApplicationSpec_base {
   private weak var cxxWrapper: HybridApplicationSpec_cxx? = nil
   public init() { }

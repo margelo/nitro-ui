@@ -24,7 +24,6 @@ public extension HybridPerformanceSpec_protocol {
 }
 
 /// See ``HybridPerformanceSpec``
-
 open class HybridPerformanceSpec_base {
   private weak var cxxWrapper: HybridPerformanceSpec_cxx? = nil
   public init() { }

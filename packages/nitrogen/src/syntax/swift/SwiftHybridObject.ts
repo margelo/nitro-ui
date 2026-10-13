@@ -106,7 +106,6 @@ public extension ${protocolName}_protocol {
 }
 
 /// See \`\`${protocolName}\`\`
-
 open class ${protocolName}_base${classBaseClasses.length > 0 ? `: ${classBaseClasses.join(',')}` : ''} {
   ${indent(baseMembers.join('\n'), '  ')}
 }

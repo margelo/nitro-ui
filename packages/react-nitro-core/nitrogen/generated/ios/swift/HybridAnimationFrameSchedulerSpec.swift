@@ -25,7 +25,6 @@ public extension HybridAnimationFrameSchedulerSpec_protocol {
 }
 
 /// See ``HybridAnimationFrameSchedulerSpec``
-
 open class HybridAnimationFrameSchedulerSpec_base {
   private weak var cxxWrapper: HybridAnimationFrameSchedulerSpec_cxx? = nil
   public init() { }

@@ -26,7 +26,6 @@ public extension HybridScreenSpec_protocol {
 }
 
 /// See ``HybridScreenSpec``
-
 open class HybridScreenSpec_base {
   private weak var cxxWrapper: HybridScreenSpec_cxx? = nil
   public init() { }

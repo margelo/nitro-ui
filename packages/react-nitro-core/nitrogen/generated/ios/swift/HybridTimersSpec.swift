@@ -27,7 +27,6 @@ public extension HybridTimersSpec_protocol {
 }
 
 /// See ``HybridTimersSpec``
-
 open class HybridTimersSpec_base {
   private weak var cxxWrapper: HybridTimersSpec_cxx? = nil
   public init() { }

@@ -27,7 +27,6 @@ public extension HybridLoggerSpec_protocol {
 }
 
 /// See ``HybridLoggerSpec``
-
 open class HybridLoggerSpec_base {
   private weak var cxxWrapper: HybridLoggerSpec_cxx? = nil
   public init() { }

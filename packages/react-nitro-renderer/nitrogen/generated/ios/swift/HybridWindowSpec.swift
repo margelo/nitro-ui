@@ -24,7 +24,6 @@ public extension HybridWindowSpec_protocol {
 }
 
 /// See ``HybridWindowSpec``
-
 open class HybridWindowSpec_base {
   private weak var cxxWrapper: HybridWindowSpec_cxx? = nil
   public init() { }

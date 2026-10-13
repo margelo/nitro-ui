@@ -33,7 +33,6 @@ public extension HybridResponseSpec_protocol {
 }
 
 /// See ``HybridResponseSpec``
-
 open class HybridResponseSpec_base {
   private weak var cxxWrapper: HybridResponseSpec_cxx? = nil
   public init() { }

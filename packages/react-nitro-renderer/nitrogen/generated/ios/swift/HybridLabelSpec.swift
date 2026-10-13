@@ -24,7 +24,6 @@ public extension HybridLabelSpec_protocol {
 }
 
 /// See ``HybridLabelSpec``
-
 open class HybridLabelSpec_base: HybridViewSpec_base {
   private weak var cxxWrapper: HybridLabelSpec_cxx? = nil
   public override init() { super.init() }

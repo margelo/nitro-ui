@@ -29,7 +29,6 @@ public extension HybridWebSocketSpec_protocol {
 }
 
 /// See ``HybridWebSocketSpec``
-
 open class HybridWebSocketSpec_base {
   private weak var cxxWrapper: HybridWebSocketSpec_cxx? = nil
   public init() { }

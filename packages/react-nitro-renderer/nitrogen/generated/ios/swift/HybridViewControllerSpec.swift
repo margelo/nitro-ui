@@ -27,7 +27,6 @@ public extension HybridViewControllerSpec_protocol {
 }
 
 /// See ``HybridViewControllerSpec``
-
 open class HybridViewControllerSpec_base {
   private weak var cxxWrapper: HybridViewControllerSpec_cxx? = nil
   public init() { }

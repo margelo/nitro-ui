@@ -25,7 +25,6 @@ public extension HybridUIManagerSpec_protocol {
 }
 
 /// See ``HybridUIManagerSpec``
-
 open class HybridUIManagerSpec_base {
   private weak var cxxWrapper: HybridUIManagerSpec_cxx? = nil
   public init() { }
