@@ -7,6 +7,7 @@
 
 public import UIKit
 internal import NitroModulesAppleSwift
+internal import yoga
 
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
@@ -152,5 +153,13 @@ public extension View {
       throw RuntimeError("Unsupported child View type for \(Self.self). Expected \(expectedType).")
     }
     return child.view
+  }
+
+  func afterUpdate() {
+    let isYogaNodeDirty = YGNodeIsDirty(yogaNode.ref)
+    if isYogaNodeDirty {
+      let overflow = YGNodeStyleGetOverflow(yogaNode.ref)
+      view.clipsToBounds = overflow == .hidden
+    }
   }
 }

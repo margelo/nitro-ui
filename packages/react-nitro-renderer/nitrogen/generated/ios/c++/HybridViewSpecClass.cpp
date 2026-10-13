@@ -38,6 +38,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
       clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
+      clazz.registerHybridMethod("afterUpdate", &HybridViewSpec::afterUpdate);
     });
     return hybridClass;
   }

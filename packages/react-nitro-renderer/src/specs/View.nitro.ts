@@ -54,4 +54,8 @@ export declare class View extends HybridObject {
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;
   removeChild(child: View): void; 
+  /**
+   * Called right after updating props.
+   */
+  afterUpdate(): void
 }

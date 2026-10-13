@@ -72,6 +72,7 @@ namespace margelo::nitro::renderer {
       virtual void appendChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
       virtual void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) = 0;
       virtual void removeChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
+      virtual void afterUpdate() = 0;
 
     protected:
       // Hybrid Setup

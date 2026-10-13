@@ -196,6 +196,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::afterUpdate() {
+    afterUpdate_Swift();
+  }
+
+  void HybridViewSpecSwift::afterUpdate_Swift() {
+    auto __result = _swiftPart.afterUpdate();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   std::shared_ptr<HybridViewSpec> HybridViewSpecSwift::constructor() {
@@ -231,6 +242,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+      clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
       clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);
     });
     return hybridClass;

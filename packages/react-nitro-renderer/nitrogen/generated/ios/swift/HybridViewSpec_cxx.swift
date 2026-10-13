@@ -240,6 +240,15 @@ open class HybridViewSpec_cxx {
     }
   }
 
+  public final func afterUpdate() -> bridge.Result_void {
+    do {
+      try __implementation.afterUpdate()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

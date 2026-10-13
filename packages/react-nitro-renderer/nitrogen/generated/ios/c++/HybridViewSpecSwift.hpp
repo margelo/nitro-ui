@@ -95,6 +95,8 @@ namespace margelo::nitro::renderer {
     void insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild);
     void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
     void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
+    void afterUpdate() override;
+    void afterUpdate_Swift();
     // Constructor
     static std::shared_ptr<HybridViewSpec> constructor();
     static ReactNitroRenderer::HybridViewSpec_cxx constructor_Swift();
