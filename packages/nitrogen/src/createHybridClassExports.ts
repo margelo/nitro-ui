@@ -41,9 +41,7 @@ export function createHybridClassExports(
     }
 
     const directory = sourceFile.replace(/\.d\.ts$/, '')
-    let runtimeCode = `
-module.exports = {}
-`.trim()
+    let runtimeCode: string
     if (classNames.length > 0) {
       const getters = classNames.map((name) => {
         const quotedName = JSON.stringify(name)
@@ -64,6 +62,10 @@ const hybrids = {
 }
 
 module.exports = hybrids
+`.trim()
+    } else {
+      runtimeCode = `
+module.exports = {}
 `.trim()
     }
     const javascriptCode = `
