@@ -10,7 +10,7 @@ import { getImportsCode } from '../getImportCode.js'
 import { getAllTypes } from '../getAllTypes.js'
 
 export function createSwiftHybridObject(
-  spec: HybridObjectSpec
+  spec: HybridObjectSpec<'swift'>
 ): SourceFile[] {
   const hybridObjectType = new HybridObjectType(spec)
   const name = getHybridObjectName(spec.name)
@@ -20,8 +20,10 @@ export function createSwiftHybridObject(
   const extraImports = [
     ...spec.properties.flatMap((p) => p.getRequiredImports('swift')),
     ...spec.methods.flatMap((m) => m.getRequiredImports('swift')),
-    ...spec.staticMethods.flatMap((method) => method.getRequiredImports('swift')),
-    ...(spec.constructorParameters ?? []).flatMap((parameter) => parameter.getRequiredImports('swift')),
+    ...spec.staticMethods.flatMap((method) =>
+      method.getRequiredImports('swift')
+    ),
+    ...(spec.constructor?.getRequiredImports('swift') ?? []),
     ...hybridObjectType.baseTypes.flatMap((b) => b.getRequiredImports('swift')),
   ]
 
@@ -43,9 +45,7 @@ export function createSwiftHybridObject(
   }
   const hasBaseClass = classBaseClasses.length > 0
   const baseMembers: string[] = []
-  baseMembers.push(
-    `private weak var cxxWrapper: ${name.HybridTSpecCxx}? = nil`
-  )
+  baseMembers.push(`private weak var cxxWrapper: ${name.HybridTSpecCxx}? = nil`)
   if (hasBaseClass) {
     baseMembers.push(`public override init() { super.init() }`)
   } else {

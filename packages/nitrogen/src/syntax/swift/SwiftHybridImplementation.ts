@@ -11,7 +11,10 @@ export function getSwiftHybridImplementationName(
   return `${getHybridObjectName(spec.name).HybridTSpec}Implementation`
 }
 
-/** Resolve the Swift type without Clang namespaces shadowing its module name. */
+/**
+ * Resolve the concrete type in a file without C++ imports. An imported Clang
+ * namespace can shadow a Swift module with the same name in the `_cxx` file.
+ */
 export function createSwiftHybridImplementation(
   spec: HybridObjectSpec<'swift'>
 ): SourceFile[] {

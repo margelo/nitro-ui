@@ -1,168 +1,35 @@
-import type { CodeNode } from './CodeNode.js'
 import type { Language } from '../getPlatformSpecs.js'
-import { type SourceFile, type SourceImport } from './SourceFile.js'
-import { Parameter } from './Parameter.js'
-import type { Type } from './types/Type.js'
-import { indent } from '../utils.js'
+import {
+  Callable,
+  type CallableArguments,
+  type CallableModifiers,
+  type MethodBody,
+} from './Callable.js'
 
-export type MethodBody = string
-
-export interface MethodModifiers {
-  /** Whether this method belongs to the class itself. */
-  static?: boolean
-  /**
-   * The name of the class that defines this C++ method.
-   * Example: `Person` -> `void Person::sayHi()`
-   */
-  classDefinitionName?: string
-  /**
-   * Whether the function should be marked as inlineable.
-   */
-  inline?: boolean
-  /*+
-   * Whether the func is a pure virtual C++ function.
-   */
+export interface MethodModifiers extends CallableModifiers {
   virtual?: boolean
-  /**
-   * Whether the function is marked as `noexcept` (doesn't throw) or not.
-   */
-  noexcept?: boolean
-  /**
-   * Whether this function overrides a base/super function.
-   */
   override?: boolean
-  /**
-   * Whether this method has a `@DoNotStrip` and `@Keep` attribute to avoid
-   * it from being stripped from the binary by the Java compiler or ProGuard.
-   */
-  doNotStrip?: boolean
+  static?: never
 }
 
-export class Method implements CodeNode {
-  readonly name: string
-  readonly returnType: Type
-  readonly parameters: Parameter[]
+export class Method extends Callable {
+  readonly kind = 'instance'
 
-  constructor(
-    name: string,
-    returnType: Type,
-    parameters: Parameter[],
-    kind: 'instance' | 'static' = 'instance'
-  ) {
-    this.name = name
-    this.returnType = returnType
-    this.parameters = parameters
-    if (this.name.startsWith('__')) {
+  constructor(...args: CallableArguments) {
+    super(...args)
+    if (this.name === 'dispose') {
+      // dispose() manages the JSI NativeState and cannot be replaced by a spec method.
       throw new Error(
-        `Method names are not allowed to start with two underscores (__)! (In ${this.jsSignature})`
+        `\`dispose()\` must not be overridden from TypeScript! You can override \`dispose()\` natively.`
       )
     }
-    if (kind === 'instance' && this.name === 'dispose') {
-      // .dispose() does some special JSI magic that we loose if the user overrides it in his spec.
-      throw new Error(
-        `dispose() must not be overridden from TypeScript! You can override dispose() natively.`
-      )
-    }
-  }
-
-  get jsSignature(): string {
-    const returnType = this.returnType.kind
-    const params = this.parameters.map((p) => `${p.name}: ${p.type.kind}`)
-    return `${this.name}(${params.join(', ')}): ${returnType}`
   }
 
   getCode(
     language: Language,
-    modifiers?: MethodModifiers,
+    modifiers: MethodModifiers = {},
     body?: MethodBody
   ): string {
-    body = body?.trim()
-
-    switch (language) {
-      case 'c++': {
-        const returnType = this.returnType.getCode('c++', { context: 'return' })
-        const params = this.parameters.map((p) => p.getCode('c++'))
-
-        // C++ modifiers start in the beginning
-        const name = modifiers?.classDefinitionName
-          ? `${modifiers.classDefinitionName}::${this.name}`
-          : this.name
-        let signature = `${returnType} ${name}(${params.join(', ')})`
-        if (modifiers?.static) signature = `static ${signature}`
-        if (modifiers?.inline) signature = `inline ${signature}`
-        if (modifiers?.virtual) signature = `virtual ${signature}`
-        if (modifiers?.noexcept) signature = `${signature} noexcept`
-        if (modifiers?.override) signature = `${signature} override`
-
-        if (body == null) {
-          // It's a function declaration (no body)
-          if (modifiers?.virtual) {
-            // if it is a virtual function, we have no implementation (= 0)
-            signature = `${signature} = 0`
-          }
-          return `${signature};`
-        } else {
-          return `
-${signature} {
-  ${indent(body, '  ')}
-}`.trim()
-        }
-      }
-      case 'swift': {
-        const params = this.parameters.map((p) => p.getCode('swift'))
-        const returnType = this.returnType.getCode('swift', { context: 'return' })
-        let signature = `func ${this.name}(${params.join(', ')}) throws -> ${returnType}`
-
-        if (modifiers?.inline) signature = `@inline(__always)\n${signature}`
-
-        if (body == null) {
-          return signature
-        } else {
-          return `
-${signature} {
-  ${indent(body, '  ')}
-}`.trim()
-        }
-      }
-      case 'kotlin': {
-        const params = this.parameters.map((p) => p.getCode('kotlin'))
-        const returnType = this.returnType.getCode('kotlin', { context: 'return' })
-        let signature = `fun ${this.name}(${params.join(', ')}): ${returnType}`
-
-        if (modifiers?.inline) signature = `inline ${signature}`
-        if (modifiers?.override) signature = `override ${signature}`
-        if (modifiers?.virtual) signature = `abstract ${signature}`
-        if (modifiers?.doNotStrip)
-          signature = `@DoNotStrip\n@Keep\n${signature}`
-
-        if (body == null) {
-          return signature
-        } else {
-          return `
-${signature} {
-  ${indent(body, '  ')}
-}
-          `.trim()
-        }
-      }
-      default:
-        throw new Error(
-          `Language ${language} is not yet supported for property getters!`
-        )
-    }
-  }
-
-  getExtraFiles(): SourceFile[] {
-    const returnTypeExtraFiles = this.returnType.getExtraFiles()
-    const paramsExtraFiles = this.parameters.flatMap((p) => p.getExtraFiles())
-    return [...returnTypeExtraFiles, ...paramsExtraFiles]
-  }
-
-  getRequiredImports(language: Language): SourceImport[] {
-    const returnTypeFiles = this.returnType.getRequiredImports(language)
-    const paramsImports = this.parameters.flatMap((p) =>
-      p.getRequiredImports(language)
-    )
-    return [...returnTypeFiles, ...paramsImports]
+    return this.render(language, { ...modifiers, kind: 'instance' }, body)
   }
 }

@@ -17,9 +17,11 @@ export function getAllTypes(spec: HybridObjectSpec): Type[] {
   types.push(...methods.flatMap((m) => m.parameters.map((p) => p.type)))
 
   // 4. Constructor parameters
-  types.push(
-    ...(spec.constructorParameters ?? []).map((parameter) => parameter.type)
-  )
+  if (spec.constructor != null) {
+    types.push(
+      ...spec.constructor.parameters.map((parameter) => parameter.type)
+    )
+  }
 
   return types
 }

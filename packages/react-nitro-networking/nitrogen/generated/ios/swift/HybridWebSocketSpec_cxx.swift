@@ -182,4 +182,15 @@ open class HybridWebSocketSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  // Constructor
+
+  public static func __constructor(url: String) -> bridge.Result_void_ {
+    do {
+      let value = try HybridWebSocketSpecImplementation(url: url)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
 }

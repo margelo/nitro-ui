@@ -104,6 +104,21 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
+  // Constructor
+
+  std::shared_ptr<HybridWebSocketSpec> HybridWebSocketSpecSwift::__constructor(const std::string& url) {
+    auto __result = __constructor_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
+    return SwiftConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>, ReactNitroNetworking::HybridWebSocketSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroNetworking::HybridWebSocketSpec_cxx HybridWebSocketSpecSwift::__constructor_Swift(const swift::String& url) {
+    auto __result = ReactNitroNetworking::HybridWebSocketSpec_cxx::__constructor(url);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const Prototype>& HybridWebSocketSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridWebSocketSpecSwift>(
       HybridObject::HybridPrototype::get(),

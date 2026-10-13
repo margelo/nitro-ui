@@ -20,6 +20,21 @@ namespace margelo::nitro::networking {
 
   // Methods
 
+  // Static methods
+
+  Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::__static_fetch(const std::string& url) {
+    auto __result = __static_fetch_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
+    return SwiftConverter<Promise<std::shared_ptr<margelo::nitro::networking::HybridResponseSpec>>, Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>::fromSwift(__result);
+  }
+
+  Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::__static_fetch_Swift(const swift::String& url) {
+    auto __result = ReactNitroNetworking::HybridNetworkingSpec_cxx::__static_fetch(url);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const Prototype>& HybridNetworkingSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridNetworkingSpecSwift>(
       HybridObject::HybridPrototype::get(),

@@ -184,15 +184,22 @@ public:
   }
 
 private:
+  template <typename T>
+  static inline T convertArgument(jsi::Runtime& runtime, const jsi::Value* NULLABLE args, size_t count, size_t index) {
+    if (index < count) {
+      return JSIConverter<T>::fromJSI(runtime, args[index]);
+    }
+    return JSIConverter<T>::fromJSI(runtime, jsi::Value::undefined());
+  }
+
   template <typename ReturnType, typename... Args, size_t... Is>
   static jsi::Value callStaticFunction(ReturnType (*NON_NULL function)(Args...), jsi::Runtime& runtime,
                                         const jsi::Value* NULLABLE args, size_t count, std::index_sequence<Is...>) {
-    static const jsi::Value defaultValue;
     if constexpr (std::is_void_v<ReturnType>) {
-      function(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < count ? args[Is] : defaultValue)...);
+      function(convertArgument<std::decay_t<Args>>(runtime, args, count, Is)...);
       return jsi::Value::undefined();
     } else {
-      ReturnType result = function(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < count ? args[Is] : defaultValue)...);
+      ReturnType result = function(convertArgument<std::decay_t<Args>>(runtime, args, count, Is)...);
       return JSIConverter<std::remove_cvref_t<ReturnType>>::toJSI(runtime, std::forward<ReturnType>(result));
     }
   }
@@ -208,15 +215,13 @@ private:
                                       /* JS Runtime */ jsi::Runtime& runtime,
                                       /* JS Arguments */ const jsi::Value* NON_NULL args,
                                       /* JS Arguments count */ size_t argsSize, std::index_sequence<Is...>) {
-    static const jsi::Value defaultValue;
-
     if constexpr (std::is_void_v<ReturnType>) {
       // It's a void method.
-      (obj->*method)(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < argsSize ? args[Is] : defaultValue)...);
+      (obj->*method)(convertArgument<std::decay_t<Args>>(runtime, args, argsSize, Is)...);
       return jsi::Value::undefined();
     } else {
       // It's returning some C++ type, we need to convert that to a JSI value now.
-      ReturnType result = (obj->*method)(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < argsSize ? args[Is] : defaultValue)...);
+      ReturnType result = (obj->*method)(convertArgument<std::decay_t<Args>>(runtime, args, argsSize, Is)...);
       return JSIConverter<std::remove_cvref_t<ReturnType>>::toJSI(runtime, std::forward<ReturnType>(result));
     }
   }

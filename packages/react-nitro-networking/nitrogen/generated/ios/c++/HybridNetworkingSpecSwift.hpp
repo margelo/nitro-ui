@@ -7,6 +7,10 @@
 
 #pragma once
 
+#include <memory>
+#include "HybridResponseSpec.hpp"
+#include <NitroModulesCxx/Promise.hpp>
+#include <string>
 #include <NitroModulesCxx/Prototype.hpp>
 #include "HybridNetworkingSpec.hpp"
 
@@ -58,6 +62,9 @@ namespace margelo::nitro::networking {
 
     // Properties
     // Methods
+    // Static methods
+    static Promise<std::shared_ptr<HybridResponseSpec>> __static_fetch(const std::string& url);
+    static Promise<ReactNitroNetworking::HybridResponseSpec_cxx> __static_fetch_Swift(const swift::String& url);
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

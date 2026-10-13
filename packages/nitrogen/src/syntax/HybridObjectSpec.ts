@@ -5,7 +5,8 @@ import type {
 } from '../getPlatformSpecs.js'
 import type { Method } from './Method.js'
 import type { Property } from './Property.js'
-import type { Parameter } from './Parameter.js'
+import type { Constructor } from './Constructor.js'
+import type { StaticMethod } from './StaticMethod.js'
 
 type NativePlatformSpec<L extends Language> = L extends Language
   ? {
@@ -23,8 +24,8 @@ export type HybridObjectSpec<L extends Language = Language> =
     isFinal: boolean
     properties: Property[]
     methods: Method[]
-    constructorParameters?: Parameter[]
-    staticMethods: Method[]
+    constructor?: Constructor
+    staticMethods: StaticMethod[]
     baseTypes: HybridObjectSpec[]
     config: NitroConfig
   }

@@ -10,10 +10,14 @@ export function getSwiftImports(
   return types
     .flatMap((type) => type.getRequiredImports('swift'))
     .filter((i) => i.language === 'swift')
-    .map((i) => ({ ...i, access }))
+    .map((i) => ({ ...i, access: access }))
 }
 
-/** Concrete implementations are referenced only from generated Swift bodies. */
+/**
+ * Swift requires the defining module to be imported where an initializer or
+ * static method is called, even when its type is available through an alias.
+ * These calls only appear in generated bodies, so the import stays internal.
+ */
 export function getSwiftImplementationImports(
   spec: HybridObjectSpec<'swift'>
 ): SourceImport<'swift'>[] {
