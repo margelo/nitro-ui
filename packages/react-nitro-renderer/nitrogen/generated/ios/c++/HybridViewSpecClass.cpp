@@ -22,6 +22,14 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("borderWidth", &HybridViewSpec::getBorderWidth);
       clazz.registerHybridSetter("borderWidth", &HybridViewSpec::setBorderWidth);
       clazz.registerHybridGetter("borderColor", &HybridViewSpec::getBorderColor);
+      clazz.registerHybridGetter("borderRadiusTopLeft", &HybridViewSpec::getBorderRadiusTopLeft);
+      clazz.registerHybridSetter("borderRadiusTopLeft", &HybridViewSpec::setBorderRadiusTopLeft);
+      clazz.registerHybridGetter("borderRadiusTopRight", &HybridViewSpec::getBorderRadiusTopRight);
+      clazz.registerHybridSetter("borderRadiusTopRight", &HybridViewSpec::setBorderRadiusTopRight);
+      clazz.registerHybridGetter("borderRadiusBottomLeft", &HybridViewSpec::getBorderRadiusBottomLeft);
+      clazz.registerHybridSetter("borderRadiusBottomLeft", &HybridViewSpec::setBorderRadiusBottomLeft);
+      clazz.registerHybridGetter("borderRadiusBottomRight", &HybridViewSpec::getBorderRadiusBottomRight);
+      clazz.registerHybridSetter("borderRadiusBottomRight", &HybridViewSpec::setBorderRadiusBottomRight);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpec::setBorderColor);
       clazz.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
@@ -29,6 +37,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
       clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
+      clazz.registerHybridMethod("afterUpdate", &HybridViewSpec::afterUpdate);
     });
     return hybridClass;
   }

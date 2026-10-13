@@ -14,6 +14,10 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   var backgroundColor: Double? { get }
   var borderWidth: Double? { get set }
   var borderColor: Double? { get }
+  var borderRadiusTopLeft: Double { get set }
+  var borderRadiusTopRight: Double { get set }
+  var borderRadiusBottomLeft: Double { get set }
+  var borderRadiusBottomRight: Double { get set }
 
   // Methods
   func setBackgroundColor(color: Double) throws -> Void
@@ -23,6 +27,7 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   func appendChild(child: (any HybridViewSpec)) throws -> Void
   func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) throws -> Void
   func removeChild(child: (any HybridViewSpec)) throws -> Void
+  func afterUpdate() throws -> Void
 }
 
 public extension HybridViewSpec_protocol {

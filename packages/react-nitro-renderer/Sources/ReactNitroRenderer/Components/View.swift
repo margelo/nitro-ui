@@ -13,8 +13,9 @@ public protocol View: AnyObject {
   associatedtype AllowedChildrenType
   var view: ViewType { get }
   var yogaNode: YGNode { get }
-  var borderWidth: Double? {get set}
   var yogaNodePtr: Double { get }
+
+  var borderRadiusState: BorderRadiusState { get set }
 }
 
 public extension View {
@@ -74,6 +75,43 @@ public extension View {
     view.layer.borderColor = UIColor(rgba: rgba).cgColor
   }
   
+  var borderRadiusTopLeft: Double {
+    get {
+      return borderRadiusState.topLeft
+    }
+    set {
+      borderRadiusState.topLeft = newValue
+    }
+  }
+
+  var borderRadiusTopRight: Double {
+    get {
+      return borderRadiusState.topRight
+    }
+    set {
+      borderRadiusState.topRight = newValue
+    }
+  }
+
+  var borderRadiusBottomLeft: Double {
+    get {
+      return borderRadiusState.bottomLeft
+    }
+    set {
+      borderRadiusState.bottomLeft = newValue
+    }
+  }
+
+  var borderRadiusBottomRight: Double {
+    get {
+      return borderRadiusState.bottomRight
+    }
+    set {
+      borderRadiusState.bottomRight = newValue
+    }
+  }
+
+  
   func getFrame() -> Frame {
     return Frame(x: view.frame.minX,
                  y: view.frame.minY,
@@ -113,5 +151,38 @@ public extension View {
       throw RuntimeError("Unsupported child View type for \(Self.self). Expected \(expectedType).")
     }
     return child.view
+  }
+
+  func afterUpdate() {
+    guard borderRadiusState.needsUpdate else {
+      return
+    }
+
+    // TODO: in the future use UICornerConfiguration (iOS 26+)
+    let cornerRadius = max(
+      borderRadiusTopLeft,
+      borderRadiusTopRight,
+      borderRadiusBottomRight,
+      borderRadiusBottomLeft
+    )
+
+    view.layer.cornerRadius = cornerRadius
+
+    var maskedCorners: CACornerMask = []
+    if borderRadiusTopLeft > 0 {
+      maskedCorners.formUnion(.layerMinXMaxYCorner)
+    }
+    if borderRadiusTopRight > 0 {
+      maskedCorners.formUnion(.layerMaxXMaxYCorner)
+    }
+    if borderRadiusBottomRight > 0 {
+      maskedCorners.formUnion(.layerMaxXMinYCorner)
+    }
+    if borderRadiusBottomLeft > 0 {
+      maskedCorners.formUnion(.layerMinXMinYCorner)
+    }
+
+    view.layer.maskedCorners = maskedCorners
+    borderRadiusState.needsUpdate = false
   }
 }

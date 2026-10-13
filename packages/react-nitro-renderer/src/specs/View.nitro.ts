@@ -37,6 +37,10 @@ export declare class View extends HybridObject {
   borderWidth?: number
   readonly borderColor?: number
   setBorderColor(color?: number): void
+  borderRadiusTopLeft: number
+  borderRadiusTopRight: number
+  borderRadiusBottomLeft: number
+  borderRadiusBottomRight: number
 
   getFrame(): Frame
   setFrame(frame: Frame): void
@@ -44,4 +48,8 @@ export declare class View extends HybridObject {
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;
   removeChild(child: View): void; 
+  /**
+   * Called right after updating props.
+   */
+  afterUpdate(): void
 }

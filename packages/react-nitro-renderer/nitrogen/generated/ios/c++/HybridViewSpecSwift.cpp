@@ -62,6 +62,74 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getBorderColor();
   }
 
+  double HybridViewSpecSwift::getBorderRadiusTopLeft() {
+    auto __result = getBorderRadiusTopLeft_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusTopLeft_Swift() {
+    return _swiftPart.getBorderRadiusTopLeft();
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusTopLeft(double borderRadiusTopLeft) {
+    setBorderRadiusTopLeft_Swift(SwiftConverter<double, double>::toSwift(borderRadiusTopLeft));
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusTopLeft_Swift(double borderRadiusTopLeft) {
+    return _swiftPart.setBorderRadiusTopLeft(borderRadiusTopLeft);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusTopRight() {
+    auto __result = getBorderRadiusTopRight_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusTopRight_Swift() {
+    return _swiftPart.getBorderRadiusTopRight();
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusTopRight(double borderRadiusTopRight) {
+    setBorderRadiusTopRight_Swift(SwiftConverter<double, double>::toSwift(borderRadiusTopRight));
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusTopRight_Swift(double borderRadiusTopRight) {
+    return _swiftPart.setBorderRadiusTopRight(borderRadiusTopRight);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusBottomLeft() {
+    auto __result = getBorderRadiusBottomLeft_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusBottomLeft_Swift() {
+    return _swiftPart.getBorderRadiusBottomLeft();
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusBottomLeft(double borderRadiusBottomLeft) {
+    setBorderRadiusBottomLeft_Swift(SwiftConverter<double, double>::toSwift(borderRadiusBottomLeft));
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusBottomLeft_Swift(double borderRadiusBottomLeft) {
+    return _swiftPart.setBorderRadiusBottomLeft(borderRadiusBottomLeft);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusBottomRight() {
+    auto __result = getBorderRadiusBottomRight_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
+  }
+
+  double HybridViewSpecSwift::getBorderRadiusBottomRight_Swift() {
+    return _swiftPart.getBorderRadiusBottomRight();
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusBottomRight(double borderRadiusBottomRight) {
+    setBorderRadiusBottomRight_Swift(SwiftConverter<double, double>::toSwift(borderRadiusBottomRight));
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusBottomRight_Swift(double borderRadiusBottomRight) {
+    return _swiftPart.setBorderRadiusBottomRight(borderRadiusBottomRight);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(double color) {
@@ -145,6 +213,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::afterUpdate() {
+    afterUpdate_Swift();
+  }
+
+  void HybridViewSpecSwift::afterUpdate_Swift() {
+    auto __result = _swiftPart.afterUpdate();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   std::shared_ptr<HybridViewSpec> HybridViewSpecSwift::constructor() {
@@ -167,6 +246,14 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("borderWidth", &HybridViewSpecSwift::getBorderWidth_Swift);
       clazz.registerHybridSetter("borderWidth", &HybridViewSpecSwift::setBorderWidth_Swift);
       clazz.registerHybridGetter("borderColor", &HybridViewSpecSwift::getBorderColor_Swift);
+      clazz.registerHybridGetter("borderRadiusTopLeft", &HybridViewSpecSwift::getBorderRadiusTopLeft_Swift);
+      clazz.registerHybridSetter("borderRadiusTopLeft", &HybridViewSpecSwift::setBorderRadiusTopLeft_Swift);
+      clazz.registerHybridGetter("borderRadiusTopRight", &HybridViewSpecSwift::getBorderRadiusTopRight_Swift);
+      clazz.registerHybridSetter("borderRadiusTopRight", &HybridViewSpecSwift::setBorderRadiusTopRight_Swift);
+      clazz.registerHybridGetter("borderRadiusBottomLeft", &HybridViewSpecSwift::getBorderRadiusBottomLeft_Swift);
+      clazz.registerHybridSetter("borderRadiusBottomLeft", &HybridViewSpecSwift::setBorderRadiusBottomLeft_Swift);
+      clazz.registerHybridGetter("borderRadiusBottomRight", &HybridViewSpecSwift::getBorderRadiusBottomRight_Swift);
+      clazz.registerHybridSetter("borderRadiusBottomRight", &HybridViewSpecSwift::setBorderRadiusBottomRight_Swift);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
@@ -174,6 +261,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+      clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
       clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);
     });
     return hybridClass;

@@ -7,6 +7,7 @@ final class HybridLabel: HybridLabelSpec {
 
   let view: LabelView
   let yogaNode: YGNode
+  var borderRadiusState = BorderRadiusState()
 
   override init() {
     let label = LabelView()

@@ -335,4 +335,5 @@ const updatePropsOnView = ((view: View, type: ReconcilerElementType, props: Reco
       propSetter(view, propValue)
     }
   }
+  view.afterUpdate();
 });

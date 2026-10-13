@@ -19,11 +19,44 @@ export const stylePropSetters = new StrictMap([
     },
   ],
   [
-    'borderColor',
+    "borderColor",
     (view, props) => {
       view.setBorderColor(props.borderColor);
     },
-  ]
+  ],
+  [
+    "borderRadius",
+    (view, props) => {
+      view.borderRadiusTopLeft = props.borderRadius ?? 0;
+      view.borderRadiusTopRight = props.borderRadius ?? 0;
+      view.borderRadiusBottomLeft = props.borderRadius ?? 0;
+      view.borderRadiusBottomRight = props.borderRadius ?? 0;
+    },
+  ],
+  [
+    "borderRadiusTopLeft",
+    (view, props) => {
+      view.borderRadiusTopLeft = props.borderRadiusTopLeft ?? 0;
+    },
+  ],
+  [
+    "borderRadiusTopRight",
+    (view, props) => {
+      view.borderRadiusTopRight = props.borderRadiusTopRight ?? 0;
+    },
+  ],
+  [
+    "borderRadiusBottomLeft",
+    (view, props) => {
+      view.borderRadiusBottomLeft = props.borderRadiusBottomLeft ?? 0;
+    },
+  ],
+  [
+    "borderRadiusBottomRight",
+    (view, props) => {
+      view.borderRadiusBottomRight = props.borderRadiusBottomRight ?? 0;
+    },
+  ],
 ]);
 
 export function applyStyleProps(
