@@ -14,7 +14,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridViewSpec::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridViewSpec>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
         prototype.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
         prototype.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
@@ -23,7 +24,8 @@ namespace margelo::nitro::renderer {
         prototype.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
         prototype.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
         prototype.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
-      });
+      }
+    );
     return prototype;
   }
 

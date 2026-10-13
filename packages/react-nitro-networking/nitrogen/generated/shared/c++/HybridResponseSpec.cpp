@@ -16,7 +16,8 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const Prototype>& HybridResponseSpec::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridResponseSpec>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridGetter("headers", &HybridResponseSpec::getHeaders);
         prototype.registerHybridGetter("status", &HybridResponseSpec::getStatus);
         prototype.registerHybridGetter("ok", &HybridResponseSpec::getOk);
@@ -28,7 +29,8 @@ namespace margelo::nitro::networking {
         prototype.registerHybridMethod("arrayBuffer", &HybridResponseSpec::arrayBuffer);
         prototype.registerHybridMethod("json", &HybridResponseSpec::json);
         prototype.registerHybridMethod("text", &HybridResponseSpec::text);
-      });
+      }
+    );
     return prototype;
   }
 

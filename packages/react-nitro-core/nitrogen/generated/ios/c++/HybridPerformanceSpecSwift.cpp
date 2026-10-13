@@ -44,10 +44,12 @@ namespace margelo::nitro::core {
 
   const std::shared_ptr<const Prototype>& HybridPerformanceSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridPerformanceSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
         prototype.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
-      });
+      }
+    );
     return prototype;
   }
 

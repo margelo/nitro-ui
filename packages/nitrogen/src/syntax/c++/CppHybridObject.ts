@@ -168,9 +168,11 @@ namespace ${cxxNamespace} {
 
   const std::shared_ptr<const Prototype>& ${name.HybridTSpec}::HybridPrototype::get() {
     static const auto prototype = Prototype::create<${name.HybridTSpec}>(
-      ${prototypeBase}::HybridPrototype::get(), [](Prototype& prototype) {
+      ${prototypeBase}::HybridPrototype::get(),
+      [](Prototype& prototype) {
         ${indent(registrations.join('\n'), '        ')}
-      });
+      }
+    );
     return prototype;
   }
 

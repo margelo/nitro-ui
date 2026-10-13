@@ -48,10 +48,12 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridUIManagerSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridUIManagerSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridMethod("createView", &HybridUIManagerSpecSwift::createView_Swift);
         prototype.registerHybridMethod("createLabel", &HybridUIManagerSpecSwift::createLabel_Swift);
-      });
+      }
+    );
     return prototype;
   }
 

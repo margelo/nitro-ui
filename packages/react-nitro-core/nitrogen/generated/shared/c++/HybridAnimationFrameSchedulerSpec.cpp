@@ -14,10 +14,12 @@ namespace margelo::nitro::core {
 
   const std::shared_ptr<const Prototype>& HybridAnimationFrameSchedulerSpec::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridAnimationFrameSchedulerSpec>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpec::requestAnimationFrame);
         prototype.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpec::cancelAnimationFrame);
-      });
+      }
+    );
     return prototype;
   }
 

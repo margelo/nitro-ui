@@ -14,23 +14,25 @@ namespace margelo::nitro {
 
 const std::shared_ptr<const Prototype>& HybridNitroModulesProxy::HybridPrototype::get() {
   static const auto prototype = Prototype::create<HybridNitroModulesProxy>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
-        prototype.registerHybridMethod("createHybridObject", &HybridNitroModulesProxy::createHybridObject);
-        prototype.registerHybridMethod("hasHybridObject", &HybridNitroModulesProxy::hasHybridObject);
-        prototype.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
-        prototype.registerHybridMethod("getAllHybridObjectNames", &HybridNitroModulesProxy::getAllHybridObjectNames);
+    HybridObject::HybridPrototype::get(),
+    [](Prototype& prototype) {
+      prototype.registerHybridMethod("createHybridObject", &HybridNitroModulesProxy::createHybridObject);
+      prototype.registerHybridMethod("hasHybridObject", &HybridNitroModulesProxy::hasHybridObject);
+      prototype.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
+      prototype.registerHybridMethod("getAllHybridObjectNames", &HybridNitroModulesProxy::getAllHybridObjectNames);
 
-        prototype.registerHybridMethod("box", &HybridNitroModulesProxy::box);
-        prototype.registerHybridMethod("updateMemorySize", &HybridNitroModulesProxy::updateMemorySize);
+      prototype.registerHybridMethod("box", &HybridNitroModulesProxy::box);
+      prototype.registerHybridMethod("updateMemorySize", &HybridNitroModulesProxy::updateMemorySize);
 
-        prototype.registerHybridMethod("createNativeArrayBuffer", &HybridNitroModulesProxy::createNativeArrayBuffer);
-        prototype.registerRawHybridMethod("hasNativeState", 1, &HybridNitroModulesProxy::hasNativeState);
+      prototype.registerHybridMethod("createNativeArrayBuffer", &HybridNitroModulesProxy::createNativeArrayBuffer);
+      prototype.registerRawHybridMethod("hasNativeState", 1, &HybridNitroModulesProxy::hasNativeState);
 
-        prototype.registerHybridGetter("buildType", &HybridNitroModulesProxy::getBuildType);
-        prototype.registerHybridGetter("version", &HybridNitroModulesProxy::getVersion);
+      prototype.registerHybridGetter("buildType", &HybridNitroModulesProxy::getBuildType);
+      prototype.registerHybridGetter("version", &HybridNitroModulesProxy::getVersion);
 
-        prototype.registerHybridMethod("debug_getTotalAllocatedHybridObjects", &HybridNitroModulesProxy::debug_getTotalAllocatedHybridObjects);
-      });
+      prototype.registerHybridMethod("debug_getTotalAllocatedHybridObjects", &HybridNitroModulesProxy::debug_getTotalAllocatedHybridObjects);
+    }
+  );
   return prototype;
 }
 

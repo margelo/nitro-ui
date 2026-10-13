@@ -304,9 +304,11 @@ ${cppMethodImplementations.join('\n\n')}
 
 const std::shared_ptr<const Prototype>& ${hybridObjectNames.HybridTSpecSwift}::HybridPrototype::get() {
   static const auto prototype = Prototype::create<${hybridObjectNames.HybridTSpecSwift}>(
-    ${prototypeBase}::HybridPrototype::get(), [](Prototype& prototype) {
+    ${prototypeBase}::HybridPrototype::get(),
+    [](Prototype& prototype) {
       ${indent(cppMethodRegistrations.join('\n'), '      ')}
-    });
+    }
+  );
   return prototype;
 }
 

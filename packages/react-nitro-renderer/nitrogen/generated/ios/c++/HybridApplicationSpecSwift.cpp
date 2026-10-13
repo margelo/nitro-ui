@@ -70,12 +70,14 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridApplicationSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridApplicationSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridMethod("createViewController", &HybridApplicationSpecSwift::createViewController_Swift);
         prototype.registerHybridMethod("createWindow", &HybridApplicationSpecSwift::createWindow_Swift);
         prototype.registerHybridMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);
         prototype.registerHybridMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime_Swift);
-      });
+      }
+    );
     return prototype;
   }
 

@@ -12,12 +12,14 @@ namespace margelo::nitro::core {
 
   const std::shared_ptr<const Prototype>& HybridLoggerSpec::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridLoggerSpec>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridMethod("debug", &HybridLoggerSpec::debug);
         prototype.registerHybridMethod("info", &HybridLoggerSpec::info);
         prototype.registerHybridMethod("warn", &HybridLoggerSpec::warn);
         prototype.registerHybridMethod("error", &HybridLoggerSpec::error);
-      });
+      }
+    );
     return prototype;
   }
 

@@ -13,10 +13,12 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridWindowSpec::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridWindowSpec>(
-      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
+      HybridObject::HybridPrototype::get(),
+      [](Prototype& prototype) {
         prototype.registerHybridGetter("screen", &HybridWindowSpec::getScreen);
         prototype.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpec::makeKeyAndVisible);
-      });
+      }
+    );
     return prototype;
   }
 

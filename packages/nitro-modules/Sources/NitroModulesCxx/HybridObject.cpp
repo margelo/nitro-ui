@@ -57,12 +57,15 @@ jsi::Value HybridObject::disposeRaw(jsi::Runtime& runtime, const jsi::Value& thi
 }
 
 const std::shared_ptr<const Prototype>& HybridObject::HybridPrototype::get() {
-  static const auto prototype = Prototype::create<HybridObject>(nullptr, [](Prototype& prototype) {
-    prototype.registerHybridGetter("name", &HybridObject::getName);
-    prototype.registerHybridMethod("equals", &HybridObject::equals);
-    prototype.registerHybridMethod("toString", &HybridObject::toString);
-    prototype.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
-  });
+  static const auto prototype = Prototype::create<HybridObject>(
+    nullptr,
+    [](Prototype& prototype) {
+      prototype.registerHybridGetter("name", &HybridObject::getName);
+      prototype.registerHybridMethod("equals", &HybridObject::equals);
+      prototype.registerHybridMethod("toString", &HybridObject::toString);
+      prototype.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
+    }
+  );
   return prototype;
 }
 
