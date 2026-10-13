@@ -65,8 +65,8 @@ public:
     return prototype;
   }
 
-  /** Materialize this type's JavaScript prototype, cached separately for each Runtime. */
-  jsi::Object getObject(jsi::Runtime& runtime) const;
+  /** Materialize this type's JavaScript prototype as the Value expected by Object::create, cached per Runtime. */
+  jsi::Value getObject(jsi::Runtime& runtime) const;
 
   inline bool hasBase() const noexcept {
     return _base != nullptr;

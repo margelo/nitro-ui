@@ -14,14 +14,14 @@
 
 namespace margelo::nitro {
 
-jsi::Object Prototype::getObject(jsi::Runtime& runtime) const {
+jsi::Value Prototype::getObject(jsi::Runtime& runtime) const {
   // 1. Try looking for the given prototype in cache.
   //    If we find it in cache, we can create instances faster and skip creating the prototype from scratch!
   {
     JSICacheReference cache = JSICache::getOrCreateCache(runtime);
     auto cached = cache.getPrototype(getNativeInstanceId());
     if (cached != nullptr) {
-      return jsi::Value(runtime, *cached).getObject(runtime);
+      return jsi::Value(runtime, *cached);
     }
   }
 
@@ -87,7 +87,7 @@ jsi::Object Prototype::getObject(jsi::Runtime& runtime) const {
   // 8. Throw it into our cache so the next lookup can be cached and therefore faster
   // Clone the JSI handle for the caller, then move the original into the cache.
   // Both handles refer to the same JavaScript object.
-  jsi::Object result = jsi::Value(runtime, object).getObject(runtime);
+  jsi::Value result(runtime, object);
   {
     JSICacheReference cache = JSICache::getOrCreateCache(runtime);
     cache.setPrototype(getNativeInstanceId(), std::move(object));
