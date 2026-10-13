@@ -23,7 +23,11 @@ HybridObject::~HybridObject() {
 }
 
 std::string HybridObject::toString() {
-  return "[HybridObject " + getHybridPrototype()->getName() + "]";
+  return "[HybridObject " + getName() + "]";
+}
+
+std::string HybridObject::getName() {
+  return getHybridPrototype()->getName();
 }
 
 bool HybridObject::equals(const std::shared_ptr<HybridObject>& other) {
@@ -37,8 +41,7 @@ std::shared_ptr<HybridObject> HybridObject::shared() {
     return shared;
   }
   // We are not managed inside a shared_ptr..
-  throw std::runtime_error(std::string("HybridObject \"") + getHybridPrototype()->getName() +
-                           "\" is not managed inside a std::shared_ptr - cannot access shared()!");
+  throw std::runtime_error(std::string("HybridObject \"") + getName() + "\" is not managed inside a std::shared_ptr - cannot access shared()!");
 }
 
 jsi::Value HybridObject::disposeRaw(jsi::Runtime& runtime, const jsi::Value& thisArg, const jsi::Value*, size_t) {
@@ -95,7 +98,7 @@ jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
 
 #ifdef NITRO_DEBUG
   // 6. Assign a private __type property for debugging - this will be used so users know it's not just an empty object.
-  std::string typeName = "HybridObject<" + getHybridPrototype()->getName() + ">";
+  std::string typeName = "HybridObject<" + getName() + ">";
   CommonGlobals::Object::defineProperty(runtime, object, "__type",
                                         PlainPropertyDescriptor{
                                             // .configurable has to be true because this property is non-frozen

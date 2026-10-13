@@ -91,6 +91,10 @@ public:
 
 public:
   /**
+   * Get the HybridObject's name
+   */
+  std::string getName();
+  /**
    * Compare this HybridObject for reference equality to the other HybridObject.
    *
    * While two `jsi::Object`s of the same `HybridObject` might not be equal when compared with `==`,
@@ -136,8 +140,6 @@ protected:
   }
 
 private:
-  friend class HybridFunction;
-
   std::unordered_map<jsi::Runtime*, BorrowingReference<jsi::WeakObject>> _objectCache;
 };
 
