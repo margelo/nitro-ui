@@ -53,9 +53,12 @@ function getLiteralValue(node: Node, name: string): LiteralValue {
             `${name}: Platform decorator option names must be identifiers or string literals. Computed names are not supported.`
           )
         }
-        const propertyName = Node.isStringLiteral(nameNode)
-          ? nameNode.getLiteralText()
-          : nameNode.getText()
+        let propertyName: string
+        if (Node.isStringLiteral(nameNode)) {
+          propertyName = nameNode.getLiteralText()
+        } else {
+          propertyName = nameNode.getText()
+        }
         if (names.has(propertyName)) {
           throw new Error(
             `${name}: Platform decorator option "${propertyName}" is declared more than once.`

@@ -4,6 +4,7 @@ import {
   isHybridView,
   getHybridObjectPlatforms,
   type Platform,
+  type Language,
 } from './getPlatformSpecs.js'
 import { generatePlatformFiles } from './createPlatformSpec.js'
 import path from 'path'
@@ -188,8 +189,12 @@ export async function runNitrogen({
         // Loop through each platform one by one so that it has some kind of order (per-platform)
         for (const [p, files] of Object.entries(filesPerPlatform)) {
           const platform = p as SourceFile['platform']
-          const language =
-            platform === 'shared' ? 'c++' : platformSpec[platform]?.language
+          let language: Language | undefined
+          if (platform === 'shared') {
+            language = 'c++'
+          } else {
+            language = platformSpec[platform]?.language
+          }
           if (language == null) {
             // if the language was never specified in the spec, skip it
             continue
