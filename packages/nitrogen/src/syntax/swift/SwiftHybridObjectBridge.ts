@@ -26,9 +26,11 @@ export function createSwiftHybridObjectCxxBridge(
   }))
   const baseHybridObject = baseHybridObjects.at(0)
   const hasBase = baseHybridObjects.length > 0
-  let prototypeBase = 'HybridObject'
+  let prototypeBase: string
   if (baseHybridObject != null) {
     prototypeBase = baseHybridObject.name.HybridTSpecSwift
+  } else {
+    prototypeBase = 'HybridObject'
   }
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []

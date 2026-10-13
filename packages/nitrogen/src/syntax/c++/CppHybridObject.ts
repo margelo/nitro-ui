@@ -11,12 +11,16 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
     throw new Error(`${spec.name} cannot extend multiple HybridObjects. Use a single base class.`)
   }
   const baseSpec = spec.baseTypes.at(0)
-  let prototypeBase = 'HybridObject'
+  let prototypeBase: string
   if (baseSpec != null) {
-    prototypeBase = getHybridObjectName(baseSpec.name).HybridTSpec
+    const baseName = getHybridObjectName(baseSpec.name).HybridTSpec
     if (baseSpec.config.isExternalConfig) {
-      prototypeBase = baseSpec.config.getCxxNamespace('c++', prototypeBase)
+      prototypeBase = baseSpec.config.getCxxNamespace('c++', baseName)
+    } else {
+      prototypeBase = baseName
     }
+  } else {
+    prototypeBase = 'HybridObject'
   }
   // Extra includes
   const extraFiles = [
