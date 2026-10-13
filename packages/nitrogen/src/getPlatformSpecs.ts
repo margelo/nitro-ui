@@ -1,9 +1,9 @@
 import type { ClassDeclaration, Type } from 'ts-morph'
 import { Node } from 'ts-morph'
 import { z } from 'zod'
-import { getDirectBaseTypes } from './utils.js'
+import { getDirectBaseTypes, getHybridObjectNitroModuleConfig } from './utils.js'
 import { getHybridObjectDecoratorOptions } from './getHybridObjectDecoratorOptions.js'
-import { ANDROID_BASE_NAMESPACE, CXX_BASE_NAMESPACE } from './config/namespaces.js'
+import { NitroConfig } from './config/NitroConfig.js'
 
 const platformSchema = z.enum(['ios', 'android'])
 export type Platform = z.infer<typeof platformSchema>
@@ -29,16 +29,12 @@ const cppIncludeSchema = z.string().refine(
   'Use a complete C++ include, such as <Library/HybridImage.hpp> or "HybridImage.hpp".'
 )
 const cppImplementationSchema = z.strictObject({
-  namespace: z
-    .array(nativeNameSchema)
-    .transform((namespace) => [...CXX_BASE_NAMESPACE, ...namespace]),
+  namespace: z.array(nativeNameSchema).default([]),
   include: cppIncludeSchema,
   className: nativeNameSchema,
 })
 const kotlinImplementationSchema = z.strictObject({
-  package: z
-    .array(nativeNameSchema)
-    .transform((subpackage) => [...ANDROID_BASE_NAMESPACE, ...subpackage]),
+  package: z.array(nativeNameSchema).default([]),
   className: nativeNameSchema,
 })
 
@@ -96,6 +92,40 @@ const platformOptionsSchemas = {
   }),
 }
 
+/** Resolve native implementations within the project owning the spec. */
+function resolvePlatformImplementation(
+  options: HybridObjectPlatformOptions,
+  type: Type
+): HybridObjectPlatformOptions {
+  if (options.implementation == null || options.language === 'swift') {
+    return options
+  }
+  const config = getHybridObjectNitroModuleConfig(type) ?? NitroConfig.current
+
+  switch (options.language) {
+    case 'c++':
+      return {
+        ...options,
+        implementation: {
+          ...options.implementation,
+          namespace: config
+            .getCxxNamespace('c++', ...options.implementation.namespace)
+            .split('::'),
+        },
+      }
+    case 'kotlin':
+      return {
+        ...options,
+        implementation: {
+          ...options.implementation,
+          package: config.getAndroidPackageDirectory(
+            ...options.implementation.package
+          ),
+        },
+      }
+  }
+}
+
 /** Matches the root HybridObject class, excluding derived specs. */
 export function isHybridObjectBaseClass(type: Type): boolean {
   const symbol = type.getSymbol() ?? type.getAliasSymbol()
@@ -147,10 +177,15 @@ export function getHybridObjectPlatforms(
     (platform) => decoratorOptions[platform] != null
   )
   const entries = platforms.map(
-    (platform): [Platform, HybridObjectPlatformOptions] => [
-      platform,
-      platformOptionsSchemas[platform].parse(decoratorOptions[platform]),
-    ]
+    (platform): [Platform, HybridObjectPlatformOptions] => {
+      const options = platformOptionsSchemas[platform].parse(
+        decoratorOptions[platform]
+      )
+      return [
+        platform,
+        resolvePlatformImplementation(options, declaration.getType()),
+      ]
+    }
   )
   return Object.fromEntries(entries)
 }

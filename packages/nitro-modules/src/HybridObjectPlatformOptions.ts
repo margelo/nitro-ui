@@ -19,11 +19,11 @@ export interface SwiftHybridObjectImplementation {
  */
 export interface CppHybridObjectImplementation {
   /**
-   * The implementation's sub-namespace, relative to `margelo::nitro`, like `cxxNamespace` in nitro.json.
-   * Nitro adds the `margelo::nitro` prefix. An empty array selects that base namespace.
-   * @example ["image"] // margelo::nitro::image
+   * The implementation's sub-namespace within the declaring spec's `cxxNamespace` in nitro.json.
+   * Omit this or use an empty array to select that project's namespace.
+   * @example ["internal"] // margelo::nitro::<project namespace>::internal
    */
-  namespace: string[]
+  namespace?: string[]
   /**
    * The header declaring the implementation class, including angle brackets or quotes.
    * @example "<NitroImage/HybridImage.hpp>"
@@ -41,11 +41,11 @@ export interface CppHybridObjectImplementation {
  */
 export interface KotlinHybridObjectImplementation {
   /**
-   * The implementation's sub-package, relative to `com.margelo.nitro`, like `androidNamespace` in nitro.json.
-   * Nitro adds the `com.margelo.nitro` prefix. An empty array selects that base package.
-   * @example ["image"] // com.margelo.nitro.image
+   * The implementation's sub-package within the declaring spec's `androidNamespace` in nitro.json.
+   * Omit this or use an empty array to select that project's package.
+   * @example ["internal"] // com.margelo.nitro.<project package>.internal
    */
-  package: string[]
+  package?: string[]
   /**
    * The concrete Kotlin class you wrote to implement this HybridObject spec.
    * @example "HybridImage"
