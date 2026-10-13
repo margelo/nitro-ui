@@ -10,16 +10,15 @@
 
 namespace margelo::nitro::core {
 
-  void HybridLoggerSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("debug", &HybridLoggerSpec::debug);
-      prototype.registerHybridMethod("info", &HybridLoggerSpec::info);
-      prototype.registerHybridMethod("warn", &HybridLoggerSpec::warn);
-      prototype.registerHybridMethod("error", &HybridLoggerSpec::error);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridLoggerSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridLoggerSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("debug", &HybridLoggerSpec::debug);
+        prototype.registerHybridMethod("info", &HybridLoggerSpec::info);
+        prototype.registerHybridMethod("warn", &HybridLoggerSpec::warn);
+        prototype.registerHybridMethod("error", &HybridLoggerSpec::error);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::core

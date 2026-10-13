@@ -9,14 +9,13 @@
 
 namespace margelo::nitro::core {
 
-  void HybridPerformanceSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpec::getTimeOrigin);
-      prototype.registerHybridMethod("now", &HybridPerformanceSpec::now);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridPerformanceSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridPerformanceSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpec::getTimeOrigin);
+        prototype.registerHybridMethod("now", &HybridPerformanceSpec::now);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::core

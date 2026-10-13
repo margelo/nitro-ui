@@ -26,6 +26,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridUIManagerSpecSwift: public virtual HybridUIManagerSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridUIManagerSpecSwift(const ReactNitroRenderer::HybridUIManagerSpec_cxx& swiftPart):
       HybridObject(HybridUIManagerSpec::TAG),
@@ -58,7 +63,9 @@ namespace margelo::nitro::renderer {
     ReactNitroRenderer::HybridLabelSpec_cxx createLabel_Swift();
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroRenderer::HybridUIManagerSpec_cxx _swiftPart;

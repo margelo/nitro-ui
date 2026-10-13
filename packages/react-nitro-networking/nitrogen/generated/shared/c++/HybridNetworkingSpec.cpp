@@ -14,14 +14,13 @@
 
 namespace margelo::nitro::networking {
 
-  void HybridNetworkingSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("fetch", &HybridNetworkingSpec::fetch);
-      prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpec::createWebSocket);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridNetworkingSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridNetworkingSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("fetch", &HybridNetworkingSpec::fetch);
+        prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpec::createWebSocket);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::networking

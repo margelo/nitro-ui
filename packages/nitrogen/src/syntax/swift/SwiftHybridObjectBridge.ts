@@ -24,7 +24,12 @@ export function createSwiftHybridObjectCxxBridge(
     name: getHybridObjectName(base.hybridObjectName),
     type: base,
   }))
+  const baseHybridObject = baseHybridObjects.at(0)
   const hasBase = baseHybridObjects.length > 0
+  let prototypeBase = 'HybridObject'
+  if (baseHybridObject != null) {
+    prototypeBase = baseHybridObject.name.HybridTSpecSwift
+  }
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []
   const swiftMethodImplementations: string[] = []
@@ -222,6 +227,11 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
  */
 class ${hybridObjectNames.HybridTSpecSwift}: ${cppBaseClasses.join(', ')} {
 public:
+  struct HybridPrototype : ${prototypeBase}::HybridPrototype {
+    static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+  };
+
+public:
   // Constructor from a Swift instance
   explicit ${hybridObjectNames.HybridTSpecSwift}(const ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx}& swiftPart):
     ${indent(cppConstructorInitializers.join(',\n'), '    ')} { }
@@ -248,7 +258,9 @@ public:
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 
 protected:
-  void loadHybridMethods() override;
+  const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+    return HybridPrototype::get();
+  }
 
 private:
   ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx} _swiftPart;
@@ -278,13 +290,14 @@ std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
 
 ${cppMethodImplementations.join('\n\n')}
 
-void ${hybridObjectNames.HybridTSpecSwift}::loadHybridMethods() {
-  ${baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}::loadHybridMethods();`).join('\n  ')}
-  ${hybridObjectNames.HybridTSpec}::loadHybridMethods();
-  registerHybrids(this, [](Prototype& prototype) {
-    ${indent(cppMethodRegistrations.join('\n'), '    ')}
-  });
+const std::shared_ptr<const margelo::nitro::Prototype>& ${hybridObjectNames.HybridTSpecSwift}::HybridPrototype::get() {
+  static const auto prototype = margelo::nitro::Prototype::create<${hybridObjectNames.HybridTSpecSwift}>(
+    ${prototypeBase}::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+      ${indent(cppMethodRegistrations.join('\n'), '      ')}
+    });
+  return prototype;
 }
+
 `.trim()
   const cppImplementationCode = `
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}

@@ -46,13 +46,13 @@ namespace margelo::nitro::networking {
     return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
   }
 
-  void HybridNetworkingSpecSwift::loadHybridMethods() {
-
-    HybridNetworkingSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
-      prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpecSwift::createWebSocket_Swift);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridNetworkingSpecSwift::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridNetworkingSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
+        prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpecSwift::createWebSocket_Swift);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::networking

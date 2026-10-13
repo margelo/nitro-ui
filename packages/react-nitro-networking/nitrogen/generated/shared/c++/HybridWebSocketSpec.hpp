@@ -37,6 +37,11 @@ namespace margelo::nitro::networking {
    */
   class HybridWebSocketSpec: public virtual HybridObject {
     public:
+      struct HybridPrototype : HybridObject::HybridPrototype {
+        static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      };
+
+    public:
       // Constructor
       explicit HybridWebSocketSpec(): HybridObject(TAG) { }
 
@@ -58,7 +63,9 @@ namespace margelo::nitro::networking {
 
     protected:
       // Hybrid Setup
-      void loadHybridMethods() override;
+      const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+        return HybridPrototype::get();
+      }
 
     protected:
       // Tag for logging

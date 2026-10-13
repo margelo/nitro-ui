@@ -26,6 +26,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridWindowSceneSpecSwift: public virtual HybridWindowSceneSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridWindowSceneSpecSwift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& swiftPart):
       HybridObject(HybridWindowSceneSpec::TAG),
@@ -56,7 +61,9 @@ namespace margelo::nitro::renderer {
     // Methods
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroRenderer::HybridWindowSceneSpec_cxx _swiftPart;

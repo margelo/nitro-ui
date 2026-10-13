@@ -10,15 +10,14 @@
 
 namespace margelo::nitro::renderer {
 
-  void HybridScreenSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("size", &HybridScreenSpec::getSize);
-      prototype.registerHybridGetter("displayScale", &HybridScreenSpec::getDisplayScale);
-      prototype.registerHybridGetter("brightness", &HybridScreenSpec::getBrightness);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridScreenSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridScreenSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("size", &HybridScreenSpec::getSize);
+        prototype.registerHybridGetter("displayScale", &HybridScreenSpec::getDisplayScale);
+        prototype.registerHybridGetter("brightness", &HybridScreenSpec::getBrightness);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer

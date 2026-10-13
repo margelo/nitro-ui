@@ -26,6 +26,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridLabelSpecSwift: public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
   public:
+    struct HybridPrototype : HybridViewSpecSwift::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridLabelSpecSwift(const ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart):
       HybridObject(HybridLabelSpec::TAG),
@@ -59,7 +64,9 @@ namespace margelo::nitro::renderer {
     // Methods
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroRenderer::HybridLabelSpec_cxx _swiftPart;

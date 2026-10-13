@@ -68,15 +68,15 @@ namespace margelo::nitro::core {
     }
   }
 
-  void HybridTimersSpecSwift::loadHybridMethods() {
-
-    HybridTimersSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
-      prototype.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
-      prototype.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
-      prototype.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridTimersSpecSwift::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridTimersSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
+        prototype.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
+        prototype.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
+        prototype.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::core

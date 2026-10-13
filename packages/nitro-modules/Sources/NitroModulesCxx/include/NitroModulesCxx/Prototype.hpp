@@ -1,5 +1,5 @@
 //
-//  PrototypeChain.hpp
+//  Prototype.hpp
 //  NitroModules
 //
 //  Created by Marc Rousavy on 07.08.24.
@@ -39,49 +39,30 @@ using NativeInstanceId = std::type_index;
 struct Prototype final {
 private:
   NativeInstanceId _instanceTypeId;
-  std::shared_ptr<Prototype> _base = nullptr;
+  std::shared_ptr<const Prototype> _base;
   std::unordered_map<std::string, HybridFunction> _methods;
   std::unordered_map<std::string, HybridFunction> _getters;
   std::unordered_map<std::string, HybridFunction> _setters;
 
 private:
-  Prototype(const NativeInstanceId& typeId, const std::shared_ptr<Prototype>& base) : _instanceTypeId(typeId), _base(base) {}
+  Prototype(const NativeInstanceId& typeId, const std::shared_ptr<const Prototype>& base) : _instanceTypeId(typeId), _base(base) {}
 
 public:
-  /**
-   * Gets a `Prototype` specification/node for the given native C++ type ID.
-   *
-   * If the given C++ type ID is unknown, a new `Prototype` node is created,
-   * which has to be initialized with methods, getters and setters first.
-   *
-   * If the given C++ type ID is already known in the static `Prototype` tree,
-   * a shared reference to it is returned.
-   */
-  static std::shared_ptr<Prototype> get(const NativeInstanceId& typeId, const std::shared_ptr<Prototype>& base = nullptr) {
-    static std::unordered_map<NativeInstanceId, std::shared_ptr<Prototype>> _prototypesCache;
-
-    auto [it, inserted] = _prototypesCache.try_emplace(typeId);
-    if (inserted) {
-      // This is the first time we see this C++ type ID - create a new base Prototype for this.
-      it->second = std::shared_ptr<Prototype>(new Prototype(typeId, base));
-    }
-    return it->second;
+  /** Build a descriptor, then publish it as immutable metadata shared by all instances. */
+  template <typename T, typename Initializer>
+  static std::shared_ptr<const Prototype> create(const std::shared_ptr<const Prototype>& base, Initializer&& initialize) {
+    auto prototype = std::shared_ptr<Prototype>(new Prototype(typeid(T), base));
+    initialize(*prototype);
+    return prototype;
   }
 
-public:
-  template <typename T>
-  inline bool isNativeInstance() const noexcept {
-    return _instanceTypeId == std::type_index(typeid(T));
-  }
-
-  inline bool hasHybrids() const {
-    return !_methods.empty() || !_getters.empty() || !_setters.empty();
-  }
+  /** Materialize this type's JavaScript prototype, cached separately for each Runtime. */
+  facebook::jsi::Value getObject(facebook::jsi::Runtime& runtime) const;
 
   inline bool hasBase() const noexcept {
     return _base != nullptr;
   }
-  inline const std::shared_ptr<Prototype>& getBase() const noexcept {
+  inline const std::shared_ptr<const Prototype>& getBase() const noexcept {
     return _base;
   }
   inline const NativeInstanceId& getNativeInstanceId() const noexcept {

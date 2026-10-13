@@ -33,6 +33,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridUIManagerSpec: public virtual HybridObject {
     public:
+      struct HybridPrototype : HybridObject::HybridPrototype {
+        static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      };
+
+    public:
       // Constructor
       explicit HybridUIManagerSpec(): HybridObject(TAG) { }
 
@@ -50,7 +55,9 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      void loadHybridMethods() override;
+      const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+        return HybridPrototype::get();
+      }
 
     protected:
       // Tag for logging

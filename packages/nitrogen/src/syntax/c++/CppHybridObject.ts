@@ -7,6 +7,17 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getImportCode } from '../getImportCode.js'
 
 export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
+  if (spec.baseTypes.length > 1) {
+    throw new Error(`${spec.name} cannot extend multiple HybridObjects. Use a single base class.`)
+  }
+  const baseSpec = spec.baseTypes.at(0)
+  let prototypeBase = 'HybridObject'
+  if (baseSpec != null) {
+    prototypeBase = getHybridObjectName(baseSpec.name).HybridTSpec
+    if (baseSpec.config.isExternalConfig) {
+      prototypeBase = baseSpec.config.getCxxNamespace('c++', prototypeBase)
+    }
+  }
   // Extra includes
   const extraFiles = [
     ...spec.properties.flatMap((p) => p.getExtraFiles()),
@@ -81,6 +92,11 @@ namespace ${cxxNamespace} {
    */
   class ${name.HybridTSpec}: ${bases.join(', ')} {
     public:
+      struct HybridPrototype : ${prototypeBase}::HybridPrototype {
+        static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      };
+
+    public:
       // Constructor
       explicit ${name.HybridTSpec}(): HybridObject(TAG) { }
 
@@ -97,7 +113,9 @@ namespace ${cxxNamespace} {
 
     protected:
       // Hybrid Setup
-      void loadHybridMethods() override;
+      const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+        return HybridPrototype::get();
+      }
 
     protected:
       // Tag for logging
@@ -130,14 +148,6 @@ namespace ${cxxNamespace} {
     )
   }
 
-  const basePrototypeRegistrations = ['HybridObject::loadHybridMethods();']
-  for (const base of spec.baseTypes) {
-    const hybridObjectName = getHybridObjectName(base.name)
-    basePrototypeRegistrations.push(
-      `${hybridObjectName.HybridTSpec}::loadHybridMethods();`
-    )
-  }
-
   const cppBodyCode = `
 ${createFileMetadataString(`${name.HybridTSpec}.cpp`)}
 
@@ -145,13 +155,12 @@ ${cppImplementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
-  void ${name.HybridTSpec}::loadHybridMethods() {
-    // load base methods/properties
-    ${indent(basePrototypeRegistrations.join('\n'), '    ')}
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      ${indent(registrations.join('\n'), '      ')}
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& ${name.HybridTSpec}::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<${name.HybridTSpec}>(
+      ${prototypeBase}::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        ${indent(registrations.join('\n'), '        ')}
+      });
+    return prototype;
   }
 
 } // namespace ${cxxNamespace}

@@ -26,6 +26,11 @@ namespace margelo::nitro::core {
    */
   class HybridAnimationFrameSchedulerSpecSwift: public virtual HybridAnimationFrameSchedulerSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridAnimationFrameSchedulerSpecSwift(const ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart):
       HybridObject(HybridAnimationFrameSchedulerSpec::TAG),
@@ -58,7 +63,9 @@ namespace margelo::nitro::core {
     void cancelAnimationFrame_Swift(double id);
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx _swiftPart;

@@ -42,13 +42,13 @@ namespace margelo::nitro::core {
     return std::move(__result.value());
   }
 
-  void HybridPerformanceSpecSwift::loadHybridMethods() {
-
-    HybridPerformanceSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
-      prototype.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridPerformanceSpecSwift::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridPerformanceSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
+        prototype.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::core

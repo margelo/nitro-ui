@@ -16,16 +16,15 @@
 
 namespace margelo::nitro::renderer {
 
-  void HybridApplicationSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("createViewController", &HybridApplicationSpec::createViewController);
-      prototype.registerHybridMethod("createWindow", &HybridApplicationSpec::createWindow);
-      prototype.registerHybridMethod("registerRoot", &HybridApplicationSpec::registerRoot);
-      prototype.registerHybridMethod("reloadRuntime", &HybridApplicationSpec::reloadRuntime);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridApplicationSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridApplicationSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("createViewController", &HybridApplicationSpec::createViewController);
+        prototype.registerHybridMethod("createWindow", &HybridApplicationSpec::createWindow);
+        prototype.registerHybridMethod("registerRoot", &HybridApplicationSpec::registerRoot);
+        prototype.registerHybridMethod("reloadRuntime", &HybridApplicationSpec::reloadRuntime);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer

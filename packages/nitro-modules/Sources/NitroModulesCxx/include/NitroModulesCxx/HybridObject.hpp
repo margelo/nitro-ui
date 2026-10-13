@@ -4,12 +4,14 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridObjectPrototype.hpp>
+#include <NitroModulesCxx/BorrowingReference.hpp>
+#include <NitroModulesCxx/Prototype.hpp>
 
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <jsi/jsi.h>
 #include <memory>
 #include <type_traits>
+#include <unordered_map>
 
 namespace margelo::nitro {
 
@@ -19,12 +21,18 @@ using namespace facebook;
  * Represents a C++ object that is exposed to JS.
  * `HybridObject`s can have native getters and setters, and normal methods.
  *
- * To implement a `HybridObject`, simply inherit from this class and override `loadHybridMethods`
- * to register the given getters, setters or methods.
+ * Generated specifications expose a nested `HybridPrototype` descriptor and override `getHybridPrototype`.
+ * The descriptor registers member pointers, while each JavaScript instance holds this object's NativeState.
  *
  * The new class can then be passed to JS using the `JSIConverter<HybridObject>`.
  */
-class HybridObject : public virtual jsi::NativeState, public HybridObjectPrototype, public std::enable_shared_from_this<HybridObject> {
+class HybridObject : public virtual jsi::NativeState, public std::enable_shared_from_this<HybridObject> {
+public:
+  /** Shared type metadata. Accessing it never constructs a HybridObject instance. */
+  struct HybridPrototype {
+    static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+  };
+
 public:
   /**
    * Create a new instance of a `HybridObject`.
@@ -124,24 +132,10 @@ protected:
   }
 
 protected:
-  /**
-   * Loads all native methods of this `HybridObject` to be exposed to JavaScript.
-   * The base implementation registers a `toString()` method and `name` property.
-   *
-   * Example:
-   *
-   * ```cpp
-   * int User::getAge() {
-   *   return 23;
-   * }
-   *
-   * void User::loadHybridMethods() {
-   *   HybridObject::loadHybridMethods();
-   *   registerHybridMethod("getAge", &User::getAge);
-   * }
-   * ```
-   */
-  virtual void loadHybridMethods() override;
+  /** Return the shared type descriptor used to expose this object to JavaScript. */
+  virtual const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() {
+    return HybridPrototype::get();
+  }
 
 private:
   static constexpr auto TAG = "HybridObject";

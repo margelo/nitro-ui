@@ -26,6 +26,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridViewControllerSpecSwift: public virtual HybridViewControllerSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridViewControllerSpecSwift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& swiftPart):
       HybridObject(HybridViewControllerSpec::TAG),
@@ -64,7 +69,9 @@ namespace margelo::nitro::renderer {
     ReactNitroRenderer::ListenerSubscription addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress);
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;

@@ -26,6 +26,11 @@ namespace margelo::nitro::core {
    */
   class HybridTimersSpecSwift: public virtual HybridTimersSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridTimersSpecSwift(const ReactNitroCore::HybridTimersSpec_cxx& swiftPart):
       HybridObject(HybridTimersSpec::TAG),
@@ -62,7 +67,9 @@ namespace margelo::nitro::core {
     void clearInterval_Swift(double id);
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroCore::HybridTimersSpec_cxx _swiftPart;

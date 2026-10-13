@@ -77,16 +77,16 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
-  void HybridViewControllerSpecSwift::loadHybridMethods() {
-
-    HybridViewControllerSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("view", &HybridViewControllerSpecSwift::getView_Swift);
-      prototype.registerHybridMethod("present", &HybridViewControllerSpecSwift::present_Swift);
-      prototype.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss_Swift);
-      prototype.registerHybridMethod("removeAllChildren", &HybridViewControllerSpecSwift::removeAllChildren_Swift);
-      prototype.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridViewControllerSpecSwift::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridViewControllerSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("view", &HybridViewControllerSpecSwift::getView_Swift);
+        prototype.registerHybridMethod("present", &HybridViewControllerSpecSwift::present_Swift);
+        prototype.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss_Swift);
+        prototype.registerHybridMethod("removeAllChildren", &HybridViewControllerSpecSwift::removeAllChildren_Swift);
+        prototype.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer

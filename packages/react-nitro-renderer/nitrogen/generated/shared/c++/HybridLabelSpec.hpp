@@ -31,6 +31,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridLabelSpec: public virtual HybridObject, public virtual HybridViewSpec {
     public:
+      struct HybridPrototype : HybridViewSpec::HybridPrototype {
+        static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      };
+
+    public:
       // Constructor
       explicit HybridLabelSpec(): HybridObject(TAG) { }
 
@@ -48,7 +53,9 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      void loadHybridMethods() override;
+      const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+        return HybridPrototype::get();
+      }
 
     protected:
       // Tag for logging

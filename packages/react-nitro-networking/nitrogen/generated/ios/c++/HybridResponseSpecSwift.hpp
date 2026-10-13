@@ -26,6 +26,11 @@ namespace margelo::nitro::networking {
    */
   class HybridResponseSpecSwift: public virtual HybridResponseSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridResponseSpecSwift(const ReactNitroNetworking::HybridResponseSpec_cxx& swiftPart):
       HybridObject(HybridResponseSpec::TAG),
@@ -76,7 +81,9 @@ namespace margelo::nitro::networking {
     Promise<swift::String> text_Swift();
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroNetworking::HybridResponseSpec_cxx _swiftPart;

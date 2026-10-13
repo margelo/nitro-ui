@@ -12,13 +12,12 @@
 
 namespace margelo::nitro::renderer {
 
-  void HybridWindowSceneSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("windows", &HybridWindowSceneSpec::getWindows);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridWindowSceneSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridWindowSceneSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("windows", &HybridWindowSceneSpec::getWindows);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer

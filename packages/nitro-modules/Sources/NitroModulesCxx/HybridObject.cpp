@@ -10,7 +10,7 @@
 
 namespace margelo::nitro {
 
-HybridObject::HybridObject(const char* NON_NULL name) : HybridObjectPrototype(), _name(name) {
+HybridObject::HybridObject(const char* NON_NULL name) : _name(name) {
 #ifdef NITRO_DEBUG
   HybridNitroModulesProxy::debug_notifyHybridObjectAllocated();
 #endif
@@ -56,13 +56,14 @@ jsi::Value HybridObject::disposeRaw(jsi::Runtime& runtime, const jsi::Value& thi
   return jsi::Value::undefined();
 }
 
-void HybridObject::loadHybridMethods() {
-  registerHybrids(this, [](Prototype& prototype) {
+const std::shared_ptr<const margelo::nitro::Prototype>& HybridObject::HybridPrototype::get() {
+  static const auto prototype = margelo::nitro::Prototype::create<HybridObject>(nullptr, [](margelo::nitro::Prototype& prototype) {
     prototype.registerHybridGetter("name", &HybridObject::getName);
     prototype.registerHybridMethod("equals", &HybridObject::equals);
     prototype.registerHybridMethod("toString", &HybridObject::toString);
     prototype.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
   });
+  return prototype;
 }
 
 jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
@@ -80,7 +81,7 @@ jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
   }
 
   // 2. Get the object's base prototype (global & shared)
-  jsi::Value prototype = getPrototype(runtime);
+  jsi::Value prototype = getHybridPrototype()->getObject(runtime);
 
   // 3. Create the object using Object.create(...)
   jsi::Object object = jsi::Object::create(runtime, prototype);

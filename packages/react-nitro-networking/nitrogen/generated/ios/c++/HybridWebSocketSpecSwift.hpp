@@ -26,6 +26,11 @@ namespace margelo::nitro::networking {
    */
   class HybridWebSocketSpecSwift: public virtual HybridWebSocketSpec {
   public:
+    struct HybridPrototype : HybridObject::HybridPrototype {
+      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    };
+
+  public:
     // Constructor from a Swift instance
     explicit HybridWebSocketSpecSwift(const ReactNitroNetworking::HybridWebSocketSpec_cxx& swiftPart):
       HybridObject(HybridWebSocketSpec::TAG),
@@ -66,7 +71,9 @@ namespace margelo::nitro::networking {
     ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener);
 
   protected:
-    void loadHybridMethods() override;
+    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      return HybridPrototype::get();
+    }
 
   private:
     ReactNitroNetworking::HybridWebSocketSpec_cxx _swiftPart;

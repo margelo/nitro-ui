@@ -37,13 +37,13 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  void HybridLabelSpecSwift::loadHybridMethods() {
-    HybridViewSpecSwift::loadHybridMethods();
-    HybridLabelSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
-      prototype.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridLabelSpecSwift::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridLabelSpecSwift>(
+      HybridViewSpecSwift::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
+        prototype.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer

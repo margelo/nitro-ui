@@ -108,19 +108,19 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridViewSpecSwift::loadHybridMethods() {
-
-    HybridViewSpec::loadHybridMethods();
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
-      prototype.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
-      prototype.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
-      prototype.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
-      prototype.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
-      prototype.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
-      prototype.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
-      prototype.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridViewSpecSwift::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridViewSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
+        prototype.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
+        prototype.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
+        prototype.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
+        prototype.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
+        prototype.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
+        prototype.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
+        prototype.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer

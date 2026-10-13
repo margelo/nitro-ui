@@ -18,18 +18,17 @@
 
 namespace margelo::nitro::networking {
 
-  void HybridWebSocketSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("send", &HybridWebSocketSpec::send);
-      prototype.registerHybridMethod("close", &HybridWebSocketSpec::close);
-      prototype.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);
-      prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpec::addOnMessageReceivedListener);
-      prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpec::addOnClosedListener);
-      prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpec::addOnErrorListener);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridWebSocketSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridWebSocketSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("send", &HybridWebSocketSpec::send);
+        prototype.registerHybridMethod("close", &HybridWebSocketSpec::close);
+        prototype.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);
+        prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpec::addOnMessageReceivedListener);
+        prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpec::addOnClosedListener);
+        prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpec::addOnErrorListener);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::networking

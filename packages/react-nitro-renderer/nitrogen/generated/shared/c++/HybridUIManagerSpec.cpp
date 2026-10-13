@@ -12,14 +12,13 @@
 
 namespace margelo::nitro::renderer {
 
-  void HybridUIManagerSpec::loadHybridMethods() {
-    // load base methods/properties
-    HybridObject::loadHybridMethods();
-    // load custom methods/properties
-    registerHybrids(this, [](Prototype& prototype) {
-      prototype.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
-      prototype.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
-    });
+  const std::shared_ptr<const margelo::nitro::Prototype>& HybridUIManagerSpec::HybridPrototype::get() {
+    static const auto prototype = margelo::nitro::Prototype::create<HybridUIManagerSpec>(
+      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+        prototype.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
+        prototype.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
+      });
+    return prototype;
   }
 
 } // namespace margelo::nitro::renderer
