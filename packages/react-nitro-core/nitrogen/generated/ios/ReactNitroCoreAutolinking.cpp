@@ -6,7 +6,7 @@
 ///
 
 #include "ReactNitroCoreAutolinking.hpp"
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
 #include "HybridLoggerSpecSwift.hpp"
@@ -14,13 +14,13 @@
 #include "HybridTimersSpecSwift.hpp"
 
 namespace margelo::nitro::core {
-  void registerHybridPrototypes() {
+  void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::core;
 
-    HybridPrototypeRegistry::registerHybridPrototype(HybridAnimationFrameSchedulerSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridLoggerSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridPerformanceSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridTimersSpecSwift::HybridPrototype::get());
+    HybridClassRegistry::registerHybridClass(HybridAnimationFrameSchedulerSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridLoggerSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridPerformanceSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridTimersSpecSwift::HybridClass::get());
   }
 } // namespace margelo::nitro::core

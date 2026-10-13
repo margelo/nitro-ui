@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridViewControllerSpec.hpp"
 
 
@@ -27,8 +27,8 @@ namespace margelo::nitro::renderer {
    */
   class HybridViewControllerSpecSwift final : public virtual HybridViewControllerSpec {
   public:
-    struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const Prototype>& get();
+    struct HybridClass : HybridObject::HybridClass {
+      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
     };
 
   public:
@@ -69,8 +69,8 @@ namespace margelo::nitro::renderer {
     ReactNitroRenderer::ListenerSubscription addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress);
 
   protected:
-    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-      return HybridPrototype::get();
+    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+      return HybridClass::get();
     }
 
   private:

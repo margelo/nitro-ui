@@ -57,17 +57,17 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const Prototype>& HybridPerformanceSpecSwift::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridPerformanceSpecSwift>(
+  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridPerformanceSpecSwift::HybridClass::get() {
+    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridPerformanceSpecSwift>(
       "Performance",
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
-        prototype.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
-        prototype.registerHybridConstructor(&HybridPerformanceSpecSwift::constructor_Swift);
+      HybridObject::HybridClass::get(),
+      [](margelo::nitro::HybridClass& hybridClass) {
+        hybridClass.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
+        hybridClass.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
+        hybridClass.registerHybridConstructor(&HybridPerformanceSpecSwift::constructor_Swift);
       }
     );
-    return prototype;
+    return hybridClass;
   }
 
 } // namespace margelo::nitro::core

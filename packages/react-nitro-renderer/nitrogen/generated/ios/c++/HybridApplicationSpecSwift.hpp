@@ -14,7 +14,7 @@
 #include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridApplicationSpec.hpp"
 
 
@@ -34,8 +34,8 @@ namespace margelo::nitro::renderer {
    */
   class HybridApplicationSpecSwift final : public virtual HybridApplicationSpec {
   public:
-    struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const Prototype>& get();
+    struct HybridClass : HybridObject::HybridClass {
+      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
     };
 
   public:
@@ -75,8 +75,8 @@ namespace margelo::nitro::renderer {
     static void reloadRuntime_Swift();
 
   protected:
-    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-      return HybridPrototype::get();
+    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+      return HybridClass::get();
     }
 
   private:

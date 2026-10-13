@@ -4,7 +4,7 @@ import { createFileMetadataString } from '../../syntax/helpers.js'
 import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
 import { indent } from '../../utils.js'
 import type { HybridObjectSpec } from '../../syntax/HybridObjectSpec.js'
-import { createHybridPrototypeRegistration } from './createHybridPrototypeRegistration.js'
+import { createHybridClassRegistration } from './createHybridClassRegistration.js'
 
 export function createHybridObjectInitializer(
   specs: HybridObjectSpec[]
@@ -15,7 +15,7 @@ export function createHybridObjectInitializer(
   const cppRegistrations: string[] = []
   const cppImports: SourceImport[] = []
   for (const spec of specs) {
-    const registration = createHybridPrototypeRegistration(spec)
+    const registration = createHybridClassRegistration(spec)
     cppImports.push(...registration.imports)
     cppRegistrations.push(registration.registration)
   }
@@ -32,8 +32,8 @@ ${createFileMetadataString(`${autolinkingClassName}.hpp`)}
 #pragma once
 
 namespace ${namespace} {
-  // Register all generated HybridObject prototypes
-  void registerHybridPrototypes();
+  // Register all generated HybridObject classes
+  void registerHybridClasses();
 } // namespace ${namespace}
 
   `.trim()
@@ -41,12 +41,12 @@ namespace ${namespace} {
 ${createFileMetadataString(`${autolinkingClassName}.cpp`)}
 
 #include "${autolinkingClassName}.hpp"
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 
 ${includes}
 
 namespace ${namespace} {
-  void registerHybridPrototypes() {
+  void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace ${NitroConfig.current.getCxxNamespace('c++')};
 

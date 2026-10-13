@@ -8,7 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <string>
@@ -37,8 +37,8 @@ namespace margelo::nitro::networking {
    */
   class HybridWebSocketSpec : public virtual HybridObject {
     public:
-      struct HybridPrototype : HybridObject::HybridPrototype {
-        static const std::shared_ptr<const Prototype>& get();
+      struct HybridClass : HybridObject::HybridClass {
+        static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
       };
 
     public:
@@ -63,8 +63,8 @@ namespace margelo::nitro::networking {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-        return HybridPrototype::get();
+      const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+        return HybridClass::get();
       }
   };
 

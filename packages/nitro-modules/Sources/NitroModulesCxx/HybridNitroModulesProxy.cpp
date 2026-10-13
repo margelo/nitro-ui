@@ -6,51 +6,51 @@
 //
 
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 
 namespace margelo::nitro {
 
-const std::shared_ptr<const Prototype>& HybridNitroModulesProxy::HybridPrototype::get() {
-  static const auto prototype = Prototype::create<HybridNitroModulesProxy>(
+const std::shared_ptr<const margelo::nitro::HybridClass>& HybridNitroModulesProxy::HybridClass::get() {
+  static const auto hybridClass = margelo::nitro::HybridClass::create<HybridNitroModulesProxy>(
     TAG,
-    HybridObject::HybridPrototype::get(),
-    [](Prototype& prototype) {
-      prototype.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClass);
-      prototype.registerHybridMethod("hasHybridObject", &HybridNitroModulesProxy::hasHybridObject);
-      prototype.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
-      prototype.registerHybridMethod("getAllHybridObjectNames", &HybridNitroModulesProxy::getAllHybridObjectNames);
+    HybridObject::HybridClass::get(),
+    [](margelo::nitro::HybridClass& hybridClass) {
+      hybridClass.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClassRaw);
+      hybridClass.registerHybridMethod("hasHybridClass", &HybridNitroModulesProxy::hasHybridClass);
+      hybridClass.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
+      hybridClass.registerHybridMethod("getAllHybridClassNames", &HybridNitroModulesProxy::getAllHybridClassNames);
 
-      prototype.registerHybridMethod("box", &HybridNitroModulesProxy::box);
-      prototype.registerHybridMethod("updateMemorySize", &HybridNitroModulesProxy::updateMemorySize);
+      hybridClass.registerHybridMethod("box", &HybridNitroModulesProxy::box);
+      hybridClass.registerHybridMethod("updateMemorySize", &HybridNitroModulesProxy::updateMemorySize);
 
-      prototype.registerHybridMethod("createNativeArrayBuffer", &HybridNitroModulesProxy::createNativeArrayBuffer);
-      prototype.registerRawHybridMethod("hasNativeState", 1, &HybridNitroModulesProxy::hasNativeState);
+      hybridClass.registerHybridMethod("createNativeArrayBuffer", &HybridNitroModulesProxy::createNativeArrayBuffer);
+      hybridClass.registerRawHybridMethod("hasNativeState", 1, &HybridNitroModulesProxy::hasNativeState);
 
-      prototype.registerHybridGetter("buildType", &HybridNitroModulesProxy::getBuildType);
-      prototype.registerHybridGetter("version", &HybridNitroModulesProxy::getVersion);
+      hybridClass.registerHybridGetter("buildType", &HybridNitroModulesProxy::getBuildType);
+      hybridClass.registerHybridGetter("version", &HybridNitroModulesProxy::getVersion);
 
-      prototype.registerHybridMethod("debug_getTotalAllocatedHybridObjects", &HybridNitroModulesProxy::debug_getTotalAllocatedHybridObjects);
+      hybridClass.registerHybridMethod("debug_getTotalAllocatedHybridObjects", &HybridNitroModulesProxy::debug_getTotalAllocatedHybridObjects);
     }
   );
-  return prototype;
+  return hybridClass;
 }
 
-// Hybrid Object Registry
-jsi::Value HybridNitroModulesProxy::getHybridClass(jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t count) {
+// Hybrid Class Registry
+jsi::Value HybridNitroModulesProxy::getHybridClassRaw(jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t count) {
   if (count != 1 || !args[0].isString()) {
     throw jsi::JSError(runtime, "NitroModules.getHybridClass(name) expects one string argument.");
   }
-  return HybridPrototypeRegistry::getHybridClass(runtime, args[0].getString(runtime).utf8(runtime));
+  return HybridClassRegistry::getHybridClass(runtime, args[0].getString(runtime).utf8(runtime));
 }
 
-bool HybridNitroModulesProxy::hasHybridObject(const std::string& name) {
-  return HybridPrototypeRegistry::hasHybridObject(name);
+bool HybridNitroModulesProxy::hasHybridClass(const std::string& name) {
+  return HybridClassRegistry::hasHybridClass(name);
 }
 
-std::vector<std::string> HybridNitroModulesProxy::getAllHybridObjectNames() {
-  return HybridPrototypeRegistry::getAllHybridObjectNames();
+std::vector<std::string> HybridNitroModulesProxy::getAllHybridClassNames() {
+  return HybridClassRegistry::getAllHybridClassNames();
 }
 
 // Helpers

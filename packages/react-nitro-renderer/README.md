@@ -28,12 +28,12 @@ The `ReactNitroRenderer` product includes both the Swift module and its C++ wrap
 Generated Swift imports `ReactNitroRendererAppleCxx` explicitly. Keep changes to
 generated code in Nitrogen's templates and regenerate with `bun run specs`.
 
-Register the generated HybridObject prototypes before using their JavaScript classes:
+Register the generated HybridObject classes before using their JavaScript classes:
 
 ```cpp
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
-margelo::nitro::renderer::registerHybridPrototypes();
+margelo::nitro::renderer::registerHybridClasses();
 ```
 
 Build the Swift package from this directory:

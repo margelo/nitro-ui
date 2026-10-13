@@ -8,7 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <string>
 #include <optional>
 #include "HybridViewSpec.hpp"
@@ -31,8 +31,8 @@ namespace margelo::nitro::renderer {
    */
   class HybridLabelSpec : public virtual HybridObject, public virtual HybridViewSpec {
     public:
-      struct HybridPrototype : HybridViewSpec::HybridPrototype {
-        static const std::shared_ptr<const Prototype>& get();
+      struct HybridClass : HybridViewSpec::HybridClass {
+        static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
       };
 
     public:
@@ -53,8 +53,8 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-        return HybridPrototype::get();
+      const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+        return HybridClass::get();
       }
   };
 

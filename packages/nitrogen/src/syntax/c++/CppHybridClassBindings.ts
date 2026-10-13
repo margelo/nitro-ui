@@ -4,16 +4,16 @@ import { getHybridObjectName } from '../getHybridObjectName.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { indent } from '../../utils.js'
 
-interface CppHybridPrototypeBindings {
+interface CppHybridClassBindings {
   imports: SourceImport[]
   definitions: string[]
   registrations: string[]
 }
 
-/** Bind concrete C++ class calls inside the platform's prototype provider. */
-export function createCppHybridPrototypeBindings(
+/** Bind concrete C++ class calls inside the platform's HybridClass provider. */
+export function createCppHybridClassBindings(
   spec: HybridObjectSpec<'c++'>
-): CppHybridPrototypeBindings {
+): CppHybridClassBindings {
   const imports: SourceImport[] = []
   const definitions: string[] = []
   const registrations: string[] = []
@@ -70,9 +70,10 @@ return std::make_shared<${implementation}>(${argumentsCode.join(', ')});
       { language: 'c++', declaration: { name: 'memory', space: 'system' } },
       { language: 'c++', declaration: { name: 'type_traits', space: 'system' } }
     )
-    registrations.push(
-      `prototype.registerHybridConstructor(&${helper}::constructor);`
-    )
+    const constructorRegistration = `
+hybridClass.registerHybridConstructor(&${helper}::constructor);
+`.trim()
+    registrations.push(constructorRegistration)
   }
   for (const method of spec.staticMethods) {
     const argumentsCode = method.parameters.map(
@@ -88,9 +89,10 @@ return ${implementation}::${method.name}(${argumentsCode.join(', ')});
         body: staticCallBody,
       })
     )
-    registrations.push(
-      `prototype.registerHybridStaticMethod("${method.name}", &${helper}::${method.name});`
-    )
+    const staticMethodRegistration = `
+hybridClass.registerHybridStaticMethod("${method.name}", &${helper}::${method.name});
+`.trim()
+    registrations.push(staticMethodRegistration)
   }
   const helperDefinition = `
 namespace {

@@ -13,7 +13,7 @@
 #include <NitroModulesCxx/HybridFunction.hpp>
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
 #include <NitroModulesCxx/IsSharedPtrTo.hpp>
 #include <NitroModulesCxx/JSClass.hpp>
@@ -43,7 +43,7 @@
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesCxx/ReferenceState.hpp>
 #include <NitroModulesCxx/RoundTripResult.hpp>
 #include <NitroModulesCxx/ThreadPool.hpp>

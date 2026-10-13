@@ -6,7 +6,7 @@
 ///
 
 #include "ReactNitroRendererAutolinking.hpp"
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 
 #include "HybridApplicationSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
@@ -18,17 +18,17 @@
 #include "HybridWindowSceneSpecSwift.hpp"
 
 namespace margelo::nitro::renderer {
-  void registerHybridPrototypes() {
+  void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
-    HybridPrototypeRegistry::registerHybridPrototype(HybridApplicationSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridLabelSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridScreenSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridUIManagerSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridViewSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridViewControllerSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridWindowSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridWindowSceneSpecSwift::HybridPrototype::get());
+    HybridClassRegistry::registerHybridClass(HybridApplicationSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridLabelSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridScreenSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridUIManagerSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridViewSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridViewControllerSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridWindowSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridWindowSceneSpecSwift::HybridClass::get());
   }
 } // namespace margelo::nitro::renderer

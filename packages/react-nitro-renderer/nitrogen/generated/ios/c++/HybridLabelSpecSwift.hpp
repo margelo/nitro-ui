@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridLabelSpec.hpp"
 #include "HybridViewSpecSwift.hpp"
 
@@ -27,8 +27,8 @@ namespace margelo::nitro::renderer {
    */
   class HybridLabelSpecSwift final : public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
   public:
-    struct HybridPrototype : HybridViewSpecSwift::HybridPrototype {
-      static const std::shared_ptr<const Prototype>& get();
+    struct HybridClass : HybridViewSpecSwift::HybridClass {
+      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
     };
 
   public:
@@ -67,8 +67,8 @@ namespace margelo::nitro::renderer {
     static ReactNitroRenderer::HybridLabelSpec_cxx constructor_Swift();
 
   protected:
-    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-      return HybridPrototype::get();
+    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+      return HybridClass::get();
     }
 
   private:

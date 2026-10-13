@@ -108,22 +108,22 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const Prototype>& HybridViewSpecSwift::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridViewSpecSwift>(
+  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridViewSpecSwift::HybridClass::get() {
+    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridViewSpecSwift>(
       "View",
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
-        prototype.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
-        prototype.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
-        prototype.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
-        prototype.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
-        prototype.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
-        prototype.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
-        prototype.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+      HybridObject::HybridClass::get(),
+      [](margelo::nitro::HybridClass& hybridClass) {
+        hybridClass.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
+        hybridClass.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
+        hybridClass.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
+        hybridClass.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
+        hybridClass.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
+        hybridClass.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
+        hybridClass.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
+        hybridClass.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
       }
     );
-    return prototype;
+    return hybridClass;
   }
 
 } // namespace margelo::nitro::renderer

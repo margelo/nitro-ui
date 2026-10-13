@@ -70,18 +70,18 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const Prototype>& HybridApplicationSpecSwift::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridApplicationSpecSwift>(
+  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridApplicationSpecSwift::HybridClass::get() {
+    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridApplicationSpecSwift>(
       "Application",
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridStaticMethod("createViewController", &HybridApplicationSpecSwift::createViewController_Swift);
-        prototype.registerHybridStaticMethod("createWindow", &HybridApplicationSpecSwift::createWindow_Swift);
-        prototype.registerHybridStaticMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);
-        prototype.registerHybridStaticMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime_Swift);
+      HybridObject::HybridClass::get(),
+      [](margelo::nitro::HybridClass& hybridClass) {
+        hybridClass.registerHybridStaticMethod("createViewController", &HybridApplicationSpecSwift::createViewController_Swift);
+        hybridClass.registerHybridStaticMethod("createWindow", &HybridApplicationSpecSwift::createWindow_Swift);
+        hybridClass.registerHybridStaticMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);
+        hybridClass.registerHybridStaticMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime_Swift);
       }
     );
-    return prototype;
+    return hybridClass;
   }
 
 } // namespace margelo::nitro::renderer

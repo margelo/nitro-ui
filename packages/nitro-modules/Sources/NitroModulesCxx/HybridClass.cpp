@@ -1,11 +1,11 @@
 //
-//  Prototype.cpp
+//  HybridClass.cpp
 //  NitroModules
 //
 //  Created by Marc Rousavy on 07.08.24.
 //
 
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesCxx/CommonGlobals.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
@@ -14,7 +14,7 @@
 
 namespace margelo::nitro {
 
-const JSClass& Prototype::getOrCreateJSClass(jsi::Runtime& runtime) const {
+const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
   // 1. Reuse both objects from this Runtime's cache.
   {
     auto cache = JSICache::getOrCreateCache(runtime);
@@ -25,7 +25,7 @@ const JSClass& Prototype::getOrCreateJSClass(jsi::Runtime& runtime) const {
   }
 
   // 2. Materialize the base first, then create this type's instance prototype.
-  Logger::log(LogLevel::Info, "Prototype", "Creating new JS prototype for \"%s\"...", _name.c_str());
+  Logger::log(LogLevel::Info, "HybridClass", "Creating new JS prototype for \"%s\"...", _name.c_str());
   const JSClass* base = _base != nullptr ? &_base->getOrCreateJSClass(runtime) : nullptr;
   jsi::Object prototypeObject = base != nullptr ? jsi::Object::create(runtime, jsi::Value(runtime, base->prototype)) : jsi::Object(runtime);
 

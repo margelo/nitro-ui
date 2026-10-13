@@ -27,7 +27,7 @@ std::string HybridObject::toString() {
 }
 
 std::string HybridObject::getName() {
-  return getHybridPrototype()->getName();
+  return getHybridClass()->getName();
 }
 
 bool HybridObject::equals(const std::shared_ptr<HybridObject>& other) {
@@ -56,17 +56,17 @@ jsi::Value HybridObject::disposeRaw(jsi::Runtime& runtime, const jsi::Value& thi
   return jsi::Value::undefined();
 }
 
-const std::shared_ptr<const Prototype>& HybridObject::HybridPrototype::get() {
-  static const auto prototype = Prototype::create<HybridObject>(
+const std::shared_ptr<const margelo::nitro::HybridClass>& HybridObject::HybridClass::get() {
+  static const auto hybridClass = margelo::nitro::HybridClass::create<HybridObject>(
     "HybridObject",
     nullptr,
-    [](Prototype& prototype) {
-      prototype.registerHybridMethod("equals", &HybridObject::equals);
-      prototype.registerHybridMethod("toString", &HybridObject::toString);
-      prototype.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
+    [](margelo::nitro::HybridClass& hybridClass) {
+      hybridClass.registerHybridMethod("equals", &HybridObject::equals);
+      hybridClass.registerHybridMethod("toString", &HybridObject::toString);
+      hybridClass.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
     }
   );
-  return prototype;
+  return hybridClass;
 }
 
 jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
@@ -84,7 +84,7 @@ jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
   }
 
   // 2. Get the object's base prototype (global & shared)
-  const JSClass& jsClass = getHybridPrototype()->getOrCreateJSClass(runtime);
+  const JSClass& jsClass = getHybridClass()->getOrCreateJSClass(runtime);
   jsi::Value prototype(runtime, jsClass.prototype);
 
   // 3. Create the object using Object.create(...)

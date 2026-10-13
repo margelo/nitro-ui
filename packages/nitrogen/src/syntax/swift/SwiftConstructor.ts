@@ -80,7 +80,7 @@ export class SwiftConstructor extends Constructor {
       { access: 'public', throwing: false, generated: true }
     )
     const cppRegistration = `
-prototype.registerHybridConstructor(&${cppClassName}::${swiftFactory.name});
+hybridClass.registerHybridConstructor(&${cppClassName}::${swiftFactory.name});
 `.trim()
     return {
       cppMethods: [

@@ -24,7 +24,7 @@ export declare class NitroModulesProxy extends HybridObject {
   /**
    * Returns whether a HybridObject class is registered under the given {@linkcode name}.
    */
-  hasHybridObject(name: string): boolean
+  hasHybridClass(name: string): boolean
   /**
    * Returns whether the given {@linkcode object} is a {@linkcode HybridObject}, or not.
    */
@@ -32,7 +32,7 @@ export declare class NitroModulesProxy extends HybridObject {
   /**
    * Gets the names of all registered HybridObject classes.
    */
-  getAllHybridObjectNames(): string[]
+  getAllHybridClassNames(): string[]
 
   /**
    * Gets the current build type configuration as defined in the `NITRO_DEBUG`

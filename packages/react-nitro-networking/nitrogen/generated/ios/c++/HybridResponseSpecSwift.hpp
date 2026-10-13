@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridResponseSpec.hpp"
 
 
@@ -27,8 +27,8 @@ namespace margelo::nitro::networking {
    */
   class HybridResponseSpecSwift final : public virtual HybridResponseSpec {
   public:
-    struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const Prototype>& get();
+    struct HybridClass : HybridObject::HybridClass {
+      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
     };
 
   public:
@@ -81,8 +81,8 @@ namespace margelo::nitro::networking {
     Promise<swift::String> text_Swift();
 
   protected:
-    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-      return HybridPrototype::get();
+    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+      return HybridClass::get();
     }
 
   private:

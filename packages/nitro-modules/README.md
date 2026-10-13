@@ -5,6 +5,32 @@ An adapted version of react-native-nitro-modules including various improvements 
 - SPM instead of CocoaPods
 - ...
 
+## HybridObject classes
+
+`margelo::nitro::HybridClass` holds a HybridObject class's name, native type, base
+class, constructor, static methods, and instance members. Generated specs and
+Swift bridges expose this shared descriptor through their nested
+`HybridClass::get()` provider and override `getHybridClass()` on instances.
+
+Register generated classes once with your module's `registerHybridClasses()`
+function. Handwritten registration uses the same descriptor as the instances:
+
+```cpp
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
+
+HybridClassRegistry::registerHybridClass(HybridImageSpec::HybridClass::get());
+```
+
+For a Swift implementation, the provider is `HybridImageSpecSwift::HybridClass`.
+`HybridClassRegistry::hasHybridClass(name)` and `getAllHybridClassNames()` query
+registered classes. JavaScript exposes the same queries as
+`NitroModules.hasHybridClass(name)` and `NitroModules.getAllHybridClassNames()`.
+
+Each descriptor creates and caches a constructor and its JavaScript `prototype`
+together per runtime. `getOrCreateJSClass(runtime)` returns both objects as a
+`JSClass`. JavaScript `instanceof`, static inheritance, and instance prototype
+chains use those objects.
+
 ## C++ conversion concepts
 
 Include `<NitroModulesCxx/JSIConverter.hpp>` to use the converters and their C++20

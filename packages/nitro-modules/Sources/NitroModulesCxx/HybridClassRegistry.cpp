@@ -1,33 +1,33 @@
 //
-//  HybridPrototypeRegistry.cpp
+//  HybridClassRegistry.cpp
 //  react-native-nitro
 //
 //  Created by Marc Rousavy on 22.07.24.
 //
 
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <cassert>
 
 namespace margelo::nitro {
 
-std::unordered_map<std::string, std::shared_ptr<const Prototype>>& HybridPrototypeRegistry::getRegistry() {
-  static std::unordered_map<std::string, std::shared_ptr<const Prototype>> prototypes = {
-    {"HybridObject", HybridObject::HybridPrototype::get()},
+std::unordered_map<std::string, std::shared_ptr<const HybridClass>>& HybridClassRegistry::getRegistry() {
+  static std::unordered_map<std::string, std::shared_ptr<const HybridClass>> classes = {
+    {"HybridObject", HybridObject::HybridClass::get()},
   };
-  return prototypes;
+  return classes;
 }
 
-void HybridPrototypeRegistry::registerHybridPrototype(const std::shared_ptr<const Prototype>& prototype) {
+void HybridClassRegistry::registerHybridClass(const std::shared_ptr<const HybridClass>& hybridClass) {
 #ifdef NITRO_DEBUG
-  assert(prototype != nullptr && "Cannot register a null HybridObject prototype.");
+  assert(hybridClass != nullptr && "Cannot register a null HybridClass.");
 #endif
   auto& registry = getRegistry();
-  registry.try_emplace(prototype->getName(), prototype);
+  registry.try_emplace(hybridClass->getName(), hybridClass);
 }
 
-jsi::Function HybridPrototypeRegistry::getHybridClass(jsi::Runtime& runtime, const std::string& name) {
+jsi::Function HybridClassRegistry::getHybridClass(jsi::Runtime& runtime, const std::string& name) {
   const auto& registry = getRegistry();
   auto entry = registry.find(name);
   if (entry == registry.end()) {
@@ -36,11 +36,11 @@ jsi::Function HybridPrototypeRegistry::getHybridClass(jsi::Runtime& runtime, con
   return entry->second->getOrCreateJSClass(runtime).constructor.getFunction(runtime);
 }
 
-bool HybridPrototypeRegistry::hasHybridObject(const std::string& name) {
+bool HybridClassRegistry::hasHybridClass(const std::string& name) {
   return getRegistry().contains(name);
 }
 
-std::vector<std::string> HybridPrototypeRegistry::getAllHybridObjectNames() {
+std::vector<std::string> HybridClassRegistry::getAllHybridClassNames() {
   const auto& registry = getRegistry();
   std::vector<std::string> names;
   names.reserve(registry.size());

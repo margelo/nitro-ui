@@ -9,7 +9,7 @@
 
 #include <NitroModulesCxx/BoxedHybridObject.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/Prototype.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <memory>
 #include <string>
 
@@ -28,15 +28,15 @@ public:
   HybridNitroModulesProxy() = default;
 
 public:
-  struct HybridPrototype : HybridObject::HybridPrototype {
-    static const std::shared_ptr<const Prototype>& get();
+  struct HybridClass : HybridObject::HybridClass {
+    static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
   };
 
 public:
-  // Hybrid Object Registry
-  jsi::Value getHybridClass(jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t count);
-  bool hasHybridObject(const std::string& name);
-  std::vector<std::string> getAllHybridObjectNames();
+  // Hybrid Class Registry
+  jsi::Value getHybridClassRaw(jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* args, size_t count);
+  bool hasHybridClass(const std::string& name);
+  std::vector<std::string> getAllHybridClassNames();
 
   // Helpers
   std::shared_ptr<BoxedHybridObject> box(const std::shared_ptr<HybridObject>& hybridObject);
@@ -55,8 +55,8 @@ public:
   static void debug_notifyHybridObjectDeallocated();
 
 protected:
-  const std::shared_ptr<const Prototype>& getHybridPrototype() override {
-    return HybridPrototype::get();
+  const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
+    return HybridClass::get();
   }
 
 private:

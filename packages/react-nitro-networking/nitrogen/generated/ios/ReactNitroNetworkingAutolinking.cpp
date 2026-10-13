@@ -6,19 +6,19 @@
 ///
 
 #include "ReactNitroNetworkingAutolinking.hpp"
-#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 
 #include "HybridNetworkingSpecSwift.hpp"
 #include "HybridResponseSpecSwift.hpp"
 #include "HybridWebSocketSpecSwift.hpp"
 
 namespace margelo::nitro::networking {
-  void registerHybridPrototypes() {
+  void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::networking;
 
-    HybridPrototypeRegistry::registerHybridPrototype(HybridNetworkingSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridResponseSpecSwift::HybridPrototype::get());
-    HybridPrototypeRegistry::registerHybridPrototype(HybridWebSocketSpecSwift::HybridPrototype::get());
+    HybridClassRegistry::registerHybridClass(HybridNetworkingSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridResponseSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridWebSocketSpecSwift::HybridClass::get());
   }
 } // namespace margelo::nitro::networking

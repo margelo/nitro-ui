@@ -29,7 +29,7 @@ export declare abstract class HybridObject {
    * Holds a type-name describing the native `HybridObject` instance.
    *
    * This is the only property actually present on the actual JavaScript object,
-   * because all other properties and methods are inherited from a shared Prototype.
+   * because all other properties and methods are inherited from a shared prototype.
    *
    * Nitro prototypes also have a `__type`.
    *

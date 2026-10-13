@@ -39,13 +39,12 @@ JSRuntime::JSRuntime() {
   auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();
   margelo::nitro::install(*_runtime, dispatcher);
   
-  // 3. Install all autolinked Hybrid Objects exactly once
-  // TODO: Should this run once per JSRuntime once we refactor to the new Nitro Prototype architecture
+  // 3. Register the shared HybridClass descriptors once for all runtimes
   static std::once_flag registrationFlag;
   std::call_once(registrationFlag, [] {
-    margelo::nitro::core::registerHybridPrototypes();
-    margelo::nitro::networking::registerHybridPrototypes();
-    margelo::nitro::renderer::registerHybridPrototypes();
+    margelo::nitro::core::registerHybridClasses();
+    margelo::nitro::networking::registerHybridClasses();
+    margelo::nitro::renderer::registerHybridClasses();
   });
 }
 

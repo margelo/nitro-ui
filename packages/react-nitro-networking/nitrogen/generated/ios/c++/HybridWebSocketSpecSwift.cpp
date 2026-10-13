@@ -119,21 +119,21 @@ namespace margelo::nitro::networking {
     return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const Prototype>& HybridWebSocketSpecSwift::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridWebSocketSpecSwift>(
+  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridWebSocketSpecSwift::HybridClass::get() {
+    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridWebSocketSpecSwift>(
       "WebSocket",
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
-        prototype.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
-        prototype.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);
-        prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
-        prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
-        prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
-        prototype.registerHybridConstructor(&HybridWebSocketSpecSwift::constructor_Swift);
+      HybridObject::HybridClass::get(),
+      [](margelo::nitro::HybridClass& hybridClass) {
+        hybridClass.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
+        hybridClass.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
+        hybridClass.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);
+        hybridClass.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
+        hybridClass.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
+        hybridClass.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
+        hybridClass.registerHybridConstructor(&HybridWebSocketSpecSwift::constructor_Swift);
       }
     );
-    return prototype;
+    return hybridClass;
   }
 
 } // namespace margelo::nitro::networking

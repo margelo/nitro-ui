@@ -131,25 +131,25 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const Prototype>& HybridResponseSpecSwift::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridResponseSpecSwift>(
+  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridResponseSpecSwift::HybridClass::get() {
+    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridResponseSpecSwift>(
       "Response",
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
-        prototype.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
-        prototype.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);
-        prototype.registerHybridGetter("statusText", &HybridResponseSpecSwift::getStatusText_Swift);
-        prototype.registerHybridGetter("url", &HybridResponseSpecSwift::getUrl_Swift);
-        prototype.registerHybridGetter("redirected", &HybridResponseSpecSwift::getRedirected_Swift);
-        prototype.registerHybridGetter("type", &HybridResponseSpecSwift::getType_Swift);
-        prototype.registerHybridGetter("bodyUsed", &HybridResponseSpecSwift::getBodyUsed_Swift);
-        prototype.registerHybridMethod("arrayBuffer", &HybridResponseSpecSwift::arrayBuffer_Swift);
-        prototype.registerHybridMethod("json", &HybridResponseSpecSwift::json_Swift);
-        prototype.registerHybridMethod("text", &HybridResponseSpecSwift::text_Swift);
+      HybridObject::HybridClass::get(),
+      [](margelo::nitro::HybridClass& hybridClass) {
+        hybridClass.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
+        hybridClass.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
+        hybridClass.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);
+        hybridClass.registerHybridGetter("statusText", &HybridResponseSpecSwift::getStatusText_Swift);
+        hybridClass.registerHybridGetter("url", &HybridResponseSpecSwift::getUrl_Swift);
+        hybridClass.registerHybridGetter("redirected", &HybridResponseSpecSwift::getRedirected_Swift);
+        hybridClass.registerHybridGetter("type", &HybridResponseSpecSwift::getType_Swift);
+        hybridClass.registerHybridGetter("bodyUsed", &HybridResponseSpecSwift::getBodyUsed_Swift);
+        hybridClass.registerHybridMethod("arrayBuffer", &HybridResponseSpecSwift::arrayBuffer_Swift);
+        hybridClass.registerHybridMethod("json", &HybridResponseSpecSwift::json_Swift);
+        hybridClass.registerHybridMethod("text", &HybridResponseSpecSwift::text_Swift);
       }
     );
-    return prototype;
+    return hybridClass;
   }
 
 } // namespace margelo::nitro::networking

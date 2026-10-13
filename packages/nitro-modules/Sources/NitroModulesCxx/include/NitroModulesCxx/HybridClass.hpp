@@ -1,5 +1,5 @@
 //
-//  Prototype.hpp
+//  HybridClass.hpp
 //  NitroModules
 //
 //  Created by Marc Rousavy on 07.08.24.
@@ -19,33 +19,23 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
-/**
- * Represents a Prototype's native C++ type ID.
- * This can be used to identify a prototype against a C++ instance,
- * or used as a cache-key.
- */
+/** Native C++ type ID used to match a HybridClass to an instance and as a cache key. */
 using NativeInstanceId = std::type_index;
 
 /**
- * Represents a JS `Prototype`'s structure.
- * Every prototype has a related C++ type ID (`instanceTypeId`).
- * Prototypes can be sub-classes, in which case they have a `base` prototype.
- * Each prototype has a list of methods, and properties (getters + setters).
+ * Shared metadata for a HybridObject class: its native type, name, base class,
+ * constructor, static methods, and instance methods and properties.
  *
- * By using this `Prototype` structure, we can create JS objects that act
- * as prototypes for `HybridObject`s.
- *
- * While a `Prototype` actually holds all the methods, a `HybridObject` only
- * contains state and memory.
- * This way the JS VM doesn't need to re-create methods for each `HybridObject`,
- * they are only initialized once on the shared `Prototype`.
+ * Each HybridClass materializes one JavaScript constructor and instance prototype
+ * per Runtime. HybridObject instances keep their own native state and share these
+ * JavaScript methods through that prototype.
  */
-struct Prototype final {
+struct HybridClass final {
 private:
   std::string _name;
   NativeInstanceId _instanceTypeId;
   // Retain the base descriptor even when it was created outside a static provider.
-  std::shared_ptr<const Prototype> _base;
+  std::shared_ptr<const HybridClass> _base;
   std::unordered_map<std::string, HybridFunction> _methods;
   std::unordered_map<std::string, HybridFunction> _getters;
   std::unordered_map<std::string, HybridFunction> _setters;
@@ -53,22 +43,22 @@ private:
   std::unordered_map<std::string, HybridFunction> _staticMethods;
 
 private:
-  Prototype(std::string name, const NativeInstanceId& typeId, const std::shared_ptr<const Prototype>& base)
+  HybridClass(std::string name, const NativeInstanceId& typeId, const std::shared_ptr<const HybridClass>& base)
       : _name(std::move(name)), _instanceTypeId(typeId), _base(base) {}
 
 public:
   // Descriptors own potentially large member maps. Share their immutable pointer instead.
-  Prototype(const Prototype&) = delete;
-  Prototype(Prototype&&) = delete;
-  Prototype& operator=(const Prototype&) = delete;
-  Prototype& operator=(Prototype&&) = delete;
+  HybridClass(const HybridClass&) = delete;
+  HybridClass(HybridClass&&) = delete;
+  HybridClass& operator=(const HybridClass&) = delete;
+  HybridClass& operator=(HybridClass&&) = delete;
 
   /** Build a descriptor, then publish it as immutable metadata shared by all instances. */
   template <typename T, typename Initializer>
-  static std::shared_ptr<const Prototype> create(std::string name, const std::shared_ptr<const Prototype>& base, Initializer&& initialize) {
-    auto prototype = std::shared_ptr<Prototype>(new Prototype(std::move(name), typeid(T), base));
-    initialize(*prototype);
-    return prototype;
+  static std::shared_ptr<const HybridClass> create(std::string name, const std::shared_ptr<const HybridClass>& base, Initializer&& initialize) {
+    auto hybridClass = std::shared_ptr<HybridClass>(new HybridClass(std::move(name), typeid(T), base));
+    initialize(*hybridClass);
+    return hybridClass;
   }
 
   /**
@@ -85,7 +75,7 @@ public:
   inline bool hasBase() const noexcept {
     return _base != nullptr;
   }
-  inline const std::shared_ptr<const Prototype>& getBase() const noexcept {
+  inline const std::shared_ptr<const HybridClass>& getBase() const noexcept {
     return _base;
   }
   inline const NativeInstanceId& getNativeInstanceId() const noexcept {
@@ -115,7 +105,7 @@ public:
   }
 
   /**
-   * Registers the given C++ method as a property getter that can be called from JS, through the object's Prototype.
+   * Registers the given C++ method as a property getter that can be called from JS, through the object's prototype.
    * Example:
    * ```cpp
    * registerHybridGetter("foo", &MyObject::getFoo);
@@ -135,7 +125,7 @@ public:
   }
 
   /**
-   * Registers the given C++ method as a property setter that can be called from JS, through the object's Prototype.
+   * Registers the given C++ method as a property setter that can be called from JS, through the object's prototype.
    * Example:
    * ```cpp
    * registerHybridSetter("foo", &MyObject::setFoo);
@@ -155,7 +145,7 @@ public:
   }
 
   /**
-   * Registers the given C++ method as a Hybrid Method that can be called from JS, through the object's Prototype.
+   * Registers the given C++ method as a Hybrid Method that can be called from JS, through the object's prototype.
    * Example:
    * ```cpp
    * registerHybridMethod("sayHello", &MyObject::sayHello);
@@ -175,7 +165,7 @@ public:
   }
 
   /**
-   * Registers the given raw JSI C++ method as a Hybrid Method that can be called from JS, through the object's Prototype.
+   * Registers the given raw JSI C++ method as a Hybrid Method that can be called from JS, through the object's prototype.
    * Example:
    * ```cpp
    * registerRawHybridMethod("sayHello", &MyObject::sayHello);

@@ -3,14 +3,14 @@ import type { SourceImport } from '../../syntax/SourceFile.js'
 import { getHybridObjectName } from '../../syntax/getHybridObjectName.js'
 import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
 
-interface HybridPrototypeRegistration {
+interface HybridClassRegistration {
   imports: SourceImport[]
   registration: string
 }
 
-export function createHybridPrototypeRegistration(
+export function createHybridClassRegistration(
   spec: HybridObjectSpec
-): HybridPrototypeRegistration {
+): HybridClassRegistration {
   const names = getHybridObjectName(spec.name)
   let provider: string
   let header: SourceImport<'c++'>['declaration']
@@ -25,10 +25,10 @@ export function createHybridPrototypeRegistration(
       header = new HybridObjectType(spec).getCppHeader()
       break
     case 'kotlin':
-      throw new Error('Kotlin prototype registration is not implemented yet.')
+      throw new Error('Kotlin class registration is not implemented yet.')
   }
   const registration = `
-HybridPrototypeRegistry::registerHybridPrototype(${provider}::HybridPrototype::get());
+HybridClassRegistry::registerHybridClass(${provider}::HybridClass::get());
 `.trim()
   return {
     imports: [{ language: 'c++', declaration: header }],
