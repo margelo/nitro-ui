@@ -45,6 +45,8 @@
 #include "JSIConverter+Corner.hpp"
 #include "SwiftConverter+Corner.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
+#include "JSIConverter+BorderRadiusCurve.hpp"
+#include "SwiftConverter+BorderRadiusCurve.hpp"
 #include "JSIConverter+Frame.hpp"
 #include "SwiftConverter+Frame.hpp"
 #include "HybridViewSpec.hpp"

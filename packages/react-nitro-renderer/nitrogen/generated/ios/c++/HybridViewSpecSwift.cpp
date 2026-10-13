@@ -96,6 +96,23 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setMaskedCorners(maskedCorners);
   }
 
+  BorderRadiusCurve HybridViewSpecSwift::getBorderRadiusCurve() {
+    auto __result = getBorderRadiusCurve_Swift();
+    return SwiftConverter<margelo::nitro::renderer::BorderRadiusCurve, ReactNitroRenderer::BorderRadiusCurve>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::BorderRadiusCurve HybridViewSpecSwift::getBorderRadiusCurve_Swift() {
+    return _swiftPart.getBorderRadiusCurve();
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusCurve(BorderRadiusCurve borderRadiusCurve) {
+    setBorderRadiusCurve_Swift(SwiftConverter<margelo::nitro::renderer::BorderRadiusCurve, ReactNitroRenderer::BorderRadiusCurve>::toSwift(borderRadiusCurve));
+  }
+
+  void HybridViewSpecSwift::setBorderRadiusCurve_Swift(ReactNitroRenderer::BorderRadiusCurve borderRadiusCurve) {
+    return _swiftPart.setBorderRadiusCurve(borderRadiusCurve);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(double color) {
@@ -205,6 +222,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("cornerRadius", &HybridViewSpecSwift::setCornerRadius_Swift);
       clazz.registerHybridGetter("maskedCorners", &HybridViewSpecSwift::getMaskedCorners_Swift);
       clazz.registerHybridSetter("maskedCorners", &HybridViewSpecSwift::setMaskedCorners_Swift);
+      clazz.registerHybridGetter("borderRadiusCurve", &HybridViewSpecSwift::getBorderRadiusCurve_Swift);
+      clazz.registerHybridSetter("borderRadiusCurve", &HybridViewSpecSwift::setBorderRadiusCurve_Swift);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);

@@ -7,6 +7,11 @@ type StylePropSetter = (view: View, props: StyleProps) => void;
 
 const StrictMap: StrictMap<keyof StyleProps, StylePropSetter> = Map;
 
+export const DEFAULTS = {
+  cornerRadius: 0,
+  borderRadiusCurve: "circular",
+} as const;
+
 export const stylePropSetters = new StrictMap([
   [
     "backgroundColor",
@@ -27,7 +32,7 @@ export const stylePropSetters = new StrictMap([
   [
     "cornerRadius",
     (view, props) => {
-      view.cornerRadius = props.cornerRadius ?? 0;
+      view.cornerRadius = props.cornerRadius ?? DEFAULTS.cornerRadius;
     },
   ],
   [
@@ -39,6 +44,12 @@ export const stylePropSetters = new StrictMap([
         "bottomLeft",
         "bottomRight",
       ];
+    },
+  ],
+  [
+    "borderRadiusCurve",
+    (view, props) => {
+      view.borderRadiusCurve = props.borderRadiusCurve ?? DEFAULTS.borderRadiusCurve;
     },
   ],
 ]);

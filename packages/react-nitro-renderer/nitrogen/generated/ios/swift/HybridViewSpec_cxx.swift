@@ -165,6 +165,15 @@ open class HybridViewSpec_cxx {
     __implementation.maskedCorners = maskedCorners
   }
 
+  public final func getBorderRadiusCurve() -> BorderRadiusCurve {
+    let value = __implementation.borderRadiusCurve
+    return value
+  }
+
+  public final func setBorderRadiusCurve(borderRadiusCurve: BorderRadiusCurve) -> Void {
+    __implementation.borderRadiusCurve = borderRadiusCurve
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double) -> bridge.Result_void {

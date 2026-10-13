@@ -14,6 +14,7 @@ public protocol View: AnyObject {
   var view: ViewType { get }
   var yogaNode: YGNode { get }
   var yogaNodePtr: Double { get }
+  var borderRadiusCurve: BorderRadiusCurve { get set }
 }
 
 public extension View {
@@ -98,6 +99,26 @@ public extension View {
         mask.formUnion(cornerMask)
       }
       view.layer.maskedCorners = mask
+    }
+  }
+
+  var borderRadiusCurve: BorderRadiusCurve {
+    get {
+      let curve = view.layer.cornerCurve
+      switch curve {
+      case .circular:
+        return BorderRadiusCurve.circular
+      default:
+        return BorderRadiusCurve.continuous
+      }
+    }
+    set {
+      switch newValue {
+      case .circular:
+        view.layer.cornerCurve = .circular
+      default:
+        view.layer.cornerCurve = .continuous
+      }
     }
   }
 

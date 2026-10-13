@@ -28,13 +28,15 @@ export function App() {
           height: 100,
           width: 100,
           flexDirection: "row",
-          borderWidth: 2
+          borderWidth: 2,
+          overflow: 'hidden'
         }}
         style={{
           backgroundColor: 0xff0000ff,
           borderColor: 0x0000ffff,
           cornerRadius: 10,
           maskedCorners: ["topLeft", "topRight"],
+          borderRadiusCurve: "continuous",
         }}
       >
         <Text

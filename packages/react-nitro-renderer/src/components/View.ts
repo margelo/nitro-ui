@@ -6,7 +6,7 @@ import type { YogaStyleProps } from "../types/YogaStyleProps";
 import type { View as ViewSpec } from "../specs/View.nitro";
 
 export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderColor"> &
-  Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners">>;
+  Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners" | "borderRadiusCurve">>;
 
 export type ViewProps = PropsWithChildren<{
   layout?: YogaStyleProps;
