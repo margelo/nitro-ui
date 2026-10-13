@@ -34,8 +34,8 @@ export function createSwiftHybridObjectCxxBridge(
   } else {
     prototypeBase = 'HybridObject'
   }
-  let swiftImplementationType = `any ${hybridObjectNames.HybridTSpec}`
-  let swiftImplementationAssignment = 'self.__implementation = implementation'
+  let swiftImplementationType: string
+  let swiftImplementationAssignment: string
   if (spec.implementation != null) {
     const implementationName = `${spec.implementation.module}.${spec.implementation.className}`
     swiftImplementationType = getSwiftHybridImplementationName(spec)
@@ -45,13 +45,12 @@ guard let implementation = implementation as? ${swiftImplementationType} else {
 }
 self.__implementation = implementation
 `.trim()
+  } else {
+    swiftImplementationType = `any ${hybridObjectNames.HybridTSpec}`
+    swiftImplementationAssignment = 'self.__implementation = implementation'
   }
-  let cppFinality = ''
-  let swiftClassDeclaration = 'open class'
-  if (spec.isFinal) {
-    cppFinality = ' final'
-    swiftClassDeclaration = 'public final class'
-  }
+  const cppFinality = spec.isFinal ? ' final' : ''
+  const swiftClassDeclaration = spec.isFinal ? 'public final class' : 'open class'
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []
   const swiftMethodImplementations: string[] = []
