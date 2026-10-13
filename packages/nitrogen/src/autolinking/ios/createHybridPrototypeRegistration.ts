@@ -12,14 +12,16 @@ export function createHybridPrototypeRegistration(
   spec: HybridObjectSpec
 ): HybridPrototypeRegistration {
   const names = getHybridObjectName(spec.name)
-  let provider = names.HybridTSpec
-  let header = new HybridObjectType(spec).getCppHeader()
+  let provider: string
+  let header: SourceImport<'c++'>['declaration']
   switch (spec.language) {
     case 'swift':
       provider = names.HybridTSpecSwift
       header = { name: `${provider}.hpp`, space: 'user' }
       break
     case 'c++':
+      provider = names.HybridTSpec
+      header = new HybridObjectType(spec).getCppHeader()
       break
     case 'kotlin':
       throw new Error('Kotlin prototype registration is not implemented yet.')
