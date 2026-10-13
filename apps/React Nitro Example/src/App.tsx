@@ -28,20 +28,20 @@ export function App() {
           height: 100,
           width: 100,
           flexDirection: "row",
+          borderWidth: 2
         }}
         style={{
           backgroundColor: 0xff0000ff,
+          borderColor: 0x0000ffff,
         }}
       >
         <Text
           layout={{
-            marginLeft: 10,
             alignSelf: "flex-start",
+            borderWidth: 2,
           }}
           style={{
             backgroundColor: 0x0000ff80,
-            borderWidth: 2,
-            // yellow:
             borderColor: 0xffff00ff,
           }}
         >

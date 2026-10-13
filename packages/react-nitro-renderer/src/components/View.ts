@@ -5,7 +5,7 @@ import type { PropsWithChildren } from "react";
 import type { YogaStyleProps } from "../types/YogaStyleProps";
 import type { View as ViewSpec } from "../specs/View.nitro";
 
-export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderWidth" | "borderColor">;
+export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderColor">;
 
 export type ViewProps = PropsWithChildren<{
   layout?: YogaStyleProps;

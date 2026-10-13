@@ -31,6 +31,7 @@ export default {
     'YGNodeStyleSetAlignItems',
     'YGNodeStyleSetAlignSelf',
     'YGNodeStyleSetFlexDirection',
+    'YGNodeStyleSetBorder',
     'YGNodeCalculateLayout',
     'YGNodeGetHasNewLayout',
     'YGNodeSetHasNewLayout',

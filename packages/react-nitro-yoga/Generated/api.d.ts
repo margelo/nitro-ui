@@ -33,6 +33,7 @@ export interface API {
   YGNodeStyleSetAlignItems(_node: YGNodeRef, _alignItems: YGAlign): void;
   YGNodeStyleSetAlignSelf(_node: YGNodeRef, _alignSelf: YGAlign): void;
   YGNodeStyleSetFlexDirection(_node: YGNodeRef, _flexDirection: YGFlexDirection): void;
+  YGNodeStyleSetBorder(_node: YGNodeRef, _edge: YGEdge, _border: number): void;
   YGNodeCalculateLayout(_node: YGNodeRef, _availableWidth: number, _availableHeight: number, _ownerDirection: YGDirection): void;
   YGNodeGetHasNewLayout(_node: YGNodeConstRef): boolean;
   YGNodeSetHasNewLayout(_node: YGNodeRef, _hasNewLayout: boolean): void;

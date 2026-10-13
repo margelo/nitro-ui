@@ -21,6 +21,7 @@ declare global {
     YGNodeStyleSetAlignItems: (_node: c_ptr, _alignItems: number) => void;
     YGNodeStyleSetAlignSelf: (_node: c_ptr, _alignSelf: number) => void;
     YGNodeStyleSetFlexDirection: (_node: c_ptr, _flexDirection: number) => void;
+    YGNodeStyleSetBorder: (_node: c_ptr, _edge: number, _border: number) => void;
     YGNodeCalculateLayout: (_node: c_ptr, _availableWidth: number, _availableHeight: number, _ownerDirection: number) => void;
     YGNodeGetHasNewLayout: (_node: c_ptr) => boolean;
     YGNodeSetHasNewLayout: (_node: c_ptr, _hasNewLayout: boolean) => void;

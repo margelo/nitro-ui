@@ -2,6 +2,7 @@ import type {
   YGAlign,
   YGFlexDirection,
   YGJustify,
+  YGNodeRef,
   YGOverflow,
 } from "react-nitro-yoga";
 import type { View } from "./specs/View.nitro";
@@ -50,7 +51,7 @@ const overflowMap = new Map<YogaStyleValues["overflow"], YGOverflow>([
   ["scroll", yoga.YGOverflowScroll],
 ]);
 
-type YogaPropSetter = (view: View, props: YogaStyleProps) => void;
+type YogaPropSetter = (yogaNode: YGNodeRef, props: YogaStyleProps, view: View) => void;
 
 // Map is used as its faster than using plain object {}!
 const StrictMap: StrictMap<keyof YogaStyleProps, YogaPropSetter> = Map;
@@ -58,193 +59,189 @@ const StrictMap: StrictMap<keyof YogaStyleProps, YogaPropSetter> = Map;
 export const yogaPropSetters = new StrictMap([
   [
     "flex",
-    (view, props) => {
+    (yogaNode, props) => {
       const flex = props.flex;
       if (flex === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetFlex(viewYogaNode, flex);
+      yoga.YGNodeStyleSetFlex(yogaNode, flex);
     },
   ],
   [
     "flexDirection",
-    (view, props) => {
+    (yogaNode, props) => {
       const flexDirectionRaw = props.flexDirection;
       if (flexDirectionRaw === undefined) {
         return;
       }
       const flexDirection = flexDirectionMap.get(flexDirectionRaw)!;
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetFlexDirection(viewYogaNode, flexDirection);
+      yoga.YGNodeStyleSetFlexDirection(yogaNode, flexDirection);
     },
   ],
   [
     "flexShrink",
-    (view, props) => {
+    (yogaNode, props) => {
       const flexShrink = props.flexShrink;
       if (flexShrink === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetFlexShrink(viewYogaNode, flexShrink);
+      yoga.YGNodeStyleSetFlexShrink(yogaNode, flexShrink);
     },
   ],
   [
     "flexGrow",
-    (view, props) => {
+    (yogaNode, props) => {
       const flexGrow = props.flexGrow;
       if (flexGrow === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetFlexGrow(viewYogaNode, flexGrow);
+      yoga.YGNodeStyleSetFlexGrow(yogaNode, flexGrow);
     },
   ],
   [
     "justifyContent",
-    (view, props) => {
+    (yogaNode, props) => {
       const justifyContentRaw = props.justifyContent;
       if (justifyContentRaw === undefined) {
         return;
       }
       const justifyContent = justifyContentMap.get(justifyContentRaw)!;
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetJustifyContent(viewYogaNode, justifyContent);
+      yoga.YGNodeStyleSetJustifyContent(yogaNode, justifyContent);
     },
   ],
   [
     "alignItems",
-    (view, props) => {
+    (yogaNode, props) => {
       const alignItemsRaw = props.alignItems;
       if (alignItemsRaw === undefined) {
         return;
       }
       const alignItems = alignItemsMap.get(alignItemsRaw)!;
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetAlignItems(viewYogaNode, alignItems);
+      yoga.YGNodeStyleSetAlignItems(yogaNode, alignItems);
     },
   ],
   [
     "alignSelf",
-    (view, props) => {
+    (yogaNode, props) => {
       const alignSelfRaw = props.alignSelf;
       if (alignSelfRaw === undefined) {
         return;
       }
       const alignSelf = alignSelfMap.get(alignSelfRaw)!;
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetAlignSelf(viewYogaNode, alignSelf);
+      yoga.YGNodeStyleSetAlignSelf(yogaNode, alignSelf);
     },
   ],
   [
     "width",
-    (view, props) => {
+    (yogaNode, props) => {
       const width = props.width;
       if (width === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetWidth(viewYogaNode, width);
+      yoga.YGNodeStyleSetWidth(yogaNode, width);
     },
   ],
   [
     "height",
-    (view, props) => {
+    (yogaNode, props) => {
       const height = props.height;
       if (height === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetHeight(viewYogaNode, height);
+      yoga.YGNodeStyleSetHeight(yogaNode, height);
     },
   ],
   [
     "margin",
-    (view, props) => {
+    (yogaNode, props) => {
       const margin = props.margin;
       if (margin === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
       if (margin === "auto") {
-        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeAll);
+        yoga.YGNodeStyleSetMarginAuto(yogaNode, yoga.YGEdgeAll);
       } else {
-        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeAll, margin);
+        yoga.YGNodeStyleSetMargin(yogaNode, yoga.YGEdgeAll, margin);
       }
     },
   ],
   [
     "marginTop",
-    (view, props) => {
+    (yogaNode, props) => {
       const marginTop = props.marginTop;
       if (marginTop === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
       if (marginTop === "auto") {
-        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeTop);
+        yoga.YGNodeStyleSetMarginAuto(yogaNode, yoga.YGEdgeTop);
       } else {
-        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeTop, marginTop);
+        yoga.YGNodeStyleSetMargin(yogaNode, yoga.YGEdgeTop, marginTop);
       }
     },
   ],
   [
     "marginBottom",
-    (view, props) => {
+    (yogaNode, props) => {
       const marginBottom = props.marginBottom;
       if (marginBottom === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
       if (marginBottom === "auto") {
-        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeBottom);
+        yoga.YGNodeStyleSetMarginAuto(yogaNode, yoga.YGEdgeBottom);
       } else {
-        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeBottom, marginBottom);
+        yoga.YGNodeStyleSetMargin(yogaNode, yoga.YGEdgeBottom, marginBottom);
       }
     },
   ],
   [
     "marginLeft",
-    (view, props) => {
+    (yogaNode, props) => {
       const marginLeft = props.marginLeft;
       if (marginLeft === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
       if (marginLeft === "auto") {
-        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeLeft);
+        yoga.YGNodeStyleSetMarginAuto(yogaNode, yoga.YGEdgeLeft);
       } else {
-        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeLeft, marginLeft);
+        yoga.YGNodeStyleSetMargin(yogaNode, yoga.YGEdgeLeft, marginLeft);
       }
     },
   ],
   [
     "marginRight",
-    (view, props) => {
+    (yogaNode, props) => {
       const marginRight = props.marginRight;
       if (marginRight === undefined) {
         return;
       }
-      const viewYogaNode = getViewYogaNode(view);
       if (marginRight === "auto") {
-        yoga.YGNodeStyleSetMarginAuto(viewYogaNode, yoga.YGEdgeRight);
+        yoga.YGNodeStyleSetMarginAuto(yogaNode, yoga.YGEdgeRight);
       } else {
-        yoga.YGNodeStyleSetMargin(viewYogaNode, yoga.YGEdgeRight, marginRight);
+        yoga.YGNodeStyleSetMargin(yogaNode, yoga.YGEdgeRight, marginRight);
       }
     },
   ],
   [
     "overflow",
-    (view, props) => {
+    (yogaNode, props) => {
       const overflowRaw = props.overflow;
       if (overflowRaw === undefined) {
         // TODO: we cannot reset optional props back to undefined yet
         return;
       }
       const overflow = overflowMap.get(overflowRaw)!;
-      const viewYogaNode = getViewYogaNode(view);
-      yoga.YGNodeStyleSetOverflow(viewYogaNode, overflow);
+      yoga.YGNodeStyleSetOverflow(yogaNode, overflow);
+    },
+  ],
+  [
+    'borderWidth',
+    (yogaNode, props, view) => {
+      const borderWidth = props.borderWidth;
+      if (borderWidth === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetBorder(yogaNode, yoga.YGEdgeAll, borderWidth);
+      view.borderWidth = borderWidth;
     },
   ],
 ]);
@@ -256,9 +253,11 @@ export function applyYogaProps(
   if (props === undefined) {
     return;
   }
+    
+  const yogaNode = getViewYogaNode(view);
   let key: keyof YogaStyleProps;
   for (key in props) {
     const setter = yogaPropSetters.get(key)!;
-    setter(view, props);
+    setter(yogaNode, props, view);
   }
 }

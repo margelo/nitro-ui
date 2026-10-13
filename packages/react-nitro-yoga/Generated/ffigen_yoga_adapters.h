@@ -31,6 +31,10 @@ static inline void  ffigen_yoga_YGNodeStyleSetFlexDirection(YGNodeRef _node, int
   YGNodeStyleSetFlexDirection((YGNodeRef)_node, (YGFlexDirection)_flexDirection);
 }
 
+static inline void  ffigen_yoga_YGNodeStyleSetBorder(YGNodeRef _node, int32_t _edge, float _border) {
+  YGNodeStyleSetBorder((YGNodeRef)_node, (YGEdge)_edge, (float)_border);
+}
+
 static inline void  ffigen_yoga_YGNodeCalculateLayout(YGNodeRef _node, float _availableWidth, float _availableHeight, int32_t _ownerDirection) {
   YGNodeCalculateLayout((YGNodeRef)_node, (float)_availableWidth, (float)_availableHeight, (YGDirection)_ownerDirection);
 }
