@@ -67,7 +67,7 @@ export declare class NitroModulesProxy extends HybridObject {
    * context.runAsync(() => {
    *   'worklet'
    *   const unboxed = boxed.unbox()
-   *   console.log(unboxed.name) // --> "Something"
+   *   console.log(unboxed.toString()) // --> "[HybridObject Something]"
    * })
    * ```
    */

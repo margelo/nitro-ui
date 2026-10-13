@@ -42,10 +42,6 @@ export declare abstract class HybridObject {
    */
   readonly __type?: string
   /**
-   * The `HybridObject`'s name.
-   */
-  readonly name: string
-  /**
    * Returns a string representation of the given `HybridObject`.
    *
    * Unless overridden by the `HybridObject`, this will return the name of the object.

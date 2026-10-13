@@ -22,7 +22,6 @@ function getMemberNamesOfHybridObject(): string[] {
     __type: true,
     dispose: true,
     equals: true,
-    name: true,
     toString: true,
   }
   return Object.keys(allKeys)

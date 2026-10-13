@@ -61,7 +61,6 @@ const std::shared_ptr<const Prototype>& HybridObject::HybridPrototype::get() {
     "HybridObject",
     nullptr,
     [](Prototype& prototype) {
-      prototype.registerHybridGetter("name", &HybridObject::getName);
       prototype.registerHybridMethod("equals", &HybridObject::equals);
       prototype.registerHybridMethod("toString", &HybridObject::toString);
       prototype.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
