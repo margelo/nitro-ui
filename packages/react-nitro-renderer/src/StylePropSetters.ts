@@ -19,12 +19,6 @@ export const stylePropSetters = new StrictMap([
     },
   ],
   [
-    'borderWidth',
-    (view, props) => {
-      view.borderWidth = props.borderWidth;
-    },
-  ],
-  [
     'borderColor',
     (view, props) => {
       view.setBorderColor(props.borderColor);
