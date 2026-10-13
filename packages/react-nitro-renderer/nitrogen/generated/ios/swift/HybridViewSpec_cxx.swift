@@ -133,7 +133,39 @@ open class HybridViewSpec_cxx {
     return value
   }
 
+  public final func getBorderWidth() -> Double? {
+    let value = __implementation.borderWidth
+    return value
+  }
+
+  public final func setBorderWidth(borderWidth: Double?) -> Void {
+    __implementation.borderWidth = borderWidth
+  }
+
+  public final func getBorderColor() -> Double? {
+    let value = __implementation.borderColor
+    return value
+  }
+
   // Methods
+
+  public final func setBackgroundColor(color: Double) -> bridge.Result_void {
+    do {
+      try __implementation.setBackgroundColor(color: color)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setBorderColor(color: Double?) -> bridge.Result_void {
+    do {
+      try __implementation.setBorderColor(color: color)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   public final func getFrame(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
@@ -148,15 +180,6 @@ open class HybridViewSpec_cxx {
   public final func setFrame(frame: Frame) -> bridge.Result_void {
     do {
       try __implementation.setFrame(frame: frame)
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  public final func setBackgroundColor(color: Double) -> bridge.Result_void {
-    do {
-      try __implementation.setBackgroundColor(color: color)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

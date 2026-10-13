@@ -1,10 +1,13 @@
 import type { ViewProps } from "./components/View";
 import type { View } from "./specs/View.nitro";
+import type { StrictMap } from "./types/StrictMap";
 
 type StyleProps = NonNullable<ViewProps["style"]>;
 type StylePropSetter = (view: View, props: StyleProps) => void;
 
-export const stylePropSetters = new Map<keyof StyleProps, StylePropSetter>([
+const StrictMap: StrictMap<keyof StyleProps, StylePropSetter> = Map;
+
+export const stylePropSetters = new StrictMap([
   [
     "backgroundColor",
     (view, props) => {
@@ -15,6 +18,18 @@ export const stylePropSetters = new Map<keyof StyleProps, StylePropSetter>([
       view.setBackgroundColor(backgroundColor);
     },
   ],
+  [
+    'borderWidth',
+    (view, props) => {
+      view.borderWidth = props.borderWidth;
+    },
+  ],
+  [
+    'borderColor',
+    (view, props) => {
+      view.setBorderColor(props.borderColor);
+    },
+  ]
 ]);
 
 export function applyStyleProps(

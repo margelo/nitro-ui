@@ -19,9 +19,13 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
+      clazz.registerHybridGetter("borderWidth", &HybridViewSpec::getBorderWidth);
+      clazz.registerHybridSetter("borderWidth", &HybridViewSpec::setBorderWidth);
+      clazz.registerHybridGetter("borderColor", &HybridViewSpec::getBorderColor);
+      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
+      clazz.registerHybridMethod("setBorderColor", &HybridViewSpec::setBorderColor);
       clazz.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
       clazz.registerHybridMethod("setFrame", &HybridViewSpec::setFrame);
-      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
       clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);

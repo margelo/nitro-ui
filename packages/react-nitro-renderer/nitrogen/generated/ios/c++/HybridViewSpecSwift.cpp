@@ -36,7 +36,55 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getBackgroundColor();
   }
 
+  std::optional<double> HybridViewSpecSwift::getBorderWidth() {
+    auto __result = getBorderWidth_Swift();
+    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
+  }
+
+  swift::Optional<double> HybridViewSpecSwift::getBorderWidth_Swift() {
+    return _swiftPart.getBorderWidth();
+  }
+
+  void HybridViewSpecSwift::setBorderWidth(const std::optional<double>& borderWidth) {
+    setBorderWidth_Swift(SwiftConverter<std::optional<double>, swift::Optional<double>>::toSwift(borderWidth));
+  }
+
+  void HybridViewSpecSwift::setBorderWidth_Swift(const swift::Optional<double>& borderWidth) {
+    return _swiftPart.setBorderWidth(borderWidth);
+  }
+
+  std::optional<double> HybridViewSpecSwift::getBorderColor() {
+    auto __result = getBorderColor_Swift();
+    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
+  }
+
+  swift::Optional<double> HybridViewSpecSwift::getBorderColor_Swift() {
+    return _swiftPart.getBorderColor();
+  }
+
   // Methods
+
+  void HybridViewSpecSwift::setBackgroundColor(double color) {
+    setBackgroundColor_Swift(SwiftConverter<double, double>::toSwift(color));
+  }
+
+  void HybridViewSpecSwift::setBackgroundColor_Swift(double color) {
+    auto __result = _swiftPart.setBackgroundColor(color);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridViewSpecSwift::setBorderColor(const std::optional<double>& color) {
+    setBorderColor_Swift(SwiftConverter<std::optional<double>, swift::Optional<double>>::toSwift(color));
+  }
+
+  void HybridViewSpecSwift::setBorderColor_Swift(const swift::Optional<double>& color) {
+    auto __result = _swiftPart.setBorderColor(color);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
 
   Frame HybridViewSpecSwift::getFrame() {
     auto __result = getFrame_Swift();
@@ -59,17 +107,6 @@ namespace margelo::nitro::renderer {
 
   void HybridViewSpecSwift::setFrame_Swift(const ReactNitroRenderer::Frame& frame) {
     auto __result = _swiftPart.setFrame(frame);
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-  }
-
-  void HybridViewSpecSwift::setBackgroundColor(double color) {
-    setBackgroundColor_Swift(SwiftConverter<double, double>::toSwift(color));
-  }
-
-  void HybridViewSpecSwift::setBackgroundColor_Swift(double color) {
-    auto __result = _swiftPart.setBackgroundColor(color);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -127,9 +164,13 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
+      clazz.registerHybridGetter("borderWidth", &HybridViewSpecSwift::getBorderWidth_Swift);
+      clazz.registerHybridSetter("borderWidth", &HybridViewSpecSwift::setBorderWidth_Swift);
+      clazz.registerHybridGetter("borderColor", &HybridViewSpecSwift::getBorderColor_Swift);
+      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
+      clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
       clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
-      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);

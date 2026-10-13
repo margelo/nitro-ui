@@ -27,16 +27,19 @@ export declare class View extends HybridObject {
    * Returns `0x00000000` when unset or the native color cannot be represented as RGB.
    */
   readonly backgroundColor?: number
-
-  getFrame(): Frame
-  setFrame(frame: Frame): void
-
- /**
+   /**
    * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).
    * For example, `0xff0000ff` is opaque red and `0x00000000` is transparent.
    * @throws If color is not a finite integer between `0` and `0xffffffff`.
    */
   setBackgroundColor(color: number): void
+
+  borderWidth?: number
+  readonly borderColor?: number
+  setBorderColor(color?: number): void
+
+  getFrame(): Frame
+  setFrame(frame: Frame): void
   
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;

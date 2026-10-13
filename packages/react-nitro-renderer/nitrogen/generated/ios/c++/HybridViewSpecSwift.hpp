@@ -62,13 +62,21 @@ namespace margelo::nitro::renderer {
     double getYogaNodePtr_Swift();
     std::optional<double> getBackgroundColor() override;
     swift::Optional<double> getBackgroundColor_Swift();
+    std::optional<double> getBorderWidth() override;
+    swift::Optional<double> getBorderWidth_Swift();
+    void setBorderWidth(const std::optional<double>& borderWidth) override;
+    void setBorderWidth_Swift(const swift::Optional<double>& borderWidth);
+    std::optional<double> getBorderColor() override;
+    swift::Optional<double> getBorderColor_Swift();
     // Methods
+    void setBackgroundColor(double color) override;
+    void setBackgroundColor_Swift(double color);
+    void setBorderColor(const std::optional<double>& color) override;
+    void setBorderColor_Swift(const swift::Optional<double>& color);
     Frame getFrame() override;
     ReactNitroRenderer::Frame getFrame_Swift();
     void setFrame(const Frame& frame) override;
     void setFrame_Swift(const ReactNitroRenderer::Frame& frame);
-    void setBackgroundColor(double color) override;
-    void setBackgroundColor_Swift(double color);
     void appendChild(const std::shared_ptr<HybridViewSpec>& child) override;
     void appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
     void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override;
