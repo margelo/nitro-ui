@@ -22,15 +22,14 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
   } else {
     prototypeBase = 'HybridObject'
   }
-  // Extra includes
-  const extraFiles = [
-    ...spec.properties.flatMap((p) => p.getExtraFiles()),
-    ...spec.methods.flatMap((m) => m.getExtraFiles()),
+  const members = [
+    ...spec.properties,
+    ...spec.methods,
+    ...spec.staticMethods,
+    ...(spec.constructorParameters ?? []),
   ]
-  const memberImports = [
-    ...spec.properties.flatMap((p) => p.getRequiredImports('c++')),
-    ...spec.methods.flatMap((m) => m.getRequiredImports('c++')),
-  ]
+  const extraFiles = members.flatMap((member) => member.getExtraFiles())
+  const memberImports = members.flatMap((member) => member.getRequiredImports('c++'))
   const declarationImports: SourceImport[] = [
     {
       language: 'c++',

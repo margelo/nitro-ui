@@ -1,9 +1,8 @@
 import { iOS, type HybridObject } from 'nitro-modules'
 import type { ListenerSubscription } from '../ListenerSubscription'
-import type { Networking } from './Networking.nitro'
 
 /**
- * A text and binary message connection created by {@linkcode Networking.createWebSocket}.
+ * A text and binary message connection.
  * Connecting starts automatically. Call {@linkcode WebSocket.close} when finished.
  * A closed socket cannot be reopened; create another socket to reconnect.
  */
@@ -14,6 +13,12 @@ import type { Networking } from './Networking.nitro'
   },
 })
 export declare class WebSocket extends HybridObject {
+  /**
+   * Starts connecting to an absolute `ws://` or `wss://` URL.
+   * Throws for invalid URLs. Connection failures are delivered to the socket's error listeners.
+   */
+  public constructor(url: string)
+
   /**
    * Sends one text or binary message, waiting for the connection if it is still opening.
    * Resolves when the message is sent, not when the peer acknowledges it.

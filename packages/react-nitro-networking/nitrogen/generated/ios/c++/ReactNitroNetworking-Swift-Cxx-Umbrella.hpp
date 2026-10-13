@@ -33,9 +33,6 @@
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
-#include "HybridWebSocketSpec.hpp"
-#include "JSIConverter+HybridWebSocketSpec_cxx.hpp"
-#include "SwiftConverter+HybridWebSocketSpec_cxx.hpp"
 #include "HybridNetworkingSpec.hpp"
 #include "JSIConverter+HybridNetworkingSpec_cxx.hpp"
 #include "SwiftConverter+HybridNetworkingSpec_cxx.hpp"
@@ -51,3 +48,6 @@
 #include "JSIConverter+ListenerSubscription.hpp"
 #include "SwiftConverter+ListenerSubscription.hpp"
 #include <exception>
+#include "HybridWebSocketSpec.hpp"
+#include "JSIConverter+HybridWebSocketSpec_cxx.hpp"
+#include "SwiftConverter+HybridWebSocketSpec_cxx.hpp"

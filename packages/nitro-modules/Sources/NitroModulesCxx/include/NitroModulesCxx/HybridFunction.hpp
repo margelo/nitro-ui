@@ -136,6 +136,29 @@ public:
     return HybridFunction(std::move(hostFunction), sizeof...(Args), name);
   }
 
+  /** Bind a static method or constructor factory with the same conversions as instance methods. */
+  template <typename ReturnType, typename... Args>
+    requires((JSIDecodable<std::decay_t<Args>> && ...) && (std::is_void_v<ReturnType> || JSIEncodable<ReturnType>))
+  static HybridFunction createStaticHybridFunction(const std::string& name, ReturnType (*NON_NULL function)(Args...)) {
+    jsi::HostFunctionType hostFunction = [name, function](jsi::Runtime& runtime, const jsi::Value&,
+                                                         const jsi::Value* args, size_t count) -> jsi::Value {
+      constexpr size_t maximum = sizeof...(Args);
+      constexpr size_t minimum = maximum - trailing_optionals_count_v<Args...>;
+      if (count < minimum || count > maximum) [[unlikely]] {
+        throw jsi::JSError(runtime, "`" + name + "` expected " + std::to_string(minimum) + " to " +
+                                       std::to_string(maximum) + " arguments, but received " + std::to_string(count) + "!");
+      }
+      try {
+        return callStaticFunction(function, runtime, args, count, std::index_sequence_for<Args...>{});
+      } catch (const std::exception& error) {
+        throw jsi::JSError(runtime, name + ": " + error.what());
+      } catch (...) {
+        throw jsi::JSError(runtime, "`" + name + "` threw an unknown " + TypeInfo::getCurrentExceptionName() + " error.");
+      }
+    };
+    return HybridFunction(std::move(hostFunction), sizeof...(Args), name);
+  }
+
   /**
    * Create a new `HybridFunction` that can be called from JS.
    * Unlike `createHybridFunction(...)`, this method does **not** perform any argument parsing or size checking.
@@ -158,6 +181,20 @@ public:
     };
 
     return HybridFunction(std::move(hostFunction), expectedArgumentsCount, name);
+  }
+
+private:
+  template <typename ReturnType, typename... Args, size_t... Is>
+  static jsi::Value callStaticFunction(ReturnType (*NON_NULL function)(Args...), jsi::Runtime& runtime,
+                                        const jsi::Value* NULLABLE args, size_t count, std::index_sequence<Is...>) {
+    static const jsi::Value defaultValue;
+    if constexpr (std::is_void_v<ReturnType>) {
+      function(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < count ? args[Is] : defaultValue)...);
+      return jsi::Value::undefined();
+    } else {
+      ReturnType result = function(JSIConverter<std::decay_t<Args>>::fromJSI(runtime, Is < count ? args[Is] : defaultValue)...);
+      return JSIConverter<std::remove_cvref_t<ReturnType>>::toJSI(runtime, std::forward<ReturnType>(result));
+    }
   }
 
 private:

@@ -14,8 +14,6 @@
 namespace margelo::nitro::networking { class HybridResponseSpec; }
 #include <NitroModulesCxx/Promise.hpp>
 #include <string>
-// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 
 namespace margelo::nitro::networking {
 
@@ -53,8 +51,7 @@ namespace margelo::nitro::networking {
 
     public:
       // Methods
-      virtual Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) = 0;
-      virtual std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) = 0;
+
 
     protected:
       // Hybrid Setup

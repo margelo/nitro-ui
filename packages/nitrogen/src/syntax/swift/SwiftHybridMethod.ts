@@ -11,14 +11,33 @@ import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { getSwiftImports } from './getSwiftImports.js'
 
+type SwiftHybridMethodDispatch =
+  | { kind: 'instance' }
+  | {
+      kind: 'static' | 'constructor'
+      implementation: string
+      cppClassName: string
+      swiftClassName: string
+    }
+
 export function createSwiftHybridMethod(
   spec: HybridObjectSpec,
   method: Method,
   memberName: string,
   registrationKind: 'method' | 'getter' | 'setter',
-  isThrowing: boolean
+  isThrowing: boolean,
+  dispatch: SwiftHybridMethodDispatch = { kind: 'instance' }
 ) {
   const hybridObjectNames = getHybridObjectName(spec.name)
+  const isInstance = dispatch.kind === 'instance'
+  let cppClassName = hybridObjectNames.HybridTSpecSwift
+  let swiftInvocationTarget = '_swiftPart'
+  let swiftMethodModifiers = 'final'
+  if (dispatch.kind !== 'instance') {
+    cppClassName = dispatch.cppClassName
+    swiftInvocationTarget = `${spec.config.getIosModuleName()}::${dispatch.swiftClassName}`
+    swiftMethodModifiers = 'static'
+  }
   const swiftResultType = wrapSwiftType(method.returnType)
   const swiftParameterTypes = method.parameters.map((p) =>
     wrapSwiftType(p.type)
@@ -32,8 +51,8 @@ export function createSwiftHybridMethod(
     swiftParameters
   )
   const cppHeaderDeclarations = [
-    method.getCode('c++', { override: true }),
-    swiftSpecializedMethod.getCode('c++'),
+    method.getCode('c++', { override: isInstance, static: !isInstance }),
+    swiftSpecializedMethod.getCode('c++', { static: !isInstance }),
   ]
   const returnsVoid = method.returnType.kind === 'void'
   const cppConvertedArguments = method.parameters.map(
@@ -55,7 +74,7 @@ return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
   const cppMethodImplementations = [
     method.getCode(
       'c++',
-      { classDefinitionName: hybridObjectNames.HybridTSpecSwift },
+      { classDefinitionName: cppClassName },
       cppForwardBody
     ),
   ]
@@ -97,7 +116,9 @@ return ${getSwiftConverter(method.returnType)}::fromSwift(__result);
       : p.type.escapedName
   )
   if (needsResultPointer) cppArguments.push('__outResult')
-  let cppSwiftInvocation = `_swiftPart.${method.name}(${cppArguments.join(', ')})`
+  let cppInvocationOperator = '.'
+  if (!isInstance) cppInvocationOperator = '::'
+  let cppSwiftInvocation = `${swiftInvocationTarget}${cppInvocationOperator}${method.name}(${cppArguments.join(', ')})`
   if (needsResultPointer) {
     cppSwiftInvocation = `
 withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>([&](void* __outResult) {
@@ -163,7 +184,7 @@ return std::move(${cppResultAccess}value());
   cppMethodImplementations.push(
     swiftSpecializedMethod.getCode(
       'c++',
-      { classDefinitionName: hybridObjectNames.HybridTSpecSwift },
+      { classDefinitionName: cppClassName },
       cppMethodBody
     )
   )
@@ -174,9 +195,12 @@ return std::move(${cppResultAccess}value());
   }[registrationKind]
   const registrationName =
     registrationKind === 'method' ? method.name : memberName
-  const cppMethodRegistrations = [
-    `prototype.${registrationMethod}("${registrationName}", &${hybridObjectNames.HybridTSpecSwift}::${swiftSpecializedMethod.name});`,
-  ]
+  const cppMethodRegistrations: string[] = []
+  if (isInstance) {
+    cppMethodRegistrations.push(
+      `prototype.${registrationMethod}("${registrationName}", &${cppClassName}::${swiftSpecializedMethod.name});`
+    )
+  }
 
   const swiftParameterDeclarations = swiftParameters.map((p, i) =>
     needsParameterPointers[i]
@@ -201,7 +225,17 @@ return std::move(${cppResultAccess}value());
   switch (registrationKind) {
     case 'method': {
       const prefix = isThrowing ? 'try ' : ''
-      swiftInvocation = `${prefix}__implementation.${method.name}(${namedSwiftArguments})`
+      switch (dispatch.kind) {
+        case 'instance':
+          swiftInvocation = `${prefix}__implementation.${method.name}(${namedSwiftArguments})`
+          break
+        case 'static':
+          swiftInvocation = `${prefix}${dispatch.implementation}.${method.name}(${namedSwiftArguments})`
+          break
+        case 'constructor':
+          swiftInvocation = `${prefix}${dispatch.implementation}(${namedSwiftArguments})`
+          break
+      }
       break
     }
     case 'getter':
@@ -255,7 +289,7 @@ do {
   }
   const swiftMethodImplementations = [
     `
-public final func ${method.name}(${swiftParameterDeclarations.join(', ')}) -> ${swiftReturnType} {
+public ${swiftMethodModifiers} func ${method.name}(${swiftParameterDeclarations.join(', ')}) -> ${swiftReturnType} {
   ${indent(swiftMethodBody, '  ')}
 }
 `.trim(),

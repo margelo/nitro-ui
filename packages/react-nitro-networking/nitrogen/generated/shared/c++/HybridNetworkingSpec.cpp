@@ -10,7 +10,6 @@
 #include "HybridResponseSpec.hpp"
 #include <NitroModulesCxx/Promise.hpp>
 #include <string>
-#include "HybridWebSocketSpec.hpp"
 
 namespace margelo::nitro::networking {
 
@@ -18,8 +17,7 @@ namespace margelo::nitro::networking {
     static const auto prototype = Prototype::create<HybridNetworkingSpec>(
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
-        prototype.registerHybridMethod("fetch", &HybridNetworkingSpec::fetch);
-        prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpec::createWebSocket);
+
       }
     );
     return prototype;

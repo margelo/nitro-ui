@@ -10,8 +10,6 @@
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <NitroModulesCxx/Promise.hpp>
 namespace swift { class String; }
-// Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 // Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 #include <NitroModulesAppleCxx/Result.hpp>
@@ -26,14 +24,16 @@ namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
 #include <exception>
+// Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <memory>
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
 #include <NitroModulesCxx/NitroDefines.hpp>
-// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
-namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 // Forward declaration of `HybridNetworkingSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridNetworkingSpec; }
+// Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 
 namespace margelo::nitro::networking::swift_bridge {
   using std__shared_ptr_HybridResponseSpec_ = std::shared_ptr<HybridResponseSpec>;
@@ -47,18 +47,12 @@ namespace margelo::nitro::networking::swift_bridge {
   void listenRejected_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
-  using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
-  using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
-  inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
-  std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
-  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
   using std__shared_ptr_HybridNetworkingSpec_ = std::shared_ptr<HybridNetworkingSpec>;
   using std__weak_ptr_HybridNetworkingSpec_ = std::weak_ptr<HybridNetworkingSpec>;
   inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
   std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
   using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>;
-  using Result_void_ = Result<void*>;
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   using Promise_swift__String = Promise<swift::String>;
   Promise_swift__String create_Promise_swift__String();
@@ -81,5 +75,11 @@ namespace margelo::nitro::networking::swift_bridge {
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
   Result<void> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
   Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void>(const std::exception_ptr& param0)> closure);
+  using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
+  using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
+  inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
+  std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
   using Result_Promise_void_ = Result<Promise<void>>;
+  using Result_void_ = Result<void*>;
 } // namespace margelo::nitro::networking::swift_bridge

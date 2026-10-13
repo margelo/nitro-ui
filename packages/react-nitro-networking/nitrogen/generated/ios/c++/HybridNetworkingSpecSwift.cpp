@@ -20,38 +20,11 @@ namespace margelo::nitro::networking {
 
   // Methods
 
-  Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
-    auto __result = fetch_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
-    return SwiftConverter<Promise<std::shared_ptr<margelo::nitro::networking::HybridResponseSpec>>, Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>::fromSwift(__result);
-  }
-
-  Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
-    auto __result = _swiftPart.fetch(url);
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return std::move(__result.value());
-  }
-
-  std::shared_ptr<HybridWebSocketSpec> HybridNetworkingSpecSwift::createWebSocket(const std::string& url) {
-    auto __result = createWebSocket_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
-    return SwiftConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>, ReactNitroNetworking::HybridWebSocketSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroNetworking::HybridWebSocketSpec_cxx HybridNetworkingSpecSwift::createWebSocket_Swift(const swift::String& url) {
-    auto __result = _swiftPart.createWebSocket(url);
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
-  }
-
   const std::shared_ptr<const Prototype>& HybridNetworkingSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridNetworkingSpecSwift>(
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
-        prototype.registerHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
-        prototype.registerHybridMethod("createWebSocket", &HybridNetworkingSpecSwift::createWebSocket_Swift);
+
       }
     );
     return prototype;

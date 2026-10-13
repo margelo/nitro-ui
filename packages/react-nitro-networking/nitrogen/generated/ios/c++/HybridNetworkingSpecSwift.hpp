@@ -58,10 +58,6 @@ namespace margelo::nitro::networking {
 
     // Properties
     // Methods
-    Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url) override;
-    Promise<ReactNitroNetworking::HybridResponseSpec_cxx> fetch_Swift(const swift::String& url);
-    std::shared_ptr<HybridWebSocketSpec> createWebSocket(const std::string& url) override;
-    ReactNitroNetworking::HybridWebSocketSpec_cxx createWebSocket_Swift(const swift::String& url);
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

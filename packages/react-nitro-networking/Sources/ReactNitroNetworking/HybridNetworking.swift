@@ -2,13 +2,9 @@ internal import NitroModulesAppleSwift
 internal import Foundation
 
 final class HybridNetworking: HybridNetworkingSpec {
-  private let session = URLSession(configuration: .default)
+  static let session = URLSession(configuration: .default)
 
-  func createWebSocket(url: String) throws -> any HybridWebSocketSpec {
-    return HybridWebSocket(session: session, url: try WebSocketURL.parse(url))
-  }
-  
-  func fetch(url: String) throws -> any Promise<any HybridResponseSpec> {
+  static func fetch(url: String) throws -> any Promise<any HybridResponseSpec> {
     guard let url = URL(string: url) else {
       throw RuntimeError("Invalid URL: \"\(url)\"")
     }

@@ -8,11 +8,18 @@ export function getAllTypes(spec: HybridObjectSpec): Type[] {
   // 1. Properties
   types.push(...spec.properties.map((p) => p.type))
 
+  const methods = [...spec.methods, ...spec.staticMethods]
+
   // 2. Method return types
-  types.push(...spec.methods.map((m) => m.returnType))
+  types.push(...methods.map((m) => m.returnType))
 
   // 3. Method parameters
-  types.push(...spec.methods.flatMap((m) => m.parameters.map((p) => p.type)))
+  types.push(...methods.flatMap((m) => m.parameters.map((p) => p.type)))
+
+  // 4. Constructor parameters
+  types.push(
+    ...(spec.constructorParameters ?? []).map((parameter) => parameter.type)
+  )
 
   return types
 }

@@ -7,6 +7,7 @@ import type { SourceFile } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
 import { getImportsCode } from '../getImportCode.js'
+import { getAllTypes } from '../getAllTypes.js'
 
 export function createSwiftHybridObject(
   spec: HybridObjectSpec
@@ -19,6 +20,8 @@ export function createSwiftHybridObject(
   const extraImports = [
     ...spec.properties.flatMap((p) => p.getRequiredImports('swift')),
     ...spec.methods.flatMap((m) => m.getRequiredImports('swift')),
+    ...spec.staticMethods.flatMap((method) => method.getRequiredImports('swift')),
+    ...(spec.constructorParameters ?? []).flatMap((parameter) => parameter.getRequiredImports('swift')),
     ...hybridObjectType.baseTypes.flatMap((b) => b.getRequiredImports('swift')),
   ]
 
@@ -121,14 +124,7 @@ public typealias ${protocolName} = ${protocolName}_protocol & ${protocolName}_ba
     platform: 'ios',
   })
   files.push(...swiftBridge)
-  const types = [
-    ...spec.properties.map((p) => p.type),
-    ...spec.methods.flatMap((m) => [
-      m.returnType,
-      ...m.parameters.map((p) => p.type),
-    ]),
-    hybridObjectType,
-  ]
+  const types = [...getAllTypes(spec), hybridObjectType]
   const swiftTypes = types.map(wrapSwiftType)
   files.push(...swiftTypes.flatMap((type) => type.getExtraFiles()))
 

@@ -19,6 +19,10 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private var pendingMessages: [URLSessionWebSocketTask.Message] = []
   private var pendingByteCount = 0
 
+  convenience init(url: String) throws {
+    self.init(session: HybridNetworking.session, url: try WebSocketURL.parse(url))
+  }
+
   init(session: URLSession, url: URL) {
     task = session.webSocketTask(with: url)
     openedListeners = WebSocketListeners(queue: queue)

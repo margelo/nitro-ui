@@ -124,22 +124,4 @@ open class HybridNetworkingSpec_cxx {
   // Properties
 
   // Methods
-
-  public final func fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
-    do {
-      let value = try __implementation.fetch(url: url)
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())
-    } catch {
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withError(error.toCpp())
-    }
-  }
-
-  public final func createWebSocket(url: String) -> bridge.Result_void_ {
-    do {
-      let value = try __implementation.createWebSocket(url: url)
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
 }

@@ -12,7 +12,6 @@
 #include "JSIConverter+HybridResponseSpec_cxx.hpp"
 #include "SwiftConverter+HybridResponseSpec_cxx.hpp"
 #include <NitroModulesCxx/Promise.hpp>
-#include "HybridWebSocketSpecSwift.hpp"
 #include "HybridNetworkingSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
@@ -22,6 +21,7 @@
 #include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
 #include <optional>
 #include <exception>
+#include "HybridWebSocketSpecSwift.hpp"
 
 namespace margelo::nitro::networking::swift_bridge {
   std__shared_ptr_HybridResponseSpec_ create_std__shared_ptr_HybridResponseSpec_(void* NON_NULL pointer) {
@@ -48,16 +48,6 @@ namespace margelo::nitro::networking::swift_bridge {
     promise.addOnResolvedListener([listener = std::move(listener)](const ReactNitroNetworking::HybridResponseSpec_cxx& value) {
       NitroModulesAppleSwift::withSwiftValue(value, listener);
     });
-  }
-
-  std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::networking::HybridWebSocketSpecSwift>(ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridWebSocketSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridWebSocketSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer) {
@@ -153,5 +143,15 @@ namespace margelo::nitro::networking::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::networking::HybridWebSocketSpecSwift>(ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridWebSocketSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridWebSocketSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 } // namespace margelo::nitro::networking::swift_bridge

@@ -1,14 +1,26 @@
 # React Nitro Networking
 
+## Fetch
+
+Call `Networking.fetch()` directly on the imported class:
+
+```ts
+import { Networking, Response } from 'react-nitro-networking'
+
+const response = await Networking.fetch('https://example.com')
+console.log(response instanceof Response) // true
+console.log(await response.text())
+```
+
 ## WebSockets
 
-`Networking.createWebSocket(url)` starts connecting immediately. Each socket supports text and
+`new WebSocket(url)` starts connecting immediately. Each socket supports text and
 `ArrayBuffer` messages. Listeners are additive and return a subscription with an idempotent `remove()`.
 
 ```ts
-import { Networking } from 'react-nitro-networking'
+import { WebSocket } from 'react-nitro-networking'
 
-const socket = Networking.createWebSocket('wss://example.com/socket')
+const socket = new WebSocket('wss://example.com/socket')
 const messages = socket.addOnMessageReceivedListener((data) => {
   console.log(data)
 })
@@ -35,7 +47,7 @@ await socket.send(new Uint8Array([0, 1, 255]).buffer)
 await socket.send(new ArrayBuffer(0))
 ```
 
-Invalid URLs throw from `createWebSocket()`. Handshake and transport failures notify error listeners,
+Invalid URLs throw from the constructor. Handshake and transport failures notify error listeners,
 then closed listeners. Late opened listeners are notified if the socket is still open; late error
 and closed listeners receive the terminal outcome. `close()` is idempotent, releases listeners,
 and reports local shutdown without waiting for a peer acknowledgement. Reconnecting requires a new socket.

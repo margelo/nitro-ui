@@ -8,6 +8,8 @@ import { indent } from '../utils.js'
 export type MethodBody = string
 
 export interface MethodModifiers {
+  /** Whether this method belongs to the class itself. */
+  static?: boolean
   /**
    * The name of the class that defines this C++ method.
    * Example: `Person` -> `void Person::sayHi()`
@@ -41,7 +43,12 @@ export class Method implements CodeNode {
   readonly returnType: Type
   readonly parameters: Parameter[]
 
-  constructor(name: string, returnType: Type, parameters: Parameter[]) {
+  constructor(
+    name: string,
+    returnType: Type,
+    parameters: Parameter[],
+    kind: 'instance' | 'static' = 'instance'
+  ) {
     this.name = name
     this.returnType = returnType
     this.parameters = parameters
@@ -50,7 +57,7 @@ export class Method implements CodeNode {
         `Method names are not allowed to start with two underscores (__)! (In ${this.jsSignature})`
       )
     }
-    if (this.name === 'dispose') {
+    if (kind === 'instance' && this.name === 'dispose') {
       // .dispose() does some special JSI magic that we loose if the user overrides it in his spec.
       throw new Error(
         `dispose() must not be overridden from TypeScript! You can override dispose() natively.`
@@ -81,6 +88,7 @@ export class Method implements CodeNode {
           ? `${modifiers.classDefinitionName}::${this.name}`
           : this.name
         let signature = `${returnType} ${name}(${params.join(', ')})`
+        if (modifiers?.static) signature = `static ${signature}`
         if (modifiers?.inline) signature = `inline ${signature}`
         if (modifiers?.virtual) signature = `virtual ${signature}`
         if (modifiers?.noexcept) signature = `${signature} noexcept`
