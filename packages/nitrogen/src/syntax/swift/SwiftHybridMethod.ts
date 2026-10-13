@@ -10,6 +10,7 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { SwiftResultType } from './types/SwiftResultType.js'
 import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.js'
 import { SwiftVoidType } from './types/SwiftVoidType.js'
+import type { SwiftType } from './types/SwiftType.js'
 import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { getSwiftImports } from './getSwiftImports.js'
@@ -40,21 +41,23 @@ export function createSwiftHybridMethod({
   isThrowing = true,
 }: SwiftHybridMethodOptions) {
   const hybridObjectNames = getHybridObjectName(spec.name)
-  const callable =
-    method instanceof Constructor
-      ? method.toStaticMethod(new HybridObjectType(spec))
-      : method
+  let callable: Method | StaticMethod
+  if (method instanceof Constructor) {
+    callable = method.toStaticMethod(new HybridObjectType(spec))
+  } else {
+    callable = method
+  }
   const isInstance = callable.kind === 'instance'
   const bridgeMethodName = getSwiftHybridMethodName(method)
   const cppClassName = hybridObjectNames.HybridTSpecSwift
-  let swiftInvocationTarget = '_swiftPart'
-  let cppInvocationOperator = '.'
-  let swiftMethodModifiers = 'final'
-  if (!isInstance) {
+  let swiftInvocationTarget: string
+  if (isInstance) {
+    swiftInvocationTarget = '_swiftPart'
+  } else {
     swiftInvocationTarget = `${spec.config.getIosModuleName()}::${hybridObjectNames.HybridTSpecCxx}`
-    cppInvocationOperator = '::'
-    swiftMethodModifiers = 'static'
   }
+  const cppInvocationOperator = isInstance ? '.' : '::'
+  const swiftMethodModifiers = isInstance ? 'final' : 'static'
   const swiftResultType = wrapSwiftType(callable.returnType)
   const parameters = callable.parameters.map((parameter) => {
     const swiftType = wrapSwiftType(parameter.type)
@@ -124,11 +127,13 @@ return ${getSwiftConverter(callable.returnType)}::fromSwift(__result);
     (parameter) => parameter.needsPointer
   )
   const wrapsResult = isThrowing || needsResultPointer || needsParameterPointers
-  let wrappedResultType = swiftResultType
+  let wrappedResultType: SwiftType
   if (returnsRetainedObject) {
     wrappedResultType = new SwiftUnsafeVoidPointerType()
   } else if (needsResultPointer) {
     wrappedResultType = new SwiftVoidType()
+  } else {
+    wrappedResultType = swiftResultType
   }
   const resultType = new SwiftResultType(wrappedResultType)
   const cppResultAlias = resultType.specializationName
@@ -155,11 +160,13 @@ withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>
 `.trim()
   }
   let cppMethodBody: string
-  let cppResultAccess = '__result.'
+  const cppResultAccess = needsParameterPointers ? '__result->' : '__result.'
   if (needsParameterPointers) {
-    let cppResultType = `Result<${swiftResultType.getCode('c++', { context: 'type-argument' })}>`
+    let cppResultType: string
     if (returnsRetainedObject) {
       cppResultType = resultType.getCode('c++', { context: 'value' })
+    } else {
+      cppResultType = `Result<${swiftResultType.getCode('c++', { context: 'type-argument' })}>`
     }
     let cppBorrowedInvocation = `
 __result.emplace(${cppSwiftInvocation});
@@ -182,7 +189,6 @@ NitroModulesAppleSwift::withSwiftValue(${parameter.native.type.escapedName}, [&]
 std::optional<${cppResultType}> __result;
 ${cppBorrowedInvocation}
 `.trim()
-    cppResultAccess = '__result->'
   } else if (wrapsResult) {
     cppMethodBody = `
 auto __result = ${cppSwiftInvocation};
@@ -258,8 +264,7 @@ return std::move(${cppResultAccess}value());
   let swiftInvocation: string
   switch (registrationKind) {
     case 'method': {
-      let prefix = ''
-      if (isThrowing) prefix = 'try '
+      const prefix = isThrowing ? 'try ' : ''
       if (method instanceof Constructor) {
         const implementation = getSwiftHybridImplementationName(spec)
         swiftInvocation = `${prefix}${implementation}(${namedSwiftArguments})`

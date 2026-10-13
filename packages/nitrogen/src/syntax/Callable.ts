@@ -95,9 +95,12 @@ export abstract class Callable implements CodeNode {
         const params = this.parameters.map((p) => p.getCode('c++'))
 
         // C++ modifiers start in the beginning
-        const qualifiedName = modifiers.classDefinitionName
-          ? `${modifiers.classDefinitionName}::${name}`
-          : name
+        let qualifiedName: string
+        if (modifiers.classDefinitionName) {
+          qualifiedName = `${modifiers.classDefinitionName}::${name}`
+        } else {
+          qualifiedName = name
+        }
         let signature = `${returnType} ${qualifiedName}(${params.join(', ')})`
         if (modifiers.kind === 'static' && modifiers.classDefinitionName == null) {
           signature = `static ${signature}`
