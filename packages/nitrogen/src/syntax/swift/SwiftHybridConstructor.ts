@@ -2,7 +2,6 @@ import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { Constructor } from '../Constructor.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createSwiftHybridCallable } from './SwiftHybridCallable.js'
-import { getSwiftHybridImplementationName } from './SwiftHybridImplementation.js'
 
 interface SwiftHybridConstructorOptions {
   spec: HybridObjectSpec<'swift'>
@@ -13,7 +12,12 @@ export function createSwiftHybridConstructor({
   spec,
   constructor,
 }: SwiftHybridConstructorOptions) {
-  const implementation = getSwiftHybridImplementationName(spec)
+  const implementation = spec.implementation
+  if (implementation == null) {
+    throw new Error(
+      `${spec.name}: Cannot generate a constructor without a Swift implementation.`
+    )
+  }
   // The C++ bridge exposes native construction through a static factory adapter.
   const factory = constructor.toStaticMethod(new HybridObjectType(spec))
   return createSwiftHybridCallable({
@@ -23,7 +27,7 @@ export function createSwiftHybridConstructor({
     isThrowing: true,
     getSwiftInvocation: (args) => {
       const argumentsList = args.map((arg) => `${arg.name}: ${arg.code}`)
-      return `try ${implementation}(${argumentsList.join(', ')})`
+      return `try ${implementation.className}(${argumentsList.join(', ')})`
     },
   })
 }

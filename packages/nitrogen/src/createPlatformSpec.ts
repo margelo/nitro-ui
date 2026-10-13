@@ -13,7 +13,6 @@ import { Method } from './syntax/Method.js'
 import { StaticMethod } from './syntax/StaticMethod.js'
 import { Constructor } from './syntax/Constructor.js'
 import { createSwiftHybridObject } from './syntax/swift/SwiftHybridObject.js'
-import { createSwiftHybridImplementation } from './syntax/swift/SwiftHybridImplementation.js'
 import { createKotlinHybridObject } from './syntax/kotlin/KotlinHybridObject.js'
 import { createType } from './syntax/createType.js'
 import { Parameter } from './syntax/Parameter.js'
@@ -245,8 +244,7 @@ function generateSwiftFiles(spec: HybridObjectSpec<'swift'>): SourceFile[] {
   const cppFiles = generateCppFiles(spec)
   // 2. Generate Swift specific files and potentially a C++ binding layer
   const swiftFiles = createSwiftHybridObject(spec)
-  const swiftImplementationFiles = createSwiftHybridImplementation(spec)
-  return [...cppFiles, ...swiftFiles, ...swiftImplementationFiles]
+  return [...cppFiles, ...swiftFiles]
 }
 
 function generateKotlinFiles(spec: HybridObjectSpec): SourceFile[] {

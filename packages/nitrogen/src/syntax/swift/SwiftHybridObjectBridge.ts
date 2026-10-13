@@ -12,10 +12,7 @@ import { createSwiftHybridStaticMethod } from './SwiftHybridStaticMethod.js'
 import { createSwiftHybridConstructor } from './SwiftHybridConstructor.js'
 import type { createSwiftHybridCallable } from './SwiftHybridCallable.js'
 import { getImportsCode } from '../getImportCode.js'
-import {
-  getSwiftImports,
-  getSwiftImplementationImports,
-} from './getSwiftImports.js'
+import { getSwiftImports } from './getSwiftImports.js'
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec<'swift'>
@@ -113,7 +110,6 @@ public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.ty
       'internal'
     ),
     ...(spec.constructor?.getRequiredImports('swift') ?? []),
-    ...getSwiftImplementationImports(spec),
     ...swiftRequiredImports,
   ])
   const swiftCode = `
