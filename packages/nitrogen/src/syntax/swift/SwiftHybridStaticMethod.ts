@@ -16,7 +16,7 @@ export function createSwiftHybridStaticMethod({
   return createSwiftHybridCallable({
     spec: spec,
     callable: method,
-    bridgeMethodName: `__static_${method.name}`,
+    bridgeMethodName: method.name,
     isThrowing: true,
     getSwiftInvocation: (args) => {
       const argumentsList = args.map((arg) => `${arg.name}: ${arg.code}`)

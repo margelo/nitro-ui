@@ -127,7 +127,7 @@ open class HybridNetworkingSpec_cxx {
 
   // Static methods
 
-  public static func __static_fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
+  public static func fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
     do {
       let value = try HybridNetworkingSpecImplementation.fetch(url: url)
       return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())

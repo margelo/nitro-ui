@@ -201,6 +201,15 @@ function getHybridObjectSpec(
     config: config,
   }
 
+  const accessorNames = new Set(getPropertyAccessorNames(spec))
+  for (const method of staticMethods) {
+    if (type.getProperty(method.name) != null || accessorNames.has(method.name)) {
+      throw new Error(
+        `${name}.${method.name}: Static methods cannot share a name with an instance member or its generated accessor.`
+      )
+    }
+  }
+
   for (const member of [...properties, ...methods]) {
     const isOverridingBaseMember = isMemberOverridingFromBase(
       member.name,
@@ -216,6 +225,14 @@ function getHybridObjectSpec(
   }
 
   return spec
+}
+
+function getPropertyAccessorNames(spec: HybridObjectSpec): string[] {
+  const ownNames = spec.properties.flatMap((property) =>
+    property.getCppMethods().map((method) => method.name)
+  )
+  const inheritedNames = spec.baseTypes.flatMap(getPropertyAccessorNames)
+  return [...ownNames, ...inheritedNames]
 }
 
 function generateCppFiles(spec: HybridObjectSpec): SourceFile[] {

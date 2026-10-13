@@ -63,8 +63,8 @@ namespace margelo::nitro::networking {
     // Properties
     // Methods
     // Static methods
-    static Promise<std::shared_ptr<HybridResponseSpec>> __static_fetch(const std::string& url);
-    static Promise<ReactNitroNetworking::HybridResponseSpec_cxx> __static_fetch_Swift(const swift::String& url);
+    static Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url);
+    static Promise<ReactNitroNetworking::HybridResponseSpec_cxx> fetch_Swift(const swift::String& url);
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {
