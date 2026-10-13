@@ -43,9 +43,9 @@ JSRuntime::JSRuntime() {
   // TODO: Should this run once per JSRuntime once we refactor to the new Nitro Prototype architecture
   static std::once_flag registrationFlag;
   std::call_once(registrationFlag, [] {
-    margelo::nitro::core::registerHybridClasses();
-    margelo::nitro::networking::registerHybridClasses();
-    margelo::nitro::renderer::registerHybridClasses();
+    margelo::nitro::core::registerHybridPrototypes();
+    margelo::nitro::networking::registerHybridPrototypes();
+    margelo::nitro::renderer::registerHybridPrototypes();
   });
 }
 

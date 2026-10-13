@@ -34,7 +34,6 @@ namespace margelo::nitro::core {
   public:
     // Constructor from a Swift instance
     explicit HybridAnimationFrameSchedulerSpecSwift(const ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart):
-      HybridObject(HybridAnimationFrameSchedulerSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

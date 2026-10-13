@@ -2,8 +2,8 @@
 
 Install JavaScript dependencies from the repository root with `bun install`.
 
-The JavaScript package exports the native `Application` instance for creating views,
-view controllers, and windows and registering the app's root callback:
+The JavaScript package exports `Application` with static methods for creating
+view controllers and windows and registering the app's root callback:
 
 ```ts
 import "react-nitro-runtime";
@@ -28,12 +28,12 @@ The `ReactNitroRenderer` product includes both the Swift module and its C++ wrap
 Generated Swift imports `ReactNitroRendererAppleCxx` explicitly. Keep changes to
 generated code in Nitrogen's templates and regenerate with `bun run specs`.
 
-Register the generated constructors before creating HybridObjects from JavaScript:
+Register the generated HybridObject prototypes before using their JavaScript classes:
 
 ```cpp
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
-margelo::nitro::renderer::registerHybridClasses();
+margelo::nitro::renderer::registerHybridPrototypes();
 ```
 
 Build the Swift package from this directory:

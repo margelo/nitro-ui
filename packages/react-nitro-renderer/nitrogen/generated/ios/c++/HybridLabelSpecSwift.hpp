@@ -34,7 +34,6 @@ namespace margelo::nitro::renderer {
   public:
     // Constructor from a Swift instance
     explicit HybridLabelSpecSwift(const ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart):
-      HybridObject(HybridLabelSpec::TAG),
       HybridViewSpecSwift(swiftPart),
       _swiftPart(swiftPart) { }
 

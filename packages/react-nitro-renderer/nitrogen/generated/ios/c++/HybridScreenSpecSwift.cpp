@@ -49,6 +49,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridScreenSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridScreenSpecSwift>(
+      "Screen",
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
         prototype.registerHybridGetter("size", &HybridScreenSpecSwift::getSize_Swift);

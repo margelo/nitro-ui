@@ -34,7 +34,6 @@ namespace margelo::nitro::renderer {
   public:
     // Constructor from a Swift instance
     explicit HybridViewSpecSwift(const ReactNitroRenderer::HybridViewSpec_cxx& swiftPart):
-      HybridObject(HybridViewSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

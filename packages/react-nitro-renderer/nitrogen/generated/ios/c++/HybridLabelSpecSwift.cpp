@@ -54,10 +54,12 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridLabelSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridLabelSpecSwift>(
+      "Label",
       HybridViewSpecSwift::HybridPrototype::get(),
       [](Prototype& prototype) {
         prototype.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
         prototype.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
+        prototype.registerHybridConstructor(&HybridLabelSpecSwift::__constructor_Swift);
       }
     );
     return prototype;

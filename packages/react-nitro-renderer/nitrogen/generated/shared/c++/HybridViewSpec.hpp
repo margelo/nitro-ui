@@ -22,12 +22,11 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `View`
    * Inherit this class to create instances of `HybridViewSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridView : public HybridViewSpec {
    * public:
-   *   HybridView(...): HybridObject(TAG) { ... }
+   *   HybridView(...) { ... }
    *   // ...
    * };
    * ```
@@ -40,10 +39,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Constructor
-      explicit HybridViewSpec(): HybridObject(TAG) { }
+      HybridViewSpec() = default;
 
       // Destructor
-      ~HybridViewSpec() override = default;
+      ~HybridViewSpec() override;
 
     public:
       // Properties
@@ -64,10 +63,6 @@ namespace margelo::nitro::renderer {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "View";
   };
 
 } // namespace margelo::nitro::renderer

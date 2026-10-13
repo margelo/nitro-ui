@@ -6,52 +6,21 @@
 ///
 
 #include "ReactNitroCoreAutolinking.hpp"
-#include <NitroModulesCxx/HybridObjectRegistry.hpp>
-#include <type_traits>
+#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
 
-#include "HybridAnimationFrameSchedulerSpec.hpp"
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
-#include "HybridLoggerSpec.hpp"
 #include "HybridLoggerSpecSwift.hpp"
-#include "HybridPerformanceSpec.hpp"
 #include "HybridPerformanceSpecSwift.hpp"
-#include "HybridTimersSpec.hpp"
 #include "HybridTimersSpecSwift.hpp"
 
 namespace margelo::nitro::core {
-
-
-  void registerHybridClasses() {
+  void registerHybridPrototypes() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::core;
 
-    HybridObjectRegistry::registerHybridClass(
-      "AnimationFrameScheduler", HybridAnimationFrameSchedulerSpecSwift::HybridPrototype::get(),
-      HybridFunction::createStaticHybridFunction("AnimationFrameScheduler", &HybridAnimationFrameSchedulerSpecSwift::__constructor_Swift),
-      {
-
-      }
-    );
-    HybridObjectRegistry::registerHybridClass(
-      "Logger", HybridLoggerSpecSwift::HybridPrototype::get(),
-      HybridFunction::createStaticHybridFunction("Logger", &HybridLoggerSpecSwift::__constructor_Swift),
-      {
-
-      }
-    );
-    HybridObjectRegistry::registerHybridClass(
-      "Performance", HybridPerformanceSpecSwift::HybridPrototype::get(),
-      HybridFunction::createStaticHybridFunction("Performance", &HybridPerformanceSpecSwift::__constructor_Swift),
-      {
-
-      }
-    );
-    HybridObjectRegistry::registerHybridClass(
-      "Timers", HybridTimersSpecSwift::HybridPrototype::get(),
-      HybridFunction::createStaticHybridFunction("Timers", &HybridTimersSpecSwift::__constructor_Swift),
-      {
-
-      }
-    );
+    HybridPrototypeRegistry::registerHybridPrototype(HybridAnimationFrameSchedulerSpecSwift::HybridPrototype::get());
+    HybridPrototypeRegistry::registerHybridPrototype(HybridLoggerSpecSwift::HybridPrototype::get());
+    HybridPrototypeRegistry::registerHybridPrototype(HybridPerformanceSpecSwift::HybridPrototype::get());
+    HybridPrototypeRegistry::registerHybridPrototype(HybridTimersSpecSwift::HybridPrototype::get());
   }
 } // namespace margelo::nitro::core

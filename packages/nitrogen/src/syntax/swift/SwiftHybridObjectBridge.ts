@@ -263,7 +263,6 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
     ),
   ]
   const cppConstructorInitializers = [
-    `HybridObject(${hybridObjectNames.HybridTSpec}::TAG)`,
     ...baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}(swiftPart)`),
     '_swiftPart(swiftPart)',
   ]
@@ -361,6 +360,7 @@ ${cppMethodImplementations.join('\n\n')}
 
 const std::shared_ptr<const Prototype>& ${hybridObjectNames.HybridTSpecSwift}::HybridPrototype::get() {
   static const auto prototype = Prototype::create<${hybridObjectNames.HybridTSpecSwift}>(
+    "${spec.name}",
     ${prototypeBase}::HybridPrototype::get(),
     [](Prototype& prototype) {
       ${indent(cppMethodRegistrations.join('\n'), '      ')}

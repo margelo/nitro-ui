@@ -34,7 +34,6 @@ namespace margelo::nitro::core {
   public:
     // Constructor from a Swift instance
     explicit HybridPerformanceSpecSwift(const ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart):
-      HybridObject(HybridPerformanceSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

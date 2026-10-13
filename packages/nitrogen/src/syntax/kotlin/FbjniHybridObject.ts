@@ -49,10 +49,7 @@ export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
   let cppBaseClass = 'JHybridObject'
   let javaPartBaseClass = 'JHybridObject::JavaPart'
   let cxxPartBaseClass = 'JHybridObject::CxxPart'
-  const constructorCalls = [
-    `HybridObject(${name.HybridTSpec}::TAG)`,
-    `JHybridObject(javaPart)`,
-  ]
+  const constructorCalls = ['JHybridObject(javaPart)']
   if (spec.baseTypes.length > 0) {
     if (spec.baseTypes.length > 1) {
       throw new Error(

@@ -9,6 +9,7 @@
 
 #include <NitroModulesCxx/HybridFunction.hpp>
 #include <memory>
+#include <optional>
 #include <string>
 #include <typeindex>
 #include <unordered_map>
@@ -23,6 +24,8 @@ using namespace facebook;
  * or used as a cache-key.
  */
 using NativeInstanceId = std::type_index;
+
+struct PrototypeObjects;
 
 /**
  * Represents a JS `Prototype`'s structure.
@@ -40,15 +43,21 @@ using NativeInstanceId = std::type_index;
  */
 struct Prototype final {
 private:
+  std::string _name;
   NativeInstanceId _instanceTypeId;
   // Retain the base descriptor even when it was created outside a static provider.
   std::shared_ptr<const Prototype> _base;
   std::unordered_map<std::string, HybridFunction> _methods;
   std::unordered_map<std::string, HybridFunction> _getters;
   std::unordered_map<std::string, HybridFunction> _setters;
+  std::optional<HybridFunction> _constructor;
+  std::unordered_map<std::string, HybridFunction> _staticMethods;
 
 private:
-  Prototype(const NativeInstanceId& typeId, const std::shared_ptr<const Prototype>& base) : _instanceTypeId(typeId), _base(base) {}
+  Prototype(std::string name, const NativeInstanceId& typeId, const std::shared_ptr<const Prototype>& base)
+      : _name(std::move(name)), _instanceTypeId(typeId), _base(base) {}
+
+  const PrototypeObjects& getOrCreateObjects(jsi::Runtime& runtime) const;
 
 public:
   // Descriptors own potentially large member maps. Share their immutable pointer instead.
@@ -59,14 +68,21 @@ public:
 
   /** Build a descriptor, then publish it as immutable metadata shared by all instances. */
   template <typename T, typename Initializer>
-  static std::shared_ptr<const Prototype> create(const std::shared_ptr<const Prototype>& base, Initializer&& initialize) {
-    auto prototype = std::shared_ptr<Prototype>(new Prototype(typeid(T), base));
+  static std::shared_ptr<const Prototype> create(std::string name, const std::shared_ptr<const Prototype>& base, Initializer&& initialize) {
+    auto prototype = std::shared_ptr<Prototype>(new Prototype(std::move(name), typeid(T), base));
     initialize(*prototype);
     return prototype;
   }
 
   /** Materialize this type's JavaScript prototype as the Value expected by Object::create, cached per Runtime. */
   jsi::Value getObject(jsi::Runtime& runtime) const;
+
+  /** Return this type's constructor function, including its static methods. */
+  jsi::Function getConstructor(jsi::Runtime& runtime) const;
+
+  inline const std::string& getName() const noexcept {
+    return _name;
+  }
 
   inline bool hasBase() const noexcept {
     return _base != nullptr;
@@ -88,6 +104,18 @@ public:
   }
 
 public:
+  /** Register the native factory used by JavaScript's new operator. */
+  template <typename ReturnType, typename... Args>
+  void registerHybridConstructor(ReturnType (*NON_NULL constructor)(Args...)) {
+    _constructor = HybridFunction::createStaticHybridFunction(_name, constructor);
+  }
+
+  /** Register a native function on this type's JavaScript constructor. */
+  template <typename ReturnType, typename... Args>
+  void registerHybridStaticMethod(std::string name, ReturnType (*NON_NULL method)(Args...)) {
+    _staticMethods.emplace(name, HybridFunction::createStaticHybridFunction(name, method));
+  }
+
   /**
    * Registers the given C++ method as a property getter that can be called from JS, through the object's Prototype.
    * Example:

@@ -6,21 +6,9 @@
 ///
 
 #include "HybridNetworkingSpec.hpp"
-#include <memory>
-#include "HybridResponseSpec.hpp"
-#include <NitroModulesCxx/Promise.hpp>
-#include <string>
 
 namespace margelo::nitro::networking {
 
-  const std::shared_ptr<const Prototype>& HybridNetworkingSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridNetworkingSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-
-      }
-    );
-    return prototype;
-  }
+  HybridNetworkingSpec::~HybridNetworkingSpec() = default;
 
 } // namespace margelo::nitro::networking

@@ -6,30 +6,9 @@
 ///
 
 #include "HybridViewControllerSpec.hpp"
-#include <memory>
-#include "HybridViewSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
-#include <functional>
-#include "ListenerSubscription.hpp"
-#include <string>
-#include "ModifierKey.hpp"
-#include <vector>
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const Prototype>& HybridViewControllerSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridViewControllerSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("view", &HybridViewControllerSpec::getView);
-        prototype.registerHybridMethod("present", &HybridViewControllerSpec::present);
-        prototype.registerHybridMethod("dismiss", &HybridViewControllerSpec::dismiss);
-        prototype.registerHybridMethod("removeAllChildren", &HybridViewControllerSpec::removeAllChildren);
-        prototype.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpec::addOnKeyPressedListener);
-      }
-    );
-    return prototype;
-  }
+  HybridViewControllerSpec::~HybridViewControllerSpec() = default;
 
 } // namespace margelo::nitro::renderer

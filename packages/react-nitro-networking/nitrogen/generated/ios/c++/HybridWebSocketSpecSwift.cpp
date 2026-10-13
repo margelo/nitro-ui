@@ -121,6 +121,7 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const Prototype>& HybridWebSocketSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridWebSocketSpecSwift>(
+      "WebSocket",
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
         prototype.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
@@ -129,6 +130,7 @@ namespace margelo::nitro::networking {
         prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
         prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
         prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
+        prototype.registerHybridConstructor(&HybridWebSocketSpecSwift::__constructor_Swift);
       }
     );
     return prototype;

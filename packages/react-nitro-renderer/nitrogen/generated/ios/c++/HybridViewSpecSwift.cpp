@@ -110,6 +110,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const Prototype>& HybridViewSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridViewSpecSwift>(
+      "View",
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
         prototype.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);

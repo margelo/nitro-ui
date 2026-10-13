@@ -2,15 +2,15 @@ internal import NitroModulesAppleSwift
 internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {
-  func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {
+  static func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {
     try RegisterRootCallback.registerRoot(onSceneCreated: onSceneCreated)
   }
   
-  func createViewController() throws -> any HybridViewControllerSpec {
+  static func createViewController() throws -> any HybridViewControllerSpec {
     return HybridViewController()
   }
   
-  func createWindow(scene: any HybridWindowSceneSpec, viewController: any HybridViewControllerSpec) throws -> any HybridWindowSpec {
+  static func createWindow(scene: any HybridWindowSceneSpec, viewController: any HybridViewControllerSpec) throws -> any HybridWindowSpec {
     guard let scene = scene as? any WindowScene else {
       throw RuntimeError("The given scene is not of type `WindowScene`!")
     }
@@ -23,7 +23,7 @@ final class HybridApplication: HybridApplicationSpec {
     return HybridWindow(window: window)
   }
   
-  func reloadRuntime() throws {
+  static func reloadRuntime() throws {
     guard let reloadableRuntime = UIApplication.shared.delegate as? any RuntimeReloadableAppDelegate else {
       throw RuntimeError("Failed to reload Runtime - The main `AppDelegate` does not implement `RuntimeReloadableAppDelegate`!")
     }

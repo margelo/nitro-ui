@@ -35,7 +35,6 @@ namespace margelo::nitro::networking {
   public:
     // Constructor from a Swift instance
     explicit HybridWebSocketSpecSwift(const ReactNitroNetworking::HybridWebSocketSpec_cxx& swiftPart):
-      HybridObject(HybridWebSocketSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

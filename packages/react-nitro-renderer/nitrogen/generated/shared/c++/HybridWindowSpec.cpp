@@ -6,20 +6,9 @@
 ///
 
 #include "HybridWindowSpec.hpp"
-#include <memory>
-#include "HybridScreenSpec.hpp"
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const Prototype>& HybridWindowSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridWindowSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("screen", &HybridWindowSpec::getScreen);
-        prototype.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpec::makeKeyAndVisible);
-      }
-    );
-    return prototype;
-  }
+  HybridWindowSpec::~HybridWindowSpec() = default;
 
 } // namespace margelo::nitro::renderer

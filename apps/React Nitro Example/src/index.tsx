@@ -5,18 +5,16 @@ import {
 } from "react-nitro-renderer";
 import { App } from "./App";
 
-const application = new Application();
-
-application.registerRoot((scene) => {
-  const viewController = application.createViewController();
+Application.registerRoot((scene) => {
+  const viewController = Application.createViewController();
 
   viewController.addOnKeyPressedListener('g', ['command'], () => {
     console.log('CMD + G pressed!')
-    application.reloadRuntime()
+    Application.reloadRuntime()
   })
   viewController.view.setBackgroundColor(0xffffffff);
 
   renderRoot(<App />, viewController);
 
-  return application.createWindow(scene, viewController);
+  return Application.createWindow(scene, viewController);
 });

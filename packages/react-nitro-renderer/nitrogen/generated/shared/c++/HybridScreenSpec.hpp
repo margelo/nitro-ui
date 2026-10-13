@@ -18,12 +18,11 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `Screen`
    * Inherit this class to create instances of `HybridScreenSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridScreen : public HybridScreenSpec {
    * public:
-   *   HybridScreen(...): HybridObject(TAG) { ... }
+   *   HybridScreen(...) { ... }
    *   // ...
    * };
    * ```
@@ -36,10 +35,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Constructor
-      explicit HybridScreenSpec(): HybridObject(TAG) { }
+      HybridScreenSpec() = default;
 
       // Destructor
-      ~HybridScreenSpec() override = default;
+      ~HybridScreenSpec() override;
 
     public:
       // Properties
@@ -56,10 +55,6 @@ namespace margelo::nitro::renderer {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Screen";
   };
 
 } // namespace margelo::nitro::renderer

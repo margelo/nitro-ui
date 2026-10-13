@@ -6,21 +6,9 @@
 ///
 
 #include "HybridAnimationFrameSchedulerSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
-#include <functional>
 
 namespace margelo::nitro::core {
 
-  const std::shared_ptr<const Prototype>& HybridAnimationFrameSchedulerSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridAnimationFrameSchedulerSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpec::requestAnimationFrame);
-        prototype.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpec::cancelAnimationFrame);
-      }
-    );
-    return prototype;
-  }
+  HybridAnimationFrameSchedulerSpec::~HybridAnimationFrameSchedulerSpec() = default;
 
 } // namespace margelo::nitro::core

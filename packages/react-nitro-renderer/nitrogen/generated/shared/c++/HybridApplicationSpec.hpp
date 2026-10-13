@@ -27,12 +27,11 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `Application`
    * Inherit this class to create instances of `HybridApplicationSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridApplication : public HybridApplicationSpec {
    * public:
-   *   HybridApplication(...): HybridObject(TAG) { ... }
+   *   HybridApplication(...) { ... }
    *   // ...
    * };
    * ```
@@ -45,10 +44,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Constructor
-      explicit HybridApplicationSpec(): HybridObject(TAG) { }
+      HybridApplicationSpec() = default;
 
       // Destructor
-      ~HybridApplicationSpec() override = default;
+      ~HybridApplicationSpec() override;
 
     public:
       // Properties
@@ -56,20 +55,13 @@ namespace margelo::nitro::renderer {
 
     public:
       // Methods
-      virtual std::shared_ptr<HybridViewControllerSpec> createViewController() = 0;
-      virtual std::shared_ptr<HybridWindowSpec> createWindow(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& viewController) = 0;
-      virtual void registerRoot(const InlineCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) = 0;
-      virtual void reloadRuntime() = 0;
+
 
     protected:
       // Hybrid Setup
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Application";
   };
 
 } // namespace margelo::nitro::renderer

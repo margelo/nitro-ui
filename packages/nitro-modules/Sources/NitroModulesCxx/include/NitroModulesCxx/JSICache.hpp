@@ -23,6 +23,12 @@ using namespace facebook;
 
 class JSICacheReference;
 
+/** Both JavaScript objects materialized from one Prototype in this Runtime. */
+struct PrototypeObjects final {
+  jsi::Object prototype;
+  jsi::Function constructor;
+};
+
 /**
  * A `JSICache` can safely store `jsi::Value` instances (e.g. `jsi::Object` or
  * `jsi::Function`) inside `BorrowingReference<T>`.
@@ -66,13 +72,9 @@ private:
   std::vector<WeakReference<jsi::WeakObject>> _weakObjectCache;
   std::vector<WeakReference<jsi::PropNameID>> _propNameIDCache;
   std::vector<WeakReference<jsi::ArrayBuffer>> _arrayBufferCache;
-  // Own one prototype per native type in this Runtime, independently of class lookups.
-  // Keeping the map here releases its entries with the Runtime, while makeShared()
-  // registers each handle in _objectCache so teardown also invalidates external borrowers.
-  std::unordered_map<std::type_index, BorrowingReference<jsi::Object>> _prototypeCache;
-  // Reuse constructors by registered class name.
-  // makeShared() also adds weak handles to _functionCache for runtime teardown.
-  std::unordered_map<std::string, BorrowingReference<jsi::Function>> _hybridClassCache;
+  // Own the constructor and instance prototype together. These handles never escape
+  // the cache; Prototype returns owned clones, so no external borrowers need invalidation.
+  std::unordered_map<std::type_index, PrototypeObjects> _prototypeCache;
 
 private:
   static inline std::unordered_map<jsi::Runtime*, std::weak_ptr<JSICache>> _globalCache;
@@ -92,22 +94,14 @@ public:
   }
 
 public:
-  BorrowingReference<jsi::Object> getPrototype(const std::type_index& type) const {
+  const PrototypeObjects* NULLABLE getPrototype(const std::type_index& type) const {
     auto entry = _strongCache->_prototypeCache.find(type);
-    return entry == _strongCache->_prototypeCache.end() ? BorrowingReference<jsi::Object>() : entry->second;
+    return entry == _strongCache->_prototypeCache.end() ? nullptr : &entry->second;
   }
 
-  void setPrototype(const std::type_index& type, jsi::Object&& prototype) {
-    _strongCache->_prototypeCache.insert_or_assign(type, makeShared(std::move(prototype)));
-  }
-
-  BorrowingReference<jsi::Function> getHybridClass(const std::string& name) const {
-    auto entry = _strongCache->_hybridClassCache.find(name);
-    return entry == _strongCache->_hybridClassCache.end() ? BorrowingReference<jsi::Function>() : entry->second;
-  }
-
-  void setHybridClass(const std::string& name, jsi::Function&& constructor) {
-    _strongCache->_hybridClassCache.insert_or_assign(name, makeShared(std::move(constructor)));
+  const PrototypeObjects& setPrototype(const std::type_index& type, PrototypeObjects&& objects) {
+    auto entry = _strongCache->_prototypeCache.try_emplace(type, std::move(objects));
+    return entry.first->second;
   }
 
   BorrowingReference<jsi::Value> makeShared(jsi::Value&& value) {

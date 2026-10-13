@@ -6,27 +6,9 @@
 ///
 
 #include "HybridApplicationSpec.hpp"
-#include <memory>
-#include "HybridViewControllerSpec.hpp"
-#include "HybridWindowSpec.hpp"
-#include "HybridWindowSceneSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
-#include <functional>
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const Prototype>& HybridApplicationSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridApplicationSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridMethod("createViewController", &HybridApplicationSpec::createViewController);
-        prototype.registerHybridMethod("createWindow", &HybridApplicationSpec::createWindow);
-        prototype.registerHybridMethod("registerRoot", &HybridApplicationSpec::registerRoot);
-        prototype.registerHybridMethod("reloadRuntime", &HybridApplicationSpec::reloadRuntime);
-      }
-    );
-    return prototype;
-  }
+  HybridApplicationSpec::~HybridApplicationSpec() = default;
 
 } // namespace margelo::nitro::renderer

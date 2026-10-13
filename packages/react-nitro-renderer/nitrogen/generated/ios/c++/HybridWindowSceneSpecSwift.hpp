@@ -34,7 +34,6 @@ namespace margelo::nitro::renderer {
   public:
     // Constructor from a Swift instance
     explicit HybridWindowSceneSpecSwift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& swiftPart):
-      HybridObject(HybridWindowSceneSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

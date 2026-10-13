@@ -26,12 +26,11 @@ namespace margelo::nitro::networking {
   /**
    * An abstract base class for `WebSocket`
    * Inherit this class to create instances of `HybridWebSocketSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridWebSocket : public HybridWebSocketSpec {
    * public:
-   *   HybridWebSocket(...): HybridObject(TAG) { ... }
+   *   HybridWebSocket(...) { ... }
    *   // ...
    * };
    * ```
@@ -44,10 +43,10 @@ namespace margelo::nitro::networking {
 
     public:
       // Constructor
-      explicit HybridWebSocketSpec(): HybridObject(TAG) { }
+      HybridWebSocketSpec() = default;
 
       // Destructor
-      ~HybridWebSocketSpec() override = default;
+      ~HybridWebSocketSpec() override;
 
     public:
       // Properties
@@ -67,10 +66,6 @@ namespace margelo::nitro::networking {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "WebSocket";
   };
 
 } // namespace margelo::nitro::networking

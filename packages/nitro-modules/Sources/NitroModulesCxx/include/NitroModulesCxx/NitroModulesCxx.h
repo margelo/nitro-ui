@@ -13,7 +13,7 @@
 #include <NitroModulesCxx/HybridFunction.hpp>
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/HybridObjectRegistry.hpp>
+#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
 #include <NitroModulesCxx/IsSharedPtrTo.hpp>
 #include <NitroModulesCxx/JSICache.hpp>

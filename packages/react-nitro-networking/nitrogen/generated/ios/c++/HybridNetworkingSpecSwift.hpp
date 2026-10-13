@@ -38,7 +38,6 @@ namespace margelo::nitro::networking {
   public:
     // Constructor from a Swift instance
     explicit HybridNetworkingSpecSwift(const ReactNitroNetworking::HybridNetworkingSpec_cxx& swiftPart):
-      HybridObject(HybridNetworkingSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

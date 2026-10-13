@@ -21,12 +21,11 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `WindowScene`
    * Inherit this class to create instances of `HybridWindowSceneSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridWindowScene : public HybridWindowSceneSpec {
    * public:
-   *   HybridWindowScene(...): HybridObject(TAG) { ... }
+   *   HybridWindowScene(...) { ... }
    *   // ...
    * };
    * ```
@@ -39,10 +38,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Constructor
-      explicit HybridWindowSceneSpec(): HybridObject(TAG) { }
+      HybridWindowSceneSpec() = default;
 
       // Destructor
-      ~HybridWindowSceneSpec() override = default;
+      ~HybridWindowSceneSpec() override;
 
     public:
       // Properties
@@ -57,10 +56,6 @@ namespace margelo::nitro::renderer {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "WindowScene";
   };
 
 } // namespace margelo::nitro::renderer

@@ -20,12 +20,11 @@ namespace margelo::nitro::core {
   /**
    * An abstract base class for `AnimationFrameScheduler`
    * Inherit this class to create instances of `HybridAnimationFrameSchedulerSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridAnimationFrameScheduler : public HybridAnimationFrameSchedulerSpec {
    * public:
-   *   HybridAnimationFrameScheduler(...): HybridObject(TAG) { ... }
+   *   HybridAnimationFrameScheduler(...) { ... }
    *   // ...
    * };
    * ```
@@ -38,10 +37,10 @@ namespace margelo::nitro::core {
 
     public:
       // Constructor
-      explicit HybridAnimationFrameSchedulerSpec(): HybridObject(TAG) { }
+      HybridAnimationFrameSchedulerSpec() = default;
 
       // Destructor
-      ~HybridAnimationFrameSchedulerSpec() override = default;
+      ~HybridAnimationFrameSchedulerSpec() override;
 
     public:
       // Properties
@@ -57,10 +56,6 @@ namespace margelo::nitro::core {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "AnimationFrameScheduler";
   };
 
 } // namespace margelo::nitro::core

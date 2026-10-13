@@ -18,12 +18,11 @@ namespace margelo::nitro::core {
   /**
    * An abstract base class for `Logger`
    * Inherit this class to create instances of `HybridLoggerSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridLogger : public HybridLoggerSpec {
    * public:
-   *   HybridLogger(...): HybridObject(TAG) { ... }
+   *   HybridLogger(...) { ... }
    *   // ...
    * };
    * ```
@@ -36,10 +35,10 @@ namespace margelo::nitro::core {
 
     public:
       // Constructor
-      explicit HybridLoggerSpec(): HybridObject(TAG) { }
+      HybridLoggerSpec() = default;
 
       // Destructor
-      ~HybridLoggerSpec() override = default;
+      ~HybridLoggerSpec() override;
 
     public:
       // Properties
@@ -57,10 +56,6 @@ namespace margelo::nitro::core {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Logger";
   };
 
 } // namespace margelo::nitro::core

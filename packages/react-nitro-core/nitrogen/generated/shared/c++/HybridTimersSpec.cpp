@@ -6,23 +6,9 @@
 ///
 
 #include "HybridTimersSpec.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
-#include <functional>
 
 namespace margelo::nitro::core {
 
-  const std::shared_ptr<const Prototype>& HybridTimersSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridTimersSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridMethod("setTimeout", &HybridTimersSpec::setTimeout);
-        prototype.registerHybridMethod("clearTimeout", &HybridTimersSpec::clearTimeout);
-        prototype.registerHybridMethod("setInterval", &HybridTimersSpec::setInterval);
-        prototype.registerHybridMethod("clearInterval", &HybridTimersSpec::clearInterval);
-      }
-    );
-    return prototype;
-  }
+  HybridTimersSpec::~HybridTimersSpec() = default;
 
 } // namespace margelo::nitro::core

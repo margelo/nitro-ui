@@ -85,12 +85,14 @@ namespace margelo::nitro::core {
 
   const std::shared_ptr<const Prototype>& HybridTimersSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridTimersSpecSwift>(
+      "Timers",
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
         prototype.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
         prototype.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
         prototype.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
         prototype.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
+        prototype.registerHybridConstructor(&HybridTimersSpecSwift::__constructor_Swift);
       }
     );
     return prototype;

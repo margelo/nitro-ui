@@ -6,20 +6,9 @@
 ///
 
 #include "HybridScreenSpec.hpp"
-#include "Size.hpp"
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const Prototype>& HybridScreenSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridScreenSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("size", &HybridScreenSpec::getSize);
-        prototype.registerHybridGetter("displayScale", &HybridScreenSpec::getDisplayScale);
-        prototype.registerHybridGetter("brightness", &HybridScreenSpec::getBrightness);
-      }
-    );
-    return prototype;
-  }
+  HybridScreenSpec::~HybridScreenSpec() = default;
 
 } // namespace margelo::nitro::renderer

@@ -22,12 +22,11 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `UIManager`
    * Inherit this class to create instances of `HybridUIManagerSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridUIManager : public HybridUIManagerSpec {
    * public:
-   *   HybridUIManager(...): HybridObject(TAG) { ... }
+   *   HybridUIManager(...) { ... }
    *   // ...
    * };
    * ```
@@ -40,10 +39,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Constructor
-      explicit HybridUIManagerSpec(): HybridObject(TAG) { }
+      HybridUIManagerSpec() = default;
 
       // Destructor
-      ~HybridUIManagerSpec() override = default;
+      ~HybridUIManagerSpec() override;
 
     public:
       // Properties
@@ -59,10 +58,6 @@ namespace margelo::nitro::renderer {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "UIManager";
   };
 
 } // namespace margelo::nitro::renderer

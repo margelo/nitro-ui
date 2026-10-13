@@ -34,7 +34,6 @@ namespace margelo::nitro::core {
   public:
     // Constructor from a Swift instance
     explicit HybridTimersSpecSwift(const ReactNitroCore::HybridTimersSpec_cxx& swiftPart):
-      HybridObject(HybridTimersSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

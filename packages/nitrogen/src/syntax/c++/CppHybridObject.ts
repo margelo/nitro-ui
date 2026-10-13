@@ -5,9 +5,14 @@ import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { InstanceMethod } from '../InstanceMethod.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
-import { getImportCode } from '../getImportCode.js'
+import { getImportCode, getImportsCode } from '../getImportCode.js'
+import type { Platform } from '../../getPlatformSpecs.js'
+import { createCppHybridPrototypeBindings } from './CppHybridPrototypeBindings.js'
 
-export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
+export function createCppHybridObject(
+  spec: HybridObjectSpec,
+  platform: Platform
+): SourceFile[] {
   if (spec.baseTypes.length > 1) {
     throw new Error(
       `${spec.name} cannot extend multiple HybridObjects. Use a single base class.`
@@ -62,6 +67,22 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
     .filter(isNotDuplicate)
   const cxxNamespace = spec.config.getCxxNamespace('c++')
   const name = getHybridObjectName(spec.name)
+  const prototypeDefinitions: string[] = []
+  const classRegistrations: string[] = []
+  const classImports: SourceImport[] = []
+  switch (spec.language) {
+    case 'c++': {
+      const bindings = createCppHybridPrototypeBindings(spec)
+      prototypeDefinitions.push(...bindings.definitions)
+      classRegistrations.push(...bindings.registrations)
+      classImports.push(...bindings.imports)
+      break
+    }
+    case 'swift':
+    case 'kotlin':
+      break
+  }
+  const cppClassIncludes = getImportsCode(classImports, 'implementation')
   const cppImplementationIncludes = [
     `#include "${name.HybridTSpec}.hpp"`,
     ...memberImports.map((i) => getImportCode(i, 'implementation')),
@@ -102,12 +123,11 @@ namespace ${cxxNamespace} {
   /**
    * An abstract base class for \`${spec.name}\`
    * Inherit this class to create instances of \`${name.HybridTSpec}\` in C++.
-   * You must explicitly call \`HybridObject\`'s constructor yourself, because it is virtual.
    * @example
    * \`\`\`cpp
    * class ${name.HybridT} : public ${name.HybridTSpec} {
    * public:
-   *   ${name.HybridT}(...): HybridObject(TAG) { ... }
+   *   ${name.HybridT}(...) { ... }
    *   // ...
    * };
    * \`\`\`
@@ -120,10 +140,10 @@ namespace ${cxxNamespace} {
 
     public:
       // Constructor
-      explicit ${name.HybridTSpec}(): HybridObject(TAG) { }
+      ${name.HybridTSpec}() = default;
 
       // Destructor
-      ~${name.HybridTSpec}() override = default;
+      ~${name.HybridTSpec}() override;
 
     public:
       // Properties
@@ -138,14 +158,10 @@ namespace ${cxxNamespace} {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "${spec.name}";
   };
 
 } // namespace ${cxxNamespace}
-    `
+`.trim()
 
   // Each C++ method needs to be registered in the HybridObject - that's getters, setters and normal methods.
   const registrations: string[] = []
@@ -170,15 +186,32 @@ namespace ${cxxNamespace} {
     )
   }
 
+  registrations.push(...classRegistrations)
   const cppBodyCode = `
 ${createFileMetadataString(`${name.HybridTSpec}.cpp`)}
 
-${cppImplementationIncludes.join('\n')}
+#include "${name.HybridTSpec}.hpp"
 
 namespace ${cxxNamespace} {
 
+  ${name.HybridTSpec}::~${name.HybridTSpec}() = default;
+
+} // namespace ${cxxNamespace}
+`.trim()
+  const prototypeFileName = `${name.HybridTSpec}Prototype.cpp`
+  const cppPrototypeCode = `
+${createFileMetadataString(prototypeFileName)}
+
+${cppImplementationIncludes.join('\n')}
+${cppClassIncludes}
+
+namespace ${cxxNamespace} {
+
+  ${indent(prototypeDefinitions.join('\n\n'), '  ')}
+
   const std::shared_ptr<const Prototype>& ${name.HybridTSpec}::HybridPrototype::get() {
     static const auto prototype = Prototype::create<${name.HybridTSpec}>(
+      "${spec.name}",
       ${prototypeBase}::HybridPrototype::get(),
       [](Prototype& prototype) {
         ${indent(registrations.join('\n'), '        ')}
@@ -188,7 +221,7 @@ namespace ${cxxNamespace} {
   }
 
 } // namespace ${cxxNamespace}
-    `
+`.trim()
 
   const files: SourceFile[] = []
   files.push({
@@ -204,6 +237,13 @@ namespace ${cxxNamespace} {
     subdirectory: [],
     language: 'c++',
     platform: 'shared',
+  })
+  files.push({
+    content: cppPrototypeCode,
+    name: prototypeFileName,
+    subdirectory: [],
+    language: 'c++',
+    platform: platform,
   })
   files.push(...extraFiles)
   return files

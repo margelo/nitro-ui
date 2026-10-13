@@ -34,7 +34,6 @@ namespace margelo::nitro::core {
   public:
     // Constructor from a Swift instance
     explicit HybridLoggerSpecSwift(const ReactNitroCore::HybridLoggerSpec_cxx& swiftPart):
-      HybridObject(HybridLoggerSpec::TAG),
       _swiftPart(swiftPart) { }
 
   public:

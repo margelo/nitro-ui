@@ -8,6 +8,6 @@
 #pragma once
 
 namespace margelo::nitro::core {
-  // Register all generated HybridObject classes
-  void registerHybridClasses();
+  // Register all generated HybridObject prototypes
+  void registerHybridPrototypes();
 } // namespace margelo::nitro::core

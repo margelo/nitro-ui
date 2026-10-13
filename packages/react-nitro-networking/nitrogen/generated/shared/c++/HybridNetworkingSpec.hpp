@@ -22,12 +22,11 @@ namespace margelo::nitro::networking {
   /**
    * An abstract base class for `Networking`
    * Inherit this class to create instances of `HybridNetworkingSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridNetworking : public HybridNetworkingSpec {
    * public:
-   *   HybridNetworking(...): HybridObject(TAG) { ... }
+   *   HybridNetworking(...) { ... }
    *   // ...
    * };
    * ```
@@ -40,10 +39,10 @@ namespace margelo::nitro::networking {
 
     public:
       // Constructor
-      explicit HybridNetworkingSpec(): HybridObject(TAG) { }
+      HybridNetworkingSpec() = default;
 
       // Destructor
-      ~HybridNetworkingSpec() override = default;
+      ~HybridNetworkingSpec() override;
 
     public:
       // Properties
@@ -58,10 +57,6 @@ namespace margelo::nitro::networking {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Networking";
   };
 
 } // namespace margelo::nitro::networking

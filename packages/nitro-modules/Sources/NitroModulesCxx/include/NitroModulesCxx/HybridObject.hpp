@@ -32,8 +32,8 @@ public:
    * Provides shared metadata for this HybridObject type's JavaScript prototype.
    *
    * get() returns an immutable Prototype describing instance methods, properties,
-   * and the base prototype. Prototype::getObject(runtime) exposes the corresponding
-   * jsi::Object in each Runtime.
+   * the constructor, static methods, name, and base prototype.
+   * Prototype materializes the constructor and instance prototype together per Runtime.
    *
    * Accessing this metadata never constructs a HybridObject instance. Class bindings
    * can use it for construction, static methods, and instanceof without an instance.
@@ -49,9 +49,9 @@ public:
 public:
   /**
    * Create a new instance of a `HybridObject`.
-   * The given `name` will be used for logging and stringifying.
+   * Its name and bindings come from the shared HybridPrototype descriptor.
    */
-  explicit HybridObject(const char* NON_NULL name);
+  HybridObject();
   /**
    * Called when no more references to the given `HybridObject` exist in both C++ and JS.
    * JS might keep references for longer, as it is a garbage collected language.
@@ -65,17 +65,6 @@ public:
    * HybridObjects cannot be moved.
    */
   HybridObject(HybridObject&& move) = delete;
-  /**
-   * HybridObjects cannot be default-constructed!
-   * Use this instead;
-   * ```cpp
-   * MyHybridObject(): HybridObject(TAG) {}
-   * ```
-   */
-  HybridObject() {
-    throw std::runtime_error("Cannot default-construct HybridObject! "
-                             "Did you forget to add the `HybridObject(TAG)` base-constructor call to your Hybrid Object's constructor?");
-  }
 
 public:
   /**
@@ -151,8 +140,6 @@ protected:
   }
 
 private:
-  static constexpr auto TAG = "HybridObject";
-  const char* NON_NULL _name = TAG;
   std::unordered_map<jsi::Runtime*, BorrowingReference<jsi::WeakObject>> _objectCache;
 };
 

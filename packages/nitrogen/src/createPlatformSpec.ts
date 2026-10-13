@@ -40,7 +40,7 @@ export function generatePlatformFiles(
 
   switch (spec.language) {
     case 'c++':
-      return { spec: spec, files: generateCppFiles(spec) }
+      return { spec: spec, files: generateCppFiles(spec, platform) }
     case 'swift':
       return { spec: spec, files: generateSwiftFiles(spec) }
     case 'kotlin':
@@ -252,14 +252,17 @@ function getPropertyAccessorNames(spec: HybridObjectSpec): string[] {
   return [...ownNames, ...inheritedNames]
 }
 
-function generateCppFiles(spec: HybridObjectSpec): SourceFile[] {
-  const cppFiles = createCppHybridObject(spec)
+function generateCppFiles(
+  spec: HybridObjectSpec,
+  platform: Platform
+): SourceFile[] {
+  const cppFiles = createCppHybridObject(spec, platform)
   return cppFiles
 }
 
 function generateSwiftFiles(spec: HybridObjectSpec<'swift'>): SourceFile[] {
   // 1. Always generate a C++ spec for the shared layer and type declarations (enums, interfaces, ...)
-  const cppFiles = generateCppFiles(spec)
+  const cppFiles = generateCppFiles(spec, 'ios')
   // 2. Generate Swift specific files and potentially a C++ binding layer
   const swiftFiles = createSwiftHybridObject(spec)
   return [...cppFiles, ...swiftFiles]
@@ -267,7 +270,7 @@ function generateSwiftFiles(spec: HybridObjectSpec<'swift'>): SourceFile[] {
 
 function generateKotlinFiles(spec: HybridObjectSpec): SourceFile[] {
   // 1. Always generate a C++ spec for the shared layer and type declarations (enums, interfaces, ...)
-  const cppFiles = generateCppFiles(spec)
+  const cppFiles = generateCppFiles(spec, 'android')
   // 2. Generate Kotlin specific files and potentially a C++ binding layer
   const kotlinFiles = createKotlinHybridObject(spec)
   return [...cppFiles, ...kotlinFiles]

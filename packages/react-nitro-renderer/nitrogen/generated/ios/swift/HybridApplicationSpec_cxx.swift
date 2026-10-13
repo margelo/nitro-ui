@@ -125,50 +125,41 @@ open class HybridApplicationSpec_cxx {
 
   // Methods
 
-  public final func createViewController() -> bridge.Result_void_ {
+  // Static methods
+
+  public static func createViewController() -> bridge.Result_void_ {
     do {
-      let value = try __implementation.createViewController()
+      let value = try HybridApplicationSpecImplementation.createViewController()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
+  public static func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
     do {
-      let value = try __implementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
+      let value = try HybridApplicationSpecImplementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
+  public static func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
-      try __implementation.registerRoot(onSceneCreated: onSceneCreated)
+      try HybridApplicationSpecImplementation.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func reloadRuntime() -> bridge.Result_void {
+  public static func reloadRuntime() -> bridge.Result_void {
     do {
-      try __implementation.reloadRuntime()
+      try HybridApplicationSpecImplementation.reloadRuntime()
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  // Constructor
-
-  public static func __constructor() -> bridge.Result_void_ {
-    do {
-      let value = try HybridApplicationSpecImplementation()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

@@ -6,20 +6,9 @@
 ///
 
 #include "HybridLabelSpec.hpp"
-#include <string>
-#include <optional>
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const Prototype>& HybridLabelSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridLabelSpec>(
-      HybridViewSpec::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("text", &HybridLabelSpec::getText);
-        prototype.registerHybridSetter("text", &HybridLabelSpec::setText);
-      }
-    );
-    return prototype;
-  }
+  HybridLabelSpec::~HybridLabelSpec() = default;
 
 } // namespace margelo::nitro::renderer

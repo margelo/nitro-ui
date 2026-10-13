@@ -25,7 +25,7 @@ namespace margelo::nitro {
  */
 class HybridNitroModulesProxy final : public HybridObject {
 public:
-  explicit HybridNitroModulesProxy() : HybridObject(TAG) {}
+  HybridNitroModulesProxy() = default;
 
 public:
   struct HybridPrototype : HybridObject::HybridPrototype {

@@ -6,7 +6,7 @@
 //
 
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
-#include <NitroModulesCxx/HybridObjectRegistry.hpp>
+#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 
@@ -14,6 +14,7 @@ namespace margelo::nitro {
 
 const std::shared_ptr<const Prototype>& HybridNitroModulesProxy::HybridPrototype::get() {
   static const auto prototype = Prototype::create<HybridNitroModulesProxy>(
+    TAG,
     HybridObject::HybridPrototype::get(),
     [](Prototype& prototype) {
       prototype.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClass);
@@ -41,15 +42,15 @@ jsi::Value HybridNitroModulesProxy::getHybridClass(jsi::Runtime& runtime, const 
   if (count != 1 || !args[0].isString()) {
     throw jsi::JSError(runtime, "NitroModules.getHybridClass(name) expects one string argument.");
   }
-  return HybridObjectRegistry::getHybridClass(runtime, args[0].getString(runtime).utf8(runtime));
+  return HybridPrototypeRegistry::getHybridClass(runtime, args[0].getString(runtime).utf8(runtime));
 }
 
 bool HybridNitroModulesProxy::hasHybridObject(const std::string& name) {
-  return HybridObjectRegistry::hasHybridObject(name);
+  return HybridPrototypeRegistry::hasHybridObject(name);
 }
 
 std::vector<std::string> HybridNitroModulesProxy::getAllHybridObjectNames() {
-  return HybridObjectRegistry::getAllHybridObjectNames();
+  return HybridPrototypeRegistry::getAllHybridObjectNames();
 }
 
 // Helpers

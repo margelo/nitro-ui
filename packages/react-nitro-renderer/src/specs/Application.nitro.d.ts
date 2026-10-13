@@ -12,11 +12,9 @@ import type { ViewController } from './ViewController.nitro'
   },
 })
 export declare class Application extends HybridObject {
-  public constructor()
+  static createViewController(): ViewController
+  static createWindow(scene: WindowScene, viewController: ViewController): Window
+  static registerRoot(onSceneCreated: (scene: WindowScene) => Window): void
 
-  createViewController(): ViewController
-  createWindow(scene: WindowScene, viewController: ViewController): Window
-  registerRoot(onSceneCreated: (scene: WindowScene) => Window): void
-
-  reloadRuntime(): void
+  static reloadRuntime(): void
 }

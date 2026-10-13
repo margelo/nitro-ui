@@ -93,4 +93,11 @@ export class SwiftConstructor extends Constructor {
       cppRegistrations: [],
     }
   }
+
+  override getRegistration(cppClassName: string): string[] {
+    const cppRegistration = `
+prototype.registerHybridConstructor(&${cppClassName}::${this.name});
+`.trim()
+    return [cppRegistration]
+  }
 }

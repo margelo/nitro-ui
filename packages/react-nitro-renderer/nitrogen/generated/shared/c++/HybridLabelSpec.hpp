@@ -20,12 +20,11 @@ namespace margelo::nitro::renderer {
   /**
    * An abstract base class for `Label`
    * Inherit this class to create instances of `HybridLabelSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridLabel : public HybridLabelSpec {
    * public:
-   *   HybridLabel(...): HybridObject(TAG) { ... }
+   *   HybridLabel(...) { ... }
    *   // ...
    * };
    * ```
@@ -38,10 +37,10 @@ namespace margelo::nitro::renderer {
 
     public:
       // Constructor
-      explicit HybridLabelSpec(): HybridObject(TAG) { }
+      HybridLabelSpec() = default;
 
       // Destructor
-      ~HybridLabelSpec() override = default;
+      ~HybridLabelSpec() override;
 
     public:
       // Properties
@@ -57,10 +56,6 @@ namespace margelo::nitro::renderer {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Label";
   };
 
 } // namespace margelo::nitro::renderer

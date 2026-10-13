@@ -6,37 +6,19 @@
 ///
 
 #include "ReactNitroNetworkingAutolinking.hpp"
-#include <NitroModulesCxx/HybridObjectRegistry.hpp>
-#include <type_traits>
+#include <NitroModulesCxx/HybridPrototypeRegistry.hpp>
 
-#include "HybridNetworkingSpec.hpp"
 #include "HybridNetworkingSpecSwift.hpp"
-#include "HybridResponseSpec.hpp"
 #include "HybridResponseSpecSwift.hpp"
-#include "HybridWebSocketSpec.hpp"
 #include "HybridWebSocketSpecSwift.hpp"
 
 namespace margelo::nitro::networking {
-
-
-  void registerHybridClasses() {
+  void registerHybridPrototypes() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::networking;
 
-    HybridObjectRegistry::registerHybridClass(
-      "Networking", HybridNetworkingSpecSwift::HybridPrototype::get(),
-      std::nullopt,
-      {
-        HybridFunction::createStaticHybridFunction("fetch", &HybridNetworkingSpecSwift::__static_fetch_Swift)
-      }
-    );
-    HybridObjectRegistry::registerHybridClass("Response", HybridResponseSpecSwift::HybridPrototype::get());
-    HybridObjectRegistry::registerHybridClass(
-      "WebSocket", HybridWebSocketSpecSwift::HybridPrototype::get(),
-      HybridFunction::createStaticHybridFunction("WebSocket", &HybridWebSocketSpecSwift::__constructor_Swift),
-      {
-
-      }
-    );
+    HybridPrototypeRegistry::registerHybridPrototype(HybridNetworkingSpecSwift::HybridPrototype::get());
+    HybridPrototypeRegistry::registerHybridPrototype(HybridResponseSpecSwift::HybridPrototype::get());
+    HybridPrototypeRegistry::registerHybridPrototype(HybridWebSocketSpecSwift::HybridPrototype::get());
   }
 } // namespace margelo::nitro::networking

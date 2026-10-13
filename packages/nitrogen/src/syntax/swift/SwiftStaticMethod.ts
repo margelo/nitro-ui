@@ -84,4 +84,11 @@ export class SwiftStaticMethod extends StaticMethod {
       cppRegistrations: [],
     }
   }
+
+  override getRegistration(cppClassName: string): string[] {
+    const cppRegistration = `
+prototype.registerHybridStaticMethod("${this.nativeCallable.name}", &${cppClassName}::${this.name});
+`.trim()
+    return [cppRegistration]
+  }
 }

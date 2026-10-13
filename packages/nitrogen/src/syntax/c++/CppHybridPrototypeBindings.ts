@@ -1,0 +1,98 @@
+import type { HybridObjectSpec } from '../HybridObjectSpec.js'
+import type { SourceImport } from '../SourceFile.js'
+import { getHybridObjectName } from '../getHybridObjectName.js'
+import { HybridObjectType } from '../types/HybridObjectType.js'
+import { indent } from '../../utils.js'
+
+interface CppHybridPrototypeBindings {
+  imports: SourceImport[]
+  definitions: string[]
+  registrations: string[]
+}
+
+/** Bind concrete C++ class calls inside the platform's prototype provider. */
+export function createCppHybridPrototypeBindings(
+  spec: HybridObjectSpec<'c++'>
+): CppHybridPrototypeBindings {
+  const imports: SourceImport[] = []
+  const definitions: string[] = []
+  const registrations: string[] = []
+  if (spec.constructor == null && spec.staticMethods.length === 0) {
+    return {
+      imports: imports,
+      definitions: definitions,
+      registrations: registrations,
+    }
+  }
+  if (spec.implementation == null) {
+    throw new Error(
+      `${spec.name}: Constructors and static methods require a concrete implementation.`
+    )
+  }
+
+  const implementation = [
+    '',
+    ...spec.implementation.namespace,
+    spec.implementation.className,
+  ].join('::')
+  const include = spec.implementation.include
+  const headerName = include.slice(1, -1)
+  const headerSpace = include.startsWith('<') ? 'system' : 'user'
+  const { HybridTSpec } = getHybridObjectName(spec.name)
+  const helper = `${HybridTSpec}Bindings`
+  const adapters: string[] = []
+  imports.push(
+    { language: 'c++', declaration: { name: 'utility', space: 'system' } },
+    { language: 'c++', declaration: { name: headerName, space: headerSpace } }
+  )
+  if (spec.constructor != null) {
+    const method = spec.constructor.toStaticMethod(new HybridObjectType(spec))
+    const argumentTypes = method.parameters.map(
+      (parameter) => `decltype(${parameter.type.escapedName})`
+    )
+    const argumentsCode = method.parameters.map(
+      (parameter) =>
+        `std::forward<decltype(${parameter.type.escapedName})>(${parameter.type.escapedName})`
+    )
+    const constructibleArguments = [implementation, ...argumentTypes]
+    const constructorBody = `
+static_assert(std::is_constructible_v<${constructibleArguments.join(', ')}>,
+              "${spec.name}: ${implementation} must implement the declared public constructor.");
+return std::make_shared<${implementation}>(${argumentsCode.join(', ')});
+`.trim()
+    adapters.push(method.getCode('c++', {}, constructorBody))
+    imports.push(
+      { language: 'c++', declaration: { name: 'memory', space: 'system' } },
+      { language: 'c++', declaration: { name: 'type_traits', space: 'system' } }
+    )
+    registrations.push(
+      `prototype.registerHybridConstructor(&${helper}::constructor);`
+    )
+  }
+  for (const method of spec.staticMethods) {
+    const argumentsCode = method.parameters.map(
+      (parameter) =>
+        `std::forward<decltype(${parameter.type.escapedName})>(${parameter.type.escapedName})`
+    )
+    const staticCallBody = `
+return ${implementation}::${method.name}(${argumentsCode.join(', ')});
+`.trim()
+    adapters.push(method.getCode('c++', {}, staticCallBody))
+    registrations.push(
+      `prototype.registerHybridStaticMethod("${method.name}", &${helper}::${method.name});`
+    )
+  }
+  const helperDefinition = `
+namespace {
+  struct ${helper} final {
+    ${indent(adapters.join('\n\n'), '    ')}
+  };
+}
+`.trim()
+  definitions.push(helperDefinition)
+  return {
+    imports: imports,
+    definitions: definitions,
+    registrations: registrations,
+  }
+}

@@ -17,12 +17,11 @@ namespace margelo::nitro::core {
   /**
    * An abstract base class for `Performance`
    * Inherit this class to create instances of `HybridPerformanceSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridPerformance : public HybridPerformanceSpec {
    * public:
-   *   HybridPerformance(...): HybridObject(TAG) { ... }
+   *   HybridPerformance(...) { ... }
    *   // ...
    * };
    * ```
@@ -35,10 +34,10 @@ namespace margelo::nitro::core {
 
     public:
       // Constructor
-      explicit HybridPerformanceSpec(): HybridObject(TAG) { }
+      HybridPerformanceSpec() = default;
 
       // Destructor
-      ~HybridPerformanceSpec() override = default;
+      ~HybridPerformanceSpec() override;
 
     public:
       // Properties
@@ -53,10 +52,6 @@ namespace margelo::nitro::core {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Performance";
   };
 
 } // namespace margelo::nitro::core

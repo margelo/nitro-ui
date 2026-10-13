@@ -9,15 +9,6 @@
 
 namespace margelo::nitro::core {
 
-  const std::shared_ptr<const Prototype>& HybridPerformanceSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridPerformanceSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpec::getTimeOrigin);
-        prototype.registerHybridMethod("now", &HybridPerformanceSpec::now);
-      }
-    );
-    return prototype;
-  }
+  HybridPerformanceSpec::~HybridPerformanceSpec() = default;
 
 } // namespace margelo::nitro::core

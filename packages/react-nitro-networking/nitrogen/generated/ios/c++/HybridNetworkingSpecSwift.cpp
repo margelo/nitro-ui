@@ -37,9 +37,10 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const Prototype>& HybridNetworkingSpecSwift::HybridPrototype::get() {
     static const auto prototype = Prototype::create<HybridNetworkingSpecSwift>(
+      "Networking",
       HybridObject::HybridPrototype::get(),
       [](Prototype& prototype) {
-
+        prototype.registerHybridStaticMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
       }
     );
     return prototype;

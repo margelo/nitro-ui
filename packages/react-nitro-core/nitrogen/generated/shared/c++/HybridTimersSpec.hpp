@@ -20,12 +20,11 @@ namespace margelo::nitro::core {
   /**
    * An abstract base class for `Timers`
    * Inherit this class to create instances of `HybridTimersSpec` in C++.
-   * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
    * class HybridTimers : public HybridTimersSpec {
    * public:
-   *   HybridTimers(...): HybridObject(TAG) { ... }
+   *   HybridTimers(...) { ... }
    *   // ...
    * };
    * ```
@@ -38,10 +37,10 @@ namespace margelo::nitro::core {
 
     public:
       // Constructor
-      explicit HybridTimersSpec(): HybridObject(TAG) { }
+      HybridTimersSpec() = default;
 
       // Destructor
-      ~HybridTimersSpec() override = default;
+      ~HybridTimersSpec() override;
 
     public:
       // Properties
@@ -59,10 +58,6 @@ namespace margelo::nitro::core {
       const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
-
-    protected:
-      // Tag for logging
-      static constexpr auto TAG = "Timers";
   };
 
 } // namespace margelo::nitro::core

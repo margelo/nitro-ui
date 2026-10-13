@@ -6,21 +6,9 @@
 ///
 
 #include "HybridUIManagerSpec.hpp"
-#include <memory>
-#include "HybridViewSpec.hpp"
-#include "HybridLabelSpec.hpp"
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const Prototype>& HybridUIManagerSpec::HybridPrototype::get() {
-    static const auto prototype = Prototype::create<HybridUIManagerSpec>(
-      HybridObject::HybridPrototype::get(),
-      [](Prototype& prototype) {
-        prototype.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
-        prototype.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
-      }
-    );
-    return prototype;
-  }
+  HybridUIManagerSpec::~HybridUIManagerSpec() = default;
 
 } // namespace margelo::nitro::renderer
