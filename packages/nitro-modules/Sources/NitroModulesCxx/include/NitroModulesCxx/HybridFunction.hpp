@@ -8,6 +8,7 @@
 #pragma once
 
 namespace margelo::nitro {
+class HybridObject;
 template <typename T>
 struct JSIConverter;
 } // namespace margelo::nitro
@@ -299,10 +300,13 @@ private:
   }
 
 private:
+  static std::string getHybridObjectClassName(HybridObject& instance);
+
   template <typename THybrid>
   static inline std::string getHybridFuncFullName(FunctionKind kind, const std::string& registrationName,
                                                   THybrid* NULLABLE hybridInstance = nullptr) {
-    std::string typeName = hybridInstance != nullptr ? hybridInstance->HybridObject::getName() : TypeInfo::getFriendlyTypename<THybrid>(true);
+    std::string typeName =
+        hybridInstance != nullptr ? getHybridObjectClassName(*hybridInstance) : TypeInfo::getFriendlyTypename<THybrid>(true);
     switch (kind) {
       case FunctionKind::METHOD:
         return typeName + "." + registrationName + "(...)";
