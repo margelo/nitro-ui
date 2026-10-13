@@ -148,6 +148,8 @@ Move constructor registration from `nitro.json.autolinking` into each spec's dec
 
 Android/Kotlin generation is not implemented. Constructor and method overloads, rest parameters, static properties, generic specs and declaration merging are unsupported.
 
+Cross-package Swift class inheritance supports the class bindings described above. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
+
 Use `new` for construction. JSI host functions currently also permit direct calls to native constructors.
 
 JavaScript-authored subclasses are unsupported. Public constructors remain public, so TypeScript can accept `class Child extends Image`. This is not enforced by a private constructor. JSI host functions do not receive `new.target`; the native constructor returns an object with `Image.prototype`, so `new Child(...) instanceof Child` is false and methods declared on `Child.prototype` are unavailable. Declare inheritance in the native specs instead.

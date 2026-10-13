@@ -126,14 +126,14 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
             p.getRequiredImports(language, context)
           ),
           {
-            language,
+            language: language,
             declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
           }
         )
         break
       case 'swift':
         imports.push({
-          language,
+          language: language,
           name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
           access: 'public',
         })
@@ -298,7 +298,10 @@ withSwiftResult<${returnType}>([&](void* result) {
 })
 `.trim()
     }
-    const resultType = `Result<${returnType}>`
+    let resultType = syncResultType
+    if (this.needsResultPointer) {
+      resultType = `Result<${returnType}>`
+    }
     const pointerParameters = this.parameters.filter((p) => !p.canImportFromCpp)
     const needsParameterPointers = pointerParameters.length > 0
     let resultAccess: string

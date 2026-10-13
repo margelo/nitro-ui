@@ -80,6 +80,9 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __cxxPart = bridge.weakify_std__shared_ptr_HybridLabelSpec_(value)
     return value
   }
+  // C++ uses the accessor for this spec. Keep base upcasts in Swift to avoid
+  // exporting the same imported pointer metadata from two Swift modules.
+  @_expose(!Cxx)
   public override func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let own: bridge.std__shared_ptr_HybridLabelSpec_ = getCxxPart()
     return bridge.upcast_Label_to_View(own)

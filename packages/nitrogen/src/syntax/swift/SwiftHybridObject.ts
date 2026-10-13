@@ -46,7 +46,7 @@ export function createSwiftHybridObject(
     classBaseClasses.push(`${baseName.HybridTSpec}_base`)
   }
   const hasBaseClass = classBaseClasses.length > 0
-  let wrapperAccessorModifiers = spec.isFinal ? 'public final' : 'public'
+  let wrapperAccessorModifiers = spec.isFinal ? 'public final' : 'open'
   if (hasBaseClass) {
     wrapperAccessorModifiers += ' override'
   }

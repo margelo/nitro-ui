@@ -10,7 +10,8 @@ import type { SwiftType } from './SwiftType.js'
 export class SwiftResultType implements SwiftType {
   constructor(
     readonly payload: SwiftType,
-    private readonly swiftNamespace = NitroConfig.current.getSwiftBridgeNamespace(
+    readonly sourceConfig = NitroConfig.current,
+    private readonly swiftNamespace = sourceConfig.getSwiftBridgeNamespace(
       'swift'
     )
   ) {}
@@ -40,7 +41,8 @@ export class SwiftResultType implements SwiftType {
           ...options,
           context: 'type-argument',
         })
-        const type = `Result<${payload}>`
+        const owner = this.sourceConfig.getSwiftBridgeNamespace('c++')
+        const type = `Result<${payload}, ${owner}::ResultTag>`
         return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
@@ -51,11 +53,24 @@ export class SwiftResultType implements SwiftType {
   }
 
   get requiredCppHelpers(): CppHelper[] {
+    const resultTagCode = `
+// Distinct specializations prevent duplicate Swift metadata across module headers.
+struct ResultTag {};
+`.trim()
+    const resultAliasCode = `
+using ${this.specializationName} = ${this.getCode('c++', { context: 'value' })};
+`.trim()
     return [
       ...this.payload.requiredCppHelpers,
       {
         header: {
-          code: `using ${this.specializationName} = ${this.getCode('c++', { context: 'value' })};`,
+          code: resultTagCode,
+          requiredImports: [],
+        },
+      },
+      {
+        header: {
+          code: resultAliasCode,
           requiredImports: this.getRequiredImports('c++', 'declaration'),
         },
       },
@@ -71,7 +86,7 @@ export class SwiftResultType implements SwiftType {
       case 'c++':
         imports.push(
           {
-            language,
+            language: language,
             declaration: {
               name: 'NitroModulesAppleCxx/Result.hpp',
               space: 'system',
@@ -82,8 +97,8 @@ export class SwiftResultType implements SwiftType {
         break
       case 'swift':
         imports.push({
-          language,
-          name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
+          language: language,
+          name: `${this.sourceConfig.getIosModuleName()}AppleCxx`,
           access: 'public',
         })
         break

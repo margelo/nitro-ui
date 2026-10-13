@@ -161,10 +161,10 @@ withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>
   const cppResultAccess = needsParameterPointers ? '__result->' : '__result.'
   if (needsParameterPointers) {
     let cppResultType: string
-    if (returnsRetainedObject) {
-      cppResultType = resultType.getCode('c++', { context: 'value' })
-    } else {
+    if (needsResultPointer) {
       cppResultType = `Result<${swiftResultType.getCode('c++', { context: 'type-argument' })}>`
+    } else {
+      cppResultType = resultType.getCode('c++', { context: 'value' })
     }
     let cppBorrowedInvocation = `
 __result.emplace(${cppSwiftInvocation});
@@ -317,6 +317,7 @@ do {
   if (wrapsResult) {
     exportedReturnType = new SwiftResultType(
       callable.resultType.payload,
+      callable.resultType.sourceConfig,
       'bridge'
     )
   } else {

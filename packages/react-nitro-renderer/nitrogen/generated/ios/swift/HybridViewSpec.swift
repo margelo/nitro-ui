@@ -33,7 +33,7 @@ public extension HybridViewSpec_protocol {
 open class HybridViewSpec_base {
   private weak var cxxWrapper: HybridViewSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridViewSpec_cxx {
+  open func getCxxWrapper() -> HybridViewSpec_cxx {
   #if DEBUG
     guard self is any HybridViewSpec else {
       fatalError("`self` is not a `HybridViewSpec`! Did you accidentally inherit from `HybridViewSpec_base` instead of `HybridViewSpec`?")

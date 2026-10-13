@@ -76,16 +76,16 @@ namespace margelo::nitro::networking::swift_bridge {
     });
   }
 
-  Result<void> callSync_Callback_void(const Callback_void& callback) noexcept {
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
     try {
       callback.callSync();
-      return Result<void>::withValue();
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withValue();
     } catch (...) {
-      return Result<void>::withError(std::current_exception());
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Callback_void create_Callback_void(std::function<Result<void>()> closure) {
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>()> closure) {
     return Callback_void::make([closure = std::move(closure)]() -> void {
       auto __result = closure();
       if (__result.hasError()) [[unlikely]] {
@@ -94,12 +94,12 @@ namespace margelo::nitro::networking::swift_bridge {
     });
   }
 
-  Result<void> callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept {
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept {
     try {
       callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(param0));
-      return Result<void>::withValue();
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withValue();
     } catch (...) {
-      return Result<void>::withError(std::current_exception());
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
@@ -111,14 +111,14 @@ namespace margelo::nitro::networking::swift_bridge {
     callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>(param0));
   }
 
-  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void>(const void* NON_NULL param0)> closure) {
+  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
     return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx::make([closure = std::move(closure)](const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& param0) -> void {
-      std::optional<Result<void>> __result;
+      std::optional<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>> __result;
       NitroModulesAppleSwift::withSwiftValue(param0, [&](const void* param0) {
         try {
           __result.emplace(closure(param0));
         } catch (...) {
-          __result.emplace(Result<void>::withError(std::current_exception()));
+          __result.emplace(Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withError(std::current_exception()));
         }
       });
       if (__result->hasError()) [[unlikely]] {
@@ -127,16 +127,16 @@ namespace margelo::nitro::networking::swift_bridge {
     });
   }
 
-  Result<void> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept {
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept {
     try {
       callback.callSync(param0);
-      return Result<void>::withValue();
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withValue();
     } catch (...) {
-      return Result<void>::withError(std::current_exception());
+      return Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void>(const std::exception_ptr& param0)> closure) {
+  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const std::exception_ptr& param0)> closure) {
     return Callback_void_std__exception_ptr::make([closure = std::move(closure)](const std::exception_ptr& param0) -> void {
       auto __result = closure(param0);
       if (__result.hasError()) [[unlikely]] {

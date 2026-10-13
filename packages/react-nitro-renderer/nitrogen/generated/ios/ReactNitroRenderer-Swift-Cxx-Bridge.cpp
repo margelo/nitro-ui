@@ -76,12 +76,12 @@ namespace margelo::nitro::renderer::swift_bridge {
     });
   }
 
-  Result<void> callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) noexcept {
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL result) noexcept {
     try {
       NitroModulesAppleSwift::initializeSwiftValue(result, callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0)));
-      return Result<void>::withValue();
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
     } catch (...) {
-      return Result<void>::withError(std::current_exception());
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
@@ -93,7 +93,7 @@ namespace margelo::nitro::renderer::swift_bridge {
     callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridWindowSceneSpec_cxx>(param0));
   }
 
-  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<Result<void>(void* NON_NULL, const void* NON_NULL param0)> closure) {
+  Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(void* NON_NULL, const void* NON_NULL param0)> closure) {
     return Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridWindowSceneSpec_cxx& param0) -> ReactNitroRenderer::HybridWindowSpec_cxx {
       std::optional<Result<ReactNitroRenderer::HybridWindowSpec_cxx>> __result;
       NitroModulesAppleSwift::withSwiftValue(param0, [&](const void* param0) {
@@ -164,16 +164,16 @@ namespace margelo::nitro::renderer::swift_bridge {
     return wrapper->getSwiftPart().toUnsafe();
   }
 
-  Result<void> callSync_Callback_void(const Callback_void& callback) noexcept {
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
     try {
       callback.callSync();
-      return Result<void>::withValue();
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
     } catch (...) {
-      return Result<void>::withError(std::current_exception());
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Callback_void create_Callback_void(std::function<Result<void>()> closure) {
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
     return Callback_void::make([closure = std::move(closure)]() -> void {
       auto __result = closure();
       if (__result.hasError()) [[unlikely]] {

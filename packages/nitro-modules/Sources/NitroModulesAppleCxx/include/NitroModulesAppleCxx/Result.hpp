@@ -13,8 +13,11 @@ namespace margelo::nitro {
 
 /**
  * Represents a Result from a function. It's either a value (`T`), or an error (`std::exception_ptr`).
+ * OwnerTag gives each generated Swift module its own exported C++ type identity,
+ * preventing duplicate Swift metadata specializations for the same payload.
+ * It does not add any storage to the Result.
  */
-template <typename T>
+template <typename T, typename OwnerTag = void>
 struct Result final {
 public:
   // Constructors
@@ -138,8 +141,8 @@ private:
 };
 
 // Specialization for void
-template <>
-struct Result<void> final {
+template <typename OwnerTag>
+struct Result<void, OwnerTag> final {
 public:
   // Static factories
   static Result withValue() noexcept {

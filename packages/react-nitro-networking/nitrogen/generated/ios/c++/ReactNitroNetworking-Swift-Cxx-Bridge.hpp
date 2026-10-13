@@ -52,7 +52,9 @@ namespace margelo::nitro::networking::swift_bridge {
   inline std__weak_ptr_HybridNetworkingSpec_ weakify_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value) { return value; }
   std__shared_ptr_HybridNetworkingSpec_ create_std__shared_ptr_HybridNetworkingSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
-  using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>;
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   using Promise_swift__String = Promise<swift::String>;
   Promise_swift__String create_Promise_swift__String();
@@ -60,26 +62,26 @@ namespace margelo::nitro::networking::swift_bridge {
   void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
-  using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>>;
-  using Result_Promise_swift__String_ = Result<Promise<swift::String>>;
+  using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>, margelo::nitro::networking::swift_bridge::ResultTag>;
+  using Result_Promise_swift__String_ = Result<Promise<swift::String>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_void = Promise<void>;
-  using Result_void = Result<void>;
+  using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Callback_void = Callback<void()>;
-  Result<void> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void>()> closure);
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>()> closure);
   using Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>;
-  Result<void> callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept;
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(const Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
-  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void>(const void* NON_NULL param0)> closure);
+  Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
-  Result<void> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
-  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void>(const std::exception_ptr& param0)> closure);
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
+  Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const std::exception_ptr& param0)> closure);
   using std__shared_ptr_HybridWebSocketSpec_ = std::shared_ptr<HybridWebSocketSpec>;
   using std__weak_ptr_HybridWebSocketSpec_ = std::weak_ptr<HybridWebSocketSpec>;
   inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
   std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
-  using Result_Promise_void_ = Result<Promise<void>>;
-  using Result_void_ = Result<void*>;
+  using Result_Promise_void_ = Result<Promise<void>, margelo::nitro::networking::swift_bridge::ResultTag>;
+  using Result_void_ = Result<void*, margelo::nitro::networking::swift_bridge::ResultTag>;
 } // namespace margelo::nitro::networking::swift_bridge

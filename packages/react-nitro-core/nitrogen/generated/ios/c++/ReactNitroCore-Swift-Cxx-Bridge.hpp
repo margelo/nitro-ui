@@ -31,17 +31,19 @@ namespace margelo::nitro::core { class HybridTimersSpec; }
 
 namespace margelo::nitro::core::swift_bridge {
   using Promise_void = Promise<void>;
-  using Result_void = Result<void>;
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_void = Result<void, margelo::nitro::core::swift_bridge::ResultTag>;
   using Callback_void_double = Callback<void(double)>;
-  Result<void> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
-  Callback_void_double create_Callback_void_double(std::function<Result<void>(double param0)> closure);
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(double param0)> closure);
   using std__shared_ptr_HybridAnimationFrameSchedulerSpec_ = std::shared_ptr<HybridAnimationFrameSchedulerSpec>;
   using std__weak_ptr_HybridAnimationFrameSchedulerSpec_ = std::weak_ptr<HybridAnimationFrameSchedulerSpec>;
   inline std__weak_ptr_HybridAnimationFrameSchedulerSpec_ weakify_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) { return value; }
   std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value);
-  using Result_double = Result<double>;
-  using Result_void_ = Result<void*>;
+  using Result_double = Result<double, margelo::nitro::core::swift_bridge::ResultTag>;
+  using Result_void_ = Result<void*, margelo::nitro::core::swift_bridge::ResultTag>;
   using std__shared_ptr_HybridLoggerSpec_ = std::shared_ptr<HybridLoggerSpec>;
   using std__weak_ptr_HybridLoggerSpec_ = std::weak_ptr<HybridLoggerSpec>;
   inline std__weak_ptr_HybridLoggerSpec_ weakify_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value) { return value; }
@@ -53,8 +55,8 @@ namespace margelo::nitro::core::swift_bridge {
   std__shared_ptr_HybridPerformanceSpec_ create_std__shared_ptr_HybridPerformanceSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value);
   using Callback_void = Callback<void()>;
-  Result<void> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void>()> closure);
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure);
   using std__shared_ptr_HybridTimersSpec_ = std::shared_ptr<HybridTimersSpec>;
   using std__weak_ptr_HybridTimersSpec_ = std::weak_ptr<HybridTimersSpec>;
   inline std__weak_ptr_HybridTimersSpec_ weakify_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) { return value; }

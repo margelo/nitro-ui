@@ -11,7 +11,7 @@ import { SwiftInstanceMethod } from './SwiftInstanceMethod.js'
 import { SwiftStaticMethod } from './SwiftStaticMethod.js'
 import { SwiftConstructor } from './SwiftConstructor.js'
 import { getImportsCode } from '../getImportCode.js'
-import { getSwiftImports } from './getSwiftImports.js'
+import { getSwiftBridgeImports, getSwiftImports } from './getSwiftImports.js'
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec<'swift'>
@@ -21,15 +21,34 @@ export function createSwiftHybridObjectCxxBridge(
   const cppNamespace = spec.config.getCxxNamespace('c++')
   const type = new HybridObjectType(spec)
   const bridgeNames = getHybridObjectBridgeNames(type)
-  const baseHybridObjects = type.baseTypes.map((base) => ({
-    name: getHybridObjectName(base.hybridObjectName),
-    type: base,
-  }))
+  const baseHybridObjects = type.baseTypes.map((base) => {
+    const name = getHybridObjectName(base.hybridObjectName)
+    let cppName = name.HybridTSpecSwift
+    let cppHeaderName = `${cppName}.hpp`
+    let cppHeaderSpace: 'user' | 'system' = 'user'
+    if (base.sourceConfig.isExternalConfig) {
+      cppName = base.sourceConfig.getCxxNamespace('c++', cppName)
+      cppHeaderName = `${base.sourceConfig.getIosModuleName()}/${cppHeaderName}`
+      cppHeaderSpace = 'system'
+    }
+    const cppImport: SourceImport = {
+      language: 'c++',
+      declaration: { name: cppHeaderName, space: cppHeaderSpace },
+    }
+    return { name: name, type: base, cppName: cppName, cppImport: cppImport }
+  })
   const baseHybridObject = baseHybridObjects[0]
   const hasBase = baseHybridObjects.length > 0
+  let swiftSuperclass = ''
+  if (baseHybridObject != null) {
+    swiftSuperclass = `: ${baseHybridObject.name.HybridTSpecCxx}`
+  }
+  const cppBaseImports = getImportsCode(
+    baseHybridObjects.map((base) => base.cppImport)
+  )
   let prototypeBase: string
   if (baseHybridObject != null) {
-    prototypeBase = baseHybridObject.name.HybridTSpecSwift
+    prototypeBase = baseHybridObject.cppName
   } else {
     prototypeBase = 'HybridObject'
   }
@@ -49,6 +68,8 @@ self.__implementation = implementation
   }
   const cppFinality = spec.isFinal ? ' final' : ''
   const swiftClassDeclaration = spec.isFinal ? 'public final class' : 'open class'
+  const swiftMemberAccess = spec.isFinal ? 'public' : 'open'
+  const swiftOverrideModifier = hasBase ? 'override ' : ''
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []
   const swiftMethodImplementations: string[] = []
@@ -134,7 +155,10 @@ self.__implementation = implementation
 
   const swiftBaseOverrides = baseHybridObjects.map((base) =>
     `
-public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.type).strong} {
+// C++ uses the accessor for this spec. Keep base upcasts in Swift to avoid
+// exporting the same imported pointer metadata from two Swift modules.
+@_expose(!Cxx)
+${swiftMemberAccess} override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.type).strong} {
   let own: bridge.${bridgeNames.strong} = getCxxPart()
   return bridge.upcast_${spec.name}_to_${base.type.hybridObjectName}(own)
 }
@@ -143,7 +167,7 @@ public override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.ty
   const swiftImports = getImportsCode([
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
-    { language: 'swift', name: `${swiftModuleName}AppleCxx`, access: 'public' },
+    ...getSwiftBridgeImports(spec),
     ...getSwiftImports(type.baseTypes, 'public'),
     ...getSwiftImports(
       [...spec.methods, ...spec.properties, ...spec.staticMethods],
@@ -161,7 +185,7 @@ ${swiftImports}
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects[0]!.name.HybridTSpecCxx}` : ''} {
+${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
   /**
    * The Swift <> C++ bridge's namespace (\`${spec.config.getSwiftBridgeNamespace('c++')}\`)
    * from \`${swiftModuleName}-Swift-Cxx-Bridge.hpp\`.
@@ -199,7 +223,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
    * Casts this instance to a retained unsafe raw pointer.
    * This acquires one additional strong reference on the object!
    */
-  public ${hasBase ? 'override ' : ''}func toUnsafe() -> UnsafeMutableRawPointer {
+  ${swiftMemberAccess} ${swiftOverrideModifier}func toUnsafe() -> UnsafeMutableRawPointer {
     return Unmanaged.passRetained(self).toOpaque()
   }
 
@@ -208,7 +232,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
    * The pointer has to be a retained opaque \`Unmanaged<${hybridObjectNames.HybridTSpecCxx}>\`.
    * This removes one strong reference from the object!
    */
-  public ${hasBase ? 'override ' : ''}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${hybridObjectNames.HybridTSpecCxx} {
+  ${swiftMemberAccess} ${swiftOverrideModifier}class func fromUnsafe(pointer: UnsafeMutableRawPointer) -> ${hybridObjectNames.HybridTSpecCxx} {
     return Unmanaged<${hybridObjectNames.HybridTSpecCxx}>.fromOpaque(pointer).takeRetainedValue()
   }
 
@@ -216,7 +240,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
    * Gets (or creates) the C++ part of this Hybrid Object.
    * The C++ part is a \`${type.getCode('c++', { context: 'value' })}\`.
    */
-  public func getCxxPart() -> bridge.${bridgeNames.strong} {
+  ${swiftMemberAccess} func getCxxPart() -> bridge.${bridgeNames.strong} {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
       return cached
@@ -240,7 +264,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
    */
   @inline(__always)
-  public ${hasBase ? 'override ' : ''}var memorySize: Int {
+  ${swiftMemberAccess} ${swiftOverrideModifier}var memorySize: Int {
     return MemoryHelper.getSizeOf(__implementation) + __implementation.memorySize
   }
 
@@ -257,7 +281,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
    * This _may_ be called manually from JS.
    */
   @inline(__always)
-  public ${hasBase ? 'override ' : ''}func dispose() {
+  ${swiftMemberAccess} ${swiftOverrideModifier}func dispose() {
     __implementation.dispose()
   }
 
@@ -265,7 +289,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
    * Call toString() on the Swift class.
    */
   @inline(__always)
-  public ${hasBase ? 'override ' : ''}func toString() -> String {
+  ${swiftMemberAccess} ${swiftOverrideModifier}func toString() -> String {
     return __implementation.toString()
   }
 
@@ -274,12 +298,10 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${bas
 `.trim()
   const cppBaseClasses = [
     `public virtual ${hybridObjectNames.HybridTSpec}`,
-    ...baseHybridObjects.map(
-      (b) => `public virtual ${b.name.HybridTSpecSwift}`
-    ),
+    ...baseHybridObjects.map((base) => `public virtual ${base.cppName}`),
   ]
   const cppConstructorInitializers = [
-    ...baseHybridObjects.map((b) => `${b.name.HybridTSpecSwift}(swiftPart)`),
+    ...baseHybridObjects.map((base) => `${base.cppName}(swiftPart)`),
     '_swiftPart(swiftPart)',
   ]
   const cppClassDeclaration = `
@@ -356,7 +378,7 @@ ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.hpp`)}
 
 ${cppImports}
 #include "${hybridObjectNames.HybridTSpec}.hpp"
-${baseHybridObjects.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
+${cppBaseImports}
 
 // This implementation header is consumed only by C++ translation units.
 #include "${getUmbrellaHeaderName()}"
