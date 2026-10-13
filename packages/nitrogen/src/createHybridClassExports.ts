@@ -48,7 +48,7 @@ module.exports = {
   ${indent(getters.join(',\n'), '  ')}
 }
 `.trim()
-    const javascriptCode = `
+    const jsCode = `
 ${createFileMetadataString('index.js')}
 
 ${indent(runtimeCode, '')}
@@ -62,7 +62,7 @@ ${indent(runtimeCode, '')}
     generatedModules.push({
       directory: directory,
       files: [
-        { name: 'index.js', content: javascriptCode },
+        { name: 'index.js', content: jsCode },
         { name: 'package.json', content: packageCode },
       ],
     })

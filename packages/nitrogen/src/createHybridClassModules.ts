@@ -19,11 +19,11 @@ export async function createHybridClassModules({
   baseDirectory,
   ignorePaths,
 }: CreateHybridClassModulesOptions): Promise<string[]> {
-  const javascriptModules = createHybridClassExports(modules)
+  const jsModules = createHybridClassExports(modules)
   const markAsGenerated = NitroConfig.current.getGitAttributesGeneratedFlag()
   const generatedFiles: string[] = []
 
-  for (const module of javascriptModules) {
+  for (const module of jsModules) {
     const parentDirectory = path.dirname(module.directory)
     const directoryName = path.basename(module.directory)
     const existingDirectories = await readdir(parentDirectory, {

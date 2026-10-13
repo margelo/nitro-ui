@@ -268,12 +268,12 @@ export async function runNitrogen({
     }
   }
 
-  const javascriptFiles = await createHybridClassModules({
+  const jsFiles = await createHybridClassModules({
     modules: classModules,
     baseDirectory,
     ignorePaths,
   })
-  filesAfter.push(...javascriptFiles)
+  filesAfter.push(...jsFiles)
 
   // An empty project still reaches module cleanup when its last spec is removed.
   if (specPaths.length === 0) {

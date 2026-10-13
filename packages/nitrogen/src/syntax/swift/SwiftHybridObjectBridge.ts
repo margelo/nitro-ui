@@ -71,9 +71,11 @@ self.__implementation = implementation
     swiftImplementationType = `any ${hybridObjectNames.HybridTSpec}`
     swiftImplementationAssignment = 'self.__implementation = implementation'
   }
-  const cppFinality = spec.isFinal ? ' final' : ''
-  const swiftClassDeclaration = spec.isFinal ? 'public final class' : 'open class'
-  const swiftMemberAccess = spec.isFinal ? 'public' : 'open'
+  const cppFinality = spec.allowInheritance ? '' : ' final'
+  const swiftClassDeclaration = spec.allowInheritance
+    ? 'open class'
+    : 'public final class'
+  const swiftMemberAccess = spec.allowInheritance ? 'open' : 'public'
   const swiftOverrideModifier = hasBase ? 'override ' : ''
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []
