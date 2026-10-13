@@ -31,6 +31,36 @@ See the [Nitrogen documentation](https://nitro.margelo.com/docs/concepts/nitroge
 
 Author specs in `.nitro.d.ts` files. Classes use `export declare class` and contain declarations only. Nitrogen rejects legacy `.nitro.ts` files.
 
+Run `npx nitrogen` after changing your specs and before building or publishing. Nitrogen generates an adjacent `.nitro/` runtime directory for each spec. Import from the relative `.nitro` path to get both the class and its instance type. Metro and the repository's Rolldown bundler resolve this layout without aliases, TypeScript path mappings, or custom resolvers.
+
+Re-export runtime classes from your package entry point:
+
+```ts
+export { Response } from './specs/Response.nitro'
+```
+
+Use imported classes for `instanceof`. Public constructors and static methods are not supported.
+
+For `Response.nitro.d.ts`, Nitrogen writes these files beside the authored spec:
+
+```text
+Response.nitro.d.ts
+Response.nitro/
+  index.js
+  package.json
+  .gitattributes
+```
+
+TypeScript resolves `./Response.nitro` to the authored `Response.nitro.d.ts`; the bundler resolves it to `Response.nitro/index.js`. The generated `package.json` declares `"type": "commonjs"` and `"main": "./index.js"`, so the runtime keeps its CommonJS format inside an ESM package. There is no second generated declaration file. A spec may contain several HybridObject classes; its runtime module exports all of them. Spec basenames may repeat in different folders, but HybridObject class names must be unique within a library.
+
+The generated JavaScript uses getters to fetch each native class on first access and cache it. The repository's Rolldown bundler preserves this behavior. Other module transforms may read the getters while importing or re-exporting classes, which resolves those classes eagerly. This layout targets Metro and Rolldown; direct Node ESM directory imports are unsupported.
+
+The authored spec contains declarations only. Put runtime code in a separate `.ts` file and import from `./Response.nitro`. Only HybridObject classes may be exported as runtime values from a spec. Put runtime enums, constants, and functions in ordinary `.ts` files. Interfaces and type aliases can be exported directly; use `export type` for export clauses and re-exports.
+
+Commit the generated `.nitro/` directories and include them when publishing. Publish the authored `.nitro.d.ts` specs, their referenced types, and `nitro.json`. Preserve the relative paths between these files. Downstream Nitrogen runs read the original declarations. The `--out` option controls native output, while runtime directories always stay beside their authored specs.
+
+Directories ending in `.nitro` inside Nitrogen's scan path are reserved for generated output. Nitrogen removes them when the adjacent `.nitro.d.ts` spec no longer exists, respecting `ignorePaths`. Do not put handwritten files in these directories.
+
 ## Platform decorators
 
 HybridObject specs use `export declare class` exclusively. Each class declares its own platforms with `@iOS` or `@Android`:

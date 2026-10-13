@@ -59,7 +59,7 @@ export async function initNewNitroModule(
     `👉 To install dependencies, use your package manager of choice (e.g. ${chalk.bold('npm install')})`
   )
   Logger.info(
-    `👉 To create your first Hybrid Object, add a ${chalk.underline(`*.nitro.d.ts`)} file, export a declared class that extends ${chalk.bold('HybridObject')} with platform decorators, and run ${chalk.bold('npx nitrogen')}.`
+    `👉 To create your first Hybrid Object, add a ${chalk.underline(`*.nitro.d.ts`)} file with ${chalk.bold('export declare class')} extending ${chalk.bold('HybridObject')} with platform decorators. Run ${chalk.bold('npx nitrogen')} to generate the adjacent ${chalk.underline('*.nitro/')} runtime folder, then import from ${chalk.bold('./YourClass.nitro')}. Include the generated folder when publishing.`
   )
   Logger.info(
     `👉 To test your module in an app, create a new React Native app somewhere (e.g. in ${chalk.underline(`./${moduleName}/example`)}) and add ${chalk.bold(moduleName)} as a local dependency.`

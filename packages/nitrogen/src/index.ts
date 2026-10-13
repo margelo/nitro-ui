@@ -115,12 +115,16 @@ async function runNitrogenCommand(
     `🎉  Generated ${generatedSpecsCount}/${targetSpecsCount} HybridObject${generatedSpecsCount === 1 ? '' : 's'} in ${timeS}s!`
   )
   console.log(
-    `💡  Your code is in ${chalk.underline(prettifyDirectory(outputDirectory))}`
+    `💡  Native code is in ${chalk.underline(prettifyDirectory(outputDirectory))}; JavaScript modules are beside their .nitro.d.ts specs.`
   )
 
   // 3. Delete all old dangling files
-  const addedFiles = generatedFiles.filter((f) => !filesBefore.includes(f))
-  const removedFiles = filesBefore.filter((f) => !generatedFiles.includes(f))
+  const currentFiles = await getFiles(outputDirectory)
+  // Only native output changes require refreshing the native build's file list.
+  const addedFiles = currentFiles.filter(
+    (f) => generatedFiles.includes(f) && !filesBefore.includes(f)
+  )
+  const removedFiles = currentFiles.filter((f) => !generatedFiles.includes(f))
   if (addedFiles.length > 0 || removedFiles.length > 0) {
     let text = ''
     const as = addedFiles.length > 1 ? 's' : ''
