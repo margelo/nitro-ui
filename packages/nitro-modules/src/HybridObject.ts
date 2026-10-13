@@ -19,9 +19,9 @@ export interface SwiftHybridObjectImplementation {
  */
 export interface CppHybridObjectImplementation {
   /**
-   * The full namespace containing the implementation class.
-   * Nitro does not add a namespace prefix.
-   * @example ["margelo", "nitro", "image"]
+   * The implementation's sub-namespace, relative to `margelo::nitro`, like `cxxNamespace` in nitro.json.
+   * Nitro adds the `margelo::nitro` prefix. An empty array selects that base namespace.
+   * @example ["image"] // margelo::nitro::image
    */
   namespace: string[]
   /**
@@ -41,8 +41,9 @@ export interface CppHybridObjectImplementation {
  */
 export interface KotlinHybridObjectImplementation {
   /**
-   * The package containing the implementation class, split into its segments.
-   * @example ["com", "margelo", "nitro", "image"]
+   * The implementation's sub-package, relative to `com.margelo.nitro`, like `androidNamespace` in nitro.json.
+   * Nitro adds the `com.margelo.nitro` prefix. An empty array selects that base package.
+   * @example ["image"] // com.margelo.nitro.image
    */
   package: string[]
   /**

@@ -1,14 +1,12 @@
 import chalk from 'chalk'
 import { readUserConfig } from './getConfig.js'
+import { ANDROID_BASE_NAMESPACE, CXX_BASE_NAMESPACE } from './namespaces.js'
 import type {
   AutolinkingAndroidImplementation,
   AutolinkingIOSImplementation,
   AutolinkingPlatformImplementation,
   NitroUserConfig,
 } from './NitroUserConfig.js'
-
-const CXX_BASE_NAMESPACE = ['margelo', 'nitro']
-const ANDROID_BASE_NAMESPACE = ['com', 'margelo', 'nitro']
 
 /**
  * Represents the properly parsed `nitro.json` config of the current executing directory.

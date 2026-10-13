@@ -3,6 +3,7 @@ import { Node } from 'ts-morph'
 import { z } from 'zod'
 import { getDirectBaseTypes } from './utils.js'
 import { getHybridObjectDecoratorOptions } from './getHybridObjectDecoratorOptions.js'
+import { ANDROID_BASE_NAMESPACE, CXX_BASE_NAMESPACE } from './config/namespaces.js'
 
 const platformSchema = z.enum(['ios', 'android'])
 export type Platform = z.infer<typeof platformSchema>
@@ -28,12 +29,16 @@ const cppIncludeSchema = z.string().refine(
   'Use a complete C++ include, such as <Library/HybridImage.hpp> or "HybridImage.hpp".'
 )
 const cppImplementationSchema = z.strictObject({
-  namespace: z.array(nativeNameSchema),
+  namespace: z
+    .array(nativeNameSchema)
+    .transform((namespace) => [...CXX_BASE_NAMESPACE, ...namespace]),
   include: cppIncludeSchema,
   className: nativeNameSchema,
 })
 const kotlinImplementationSchema = z.strictObject({
-  package: z.array(nativeNameSchema).min(1),
+  package: z
+    .array(nativeNameSchema)
+    .transform((subpackage) => [...ANDROID_BASE_NAMESPACE, ...subpackage]),
   className: nativeNameSchema,
 })
 

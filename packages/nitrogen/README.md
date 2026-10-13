@@ -48,6 +48,6 @@ export declare class Image extends HybridObject {
 }
 ```
 
-Swift implementations use `{ module, className }`, C++ uses `{ namespace, include, className }`, and Kotlin uses `{ package, className }`. Namespace and package are arrays of segments. C++ headers include delimiters, such as `'<MyModule/HybridImage.hpp>'` or `'"HybridImage.hpp"'`.
+Swift implementations use `{ module, className }`, C++ uses `{ namespace, include, className }`, and Kotlin uses `{ package, className }`. Namespace and package are arrays of segments relative to `margelo::nitro` and `com.margelo.nitro`, respectively, just like the settings in `nitro.json`. For example, `['image']` selects `margelo::nitro::image` in C++ or `com.margelo.nitro.image` in Kotlin; an empty array selects the base namespace or package. C++ headers include delimiters, such as `'<MyModule/HybridImage.hpp>'` or `'"HybridImage.hpp"'`.
 
 Choose `implementation` or `allowMultipleImplementations: true` for each platform. `allowInheritance` defaults to `false`; inheritable bases must use `allowMultipleImplementations: true`. The generic `HybridObject<{ ... }>` platform argument is no longer supported. Ordinary interfaces remain supported as data types.
