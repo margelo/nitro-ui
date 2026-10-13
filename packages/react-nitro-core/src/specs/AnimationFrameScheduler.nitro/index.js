@@ -7,12 +7,10 @@
 
 const { NitroModules } = require('nitro-modules')
 
-const hybrids = {
+module.exports = {
   get AnimationFrameScheduler() {
     const value = NitroModules.getHybridClass("AnimationFrameScheduler")
-    Object.defineProperty(hybrids, "AnimationFrameScheduler", { value, enumerable: true })
+    Object.defineProperty(module.exports, "AnimationFrameScheduler", { value: value, enumerable: true })
     return value
   }
 }
-
-module.exports = hybrids

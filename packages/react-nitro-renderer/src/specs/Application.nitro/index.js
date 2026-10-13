@@ -7,12 +7,10 @@
 
 const { NitroModules } = require('nitro-modules')
 
-const hybrids = {
+module.exports = {
   get Application() {
     const value = NitroModules.getHybridClass("Application")
-    Object.defineProperty(hybrids, "Application", { value, enumerable: true })
+    Object.defineProperty(module.exports, "Application", { value: value, enumerable: true })
     return value
   }
 }
-
-module.exports = hybrids

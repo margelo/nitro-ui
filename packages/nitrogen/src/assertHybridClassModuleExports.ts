@@ -1,4 +1,4 @@
-import { Node, SymbolFlags, SyntaxKind, type SourceFile } from 'ts-morph'
+import { Node, SymbolFlags, type SourceFile } from 'ts-morph'
 
 interface HybridClassModuleExportsOptions {
   sourceFile: SourceFile
@@ -10,65 +10,42 @@ export function assertHybridClassModuleExports({
   sourceFile,
   classNames,
 }: HybridClassModuleExportsOptions): void {
-  const generatedClasses = new Set(classNames)
-  for (const statement of sourceFile.getStatements()) {
-    const location = `${sourceFile.getBaseName()}:${statement.getStartLineNumber()}`
-    if (Node.isExportDeclaration(statement)) {
-      if (statement.isTypeOnly()) continue
-      const namedExports = statement.getNamedExports()
-      if (
-        namedExports.length > 0 &&
-        namedExports.every((entry) => entry.isTypeOnly())
-      ) {
-        continue
-      }
-      if (namedExports.length === 0 && !statement.hasModuleSpecifier()) continue
-      throw new Error(
-        `${location}: Export clauses in .nitro.d.ts specs must be type-only. Use export type for referenced types, and export HybridObject classes directly with export declare class.`
-      )
+  const valueExport = sourceFile.getExportDeclarations().find((declaration) => {
+    if (declaration.isTypeOnly()) return false
+    const namedExports = declaration.getNamedExports()
+    if (namedExports.length > 0) {
+      return namedExports.some((entry) => !entry.isTypeOnly())
     }
-    if (Node.isExportAssignment(statement)) {
-      throw new Error(
-        `${location}: HybridObject modules do not support default exports or export assignments. Use named export declare class declarations.`
-      )
-    }
-    if (
-      !Node.isModifierable(statement) ||
-      !statement.hasModifier(SyntaxKind.ExportKeyword)
-    ) {
-      continue
-    }
-    if (
-      Node.isInterfaceDeclaration(statement) ||
-      Node.isTypeAliasDeclaration(statement)
-    ) {
-      continue
-    }
-    if (Node.isClassDeclaration(statement) && !statement.isDefaultExport()) {
-      const name = statement.getName()
-      if (name != null && generatedClasses.has(name)) continue
-    }
+    return declaration.hasModuleSpecifier()
+  })
+  const unsupportedExport = valueExport ?? sourceFile.getExportAssignments()[0]
+  if (unsupportedExport != null) {
+    const location = `${sourceFile.getBaseName()}:${unsupportedExport.getStartLineNumber()}`
     throw new Error(
-      `${location}: This export has no generated runtime implementation. Only HybridObject classes can be exported as values from a .nitro.d.ts spec. Move enums, constants, functions, and other runtime code to an ordinary .ts file.`
+      `${location}: Export HybridObject classes directly with \`export declare class\`, and use \`export type\` for referenced types. Other value exports have no generated runtime implementation.`
     )
   }
 
-  // Ambient declarations can be exported implicitly without an export keyword.
   for (const symbol of sourceFile.getExportSymbols()) {
-    if ((symbol.getFlags() & SymbolFlags.Value) === 0) continue
-    for (const declaration of symbol.getDeclarations()) {
-      if (declaration.getSourceFile() !== sourceFile) continue
-      if (Node.isInterfaceDeclaration(declaration)) continue
-      if (
-        Node.isClassDeclaration(declaration) &&
-        generatedClasses.has(symbol.getName())
-      ) {
-        continue
-      }
-      const location = `${sourceFile.getBaseName()}:${declaration.getStartLineNumber()}`
-      throw new Error(
-        `${location}: ${symbol.getName()} is exported as a value by this declaration file but has no generated runtime implementation. Only HybridObject classes can be exported as values from a .nitro.d.ts spec. Move other value declarations to an ordinary .ts file.`
-      )
+    const valueFlags = symbol.getFlags() & SymbolFlags.Value
+    const declarations = symbol.getDeclarations()
+    if (valueFlags === 0 && !declarations.some(Node.isImportEqualsDeclaration)) {
+      continue
     }
+    if (
+      valueFlags === SymbolFlags.Class &&
+      classNames.includes(symbol.getName())
+    ) {
+      continue
+    }
+    const declaration = declarations.find(
+      (entry) => entry.getSourceFile() === sourceFile
+    )
+    // Type-only export stars can expose external value symbols to the checker.
+    if (declaration == null) continue
+    const location = `${sourceFile.getBaseName()}:${declaration.getStartLineNumber()}`
+    throw new Error(
+      `${location}: ${symbol.getName()} has no generated runtime implementation. Move other value declarations to an ordinary .ts file.`
+    )
   }
 }

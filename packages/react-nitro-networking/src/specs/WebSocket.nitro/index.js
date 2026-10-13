@@ -7,12 +7,10 @@
 
 const { NitroModules } = require('nitro-modules')
 
-const hybrids = {
+module.exports = {
   get WebSocket() {
     const value = NitroModules.getHybridClass("WebSocket")
-    Object.defineProperty(hybrids, "WebSocket", { value, enumerable: true })
+    Object.defineProperty(module.exports, "WebSocket", { value: value, enumerable: true })
     return value
   }
 }
-
-module.exports = hybrids

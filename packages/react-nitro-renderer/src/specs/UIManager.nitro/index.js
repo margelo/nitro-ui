@@ -7,12 +7,10 @@
 
 const { NitroModules } = require('nitro-modules')
 
-const hybrids = {
+module.exports = {
   get UIManager() {
     const value = NitroModules.getHybridClass("UIManager")
-    Object.defineProperty(hybrids, "UIManager", { value, enumerable: true })
+    Object.defineProperty(module.exports, "UIManager", { value: value, enumerable: true })
     return value
   }
 }
-
-module.exports = hybrids
