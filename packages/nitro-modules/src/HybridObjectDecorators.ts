@@ -1,4 +1,4 @@
-import type { HybridObjectPlatformOptions } from './HybridObject'
+import type { HybridObjectPlatformOptions } from './HybridObjectPlatformOptions'
 
 // A full ClassDecoratorContext requires a public constructor. Specs can also
 // have protected or private constructors, so only constrain the decorator kind.
