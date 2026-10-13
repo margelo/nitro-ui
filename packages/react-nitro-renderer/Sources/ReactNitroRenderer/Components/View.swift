@@ -26,11 +26,11 @@ public extension View {
   
   var backgroundColor: Double? {
     guard let color = view.backgroundColor else {
-      return 0
+      return nil
     }
     let resolved = color.resolvedColor(with: view.traitCollection)
     guard let rgba = resolved.rgba else {
-      return 0
+      return nil
     }
     return Double(rgba)
   }
@@ -53,11 +53,11 @@ public extension View {
   
   var borderColor: Double? {
     guard let color = view.layer.borderColor else {
-      return 0
+      return nil
     }
     let uiColor = UIColor(cgColor: color)
     guard let rgba = uiColor.rgba else {
-      return 0
+      return nil
     }
     return Double(rgba)
   }
