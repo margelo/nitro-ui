@@ -27,10 +27,11 @@ public extension HybridViewControllerSpec_protocol {
 }
 
 /// See ``HybridViewControllerSpec``
+
 open class HybridViewControllerSpec_base {
   private weak var cxxWrapper: HybridViewControllerSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridViewControllerSpec_cxx {
+  public final func getCxxWrapper() -> HybridViewControllerSpec_cxx {
   #if DEBUG
     guard self is any HybridViewControllerSpec else {
       fatalError("`self` is not a `HybridViewControllerSpec`! Did you accidentally inherit from `HybridViewControllerSpec_base` instead of `HybridViewControllerSpec`?")

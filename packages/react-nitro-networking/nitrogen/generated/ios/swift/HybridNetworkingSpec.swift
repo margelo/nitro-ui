@@ -24,10 +24,11 @@ public extension HybridNetworkingSpec_protocol {
 }
 
 /// See ``HybridNetworkingSpec``
+
 open class HybridNetworkingSpec_base {
   private weak var cxxWrapper: HybridNetworkingSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridNetworkingSpec_cxx {
+  public final func getCxxWrapper() -> HybridNetworkingSpec_cxx {
   #if DEBUG
     guard self is any HybridNetworkingSpec else {
       fatalError("`self` is not a `HybridNetworkingSpec`! Did you accidentally inherit from `HybridNetworkingSpec_base` instead of `HybridNetworkingSpec`?")

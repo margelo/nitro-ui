@@ -25,7 +25,7 @@ namespace margelo::nitro::renderer {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridViewControllerSpec directly to simplify this structure.
    */
-  class HybridViewControllerSpecSwift : public virtual HybridViewControllerSpec {
+  class HybridViewControllerSpecSwift final : public virtual HybridViewControllerSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();

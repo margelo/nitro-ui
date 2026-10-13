@@ -24,10 +24,11 @@ public extension HybridLabelSpec_protocol {
 }
 
 /// See ``HybridLabelSpec``
+
 open class HybridLabelSpec_base: HybridViewSpec_base {
   private weak var cxxWrapper: HybridLabelSpec_cxx? = nil
   public override init() { super.init() }
-  public override func getCxxWrapper() -> HybridLabelSpec_cxx {
+  public final override func getCxxWrapper() -> HybridLabelSpec_cxx {
   #if DEBUG
     guard self is any HybridLabelSpec else {
       fatalError("`self` is not a `HybridLabelSpec`! Did you accidentally inherit from `HybridLabelSpec_base` instead of `HybridLabelSpec`?")

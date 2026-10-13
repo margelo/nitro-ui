@@ -26,7 +26,7 @@ namespace margelo::nitro::networking {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridWebSocketSpec directly to simplify this structure.
    */
-  class HybridWebSocketSpecSwift : public virtual HybridWebSocketSpec {
+  class HybridWebSocketSpecSwift final : public virtual HybridWebSocketSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();

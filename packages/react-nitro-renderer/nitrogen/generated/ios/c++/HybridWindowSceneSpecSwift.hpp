@@ -25,7 +25,7 @@ namespace margelo::nitro::renderer {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridWindowSceneSpec directly to simplify this structure.
    */
-  class HybridWindowSceneSpecSwift : public virtual HybridWindowSceneSpec {
+  class HybridWindowSceneSpecSwift final : public virtual HybridWindowSceneSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();

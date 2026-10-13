@@ -29,7 +29,7 @@ namespace margelo::nitro::networking {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridNetworkingSpec directly to simplify this structure.
    */
-  class HybridNetworkingSpecSwift : public virtual HybridNetworkingSpec {
+  class HybridNetworkingSpecSwift final : public virtual HybridNetworkingSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();

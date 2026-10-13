@@ -13,7 +13,7 @@ public import ReactNitroRendererAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridUIManagerSpec_cxx {
+public final class HybridUIManagerSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
@@ -24,7 +24,7 @@ open class HybridUIManagerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridUIManagerSpec`.
    */
-  private let __implementation: any HybridUIManagerSpec
+  private let __implementation: HybridUIManagerSpecImplementation
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ open class HybridUIManagerSpec_cxx {
    * Create a new `HybridUIManagerSpec_cxx` that wraps the given `HybridUIManagerSpec`.
    */
   public init(_ implementation: any HybridUIManagerSpec) {
+    guard let implementation = implementation as? HybridUIManagerSpecImplementation else {
+      preconditionFailure("UIManager selects ReactNitroRenderer.HybridUIManager as its Swift implementation. Every instance must inherit ReactNitroRenderer.HybridUIManager.")
+    }
     self.__implementation = implementation
 
   }

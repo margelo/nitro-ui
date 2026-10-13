@@ -26,10 +26,11 @@ public extension HybridScreenSpec_protocol {
 }
 
 /// See ``HybridScreenSpec``
+
 open class HybridScreenSpec_base {
   private weak var cxxWrapper: HybridScreenSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridScreenSpec_cxx {
+  public final func getCxxWrapper() -> HybridScreenSpec_cxx {
   #if DEBUG
     guard self is any HybridScreenSpec else {
       fatalError("`self` is not a `HybridScreenSpec`! Did you accidentally inherit from `HybridScreenSpec_base` instead of `HybridScreenSpec`?")

@@ -24,10 +24,11 @@ public extension HybridWindowSpec_protocol {
 }
 
 /// See ``HybridWindowSpec``
+
 open class HybridWindowSpec_base {
   private weak var cxxWrapper: HybridWindowSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridWindowSpec_cxx {
+  public final func getCxxWrapper() -> HybridWindowSpec_cxx {
   #if DEBUG
     guard self is any HybridWindowSpec else {
       fatalError("`self` is not a `HybridWindowSpec`! Did you accidentally inherit from `HybridWindowSpec_base` instead of `HybridWindowSpec`?")

@@ -13,7 +13,7 @@ public import ReactNitroCoreAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridTimersSpec_cxx {
+public final class HybridTimersSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::core::swift_bridge`)
    * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
@@ -24,7 +24,7 @@ open class HybridTimersSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridTimersSpec`.
    */
-  private let __implementation: any HybridTimersSpec
+  private let __implementation: HybridTimersSpecImplementation
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ open class HybridTimersSpec_cxx {
    * Create a new `HybridTimersSpec_cxx` that wraps the given `HybridTimersSpec`.
    */
   public init(_ implementation: any HybridTimersSpec) {
+    guard let implementation = implementation as? HybridTimersSpecImplementation else {
+      preconditionFailure("Timers selects ReactNitroCore.HybridTimers as its Swift implementation. Every instance must inherit ReactNitroCore.HybridTimers.")
+    }
     self.__implementation = implementation
 
   }

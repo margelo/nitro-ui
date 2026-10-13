@@ -13,7 +13,7 @@ public import ReactNitroRendererAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
+public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.
@@ -24,7 +24,7 @@ open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridLabelSpec`.
    */
-  private let __implementation: any HybridLabelSpec
+  private let __implementation: HybridLabelSpecImplementation
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
    * Create a new `HybridLabelSpec_cxx` that wraps the given `HybridLabelSpec`.
    */
   public init(_ implementation: any HybridLabelSpec) {
+    guard let implementation = implementation as? HybridLabelSpecImplementation else {
+      preconditionFailure("Label selects ReactNitroRenderer.HybridLabel as its Swift implementation. Every instance must inherit ReactNitroRenderer.HybridLabel.")
+    }
     self.__implementation = implementation
     super.init(implementation)
   }

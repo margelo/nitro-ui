@@ -13,7 +13,7 @@ public import ReactNitroCoreAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridLoggerSpec_cxx {
+public final class HybridLoggerSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::core::swift_bridge`)
    * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
@@ -24,7 +24,7 @@ open class HybridLoggerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridLoggerSpec`.
    */
-  private let __implementation: any HybridLoggerSpec
+  private let __implementation: HybridLoggerSpecImplementation
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ open class HybridLoggerSpec_cxx {
    * Create a new `HybridLoggerSpec_cxx` that wraps the given `HybridLoggerSpec`.
    */
   public init(_ implementation: any HybridLoggerSpec) {
+    guard let implementation = implementation as? HybridLoggerSpecImplementation else {
+      preconditionFailure("Logger selects ReactNitroCore.HybridLogger as its Swift implementation. Every instance must inherit ReactNitroCore.HybridLogger.")
+    }
     self.__implementation = implementation
 
   }

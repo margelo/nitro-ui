@@ -13,7 +13,7 @@ public import ReactNitroRendererAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridScreenSpec_cxx {
+public final class HybridScreenSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::renderer::swift_bridge`)
    * from `ReactNitroRenderer-Swift-Cxx-Bridge.hpp`.

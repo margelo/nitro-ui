@@ -13,7 +13,7 @@ public import ReactNitroCoreAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridAnimationFrameSchedulerSpec_cxx {
+public final class HybridAnimationFrameSchedulerSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::core::swift_bridge`)
    * from `ReactNitroCore-Swift-Cxx-Bridge.hpp`.
@@ -24,7 +24,7 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridAnimationFrameSchedulerSpec`.
    */
-  private let __implementation: any HybridAnimationFrameSchedulerSpec
+  private let __implementation: HybridAnimationFrameSchedulerSpecImplementation
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ open class HybridAnimationFrameSchedulerSpec_cxx {
    * Create a new `HybridAnimationFrameSchedulerSpec_cxx` that wraps the given `HybridAnimationFrameSchedulerSpec`.
    */
   public init(_ implementation: any HybridAnimationFrameSchedulerSpec) {
+    guard let implementation = implementation as? HybridAnimationFrameSchedulerSpecImplementation else {
+      preconditionFailure("AnimationFrameScheduler selects ReactNitroCore.HybridAnimationFrameScheduler as its Swift implementation. Every instance must inherit ReactNitroCore.HybridAnimationFrameScheduler.")
+    }
     self.__implementation = implementation
 
   }

@@ -30,6 +30,7 @@ public extension HybridViewSpec_protocol {
 }
 
 /// See ``HybridViewSpec``
+
 open class HybridViewSpec_base {
   private weak var cxxWrapper: HybridViewSpec_cxx? = nil
   public init() { }

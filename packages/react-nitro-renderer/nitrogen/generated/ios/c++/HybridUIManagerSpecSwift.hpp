@@ -25,7 +25,7 @@ namespace margelo::nitro::renderer {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridUIManagerSpec directly to simplify this structure.
    */
-  class HybridUIManagerSpecSwift : public virtual HybridUIManagerSpec {
+  class HybridUIManagerSpecSwift final : public virtual HybridUIManagerSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();

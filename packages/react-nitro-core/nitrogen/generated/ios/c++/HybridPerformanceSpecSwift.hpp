@@ -25,7 +25,7 @@ namespace margelo::nitro::core {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridPerformanceSpec directly to simplify this structure.
    */
-  class HybridPerformanceSpecSwift : public virtual HybridPerformanceSpec {
+  class HybridPerformanceSpecSwift final : public virtual HybridPerformanceSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();

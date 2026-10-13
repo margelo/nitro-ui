@@ -24,10 +24,11 @@ public extension HybridPerformanceSpec_protocol {
 }
 
 /// See ``HybridPerformanceSpec``
+
 open class HybridPerformanceSpec_base {
   private weak var cxxWrapper: HybridPerformanceSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridPerformanceSpec_cxx {
+  public final func getCxxWrapper() -> HybridPerformanceSpec_cxx {
   #if DEBUG
     guard self is any HybridPerformanceSpec else {
       fatalError("`self` is not a `HybridPerformanceSpec`! Did you accidentally inherit from `HybridPerformanceSpec_base` instead of `HybridPerformanceSpec`?")

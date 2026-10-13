@@ -13,7 +13,7 @@ public import ReactNitroNetworkingAppleCxx
  * In C++, we cannot use Swift protocols - so we need to wrap it in a class to make it strongly defined.
  */
 @_expose(Cxx)
-open class HybridResponseSpec_cxx {
+public final class HybridResponseSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::swift_bridge`)
    * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
@@ -24,7 +24,7 @@ open class HybridResponseSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridResponseSpec`.
    */
-  private let __implementation: any HybridResponseSpec
+  private let __implementation: HybridResponseSpecImplementation
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ open class HybridResponseSpec_cxx {
    * Create a new `HybridResponseSpec_cxx` that wraps the given `HybridResponseSpec`.
    */
   public init(_ implementation: any HybridResponseSpec) {
+    guard let implementation = implementation as? HybridResponseSpecImplementation else {
+      preconditionFailure("Response selects ReactNitroNetworking.HybridResponse as its Swift implementation. Every instance must inherit ReactNitroNetworking.HybridResponse.")
+    }
     self.__implementation = implementation
 
   }

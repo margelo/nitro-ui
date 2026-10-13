@@ -25,10 +25,11 @@ public extension HybridUIManagerSpec_protocol {
 }
 
 /// See ``HybridUIManagerSpec``
+
 open class HybridUIManagerSpec_base {
   private weak var cxxWrapper: HybridUIManagerSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridUIManagerSpec_cxx {
+  public final func getCxxWrapper() -> HybridUIManagerSpec_cxx {
   #if DEBUG
     guard self is any HybridUIManagerSpec else {
       fatalError("`self` is not a `HybridUIManagerSpec`! Did you accidentally inherit from `HybridUIManagerSpec_base` instead of `HybridUIManagerSpec`?")

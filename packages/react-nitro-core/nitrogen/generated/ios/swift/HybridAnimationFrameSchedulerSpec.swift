@@ -25,10 +25,11 @@ public extension HybridAnimationFrameSchedulerSpec_protocol {
 }
 
 /// See ``HybridAnimationFrameSchedulerSpec``
+
 open class HybridAnimationFrameSchedulerSpec_base {
   private weak var cxxWrapper: HybridAnimationFrameSchedulerSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridAnimationFrameSchedulerSpec_cxx {
+  public final func getCxxWrapper() -> HybridAnimationFrameSchedulerSpec_cxx {
   #if DEBUG
     guard self is any HybridAnimationFrameSchedulerSpec else {
       fatalError("`self` is not a `HybridAnimationFrameSchedulerSpec`! Did you accidentally inherit from `HybridAnimationFrameSchedulerSpec_base` instead of `HybridAnimationFrameSchedulerSpec`?")

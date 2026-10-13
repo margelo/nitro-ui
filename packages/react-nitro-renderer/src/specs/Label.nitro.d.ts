@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-modules'
+import { iOS } from 'nitro-modules'
 import type { View } from './View.nitro'
 
 @iOS({

@@ -29,10 +29,11 @@ public extension HybridWebSocketSpec_protocol {
 }
 
 /// See ``HybridWebSocketSpec``
+
 open class HybridWebSocketSpec_base {
   private weak var cxxWrapper: HybridWebSocketSpec_cxx? = nil
   public init() { }
-  public func getCxxWrapper() -> HybridWebSocketSpec_cxx {
+  public final func getCxxWrapper() -> HybridWebSocketSpec_cxx {
   #if DEBUG
     guard self is any HybridWebSocketSpec else {
       fatalError("`self` is not a `HybridWebSocketSpec`! Did you accidentally inherit from `HybridWebSocketSpec_base` instead of `HybridWebSocketSpec`?")

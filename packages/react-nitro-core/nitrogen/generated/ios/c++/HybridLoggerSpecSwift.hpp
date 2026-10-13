@@ -25,7 +25,7 @@ namespace margelo::nitro::core {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridLoggerSpec directly to simplify this structure.
    */
-  class HybridLoggerSpecSwift : public virtual HybridLoggerSpec {
+  class HybridLoggerSpecSwift final : public virtual HybridLoggerSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
       static const std::shared_ptr<const Prototype>& get();
