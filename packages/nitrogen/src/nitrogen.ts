@@ -1,5 +1,5 @@
 import { Project } from 'ts-morph'
-import { mkdir, readdir, rename, writeFile as writeTextFile } from 'fs/promises'
+import { mkdir } from 'fs/promises'
 import {
   isSomeHybridObject,
   isHybridView,
@@ -10,12 +10,7 @@ import {
 import { generatePlatformFiles } from './createPlatformSpec.js'
 import path from 'path'
 import { prettifyDirectory } from './prettifyDirectory.js'
-import {
-  capitalizeName,
-  deduplicateFiles,
-  errorToString,
-  indent,
-} from './utils.js'
+import { capitalizeName, deduplicateFiles, errorToString } from './utils.js'
 import { writeFile } from './writeFile.js'
 import chalk from 'chalk'
 import { groupByPlatform, type SourceFile } from './syntax/SourceFile.js'
@@ -26,11 +21,8 @@ import type { Autolinking } from './autolinking/Autolinking.js'
 import { createGitAttributes } from './createGitAttributes.js'
 import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
-import {
-  createHybridClassExports,
-  type HybridClassModule,
-} from './createHybridClassExports.js'
-import { cleanupHybridClassDirectories } from './cleanupHybridClassDirectories.js'
+import type { HybridClassModule } from './createHybridClassExports.js'
+import { createHybridClassModules } from './createHybridClassModules.js'
 import { assertHybridClassModuleExports } from './assertHybridClassModuleExports.js'
 
 interface NitrogenOptions {
@@ -50,7 +42,7 @@ export async function runNitrogen({
 }: NitrogenOptions): Promise<NitrogenResult> {
   let targetSpecs = 0
   let generatedSpecs = 0
-  let generationFailed = false
+  const generationErrors: Error[] = []
 
   // Create the TS project
   const project = new Project({
@@ -103,19 +95,6 @@ export async function runNitrogen({
     )
   }
 
-  // Clean up orphaned runtimes even when the last spec has been removed.
-  if (project.getSourceFiles().length === 0) {
-    await cleanupHybridClassDirectories({ baseDirectory, ignorePaths })
-    const searchDir = prettifyDirectory(
-      path.join(path.resolve(baseDirectory), '**', '*.nitro.d.ts')
-    )
-    throw new Error(
-      `Nitrogen didn't find any spec files in ${chalk.underline(searchDir)}. ` +
-        `To create a Nitro Module, create a TypeScript declaration file with the "${chalk.underline('.nitro.d.ts')}" suffix ` +
-        'and export a declared class that extends HybridObject.'
-    )
-  }
-
   const program = project.getProgram()
   const diagnostics = project.getSourceFiles().flatMap((sourceFile) => [
     ...program.getSyntacticDiagnostics(sourceFile),
@@ -136,7 +115,7 @@ export async function runNitrogen({
   for (const sourceFile of project.getSourceFiles()) {
     Logger.info(`⏳  Parsing ${sourceFile.getBaseName()}...`)
 
-    const startedWithSpecs = generatedSpecs
+    const specsBeforeFile = targetSpecs
     const classNames: string[] = []
 
     for (const declaration of sourceFile.getInterfaces()) {
@@ -160,6 +139,7 @@ export async function runNitrogen({
         if (!isSomeHybridObject(declaration.getType())) {
           continue
         }
+        targetSpecs++
         const platformSpec = getHybridObjectPlatforms(declaration)
 
         const allPlatforms: Platform[] = ['ios', 'android']
@@ -172,8 +152,6 @@ export async function runNitrogen({
               `Add \`@iOS(...)\` or \`@Android(...)\` to the declared class.`
           )
         }
-
-        targetSpecs++
 
         Logger.info(
           `    ⚙️   Generating specs for HybridObject "${chalk.bold(typeName)}"...`
@@ -234,70 +212,36 @@ export async function runNitrogen({
         classNames.push(typeName)
         generatedSpecs++
       } catch (error) {
-        generationFailed = true
-        const message = indent(errorToString(error), '    ')
-        Logger.error(
-          chalk.redBright(
-            `        ❌  Failed to generate spec for ${typeName}! ${message}`
+        const location = `${sourceFile.getFilePath()}:${declaration.getStartLineNumber()}`
+        generationErrors.push(
+          new Error(
+            `${location}: Failed to generate ${typeName}: ${errorToString(error)}`,
+            { cause: error }
           )
         )
-        process.exitCode = 1
       }
     }
 
     classModules.push({ sourceFile: sourceFile.getFilePath(), classNames })
 
-    if (generatedSpecs === startedWithSpecs) {
-      throw new Error(
-        `${sourceFile.getBaseName()}: No HybridObject specs found. Export a declared HybridObject class, or remove the .nitro suffix from this file.`
+    if (targetSpecs === specsBeforeFile) {
+      generationErrors.push(
+        new Error(
+          `${sourceFile.getFilePath()}: No HybridObject specs found. Export a declared HybridObject class, or remove the .nitro suffix from this file.`
+        )
       )
     }
   }
 
-  if (generationFailed || generatedSpecs !== targetSpecs) {
-    throw new Error(
-      'Nitrogen could not generate every HybridObject. Fix the spec errors before rebuilding native bindings.'
-    )
+  if (generationErrors.length > 0) {
+    const messages = generationErrors.map((error) => error.message)
+    throw new AggregateError(generationErrors, messages.join('\n'))
   }
 
   for (const module of classModules) {
     const sourceFile = project.getSourceFileOrThrow(module.sourceFile)
     assertHybridClassModuleExports({ sourceFile, classNames: module.classNames })
   }
-  const javascriptModules = createHybridClassExports(classModules)
-  const markAsGenerated = NitroConfig.current.getGitAttributesGeneratedFlag()
-  for (const module of javascriptModules) {
-    const parentDirectory = path.dirname(module.directory)
-    const directoryName = path.basename(module.directory)
-    const existingDirectories = await readdir(parentDirectory, {
-      withFileTypes: true,
-    })
-    const existingDirectory = existingDirectories.find(
-      (entry) =>
-        entry.isDirectory() &&
-        entry.name !== directoryName &&
-        entry.name.toLowerCase() === directoryName.toLowerCase()
-    )
-    if (existingDirectory != null) {
-      // Adopt the requested casing before writing on case-insensitive filesystems.
-      await rename(
-        path.join(parentDirectory, existingDirectory.name),
-        module.directory
-      )
-    }
-    await mkdir(module.directory, { recursive: true })
-    for (const file of module.files) {
-      const filePath = path.join(module.directory, file.name)
-      await writeTextFile(filePath, [file.content, ''].join('\n'))
-      filesAfter.push(filePath)
-    }
-    const attributesFile = await createGitAttributes(
-      markAsGenerated,
-      module.directory
-    )
-    filesAfter.push(attributesFile)
-  }
-
   // Autolinking
   Logger.info(`⛓️   Setting up build configs for autolinking...`)
 
@@ -324,16 +268,34 @@ export async function runNitrogen({
     }
   }
 
+  const javascriptFiles = await createHybridClassModules({
+    modules: classModules,
+    baseDirectory,
+    ignorePaths,
+  })
+  filesAfter.push(...javascriptFiles)
+
+  // An empty project still reaches module cleanup when its last spec is removed.
+  if (specPaths.length === 0) {
+    const searchDir = prettifyDirectory(
+      path.join(path.resolve(baseDirectory), '**', '*.nitro.d.ts')
+    )
+    throw new Error(
+      `Nitrogen didn't find any spec files in ${chalk.underline(searchDir)}. ` +
+        `To create a Nitro Module, create a TypeScript declaration file with the "${chalk.underline('.nitro.d.ts')}" suffix ` +
+        'and export a declared class that extends HybridObject.'
+    )
+  }
+
   try {
     // write a .gitattributes file
     await mkdir(outputDirectory, { recursive: true })
+    const markAsGenerated = NitroConfig.current.getGitAttributesGeneratedFlag()
     const file = await createGitAttributes(markAsGenerated, outputDirectory)
     filesAfter.push(file)
   } catch {
     Logger.error(`❌  Failed to write ${chalk.dim(`.gitattributes`)}!`)
   }
-
-  await cleanupHybridClassDirectories({ baseDirectory, ignorePaths })
 
   return {
     generatedFiles: filesAfter,
