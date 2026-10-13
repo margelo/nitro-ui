@@ -5,11 +5,11 @@ internal import yoga
 final class HybridLabel: HybridLabelSpec {
   typealias AllowedChildrenType = Never
 
-  let view: UILabel
+  let view: LabelView
   let yogaNode: YGNode
 
   override init() {
-    let label = UILabel()
+    let label = LabelView()
     view = label
     
     yogaNode = YGNode(measure: { width, widthMode, height, heightMode in
@@ -40,6 +40,27 @@ final class HybridLabel: HybridLabelSpec {
     })
     super.init()
   }
+
+  func setFrame(frame: Frame) throws {
+    // setFrame gets called when we are done calculating the layout
+    // For the text content we have to consider any insets, which we are applying here
+    let top = contentInset(for: .top)
+    let left = contentInset(for: .left)
+    let bottom = contentInset(for: .bottom)
+    let right = contentInset(for: .right)
+    view.contentInsets = UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
+    view.frame = CGRect(x: frame.x,
+                        y: frame.y,
+                        width: frame.width,
+                        height: frame.height)
+  }
+
+  private func contentInset(for edge: YGEdge) -> CGFloat {
+    let border = YGNodeLayoutGetBorder(yogaNode.ref, edge)
+    let padding = YGNodeLayoutGetPadding(yogaNode.ref, edge)
+    let inset = border + padding
+    return CGFloat(inset)
+  }
   
   var text: String? {
     get {
@@ -50,5 +71,19 @@ final class HybridLabel: HybridLabelSpec {
       view.text = newValue
       YGNodeMarkDirty(yogaNode.ref)
     }
+  }
+}
+
+final class LabelView: UILabel {
+  var contentInsets: UIEdgeInsets = .zero {
+    didSet {
+      guard contentInsets != oldValue else { return }
+      setNeedsDisplay()
+    }
+  }
+
+  override func drawText(in rect: CGRect) {
+    let contentRect = rect.inset(by: contentInsets)
+    super.drawText(in: contentRect)
   }
 }
