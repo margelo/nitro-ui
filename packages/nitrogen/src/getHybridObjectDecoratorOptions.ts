@@ -1,7 +1,4 @@
-import fs from 'fs'
-import path from 'path'
-import { Node, SyntaxKind, type Decorator } from 'ts-morph'
-import { z } from 'zod'
+import { Node, SyntaxKind, type ClassDeclaration, type Decorator } from 'ts-morph'
 import type { Platform } from './getPlatformSpecs.js'
 
 type LiteralValue = string | boolean | LiteralValue[] | LiteralOptions
@@ -10,66 +7,22 @@ interface LiteralOptions {
 }
 type DecoratorOptions = Partial<Record<Platform, LiteralOptions>>
 
-const packageSchema = z.object({ name: z.string() })
-const packageOwners = new Map<string, boolean>()
-const optionNames = new Set([
-  'language',
-  'implementation',
-  'allowInheritance',
-  'allowMultipleImplementations',
-])
-
-export function belongsToNitroModules(declaration: Node): boolean {
-  const sourcePath = declaration.getSourceFile().getFilePath()
-  const cached = packageOwners.get(sourcePath)
-  if (cached != null) return cached
-
-  let directory = path.dirname(sourcePath)
-  while (true) {
-    const packagePath = path.join(directory, 'package.json')
-    if (fs.existsSync(packagePath)) {
-      const json: unknown = JSON.parse(fs.readFileSync(packagePath, 'utf8'))
-      const parsed = packageSchema.safeParse(json)
-      const isNitroModules =
-        parsed.success && parsed.data.name === 'nitro-modules'
-      packageOwners.set(sourcePath, isNitroModules)
-      return isNitroModules
-    }
-    const parent = path.dirname(directory)
-    if (parent === directory) {
-      packageOwners.set(sourcePath, false)
-      return false
-    }
-    directory = parent
-  }
-}
-
-function getDecoratorPlatform(decorator: Decorator): Platform | undefined {
+function getDecoratorPlatform(decorator: Decorator, name: string): Platform {
   const expression =
     decorator.getCallExpression()?.getExpression() ?? decorator.getExpression()
   let symbol = expression.getSymbol()
   if (symbol?.isAlias()) symbol = symbol.getAliasedSymbol()
-  if (symbol == null) return undefined
-
-  let platform: Platform
-  switch (symbol.getName()) {
+  const decoratorName = symbol?.getName() ?? decorator.getName()
+  switch (decoratorName) {
     case 'iOS':
-      platform = 'ios'
-      break
+      return 'ios'
     case 'Android':
-      platform = 'android'
-      break
+      return 'android'
     default:
-      return undefined
+      throw new Error(
+        `${name}: Unsupported decorator \`@${decorator.getName()}(...)\`. Use \`@iOS(...)\` or \`@Android(...)\`.`
+      )
   }
-  const isNativeDecorator = symbol
-    .getDeclarations()
-    .some(
-      (declaration) =>
-        Node.isFunctionDeclaration(declaration) &&
-        belongsToNitroModules(declaration)
-    )
-  return isNativeDecorator ? platform : undefined
 }
 
 function getLiteralValue(node: Node, name: string): LiteralValue {
@@ -134,7 +87,7 @@ function getLiteralOptions(decorator: Decorator, name: string): LiteralOptions {
     !Node.isObjectLiteralExpression(options)
   ) {
     throw new Error(
-      `${name}: Platform decorators require one literal object, for example @iOS({ language: 'swift', implementation: { module: 'MyModule', className: 'Hybrid${name}' } }).`
+      `${name}: \`@iOS(...)\` and \`@Android(...)\` require one literal options object.`
     )
   }
   const result = getLiteralValue(options, name)
@@ -143,18 +96,11 @@ function getLiteralOptions(decorator: Decorator, name: string): LiteralOptions {
       `${name}: Platform decorator options must be a literal object.`
     )
   }
-  for (const propertyName of Object.keys(result)) {
-    if (!optionNames.has(propertyName)) {
-      throw new Error(
-        `${name}: Unknown platform decorator option "${propertyName}". Use language, implementation, allowInheritance or allowMultipleImplementations.`
-      )
-    }
-  }
   return result
 }
 
 export function getHybridObjectDecoratorOptions(
-  declaration: Node,
+  declaration: ClassDeclaration,
   name: string
 ): DecoratorOptions | undefined {
   const decorators = declaration.getDescendantsOfKind(SyntaxKind.Decorator)
@@ -162,20 +108,12 @@ export function getHybridObjectDecoratorOptions(
 
   const result: DecoratorOptions = {}
   for (const decorator of decorators) {
-    if (
-      !Node.isClassDeclaration(declaration) ||
-      decorator.getParent() !== declaration
-    ) {
+    if (decorator.getParent() !== declaration) {
       throw new Error(
         `${name}: Platform decorators are supported only on HybridObject classes, not interfaces or members.`
       )
     }
-    const platform = getDecoratorPlatform(decorator)
-    if (platform == null) {
-      throw new Error(
-        `${name}: Unsupported decorator "${decorator.getName()}". Import iOS or Android from 'nitro-modules'.`
-      )
-    }
+    const platform = getDecoratorPlatform(decorator, name)
     if (result[platform] != null) {
       throw new Error(
         `${name}: Platform ${platform} is configured by more than one decorator.`

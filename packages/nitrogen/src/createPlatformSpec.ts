@@ -2,7 +2,7 @@ import { Node, Scope, Type } from 'ts-morph'
 import type { SourceFile } from './syntax/SourceFile.js'
 import { createCppHybridObject } from './syntax/c++/CppHybridObject.js'
 import {
-  isAnyHybridSubclass,
+  isSomeHybridObject,
   type Platform,
   type HybridObjectPlatformOptions,
   getHybridObjectPlatformsForType,
@@ -150,7 +150,7 @@ function getHybridObjectSpec(
   }
 
   const bases = getDirectBaseTypes(type)
-    .filter((t) => isAnyHybridSubclass(t))
+    .filter((t) => isSomeHybridObject(t))
     .map((baseType) => {
       const baseOptions = getHybridObjectPlatformsForType(baseType)[platform]
       if (baseOptions == null) {
@@ -161,7 +161,7 @@ function getHybridObjectSpec(
       const base = getHybridObjectSpec(baseType, platform, baseOptions)
       if (base.isFinal) {
         throw new Error(
-          `${name}: Cannot extend ${base.name} on ${platform}. Add allowInheritance: true to the base class's platform options.`
+          `${name}: Cannot extend ${base.name} on ${platform}. Use \`allowMultipleImplementations: true\` and \`allowInheritance: true\` on the base class to make it inheritable.`
         )
       }
       if (base.language !== language) {

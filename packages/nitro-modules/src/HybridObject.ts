@@ -1,18 +1,54 @@
+/**
+ * Identifies the concrete Swift class implementing a HybridObject spec.
+ */
 export interface SwiftHybridObjectImplementation {
+  /**
+   * The Swift module containing the implementation class.
+   * @example "NitroImage"
+   */
   module: string
+  /**
+   * The concrete Swift class you wrote to implement this HybridObject spec.
+   * @example "HybridImage"
+   */
   className: string
 }
 
+/**
+ * Identifies the concrete C++ class implementing a HybridObject spec.
+ */
 export interface CppHybridObjectImplementation {
-  /** The full C++ namespace, without an implicit Nitro namespace prefix. */
+  /**
+   * The full namespace containing the implementation class.
+   * Nitro does not add a namespace prefix.
+   * @example ["margelo", "nitro", "image"]
+   */
   namespace: string[]
-  /** A complete include, such as `<Library/HybridPhoto.hpp>` or `"HybridPhoto.hpp"`. */
+  /**
+   * The header declaring the implementation class, including angle brackets or quotes.
+   * @example "<NitroImage/HybridImage.hpp>"
+   */
   include: `<${string}>` | `"${string}"`
+  /**
+   * The concrete C++ class you wrote to implement this HybridObject spec.
+   * @example "HybridImage"
+   */
   className: string
 }
 
+/**
+ * Identifies the concrete Kotlin class implementing a HybridObject spec.
+ */
 export interface KotlinHybridObjectImplementation {
+  /**
+   * The package containing the implementation class, split into its segments.
+   * @example ["com", "margelo", "nitro", "image"]
+   */
   package: string[]
+  /**
+   * The concrete Kotlin class you wrote to implement this HybridObject spec.
+   * @example "HybridImage"
+   */
   className: string
 }
 
@@ -22,23 +58,62 @@ interface HybridObjectImplementations {
   kotlin: KotlinHybridObjectImplementation
 }
 
-/** Selects a platform's language, implementation mode, and spec inheritance. */
+/**
+ * Selects a platform's language, implementation mode, and spec inheritance.
+ *
+ * @example
+ * ```ts
+ * @iOS({
+ *   language: 'swift',
+ *   implementation: { module: 'NitroImage', className: 'HybridImage' },
+ * })
+ * export declare class Image extends HybridObject {
+ *   readonly width: number
+ *   readonly height: number
+ * }
+ * ```
+ */
 export type HybridObjectPlatformOptions<
   Language extends keyof HybridObjectImplementations,
 > = {
-  [L in Language]: { language: L } & (
+  [L in Language]: {
+    /**
+     * The native language used to implement this spec on the selected platform.
+     * @example "swift"
+     */
+    language: L
+  } & (
     | {
-        /** The native class implementing every instance of this spec. */
+        /**
+         * The native class implementing every instance of this spec.
+         * @example { module: "NitroImage", className: "HybridImage" }
+         */
         implementation: HybridObjectImplementations[L]
+        /**
+         * Cannot be combined with a concrete implementation.
+         */
         allowMultipleImplementations?: never
-        /** Concrete Swift and Kotlin implementations cannot be inherited. */
-        allowInheritance?: L extends 'c++' ? boolean : false
+        /**
+         * Specs with a concrete implementation cannot be extended.
+         * Omit this option or set it to false.
+         */
+        allowInheritance?: false
       }
     | {
-        /** Allows different native classes to implement this spec. */
+        /**
+         * Allows different native classes to implement this spec.
+         * @example true
+         */
         allowMultipleImplementations: true
+        /**
+         * Cannot be combined with allowMultipleImplementations.
+         */
         implementation?: never
-        /** Allows other specs to extend this spec on this platform. Defaults to false. */
+        /**
+         * Allows other HybridObject specs to extend this spec on this platform.
+         * Defaults to false.
+         * @example true
+         */
         allowInheritance?: boolean
       }
   )
@@ -56,17 +131,17 @@ export type HybridObjectPlatformOptions<
  *
  * @example
  * ```ts
- * // Photo.nitro.d.ts
+ * // Image.nitro.d.ts
  * @iOS({ language: 'swift', allowMultipleImplementations: true })
- * export declare class Photo extends HybridObject {
+ * export declare class Image extends HybridObject {
  *   readonly width: number
  *   readonly height: number
  *   toArrayBuffer(): ArrayBuffer
  *   saveToFile(path: string): Promise<void>
  * }
  * ```
- * Run Nitrogen to generate the adjacent `Photo.nitro/` runtime directory,
- * then import both the class and its instance type from `./Photo.nitro`.
+ * Run Nitrogen to generate the adjacent `Image.nitro/` runtime directory,
+ * then import both the class and its instance type from `./Image.nitro`.
  */
 export declare abstract class HybridObject {
   protected constructor()

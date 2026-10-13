@@ -1,7 +1,6 @@
 import { Project } from 'ts-morph'
 import {
-  extendsHybridObject,
-  hasHybridObjectBaseDeclaration,
+  isSomeHybridObject,
   isHybridView,
   getHybridObjectPlatforms,
   type Platform,
@@ -129,10 +128,7 @@ export async function runNitrogen({
     const startedWithSpecs = generatedSpecs
 
     for (const declaration of sourceFile.getInterfaces()) {
-      if (
-        extendsHybridObject(declaration.getType(), true) ||
-        hasHybridObjectBaseDeclaration(declaration)
-      ) {
+      if (isSomeHybridObject(declaration.getType())) {
         throw new Error(
           `${declaration.getName()}: HybridObject interfaces are no longer supported. Use export declare class in a .nitro.d.ts spec.`
         )
@@ -149,10 +145,7 @@ export async function runNitrogen({
     for (const declaration of declarations) {
       const typeName = declaration.getName() ?? '<anonymous>'
       try {
-        if (
-          !extendsHybridObject(declaration.getType(), true) &&
-          !hasHybridObjectBaseDeclaration(declaration)
-        ) {
+        if (!isSomeHybridObject(declaration.getType())) {
           continue
         }
         const platformSpec = getHybridObjectPlatforms(declaration)
@@ -164,7 +157,7 @@ export async function runNitrogen({
         if (platforms.length === 0) {
           throw new Error(
             `${typeName} does not declare any platforms - nothing can be generated. ` +
-              `Add @iOS({ language: 'c++', allowMultipleImplementations: true }) or @Android({ ... }) to the declared class.`
+              `Add \`@iOS(...)\` or \`@Android(...)\` to the declared class.`
           )
         }
 

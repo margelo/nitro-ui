@@ -50,4 +50,4 @@ export declare class Image extends HybridObject {
 
 Swift implementations use `{ module, className }`, C++ uses `{ namespace, include, className }`, and Kotlin uses `{ package, className }`. Namespace and package are arrays of segments. C++ headers include delimiters, such as `'<MyModule/HybridImage.hpp>'` or `'"HybridImage.hpp"'`.
 
-Choose `implementation` or `allowMultipleImplementations: true` for each platform. `allowInheritance` defaults to `false`; Swift and Kotlin bases that allow inheritance must use `allowMultipleImplementations: true`. The generic `HybridObject<{ ... }>` platform argument is no longer supported. Ordinary interfaces remain supported as data types.
+Choose `implementation` or `allowMultipleImplementations: true` for each platform. `allowInheritance` defaults to `false`; inheritable bases must use `allowMultipleImplementations: true`. The generic `HybridObject<{ ... }>` platform argument is no longer supported. Ordinary interfaces remain supported as data types.

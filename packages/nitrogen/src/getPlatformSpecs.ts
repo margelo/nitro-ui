@@ -1,17 +1,11 @@
-import type {
-  ClassDeclaration,
-  ExpressionWithTypeArguments,
-  Type,
-} from 'ts-morph'
+import type { ClassDeclaration, Type } from 'ts-morph'
 import { Node } from 'ts-morph'
 import { z } from 'zod'
 import { getDirectBaseTypes } from './utils.js'
-import {
-  belongsToNitroModules,
-  getHybridObjectDecoratorOptions,
-} from './getHybridObjectDecoratorOptions.js'
+import { getHybridObjectDecoratorOptions } from './getHybridObjectDecoratorOptions.js'
 
-export type Platform = 'ios' | 'android'
+const platformSchema = z.enum(['ios', 'android'])
+export type Platform = z.infer<typeof platformSchema>
 const languageSchema = z.enum(['c++', 'swift', 'kotlin'])
 export type Language = z.infer<typeof languageSchema>
 
@@ -31,7 +25,7 @@ const cppIncludeSchema = z.string().refine(
       !['<', '>', '"', '\r', '\n'].some((character) => name.includes(character))
     )
   },
-  'Use a complete C++ include, such as <Library/HybridPhoto.hpp> or "HybridPhoto.hpp".'
+  'Use a complete C++ include, such as <Library/HybridImage.hpp> or "HybridImage.hpp".'
 )
 const cppImplementationSchema = z.strictObject({
   namespace: z.array(nativeNameSchema),
@@ -43,32 +37,30 @@ const kotlinImplementationSchema = z.strictObject({
   className: nativeNameSchema,
 })
 
-const commonPlatformOptions = {
-  allowInheritance: z.boolean().default(false),
+const concreteImplementationOptions = {
+  allowInheritance: z.literal(false).default(false),
+  allowMultipleImplementations: z.never().optional(),
 }
 const multipleImplementationOptions = {
-  ...commonPlatformOptions,
+  allowInheritance: z.boolean().default(false),
   allowMultipleImplementations: z.literal(true),
   implementation: z.never().optional(),
 }
 const platformOptionsSchema = z.union([
   z.strictObject({
-    ...commonPlatformOptions,
+    ...concreteImplementationOptions,
     language: z.literal('swift'),
     implementation: swiftImplementationSchema,
-    allowMultipleImplementations: z.never().optional(),
   }),
   z.strictObject({
-    ...commonPlatformOptions,
+    ...concreteImplementationOptions,
     language: z.literal('c++'),
     implementation: cppImplementationSchema,
-    allowMultipleImplementations: z.never().optional(),
   }),
   z.strictObject({
-    ...commonPlatformOptions,
+    ...concreteImplementationOptions,
     language: z.literal('kotlin'),
     implementation: kotlinImplementationSchema,
-    allowMultipleImplementations: z.never().optional(),
   }),
   z.strictObject({
     ...multipleImplementationOptions,
@@ -88,76 +80,33 @@ export type HybridObjectPlatforms = Partial<
   Record<Platform, HybridObjectPlatformOptions>
 >
 
-const platformLanguages: { [K in Platform]: Language[] } = {
-  ios: ['swift', 'c++'],
-  android: ['kotlin', 'c++'],
-}
-const allPlatforms = ['ios', 'android'] as const
-
-function parsePlatformOptions(
-  typeName: string,
-  platform: Platform,
-  rawOptions: unknown
-): HybridObjectPlatformOptions {
-  const parsed = platformOptionsSchema.safeParse(rawOptions)
-  if (!parsed.success) {
-    throw new Error(
-      `${typeName}.${platform}: Invalid HybridObject platform options. Specify either implementation or allowMultipleImplementations: true, never both. ${parsed.error.message}`
-    )
-  }
-  const options = parsed.data
-  if (!platformLanguages[platform].includes(options.language)) {
-    throw new Error(
-      `${typeName}.${platform}: Language "${options.language}" is not supported. ` +
-        `Valid languages are: [${platformLanguages[platform].join(', ')}]`
-    )
-  }
-  if (
-    options.language !== 'c++' &&
-    options.implementation != null &&
-    options.allowInheritance
-  ) {
-    throw new Error(
-      `${typeName}.${platform}: A concrete ${options.language} implementation cannot allow inheritance. Use allowMultipleImplementations: true for an inheritable spec, or set allowInheritance: false.`
-    )
-  }
-  return options
+const platformOptionsSchemas = {
+  ios: platformOptionsSchema.refine((options) => options.language !== 'kotlin', {
+    path: ['language'],
+    message: 'iOS supports only Swift and C++ implementations.',
+  }),
+  android: platformOptionsSchema.refine((options) => options.language !== 'swift', {
+    path: ['language'],
+    message: 'Android supports only Kotlin and C++ implementations.',
+  }),
 }
 
-function isDirectlyType(type: Type, name: string): boolean {
+/** Matches the root HybridObject class, excluding derived specs. */
+export function isHybridObjectBaseClass(type: Type): boolean {
   const symbol = type.getSymbol() ?? type.getAliasSymbol()
-  if (symbol?.getName() === name) {
-    return true
-  }
-  return false
+  return symbol?.getName() === 'HybridObject'
 }
 
-function extendsType(type: Type, name: string, recursive: boolean): boolean {
-  for (const base of getDirectBaseTypes(type)) {
-    const isHybrid = isDirectlyType(base, name)
-    if (isHybrid) {
-      return true
-    }
-    if (recursive) {
-      const baseExtends = extendsType(base, name, recursive)
-      if (baseExtends) {
-        return true
-      }
-    }
-  }
-  return false
-}
-
-export function isDirectlyHybridObject(type: Type): boolean {
-  return isDirectlyType(type, 'HybridObject')
+/** Matches direct and indirect HybridObject descendants, excluding the root class. */
+export function isSomeHybridObject(type: Type): boolean {
+  return getDirectBaseTypes(type).some(
+    (base) => isHybridObjectBaseClass(base) || isSomeHybridObject(base)
+  )
 }
 
 export function isDirectlyAnyHybridObject(type: Type): boolean {
-  return isDirectlyType(type, 'AnyHybridObject')
-}
-
-export function extendsHybridObject(type: Type, recursive: boolean): boolean {
-  return extendsType(type, 'HybridObject', recursive)
+  const symbol = type.getSymbol() ?? type.getAliasSymbol()
+  return symbol?.getName() === 'AnyHybridObject'
 }
 
 export function isHybridView(type: Type): boolean {
@@ -171,51 +120,6 @@ export function isHybridView(type: Type): boolean {
   return false
 }
 
-export function isAnyHybridSubclass(type: Type): boolean {
-  if (isDirectlyHybridObject(type)) return false
-
-  if (extendsHybridObject(type, true)) return true
-
-  return false
-}
-
-function getDeclaredBases(declaration: Node): ExpressionWithTypeArguments[] {
-  if (Node.isInterfaceDeclaration(declaration)) {
-    return declaration.getExtends()
-  }
-  if (Node.isClassDeclaration(declaration)) {
-    const base = declaration.getExtends()
-    const bases = declaration.getImplements()
-    if (base != null) bases.push(base)
-    return bases
-  }
-  return []
-}
-
-/** Recognizes invalid generic bases that TypeScript omits from its type graph. */
-export function hasHybridObjectBaseDeclaration(declaration: Node): boolean {
-  const visited = new Set<Node>()
-  function visit(current: Node): boolean {
-    if (visited.has(current)) return false
-    visited.add(current)
-    for (const base of getDeclaredBases(current)) {
-      let symbol = base.getExpression().getSymbol()
-      if (symbol?.isAlias()) symbol = symbol.getAliasedSymbol()
-      if (symbol == null) continue
-      const declarations = symbol.getDeclarations()
-      if (
-        symbol.getName() === 'HybridObject' &&
-        declarations.some(belongsToNitroModules)
-      ) {
-        return true
-      }
-      if (declarations.some(visit)) return true
-    }
-    return false
-  }
-  return visit(declaration)
-}
-
 /** Returns only the platforms explicitly configured on this class. */
 export function getHybridObjectPlatforms(
   declaration: ClassDeclaration
@@ -224,53 +128,33 @@ export function getHybridObjectPlatforms(
   if (name == null) {
     throw new Error('HybridObject classes must have a name.')
   }
-  const platformBases = declaration.getImplements().filter((base) => {
-    let symbol = base.getExpression().getSymbol()
-    if (symbol?.isAlias()) symbol = symbol.getAliasedSymbol()
-    return (
-      symbol?.getName() === 'HybridObject' &&
-      symbol.getDeclarations().some(belongsToNitroModules)
-    )
-  })
-  const superclass = declaration.getExtends()
-  if (superclass != null) platformBases.push(superclass)
-  const hasGenericBase = platformBases.some(
-    (base) => base.getTypeArguments().length > 0
-  )
-  if (hasGenericBase) {
-    throw new Error(
-      `${name}: HybridObject specs cannot use generic base classes. Remove the type arguments and declare native platform metadata with @iOS({ ... }) or @Android({ ... }).`
-    )
-  }
   if (declaration.getTypeParameters().length > 0) {
-    throw new Error(
-      `${name}: Generic HybridObject specs are not supported. Declare a concrete class and use @iOS({ ... }) or @Android({ ... }) to configure its native implementation.`
-    )
+    throw new Error(`${name}: Generic HybridObject specs are not supported.`)
   }
   const decoratorOptions = getHybridObjectDecoratorOptions(declaration, name)
   if (decoratorOptions == null) {
     throw new Error(
-      `${name}: Every HybridObject class must declare its own platform decorators in its original .nitro.d.ts spec. Add @iOS({ language: 'swift', implementation: { module: 'MyModule', className: 'Hybrid${name}' } }) or @Android({ language: 'kotlin', allowMultipleImplementations: true }), and publish the decorated spec for downstream generation.`
+      `${name}: Declare \`@iOS(...)\` or \`@Android(...)\` on this class in its original \`.nitro.d.ts\` spec.`
     )
   }
 
-  const platforms: HybridObjectPlatforms = {}
-  for (const platform of allPlatforms) {
-    const rawOptions = decoratorOptions[platform]
-    if (rawOptions != null) {
-      platforms[platform] = parsePlatformOptions(name, platform, rawOptions)
-    }
-  }
-  return platforms
+  const platforms = platformSchema.options.filter(
+    (platform) => decoratorOptions[platform] != null
+  )
+  const entries = platforms.map(
+    (platform): [Platform, HybridObjectPlatformOptions] => [
+      platform,
+      platformOptionsSchemas[platform].parse(decoratorOptions[platform]),
+    ]
+  )
+  return Object.fromEntries(entries)
 }
 
 export function getHybridObjectPlatformsForType(
   type: Type
 ): HybridObjectPlatforms {
   const symbol = type.getSymbol()
-  const declaration = symbol
-    ?.getDeclarations()
-    .find(Node.isClassDeclaration)
+  const declaration = symbol?.getDeclarations().find(Node.isClassDeclaration)
   if (declaration == null) {
     throw new Error(
       `Cannot find the HybridObject declaration for ${type.getText()}.`

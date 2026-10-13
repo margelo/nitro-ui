@@ -20,7 +20,7 @@ import { VariantType } from './types/VariantType.js'
 import { AnyJSONType } from './types/AnyJSONType.js'
 import { TupleType } from './types/TupleType.js'
 import {
-  isAnyHybridSubclass,
+  isSomeHybridObject,
   isDirectlyAnyHybridObject,
   type Language,
 } from '../getPlatformSpecs.js'
@@ -393,11 +393,11 @@ export function createType(
     } else if (isDirectlyAnyHybridObject(type)) {
       // It is a HybridObject directly/literally. Base type
       return new AnyHybridObjectType()
-    } else if (isAnyHybridSubclass(type)) {
+    } else if (isSomeHybridObject(type)) {
       // It is another HybridObject being referenced!
       const typename = getHybridObjectName(type)
       const baseTypes = getDirectBaseTypes(type)
-        .filter((t) => isAnyHybridSubclass(t))
+        .filter((t) => isSomeHybridObject(t))
         .map((b) => createType(language, b, false))
       const baseHybrids = baseTypes.filter((b) => b instanceof HybridObjectType)
       const sourceConfig =
