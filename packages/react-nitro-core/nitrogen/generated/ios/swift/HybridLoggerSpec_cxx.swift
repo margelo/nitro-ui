@@ -165,7 +165,7 @@ open class HybridLoggerSpec_cxx {
 
   public static func __constructor() -> bridge.Result_void_ {
     do {
-      let value = try HybridLoggerSpecImplementation()
+      let value = try HybridLogger()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

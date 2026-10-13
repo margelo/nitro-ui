@@ -129,7 +129,7 @@ open class HybridApplicationSpec_cxx {
 
   public static func createViewController() -> bridge.Result_void_ {
     do {
-      let value = try HybridApplicationSpecImplementation.createViewController()
+      let value = try HybridApplication.createViewController()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
@@ -138,7 +138,7 @@ open class HybridApplicationSpec_cxx {
 
   public static func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
     do {
-      let value = try HybridApplicationSpecImplementation.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
+      let value = try HybridApplication.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
@@ -147,7 +147,7 @@ open class HybridApplicationSpec_cxx {
 
   public static func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
-      try HybridApplicationSpecImplementation.registerRoot(onSceneCreated: onSceneCreated)
+      try HybridApplication.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
@@ -156,7 +156,7 @@ open class HybridApplicationSpec_cxx {
 
   public static func reloadRuntime() -> bridge.Result_void {
     do {
-      try HybridApplicationSpecImplementation.reloadRuntime()
+      try HybridApplication.reloadRuntime()
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
