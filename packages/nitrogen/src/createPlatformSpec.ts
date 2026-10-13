@@ -119,9 +119,8 @@ function getHybridObjectSpec(
     const scope = member.getScope()
     const isPrivate = Node.isPrivateIdentifier(member.getNameNode())
     if (scope !== Scope.Public || isPrivate) {
-      const memberScope = isPrivate ? Scope.Private : scope
       throw new Error(
-        `${name}: HybridObject members must be public, but ${member.getName()} is ${memberScope}! Keep implementation details in the native class.`
+        `${name}.${member.getName()}: HybridObject members must be public.`
       )
     }
     if (options.implementation == null) {

@@ -186,10 +186,11 @@ public:
 private:
   template <typename T>
   static inline T convertArgument(jsi::Runtime& runtime, const jsi::Value* NULLABLE args, size_t count, size_t index) {
-    if (index < count) {
+    if (index < count) [[likely]] {
       return JSIConverter<T>::fromJSI(runtime, args[index]);
+    } else {
+      return JSIConverter<T>::fromJSI(runtime, jsi::Value::undefined());
     }
-    return JSIConverter<T>::fromJSI(runtime, jsi::Value::undefined());
   }
 
   template <typename ReturnType, typename... Args, size_t... Is>

@@ -7,10 +7,10 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 
-import {
-  createSwiftHybridMethod,
-  type SwiftHybridMethodOptions,
-} from './SwiftHybridMethod.js'
+import { createSwiftHybridMethod } from './SwiftHybridMethod.js'
+import { createSwiftHybridStaticMethod } from './SwiftHybridStaticMethod.js'
+import { createSwiftHybridConstructor } from './SwiftHybridConstructor.js'
+import type { createSwiftHybridCallable } from './SwiftHybridCallable.js'
 import { getImportsCode } from '../getImportCode.js'
 import {
   getSwiftImports,
@@ -42,8 +42,7 @@ export function createSwiftHybridObjectCxxBridge(
   const swiftMethodImplementations: string[] = []
   const swiftRequiredImports: SourceImport[] = []
   const cppMethodRegistrations: string[] = []
-  function addBridgedMethod(options: Omit<SwiftHybridMethodOptions, 'spec'>) {
-    const lowered = createSwiftHybridMethod({ spec: spec, ...options })
+  function addBridgedCallable(lowered: ReturnType<typeof createSwiftHybridCallable>) {
     cppHeaderDeclarations.push(...lowered.cppHeaderDeclarations)
     cppMethodImplementations.push(...lowered.cppMethodImplementations)
     swiftMethodImplementations.push(...lowered.swiftMethodImplementations)
@@ -54,39 +53,45 @@ export function createSwiftHybridObjectCxxBridge(
   cppMethodImplementations.push('// Properties')
   swiftMethodImplementations.push('// Properties')
   for (const property of spec.properties) {
-    addBridgedMethod({
-      method: property.cppGetter,
-      memberName: property.name,
-      registrationKind: 'getter',
-      isThrowing: false,
-    })
-    if (property.cppSetter != null) {
-      addBridgedMethod({
-        method: property.cppSetter,
-        memberName: property.name,
-        registrationKind: 'setter',
-        isThrowing: false,
+    addBridgedCallable(
+      createSwiftHybridMethod({
+        spec: spec,
+        method: property.cppGetter,
+        accessor: { kind: 'getter', name: property.name },
       })
+    )
+    if (property.cppSetter != null) {
+      addBridgedCallable(
+        createSwiftHybridMethod({
+          spec: spec,
+          method: property.cppSetter,
+          accessor: { kind: 'setter', name: property.name },
+        })
+      )
     }
   }
   cppHeaderDeclarations.push('// Methods')
   cppMethodImplementations.push('// Methods')
   swiftMethodImplementations.push('// Methods')
   for (const method of spec.methods) {
-    addBridgedMethod({ method: method })
+    addBridgedCallable(createSwiftHybridMethod({ spec: spec, method: method }))
   }
   if (spec.constructor != null) {
     cppHeaderDeclarations.push('// Constructor')
     cppMethodImplementations.push('// Constructor')
     swiftMethodImplementations.push('// Constructor')
-    addBridgedMethod({ method: spec.constructor })
+    addBridgedCallable(
+      createSwiftHybridConstructor({ spec: spec, constructor: spec.constructor })
+    )
   }
   if (spec.staticMethods.length > 0) {
     cppHeaderDeclarations.push('// Static methods')
     cppMethodImplementations.push('// Static methods')
     swiftMethodImplementations.push('// Static methods')
     for (const method of spec.staticMethods) {
-      addBridgedMethod({ method: method })
+      addBridgedCallable(
+        createSwiftHybridStaticMethod({ spec: spec, method: method })
+      )
     }
   }
 

@@ -22,12 +22,6 @@ export interface CallableModifiers {
   doNotStrip?: boolean
 }
 
-type RenderModifiers = CallableModifiers &
-  (
-    | { kind: 'instance'; virtual?: boolean; override?: boolean }
-    | { kind: 'static' }
-  )
-
 export type CallableArguments =
   | [name: string, returnType: Type, parameters: Parameter[]]
   | [declaration: MethodDeclaration, language: Language]
@@ -81,105 +75,25 @@ export abstract class Callable implements CodeNode {
     return `${this.name}(${params.join(', ')}): ${returnType}`
   }
 
-  protected render(
+  protected getCodeWithBody(
     language: Language,
-    modifiers: RenderModifiers,
+    signature: string,
     body?: MethodBody
   ): string {
-    body = body?.trim()
-    const name = modifiers.name ?? this.name
+    if (body != null) {
+      return `
+${signature} {
+  ${indent(body.trim(), '  ')}
+}
+`.trim()
+    }
 
     switch (language) {
-      case 'c++': {
-        const returnType = this.returnType.getCode('c++', { context: 'return' })
-        const params = this.parameters.map((p) => p.getCode('c++'))
-
-        // C++ modifiers start in the beginning
-        let qualifiedName: string
-        if (modifiers.classDefinitionName) {
-          qualifiedName = `${modifiers.classDefinitionName}::${name}`
-        } else {
-          qualifiedName = name
-        }
-        let signature = `${returnType} ${qualifiedName}(${params.join(', ')})`
-        if (modifiers.kind === 'static' && modifiers.classDefinitionName == null) {
-          signature = `static ${signature}`
-        }
-        if (modifiers.inline) signature = `inline ${signature}`
-        if (modifiers.kind === 'instance' && modifiers.virtual) {
-          signature = `virtual ${signature}`
-        }
-        if (modifiers.noexcept) signature = `${signature} noexcept`
-        if (modifiers.kind === 'instance' && modifiers.override) {
-          signature = `${signature} override`
-        }
-
-        if (body == null) {
-          // It's a function declaration (no body)
-          if (modifiers.kind === 'instance' && modifiers.virtual) {
-            // if it is a virtual function, we have no implementation (= 0)
-            signature = `${signature} = 0`
-          }
-          return `${signature};`
-        } else {
-          return `
-${signature} {
-  ${indent(body, '  ')}
-}`.trim()
-        }
-      }
-      case 'swift': {
-        const params = this.parameters.map((p) => p.getCode('swift'))
-        const returnType = this.returnType.getCode('swift', { context: 'return' })
-        let signature = `func ${name}(${params.join(', ')}) throws -> ${returnType}`
-
-        if (modifiers.kind === 'static') signature = `static ${signature}`
-        if (modifiers.inline) {
-          signature = `
-@inline(__always)
-${signature}
-`.trim()
-        }
-
-        if (body == null) {
-          return signature
-        } else {
-          return `
-${signature} {
-  ${indent(body, '  ')}
-}`.trim()
-        }
-      }
-      case 'kotlin': {
-        const params = this.parameters.map((p) => p.getCode('kotlin'))
-        const returnType = this.returnType.getCode('kotlin', { context: 'return' })
-        let signature = `fun ${name}(${params.join(', ')}): ${returnType}`
-
-        if (modifiers.inline) signature = `inline ${signature}`
-        if (modifiers.kind === 'instance' && modifiers.override) {
-          signature = `override ${signature}`
-        }
-        if (modifiers.kind === 'instance' && modifiers.virtual) {
-          signature = `abstract ${signature}`
-        }
-        if (modifiers.doNotStrip) {
-          signature = `
-@DoNotStrip
-@Keep
-${signature}
-`.trim()
-        }
-
-        if (body == null) {
-          return signature
-        } else {
-          return `
-${signature} {
-  ${indent(body, '  ')}
-}
-          `.trim()
-        }
-      }
+      case 'c++':
+        return `${signature};`
+      case 'swift':
+      case 'kotlin':
+        return signature
       default:
         throw new Error(`Language ${language} is not yet supported for methods!`)
     }
