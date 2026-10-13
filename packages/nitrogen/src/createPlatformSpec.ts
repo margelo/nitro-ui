@@ -91,15 +91,11 @@ function getHybridObjectSpec(
   const properties: Property[] = []
   const methods: Method[] = []
   for (const member of declaration.getInstanceMembers()) {
-    let scope: Scope | undefined
-    if (Node.isPrivateIdentifier(member.getNameNode())) {
-      scope = Scope.Private
-    } else {
-      scope = member.getScope()
-    }
-    if (scope !== Scope.Public) {
+    const scope = member.getScope()
+    const isPrivate = Node.isPrivateIdentifier(member.getNameNode())
+    if (scope !== Scope.Public || isPrivate) {
       throw new Error(
-        `${name}: HybridObject members must be public, but ${member.getName()} is ${scope}! Keep implementation details in the native class.`
+        `${name}.${member.getName()}: HybridObject members must be public.`
       )
     }
     const memberSymbol = member.getSymbolOrThrow()

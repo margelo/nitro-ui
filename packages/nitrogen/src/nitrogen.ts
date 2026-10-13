@@ -1,4 +1,4 @@
-import { Project } from 'ts-morph'
+import { ModuleKind, ModuleResolutionKind, Project, ScriptTarget } from 'ts-morph'
 import {
   extendsHybridObject,
   isHybridView,
@@ -46,10 +46,13 @@ export async function runNitrogen({
   // Create the TS project
   const project = new Project({
     compilerOptions: {
+      module: ModuleKind.ESNext,
+      moduleResolution: ModuleResolutionKind.Bundler,
+      target: ScriptTarget.ESNext,
       strict: true,
       strictNullChecks: true,
       noUncheckedIndexedAccess: true,
-      // Specs are authored declarations, so their ambient syntax must be checked.
+      // Type-check authored declaration specs.
       skipLibCheck: false,
     },
   })
