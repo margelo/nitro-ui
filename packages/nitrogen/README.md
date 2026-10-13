@@ -31,4 +31,23 @@ See the [Nitrogen documentation](https://nitro.margelo.com/docs/concepts/nitroge
 
 Author specs in `.nitro.d.ts` files. Classes use `export declare class` and contain declarations only. Nitrogen rejects legacy `.nitro.ts` files.
 
-HybridObject specs use `export declare class` exclusively. Ordinary interfaces and type aliases remain supported for data types used by a spec.
+## Platform decorators
+
+HybridObject specs use `export declare class` exclusively. Each class declares its own platforms with `@iOS` or `@Android`:
+
+```ts
+import { iOS, type HybridObject } from 'nitro-modules'
+
+@iOS({
+  language: 'swift',
+  implementation: { module: 'MyModule', className: 'HybridImage' },
+})
+export declare class Image extends HybridObject {
+  readonly width: number
+  readonly height: number
+}
+```
+
+Swift implementations use `{ module, className }`, C++ uses `{ namespace, include, className }`, and Kotlin uses `{ package, className }`. Namespace and package are arrays of segments. C++ headers include delimiters, such as `'<MyModule/HybridImage.hpp>'` or `'"HybridImage.hpp"'`.
+
+Choose `implementation` or `allowMultipleImplementations: true` for each platform. `allowInheritance` defaults to `false`; Swift and Kotlin bases that allow inheritance must use `allowMultipleImplementations: true`. The generic `HybridObject<{ ... }>` platform argument is no longer supported. Ordinary interfaces remain supported as data types.

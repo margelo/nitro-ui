@@ -3,7 +3,9 @@ import type { SourceFile } from './syntax/SourceFile.js'
 import { createCppHybridObject } from './syntax/c++/CppHybridObject.js'
 import {
   isAnyHybridSubclass,
-  type Language,
+  type Platform,
+  type HybridObjectPlatformOptions,
+  getHybridObjectPlatformsForType,
 } from './getPlatformSpecs.js'
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 import { Property } from './syntax/Property.js'
@@ -21,16 +23,18 @@ import { isMemberOverridingFromBase } from './syntax/isMemberOverridingFromBase.
 
 export function generatePlatformFiles(
   hybridType: Type,
-  language: Language
+  platform: Platform,
+  options: HybridObjectPlatformOptions
 ): { spec: HybridObjectSpec; files: SourceFile[] } {
-  const spec = getHybridObjectSpec(hybridType, language)
+  const spec = getHybridObjectSpec(hybridType, platform, options)
+  const language = options.language
 
   // TODO: We currently just call this so the HybridObject itself is a "known type".
   // This causes the Swift Umbrella header to properly forward-declare it.
   // Without this, only Hybrid Objects that are actually used in public APIs will be forward-declared.
   createType(language, hybridType, false)
 
-  switch (language) {
+  switch (spec.language) {
     case 'c++':
       return { spec, files: generateCppFiles(spec) }
     case 'swift':
@@ -44,8 +48,10 @@ export function generatePlatformFiles(
 
 function getHybridObjectSpec(
   type: Type,
-  language: Language
+  platform: Platform,
+  options: HybridObjectPlatformOptions
 ): HybridObjectSpec {
+  const language = options.language
   const config = getHybridObjectNitroModuleConfig(type) ?? NitroConfig.current
 
   const symbol = type.getSymbolOrThrow()
@@ -145,10 +151,30 @@ function getHybridObjectSpec(
 
   const bases = getDirectBaseTypes(type)
     .filter((t) => isAnyHybridSubclass(t))
-    .map((baseType) => getHybridObjectSpec(baseType, language))
+    .map((baseType) => {
+      const baseOptions = getHybridObjectPlatformsForType(baseType)[platform]
+      if (baseOptions == null) {
+        throw new Error(
+          `${name}: Base ${baseType.getText()} does not support ${platform}.`
+        )
+      }
+      const base = getHybridObjectSpec(baseType, platform, baseOptions)
+      if (base.isFinal) {
+        throw new Error(
+          `${name}: Cannot extend ${base.name} on ${platform}. Add allowInheritance: true to the base class's platform options.`
+        )
+      }
+      if (base.language !== language) {
+        throw new Error(
+          `${name}: Base ${base.name} uses ${base.language} on ${platform}, but this spec uses ${language}.`
+        )
+      }
+      return base
+    })
 
   const spec: HybridObjectSpec = {
-    language: language,
+    ...options,
+    isFinal: options.allowInheritance !== true,
     name: name,
     properties: properties,
     methods: methods,
@@ -178,7 +204,7 @@ function generateCppFiles(spec: HybridObjectSpec): SourceFile[] {
   return cppFiles
 }
 
-function generateSwiftFiles(spec: HybridObjectSpec): SourceFile[] {
+function generateSwiftFiles(spec: HybridObjectSpec<'swift'>): SourceFile[] {
   // 1. Always generate a C++ spec for the shared layer and type declarations (enums, interfaces, ...)
   const cppFiles = generateCppFiles(spec)
   // 2. Generate Swift specific files and potentially a C++ binding layer

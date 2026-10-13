@@ -1,4 +1,4 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-modules'
 
 /**
  * Writes formatted messages to the native system log.
@@ -6,7 +6,14 @@ import type { HybridObject } from 'nitro-modules'
  * Format objects, errors, and multiple arguments into a string before calling.
  * @see {@link Logger.info}
  */
-export declare class Logger extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    module: 'ReactNitroCore',
+    className: 'HybridLogger',
+  },
+})
+export declare class Logger extends HybridObject {
   /** Writes a debug message. */
   debug(message: string): void
 

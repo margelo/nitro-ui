@@ -1,4 +1,4 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-modules'
 import type { Response } from './Response.nitro'
 import type { WebSocket } from './WebSocket.nitro'
 
@@ -6,7 +6,14 @@ import type { WebSocket } from './WebSocket.nitro'
  * Provides native networking operations.
  * @see {@link Networking.fetch}
  */
-export declare class Networking extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    module: 'ReactNitroNetworking',
+    className: 'HybridNetworking',
+  },
+})
+export declare class Networking extends HybridObject {
   fetch(url: string): Promise<Response>
 
   /**

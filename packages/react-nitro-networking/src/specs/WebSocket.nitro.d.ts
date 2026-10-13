@@ -1,4 +1,4 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-modules'
 import type { ListenerSubscription } from '../ListenerSubscription'
 import type { Networking } from './Networking.nitro'
 
@@ -7,7 +7,14 @@ import type { Networking } from './Networking.nitro'
  * Connecting starts automatically. Call {@linkcode WebSocket.close} when finished.
  * A closed socket cannot be reopened; create another socket to reconnect.
  */
-export declare class WebSocket extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    module: 'ReactNitroNetworking',
+    className: 'HybridWebSocket',
+  },
+})
+export declare class WebSocket extends HybridObject {
   /**
    * Sends one text or binary message, waiting for the connection if it is still opening.
    * Resolves when the message is sent, not when the peer acknowledges it.

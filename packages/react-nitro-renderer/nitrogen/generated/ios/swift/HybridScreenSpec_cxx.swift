@@ -22,7 +22,7 @@ open class HybridScreenSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
-   * Holds an instance of the `HybridScreenSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridScreenSpec`.
    */
   private let __implementation: any HybridScreenSpec
 

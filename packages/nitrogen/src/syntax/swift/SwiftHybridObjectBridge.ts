@@ -97,7 +97,7 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
   public typealias bridge = ${spec.config.getSwiftBridgeNamespace('swift')}
 
   /**
-   * Holds an instance of the \`${hybridObjectNames.HybridTSpec}\` Swift protocol.
+   * Holds the Swift implementation of \`${hybridObjectNames.HybridTSpec}\`.
    */
   private let __implementation: any ${hybridObjectNames.HybridTSpec}
 

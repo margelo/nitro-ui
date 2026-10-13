@@ -114,14 +114,6 @@ export function getDirectBaseTypes(type: Type): Type[] {
   return baseTypes.filter(isNotDuplicate)
 }
 
-export function getBaseTypes(type: Type): Type[] {
-  const recursive = getDirectBaseTypes(type).flatMap((base) => [
-    base,
-    ...getBaseTypes(base),
-  ])
-  return recursive.filter(isNotDuplicate)
-}
-
 export function getHybridObjectNitroModuleConfig(
   type: Type
 ): NitroConfig | undefined {

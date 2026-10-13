@@ -30,7 +30,10 @@ export function createSwiftHybridObject(
         `${name.T}: Inheriting from multiple HybridObject bases is not yet supported in Swift!`
       )
     }
-    const base = spec.baseTypes[0]!
+    const base = spec.baseTypes[0]
+    if (base == null) {
+      throw new Error(`${name.T}: Expected a Swift HybridObject base.`)
+    }
     const baseName = getHybridObjectName(base.name)
     protocolBaseClasses.push(`${baseName.HybridTSpec}_protocol`)
     classBaseClasses.push(`${baseName.HybridTSpec}_base`)

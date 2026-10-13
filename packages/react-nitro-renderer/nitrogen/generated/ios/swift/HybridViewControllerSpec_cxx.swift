@@ -22,7 +22,7 @@ open class HybridViewControllerSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
-   * Holds an instance of the `HybridViewControllerSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridViewControllerSpec`.
    */
   private let __implementation: any HybridViewControllerSpec
 

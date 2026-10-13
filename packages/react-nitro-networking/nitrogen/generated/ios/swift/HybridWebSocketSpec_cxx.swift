@@ -22,7 +22,7 @@ open class HybridWebSocketSpec_cxx {
   public typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
-   * Holds an instance of the `HybridWebSocketSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridWebSocketSpec`.
    */
   private let __implementation: any HybridWebSocketSpec
 

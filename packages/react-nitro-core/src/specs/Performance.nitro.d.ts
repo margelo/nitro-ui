@@ -1,10 +1,17 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-modules'
 
 /**
  * Measures elapsed time using a monotonic clock.
  * @see {@link Performance.now}
  */
-export declare class Performance extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    module: 'ReactNitroCore',
+    className: 'HybridPerformance',
+  },
+})
+export declare class Performance extends HybridObject {
   /**
    * This object's creation time, in milliseconds since the Unix epoch.
    * Remains fixed even if the system clock changes.

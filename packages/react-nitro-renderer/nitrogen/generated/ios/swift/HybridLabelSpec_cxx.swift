@@ -22,7 +22,7 @@ open class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
-   * Holds an instance of the `HybridLabelSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridLabelSpec`.
    */
   private let __implementation: any HybridLabelSpec
 

@@ -36,6 +36,7 @@ namespace ReactNitroRenderer { class ModifierKey; }
 #include <memory>
 // Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
+#include <NitroModulesCxx/NitroDefines.hpp>
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
 // Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.

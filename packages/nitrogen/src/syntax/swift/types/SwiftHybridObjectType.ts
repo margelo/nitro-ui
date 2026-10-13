@@ -127,7 +127,16 @@ export class SwiftHybridObjectType
     const type = this.type
     const bridge = getHybridObjectBridgeNames(type)
     const names = getHybridObjectName(type.hybridObjectName)
-    const headerImports = type.getRequiredImports('c++')
+    const headerImports: SourceImport[] = [
+      ...type.getRequiredImports('c++'),
+      {
+        language: 'c++',
+        declaration: {
+          name: 'NitroModulesCxx/NitroDefines.hpp',
+          space: 'system',
+        },
+      },
+    ]
     const createSignature = `${bridge.strong} ${bridge.create}(void* NON_NULL pointer)`
     const getSignature = `void* NON_NULL ${bridge.get}(const ${bridge.strong}& value)`
     let createBody: string

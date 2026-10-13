@@ -21,6 +21,7 @@ namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include <memory>
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
+#include <NitroModulesCxx/NitroDefines.hpp>
 // Forward declaration of `HybridLoggerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridLoggerSpec; }
 // Forward declaration of `HybridPerformanceSpec` to properly resolve imports.

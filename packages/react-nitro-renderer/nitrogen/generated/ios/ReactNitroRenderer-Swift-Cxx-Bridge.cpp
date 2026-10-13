@@ -24,6 +24,7 @@
 #include "HybridViewSpecSwift.hpp"
 #include "HybridLabelSpecSwift.hpp"
 #include "HybridLabelSpec.hpp"
+#include <NitroModulesCxx/NitroDefines.hpp>
 #include "HybridViewSpec.hpp"
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridUIManagerSpecSwift.hpp"

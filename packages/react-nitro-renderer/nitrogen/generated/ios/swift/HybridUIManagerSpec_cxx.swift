@@ -22,7 +22,7 @@ open class HybridUIManagerSpec_cxx {
   public typealias bridge = margelo.nitro.renderer.swift_bridge
 
   /**
-   * Holds an instance of the `HybridUIManagerSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridUIManagerSpec`.
    */
   private let __implementation: any HybridUIManagerSpec
 

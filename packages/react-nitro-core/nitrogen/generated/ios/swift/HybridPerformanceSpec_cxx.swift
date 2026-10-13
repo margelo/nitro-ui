@@ -22,7 +22,7 @@ open class HybridPerformanceSpec_cxx {
   public typealias bridge = margelo.nitro.core.swift_bridge
 
   /**
-   * Holds an instance of the `HybridPerformanceSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridPerformanceSpec`.
    */
   private let __implementation: any HybridPerformanceSpec
 

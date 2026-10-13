@@ -22,7 +22,7 @@ open class HybridTimersSpec_cxx {
   public typealias bridge = margelo.nitro.core.swift_bridge
 
   /**
-   * Holds an instance of the `HybridTimersSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridTimersSpec`.
    */
   private let __implementation: any HybridTimersSpec
 

@@ -22,7 +22,7 @@ open class HybridLoggerSpec_cxx {
   public typealias bridge = margelo.nitro.core.swift_bridge
 
   /**
-   * Holds an instance of the `HybridLoggerSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridLoggerSpec`.
    */
   private let __implementation: any HybridLoggerSpec
 

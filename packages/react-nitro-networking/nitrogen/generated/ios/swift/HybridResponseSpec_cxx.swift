@@ -22,7 +22,7 @@ open class HybridResponseSpec_cxx {
   public typealias bridge = margelo.nitro.networking.swift_bridge
 
   /**
-   * Holds an instance of the `HybridResponseSpec` Swift protocol.
+   * Holds the Swift implementation of `HybridResponseSpec`.
    */
   private let __implementation: any HybridResponseSpec
 

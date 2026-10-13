@@ -29,6 +29,7 @@ namespace ReactNitroNetworking { class ListenerSubscription; }
 #include <memory>
 // Forward declaration of `HybridResponseSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpec; }
+#include <NitroModulesCxx/NitroDefines.hpp>
 // Forward declaration of `HybridWebSocketSpec` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridWebSocketSpec; }
 // Forward declaration of `HybridNetworkingSpec` to properly resolve imports.
