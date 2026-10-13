@@ -31,8 +31,8 @@ export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
       language: 'kotlin',
     },
   ]
-  let kotlinBase = 'HybridObject'
-  let cxxPartBase = 'HybridObject.CxxPart'
+  let kotlinBase: string
+  let cxxPartBase: string
   if (spec.baseTypes.length > 0) {
     if (spec.baseTypes.length > 1) {
       throw new Error(
@@ -43,6 +43,9 @@ export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
     const baseHybrid = new HybridObjectType(base)
     kotlinBase = baseHybrid.getCode('kotlin', { context: 'value' })
     cxxPartBase = `${kotlinBase}.CxxPart`
+  } else {
+    kotlinBase = 'HybridObject'
+    cxxPartBase = 'HybridObject.CxxPart'
   }
 
   const imports = extraImports

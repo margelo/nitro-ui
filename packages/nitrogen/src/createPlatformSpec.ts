@@ -91,9 +91,11 @@ function getHybridObjectSpec(
   const properties: Property[] = []
   const methods: Method[] = []
   for (const member of declaration.getInstanceMembers()) {
-    let scope = member.getScope()
+    let scope: Scope | undefined
     if (Node.isPrivateIdentifier(member.getNameNode())) {
       scope = Scope.Private
+    } else {
+      scope = member.getScope()
     }
     if (scope !== Scope.Public) {
       throw new Error(

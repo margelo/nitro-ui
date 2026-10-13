@@ -3,7 +3,7 @@ name: react-nitro-nitrogen
 description: Apply react-nitro's review conventions when editing Nitrogen generators, type models, imports, or autolinking.
 ---
 
-- Avoid nested ternaries and ternaries inside generated-code templates, including conditional whitespace or newlines. Use `if`/`else` or `switch` outside templates to select generated bodies.
+- Avoid nested ternaries and ternaries inside generated-code templates, including conditional whitespace or newlines. Select generated bodies outside templates: use a short ternary for simple literal alternatives, and explicit `if`/`else` or `switch` for longer or more complex choices.
 - Always write generated code in multiline template literals with `.trim()`. Use actual line breaks, never `\n` escapes for layout; `.join('\n')` is the exception.
 - Always use `indent(...)` for interpolated code, with matching indentation before `${...}` for its first line.
 - Name generated bodies by direction, e.g. `swiftToCppConverterCode`, before passing them to helpers. Do not bury multiline strings in arguments or object properties.
