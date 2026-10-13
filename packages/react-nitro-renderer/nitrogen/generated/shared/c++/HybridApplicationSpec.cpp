@@ -16,9 +16,9 @@
 
 namespace margelo::nitro::renderer {
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridApplicationSpec::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridApplicationSpec>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridApplicationSpec::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridApplicationSpec>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridMethod("createViewController", &HybridApplicationSpec::createViewController);
         prototype.registerHybridMethod("createWindow", &HybridApplicationSpec::createWindow);
         prototype.registerHybridMethod("registerRoot", &HybridApplicationSpec::registerRoot);

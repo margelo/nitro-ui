@@ -68,9 +68,9 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridApplicationSpecSwift::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridApplicationSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridApplicationSpecSwift::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridApplicationSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridMethod("createViewController", &HybridApplicationSpecSwift::createViewController_Swift);
         prototype.registerHybridMethod("createWindow", &HybridApplicationSpecSwift::createWindow_Swift);
         prototype.registerHybridMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);

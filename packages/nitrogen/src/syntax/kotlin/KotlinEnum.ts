@@ -51,7 +51,7 @@ namespace ${cxxNamespace} {
   /**
    * The C++ JNI bridge between the C++ enum "${enumType.enumName}" and the Kotlin enum "${enumType.enumName}".
    */
-  struct J${enumType.enumName} final: public jni::JavaClass<J${enumType.enumName}> {
+  struct J${enumType.enumName} final : public jni::JavaClass<J${enumType.enumName}> {
   public:
     static constexpr auto kJavaDescriptor = "L${jniClassDescriptor};";
 

@@ -44,7 +44,7 @@ export function createJNIHybridObjectRegistration({
       },
     ],
     cppDefinition: `
-struct ${JHybridTSpec}Impl: public jni::JavaClass<${JHybridTSpec}Impl, ${JHybridTSpec}::JavaPart> {
+struct ${JHybridTSpec}Impl : public jni::JavaClass<${JHybridTSpec}Impl, ${JHybridTSpec}::JavaPart> {
   static constexpr auto kJavaDescriptor = "L${jniNamespace};";
   static std::shared_ptr<${JHybridTSpec}> create() {
     static const auto constructorFn = javaClassStatic()->getConstructor<${JHybridTSpec}Impl::javaobject()>();

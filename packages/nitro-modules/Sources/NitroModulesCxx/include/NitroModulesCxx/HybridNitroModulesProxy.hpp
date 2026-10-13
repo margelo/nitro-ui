@@ -9,6 +9,7 @@
 
 #include <NitroModulesCxx/BoxedHybridObject.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
+#include <NitroModulesCxx/Prototype.hpp>
 #include <memory>
 #include <string>
 
@@ -28,7 +29,7 @@ public:
 
 public:
   struct HybridPrototype : HybridObject::HybridPrototype {
-    static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    static const std::shared_ptr<const Prototype>& get();
   };
 
 public:
@@ -54,7 +55,7 @@ public:
   static void debug_notifyHybridObjectDeallocated();
 
 protected:
-  const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+  const std::shared_ptr<const Prototype>& getHybridPrototype() override {
     return HybridPrototype::get();
   }
 

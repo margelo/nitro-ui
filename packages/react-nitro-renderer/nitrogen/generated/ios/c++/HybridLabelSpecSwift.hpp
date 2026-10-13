@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Prototype.hpp>
 #include "HybridLabelSpec.hpp"
 #include "HybridViewSpecSwift.hpp"
 
@@ -24,10 +25,10 @@ namespace margelo::nitro::renderer {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridLabelSpec directly to simplify this structure.
    */
-  class HybridLabelSpecSwift: public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
+  class HybridLabelSpecSwift : public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
   public:
     struct HybridPrototype : HybridViewSpecSwift::HybridPrototype {
-      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      static const std::shared_ptr<const Prototype>& get();
     };
 
   public:
@@ -64,7 +65,7 @@ namespace margelo::nitro::renderer {
     // Methods
 
   protected:
-    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
       return HybridPrototype::get();
     }
 

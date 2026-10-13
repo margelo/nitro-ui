@@ -35,6 +35,13 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
         space: 'system',
       },
     },
+    {
+      language: 'c++',
+      declaration: {
+        name: 'NitroModulesCxx/Prototype.hpp',
+        space: 'system',
+      },
+    },
     ...memberImports,
     ...spec.baseTypes.map((base): SourceImport => ({
       language: 'c++',
@@ -83,17 +90,17 @@ namespace ${cxxNamespace} {
    * You must explicitly call \`HybridObject\`'s constructor yourself, because it is virtual.
    * @example
    * \`\`\`cpp
-   * class ${name.HybridT}: public ${name.HybridTSpec} {
+   * class ${name.HybridT} : public ${name.HybridTSpec} {
    * public:
    *   ${name.HybridT}(...): HybridObject(TAG) { ... }
    *   // ...
    * };
    * \`\`\`
    */
-  class ${name.HybridTSpec}: ${bases.join(', ')} {
+  class ${name.HybridTSpec} : ${bases.join(', ')} {
     public:
       struct HybridPrototype : ${prototypeBase}::HybridPrototype {
-        static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+        static const std::shared_ptr<const Prototype>& get();
       };
 
     public:
@@ -113,7 +120,7 @@ namespace ${cxxNamespace} {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
 
@@ -155,9 +162,9 @@ ${cppImplementationIncludes.join('\n')}
 
 namespace ${cxxNamespace} {
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& ${name.HybridTSpec}::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<${name.HybridTSpec}>(
-      ${prototypeBase}::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& ${name.HybridTSpec}::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<${name.HybridTSpec}>(
+      ${prototypeBase}::HybridPrototype::get(), [](Prototype& prototype) {
         ${indent(registrations.join('\n'), '        ')}
       });
     return prototype;

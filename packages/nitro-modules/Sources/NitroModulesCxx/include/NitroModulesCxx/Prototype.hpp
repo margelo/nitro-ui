@@ -15,6 +15,8 @@
 
 namespace margelo::nitro {
 
+using namespace facebook;
+
 /**
  * Represents a Prototype's native C++ type ID.
  * This can be used to identify a prototype against a C++ instance,
@@ -39,6 +41,7 @@ using NativeInstanceId = std::type_index;
 struct Prototype final {
 private:
   NativeInstanceId _instanceTypeId;
+  // Retain the base descriptor even when it was created outside a static provider.
   std::shared_ptr<const Prototype> _base;
   std::unordered_map<std::string, HybridFunction> _methods;
   std::unordered_map<std::string, HybridFunction> _getters;
@@ -48,6 +51,12 @@ private:
   Prototype(const NativeInstanceId& typeId, const std::shared_ptr<const Prototype>& base) : _instanceTypeId(typeId), _base(base) {}
 
 public:
+  // Descriptors own potentially large member maps. Share their immutable pointer instead.
+  Prototype(const Prototype&) = delete;
+  Prototype(Prototype&&) = delete;
+  Prototype& operator=(const Prototype&) = delete;
+  Prototype& operator=(Prototype&&) = delete;
+
   /** Build a descriptor, then publish it as immutable metadata shared by all instances. */
   template <typename T, typename Initializer>
   static std::shared_ptr<const Prototype> create(const std::shared_ptr<const Prototype>& base, Initializer&& initialize) {
@@ -57,7 +66,7 @@ public:
   }
 
   /** Materialize this type's JavaScript prototype, cached separately for each Runtime. */
-  facebook::jsi::Value getObject(facebook::jsi::Runtime& runtime) const;
+  jsi::Object getObject(jsi::Runtime& runtime) const;
 
   inline bool hasBase() const noexcept {
     return _base != nullptr;

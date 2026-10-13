@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Prototype.hpp>
 #include "HybridViewSpec.hpp"
 
 
@@ -24,10 +25,10 @@ namespace margelo::nitro::renderer {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridViewSpec directly to simplify this structure.
    */
-  class HybridViewSpecSwift: public virtual HybridViewSpec {
+  class HybridViewSpecSwift : public virtual HybridViewSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      static const std::shared_ptr<const Prototype>& get();
     };
 
   public:
@@ -75,7 +76,7 @@ namespace margelo::nitro::renderer {
     void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
 
   protected:
-    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
       return HybridPrototype::get();
     }
 

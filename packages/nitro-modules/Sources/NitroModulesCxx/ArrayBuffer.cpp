@@ -21,7 +21,7 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
-class EmptyArrayBuffer final: public jsi::MutableBuffer {
+class EmptyArrayBuffer final : public jsi::MutableBuffer {
 public:
   uint8_t* data() override {
     return nullptr;
@@ -31,7 +31,7 @@ public:
   }
 };
 
-class OwningArrayBuffer final: public jsi::MutableBuffer {
+class OwningArrayBuffer final : public jsi::MutableBuffer {
 public:
   OwningArrayBuffer(size_t size) {
     assert(size > 0 && "Use EmptyArrayBuffer for zero-length buffers.");
@@ -54,7 +54,7 @@ private:
   size_t _size;
 };
 
-class VectorArrayBuffer final: public jsi::MutableBuffer {
+class VectorArrayBuffer final : public jsi::MutableBuffer {
 public:
   VectorArrayBuffer(std::vector<uint8_t>&& data): _data(std::move(data)) { }
   VectorArrayBuffer(const VectorArrayBuffer&) = delete;
@@ -72,7 +72,7 @@ private:
   std::vector<uint8_t> _data;
 };
 
-class WrappingArrayBuffer final: public jsi::MutableBuffer {
+class WrappingArrayBuffer final : public jsi::MutableBuffer {
 public:
   WrappingArrayBuffer(uint8_t* NON_NULL data, size_t size, DeleteFn&& deleteFn):
     _data(data), _size(size), _deleteFn(std::move(deleteFn)) { }

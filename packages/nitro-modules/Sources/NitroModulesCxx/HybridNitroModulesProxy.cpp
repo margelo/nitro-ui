@@ -12,9 +12,9 @@
 
 namespace margelo::nitro {
 
-const std::shared_ptr<const margelo::nitro::Prototype>& HybridNitroModulesProxy::HybridPrototype::get() {
-  static const auto prototype = margelo::nitro::Prototype::create<HybridNitroModulesProxy>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+const std::shared_ptr<const Prototype>& HybridNitroModulesProxy::HybridPrototype::get() {
+  static const auto prototype = Prototype::create<HybridNitroModulesProxy>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridMethod("createHybridObject", &HybridNitroModulesProxy::createHybridObject);
         prototype.registerHybridMethod("hasHybridObject", &HybridNitroModulesProxy::hasHybridObject);
         prototype.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);

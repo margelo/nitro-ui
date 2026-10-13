@@ -12,9 +12,9 @@
 
 namespace margelo::nitro::core {
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridTimersSpec::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridTimersSpec>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridTimersSpec::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridTimersSpec>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridMethod("setTimeout", &HybridTimersSpec::setTimeout);
         prototype.registerHybridMethod("clearTimeout", &HybridTimersSpec::clearTimeout);
         prototype.registerHybridMethod("setInterval", &HybridTimersSpec::setInterval);

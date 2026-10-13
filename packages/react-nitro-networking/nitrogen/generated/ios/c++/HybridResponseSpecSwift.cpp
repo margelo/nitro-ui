@@ -131,9 +131,9 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridResponseSpecSwift::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridResponseSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridResponseSpecSwift::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridResponseSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
         prototype.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
         prototype.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);

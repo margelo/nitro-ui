@@ -28,9 +28,22 @@ using namespace facebook;
  */
 class HybridObject : public virtual jsi::NativeState, public std::enable_shared_from_this<HybridObject> {
 public:
-  /** Shared type metadata. Accessing it never constructs a HybridObject instance. */
+  /**
+   * Provides shared metadata for this HybridObject type's JavaScript prototype.
+   *
+   * get() returns an immutable Prototype describing instance methods, properties,
+   * and the base prototype. Prototype::getObject(runtime) exposes the corresponding
+   * jsi::Object in each Runtime.
+   *
+   * Accessing this metadata never constructs a HybridObject instance. Class bindings
+   * can use it for construction, static methods, and instanceof without an instance.
+   *
+   * Each generated subclass declares its own HybridPrototype extending its base's
+   * HybridPrototype, and overrides getHybridPrototype() to return that descriptor.
+   * Concrete native implementations inherit the provider from their generated spec.
+   */
   struct HybridPrototype {
-    static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    static const std::shared_ptr<const Prototype>& get();
   };
 
 public:
@@ -133,7 +146,7 @@ protected:
 
 protected:
   /** Return the shared type descriptor used to expose this object to JavaScript. */
-  virtual const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() {
+  virtual const std::shared_ptr<const Prototype>& getHybridPrototype() {
     return HybridPrototype::get();
   }
 

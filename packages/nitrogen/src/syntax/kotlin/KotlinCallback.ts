@@ -219,7 +219,7 @@ namespace ${cxxNamespace} {
    * Represents the Java/Kotlin callback \`${callbackType.getCode('kotlin', { context: 'value' })}\`.
    * This can be passed around between C++ and Java/Kotlin.
    */
-  struct J${name}: public jni::JavaClass<J${name}> {
+  struct J${name} : public jni::JavaClass<J${name}> {
   public:
     static constexpr auto kJavaDescriptor = "L${jniInterfaceDescriptor};";
 
@@ -233,7 +233,7 @@ namespace ${cxxNamespace} {
   /**
    * An implementation of ${name} that is backed by a C++ implementation (using \`Callback<...>\`)
    */
-  class J${name}_cxx final: public jni::HybridClass<J${name}_cxx, J${name}> {
+  class J${name}_cxx final : public jni::HybridClass<J${name}_cxx, J${name}> {
   public:
     static jni::local_ref<J${name}::javaobject> fromCpp(const ${typename}& callback);
     static jni::local_ref<J${name}::javaobject> fromCpp(${cppParameterType} callback);

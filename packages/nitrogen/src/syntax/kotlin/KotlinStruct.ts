@@ -133,7 +133,7 @@ namespace ${cxxNamespace} {
   /**
    * The C++ JNI bridge between the C++ struct "${structType.structName}" and the Kotlin data class "${structType.structName}".
    */
-  struct J${structType.structName} final: public jni::JavaClass<J${structType.structName}> {
+  struct J${structType.structName} final : public jni::JavaClass<J${structType.structName}> {
   public:
     static constexpr auto kJavaDescriptor = "L${jniClassDescriptor};";
 

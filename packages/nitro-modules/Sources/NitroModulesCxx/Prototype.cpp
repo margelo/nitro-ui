@@ -14,14 +14,14 @@
 
 namespace margelo::nitro {
 
-jsi::Value Prototype::getObject(jsi::Runtime& runtime) const {
+jsi::Object Prototype::getObject(jsi::Runtime& runtime) const {
   // 1. Try looking for the given prototype in cache.
   //    If we find it in cache, we can create instances faster and skip creating the prototype from scratch!
   {
     JSICacheReference cache = JSICache::getOrCreateCache(runtime);
     auto cached = cache.getPrototype(getNativeInstanceId());
     if (cached != nullptr) {
-      return jsi::Value(runtime, *cached);
+      return jsi::Value(runtime, *cached).getObject(runtime);
     }
   }
 
@@ -29,13 +29,8 @@ jsi::Value Prototype::getObject(jsi::Runtime& runtime) const {
   //    until we reach our current prototype.
   std::string typeName = TypeInfo::getFriendlyTypename(getNativeInstanceId(), true);
   Logger::log(LogLevel::Info, "Prototype", "Creating new JS prototype for C++ instance type \"%s\"...", typeName.c_str());
-  jsi::Value basePrototype;
-  if (_base != nullptr) {
-    basePrototype = _base->getObject(runtime);
-  } else {
-    basePrototype = runtime.global().getPropertyAsObject(runtime, "Object").getPropertyAsObject(runtime, "prototype");
-  }
-  jsi::Object object = jsi::Object::create(runtime, basePrototype);
+  // The root is an ordinary object with the runtime's intrinsic Object.prototype.
+  jsi::Object object = _base != nullptr ? jsi::Object::create(runtime, _base->getObject(runtime)) : jsi::Object(runtime);
 
   // 4. Add all Hybrid Methods to it
   for (const auto& method : getMethods()) {
@@ -90,7 +85,9 @@ jsi::Value Prototype::getObject(jsi::Runtime& runtime) const {
 #endif
 
   // 8. Throw it into our cache so the next lookup can be cached and therefore faster
-  jsi::Value result(runtime, object);
+  // Clone the JSI handle for the caller, then move the original into the cache.
+  // Both handles refer to the same JavaScript object.
+  jsi::Object result = jsi::Value(runtime, object).getObject(runtime);
   {
     JSICacheReference cache = JSICache::getOrCreateCache(runtime);
     cache.setPrototype(getNativeInstanceId(), std::move(object));

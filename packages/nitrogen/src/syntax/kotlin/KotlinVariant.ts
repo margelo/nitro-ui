@@ -167,7 +167,7 @@ if (isInstanceOf(${namespace}::${innerName}::javaClassStatic())) {
       `${kotlinName}$${innerName}`
     )
     return `
-class ${innerName} final: public jni::JavaClass<${innerName}, J${kotlinName}> {
+class ${innerName} final : public jni::JavaClass<${innerName}, J${kotlinName}> {
 public:
   static constexpr auto kJavaDescriptor = "L${descriptor};";
 
@@ -220,7 +220,7 @@ namespace ${cxxNamespace} {
   /**
    * The C++ JNI bridge between the C++ std::variant and the Java class "${kotlinName}".
    */
-  class J${kotlinName}: public jni::JavaClass<J${kotlinName}> {
+  class J${kotlinName} : public jni::JavaClass<J${kotlinName}> {
   public:
     static constexpr auto kJavaDescriptor = "L${jniClassDescriptor};";
 

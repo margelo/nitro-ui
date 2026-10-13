@@ -64,9 +64,9 @@ namespace margelo::nitro::core {
     }
   }
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridLoggerSpecSwift::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridLoggerSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridLoggerSpecSwift::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridLoggerSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
         prototype.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
         prototype.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);

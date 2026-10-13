@@ -8,6 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridObject.hpp>
+#include <NitroModulesCxx/Prototype.hpp>
 #include "Size.hpp"
 
 namespace margelo::nitro::renderer {
@@ -20,17 +21,17 @@ namespace margelo::nitro::renderer {
    * You must explicitly call `HybridObject`'s constructor yourself, because it is virtual.
    * @example
    * ```cpp
-   * class HybridScreen: public HybridScreenSpec {
+   * class HybridScreen : public HybridScreenSpec {
    * public:
    *   HybridScreen(...): HybridObject(TAG) { ... }
    *   // ...
    * };
    * ```
    */
-  class HybridScreenSpec: public virtual HybridObject {
+  class HybridScreenSpec : public virtual HybridObject {
     public:
       struct HybridPrototype : HybridObject::HybridPrototype {
-        static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+        static const std::shared_ptr<const Prototype>& get();
       };
 
     public:
@@ -52,7 +53,7 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+      const std::shared_ptr<const Prototype>& getHybridPrototype() override {
         return HybridPrototype::get();
       }
 

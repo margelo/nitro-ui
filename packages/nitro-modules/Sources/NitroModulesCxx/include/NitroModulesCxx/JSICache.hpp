@@ -66,8 +66,9 @@ private:
   std::vector<WeakReference<jsi::WeakObject>> _weakObjectCache;
   std::vector<WeakReference<jsi::PropNameID>> _propNameIDCache;
   std::vector<WeakReference<jsi::ArrayBuffer>> _arrayBufferCache;
-  // Reuse prototypes by native type, independently of class lookups.
-  // makeShared() also adds weak handles to _objectCache for runtime teardown.
+  // Own one prototype per native type in this Runtime, independently of class lookups.
+  // Keeping the map here releases its entries with the Runtime, while makeShared()
+  // registers each handle in _objectCache so teardown also invalidates external borrowers.
   std::unordered_map<std::type_index, BorrowingReference<jsi::Object>> _prototypeCache;
 
 private:

@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Prototype.hpp>
 #include "HybridNetworkingSpec.hpp"
 
 
@@ -24,10 +25,10 @@ namespace margelo::nitro::networking {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridNetworkingSpec directly to simplify this structure.
    */
-  class HybridNetworkingSpecSwift: public virtual HybridNetworkingSpec {
+  class HybridNetworkingSpecSwift : public virtual HybridNetworkingSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      static const std::shared_ptr<const Prototype>& get();
     };
 
   public:
@@ -63,7 +64,7 @@ namespace margelo::nitro::networking {
     ReactNitroNetworking::HybridWebSocketSpec_cxx createWebSocket_Swift(const swift::String& url);
 
   protected:
-    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
       return HybridPrototype::get();
     }
 

@@ -42,9 +42,9 @@ namespace margelo::nitro::core {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridPerformanceSpecSwift::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridPerformanceSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridPerformanceSpecSwift::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridPerformanceSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
         prototype.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
       });

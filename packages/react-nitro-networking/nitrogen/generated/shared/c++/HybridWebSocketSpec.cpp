@@ -18,9 +18,9 @@
 
 namespace margelo::nitro::networking {
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridWebSocketSpec::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridWebSocketSpec>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridWebSocketSpec::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridWebSocketSpec>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridMethod("send", &HybridWebSocketSpec::send);
         prototype.registerHybridMethod("close", &HybridWebSocketSpec::close);
         prototype.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);

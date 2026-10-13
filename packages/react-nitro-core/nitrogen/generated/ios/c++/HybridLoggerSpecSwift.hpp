@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Prototype.hpp>
 #include "HybridLoggerSpec.hpp"
 
 
@@ -24,10 +25,10 @@ namespace margelo::nitro::core {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridLoggerSpec directly to simplify this structure.
    */
-  class HybridLoggerSpecSwift: public virtual HybridLoggerSpec {
+  class HybridLoggerSpecSwift : public virtual HybridLoggerSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      static const std::shared_ptr<const Prototype>& get();
     };
 
   public:
@@ -67,7 +68,7 @@ namespace margelo::nitro::core {
     void error_Swift(const swift::String& message);
 
   protected:
-    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
       return HybridPrototype::get();
     }
 

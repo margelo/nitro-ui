@@ -29,9 +29,9 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  const std::shared_ptr<const margelo::nitro::Prototype>& HybridWindowSceneSpecSwift::HybridPrototype::get() {
-    static const auto prototype = margelo::nitro::Prototype::create<HybridWindowSceneSpecSwift>(
-      HybridObject::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+  const std::shared_ptr<const Prototype>& HybridWindowSceneSpecSwift::HybridPrototype::get() {
+    static const auto prototype = Prototype::create<HybridWindowSceneSpecSwift>(
+      HybridObject::HybridPrototype::get(), [](Prototype& prototype) {
         prototype.registerHybridGetter("windows", &HybridWindowSceneSpecSwift::getWindows_Swift);
       });
     return prototype;

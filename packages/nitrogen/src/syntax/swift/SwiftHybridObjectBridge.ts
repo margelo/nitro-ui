@@ -225,10 +225,10 @@ open class ${hybridObjectNames.HybridTSpecCxx}${hasBase ? `: ${baseHybridObjects
  * Once Swift can inherit from C++ classes, the Swift implementation could
  * inherit ${hybridObjectNames.HybridTSpec} directly to simplify this structure.
  */
-class ${hybridObjectNames.HybridTSpecSwift}: ${cppBaseClasses.join(', ')} {
+class ${hybridObjectNames.HybridTSpecSwift} : ${cppBaseClasses.join(', ')} {
 public:
   struct HybridPrototype : ${prototypeBase}::HybridPrototype {
-    static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+    static const std::shared_ptr<const Prototype>& get();
   };
 
 public:
@@ -258,7 +258,7 @@ public:
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 
 protected:
-  const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+  const std::shared_ptr<const Prototype>& getHybridPrototype() override {
     return HybridPrototype::get();
   }
 
@@ -266,11 +266,21 @@ private:
   ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx} _swiftPart;
 };
 `.trim()
+  const cppPrototypeInclude = getImportsCode([
+    {
+      language: 'c++',
+      declaration: {
+        name: 'NitroModulesCxx/Prototype.hpp',
+        space: 'system',
+      },
+    },
+  ])
   const cppHeaderCode = `
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.hpp`)}
 
 #pragma once
 
+${cppPrototypeInclude}
 #include "${hybridObjectNames.HybridTSpec}.hpp"
 ${baseHybridObjects.map((b) => `#include "${b.name.HybridTSpecSwift}.hpp"`).join('\n')}
 
@@ -290,9 +300,9 @@ std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
 
 ${cppMethodImplementations.join('\n\n')}
 
-const std::shared_ptr<const margelo::nitro::Prototype>& ${hybridObjectNames.HybridTSpecSwift}::HybridPrototype::get() {
-  static const auto prototype = margelo::nitro::Prototype::create<${hybridObjectNames.HybridTSpecSwift}>(
-    ${prototypeBase}::HybridPrototype::get(), [](margelo::nitro::Prototype& prototype) {
+const std::shared_ptr<const Prototype>& ${hybridObjectNames.HybridTSpecSwift}::HybridPrototype::get() {
+  static const auto prototype = Prototype::create<${hybridObjectNames.HybridTSpecSwift}>(
+    ${prototypeBase}::HybridPrototype::get(), [](Prototype& prototype) {
       ${indent(cppMethodRegistrations.join('\n'), '      ')}
     });
   return prototype;

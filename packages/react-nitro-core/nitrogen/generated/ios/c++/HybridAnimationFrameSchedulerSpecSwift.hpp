@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/Prototype.hpp>
 #include "HybridAnimationFrameSchedulerSpec.hpp"
 
 
@@ -24,10 +25,10 @@ namespace margelo::nitro::core {
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridAnimationFrameSchedulerSpec directly to simplify this structure.
    */
-  class HybridAnimationFrameSchedulerSpecSwift: public virtual HybridAnimationFrameSchedulerSpec {
+  class HybridAnimationFrameSchedulerSpecSwift : public virtual HybridAnimationFrameSchedulerSpec {
   public:
     struct HybridPrototype : HybridObject::HybridPrototype {
-      static const std::shared_ptr<const margelo::nitro::Prototype>& get();
+      static const std::shared_ptr<const Prototype>& get();
     };
 
   public:
@@ -63,7 +64,7 @@ namespace margelo::nitro::core {
     void cancelAnimationFrame_Swift(double id);
 
   protected:
-    const std::shared_ptr<const margelo::nitro::Prototype>& getHybridPrototype() override {
+    const std::shared_ptr<const Prototype>& getHybridPrototype() override {
       return HybridPrototype::get();
     }
 
