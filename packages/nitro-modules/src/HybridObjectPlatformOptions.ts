@@ -49,14 +49,46 @@ export interface KotlinHybridObjectImplementation {
   className: string
 }
 
+/**
+ * A Swift protocol that the generated Swift spec protocol inherits from.
+ */
+export interface SwiftProtocolConformance {
+  /**
+   * The Swift protocol to inherit from. It must be public.
+   * Without `module`, the generated spec adds no import, so declare it in the spec's own Swift module or use a Swift standard library protocol.
+   * @example "View"
+   */
+  protocol: string
+  /**
+   * The Swift module declaring the protocol, if it is not the spec's own module.
+   * The generated spec imports it publicly.
+   * @example "MyViews"
+   */
+  module?: string
+}
+
 interface HybridObjectImplementations {
   'c++': CppHybridObjectImplementation
   swift: SwiftHybridObjectImplementation
   kotlin: KotlinHybridObjectImplementation
 }
 
+interface HybridObjectLanguageOptions {
+  'c++': {}
+  swift: {
+    /**
+     * Extra Swift protocols the generated spec protocol inherits from, in this order.
+     * Implementations must satisfy their requirements.
+     * Defaults to none.
+     * @example [{ protocol: "View" }]
+     */
+    protocolConformances?: SwiftProtocolConformance[]
+  }
+  kotlin: {}
+}
+
 /**
- * Selects a platform's language, implementation mode, and spec inheritance.
+ * Selects a platform's language, implementation mode, spec inheritance, and, for Swift, extra protocol conformances.
  *
  * @example
  * ```ts
@@ -79,7 +111,7 @@ export type HybridObjectPlatformOptions<
      * @example "swift"
      */
     language: L
-  } & (
+  } & HybridObjectLanguageOptions[L] & (
     | {
         /**
          * The native class implementing every instance of this spec.

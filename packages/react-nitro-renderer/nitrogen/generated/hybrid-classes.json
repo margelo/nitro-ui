@@ -37,7 +37,12 @@
       "ios": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "View"
+          }
+        ]
       }
     },
     "ViewController": {

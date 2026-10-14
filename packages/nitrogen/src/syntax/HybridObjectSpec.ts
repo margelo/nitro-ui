@@ -8,14 +8,23 @@ import type { Property } from './Property.js'
 import type { Constructor } from './Constructor.js'
 import type { StaticMethod } from './StaticMethod.js'
 
+type LanguagePlatformOptions<L extends Language> = Extract<
+  HybridObjectPlatformOptions,
+  { language: L }
+>
+
+/** Options that only some languages support. */
+interface NativeLanguageSpecs {
+  'c++': {}
+  swift: Pick<LanguagePlatformOptions<'swift'>, 'protocolConformances'>
+  kotlin: {}
+}
+
 type NativePlatformSpec<L extends Language> = L extends Language
   ? {
       language: L
-      implementation?: Extract<
-        HybridObjectPlatformOptions,
-        { language: L }
-      >['implementation']
-    }
+      implementation?: LanguagePlatformOptions<L>['implementation']
+    } & NativeLanguageSpecs[L]
   : never
 
 export type HybridObjectSpec<L extends Language = Language> =

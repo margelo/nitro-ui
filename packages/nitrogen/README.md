@@ -163,6 +163,39 @@ Platform options are not inherited. A child may select a subset of its parent's 
 
 A base class can come from another package. If TypeScript resolves it to that package's `.nitro.ts` spec, Nitrogen reads the decorators there. tsc drops decorators from `.d.ts` output, so on every run Nitrogen also writes each class's decorator options to `hybrid-classes.json` in the output directory. When a base class is declared in tsc's `.nitro.d.ts` output, Nitrogen follows its `#nitro/<ClassName>` re-export to the other package's output directory and reads the options from the `hybrid-classes.json` there. If the re-export does not resolve, Nitrogen looks in `nitrogen/generated` next to that package's `nitro.json`. A package that others extend must publish `nitro.json` and its Nitrogen output directory.
 
+## Swift protocol conformances
+
+`protocolConformances` lists Swift protocols that the generated spec protocol inherits from, in order. Only Swift specs accept it, and it defaults to none:
+
+```ts
+@iOS({
+  language: 'swift',
+  allowMultipleImplementations: true,
+  protocolConformances: [
+    { protocol: 'ImageSource' },
+    { protocol: 'Cacheable', module: 'ImageCache' },
+  ],
+})
+export declare class Image extends HybridObject {
+  readonly width: number
+}
+```
+
+```swift
+public import NitroModulesAppleSwift
+public import ImageCache
+
+public protocol HybridImageSpec_protocol: HybridObject, ImageSource, Cacheable {
+  var width: Double { get }
+}
+```
+
+Each protocol must be public, since the generated spec protocol is public. Without `module`, Nitrogen adds no import, so the protocol must be visible without one. Declare it in the spec's own Swift module, e.g. in `Sources/<iosModuleName>`, or use a standard library protocol like `Sendable`. With `module`, the generated spec has `public import <module>`. If that module comes from a package rather than an SDK framework like UIKit, pass it to `addNitrogenTargets(dependencies:)`.
+
+Implementations must satisfy each protocol's requirements. Extensions of these protocols can implement spec members, so implementations don't have to. The generated Swift target enables `MemberImportVisibility`, so Swift only uses an extension from another module if the file declaring the implementation class imports that module. A derived spec inherits the conformances through its parent's spec protocol.
+
+The generated spec protocol redeclares every spec member, so a protocol requirement for the same member must match the generated declaration. Spec methods are `throws` and `readonly` properties are `{ get }`, so a non-throwing method requirement or a `{ get set }` property requirement fails to compile. Implement such a member in a protocol extension instead of requiring it.
+
 ## Swift packages
 
 `Package.swift` can't import code from other files, so Nitrogen keeps its part of the manifest in a section at the end of the file. Declare the package and its dependencies, then call `addNitrogenTargets(to:)`:

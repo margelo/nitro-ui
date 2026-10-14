@@ -2,7 +2,7 @@ internal import NitroModulesAppleSwift
 internal import UIKit
 internal import yoga
 
-final class HybridLabel: HybridLabelSpec, View {
+final class HybridLabel: HybridLabelSpec {
   let view: UILabel
   let yogaNode: YGNode
 

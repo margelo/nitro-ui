@@ -8,6 +8,7 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createSwiftHybridObjectCxxBridge } from './SwiftHybridObjectBridge.js'
 import { getImportsCode } from '../getImportCode.js'
 import { getAllTypes } from '../getAllTypes.js'
+import { getProtocolConformanceImport } from './getSwiftImports.js'
 
 export function createSwiftHybridObject(
   spec: HybridObjectSpec<'swift'>
@@ -45,6 +46,14 @@ export function createSwiftHybridObject(
     protocolBaseClasses.push(`${baseName.HybridTSpec}_protocol`)
     classBaseClasses.push(`${baseName.HybridTSpec}_base`)
   }
+  const conformanceProtocols = spec.protocolConformances.map(
+    (conformance) => conformance.protocol
+  )
+  protocolBaseClasses.push(...conformanceProtocols)
+  // The public spec protocol inherits these protocols.
+  const conformanceImports = spec.protocolConformances
+    .map((conformance) => getProtocolConformanceImport(conformance, 'public'))
+    .filter((conformanceImport) => conformanceImport != null)
   const hasBaseClass = classBaseClasses.length > 0
   let wrapperAccessorModifiers = spec.allowInheritance ? 'open' : 'public final'
   if (hasBaseClass) {
@@ -79,6 +88,7 @@ ${wrapperAccessorModifiers} func getCxxWrapper() -> ${name.HybridTSpecCxx} {
   const imports = getImportsCode([
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'public' },
     ...extraImports,
+    ...conformanceImports,
   ])
 
   const protocolCode = `

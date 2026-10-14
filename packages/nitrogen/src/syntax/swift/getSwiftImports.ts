@@ -1,3 +1,4 @@
+import type { SwiftProtocolConformance } from 'nitro-modules'
 import type { SourceImport } from '../SourceFile.js'
 import type { Type } from '../types/Type.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
@@ -13,6 +14,20 @@ export function getSwiftBridgeImports(
     name: `${config.getIosModuleName()}AppleCxx`,
     access: 'public',
   }))
+}
+
+/**
+ * Returns the import of the module declaring a conformance's protocol, or
+ * `undefined` for a protocol in the spec's own module.
+ */
+export function getProtocolConformanceImport(
+  conformance: SwiftProtocolConformance,
+  access: SourceImport<'swift'>['access']
+): SourceImport<'swift'> | undefined {
+  if (conformance.module == null) {
+    return undefined
+  }
+  return { language: 'swift', name: conformance.module, access: access }
 }
 
 /** Collect dependencies at the access level needed by their generated Swift usage. */

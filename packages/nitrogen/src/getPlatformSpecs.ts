@@ -18,6 +18,29 @@ const nativeNameSchema = z.string().min(1)
 const swiftImplementationSchema = z.strictObject({
   className: nativeNameSchema,
 })
+const swiftProtocolConformanceSchema = z.strictObject({
+  protocol: nativeNameSchema,
+  module: nativeNameSchema.optional(),
+})
+const swiftProtocolConformancesSchema = z
+  .array(swiftProtocolConformanceSchema)
+  .superRefine((conformances, context) => {
+    const protocols = new Set<string>()
+    for (const [index, conformance] of conformances.entries()) {
+      if (protocols.has(conformance.protocol)) {
+        context.addIssue({
+          code: 'custom',
+          path: [index, 'protocol'],
+          message: `Swift protocol "${conformance.protocol}" is listed more than once.`,
+        })
+      }
+      protocols.add(conformance.protocol)
+    }
+  })
+  .default([])
+const swiftOptions = {
+  protocolConformances: swiftProtocolConformancesSchema,
+}
 const cppIncludeSchema = z.string().refine(
   (include) => {
     const isSystem = include.startsWith('<') && include.endsWith('>')
@@ -53,6 +76,7 @@ const multipleImplementationOptions = {
 const platformOptionsSchema = z.union([
   z.strictObject({
     ...concreteImplementationOptions,
+    ...swiftOptions,
     language: z.literal('swift'),
     implementation: swiftImplementationSchema,
   }),
@@ -68,6 +92,7 @@ const platformOptionsSchema = z.union([
   }),
   z.strictObject({
     ...multipleImplementationOptions,
+    ...swiftOptions,
     language: z.literal('swift'),
   }),
   z.strictObject({

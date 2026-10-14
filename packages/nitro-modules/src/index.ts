@@ -7,6 +7,7 @@ export { iOS, Android } from './HybridObjectDecorators'
 export type {
   HybridObjectPlatformOptions,
   SwiftHybridObjectImplementation,
+  SwiftProtocolConformance,
   CppHybridObjectImplementation,
   KotlinHybridObjectImplementation,
 } from './HybridObjectPlatformOptions'

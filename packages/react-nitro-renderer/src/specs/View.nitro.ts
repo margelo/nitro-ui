@@ -7,6 +7,7 @@ export * from '#nitro/View'
   language: 'swift',
   allowMultipleImplementations: true,
   allowInheritance: true,
+  protocolConformances: [{ protocol: 'View' }],
 })
 export declare class View extends HybridObject {
   /**
