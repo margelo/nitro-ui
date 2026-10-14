@@ -91,6 +91,12 @@ func addNitrogenTargets(
         .enableUpcomingFeature("MemberImportVisibility"),
         .interoperabilityMode(.Cxx),
         .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
+        // Swift leaves declarations that use another module's Swift types, like AnyJSON,
+        // out of the generated header unless that module's header is exposed to it.
+        .unsafeFlags([
+            "-Xfrontend", "-clang-header-expose-module",
+            "-Xfrontend", "NitroModulesAppleSwift=NitroModulesAppleSwift-Swift.h",
+        ]),
     ]
     let swiftTarget: Target = .target(
         name: "ReactNitroRenderer",
