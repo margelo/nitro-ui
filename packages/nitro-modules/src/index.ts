@@ -14,4 +14,5 @@ export type {
 } from './HybridObjectPlatformOptions'
 export * from './NitroModules'
 export * from './NitroModulesProxy'
+export * from './Inline'
 export * from './Int64'

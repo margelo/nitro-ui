@@ -9,17 +9,21 @@
  * A borrowed/inline Callback to either JS or native.
  *
  * `InlineCallback` is non-escapable, meaning it can only be called inline within the
- * scope of the calling function.
+ * scope of the calling function. Call `escape()` to store it or call it later.
  */
 public protocol InlineCallback<Arguments, Return>: ~Copyable, ~Escapable {
   associatedtype Arguments
   associatedtype Return
+  associatedtype Escaped: Callback<Arguments, Return>
 
-  func callAsFunction(_ arguments: Arguments) -> Return
+  /// Invokes this callback synchronously, throwing if the callback fails.
+  func callAsFunction(_ arguments: Arguments) throws -> Return
+  /// Retains this callback as a `Callback` that can be stored or called later.
+  func escape() -> Escaped
 }
-public extension InlineCallback {
-  func callAsFunction<each A>(_ args: repeat each A) -> Return where Arguments == (repeat each A) {
-    return callAsFunction((repeat each args))
+public extension InlineCallback where Self: ~Copyable & ~Escapable {
+  func callAsFunction<each A>(_ args: repeat each A) throws -> Return where Arguments == (repeat each A) {
+    return try callAsFunction((repeat each args))
   }
 }
 

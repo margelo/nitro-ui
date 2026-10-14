@@ -22,8 +22,8 @@ namespace margelo::nitro::renderer {
 
   // Static methods
 
-  void HybridApplicationSpecSwift::registerRoot(const InlineCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
-    registerRoot_Swift(SwiftConverter<InlineCallback<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>(const std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpec>& /* scene */)>, Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>>::toSwift(onSceneCreated));
+  void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
+    registerRoot_Swift(SwiftConverter<Callback<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>(const std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpec>& /* scene */)>, Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>>::toSwift(onSceneCreated));
   }
 
   void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {

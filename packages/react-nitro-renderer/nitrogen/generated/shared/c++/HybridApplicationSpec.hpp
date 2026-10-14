@@ -15,7 +15,6 @@ namespace margelo::nitro::renderer { class HybridWindowSpec; }
 // Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 #include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::renderer {

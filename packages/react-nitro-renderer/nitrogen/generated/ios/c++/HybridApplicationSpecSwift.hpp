@@ -11,7 +11,6 @@
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 #include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridApplicationSpec.hpp"
@@ -66,7 +65,7 @@ namespace margelo::nitro::renderer {
     // Properties
     // Methods
     // Static methods
-    static void registerRoot(const InlineCallback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated);
+    static void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated);
     static void registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     static void reloadRuntime();
     static void reloadRuntime_Swift();

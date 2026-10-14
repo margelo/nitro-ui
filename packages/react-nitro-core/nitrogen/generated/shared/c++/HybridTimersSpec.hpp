@@ -10,7 +10,6 @@
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::core {
@@ -50,9 +49,9 @@ namespace margelo::nitro::core {
 
     public:
       // Methods
-      virtual double setTimeout(const InlineCallback<void()>& callback, double ms) = 0;
+      virtual double setTimeout(const Callback<void()>& callback, double ms) = 0;
       virtual void clearTimeout(double id) = 0;
-      virtual double setInterval(const InlineCallback<void()>& callback, double ms) = 0;
+      virtual double setInterval(const Callback<void()>& callback, double ms) = 0;
       virtual void clearInterval(double id) = 0;
 
     protected:

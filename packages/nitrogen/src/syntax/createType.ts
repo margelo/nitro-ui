@@ -35,6 +35,7 @@ import {
   isCustomType,
   isDate,
   isError,
+  isInlineCallback,
   isAnyJSON,
   isPromise,
   isRecord,
@@ -161,12 +162,18 @@ function getArguments<N extends number>(
   )
 }
 
+export interface CreateTypeOptions {
+  /** Whether the type belongs to a method, static method or constructor parameter. */
+  isParameter?: boolean
+}
+
 export function createNamedType(
   language: Language,
   name: string,
   type: TSMorphType,
   isOptional: boolean,
-  typeNode?: TypeNode
+  typeNode?: TypeNode,
+  options: CreateTypeOptions = {}
 ) {
   if (name.startsWith('__')) {
     throw new Error(
@@ -175,7 +182,7 @@ export function createNamedType(
   }
   return new NamedWrappingType(
     name,
-    createType(language, type, isOptional, typeNode)
+    createType(language, type, isOptional, typeNode, options)
   )
 }
 
@@ -234,8 +241,19 @@ export function createType(
   language: Language,
   type: TSMorphType,
   isOptional: boolean,
-  typeNode?: TypeNode
+  typeNode?: TypeNode,
+  { isParameter = false }: CreateTypeOptions = {}
 ): Type {
+  if (isInlineCallback(type) && !isParameter) {
+    // Native code cannot keep a borrowed callback beyond the call.
+    const typeName = type.getText(
+      undefined,
+      ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
+    )
+    throw new Error(
+      `Inline callbacks (${typeName}) can only be the type of a required method, static method or constructor parameter!`
+    )
+  }
   const key = getTypeId(type, isOptional)
   if (key != null && knownTypes[language].has(key)) {
     const known = knownTypes[language].get(key)!
@@ -305,7 +323,7 @@ export function createType(
         const isOptional = isOptionalType(parameterType) || p.isOptional()
         return createNamedType(language, p.getName(), parameterType, isOptional)
       })
-      return new CallbackType(returnType, parameters)
+      return new CallbackType(returnType, parameters, isInlineCallback(type))
     } else if (isPromise(type)) {
       // It's a Promise!
       const [promiseResolvingType] = getArguments(type, 'Promise', 1)

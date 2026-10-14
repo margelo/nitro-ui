@@ -146,6 +146,36 @@ Nitrogen only generates code for HybridObject classes. Other exports from a spec
 
 Commit `nitrogen/generated` and include it when publishing, along with the `imports` entry, `nitro.json`, and the `.nitro.ts` specs with their referenced types. If you pass `--out`, the directory must be inside the package, and `#nitro/*` must map to `<out>/shared/javascript/*.cjs`. Nitrogen deletes files in its output directory that it did not generate, so do not put handwritten files there.
 
+## Inline callbacks
+
+Native code receives a callback parameter as an owning `Callback`, which it can store and call later. If a method, static method or constructor only calls the callback before it returns, wrap the parameter type in `Inline<...>`:
+
+```ts
+import { iOS, type HybridObject, type Inline } from 'nitro-modules'
+
+@iOS({
+  language: 'swift',
+  implementation: {
+    className: 'HybridList',
+  },
+})
+export declare class List extends HybridObject {
+  forEach(callback: Inline<(item: number) => void>): void
+}
+```
+
+C++ then receives a `const InlineCallback<...>&` and Swift a `borrowing some InlineCallback<...> & ~Copyable & ~Escapable`. An inline callback holds the JS function directly, without the heap allocation and `Dispatcher` lookup of an owning `Callback`:
+
+```swift
+func forEach(callback: borrowing some InlineCallback<(Double), Void> & ~Copyable & ~Escapable) throws {
+  for item in items {
+    try callback(item)
+  }
+}
+```
+
+Call `escape()` to keep an inline callback after the call returns. It returns an owning `Callback`. Nitrogen only accepts `Inline` as the type of a required parameter, and fails for properties, return values, optionals and callbacks nested in other types.
+
 ## Inheritance
 
 Extend one declared HybridObject class whose decorator enables `allowInheritance`. Each class declares its own platforms and implementation mode:

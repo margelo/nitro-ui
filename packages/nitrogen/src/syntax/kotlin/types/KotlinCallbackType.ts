@@ -30,7 +30,7 @@ export class KotlinCallbackType extends CallbackType implements KotlinType {
     const parameters = type.parameters.map(
       (p) => new KotlinNamedType(p.name, wrapKotlinType(p))
     )
-    super(returnType, parameters)
+    super(returnType, parameters, type.isInline)
     this.returnType = returnType
     this.boxedReturnType = wrapKotlinType(type.returnType, { boxed: true })
     this.parameters = parameters
@@ -71,10 +71,7 @@ export class KotlinCallbackType extends CallbackType implements KotlinType {
       context: 'return',
     })
     const paramTypes = this.type.parameters.map((p) =>
-      p.getCode('c++', {
-        context: 'parameter',
-        isNestedCallbackType: true,
-      })
+      p.getCode('c++', { context: 'parameter' })
     )
     const jniType = `${this.jniName}_cxx`
     const cppCallbackType = this.type.getCode('c++', { context: 'return' })

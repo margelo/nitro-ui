@@ -9,26 +9,21 @@ import {
   createSwiftCatchBody,
   createSwiftResultBody,
   getSwiftBridgeParameters,
+  type SwiftBridgeParameter,
 } from './SwiftMethodHelpers.js'
 import { SwiftBorrowedPointerType } from './types/SwiftBorrowedPointerType.js'
 import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 
-export function createSwiftCallbackBridge(
+interface SwiftCallbackArgument {
+  parameter: SwiftBridgeParameter
+  argument: string
+}
+
+function getSwiftCallbackArguments(
   type: SwiftCallbackType
-): SourceFile[] {
-  const swiftClassName = type.specializationName
-  const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
-  const swiftParameterTypes = type.type.parameters.map((parameter) =>
-    parameter.getCode('swift', { context: 'type-argument' })
-  )
-  const swiftReturnType = type.type.returnType.getCode('swift', { context: 'return' })
-  const swiftAsyncResultType = type.asyncResult.getCode('swift', { context: 'return' })
-  const swiftResultType = `bridge.${type.syncResult.specializationName}`
-  const isVoid = type.returnType.kind === 'void'
-  const needsAdapter = type.needsAdapter
+): SwiftCallbackArgument[] {
   const adapterParameters = type.adapterParameters
-  const adapterReturnType = type.adapterReturnType
-  const swiftArguments = adapterParameters.map((parameter, index) => {
+  return adapterParameters.map((parameter, index) => {
     let argument = `arguments.${index}`
     if (adapterParameters.length === 1) argument = 'arguments'
     return {
@@ -36,31 +31,60 @@ export function createSwiftCallbackBridge(
       argument: parameter.type.fromSwift(argument),
     }
   })
-  const swiftCallArguments = swiftArguments.map(({ parameter, argument }) => {
+}
+
+function getSwiftCallArguments(
+  swiftArguments: SwiftCallbackArgument[]
+): string[] {
+  return swiftArguments.map(({ parameter, argument }) => {
     if (parameter.type instanceof SwiftBorrowedPointerType) return parameter.name
     return argument
   })
-  // Each pointer borrows its argument for this invocation only.
-  const borrowArguments = (
-    code: string,
-    returnType: string,
-    isThrowing: boolean
-  ): string => {
-    const tryKeyword = isThrowing ? 'try ' : ''
-    let borrowedCode = code
-    for (const { parameter, argument } of swiftArguments.toReversed()) {
-      if (!(parameter.type instanceof SwiftBorrowedPointerType)) continue
-      const scopeCode = parameter.type.borrow('swift', {
-        value: argument,
-        pointer: parameter.name,
-        body: borrowedCode,
-        returnType: returnType,
-      })
-      borrowedCode = `return ${tryKeyword}${scopeCode}`
-    }
-    return borrowedCode
+}
+
+interface BorrowSwiftArgumentsOptions {
+  swiftArguments: SwiftCallbackArgument[]
+  code: string
+  returnType: string
+  isThrowing: boolean
+}
+
+/** Each pointer borrows its argument for this invocation only. */
+function borrowSwiftArguments({
+  swiftArguments,
+  code,
+  returnType,
+  isThrowing,
+}: BorrowSwiftArgumentsOptions): string {
+  const tryKeyword = isThrowing ? 'try ' : ''
+  let borrowedCode = code
+  for (const { parameter, argument } of swiftArguments.toReversed()) {
+    if (!(parameter.type instanceof SwiftBorrowedPointerType)) continue
+    const scopeCode = parameter.type.borrow('swift', {
+      value: argument,
+      pointer: parameter.name,
+      body: borrowedCode,
+      returnType: returnType,
+    })
+    borrowedCode = `return ${tryKeyword}${scopeCode}`
   }
-  const adapterArguments = ['self', ...swiftCallArguments]
+  return borrowedCode
+}
+
+interface SwiftSyncCallOptions {
+  type: SwiftCallbackType
+  bridgeFunction: string
+}
+
+/** Calls a C++ callback synchronously and rethrows its error in Swift. */
+function createSwiftSyncCallCode({
+  type,
+  bridgeFunction,
+}: SwiftSyncCallOptions): string {
+  const isVoid = type.returnType.kind === 'void'
+  const adapterReturnType = type.adapterReturnType
+  const swiftArguments = getSwiftCallbackArguments(type)
+  const adapterArguments = ['self', ...getSwiftCallArguments(swiftArguments)]
   const cppToSwiftErrorCode = `
 if __result.hasError() {
   throw RuntimeError.from(cppError: __result.error())
@@ -71,7 +95,7 @@ if __result.hasError() {
     const getSwiftToCppStorageCode = (pointer: string): string => {
       const callSyncArguments = [...adapterArguments, pointer]
       return `
-let __result = bridge.callSync_${swiftClassName}(${callSyncArguments.join(', ')})
+let __result = bridge.${bridgeFunction}(${callSyncArguments.join(', ')})
 ${cppToSwiftErrorCode}
 `.trim()
     }
@@ -92,12 +116,41 @@ return ${swiftResult}
 `.trim()
     }
     swiftToCppCallSyncCode = `
-let __result = bridge.callSync_${swiftClassName}(${adapterArguments.join(', ')})
+let __result = bridge.${bridgeFunction}(${adapterArguments.join(', ')})
 ${cppToSwiftErrorCode}
 ${cppToSwiftReturnCode}
 `.trim()
   }
-  swiftToCppCallSyncCode = borrowArguments(swiftToCppCallSyncCode, 'Return', true)
+  return borrowSwiftArguments({
+    swiftArguments: swiftArguments,
+    code: swiftToCppCallSyncCode,
+    returnType: 'Return',
+    isThrowing: true,
+  })
+}
+
+export function createSwiftCallbackBridge(
+  type: SwiftCallbackType
+): SourceFile[] {
+  const swiftClassName = type.specializationName
+  const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
+  const swiftParameterTypes = type.type.parameters.map((parameter) =>
+    parameter.getCode('swift', { context: 'type-argument' })
+  )
+  const swiftReturnType = type.type.returnType.getCode('swift', { context: 'return' })
+  const swiftAsyncResultType = type.asyncResult.getCode('swift', { context: 'return' })
+  const swiftResultType = `bridge.${type.syncResult.specializationName}`
+  const isVoid = type.returnType.kind === 'void'
+  const needsAdapter = type.needsAdapter
+  const adapterParameters = type.adapterParameters
+  const adapterReturnType = type.adapterReturnType
+  const swiftArguments = getSwiftCallbackArguments(type)
+  const swiftCallArguments = getSwiftCallArguments(swiftArguments)
+  const adapterArguments = ['self', ...swiftCallArguments]
+  const swiftToCppCallSyncCode = createSwiftSyncCallCode({
+    type: type,
+    bridgeFunction: `callSync_${swiftClassName}`,
+  })
 
   let swiftToCppCallAsyncCode: string
   let swiftToCppCallAndForgetCode: string
@@ -121,8 +174,18 @@ return __callAsync(${swiftCallArguments.join(', ')})
 __callAndForget(${swiftCallArguments.join(', ')})
 `.trim()
   }
-  swiftToCppCallAsyncCode = borrowArguments(swiftToCppCallAsyncCode, 'AsyncResult', false)
-  swiftToCppCallAndForgetCode = borrowArguments(swiftToCppCallAndForgetCode, 'Void', false)
+  swiftToCppCallAsyncCode = borrowSwiftArguments({
+    swiftArguments: swiftArguments,
+    code: swiftToCppCallAsyncCode,
+    returnType: 'AsyncResult',
+    isThrowing: false,
+  })
+  swiftToCppCallAndForgetCode = borrowSwiftArguments({
+    swiftArguments: swiftArguments,
+    code: swiftToCppCallAndForgetCode,
+    returnType: 'Void',
+    isThrowing: false,
+  })
 
   const closureParameters = getSwiftBridgeParameters(
     adapterParameters,
@@ -228,4 +291,59 @@ extension Callback<(${swiftParameterTypes.join(', ')}), ${swiftReturnType}> {
   ]
 
   return sourceFiles
+}
+
+/** Conforms the borrowed bridge type of an `Inline<...>` parameter to `InlineCallback`. */
+export function createSwiftInlineCallbackBridge(
+  type: SwiftCallbackType
+): SourceFile[] {
+  const swiftStructName = type.inlineSpecializationName
+  const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
+  const swiftParameterTypes = type.type.parameters.map((parameter) =>
+    parameter.getCode('swift', { context: 'type-argument' })
+  )
+  const swiftReturnType = type.type.returnType.getCode('swift', { context: 'return' })
+  const swiftToCppCallCode = createSwiftSyncCallCode({
+    type: type,
+    bridgeFunction: `call_${swiftStructName}`,
+  })
+  const publicSwiftTypes = [type.type, type]
+  const wrappedSwiftTypes = [
+    type.returnType,
+    ...type.parameters,
+    type.syncResult,
+  ]
+  const swiftImports = getImportsCode([
+    { language: 'swift', name: 'NitroModulesAppleSwift', access: 'public' },
+    { language: 'swift', name: 'CxxStdlib', access: 'internal' },
+    ...getSwiftImports(publicSwiftTypes, 'public'),
+    ...getSwiftImports(wrappedSwiftTypes, 'internal'),
+  ])
+  const swiftCode = `
+${createFileMetadataString(`${swiftStructName}.swift`)}
+
+${swiftImports}
+
+public typealias ${swiftStructName} = ${bridgeNamespace}.${swiftStructName}
+
+extension ${swiftStructName}: InlineCallback {
+  public typealias Arguments = (${swiftParameterTypes.join(', ')})
+  public typealias Return = ${swiftReturnType}
+  public typealias Escaped = ${type.specializationName}
+  private typealias bridge = ${bridgeNamespace}
+
+  public func callAsFunction(_ arguments: Arguments) throws -> Return {
+    ${indent(swiftToCppCallCode, '    ')}
+  }
+}
+`.trim()
+  return [
+    {
+      name: `${swiftStructName}.swift`,
+      content: swiftCode,
+      language: 'swift',
+      platform: 'ios',
+      subdirectory: [],
+    },
+  ]
 }

@@ -35,7 +35,8 @@ export class Parameter implements CodeNode {
         name,
         type,
         isOptional,
-        param.getTypeNode()
+        param.getTypeNode(),
+        { isParameter: true }
       )
     } else {
       // constructor(...)???
