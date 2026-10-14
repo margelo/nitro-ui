@@ -36,10 +36,7 @@ final class HybridViewController: HybridViewControllerSpec {
   }
   
   func present(other: any HybridViewControllerSpec, animated: Bool, completion: any Callback<(), Void>) throws {
-    guard let otherViewController = other as? HybridViewController else {
-      throw RuntimeError("`other` is not of type `HybridViewController`!")
-    }
-    self.viewController.present(otherViewController.viewController,
+    self.viewController.present(other.viewController,
                                 animated: animated) { [logger] in
       do {
         try completion.callSync()

@@ -50,7 +50,12 @@
         "implementation": {
           "className": "HybridViewController"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "ViewController"
+          }
+        ]
       }
     },
     "Window": {

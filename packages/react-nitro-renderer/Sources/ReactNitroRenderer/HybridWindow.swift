@@ -15,9 +15,6 @@ final class HybridWindow: HybridWindowSpec {
     guard let scene = scene as? HybridWindowScene else {
       throw RuntimeError("The given scene is not of type `HybridWindowScene`!")
     }
-    guard let rootViewController = rootViewController as? HybridViewController else {
-      throw RuntimeError("The given rootViewController is not of type `HybridViewController`!")
-    }
     
     let window = UIWindow(windowScene: scene.scene)
     window.rootViewController = rootViewController.viewController
