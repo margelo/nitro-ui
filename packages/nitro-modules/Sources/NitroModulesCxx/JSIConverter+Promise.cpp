@@ -41,8 +41,8 @@ namespace margelo::nitro {
         auto resolver = JSIConverter<std::function<void()>>::fromJSI(runtime, arguments[0]);
         promise.addOnResolvedListener(std::move(resolver));
         // Add rejecter listener
-        auto rejecter = JSIConverter<std::function<void(std::exception_ptr)>>::fromJSI(runtime, arguments[1]);
-        promise.addOnRejectedListener(std::move(rejecter));
+        auto rejecter = JSIConverter<Callback<void(std::exception_ptr)>>::fromJSI(runtime, arguments[1]);
+        promise.addOnRejectedListener([rejecter = std::move(rejecter)](const std::exception_ptr& error) { rejecter.callAndForget(error); });
 
         return jsi::Value::undefined();
       };

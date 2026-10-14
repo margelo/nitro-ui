@@ -60,7 +60,7 @@ using namespace facebook;
         jsi::HostFunctionType executor = [promise](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
                                                    size_t) -> jsi::Value {
           auto resolver = JSIConverter<Callback<void(TResult)>>::fromJSI(runtime, arguments[0]);
-          auto rejecter = JSIConverter<std::function<void(TError)>>::fromJSI(runtime, arguments[1]);
+          auto rejecter = JSIConverter<Callback<void(TError)>>::fromJSI(runtime, arguments[1]);
           std::weak_ptr<Dispatcher> weakDispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
           // Add resolver listener
           promise.addOnResolvedListener([weakDispatcher, resolver, rejecter](const TResult& result) {
@@ -74,12 +74,12 @@ using namespace facebook;
                 resolver.callSync(std::move(result));
               } catch (...) {
                 // Converting the result can fail, e.g. for an invalid `AnyJSON`.
-                rejecter(std::current_exception());
+                rejecter.callAndForget(std::current_exception());
               }
             });
           });
           // Add rejecter listener
-          promise.addOnRejectedListener(std::move(rejecter));
+          promise.addOnRejectedListener([rejecter = std::move(rejecter)](const TError& error) { rejecter.callAndForget(error); });
 
           return jsi::Value::undefined();
         };
