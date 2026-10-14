@@ -11,8 +11,13 @@ export class Constructor {
     this.parameters = parameters
   }
 
-  toStaticMethod(returnType: HybridObjectType): StaticMethod {
-    return new StaticMethod('constructor', returnType, this.parameters)
+  toStaticMethod(
+    returnType: HybridObjectType,
+    name: string = 'constructor'
+  ): StaticMethod {
+    return new StaticMethod(name, returnType, this.parameters, {
+      language: 'c++',
+    })
   }
 
   getExtraFiles(): SourceFile[] {

@@ -10,13 +10,15 @@ import { createNamedType } from './createType.js'
 export class Parameter implements CodeNode {
   readonly type: NamedType
 
-  constructor(name: string, type: Type)
+  constructor(name: string, type: Type, options?: { generated: boolean })
   constructor(parameter: ParameterDeclaration, language: Language)
-  constructor(...args: [string, Type] | [ParameterDeclaration, Language]) {
+  constructor(
+    ...args:
+      | [string, Type, { generated: boolean }?]
+      | [ParameterDeclaration, Language]
+  ) {
     if (typeof args[0] === 'string' && typeof args[1] === 'object') {
       // constructor(...) #1
-      if (args.length !== 2)
-        throw new Error(`Missing arguments for new Parameter(...) overload #1!`)
       const [name, type] = args
       this.type = new NamedWrappingType(name, type)
     } else if (typeof args[0] === 'object' && typeof args[1] === 'string') {
@@ -39,7 +41,7 @@ export class Parameter implements CodeNode {
       // constructor(...)???
       throw new Error(`Invalid constructor! Arguments: ${args}`)
     }
-    if (this.type.name.startsWith('__')) {
+    if (this.type.name.startsWith('__') && args[2]?.generated !== true) {
       throw new Error(
         `Parameter names are not allowed to start with two underscores (__)! (In ${this.jsSignature})`
       )

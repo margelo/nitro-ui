@@ -5,6 +5,8 @@ import type { SwiftType } from './SwiftType.js'
 import type { GetCodeOptions } from '../../types/Type.js'
 
 export class SwiftUnsafeVoidPointerType implements SwiftType {
+  constructor(private readonly mutable: boolean = true) {}
+
   readonly kind = 'unsafe-void-pointer'
   readonly isEquatable = true
   readonly canImportFromCpp = true
@@ -23,9 +25,9 @@ export class SwiftUnsafeVoidPointerType implements SwiftType {
   getCode(language: Language, _options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
-        return 'void*'
+        return this.mutable ? 'void*' : 'const void*'
       case 'swift':
-        return 'UnsafeMutableRawPointer'
+        return this.mutable ? 'UnsafeMutableRawPointer' : 'UnsafeRawPointer'
       default:
         throw new Error(
           `Swift void pointers cannot be represented in ${language}`

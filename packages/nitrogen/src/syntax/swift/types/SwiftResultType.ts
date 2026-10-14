@@ -8,7 +8,12 @@ import type { SwiftType } from './SwiftType.js'
 
 /** A result introduced when lowering a Swift method, accessor or callback. */
 export class SwiftResultType implements SwiftType {
-  constructor(readonly payload: SwiftType) {}
+  constructor(
+    readonly payload: SwiftType,
+    private readonly swiftNamespace = NitroConfig.current.getSwiftBridgeNamespace(
+      'swift'
+    )
+  ) {}
 
   readonly kind = 'swift-result'
   readonly isEquatable = false
@@ -39,7 +44,7 @@ export class SwiftResultType implements SwiftType {
         return options.context === 'parameter' ? `const ${type}&` : type
       }
       case 'swift':
-        return `${NitroConfig.current.getSwiftBridgeNamespace('swift')}.${this.specializationName}`
+        return `${this.swiftNamespace}.${this.specializationName}`
       default:
         throw new Error(`Swift results cannot be represented in ${language}`)
     }
