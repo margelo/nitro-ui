@@ -2,18 +2,6 @@ import type { HybridObject } from './HybridObject'
 import type { BoxedHybridObject } from './BoxedHybridObject'
 import { NitroModules } from './NitroModules'
 
-/**
- * The native class of the {@linkcode NitroModules} singleton.
- * Native installation creates the instance before JavaScript runs.
- *
- * @example
- * ```ts
- * import { NitroModules, NitroModulesProxy } from 'nitro-modules'
- *
- * NitroModules instanceof NitroModulesProxy // true
- * NitroModules.getHybridClass('Performance')
- * ```
- */
 declare class NitroModulesProxy extends HybridObject {
   /**
    * The native runtime creates this singleton during installation.
@@ -111,8 +99,20 @@ declare class NitroModulesProxy extends HybridObject {
   debug_getTotalAllocatedHybridObjects(): number
 }
 
-type NativeNitroModulesProxy = NitroModulesProxy
+/**
+ * The native class of the {@linkcode NitroModules} singleton.
+ * Native installation creates the instance before JavaScript runs.
+ *
+ * @example
+ * ```ts
+ * import { NitroModules, NitroModulesProxy } from 'nitro-modules'
+ *
+ * NitroModules instanceof NitroModulesProxy // true
+ * NitroModules.getHybridClass('Performance')
+ * ```
+ */
 const NativeNitroModulesProxy: typeof NitroModulesProxy =
   NitroModules.getHybridClass('NitroModulesProxy')
+type NativeNitroModulesProxy = NitroModulesProxy
 
 export { NativeNitroModulesProxy as NitroModulesProxy }
