@@ -39,6 +39,7 @@ import {
   type HybridClassSpecFile,
 } from './addHybridClassReExports.js'
 import { getRuntimeImportsErrors } from './checkHybridClassRuntimeImports.js'
+import { getBobPackageScopeWarnings } from './checkBobPackageScopes.js'
 
 interface NitrogenOptions {
   baseDirectory: string
@@ -130,6 +131,10 @@ export async function runNitrogen({
   })
   if (importsErrors.length > 0) {
     throw new Error(importsErrors.join('\n'))
+  }
+  // A package.json that react-native-builder-bob writes to its output hides that field.
+  for (const warning of getBobPackageScopeWarnings(specPaths)) {
+    Logger.warn(`⚠️   ${warning}`)
   }
 
   addHybridClassRuntimeStubs({

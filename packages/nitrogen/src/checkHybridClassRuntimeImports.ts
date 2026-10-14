@@ -112,7 +112,7 @@ export function getRuntimeImportsErrors({
 }
 
 /** Returns the nearest package.json above `filePath`, which scopes its imports. */
-function findPackageJson(filePath: string): string | undefined {
+export function findPackageJson(filePath: string): string | undefined {
   let directory = path.dirname(path.resolve(filePath))
   while (true) {
     // Like Node, don't look past node_modules into the enclosing package.
