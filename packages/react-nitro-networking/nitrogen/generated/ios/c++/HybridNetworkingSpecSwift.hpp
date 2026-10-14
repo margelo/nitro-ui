@@ -31,9 +31,7 @@ namespace margelo::nitro::networking {
    */
   class HybridNetworkingSpecSwift final : public virtual HybridNetworkingSpec {
   public:
-    struct HybridClass : HybridObject::HybridClass {
-      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-    };
+    static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
   public:
     // Constructor from a Swift instance
@@ -66,8 +64,8 @@ namespace margelo::nitro::networking {
     static Promise<ReactNitroNetworking::HybridResponseSpec_cxx> fetch_Swift(const swift::String& url);
 
   protected:
-    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-      return HybridClass::get();
+    const std::shared_ptr<const HybridClass>& getHybridClass() override {
+      return getStaticHybridClass();
     }
 
   private:

@@ -83,11 +83,11 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridTimersSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridTimersSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridTimersSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridTimersSpecSwift>(
       "Timers",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
         hybridClass.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
         hybridClass.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);

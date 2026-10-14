@@ -15,11 +15,11 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridUIManagerSpec::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridUIManagerSpec>(
+  const std::shared_ptr<const HybridClass>& HybridUIManagerSpec::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridUIManagerSpec>(
       "UIManager",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
         hybridClass.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
       }

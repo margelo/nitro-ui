@@ -22,13 +22,13 @@ namespace margelo::nitro::renderer {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
-    HybridClassRegistry::registerHybridClass(HybridApplicationSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridLabelSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridScreenSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridUIManagerSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridViewSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridViewControllerSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridWindowSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridWindowSceneSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridApplicationSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridLabelSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridScreenSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridUIManagerSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridViewSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridViewControllerSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridWindowSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridWindowSceneSpecSwift::getStaticHybridClass());
   }
 } // namespace margelo::nitro::renderer

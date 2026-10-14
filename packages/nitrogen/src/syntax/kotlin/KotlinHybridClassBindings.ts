@@ -28,7 +28,7 @@ export function getKotlinClassMembers(
   return { constructor: constructor, staticMethods: staticMethods }
 }
 
-/** Bind Kotlin class calls through JNI inside the platform's HybridClass provider. */
+/** Bind Kotlin class calls through JNI inside the platform's getStaticHybridClass(). */
 export function createKotlinHybridClassBindings(
   spec: HybridObjectSpec<'kotlin'>
 ): HybridClassBindings {

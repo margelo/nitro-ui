@@ -59,11 +59,11 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridAnimationFrameSchedulerSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridAnimationFrameSchedulerSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridAnimationFrameSchedulerSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridAnimationFrameSchedulerSpecSwift>(
       "AnimationFrameScheduler",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
         hybridClass.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
         hybridClass.registerHybridConstructor(&HybridAnimationFrameSchedulerSpecSwift::constructor_Swift);

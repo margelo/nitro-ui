@@ -17,8 +17,8 @@ namespace margelo::nitro::networking {
     using namespace margelo::nitro;
     using namespace margelo::nitro::networking;
 
-    HybridClassRegistry::registerHybridClass(HybridNetworkingSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridResponseSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridWebSocketSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridNetworkingSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridResponseSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridWebSocketSpecSwift::getStaticHybridClass());
   }
 } // namespace margelo::nitro::networking

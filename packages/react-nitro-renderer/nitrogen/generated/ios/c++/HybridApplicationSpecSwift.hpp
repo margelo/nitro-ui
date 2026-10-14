@@ -34,9 +34,7 @@ namespace margelo::nitro::renderer {
    */
   class HybridApplicationSpecSwift final : public virtual HybridApplicationSpec {
   public:
-    struct HybridClass : HybridObject::HybridClass {
-      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-    };
+    static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
   public:
     // Constructor from a Swift instance
@@ -75,8 +73,8 @@ namespace margelo::nitro::renderer {
     static void reloadRuntime_Swift();
 
   protected:
-    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-      return HybridClass::get();
+    const std::shared_ptr<const HybridClass>& getHybridClass() override {
+      return getStaticHybridClass();
     }
 
   private:

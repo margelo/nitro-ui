@@ -16,11 +16,11 @@ namespace margelo::nitro::networking {
 
 
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridNetworkingSpec::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridNetworkingSpec>(
+  const std::shared_ptr<const HybridClass>& HybridNetworkingSpec::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridNetworkingSpec>(
       "Networking",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
 
       }
     );

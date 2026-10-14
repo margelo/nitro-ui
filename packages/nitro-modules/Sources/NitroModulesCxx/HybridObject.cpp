@@ -56,11 +56,11 @@ jsi::Value HybridObject::disposeRaw(jsi::Runtime& runtime, const jsi::Value& thi
   return jsi::Value::undefined();
 }
 
-const std::shared_ptr<const margelo::nitro::HybridClass>& HybridObject::HybridClass::get() {
-  static const auto hybridClass = margelo::nitro::HybridClass::create<HybridObject>(
+const std::shared_ptr<const HybridClass>& HybridObject::getStaticHybridClass() {
+  static const auto hybridClass = HybridClass::create<HybridObject>(
     "HybridObject",
     nullptr,
-    [](margelo::nitro::HybridClass& hybridClass) {
+    [](HybridClass& hybridClass) {
       hybridClass.registerHybridMethod("equals", &HybridObject::equals);
       hybridClass.registerHybridMethod("toString", &HybridObject::toString);
       hybridClass.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);

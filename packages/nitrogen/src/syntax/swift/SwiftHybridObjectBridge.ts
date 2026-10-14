@@ -323,9 +323,7 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
  */
 class ${hybridObjectNames.HybridTSpecSwift}${cppFinality} : ${cppBaseClasses.join(', ')} {
 public:
-  struct HybridClass : ${hybridClassBase}::HybridClass {
-    static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-  };
+  static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
 public:
   // Constructor from a Swift instance
@@ -354,8 +352,8 @@ public:
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 
 protected:
-  const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-    return HybridClass::get();
+  const std::shared_ptr<const HybridClass>& getHybridClass() override {
+    return getStaticHybridClass();
   }
 
 private:
@@ -403,11 +401,11 @@ std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
 
 ${cppMethodImplementations.join('\n\n')}
 
-const std::shared_ptr<const margelo::nitro::HybridClass>& ${hybridObjectNames.HybridTSpecSwift}::HybridClass::get() {
-  static const auto hybridClass = margelo::nitro::HybridClass::create<${hybridObjectNames.HybridTSpecSwift}>(
+const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpecSwift}::getStaticHybridClass() {
+  static const auto hybridClass = HybridClass::create<${hybridObjectNames.HybridTSpecSwift}>(
     "${spec.name}",
-    ${hybridClassBase}::HybridClass::get(),
-    [](margelo::nitro::HybridClass& hybridClass) {
+    ${hybridClassBase}::getStaticHybridClass(),
+    [](HybridClass& hybridClass) {
       ${indent(cppMethodRegistrations.join('\n'), '      ')}
     }
   );

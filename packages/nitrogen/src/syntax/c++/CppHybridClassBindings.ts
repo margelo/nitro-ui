@@ -4,14 +4,14 @@ import { getHybridObjectName } from '../getHybridObjectName.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { indent } from '../../utils.js'
 
-/** Code that binds a spec's constructor and static methods in its HybridClass provider. */
+/** Code that binds a spec's constructor and static methods in its getStaticHybridClass(). */
 export interface HybridClassBindings {
   imports: SourceImport[]
   definitions: string[]
   registrations: string[]
 }
 
-/** Bind concrete C++ class calls inside the platform's HybridClass provider. */
+/** Bind concrete C++ class calls inside the platform's getStaticHybridClass(). */
 export function createCppHybridClassBindings(
   spec: HybridObjectSpec<'c++'>
 ): HybridClassBindings {

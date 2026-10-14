@@ -15,11 +15,11 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridViewSpec::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridViewSpec>(
+  const std::shared_ptr<const HybridClass>& HybridViewSpec::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridViewSpec>(
       "View",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
         hybridClass.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
         hybridClass.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);

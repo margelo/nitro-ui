@@ -21,7 +21,7 @@ using namespace facebook;
  * Represents a C++ object that is exposed to JS.
  * `HybridObject`s can have native getters and setters, and normal methods.
  *
- * Generated specifications and Swift bridges expose a nested `HybridClass` provider and override `getHybridClass`.
+ * Generated specifications and Swift bridges define `getStaticHybridClass` and override `getHybridClass`.
  * The descriptor registers member pointers, while each JavaScript instance holds this object's NativeState.
  *
  * The new class can then be passed to JS using the `JSIConverter<HybridObject>`.
@@ -29,22 +29,20 @@ using namespace facebook;
 class HybridObject : public virtual jsi::NativeState, public std::enable_shared_from_this<HybridObject> {
 public:
   /**
-   * Provides shared metadata for this HybridObject class.
+   * Returns the shared metadata for this HybridObject class.
    *
-   * get() returns an immutable margelo::nitro::HybridClass describing instance methods, properties,
+   * The immutable HybridClass describes instance methods, properties,
    * the constructor, static methods, name, and base class.
    * HybridClass materializes the constructor and instance prototype together per Runtime.
    *
    * Accessing this metadata never constructs a HybridObject instance. Class bindings
    * can use it for construction, static methods, and instanceof without an instance.
    *
-   * Each generated spec or Swift bridge declares a HybridClass extending
-   * its base provider and overrides getHybridClass() to return it.
-   * Concrete native implementations inherit the provider from their generated spec or bridge.
+   * Each generated spec or Swift bridge defines its own getStaticHybridClass(), passing its
+   * base class's descriptor to HybridClass::create(), and overrides getHybridClass() to return it.
+   * Concrete native implementations inherit it from their generated spec or bridge.
    */
-  struct HybridClass {
-    static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-  };
+  static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
 public:
   /**
@@ -135,8 +133,8 @@ protected:
 
 protected:
   /** Return the shared type descriptor used to expose this object to JavaScript. */
-  virtual const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() {
-    return HybridClass::get();
+  virtual const std::shared_ptr<const HybridClass>& getHybridClass() {
+    return getStaticHybridClass();
   }
 
 private:

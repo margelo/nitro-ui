@@ -28,9 +28,7 @@ public:
   HybridNitroModulesProxy() = default;
 
 public:
-  struct HybridClass : HybridObject::HybridClass {
-    static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-  };
+  static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
 public:
   // Hybrid Class Registry
@@ -55,8 +53,8 @@ public:
   static void debug_notifyHybridObjectDeallocated();
 
 protected:
-  const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-    return HybridClass::get();
+  const std::shared_ptr<const HybridClass>& getHybridClass() override {
+    return getStaticHybridClass();
   }
 
 private:

@@ -21,11 +21,11 @@ namespace margelo::nitro::networking {
 
 
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridWebSocketSpec::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridWebSocketSpec>(
+  const std::shared_ptr<const HybridClass>& HybridWebSocketSpec::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridWebSocketSpec>(
       "WebSocket",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("send", &HybridWebSocketSpec::send);
         hybridClass.registerHybridMethod("close", &HybridWebSocketSpec::close);
         hybridClass.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);

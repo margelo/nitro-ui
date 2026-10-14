@@ -119,11 +119,11 @@ namespace margelo::nitro::networking {
     return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridWebSocketSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridWebSocketSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridWebSocketSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridWebSocketSpecSwift>(
       "WebSocket",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
         hybridClass.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
         hybridClass.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);

@@ -33,9 +33,7 @@ namespace margelo::nitro::renderer {
    */
   class HybridUIManagerSpec : public virtual HybridObject {
     public:
-      struct HybridClass : HybridObject::HybridClass {
-        static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-      };
+      static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
     public:
       // Constructor
@@ -55,8 +53,8 @@ namespace margelo::nitro::renderer {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-        return HybridClass::get();
+      const std::shared_ptr<const HybridClass>& getHybridClass() override {
+        return getStaticHybridClass();
       }
   };
 

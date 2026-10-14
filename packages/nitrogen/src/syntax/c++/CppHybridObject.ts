@@ -139,9 +139,7 @@ namespace ${cxxNamespace} {
    */
   class ${name.HybridTSpec} : ${bases.join(', ')} {
     public:
-      struct HybridClass : ${hybridClassBase}::HybridClass {
-        static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-      };
+      static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
     public:
       // Constructor
@@ -160,8 +158,8 @@ namespace ${cxxNamespace} {
 
     protected:
       // Hybrid Setup
-      const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-        return HybridClass::get();
+      const std::shared_ptr<const HybridClass>& getHybridClass() override {
+        return getStaticHybridClass();
       }
   };
 
@@ -217,11 +215,11 @@ namespace ${cxxNamespace} {
 
   ${indent(hybridClassDefinitions.join('\n\n'), '  ')}
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& ${name.HybridTSpec}::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<${name.HybridTSpec}>(
+  const std::shared_ptr<const HybridClass>& ${name.HybridTSpec}::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<${name.HybridTSpec}>(
       "${spec.name}",
-      ${hybridClassBase}::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      ${hybridClassBase}::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         ${indent(registrations.join('\n'), '        ')}
       }
     );

@@ -131,11 +131,11 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridResponseSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridResponseSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridResponseSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridResponseSpecSwift>(
       "Response",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
         hybridClass.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
         hybridClass.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);

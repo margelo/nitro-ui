@@ -12,23 +12,23 @@ export function createHybridClassRegistration(
   spec: HybridObjectSpec
 ): HybridClassRegistration {
   const names = getHybridObjectName(spec.name)
-  let provider: string
+  let className: string
   let header: SourceImport<'c++'>['declaration']
   switch (spec.language) {
     case 'swift':
-      provider = names.HybridTSpecSwift
-      // This module's Swift bridge provider is generated beside its autolinking file.
-      header = { name: `${provider}.hpp`, space: 'user' }
+      className = names.HybridTSpecSwift
+      // This module's Swift bridge is generated beside its autolinking file.
+      header = { name: `${className}.hpp`, space: 'user' }
       break
     case 'c++':
-      provider = names.HybridTSpec
+      className = names.HybridTSpec
       header = new HybridObjectType(spec).getCppHeader()
       break
     case 'kotlin':
       throw new Error('Kotlin class registration is not implemented yet.')
   }
   const registration = `
-HybridClassRegistry::registerHybridClass(${provider}::HybridClass::get());
+HybridClassRegistry::registerHybridClass(${className}::getStaticHybridClass());
 `.trim()
   return {
     imports: [{ language: 'c++', declaration: header }],

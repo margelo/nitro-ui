@@ -34,7 +34,7 @@ struct HybridClass final {
 private:
   std::string _name;
   NativeInstanceId _instanceTypeId;
-  // Retain the base descriptor even when it was created outside a static provider.
+  // Retain the base descriptor even when it was created outside getStaticHybridClass().
   std::shared_ptr<const HybridClass> _base;
   std::unordered_map<std::string, HybridFunction> _methods;
   std::unordered_map<std::string, HybridFunction> _getters;

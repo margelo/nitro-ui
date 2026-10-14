@@ -70,11 +70,11 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridApplicationSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridApplicationSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridApplicationSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridApplicationSpecSwift>(
       "Application",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridStaticMethod("createViewController", &HybridApplicationSpecSwift::createViewController_Swift);
         hybridClass.registerHybridStaticMethod("createWindow", &HybridApplicationSpecSwift::createWindow_Swift);
         hybridClass.registerHybridStaticMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);

@@ -79,11 +79,11 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridLoggerSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridLoggerSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridLoggerSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridLoggerSpecSwift>(
       "Logger",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
         hybridClass.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
         hybridClass.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);

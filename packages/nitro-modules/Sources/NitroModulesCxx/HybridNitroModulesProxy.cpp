@@ -12,11 +12,11 @@
 
 namespace margelo::nitro {
 
-const std::shared_ptr<const margelo::nitro::HybridClass>& HybridNitroModulesProxy::HybridClass::get() {
-  static const auto hybridClass = margelo::nitro::HybridClass::create<HybridNitroModulesProxy>(
+const std::shared_ptr<const HybridClass>& HybridNitroModulesProxy::getStaticHybridClass() {
+  static const auto hybridClass = HybridClass::create<HybridNitroModulesProxy>(
     TAG,
-    HybridObject::HybridClass::get(),
-    [](margelo::nitro::HybridClass& hybridClass) {
+    HybridObject::getStaticHybridClass(),
+    [](HybridClass& hybridClass) {
       hybridClass.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClassRaw);
       hybridClass.registerHybridMethod("hasHybridClass", &HybridNitroModulesProxy::hasHybridClass);
       hybridClass.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);

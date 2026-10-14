@@ -18,9 +18,9 @@ namespace margelo::nitro::core {
     using namespace margelo::nitro;
     using namespace margelo::nitro::core;
 
-    HybridClassRegistry::registerHybridClass(HybridAnimationFrameSchedulerSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridLoggerSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridPerformanceSpecSwift::HybridClass::get());
-    HybridClassRegistry::registerHybridClass(HybridTimersSpecSwift::HybridClass::get());
+    HybridClassRegistry::registerHybridClass(HybridAnimationFrameSchedulerSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridLoggerSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridPerformanceSpecSwift::getStaticHybridClass());
+    HybridClassRegistry::registerHybridClass(HybridTimersSpecSwift::getStaticHybridClass());
   }
 } // namespace margelo::nitro::core

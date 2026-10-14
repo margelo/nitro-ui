@@ -47,11 +47,11 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridScreenSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridScreenSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridScreenSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridScreenSpecSwift>(
       "Screen",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridGetter("size", &HybridScreenSpecSwift::getSize_Swift);
         hybridClass.registerHybridGetter("displayScale", &HybridScreenSpecSwift::getDisplayScale_Swift);
         hybridClass.registerHybridGetter("brightness", &HybridScreenSpecSwift::getBrightness_Swift);

@@ -40,11 +40,11 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridWindowSpecSwift::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridWindowSpecSwift>(
+  const std::shared_ptr<const HybridClass>& HybridWindowSpecSwift::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridWindowSpecSwift>(
       "Window",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridGetter("screen", &HybridWindowSpecSwift::getScreen_Swift);
         hybridClass.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible_Swift);
       }

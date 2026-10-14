@@ -27,9 +27,7 @@ namespace margelo::nitro::renderer {
    */
   class HybridLabelSpecSwift final : public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
   public:
-    struct HybridClass : HybridViewSpecSwift::HybridClass {
-      static const std::shared_ptr<const margelo::nitro::HybridClass>& get();
-    };
+    static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
 
   public:
     // Constructor from a Swift instance
@@ -67,8 +65,8 @@ namespace margelo::nitro::renderer {
     static ReactNitroRenderer::HybridLabelSpec_cxx constructor_Swift();
 
   protected:
-    const std::shared_ptr<const margelo::nitro::HybridClass>& getHybridClass() override {
-      return HybridClass::get();
+    const std::shared_ptr<const HybridClass>& getHybridClass() override {
+      return getStaticHybridClass();
     }
 
   private:

@@ -15,11 +15,11 @@ namespace margelo::nitro::core {
 
 
 
-  const std::shared_ptr<const margelo::nitro::HybridClass>& HybridTimersSpec::HybridClass::get() {
-    static const auto hybridClass = margelo::nitro::HybridClass::create<HybridTimersSpec>(
+  const std::shared_ptr<const HybridClass>& HybridTimersSpec::getStaticHybridClass() {
+    static const auto hybridClass = HybridClass::create<HybridTimersSpec>(
       "Timers",
-      HybridObject::HybridClass::get(),
-      [](margelo::nitro::HybridClass& hybridClass) {
+      HybridObject::getStaticHybridClass(),
+      [](HybridClass& hybridClass) {
         hybridClass.registerHybridMethod("setTimeout", &HybridTimersSpec::setTimeout);
         hybridClass.registerHybridMethod("clearTimeout", &HybridTimersSpec::clearTimeout);
         hybridClass.registerHybridMethod("setInterval", &HybridTimersSpec::setInterval);
