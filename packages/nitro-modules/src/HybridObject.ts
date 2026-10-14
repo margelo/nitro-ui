@@ -1,28 +1,6 @@
-/**
- * Represents a Nitro `HybridObject` which is implemented in a native language like
- * C++, Swift or Kotlin.
- * Every Nitro `HybridObject` has a C++ base, and can optionally be bridged down to Swift or Kotlin.
- *
- * `HybridObject`s use the Nitro Tunnel for efficient, low-overhead JS <-> Native communication.
- *
- * All `HybridObject`s are implemented using `NativeState`, and inherit their properties
- * and methods from their prototype, so the actual JS object is empty.
- *
- * @example
- * ```ts
- * // Image.nitro.d.ts
- * @iOS({ language: 'swift', allowMultipleImplementations: true })
- * export declare class Image extends HybridObject {
- *   readonly width: number
- *   readonly height: number
- *   toArrayBuffer(): ArrayBuffer
- *   saveToFile(path: string): Promise<void>
- * }
- * ```
- * Run Nitrogen to generate the adjacent `Image.nitro/` runtime directory,
- * then import both the class and its instance type from `./Image.nitro`.
- */
-export declare abstract class HybridObject {
+import { NitroModules } from './NitroModules'
+
+declare abstract class HybridObject {
   protected constructor()
 
   /**
@@ -84,3 +62,33 @@ export declare abstract class HybridObject {
    */
   dispose(): void
 }
+
+/**
+ * Represents a Nitro `HybridObject` which is implemented in a native language like
+ * C++, Swift or Kotlin.
+ * Every Nitro `HybridObject` has a C++ base, and can optionally be bridged down to Swift or Kotlin.
+ *
+ * `HybridObject`s use the Nitro Tunnel for efficient, low-overhead JS <-> Native communication.
+ *
+ * All `HybridObject`s are implemented using `NativeState`, and inherit their properties
+ * and methods from their prototype, so the actual JS object is empty.
+ *
+ * @example
+ * ```ts
+ * // Image.nitro.d.ts
+ * @iOS({ language: 'swift', allowMultipleImplementations: true })
+ * export declare class Image extends HybridObject {
+ *   readonly width: number
+ *   readonly height: number
+ *   toArrayBuffer(): ArrayBuffer
+ *   saveToFile(path: string): Promise<void>
+ * }
+ * ```
+ * Run Nitrogen to generate the adjacent `Image.nitro/` runtime directory,
+ * then import both the class and its instance type from `./Image.nitro`.
+ */
+const NativeHybridObject: typeof HybridObject =
+  NitroModules.getHybridClass('HybridObject')
+type NativeHybridObject = HybridObject
+
+export { NativeHybridObject as HybridObject }

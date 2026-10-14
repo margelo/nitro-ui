@@ -8,6 +8,7 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo",
     "jsx": "react"
   }
 }
