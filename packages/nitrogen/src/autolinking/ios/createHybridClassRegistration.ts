@@ -2,6 +2,7 @@ import type { HybridObjectSpec } from '../../syntax/HybridObjectSpec.js'
 import type { SourceImport } from '../../syntax/SourceFile.js'
 import { getHybridObjectName } from '../../syntax/getHybridObjectName.js'
 import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
+import { SwiftHybridObjectType } from '../../syntax/swift/types/SwiftHybridObjectType.js'
 
 interface HybridClassRegistration {
   imports: SourceImport[]
@@ -17,8 +18,9 @@ export function createHybridClassRegistration(
   switch (spec.language) {
     case 'swift':
       className = names.HybridTSpecSwift
-      // This module's Swift bridge is generated beside its autolinking file.
-      header = { name: `${className}.hpp`, space: 'user' }
+      header = new SwiftHybridObjectType(
+        new HybridObjectType(spec)
+      ).getCxxPartHeader()
       break
     case 'c++':
       className = names.HybridTSpec

@@ -69,6 +69,18 @@ export class SwiftHybridObjectType
     return getForwardDeclaration('class', this.name, this.moduleName)
   }
 
+  /** The header declaring the C++ class that wraps this Swift implementation. */
+  getCxxPartHeader(): { name: string; space: 'user' | 'system' } {
+    const { HybridTSpecSwift } = getHybridObjectName(this.hybridObjectName)
+    if (this.sourceConfig.isExternalConfig) {
+      return {
+        name: `${this.moduleName}/${HybridTSpecSwift}.hpp`,
+        space: 'system',
+      }
+    }
+    return { name: `${HybridTSpecSwift}.hpp`, space: 'user' }
+  }
+
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
@@ -174,10 +186,7 @@ export class SwiftHybridObjectType
 if (!wrapper) throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
 return wrapper->getSwiftPart().toUnsafe();`
       implementationImports = [
-        {
-          language: 'c++',
-          declaration: { name: `${names.HybridTSpecSwift}.hpp`, space: 'user' },
-        },
+        { language: 'c++', declaration: this.getCxxPartHeader() },
       ]
     }
     return [

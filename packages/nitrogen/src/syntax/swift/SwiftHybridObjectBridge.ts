@@ -6,6 +6,7 @@ import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
+import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
 
 import { SwiftInstanceMethod } from './SwiftInstanceMethod.js'
 import { SwiftStaticMethod } from './SwiftStaticMethod.js'
@@ -23,20 +24,15 @@ export function createSwiftHybridObjectCxxBridge(
   const bridgeNames = getHybridObjectBridgeNames(type)
   const baseHybridObjects = type.baseTypes.map((base) => {
     const name = getHybridObjectName(base.hybridObjectName)
-    const headerName = `${name.HybridTSpecSwift}.hpp`
     let cppName: string
-    let cppHeaderName: string
     if (base.sourceConfig.isExternalConfig) {
       cppName = base.sourceConfig.getCxxNamespace('c++', name.HybridTSpecSwift)
-      cppHeaderName = `${base.sourceConfig.getIosModuleName()}/${headerName}`
     } else {
       cppName = name.HybridTSpecSwift
-      cppHeaderName = headerName
     }
-    const cppHeaderSpace = base.sourceConfig.isExternalConfig ? 'system' : 'user'
     const cppImport: SourceImport = {
       language: 'c++',
-      declaration: { name: cppHeaderName, space: cppHeaderSpace },
+      declaration: new SwiftHybridObjectType(base).getCxxPartHeader(),
     }
     return { name: name, type: base, cppName: cppName, cppImport: cppImport }
   })
