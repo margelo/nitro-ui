@@ -50,6 +50,8 @@ export declare class Image extends HybridObject {
 }
 ```
 
+Class and member names must be ASCII. Nitro creates their JavaScript names with JSI's ASCII functions, so Nitrogen fails and names the line of any other name.
+
 Map `#nitro/*` to Nitrogen's JavaScript output in your `package.json`:
 
 ```json

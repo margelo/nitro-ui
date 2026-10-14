@@ -45,7 +45,13 @@ private:
 
 private:
   HybridClass(std::string name, const HybridClassId& id, std::shared_ptr<const HybridClass> base)
-      : _name(std::move(name)), _id(id), _base(std::move(base)) {}
+      : _name(std::move(name)), _id(id), _base(std::move(base)) {
+#ifdef NITRO_DEBUG
+    if (!isAscii(_name)) [[unlikely]] {
+      throw std::runtime_error("HybridClass \"" + _name + "\" has a non-ASCII name. HybridObject class and member names must be ASCII.");
+    }
+#endif
+  }
 
 public:
   // Descriptors own potentially large member maps. Share their immutable pointer instead.
