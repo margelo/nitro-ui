@@ -53,11 +53,11 @@
     },
     "packages/react-nitro-core": {
       "name": "react-nitro-core",
-      "devDependencies": {
-        "@types/react-reconciler": "^0.33.0",
+      "dependencies": {
         "nitro-modules": "workspace:*",
+      },
+      "devDependencies": {
         "nitrogen": "workspace:*",
-        "react-reconciler": "^0.34.0",
       },
     },
     "packages/react-nitro-ffigen": {
@@ -88,16 +88,16 @@
     "packages/react-nitro-renderer": {
       "name": "react-nitro-renderer",
       "dependencies": {
+        "nitro-modules": "workspace:*",
         "react": "^19.3.0",
         "react-nitro-yoga": "workspace:*",
+        "react-reconciler": "^0.34.0",
       },
       "devDependencies": {
         "@types/react": "^19.3.0",
         "@types/react-reconciler": "^0.33.0",
-        "nitro-modules": "workspace:*",
         "nitrogen": "workspace:*",
         "react-nitro-runtime": "workspace:*",
-        "react-reconciler": "^0.34.0",
       },
     },
     "packages/react-nitro-runtime": {
