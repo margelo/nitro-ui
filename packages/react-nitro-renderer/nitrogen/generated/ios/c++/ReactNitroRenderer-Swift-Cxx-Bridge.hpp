@@ -15,6 +15,9 @@ namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 #include <NitroModulesAppleCxx/Result.hpp>
 namespace swift { class String; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
 // Forward declaration of `Frame` to properly resolve imports.
 namespace ReactNitroRenderer { class Frame; }
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
@@ -31,6 +34,9 @@ namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Array; }
+#endif
 #include <memory>
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }

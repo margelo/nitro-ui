@@ -14,6 +14,9 @@ export class SwiftNamedType
   get isReferenceType(): boolean {
     return this.type.isReferenceType
   }
+  get containsSwiftGenerics(): boolean {
+    return this.type.containsSwiftGenerics
+  }
 
   get canImportFromCpp(): boolean {
     return this.type.canImportFromCpp

@@ -3,6 +3,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { OptionalType } from '../../types/OptionalType.js'
 import type { GetCodeOptions } from '../../types/Type.js'
+import { getSwiftGenericImport } from '../getSwiftGenericImport.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
 
@@ -20,6 +21,9 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
   }
   get isReferenceType(): boolean {
     return false
+  }
+  get containsSwiftGenerics(): boolean {
+    return true
   }
 
   get canImportFromCpp(): boolean {
@@ -76,15 +80,12 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     const imports = this.wrappingType.getRequiredImports(language, context)
     switch (language) {
       case 'c++':
-        if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: {
-              name: 'NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp',
-              space: 'system',
-            },
-          })
-        }
+        imports.push(
+          getSwiftGenericImport(
+            'Optional',
+            'NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp'
+          )
+        )
         break
     }
     return imports

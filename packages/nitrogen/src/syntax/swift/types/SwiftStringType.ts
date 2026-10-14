@@ -12,6 +12,9 @@ export class SwiftStringType extends StringType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get containsSwiftGenerics(): boolean {
+    return false
+  }
 
   get canImportFromCpp(): boolean {
     // Swift cannot import C++ signatures that return swift::String.

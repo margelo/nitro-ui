@@ -17,6 +17,11 @@ export interface SwiftType extends Type {
   readonly canExportToCpp: boolean
   /** Whether this Swift value uses the retained class-reference bridge. */
   readonly isReferenceType: boolean
+  /**
+   * Whether this representation's C++ type names `swift::Optional` or `swift::Array`, including in nested signatures.
+   * Bridge headers only forward-declare them, so C++ that converts such values must be compiled after the generated -Swift.h.
+   */
+  readonly containsSwiftGenerics: boolean
   /** Whether the public Swift API needs conversion to this representation. */
   readonly needsSwiftConversion: boolean
   /**

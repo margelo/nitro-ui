@@ -21,6 +21,9 @@ export class SwiftResultType implements SwiftType {
   readonly canImportFromCpp = true
   readonly canExportToCpp = true
   readonly isReferenceType = false
+  get containsSwiftGenerics(): boolean {
+    return this.payload.containsSwiftGenerics
+  }
   readonly needsSwiftConversion = false
   readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {

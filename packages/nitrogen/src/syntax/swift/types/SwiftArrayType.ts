@@ -3,6 +3,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
 import type { GetCodeOptions } from '../../types/Type.js'
+import { getSwiftGenericImport } from '../getSwiftGenericImport.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
 
@@ -20,6 +21,9 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
   }
   get isReferenceType(): boolean {
     return false
+  }
+  get containsSwiftGenerics(): boolean {
+    return true
   }
 
   get canImportFromCpp(): boolean {
@@ -76,15 +80,12 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     const imports = this.itemType.getRequiredImports(language, context)
     switch (language) {
       case 'c++':
-        if (context === 'implementation') {
-          imports.push({
-            language,
-            declaration: {
-              name: 'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp',
-              space: 'system',
-            },
-          })
-        }
+        imports.push(
+          getSwiftGenericImport(
+            'Array',
+            'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp'
+          )
+        )
         break
     }
     return imports

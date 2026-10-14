@@ -29,6 +29,9 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   get isReferenceType(): boolean {
     return false
   }
+  get containsSwiftGenerics(): boolean {
+    return this.resultingType.containsSwiftGenerics
+  }
 
   readonly canImportFromCpp = true
 
