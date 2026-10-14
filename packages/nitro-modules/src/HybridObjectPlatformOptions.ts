@@ -67,6 +67,24 @@ export interface SwiftProtocolConformance {
   module?: string
 }
 
+/**
+ * A Kotlin interface that the generated Kotlin spec class implements.
+ */
+export interface KotlinImplementedInterface {
+  /**
+   * The simple name of the Kotlin interface to implement, without type arguments.
+   * @example "View"
+   */
+  interface: string
+  /**
+   * The full package declaring the interface, not relative to `androidNamespace`.
+   * For a nested interface, this includes its outer class, e.g. "android.view.SurfaceHolder".
+   * The generated spec imports the interface from there.
+   * @example "com.margelo.nitro.renderer"
+   */
+  package: string
+}
+
 interface HybridObjectImplementations {
   'c++': CppHybridObjectImplementation
   swift: SwiftHybridObjectImplementation
@@ -84,11 +102,19 @@ interface HybridObjectLanguageOptions {
      */
     protocolConformances?: SwiftProtocolConformance[]
   }
-  kotlin: {}
+  kotlin: {
+    /**
+     * Extra Kotlin interfaces the generated spec class implements, in this order.
+     * Implementations must implement their abstract members.
+     * Defaults to none.
+     * @example [{ interface: "View", package: "com.margelo.nitro.renderer" }]
+     */
+    implementedInterfaces?: KotlinImplementedInterface[]
+  }
 }
 
 /**
- * Selects a platform's language, implementation mode, spec inheritance, and, for Swift, extra protocol conformances.
+ * Selects a platform's language, implementation mode, spec inheritance, and extra Swift protocols or Kotlin interfaces for the generated spec.
  *
  * @example
  * ```ts

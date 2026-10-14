@@ -17,7 +17,7 @@ type LanguagePlatformOptions<L extends Language> = Extract<
 interface NativeLanguageSpecs {
   'c++': {}
   swift: Pick<LanguagePlatformOptions<'swift'>, 'protocolConformances'>
-  kotlin: {}
+  kotlin: Pick<LanguagePlatformOptions<'kotlin'>, 'implementedInterfaces'>
 }
 
 type NativePlatformSpec<L extends Language> = L extends Language

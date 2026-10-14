@@ -10,6 +10,7 @@ export type {
   SwiftProtocolConformance,
   CppHybridObjectImplementation,
   KotlinHybridObjectImplementation,
+  KotlinImplementedInterface,
 } from './HybridObjectPlatformOptions'
 export * from './NitroModules'
 export * from './NitroModulesProxy'

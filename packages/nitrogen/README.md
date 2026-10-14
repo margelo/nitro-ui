@@ -196,6 +196,41 @@ Implementations must satisfy each protocol's requirements. Extensions of these p
 
 The generated spec protocol redeclares every spec member, so a protocol requirement for the same member must match the generated declaration. Spec methods are `throws` and `readonly` properties are `{ get }`, so a non-throwing method requirement or a `{ get set }` property requirement fails to compile. Implement such a member in a protocol extension instead of requiring it.
 
+## Kotlin interfaces
+
+`implementedInterfaces` lists Kotlin interfaces that the generated spec class implements, in order. Only Kotlin specs accept it, and it defaults to none:
+
+```ts
+@Android({
+  language: 'kotlin',
+  allowMultipleImplementations: true,
+  implementedInterfaces: [
+    { interface: 'ImageSource', package: 'com.example.images' },
+    { interface: 'Cacheable', package: 'com.example.cache' },
+  ],
+})
+export declare class Image extends HybridObject {
+  readonly width: number
+}
+```
+
+```kotlin
+import com.example.images.ImageSource
+import com.example.cache.Cacheable
+
+abstract class HybridImageSpec: HybridObject(), ImageSource, Cacheable {
+  abstract val width: Double
+}
+```
+
+`package` is required and holds the interface's full package. Unlike `implementation.package`, it is not relative to `androidNamespace`. For a nested interface, put its outer class in `package`, e.g. `{ interface: 'Callback', package: 'android.view.SurfaceHolder' }`. Generic interfaces are not supported. Nitrogen imports each interface by name, so its name must not match another type the spec uses, and the Gradle module must depend on the library declaring it. Implementations must implement each interface's abstract members. A derived spec inherits the interfaces through its parent's spec class.
+
+The generated spec class redeclares every spec member without `override`. An interface therefore can't declare a property with the same name as a spec property, or a function with the same name and parameter types as a spec method, because Kotlin would require `override`. This also applies to interface members with a default implementation, so an interface can't implement spec members the way a Swift protocol extension can.
+
+On the JVM, a spec property `width` compiles to a `getWidth()` method and, unless it's `readonly`, a `setWidth(value)` method. An interface function with one of those signatures, such as the Java getter `double getWidth()`, clashes with the property, and the property can't implement it. An interface property `width` clashes with a spec method `getWidth()` the same way.
+
+Android generation is not implemented yet. Nitrogen writes the Kotlin spec class, then stops at Android autolinking.
+
 ## Swift packages
 
 `Package.swift` can't import code from other files, so Nitrogen keeps its part of the manifest in a section at the end of the file. Declare the package and its dependencies, then call `addNitrogenTargets(to:)`:
