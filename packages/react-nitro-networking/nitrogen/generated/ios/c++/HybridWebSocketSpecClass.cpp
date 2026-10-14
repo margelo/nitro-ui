@@ -21,19 +21,15 @@ namespace margelo::nitro::networking {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridWebSocketSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridWebSocketSpec>(
-      "WebSocket",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridMethod("send", &HybridWebSocketSpec::send);
-        hybridClass.registerHybridMethod("close", &HybridWebSocketSpec::close);
-        hybridClass.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);
-        hybridClass.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpec::addOnMessageReceivedListener);
-        hybridClass.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpec::addOnClosedListener);
-        hybridClass.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpec::addOnErrorListener);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridWebSocketSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("send", &HybridWebSocketSpec::send);
+      clazz.registerHybridMethod("close", &HybridWebSocketSpec::close);
+      clazz.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpec::addOnOpenedListener);
+      clazz.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpec::addOnMessageReceivedListener);
+      clazz.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpec::addOnClosedListener);
+      clazz.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpec::addOnErrorListener);
+    });
     return hybridClass;
   }
 

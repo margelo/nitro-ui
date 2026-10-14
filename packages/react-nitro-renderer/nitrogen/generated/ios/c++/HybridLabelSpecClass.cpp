@@ -14,15 +14,11 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridLabelSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridLabelSpec>(
-      "Label",
-      HybridViewSpec::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("text", &HybridLabelSpec::getText);
-        hybridClass.registerHybridSetter("text", &HybridLabelSpec::setText);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridLabelSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("text", &HybridLabelSpec::getText);
+      clazz.registerHybridSetter("text", &HybridLabelSpec::setText);
+    });
     return hybridClass;
   }
 

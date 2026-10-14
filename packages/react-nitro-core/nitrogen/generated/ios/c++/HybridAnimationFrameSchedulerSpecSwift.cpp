@@ -59,16 +59,12 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridAnimationFrameSchedulerSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridAnimationFrameSchedulerSpecSwift>(
-      "AnimationFrameScheduler",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
-        hybridClass.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
-        hybridClass.registerHybridConstructor(&HybridAnimationFrameSchedulerSpecSwift::constructor_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridAnimationFrameSchedulerSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
+      clazz.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
+      clazz.registerHybridConstructor(&HybridAnimationFrameSchedulerSpecSwift::constructor_Swift);
+    });
     return hybridClass;
   }
 

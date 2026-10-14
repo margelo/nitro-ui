@@ -139,7 +139,11 @@ namespace ${cxxNamespace} {
    */
   class ${name.HybridTSpec} : ${bases.join(', ')} {
     public:
-      static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+      struct Class {
+        using Base = ${hybridClassBase}::Class;
+        static constexpr const char* name = "${spec.name}";
+        static const std::shared_ptr<const HybridClass>& get();
+      };
 
     public:
       // Constructor
@@ -159,7 +163,7 @@ namespace ${cxxNamespace} {
     protected:
       // Hybrid Setup
       const std::shared_ptr<const HybridClass>& getHybridClass() override {
-        return getStaticHybridClass();
+        return Class::get();
       }
   };
 
@@ -173,13 +177,13 @@ namespace ${cxxNamespace} {
     const setterMethod = property.getSetterName('other')
     // getter
     const getterRegistration = `
-hybridClass.registerHybridGetter("${property.name}", &${name.HybridTSpec}::${getterMethod});
+clazz.registerHybridGetter("${property.name}", &${name.HybridTSpec}::${getterMethod});
 `.trim()
     registrations.push(getterRegistration)
     if (!property.isReadonly) {
       // setter
       const setterRegistration = `
-hybridClass.registerHybridSetter("${property.name}", &${name.HybridTSpec}::${setterMethod});
+clazz.registerHybridSetter("${property.name}", &${name.HybridTSpec}::${setterMethod});
 `.trim()
       registrations.push(setterRegistration)
     }
@@ -187,7 +191,7 @@ hybridClass.registerHybridSetter("${property.name}", &${name.HybridTSpec}::${set
   for (const method of spec.methods) {
     // method
     const methodRegistration = `
-hybridClass.registerHybridMethod("${method.name}", &${name.HybridTSpec}::${method.name});
+clazz.registerHybridMethod("${method.name}", &${name.HybridTSpec}::${method.name});
 `.trim()
     registrations.push(methodRegistration)
   }
@@ -215,14 +219,10 @@ namespace ${cxxNamespace} {
 
   ${indent(hybridClassDefinitions.join('\n\n'), '  ')}
 
-  const std::shared_ptr<const HybridClass>& ${name.HybridTSpec}::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<${name.HybridTSpec}>(
-      "${spec.name}",
-      ${hybridClassBase}::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        ${indent(registrations.join('\n'), '        ')}
-      }
-    );
+  const std::shared_ptr<const HybridClass>& ${name.HybridTSpec}::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      ${indent(registrations.join('\n'), '      ')}
+    });
     return hybridClass;
   }
 

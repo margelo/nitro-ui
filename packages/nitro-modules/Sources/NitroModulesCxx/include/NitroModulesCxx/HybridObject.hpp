@@ -21,7 +21,7 @@ using namespace facebook;
  * Represents a C++ object that is exposed to JS.
  * `HybridObject`s can have native getters and setters, and normal methods.
  *
- * Generated specifications and Swift bridges define `getStaticHybridClass` and override `getHybridClass`.
+ * Generated specifications and Swift bridges declare a nested `Class` and override `getHybridClass`.
  * The descriptor registers member pointers, while each JavaScript instance holds this object's NativeState.
  *
  * The new class can then be passed to JS using the `JSIConverter<HybridObject>`.
@@ -29,20 +29,25 @@ using namespace facebook;
 class HybridObject : public virtual jsi::NativeState, public std::enable_shared_from_this<HybridObject> {
 public:
   /**
-   * Returns the shared metadata for this HybridObject class.
+   * Describes this HybridObject's JavaScript class.
    *
-   * The immutable HybridClass describes instance methods, properties,
+   * get() returns an immutable HybridClass describing instance methods, properties,
    * the constructor, static methods, name, and base class.
    * HybridClass materializes the constructor and instance prototype together per Runtime.
    *
    * Accessing this metadata never constructs a HybridObject instance. Class bindings
    * can use it for construction, static methods, and instanceof without an instance.
    *
-   * Each generated spec or Swift bridge defines its own getStaticHybridClass(), passing its
-   * base class's descriptor to HybridClass::create(), and overrides getHybridClass() to return it.
-   * Concrete native implementations inherit it from their generated spec or bridge.
+   * Each generated spec or Swift bridge declares its own Class with a JavaScript `name` and its
+   * `Base` class's Class, and overrides getHybridClass() to return Class::get().
+   * A Class does not inherit its base's Class, so leaving out `name` or `Base` fails to compile.
+   * Concrete native implementations inherit the Class of their generated spec or bridge.
    */
-  static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+  struct Class {
+    using Base = void;
+    static constexpr const char* name = "HybridObject";
+    static const std::shared_ptr<const HybridClass>& get();
+  };
 
 public:
   /**
@@ -134,7 +139,7 @@ protected:
 protected:
   /** Return the shared type descriptor used to expose this object to JavaScript. */
   virtual const std::shared_ptr<const HybridClass>& getHybridClass() {
-    return getStaticHybridClass();
+    return Class::get();
   }
 
 private:

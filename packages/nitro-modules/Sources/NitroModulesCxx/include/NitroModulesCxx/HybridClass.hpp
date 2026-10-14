@@ -12,6 +12,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <type_traits>
 #include <typeindex>
 #include <unordered_map>
 
@@ -19,11 +20,11 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
-/** Native C++ type ID used to match a HybridClass to an instance and as a cache key. */
-using NativeInstanceId = std::type_index;
+/** The type of a HybridObject's nested `Class`. Identifies its HybridClass and keys the per-Runtime cache. */
+using HybridClassId = std::type_index;
 
 /**
- * Shared metadata for a HybridObject class: its native type, name, base class,
+ * Shared metadata for a HybridObject class: its name, base class,
  * constructor, static methods, and instance methods and properties.
  *
  * Each HybridClass materializes one JavaScript constructor and instance prototype
@@ -33,8 +34,8 @@ using NativeInstanceId = std::type_index;
 struct HybridClass final {
 private:
   std::string _name;
-  NativeInstanceId _instanceTypeId;
-  // Retain the base descriptor even when it was created outside getStaticHybridClass().
+  HybridClassId _id;
+  // The base class's descriptor, or null for the root.
   std::shared_ptr<const HybridClass> _base;
   std::unordered_map<std::string, HybridFunction> _methods;
   std::unordered_map<std::string, HybridFunction> _getters;
@@ -43,8 +44,8 @@ private:
   std::unordered_map<std::string, HybridFunction> _staticMethods;
 
 private:
-  HybridClass(std::string name, const NativeInstanceId& typeId, const std::shared_ptr<const HybridClass>& base)
-      : _name(std::move(name)), _instanceTypeId(typeId), _base(base) {}
+  HybridClass(std::string name, const HybridClassId& id, std::shared_ptr<const HybridClass> base)
+      : _name(std::move(name)), _id(id), _base(std::move(base)) {}
 
 public:
   // Descriptors own potentially large member maps. Share their immutable pointer instead.
@@ -53,10 +54,17 @@ public:
   HybridClass& operator=(const HybridClass&) = delete;
   HybridClass& operator=(HybridClass&&) = delete;
 
-  /** Build a descriptor, then publish it as immutable metadata shared by all instances. */
-  template <typename T, typename Initializer>
-  static std::shared_ptr<const HybridClass> create(std::string name, const std::shared_ptr<const HybridClass>& base, Initializer&& initialize) {
-    auto hybridClass = std::shared_ptr<HybridClass>(new HybridClass(std::move(name), typeid(T), base));
+  /**
+   * Build the descriptor for a HybridObject's nested `Class`, then publish it as immutable metadata shared by all instances.
+   * `Class::name` is the JavaScript class name, and `Class::Base` is the base class's `Class`, or `void` for the root.
+   */
+  template <typename Class, typename Initializer>
+  static std::shared_ptr<const HybridClass> create(Initializer&& initialize) {
+    std::shared_ptr<const HybridClass> base;
+    if constexpr (!std::is_void_v<typename Class::Base>) {
+      base = Class::Base::get();
+    }
+    auto hybridClass = std::shared_ptr<HybridClass>(new HybridClass(Class::name, typeid(Class), std::move(base)));
     initialize(*hybridClass);
     return hybridClass;
   }
@@ -78,8 +86,8 @@ public:
   inline const std::shared_ptr<const HybridClass>& getBase() const noexcept {
     return _base;
   }
-  inline const NativeInstanceId& getNativeInstanceId() const noexcept {
-    return _instanceTypeId;
+  inline const HybridClassId& getId() const noexcept {
+    return _id;
   }
   inline const std::unordered_map<std::string, HybridFunction>& getMethods() const noexcept {
     return _methods;

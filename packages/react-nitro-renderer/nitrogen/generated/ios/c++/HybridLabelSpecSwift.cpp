@@ -52,16 +52,12 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridLabelSpecSwift>(
-      "Label",
-      HybridViewSpecSwift::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
-        hybridClass.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
-        hybridClass.registerHybridConstructor(&HybridLabelSpecSwift::constructor_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
+      clazz.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
+      clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor_Swift);
+    });
     return hybridClass;
   }
 

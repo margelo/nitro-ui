@@ -35,14 +35,10 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridNetworkingSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridNetworkingSpecSwift>(
-      "Networking",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridStaticMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridNetworkingSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridStaticMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
+    });
     return hybridClass;
   }
 

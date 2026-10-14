@@ -74,7 +74,7 @@ export class KotlinConstructor extends Constructor {
   /** Registers the C++ factory as the JavaScript constructor, from the helper `cppClassName`. */
   getCppRegistration(cppClassName: string): string {
     return `
-hybridClass.registerHybridConstructor(&${cppClassName}::${this.nativeFactory.name});
+clazz.registerHybridConstructor(&${cppClassName}::${this.nativeFactory.name});
 `.trim()
   }
 }

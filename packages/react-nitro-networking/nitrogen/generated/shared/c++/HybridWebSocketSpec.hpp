@@ -37,7 +37,11 @@ namespace margelo::nitro::networking {
    */
   class HybridWebSocketSpec : public virtual HybridObject {
     public:
-      static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+      struct Class {
+        using Base = HybridObject::Class;
+        static constexpr const char* name = "WebSocket";
+        static const std::shared_ptr<const HybridClass>& get();
+      };
 
     public:
       // Constructor
@@ -62,7 +66,7 @@ namespace margelo::nitro::networking {
     protected:
       // Hybrid Setup
       const std::shared_ptr<const HybridClass>& getHybridClass() override {
-        return getStaticHybridClass();
+        return Class::get();
       }
   };
 

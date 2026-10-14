@@ -15,14 +15,10 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridWindowSceneSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridWindowSceneSpec>(
-      "WindowScene",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("windows", &HybridWindowSceneSpec::getWindows);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridWindowSceneSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("windows", &HybridWindowSceneSpec::getWindows);
+    });
     return hybridClass;
   }
 

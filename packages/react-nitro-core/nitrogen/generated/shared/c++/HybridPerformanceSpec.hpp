@@ -28,7 +28,11 @@ namespace margelo::nitro::core {
    */
   class HybridPerformanceSpec : public virtual HybridObject {
     public:
-      static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+      struct Class {
+        using Base = HybridObject::Class;
+        static constexpr const char* name = "Performance";
+        static const std::shared_ptr<const HybridClass>& get();
+      };
 
     public:
       // Constructor
@@ -48,7 +52,7 @@ namespace margelo::nitro::core {
     protected:
       // Hybrid Setup
       const std::shared_ptr<const HybridClass>& getHybridClass() override {
-        return getStaticHybridClass();
+        return Class::get();
       }
   };
 

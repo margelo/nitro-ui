@@ -12,15 +12,11 @@ namespace margelo::nitro::core {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridPerformanceSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridPerformanceSpec>(
-      "Performance",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("timeOrigin", &HybridPerformanceSpec::getTimeOrigin);
-        hybridClass.registerHybridMethod("now", &HybridPerformanceSpec::now);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridPerformanceSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("timeOrigin", &HybridPerformanceSpec::getTimeOrigin);
+      clazz.registerHybridMethod("now", &HybridPerformanceSpec::now);
+    });
     return hybridClass;
   }
 

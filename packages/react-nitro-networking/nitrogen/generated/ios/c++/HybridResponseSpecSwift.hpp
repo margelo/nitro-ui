@@ -27,7 +27,11 @@ namespace margelo::nitro::networking {
    */
   class HybridResponseSpecSwift final : public virtual HybridResponseSpec {
   public:
-    static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+    struct Class {
+      using Base = HybridObject::Class;
+      static constexpr const char* name = "Response";
+      static const std::shared_ptr<const HybridClass>& get();
+    };
 
   public:
     // Constructor from a Swift instance
@@ -80,7 +84,7 @@ namespace margelo::nitro::networking {
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return getStaticHybridClass();
+      return Class::get();
     }
 
   private:

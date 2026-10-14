@@ -83,18 +83,14 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridTimersSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridTimersSpecSwift>(
-      "Timers",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
-        hybridClass.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
-        hybridClass.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
-        hybridClass.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
-        hybridClass.registerHybridConstructor(&HybridTimersSpecSwift::constructor_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridTimersSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
+      clazz.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
+      clazz.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
+      clazz.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
+      clazz.registerHybridConstructor(&HybridTimersSpecSwift::constructor_Swift);
+    });
     return hybridClass;
   }
 

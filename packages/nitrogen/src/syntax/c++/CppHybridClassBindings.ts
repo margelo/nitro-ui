@@ -4,14 +4,14 @@ import { getHybridObjectName } from '../getHybridObjectName.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { indent } from '../../utils.js'
 
-/** Code that binds a spec's constructor and static methods in its getStaticHybridClass(). */
+/** Code that binds a spec's constructor and static methods in its `Class::get()`. */
 export interface HybridClassBindings {
   imports: SourceImport[]
   definitions: string[]
   registrations: string[]
 }
 
-/** Bind concrete C++ class calls inside the platform's getStaticHybridClass(). */
+/** Bind concrete C++ class calls inside the platform's `Class::get()`. */
 export function createCppHybridClassBindings(
   spec: HybridObjectSpec<'c++'>
 ): HybridClassBindings {
@@ -72,7 +72,7 @@ return std::make_shared<${implementation}>(${argumentsCode.join(', ')});
       { language: 'c++', declaration: { name: 'type_traits', space: 'system' } }
     )
     const constructorRegistration = `
-hybridClass.registerHybridConstructor(&${helper}::constructor);
+clazz.registerHybridConstructor(&${helper}::constructor);
 `.trim()
     registrations.push(constructorRegistration)
   }
@@ -91,7 +91,7 @@ return ${implementation}::${method.name}(${argumentsCode.join(', ')});
       })
     )
     const staticMethodRegistration = `
-hybridClass.registerHybridStaticMethod("${method.name}", &${helper}::${method.name});
+clazz.registerHybridStaticMethod("${method.name}", &${helper}::${method.name});
 `.trim()
     registrations.push(staticMethodRegistration)
   }

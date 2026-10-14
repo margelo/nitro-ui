@@ -56,16 +56,12 @@ jsi::Value HybridObject::disposeRaw(jsi::Runtime& runtime, const jsi::Value& thi
   return jsi::Value::undefined();
 }
 
-const std::shared_ptr<const HybridClass>& HybridObject::getStaticHybridClass() {
-  static const auto hybridClass = HybridClass::create<HybridObject>(
-    "HybridObject",
-    nullptr,
-    [](HybridClass& hybridClass) {
-      hybridClass.registerHybridMethod("equals", &HybridObject::equals);
-      hybridClass.registerHybridMethod("toString", &HybridObject::toString);
-      hybridClass.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
-    }
-  );
+const std::shared_ptr<const HybridClass>& HybridObject::Class::get() {
+  static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+    clazz.registerHybridMethod("equals", &HybridObject::equals);
+    clazz.registerHybridMethod("toString", &HybridObject::toString);
+    clazz.registerRawHybridMethod("dispose", 0, &HybridObject::disposeRaw);
+  });
   return hybridClass;
 }
 

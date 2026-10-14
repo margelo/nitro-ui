@@ -12,28 +12,24 @@
 
 namespace margelo::nitro {
 
-const std::shared_ptr<const HybridClass>& HybridNitroModulesProxy::getStaticHybridClass() {
-  static const auto hybridClass = HybridClass::create<HybridNitroModulesProxy>(
-    TAG,
-    HybridObject::getStaticHybridClass(),
-    [](HybridClass& hybridClass) {
-      hybridClass.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClassRaw);
-      hybridClass.registerHybridMethod("hasHybridClass", &HybridNitroModulesProxy::hasHybridClass);
-      hybridClass.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
-      hybridClass.registerHybridMethod("getAllHybridClassNames", &HybridNitroModulesProxy::getAllHybridClassNames);
+const std::shared_ptr<const HybridClass>& HybridNitroModulesProxy::Class::get() {
+  static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+    clazz.registerRawHybridMethod("getHybridClass", 1, &HybridNitroModulesProxy::getHybridClassRaw);
+    clazz.registerHybridMethod("hasHybridClass", &HybridNitroModulesProxy::hasHybridClass);
+    clazz.registerRawHybridMethod("isHybridObject", 1, &HybridNitroModulesProxy::isHybridObject);
+    clazz.registerHybridMethod("getAllHybridClassNames", &HybridNitroModulesProxy::getAllHybridClassNames);
 
-      hybridClass.registerHybridMethod("box", &HybridNitroModulesProxy::box);
-      hybridClass.registerHybridMethod("updateMemorySize", &HybridNitroModulesProxy::updateMemorySize);
+    clazz.registerHybridMethod("box", &HybridNitroModulesProxy::box);
+    clazz.registerHybridMethod("updateMemorySize", &HybridNitroModulesProxy::updateMemorySize);
 
-      hybridClass.registerHybridMethod("createNativeArrayBuffer", &HybridNitroModulesProxy::createNativeArrayBuffer);
-      hybridClass.registerRawHybridMethod("hasNativeState", 1, &HybridNitroModulesProxy::hasNativeState);
+    clazz.registerHybridMethod("createNativeArrayBuffer", &HybridNitroModulesProxy::createNativeArrayBuffer);
+    clazz.registerRawHybridMethod("hasNativeState", 1, &HybridNitroModulesProxy::hasNativeState);
 
-      hybridClass.registerHybridGetter("buildType", &HybridNitroModulesProxy::getBuildType);
-      hybridClass.registerHybridGetter("version", &HybridNitroModulesProxy::getVersion);
+    clazz.registerHybridGetter("buildType", &HybridNitroModulesProxy::getBuildType);
+    clazz.registerHybridGetter("version", &HybridNitroModulesProxy::getVersion);
 
-      hybridClass.registerHybridMethod("debug_getTotalAllocatedHybridObjects", &HybridNitroModulesProxy::debug_getTotalAllocatedHybridObjects);
-    }
-  );
+    clazz.registerHybridMethod("debug_getTotalAllocatedHybridObjects", &HybridNitroModulesProxy::debug_getTotalAllocatedHybridObjects);
+  });
   return hybridClass;
 }
 

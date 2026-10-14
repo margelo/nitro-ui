@@ -323,7 +323,11 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
  */
 class ${hybridObjectNames.HybridTSpecSwift}${cppFinality} : ${cppBaseClasses.join(', ')} {
 public:
-  static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+  struct Class {
+    using Base = ${hybridClassBase}::Class;
+    static constexpr const char* name = "${spec.name}";
+    static const std::shared_ptr<const HybridClass>& get();
+  };
 
 public:
   // Constructor from a Swift instance
@@ -353,7 +357,7 @@ public:
 
 protected:
   const std::shared_ptr<const HybridClass>& getHybridClass() override {
-    return getStaticHybridClass();
+    return Class::get();
   }
 
 private:
@@ -401,14 +405,10 @@ std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
 
 ${cppMethodImplementations.join('\n\n')}
 
-const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpecSwift}::getStaticHybridClass() {
-  static const auto hybridClass = HybridClass::create<${hybridObjectNames.HybridTSpecSwift}>(
-    "${spec.name}",
-    ${hybridClassBase}::getStaticHybridClass(),
-    [](HybridClass& hybridClass) {
-      ${indent(cppMethodRegistrations.join('\n'), '      ')}
-    }
-  );
+const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpecSwift}::Class::get() {
+  static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+    ${indent(cppMethodRegistrations.join('\n'), '    ')}
+  });
   return hybridClass;
 }
 

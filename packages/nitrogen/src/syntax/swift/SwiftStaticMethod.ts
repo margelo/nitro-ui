@@ -75,7 +75,7 @@ export class SwiftStaticMethod extends StaticMethod {
       { access: 'public', throwing: false, generated: true }
     )
     const cppRegistration = `
-hybridClass.registerHybridStaticMethod("${nativeMethod.name}", &${cppClassName}::${this.name});
+clazz.registerHybridStaticMethod("${nativeMethod.name}", &${cppClassName}::${this.name});
 `.trim()
     return {
       cppMethods: [

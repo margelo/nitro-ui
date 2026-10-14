@@ -15,8 +15,8 @@ namespace margelo::nitro {
 
 std::unordered_map<std::string, std::shared_ptr<const HybridClass>>& HybridClassRegistry::getRegistry() {
   static std::unordered_map<std::string, std::shared_ptr<const HybridClass>> classes = {
-    {"HybridObject", HybridObject::getStaticHybridClass()},
-    {"NitroModulesProxy", HybridNitroModulesProxy::getStaticHybridClass()},
+    {HybridObject::Class::name, HybridObject::Class::get()},
+    {HybridNitroModulesProxy::Class::name, HybridNitroModulesProxy::Class::get()},
   };
   return classes;
 }

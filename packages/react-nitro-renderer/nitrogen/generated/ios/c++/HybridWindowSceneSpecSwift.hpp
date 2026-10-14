@@ -27,7 +27,11 @@ namespace margelo::nitro::renderer {
    */
   class HybridWindowSceneSpecSwift final : public virtual HybridWindowSceneSpec {
   public:
-    static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+    struct Class {
+      using Base = HybridObject::Class;
+      static constexpr const char* name = "WindowScene";
+      static const std::shared_ptr<const HybridClass>& get();
+    };
 
   public:
     // Constructor from a Swift instance
@@ -60,7 +64,7 @@ namespace margelo::nitro::renderer {
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return getStaticHybridClass();
+      return Class::get();
     }
 
   private:

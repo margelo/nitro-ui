@@ -17,24 +17,20 @@ namespace margelo::nitro::networking {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridResponseSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridResponseSpec>(
-      "Response",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("headers", &HybridResponseSpec::getHeaders);
-        hybridClass.registerHybridGetter("status", &HybridResponseSpec::getStatus);
-        hybridClass.registerHybridGetter("ok", &HybridResponseSpec::getOk);
-        hybridClass.registerHybridGetter("statusText", &HybridResponseSpec::getStatusText);
-        hybridClass.registerHybridGetter("url", &HybridResponseSpec::getUrl);
-        hybridClass.registerHybridGetter("redirected", &HybridResponseSpec::getRedirected);
-        hybridClass.registerHybridGetter("type", &HybridResponseSpec::getType);
-        hybridClass.registerHybridGetter("bodyUsed", &HybridResponseSpec::getBodyUsed);
-        hybridClass.registerHybridMethod("arrayBuffer", &HybridResponseSpec::arrayBuffer);
-        hybridClass.registerHybridMethod("json", &HybridResponseSpec::json);
-        hybridClass.registerHybridMethod("text", &HybridResponseSpec::text);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridResponseSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("headers", &HybridResponseSpec::getHeaders);
+      clazz.registerHybridGetter("status", &HybridResponseSpec::getStatus);
+      clazz.registerHybridGetter("ok", &HybridResponseSpec::getOk);
+      clazz.registerHybridGetter("statusText", &HybridResponseSpec::getStatusText);
+      clazz.registerHybridGetter("url", &HybridResponseSpec::getUrl);
+      clazz.registerHybridGetter("redirected", &HybridResponseSpec::getRedirected);
+      clazz.registerHybridGetter("type", &HybridResponseSpec::getType);
+      clazz.registerHybridGetter("bodyUsed", &HybridResponseSpec::getBodyUsed);
+      clazz.registerHybridMethod("arrayBuffer", &HybridResponseSpec::arrayBuffer);
+      clazz.registerHybridMethod("json", &HybridResponseSpec::json);
+      clazz.registerHybridMethod("text", &HybridResponseSpec::text);
+    });
     return hybridClass;
   }
 

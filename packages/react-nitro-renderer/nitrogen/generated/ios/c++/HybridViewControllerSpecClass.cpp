@@ -21,18 +21,14 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridViewControllerSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridViewControllerSpec>(
-      "ViewController",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("view", &HybridViewControllerSpec::getView);
-        hybridClass.registerHybridMethod("present", &HybridViewControllerSpec::present);
-        hybridClass.registerHybridMethod("dismiss", &HybridViewControllerSpec::dismiss);
-        hybridClass.registerHybridMethod("removeAllChildren", &HybridViewControllerSpec::removeAllChildren);
-        hybridClass.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpec::addOnKeyPressedListener);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridViewControllerSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("view", &HybridViewControllerSpec::getView);
+      clazz.registerHybridMethod("present", &HybridViewControllerSpec::present);
+      clazz.registerHybridMethod("dismiss", &HybridViewControllerSpec::dismiss);
+      clazz.registerHybridMethod("removeAllChildren", &HybridViewControllerSpec::removeAllChildren);
+      clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpec::addOnKeyPressedListener);
+    });
     return hybridClass;
   }
 

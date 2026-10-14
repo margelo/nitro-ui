@@ -70,7 +70,7 @@ export class SwiftInstanceMethod extends InstanceMethod {
     }[registrationKind]
     const registrationName = this.accessor?.name ?? nativeMethod.name
     const cppRegistration = `
-hybridClass.${registrationMethod}("${registrationName}", &${cppClassName}::${this.name});
+clazz.${registrationMethod}("${registrationName}", &${cppClassName}::${this.name});
 `.trim()
     return {
       cppMethods: [

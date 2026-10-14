@@ -13,16 +13,12 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridScreenSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridScreenSpec>(
-      "Screen",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("size", &HybridScreenSpec::getSize);
-        hybridClass.registerHybridGetter("displayScale", &HybridScreenSpec::getDisplayScale);
-        hybridClass.registerHybridGetter("brightness", &HybridScreenSpec::getBrightness);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridScreenSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("size", &HybridScreenSpec::getSize);
+      clazz.registerHybridGetter("displayScale", &HybridScreenSpec::getDisplayScale);
+      clazz.registerHybridGetter("brightness", &HybridScreenSpec::getBrightness);
+    });
     return hybridClass;
   }
 

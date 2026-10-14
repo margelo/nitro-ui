@@ -10,7 +10,6 @@
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
-#include <NitroModulesCxx/NitroTypeInfo.hpp>
 
 namespace margelo::nitro {
 
@@ -18,7 +17,7 @@ const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
   // 1. Reuse both objects from this Runtime's cache.
   {
     auto cache = JSICache::getOrCreateCache(runtime);
-    auto cached = cache.getClass(getNativeInstanceId());
+    auto cached = cache.getClass(getId());
     if (cached != nullptr) {
       return *cached;
     }
@@ -66,7 +65,7 @@ const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
 
   // 5. In DEBUG, add a __type info to the prototype object.
 #ifdef NITRO_DEBUG
-  std::string prototypeName = "Prototype<" + TypeInfo::getFriendlyTypename(getNativeInstanceId(), true) + ">";
+  std::string prototypeName = "Prototype<" + _name + ">";
   CommonGlobals::Object::defineProperty(runtime, prototypeObject, "__type",
                                         PlainPropertyDescriptor{
                                             .configurable = false,
@@ -117,7 +116,7 @@ const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
 
   // 11. Publish one complete cache entry. Its references stay valid until Runtime teardown.
   auto cache = JSICache::getOrCreateCache(runtime);
-  return cache.setClass(getNativeInstanceId(), JSClass{std::move(prototypeObject), std::move(constructorFunction)});
+  return cache.setClass(getId(), JSClass{std::move(prototypeObject), std::move(constructorFunction)});
 }
 
 } // namespace margelo::nitro

@@ -28,7 +28,11 @@ public:
   HybridNitroModulesProxy() = default;
 
 public:
-  static const std::shared_ptr<const HybridClass>& getStaticHybridClass();
+  struct Class {
+    using Base = HybridObject::Class;
+    static constexpr const char* name = "NitroModulesProxy";
+    static const std::shared_ptr<const HybridClass>& get();
+  };
 
 public:
   // Hybrid Class Registry
@@ -54,11 +58,8 @@ public:
 
 protected:
   const std::shared_ptr<const HybridClass>& getHybridClass() override {
-    return getStaticHybridClass();
+    return Class::get();
   }
-
-private:
-  static constexpr auto TAG = "NitroModulesProxy";
 };
 
 } // namespace margelo::nitro

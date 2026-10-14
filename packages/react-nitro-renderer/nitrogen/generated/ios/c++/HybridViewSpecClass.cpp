@@ -15,21 +15,17 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridViewSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridViewSpec>(
-      "View",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
-        hybridClass.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
-        hybridClass.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
-        hybridClass.registerHybridMethod("setFrame", &HybridViewSpec::setFrame);
-        hybridClass.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
-        hybridClass.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
-        hybridClass.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
-        hybridClass.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridViewSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
+      clazz.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
+      clazz.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
+      clazz.registerHybridMethod("setFrame", &HybridViewSpec::setFrame);
+      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
+      clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
+      clazz.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
+      clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
+    });
     return hybridClass;
   }
 

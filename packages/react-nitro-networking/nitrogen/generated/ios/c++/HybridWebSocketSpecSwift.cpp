@@ -119,20 +119,16 @@ namespace margelo::nitro::networking {
     return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridWebSocketSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridWebSocketSpecSwift>(
-      "WebSocket",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
-        hybridClass.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
-        hybridClass.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);
-        hybridClass.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
-        hybridClass.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
-        hybridClass.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
-        hybridClass.registerHybridConstructor(&HybridWebSocketSpecSwift::constructor_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridWebSocketSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
+      clazz.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
+      clazz.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);
+      clazz.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
+      clazz.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
+      clazz.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
+      clazz.registerHybridConstructor(&HybridWebSocketSpecSwift::constructor_Swift);
+    });
     return hybridClass;
   }
 

@@ -72,7 +72,7 @@ export class KotlinStaticMethod extends StaticMethod {
   getCppRegistration(cppClassName: string): string {
     const name = this.nativeMethod.name
     return `
-hybridClass.registerHybridStaticMethod("${name}", &${cppClassName}::${name});
+clazz.registerHybridStaticMethod("${name}", &${cppClassName}::${name});
 `.trim()
   }
 }

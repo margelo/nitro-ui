@@ -108,21 +108,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridViewSpecSwift>(
-      "View",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
-        hybridClass.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
-        hybridClass.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
-        hybridClass.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
-        hybridClass.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
-        hybridClass.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
-        hybridClass.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
-        hybridClass.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
+      clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
+      clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
+      clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
+      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
+      clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
+      clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
+      clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+    });
     return hybridClass;
   }
 

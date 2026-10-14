@@ -7,10 +7,32 @@ An adapted version of react-native-nitro-modules including various improvements 
 
 ## HybridObject classes
 
-`margelo::nitro::HybridClass` holds a HybridObject class's name, native type, base
-class, constructor, static methods, and instance members. Generated specs and
-Swift bridges expose this shared descriptor through a static
-`getStaticHybridClass()` and override `getHybridClass()` on instances.
+`margelo::nitro::HybridClass` holds a HybridObject class's name, base class,
+constructor, static methods, and instance members. Generated specs and Swift
+bridges declare a nested `Class` with the JavaScript class name and its base
+class's `Class`, and override `getHybridClass()` on instances:
+
+```cpp
+class HybridImageSpec : public virtual HybridObject {
+public:
+  struct Class {
+    using Base = HybridObject::Class;
+    static constexpr const char* name = "Image";
+    static const std::shared_ptr<const HybridClass>& get();
+  };
+  // ...
+};
+
+const std::shared_ptr<const HybridClass>& HybridImageSpec::Class::get() {
+  static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+    clazz.registerHybridGetter("width", &HybridImageSpec::getWidth);
+  });
+  return hybridClass;
+}
+```
+
+`HybridClass::create<Class>()` reads `Class::name` and links the descriptor to
+`Class::Base::get()`.
 
 Register generated classes once with your module's `registerHybridClasses()`
 function. Handwritten registration uses the same descriptor as the instances:
@@ -18,10 +40,10 @@ function. Handwritten registration uses the same descriptor as the instances:
 ```cpp
 #include <NitroModulesCxx/HybridClassRegistry.hpp>
 
-HybridClassRegistry::registerHybridClass(HybridImageSpec::getStaticHybridClass());
+HybridClassRegistry::registerHybridClass(HybridImageSpec::Class::get());
 ```
 
-For a Swift implementation, use `HybridImageSpecSwift::getStaticHybridClass()`.
+For a Swift implementation, use `HybridImageSpecSwift::Class::get()`.
 `HybridClassRegistry::hasHybridClass(name)` and `getAllHybridClassNames()` query
 registered classes. JavaScript exposes the same queries as
 `NitroModules.hasHybridClass(name)` and `NitroModules.getAllHybridClassNames()`.

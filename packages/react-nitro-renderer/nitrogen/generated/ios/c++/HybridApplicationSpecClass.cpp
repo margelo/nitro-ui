@@ -19,14 +19,10 @@ namespace margelo::nitro::renderer {
 
 
 
-  const std::shared_ptr<const HybridClass>& HybridApplicationSpec::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridApplicationSpec>(
-      "Application",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
+  const std::shared_ptr<const HybridClass>& HybridApplicationSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
 
-      }
-    );
+    });
     return hybridClass;
   }
 

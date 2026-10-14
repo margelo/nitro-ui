@@ -28,7 +28,7 @@ export function createHybridClassRegistration(
       throw new Error('Kotlin class registration is not implemented yet.')
   }
   const registration = `
-HybridClassRegistry::registerHybridClass(${className}::getStaticHybridClass());
+HybridClassRegistry::registerHybridClass(${className}::Class::get());
 `.trim()
   return {
     imports: [{ language: 'c++', declaration: header }],

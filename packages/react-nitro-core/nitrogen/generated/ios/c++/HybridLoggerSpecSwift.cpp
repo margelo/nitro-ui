@@ -79,18 +79,14 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridLoggerSpecSwift::getStaticHybridClass() {
-    static const auto hybridClass = HybridClass::create<HybridLoggerSpecSwift>(
-      "Logger",
-      HybridObject::getStaticHybridClass(),
-      [](HybridClass& hybridClass) {
-        hybridClass.registerHybridMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
-        hybridClass.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
-        hybridClass.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);
-        hybridClass.registerHybridMethod("error", &HybridLoggerSpecSwift::error_Swift);
-        hybridClass.registerHybridConstructor(&HybridLoggerSpecSwift::constructor_Swift);
-      }
-    );
+  const std::shared_ptr<const HybridClass>& HybridLoggerSpecSwift::Class::get() {
+    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
+      clazz.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
+      clazz.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);
+      clazz.registerHybridMethod("error", &HybridLoggerSpecSwift::error_Swift);
+      clazz.registerHybridConstructor(&HybridLoggerSpecSwift::constructor_Swift);
+    });
     return hybridClass;
   }
 
