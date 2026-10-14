@@ -101,7 +101,7 @@ export class NitroConfig {
 
   /**
    * Get the paths that will be ignored when loading the TypeScript project.
-   * In most cases, this just contains `node_modules/`.
+   * `node_modules` is always ignored, so it doesn't need to be listed here.
    */
   getIgnorePaths(): string[] {
     return this.config.ignorePaths ?? []

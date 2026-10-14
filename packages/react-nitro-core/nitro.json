@@ -13,7 +13,6 @@
     "androidCxxLibName": "ReactNitroCore"
   },
   "ignorePaths": [
-    "**/node_modules",
     "**/.build",
     "**/.swiftpm"
   ]
