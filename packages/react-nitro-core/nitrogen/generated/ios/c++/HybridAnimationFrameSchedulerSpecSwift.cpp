@@ -46,13 +46,13 @@ namespace margelo::nitro::core {
 
   // Constructor
 
-  std::shared_ptr<HybridAnimationFrameSchedulerSpec> HybridAnimationFrameSchedulerSpecSwift::__constructor() {
-    auto __result = __constructor_Swift();
+  std::shared_ptr<HybridAnimationFrameSchedulerSpec> HybridAnimationFrameSchedulerSpecSwift::constructor() {
+    auto __result = constructor_Swift();
     return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>, ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx>::fromSwift(__result);
   }
 
-  ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx HybridAnimationFrameSchedulerSpecSwift::__constructor_Swift() {
-    auto __result = ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::__constructor();
+  ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx HybridAnimationFrameSchedulerSpecSwift::constructor_Swift() {
+    auto __result = ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -66,7 +66,7 @@ namespace margelo::nitro::core {
       [](Prototype& prototype) {
         prototype.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
         prototype.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
-        prototype.registerHybridConstructor(&HybridAnimationFrameSchedulerSpecSwift::__constructor_Swift);
+        prototype.registerHybridConstructor(&HybridAnimationFrameSchedulerSpecSwift::constructor_Swift);
       }
     );
     return prototype;

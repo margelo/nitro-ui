@@ -106,13 +106,13 @@ namespace margelo::nitro::networking {
 
   // Constructor
 
-  std::shared_ptr<HybridWebSocketSpec> HybridWebSocketSpecSwift::__constructor(const std::string& url) {
-    auto __result = __constructor_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
+  std::shared_ptr<HybridWebSocketSpec> HybridWebSocketSpecSwift::constructor(const std::string& url) {
+    auto __result = constructor_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
     return SwiftConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>, ReactNitroNetworking::HybridWebSocketSpec_cxx>::fromSwift(__result);
   }
 
-  ReactNitroNetworking::HybridWebSocketSpec_cxx HybridWebSocketSpecSwift::__constructor_Swift(const swift::String& url) {
-    auto __result = ReactNitroNetworking::HybridWebSocketSpec_cxx::__constructor(url);
+  ReactNitroNetworking::HybridWebSocketSpec_cxx HybridWebSocketSpecSwift::constructor_Swift(const swift::String& url) {
+    auto __result = ReactNitroNetworking::HybridWebSocketSpec_cxx::constructor(url);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -130,7 +130,7 @@ namespace margelo::nitro::networking {
         prototype.registerHybridMethod("addOnMessageReceivedListener", &HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift);
         prototype.registerHybridMethod("addOnClosedListener", &HybridWebSocketSpecSwift::addOnClosedListener_Swift);
         prototype.registerHybridMethod("addOnErrorListener", &HybridWebSocketSpecSwift::addOnErrorListener_Swift);
-        prototype.registerHybridConstructor(&HybridWebSocketSpecSwift::__constructor_Swift);
+        prototype.registerHybridConstructor(&HybridWebSocketSpecSwift::constructor_Swift);
       }
     );
     return prototype;

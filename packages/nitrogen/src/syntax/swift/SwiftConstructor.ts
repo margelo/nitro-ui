@@ -34,11 +34,7 @@ export class SwiftConstructor extends Constructor {
       )
     }
     const returnType = new HybridObjectType(spec)
-    const nativeFactory = constructor.toStaticMethod(
-      returnType,
-      '__constructor',
-      { generated: true }
-    )
+    const nativeFactory = constructor.toStaticMethod(returnType)
     const callable = prepareSwiftMethod(nativeFactory, true)
     const parameters = callable.parameters.map((parameter) => parameter.swift)
     super(constructor.name, callable.returnType, parameters, {

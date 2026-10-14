@@ -62,8 +62,8 @@ namespace margelo::nitro::core {
     void cancelAnimationFrame(double id) override;
     void cancelAnimationFrame_Swift(double id);
     // Constructor
-    static std::shared_ptr<HybridAnimationFrameSchedulerSpec> __constructor();
-    static ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx __constructor_Swift();
+    static std::shared_ptr<HybridAnimationFrameSchedulerSpec> constructor();
+    static ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

@@ -148,7 +148,7 @@ public final class HybridUIManagerSpec_cxx {
 
   // Constructor
 
-  public static func __constructor() -> bridge.Result_void_ {
+  public static func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridUIManager()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())

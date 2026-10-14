@@ -66,13 +66,13 @@ namespace margelo::nitro::core {
 
   // Constructor
 
-  std::shared_ptr<HybridLoggerSpec> HybridLoggerSpecSwift::__constructor() {
-    auto __result = __constructor_Swift();
+  std::shared_ptr<HybridLoggerSpec> HybridLoggerSpecSwift::constructor() {
+    auto __result = constructor_Swift();
     return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridLoggerSpec>, ReactNitroCore::HybridLoggerSpec_cxx>::fromSwift(__result);
   }
 
-  ReactNitroCore::HybridLoggerSpec_cxx HybridLoggerSpecSwift::__constructor_Swift() {
-    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::__constructor();
+  ReactNitroCore::HybridLoggerSpec_cxx HybridLoggerSpecSwift::constructor_Swift() {
+    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -88,7 +88,7 @@ namespace margelo::nitro::core {
         prototype.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
         prototype.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);
         prototype.registerHybridMethod("error", &HybridLoggerSpecSwift::error_Swift);
-        prototype.registerHybridConstructor(&HybridLoggerSpecSwift::__constructor_Swift);
+        prototype.registerHybridConstructor(&HybridLoggerSpecSwift::constructor_Swift);
       }
     );
     return prototype;

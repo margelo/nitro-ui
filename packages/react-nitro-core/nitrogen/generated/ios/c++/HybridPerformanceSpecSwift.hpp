@@ -62,8 +62,8 @@ namespace margelo::nitro::core {
     double now() override;
     double now_Swift();
     // Constructor
-    static std::shared_ptr<HybridPerformanceSpec> __constructor();
-    static ReactNitroCore::HybridPerformanceSpec_cxx __constructor_Swift();
+    static std::shared_ptr<HybridPerformanceSpec> constructor();
+    static ReactNitroCore::HybridPerformanceSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

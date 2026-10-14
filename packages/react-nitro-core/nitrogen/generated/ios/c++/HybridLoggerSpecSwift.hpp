@@ -66,8 +66,8 @@ namespace margelo::nitro::core {
     void error(const std::string& message) override;
     void error_Swift(const swift::String& message);
     // Constructor
-    static std::shared_ptr<HybridLoggerSpec> __constructor();
-    static ReactNitroCore::HybridLoggerSpec_cxx __constructor_Swift();
+    static std::shared_ptr<HybridLoggerSpec> constructor();
+    static ReactNitroCore::HybridLoggerSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

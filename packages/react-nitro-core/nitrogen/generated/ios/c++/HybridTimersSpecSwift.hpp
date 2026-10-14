@@ -66,8 +66,8 @@ namespace margelo::nitro::core {
     void clearInterval(double id) override;
     void clearInterval_Swift(double id);
     // Constructor
-    static std::shared_ptr<HybridTimersSpec> __constructor();
-    static ReactNitroCore::HybridTimersSpec_cxx __constructor_Swift();
+    static std::shared_ptr<HybridTimersSpec> constructor();
+    static ReactNitroCore::HybridTimersSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

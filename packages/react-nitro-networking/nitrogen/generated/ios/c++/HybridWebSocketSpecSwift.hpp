@@ -71,8 +71,8 @@ namespace margelo::nitro::networking {
     ListenerSubscription addOnErrorListener(const InlineCallback<void(const std::exception_ptr& /* error */)>& listener) override;
     ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener);
     // Constructor
-    static std::shared_ptr<HybridWebSocketSpec> __constructor(const std::string& url);
-    static ReactNitroNetworking::HybridWebSocketSpec_cxx __constructor_Swift(const swift::String& url);
+    static std::shared_ptr<HybridWebSocketSpec> constructor(const std::string& url);
+    static ReactNitroNetworking::HybridWebSocketSpec_cxx constructor_Swift(const swift::String& url);
 
   protected:
     const std::shared_ptr<const Prototype>& getHybridPrototype() override {

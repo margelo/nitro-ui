@@ -227,6 +227,30 @@ function getHybridObjectSpec(
     }
   }
 
+  if (spec.constructor != null) {
+    const constructorMethodNames = new Set<string>()
+    const methodNames = staticMethods.map((method) => method.name)
+    switch (spec.language) {
+      case 'swift':
+        constructorMethodNames.add('constructor')
+        constructorMethodNames.add('constructor_Swift')
+        methodNames.push(...getInstanceMethodNames(spec))
+        break
+      case 'c++':
+        constructorMethodNames.add('constructor')
+        break
+      case 'kotlin':
+        break
+    }
+    for (const methodName of methodNames) {
+      if (constructorMethodNames.has(methodName)) {
+        throw new Error(
+          `${name}.${methodName}: Method name is reserved for a generated constructor binding on ${platform}. Rename the method or omit the public constructor.`
+        )
+      }
+    }
+  }
+
   for (const member of [...properties, ...methods]) {
     const isOverridingBaseMember = isMemberOverridingFromBase(
       member.name,
@@ -242,6 +266,12 @@ function getHybridObjectSpec(
   }
 
   return spec
+}
+
+function getInstanceMethodNames(spec: HybridObjectSpec): string[] {
+  const ownNames = spec.methods.map((method) => method.name)
+  const inheritedNames = spec.baseTypes.flatMap(getInstanceMethodNames)
+  return [...ownNames, ...inheritedNames]
 }
 
 function getPropertyAccessorNames(spec: HybridObjectSpec): string[] {

@@ -70,13 +70,13 @@ namespace margelo::nitro::core {
 
   // Constructor
 
-  std::shared_ptr<HybridTimersSpec> HybridTimersSpecSwift::__constructor() {
-    auto __result = __constructor_Swift();
+  std::shared_ptr<HybridTimersSpec> HybridTimersSpecSwift::constructor() {
+    auto __result = constructor_Swift();
     return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridTimersSpec>, ReactNitroCore::HybridTimersSpec_cxx>::fromSwift(__result);
   }
 
-  ReactNitroCore::HybridTimersSpec_cxx HybridTimersSpecSwift::__constructor_Swift() {
-    auto __result = ReactNitroCore::HybridTimersSpec_cxx::__constructor();
+  ReactNitroCore::HybridTimersSpec_cxx HybridTimersSpecSwift::constructor_Swift() {
+    auto __result = ReactNitroCore::HybridTimersSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -92,7 +92,7 @@ namespace margelo::nitro::core {
         prototype.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
         prototype.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
         prototype.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
-        prototype.registerHybridConstructor(&HybridTimersSpecSwift::__constructor_Swift);
+        prototype.registerHybridConstructor(&HybridTimersSpecSwift::constructor_Swift);
       }
     );
     return prototype;
