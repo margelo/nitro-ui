@@ -54,7 +54,9 @@ struct MicrotaskScope {
         GlobalErrorHandler::reportError(ErrorSource::Microtask, std::current_exception());
       }
     }
-    Logger::log(LogLevel::Error, "Callback", "Stopped draining microtasks after %i attempts!", maxDrainAttempts);
+    // The remaining microtasks stay queued until the next drain.
+    std::string message = "Stopped draining microtasks after " + std::to_string(maxDrainAttempts) + " attempts!";
+    GlobalErrorHandler::reportError(ErrorSource::Microtask, std::make_exception_ptr(std::runtime_error(message)));
   }
 private:
   jsi::Runtime& _runtime;
