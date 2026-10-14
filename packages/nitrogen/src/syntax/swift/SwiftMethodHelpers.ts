@@ -1,4 +1,5 @@
 import type { Method } from '../Method.js'
+import type { StaticMethodOptions } from '../StaticMethod.js'
 import { Parameter } from '../Parameter.js'
 import type { SourceImport } from '../SourceFile.js'
 import { addKnownType } from '../createType.js'
@@ -40,6 +41,9 @@ export interface SwiftMethodDefinition {
   method: Method
   body: string
 }
+
+/** How a constructor or static method's `_cxx` endpoint takes part in class inheritance. */
+export type SwiftClassMethodOptions = Pick<StaticMethodOptions, 'override'>
 
 export interface SwiftMethodBridge {
   cppMethods: SwiftMethodDefinition[]

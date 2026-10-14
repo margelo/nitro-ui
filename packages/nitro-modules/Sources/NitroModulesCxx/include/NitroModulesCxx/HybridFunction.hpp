@@ -15,6 +15,7 @@ struct JSIConverter;
 #include <NitroModulesCxx/CountTrailingOptionals.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIString.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
@@ -22,6 +23,7 @@ struct JSIConverter;
 #include <functional>
 #include <jsi/jsi.h>
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 #include <typeinfo>
@@ -70,13 +72,21 @@ public:
 public:
   // functions
   inline jsi::Function toJSFunction(jsi::Runtime& runtime) const {
-    return jsi::Function::createFromHostFunction(runtime, PropNameIDCache::get(runtime, _name), static_cast<unsigned int>(_paramCount),
+    // Each class materializes its members once per Runtime, so caching their names would only grow the PropNameIDCache.
+    // Names are ASCII: Nitrogen rejects other names, and NITRO_DEBUG checks them in the constructor.
+    return jsi::Function::createFromHostFunction(runtime, jsi::PropNameID::forAscii(runtime, _name), static_cast<unsigned int>(_paramCount),
                                                  _function);
   }
 
 private:
   HybridFunction(jsi::HostFunctionType&& function, size_t paramCount, const std::string& name)
-      : _function(std::move(function)), _paramCount(paramCount), _name(name) {}
+      : _function(std::move(function)), _paramCount(paramCount), _name(name) {
+#ifdef NITRO_DEBUG
+    if (!isAscii(_name)) [[unlikely]] {
+      throw std::runtime_error("HybridFunction \"" + _name + "\" has a non-ASCII name. HybridObject class and member names must be ASCII.");
+    }
+#endif
+  }
 
 public:
   /**

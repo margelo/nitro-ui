@@ -25,18 +25,13 @@
         "language": "swift"
       }
     },
-    "UIManager": {
-      "ios": {
-        "implementation": {
-          "className": "HybridUIManager"
-        },
-        "language": "swift"
-      }
-    },
     "View": {
       "ios": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridView"
+        },
         "language": "swift",
         "protocolConformances": [
           {
@@ -50,7 +45,12 @@
         "implementation": {
           "className": "HybridViewController"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "ViewController"
+          }
+        ]
       }
     },
     "Window": {
@@ -58,7 +58,12 @@
         "implementation": {
           "className": "HybridWindow"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "Window"
+          }
+        ]
       }
     },
     "WindowScene": {
@@ -66,7 +71,12 @@
         "implementation": {
           "className": "HybridWindowScene"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "WindowScene"
+          }
+        ]
       }
     }
   }

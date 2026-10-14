@@ -10,6 +10,7 @@ export * from '#nitro/Window'
   implementation: {
     className: 'HybridWindow',
   },
+  protocolConformances: [{ protocol: 'Window' }],
 })
 export declare class Window extends HybridObject {
   public constructor(scene: WindowScene, rootViewController: ViewController)

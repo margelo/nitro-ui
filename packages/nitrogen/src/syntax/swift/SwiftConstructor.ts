@@ -9,6 +9,7 @@ import {
   createSwiftEndpoint,
   getSwiftMethodImports,
   prepareSwiftMethod,
+  type SwiftClassMethodOptions,
   type SwiftMethodBridge,
   type SwiftMethodInfo,
 } from './SwiftMethodHelpers.js'
@@ -48,7 +49,10 @@ export class SwiftConstructor extends Constructor {
     this.callable = callable
   }
 
-  createBridge(cppClassName: string): SwiftMethodBridge {
+  createBridge(
+    cppClassName: string,
+    swiftOptions: SwiftClassMethodOptions = {}
+  ): SwiftMethodBridge {
     // The C++ bridge calls static factories rather than C++ constructors.
     const nativeFactory = this.nativeFactory
     const swiftFactory = new StaticMethod(
@@ -77,7 +81,7 @@ export class SwiftConstructor extends Constructor {
       nativeFactory.name,
       endpoint.returnType,
       endpoint.parameters,
-      { access: 'public', throwing: false, generated: true }
+      { ...swiftOptions, access: 'public', throwing: false, generated: true }
     )
     const cppRegistration = `
 clazz.registerHybridConstructor(&${cppClassName}::${swiftFactory.name});

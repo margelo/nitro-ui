@@ -8,7 +8,7 @@
 public import NitroModulesAppleSwift
 
 /// See ``HybridWindowSpec``
-public protocol HybridWindowSpec_protocol: HybridObject {
+public protocol HybridWindowSpec_protocol: HybridObject, Window {
   // Properties
   var screen: (any HybridScreenSpec) { get }
 

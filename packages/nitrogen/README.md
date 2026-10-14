@@ -50,6 +50,8 @@ export declare class Image extends HybridObject {
 }
 ```
 
+Class and member names must be ASCII. Nitro creates their JavaScript names with JSI's ASCII functions, so Nitrogen fails and names the line of any other name.
+
 Map `#nitro/*` to Nitrogen's JavaScript output in your `package.json`:
 
 ```json
@@ -87,6 +89,20 @@ Public constructors and static methods require `implementation` on every declare
 The `HybridObject` base constructor is protected. Omit the constructor, or declare it protected or private, for objects created by native APIs. `implementation` alone does not enable JavaScript construction: Nitrogen only generates and registers a native constructor adapter for an explicitly declared public constructor. Otherwise, native code must create instances and return them through another HybridObject API, such as a method or a property. The class and prototype are still registered, so imports, `instanceof`, and declared static methods work. TypeScript rejects `new` for these classes, and calling their constructor from JavaScript throws that the class has no public constructor.
 
 Every platform decorator must choose `implementation` or `allowMultipleImplementations: true`. `implementation` selects the concrete Swift type stored by the bridge. Every Swift instance of that spec must be an instance of the selected class. Use `allowMultipleImplementations: true` for a spec with several native implementations, such as an image backed by either UIImage or CGImage; the Swift bridge stores the spec protocol existential.
+
+A spec with `allowMultipleImplementations: true` can also set `implementation` to give it a public constructor or static methods. `new` then creates that class, and static methods call it, but other native classes can still implement the spec and the Swift bridge keeps storing the protocol existential. Nitrogen rejects `implementation` on such a spec if it declares neither.
+
+```ts
+@iOS({
+  language: 'swift',
+  allowMultipleImplementations: true,
+  allowInheritance: true,
+  implementation: { className: 'HybridView' },
+})
+export declare class View extends HybridObject {
+  public constructor()
+}
+```
 
 `allowInheritance` defaults to `false`. Set it to `true` to let another Nitrogen spec extend this spec on that platform. Specs with a concrete `implementation` cannot enable inheritance; an inheritable base spec must use `allowMultipleImplementations: true`. Swift specs with inheritance disabled get a final generated C++ wrapper. The abstract C++ spec remains inheritable by native implementations; mark native implementation classes final in their own language when appropriate.
 

@@ -11,6 +11,7 @@ export type ModifierKey = 'command' | 'alternate' | 'control' | 'shift'
   implementation: {
     className: 'HybridViewController',
   },
+  protocolConformances: [{ protocol: 'ViewController' }],
 })
 export declare class ViewController extends HybridObject {
   public constructor()

@@ -1,7 +1,6 @@
 export { Application } from './specs/Application.nitro'
 export { Label } from './specs/Label.nitro'
 export { Screen } from './specs/Screen.nitro'
-export { UIManager } from './specs/UIManager.nitro'
 export { View } from './specs/View.nitro'
 export { ViewController } from './specs/ViewController.nitro'
 export { Window } from './specs/Window.nitro'

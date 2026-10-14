@@ -144,7 +144,7 @@ public final class HybridWindowSpec_cxx {
 
   // Constructor
 
-  public static func constructor(scene: HybridWindowSceneSpec_cxx, rootViewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
+  public class func constructor(scene: HybridWindowSceneSpec_cxx, rootViewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
     do {
       let value = try HybridWindow(scene: scene.getHybridWindowSceneSpec(), rootViewController: rootViewController.getHybridViewControllerSpec())
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())

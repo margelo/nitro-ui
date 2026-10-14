@@ -8,6 +8,7 @@ export * from '#nitro/WindowScene'
   implementation: {
     className: 'HybridWindowScene',
   },
+  protocolConformances: [{ protocol: 'WindowScene' }],
 })
 export declare class WindowScene extends HybridObject {
   readonly windows: Window[]

@@ -7,6 +7,7 @@ import {
   createSwiftEndpoint,
   getSwiftMethodImports,
   prepareSwiftMethod,
+  type SwiftClassMethodOptions,
   type SwiftMethodBridge,
   type SwiftMethodInfo,
 } from './SwiftMethodHelpers.js'
@@ -44,7 +45,10 @@ export class SwiftStaticMethod extends StaticMethod {
     this.callable = callable
   }
 
-  createBridge(cppClassName: string): SwiftMethodBridge {
+  createBridge(
+    cppClassName: string,
+    swiftOptions: SwiftClassMethodOptions = {}
+  ): SwiftMethodBridge {
     const nativeMethod = this.nativeMethod
     const forwarder = new StaticMethod(
       nativeMethod.name,
@@ -72,7 +76,7 @@ export class SwiftStaticMethod extends StaticMethod {
       nativeMethod.name,
       endpoint.returnType,
       endpoint.parameters,
-      { access: 'public', throwing: false, generated: true }
+      { ...swiftOptions, access: 'public', throwing: false, generated: true }
     )
     const cppRegistration = `
 clazz.registerHybridStaticMethod("${nativeMethod.name}", &${cppClassName}::${this.name});
