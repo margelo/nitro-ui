@@ -91,6 +91,8 @@ public:
 public:
   Callback(const Callback& other) = default;
   Callback(Callback&& other) = default;
+  Callback& operator=(const Callback& other) = default;
+  Callback& operator=(Callback&& other) = default;
   ~Callback() = default;
 private:
   Callback(std::function<R(Args...)>&& function): _impl(std::move(function)) { }
@@ -234,7 +236,8 @@ private:
       }
     }
   private:
-    jsi::Runtime& _runtime;
+    // A reference_wrapper keeps the callback assignable, e.g. as the result of a Promise.
+    std::reference_wrapper<jsi::Runtime> _runtime;
     BorrowingReference<jsi::Function> _function;
     std::weak_ptr<Dispatcher> _dispatcher;
   };
