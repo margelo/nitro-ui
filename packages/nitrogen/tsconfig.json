@@ -6,6 +6,7 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo",
     "types": ["node"],
     "module": "NodeNext",
     "moduleResolution": "NodeNext"

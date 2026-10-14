@@ -7,11 +7,13 @@
   "source": "src/index",
   "type": "module",
   "files": [
+    "bin",
     "lib",
+    "!lib/*.tsbuildinfo",
     "src",
     "README.md"
   ],
-  "bin": "./lib/index.js",
+  "bin": "./bin/nitrogen.js",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/margelo/nitro.git"

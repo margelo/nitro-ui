@@ -37,7 +37,7 @@
     "packages/nitrogen": {
       "name": "nitrogen",
       "version": "0.37.1",
-      "bin": "./lib/index.js",
+      "bin": "./bin/nitrogen.js",
       "dependencies": {
         "chalk": "^5.3.0",
         "nitro-modules": "workspace:*",
