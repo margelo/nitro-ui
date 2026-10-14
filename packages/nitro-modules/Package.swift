@@ -31,7 +31,10 @@ let package = Package(
             ],
             cxxSettings: [
                 .define("NDEBUG", .when(configuration: .release)),
-                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
+                .enableWarning("all"),
+                .enableWarning("extra"),
+                .enableWarning("pedantic"),
+                .disableWarning("nullability-extension"),
             ]
         ),
         .target(
@@ -39,7 +42,10 @@ let package = Package(
             dependencies: ["NitroModulesCxx"],
             cxxSettings: [
                 .define("NDEBUG", .when(configuration: .release)),
-                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
+                .enableWarning("all"),
+                .enableWarning("extra"),
+                .enableWarning("pedantic"),
+                .disableWarning("nullability-extension"),
             ]
         ),
         .target(

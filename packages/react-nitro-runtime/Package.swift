@@ -29,7 +29,7 @@ let package = Package(
             ],
             cxxSettings: [
                 .define("NDEBUG", .when(configuration: .release)),
-                .unsafeFlags(["-Wno-nullability-extension"]),
+                .disableWarning("nullability-extension"),
             ]
         ),
         .target(

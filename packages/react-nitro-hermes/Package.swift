@@ -22,9 +22,9 @@ let hermesCSettings: [CSetting] = [
         "-fno-strict-aliasing",
         "-fno-strict-overflow",
         "-fvisibility=default",
-        "-Wno-shorten-64-to-32",
-        "-Wno-invalid-offsetof",
     ]),
+    .disableWarning("shorten-64-to-32"),
+    .disableWarning("invalid-offsetof"),
 ]
 
 let hermesCxxSettings: [CXXSetting] = [
@@ -44,10 +44,10 @@ let hermesCxxSettings: [CXXSetting] = [
         "-fno-strict-overflow",
         "-fvisibility=default",
         "-fno-visibility-inlines-hidden",
-        "-Wno-nullability-extension",
-        "-Wno-shorten-64-to-32",
-        "-Wno-invalid-offsetof",
     ]),
+    .disableWarning("nullability-extension"),
+    .disableWarning("shorten-64-to-32"),
+    .disableWarning("invalid-offsetof"),
 ]
 
 let hermesLinkerSettings: [LinkerSetting] = [
@@ -698,7 +698,10 @@ let package = Package(
             path: "Tests/HermesSmokeTest",
             cxxSettings: [
                 .define("NDEBUG", .when(configuration: .release)),
-                .unsafeFlags(["-Wall", "-Wextra", "-Wpedantic", "-Wno-nullability-extension"]),
+                .enableWarning("all"),
+                .enableWarning("extra"),
+                .enableWarning("pedantic"),
+                .disableWarning("nullability-extension"),
             ]
         ),
     ],
