@@ -26,7 +26,7 @@ export class KotlinConstructor extends Constructor {
   override readonly returnType: KotlinType
   private readonly nativeFactory: StaticMethod
   private readonly implementationClassName: string
-  private readonly jniClassName: string
+  private readonly jniClass: string
   private readonly callable: KotlinMethodInfo
 
   constructor({ spec, constructor }: KotlinConstructorOptions) {
@@ -40,7 +40,8 @@ export class KotlinConstructor extends Constructor {
     this.returnType = callable.returnType
     this.nativeFactory = nativeFactory
     this.implementationClassName = getKotlinImplementation(spec).className
-    this.jniClassName = getHybridObjectName(spec.name).JHybridTSpec
+    const { JHybridTSpec } = getHybridObjectName(spec.name)
+    this.jniClass = `${JHybridTSpec}::JavaPart::javaClassStatic()`
     this.callable = callable
   }
 
@@ -56,7 +57,8 @@ export class KotlinConstructor extends Constructor {
     const cppBody = createCppJniCallBody({
       callable: this.callable,
       jvmName: kotlinFactory.name,
-      target: { kind: 'class', jniClassName: this.jniClassName },
+      jniMethodLookup: `${this.jniClass}->getStaticMethod`,
+      jniReceiver: this.jniClass,
     })
     const kotlinBody = createKotlinForwarderBody({
       callable: this.callable,

@@ -77,6 +77,8 @@ ${signature}
         return signature
       }
       case 'kotlin': {
+        const annotations: string[] = []
+        if (options.doNotStrip) annotations.push('@DoNotStrip', '@Keep')
         let signature = `fun ${this.name}(${parameters.join(', ')}): ${returnType}`
         if (options.inline) signature = `inline ${signature}`
         if (options.override) signature = `override ${signature}`
@@ -87,14 +89,7 @@ ${signature}
         }
         if (options.final) signature = `final ${signature}`
         if (options.access != null) signature = `${options.access} ${signature}`
-        if (options.doNotStrip) {
-          signature = `
-@DoNotStrip
-@Keep
-${signature}
-`.trim()
-        }
-        return signature
+        return [...annotations, signature].join('\n')
       }
       default:
         throw new Error(

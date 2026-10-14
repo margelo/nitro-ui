@@ -53,23 +53,14 @@ ${signature}
         return signature
       }
       case 'kotlin': {
+        // Kotlin declares statics in a companion object. @JvmStatic also emits them
+        // as static methods on the outer class, where JNI looks them up.
+        const annotations = ['@JvmStatic']
+        if (options.doNotStrip) annotations.push('@DoNotStrip', '@Keep')
         let signature = `fun ${this.name}(${parameters.join(', ')}): ${returnType}`
         if (options.inline) signature = `inline ${signature}`
         if (options.access != null) signature = `${options.access} ${signature}`
-        if (options.doNotStrip) {
-          signature = `
-@DoNotStrip
-@Keep
-${signature}
-`.trim()
-        }
-        // Kotlin declares statics in a companion object. @JvmStatic also emits them
-        // as static methods on the outer class, where JNI looks them up.
-        signature = `
-@JvmStatic
-${signature}
-`.trim()
-        return signature
+        return [...annotations, signature].join('\n')
       }
       default:
         throw new Error(

@@ -149,7 +149,13 @@ interface KotlinCompanionGroup {
   callables: (KotlinConstructor | KotlinStaticMethod)[]
 }
 
-/** The companion object holds the forwarders JNI calls to construct the class or call its static methods. */
+/**
+ * The companion object holds the forwarders JNI calls to construct the class or call its static methods.
+ * They let Kotlin check the implementation at compile time, keep it from being stripped by R8,
+ * and call companion statics without `@JvmStatic`.
+ * TODO: Remove the Kotlin-side conversions (`convert(..., { in: 'kotlin' })`, for `UInt64`
+ * and callback lambdas) once those types cross JNI unchanged.
+ */
 function getKotlinCompanion(spec: HybridObjectSpec<'kotlin'>): KotlinCompanion {
   const name = getHybridObjectName(spec.name)
   const tagCode = `
@@ -176,7 +182,7 @@ ${forwarders.join('\n\n')}
   }
   const imports: SourceImport[] = []
   if (groups.length > 0) {
-    // The forwarders call the implementation through this aliased import.
+    // The forwarders call the implementation by its class name.
     imports.push(getKotlinImplementation(spec).kotlinImport)
   }
   return { code: sections.join('\n\n'), imports: imports }

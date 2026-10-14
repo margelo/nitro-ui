@@ -2,7 +2,6 @@ import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import type { Method } from '../Method.js'
 import { Parameter } from '../Parameter.js'
 import type { SourceImport } from '../SourceFile.js'
-import { getHybridObjectName } from '../getHybridObjectName.js'
 import { wrapKotlinType } from './wrapKotlinType.js'
 import type { KotlinType } from './types/KotlinType.js'
 
@@ -88,16 +87,14 @@ return ${kotlinResult}
 `.trim()
 }
 
-/** What C++ calls: the spec instance, or the spec class for constructors and static methods. */
-export type KotlinJniTarget =
-  | { kind: 'instance' }
-  | { kind: 'class'; jniClassName: string }
-
 interface CppJniCallBodyOptions {
   callable: KotlinMethodInfo
   /** The JVM method C++ calls, e.g. `addNumbers_cxx`. */
   jvmName: string
-  target: KotlinJniTarget
+  /** Looks up the fbjni method, e.g. `_javaPart->javaClassStatic()->getMethod`. */
+  jniMethodLookup: string
+  /** The Java instance, or the class for static methods. */
+  jniReceiver: string
 }
 
 /**
@@ -107,20 +104,9 @@ interface CppJniCallBodyOptions {
 export function createCppJniCallBody({
   callable,
   jvmName,
-  target,
+  jniMethodLookup,
+  jniReceiver,
 }: CppJniCallBodyOptions): string {
-  let jniMethodLookup: string
-  let jniReceiver: string
-  switch (target.kind) {
-    case 'instance':
-      jniMethodLookup = '_javaPart->javaClassStatic()->getMethod'
-      jniReceiver = '_javaPart'
-      break
-    case 'class':
-      jniMethodLookup = `${target.jniClassName}::JavaPart::javaClassStatic()->getStaticMethod`
-      jniReceiver = `${target.jniClassName}::JavaPart::javaClassStatic()`
-      break
-  }
   const jniReturnType = callable.returnType.getCode('c++', {
     context: 'return',
   })
@@ -158,7 +144,6 @@ return ${cppResult};
 }
 
 interface KotlinImplementation {
-  /** The alias the spec file calls the implementation by. */
   className: string
   kotlinImport: SourceImport<'kotlin'>
 }
@@ -178,10 +163,8 @@ export function getKotlinImplementation(
     ...implementation.package,
     implementation.className,
   ].join('.')
-  // The alias keeps parameters or same-package types named like the class from shadowing it.
-  const alias = `${getHybridObjectName(spec.name).HybridTSpec}Implementation`
   return {
-    className: alias,
-    kotlinImport: { language: 'kotlin', name: qualifiedName, alias: alias },
+    className: implementation.className,
+    kotlinImport: { language: 'kotlin', name: qualifiedName },
   }
 }

@@ -75,15 +75,10 @@ ${signature}
         return signature
       }
       case 'kotlin': {
-        let signature = `constructor(${parameters.join(', ')})`
-        if (options.doNotStrip) {
-          signature = `
-@DoNotStrip
-@Keep
-${signature}
-`.trim()
-        }
-        return signature
+        const annotations: string[] = []
+        if (options.doNotStrip) annotations.push('@DoNotStrip', '@Keep')
+        const signature = `constructor(${parameters.join(', ')})`
+        return [...annotations, signature].join('\n')
       }
       default:
         throw new Error(
