@@ -13,7 +13,7 @@ export interface MethodOptions {
   readonly inline?: boolean
   readonly noexcept?: boolean
   readonly doNotStrip?: boolean
-  readonly access?: 'public'
+  readonly access?: 'public' | 'private'
   readonly throwing?: boolean
   /** Internal generated names may use the reserved __ prefix. */
   readonly generated?: boolean

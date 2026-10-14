@@ -168,8 +168,8 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
     // It returns void
     cppCallBody = `_callback.callAndForget(${paramsForward.join(', ')});`
     jniCallBody = `
-static const auto method = javaClassStatic()->getMethod<${jniSignature}>("invoke");
-method(${jniParamsForward.join(', ')});
+static const auto __method = javaClassStatic()->getMethod<${jniSignature}>("invoke");
+__method(${jniParamsForward.join(', ')});
     `.trim()
   } else {
     // It returns a type!
@@ -191,8 +191,8 @@ ${cppResultType} __result = _callback.callSync(${paramsForward.join(', ')});
 return ${jniResult};
 `.trim()
     jniCallBody = `
-static const auto method = javaClassStatic()->getMethod<${jniSignature}>("invoke");
-auto __result = method(${jniParamsForward.join(', ')});
+static const auto __method = javaClassStatic()->getMethod<${jniSignature}>("invoke");
+auto __result = __method(${jniParamsForward.join(', ')});
 return ${cppResult};
     `.trim()
   }

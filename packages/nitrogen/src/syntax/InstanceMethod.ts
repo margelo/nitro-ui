@@ -86,6 +86,7 @@ ${signature}
           signature = `open ${signature}`
         }
         if (options.final) signature = `final ${signature}`
+        if (options.access != null) signature = `${options.access} ${signature}`
         if (options.doNotStrip) {
           signature = `
 @DoNotStrip

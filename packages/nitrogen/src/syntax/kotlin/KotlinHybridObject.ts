@@ -4,21 +4,21 @@ import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { InstanceMethod } from '../InstanceMethod.js'
-import { Property } from '../Property.js'
+import type { Property } from '../Property.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createFbjniHybridObject } from './FbjniHybridObject.js'
+import {
+  getKotlinPropertyAccessors,
+  KotlinInstanceMethod,
+} from './KotlinInstanceMethod.js'
 import { wrapKotlinType } from './wrapKotlinType.js'
 import { getImportCode } from '../getImportCode.js'
 
 export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
   const name = getHybridObjectName(spec.name)
-  const properties = spec.properties
-    .map((p) => getPropertyForwardImplementation(p))
-    .join('\n\n')
-  const methods = spec.methods
-    .map((m) => getMethodForwardImplementation(m))
-    .join('\n\n')
+  const properties = spec.properties.map(getKotlinPropertyCode).join('\n\n')
+  const methods = spec.methods.map(getKotlinMethodCode).join('\n\n')
 
   const extraImports: SourceImport[] = [
     ...spec.properties.flatMap((p) => p.getRequiredImports('kotlin')),
@@ -129,114 +129,38 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
   return files
 }
 
-function getMethodForwardImplementation(method: InstanceMethod): string {
-  const returnType = wrapKotlinType(method.returnType)
-  const parameters = method.parameters.map((p) => ({
-    name: p.name,
-    type: wrapKotlinType(p.type),
-  }))
-  const requiresBridge =
-    returnType.needsKotlinConversion ||
-    parameters.some((p) => p.type.needsKotlinConversion)
-
-  if (requiresBridge) {
-    const paramsSignature = parameters.map((p) => {
-      const type = p.type.getCode('kotlin', { context: 'parameter' })
-      return `${p.name}: ${type}`
-    })
-    const paramsForward = parameters.map((p) =>
-      p.type.convert(p.name, { from: 'c++', to: 'kotlin', in: 'kotlin' })
-    )
-    const returnForward = returnType.convert('__result', {
-      from: 'kotlin',
-      to: 'c++',
-      in: 'kotlin',
-    })
-    const kotlinReturnType = returnType.getCode('kotlin', { context: 'return' })
-    const declaration = new InstanceMethod(
-      method.name,
-      method.returnType,
-      method.parameters,
-      {
-        pureVirtual: true,
-      }
-    )
-    const code = declaration.getDeclaration('kotlin')
-    return `
-${code}
-
-@DoNotStrip
-@Keep
-private fun ${method.name}_cxx(${paramsSignature.join(', ')}): ${kotlinReturnType} {
-  val __result = ${method.name}(${paramsForward.join(', ')})
-  return ${returnForward}
-}
-    `.trim()
-  } else {
-    const declaration = new InstanceMethod(
-      method.name,
-      method.returnType,
-      method.parameters,
-      {
-        doNotStrip: true,
-        pureVirtual: true,
-      }
-    )
-    const code = declaration.getDeclaration('kotlin')
-    return code
-  }
-}
-
-function getPropertyForwardImplementation(property: Property): string {
-  const type = wrapKotlinType(property.type)
-  if (type.needsKotlinConversion) {
-    const kotlinType = type.getCode('kotlin', { context: 'property' })
-    const kotlinValue = type.convert(property.name, {
-      from: 'kotlin',
-      to: 'c++',
-      in: 'kotlin',
-    })
-    const publicValue = type.convert('value', {
-      from: 'c++',
-      to: 'kotlin',
-      in: 'kotlin',
-    })
-    let keyword = property.isReadonly ? 'val' : 'var'
-    let lines: string[] = []
-    lines.push(
-      `
-@Keep
-@DoNotStrip
-get() {
-  return ${indent(kotlinValue, '  ')}
-}
-    `.trim()
-    )
-    if (!property.isReadonly) {
-      lines.push(
-        `
-@Keep
-@DoNotStrip
-set(value) {
-  ${property.name} = ${indent(publicValue, '  ')}
-}
-      `.trim()
-      )
+function getKotlinMethodCode(method: InstanceMethod): string {
+  const kotlinMethod = new KotlinInstanceMethod({ method: method })
+  // Without a forwarder, JNI calls the abstract member directly.
+  const declaration = new InstanceMethod(
+    method.name,
+    method.returnType,
+    method.parameters,
+    {
+      doNotStrip: !kotlinMethod.needsKotlinForwarder,
+      pureVirtual: true,
     }
-    const code = property.getCode('kotlin', {
-      virtual: true,
-    })
-    return `
-${code}
+  )
+  const forwarders = kotlinMethod
+    .createBridge()
+    .kotlinMethods.map(({ method: forwarder, body }) =>
+      forwarder.getDefinition('kotlin', { body: body })
+    )
+  return [declaration.getDeclaration('kotlin'), ...forwarders].join('\n\n')
+}
 
-private ${keyword} ${property.name}_cxx: ${kotlinType}
-  ${indent(lines.join('\n'), '  ')}
-    `.trim()
-  } else {
-    const code = property.getCode('kotlin', {
-      doNotStrip: true,
-      virtual: true,
-    })
-    return code
-  }
+function getKotlinPropertyCode(property: Property): string {
+  const accessors = getKotlinPropertyAccessors(property)
+  // Without forwarders, JNI calls the abstract accessors directly.
+  const isCalledFromJni = accessors.every(
+    (accessor) => !accessor.needsKotlinForwarder
+  )
+  const declaration = property.getCode('kotlin', {
+    doNotStrip: isCalledFromJni,
+    virtual: true,
+  })
+  const forwarders = accessors
+    .flatMap((accessor) => accessor.createBridge().kotlinMethods)
+    .map(({ method, body }) => method.getDefinition('kotlin', { body: body }))
+  return [declaration, ...forwarders].join('\n\n')
 }
