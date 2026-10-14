@@ -22,6 +22,12 @@ static const char* getSourceDescription(ErrorSource source) {
       return "A native callback";
     case ErrorSource::Microtask:
       return "A microtask";
+    case ErrorSource::Timer:
+      return "A timer";
+    case ErrorSource::AnimationFrame:
+      return "An animation frame callback";
+    case ErrorSource::UICallback:
+      return "A UI callback";
   }
   return "Unknown source";
 }

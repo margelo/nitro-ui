@@ -1,12 +1,8 @@
 internal import Foundation
 internal import NitroModulesAppleSwift
-internal import OSLog
+internal import NitroModulesCxx
 
 final class HybridTimers: HybridTimersSpec {
-  private let logger = Logger(
-    subsystem: Bundle.main.bundleIdentifier ?? "com.margelo.nitro",
-    category: "JavaScript"
-  )
   // Timer events run on the main queue like JavaScript, but deinit can run on
   // Hermes' finalizer thread.
   private let lock = NSLock()
@@ -31,7 +27,7 @@ final class HybridTimers: HybridTimersSpec {
 
     let id = nextId
     nextId += 1
-    timer.setEventHandler { [weak self, logger] in
+    timer.setEventHandler { [weak self] in
       guard let timer = self?.getTimer(id: id, remove: !repeats) else { return }
       if !repeats {
         timer.cancel()
@@ -39,7 +35,7 @@ final class HybridTimers: HybridTimersSpec {
       do {
         try callback.callSync()
       } catch {
-        logger.error("Timer callback failed: \(error.localizedDescription, privacy: .public)")
+        margelo.nitro.GlobalErrorHandler.reportError(.Timer, error.toCpp())
       }
     }
     if repeats {
