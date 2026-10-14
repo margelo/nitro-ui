@@ -128,50 +128,41 @@ public final class HybridLoggerSpec_cxx {
 
   // Methods
 
-  public final func debug(message: String) -> bridge.Result_void {
+  // Static methods
+
+  public static func debug(message: String) -> bridge.Result_void {
     do {
-      try __implementation.debug(message: message)
+      try HybridLogger.debug(message: message)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func info(message: String) -> bridge.Result_void {
+  public static func info(message: String) -> bridge.Result_void {
     do {
-      try __implementation.info(message: message)
+      try HybridLogger.info(message: message)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func warn(message: String) -> bridge.Result_void {
+  public static func warn(message: String) -> bridge.Result_void {
     do {
-      try __implementation.warn(message: message)
+      try HybridLogger.warn(message: message)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func error(message: String) -> bridge.Result_void {
+  public static func error(message: String) -> bridge.Result_void {
     do {
-      try __implementation.error(message: message)
+      try HybridLogger.error(message: message)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  // Constructor
-
-  public static func constructor() -> bridge.Result_void_ {
-    do {
-      let value = try HybridLogger()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

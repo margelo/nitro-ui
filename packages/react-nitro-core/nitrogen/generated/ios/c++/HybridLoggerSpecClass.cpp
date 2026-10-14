@@ -15,10 +15,7 @@ namespace margelo::nitro::core {
 
   const std::shared_ptr<const HybridClass>& HybridLoggerSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("debug", &HybridLoggerSpec::debug);
-      clazz.registerHybridMethod("info", &HybridLoggerSpec::info);
-      clazz.registerHybridMethod("warn", &HybridLoggerSpec::warn);
-      clazz.registerHybridMethod("error", &HybridLoggerSpec::error);
+
     });
     return hybridClass;
   }

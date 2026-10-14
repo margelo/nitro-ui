@@ -34,14 +34,15 @@ globalThis.cancelAnimationFrame = (handle) => {
   return animationFrameScheduler.cancelAnimationFrame(handle)
 }
 
-const logger = new Logger()
+// Logger's static host functions ignore `this`, so read them once instead of through the re-export getters per call.
+const { debug, info, warn, error } = Logger
 globalThis.console = {
   ...globalThis.console,
-  log: (...data) => logger.info(formatConsoleArguments(data)),
-  debug: (...data) => logger.debug(formatConsoleArguments(data)),
-  info: (...data) => logger.info(formatConsoleArguments(data)),
-  warn: (...data) => logger.warn(formatConsoleArguments(data)),
-  error: (...data) => logger.error(formatConsoleArguments(data)),
+  log: (...data) => info(formatConsoleArguments(data)),
+  debug: (...data) => debug(formatConsoleArguments(data)),
+  info: (...data) => info(formatConsoleArguments(data)),
+  warn: (...data) => warn(formatConsoleArguments(data)),
+  error: (...data) => error(formatConsoleArguments(data)),
 }
 
 globalThis.queueMicrotask = HermesInternal.enqueueJob
