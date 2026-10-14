@@ -6,9 +6,6 @@ import { AnyJSONType } from '../../types/AnyJSONType.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
-  get canExportToCpp(): boolean {
-    return false
-  }
   get isReferenceType(): boolean {
     return false
   }

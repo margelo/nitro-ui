@@ -16,9 +16,6 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     this.wrappingType = wrappingType
   }
 
-  get canExportToCpp(): boolean {
-    return this.wrappingType.canExportToCpp
-  }
   get isReferenceType(): boolean {
     return false
   }

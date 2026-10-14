@@ -32,9 +32,6 @@ export class SwiftStructType extends StructType implements SwiftType {
     ]
   }
 
-  get canExportToCpp(): boolean {
-    return this.properties.every((p) => p.canExportToCpp)
-  }
   get isReferenceType(): boolean {
     return false
   }

@@ -6,9 +6,6 @@ import { ErrorType } from '../../types/ErrorType.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftErrorType extends ErrorType implements SwiftType {
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
   }

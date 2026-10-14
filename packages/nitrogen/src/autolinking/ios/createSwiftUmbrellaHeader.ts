@@ -19,7 +19,7 @@ export function createSwiftUmbrellaHeader(
   const dependencyIncludes = getImportsCode(
     moduleDependencies.map<SourceImport>((config) => ({
       language: 'c++',
-      declaration: { name: getUmbrellaHeaderName(config), space: 'system' },
+      declaration: config.getCxxHeader(getUmbrellaHeaderName(config)),
     })),
     'implementation'
   )

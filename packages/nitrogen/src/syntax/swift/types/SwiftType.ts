@@ -13,8 +13,6 @@ export interface SwiftType extends Type {
   ): SourceImport[]
   /** Whether Swift can import this C++ representation directly. */
   readonly canImportFromCpp: boolean
-  /** Whether this representation can appear in a Swift-exported C++ signature. */
-  readonly canExportToCpp: boolean
   /** Whether this Swift value uses the retained class-reference bridge. */
   readonly isReferenceType: boolean
   /**

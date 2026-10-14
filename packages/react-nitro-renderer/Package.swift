@@ -47,7 +47,8 @@ import Foundation
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
-///   - dependencies: Additional dependencies of the `ReactNitroRenderer` Swift target.
+///   - dependencies: Additional dependencies of the `ReactNitroRendererCxx`, `ReactNitroRendererAppleCxx` and `ReactNitroRenderer` targets,
+///     including the libraries of other Nitro modules that the specs use.
 ///   - swiftSettings: Additional Swift settings of the `ReactNitroRenderer` Swift target.
 func addNitrogenTargets(
     to package: Package,
@@ -65,7 +66,7 @@ func addNitrogenTargets(
         name: "ReactNitroRendererCxx",
         dependencies: [
             .product(name: "NitroModules", package: "nitro-modules"),
-        ],
+        ] + dependencies,
         path: "nitrogen/generated/shared/c++",
         publicHeadersPath: ".",
         cxxSettings: cxxSettings
@@ -73,7 +74,7 @@ func addNitrogenTargets(
 
     let appleCxxTarget: Target = .target(
         name: "ReactNitroRendererAppleCxx",
-        dependencies: ["ReactNitroRendererCxx"],
+        dependencies: ["ReactNitroRendererCxx"] + dependencies,
         path: "nitrogen/generated/ios/ReactNitroRendererAppleCxx",
         cxxSettings: cxxSettings
     )
@@ -91,6 +92,12 @@ func addNitrogenTargets(
         .enableUpcomingFeature("MemberImportVisibility"),
         .interoperabilityMode(.Cxx),
         .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
+        // Swift leaves declarations that use another module's Swift types, like AnyJSON,
+        // out of the generated header unless that module's header is exposed to it.
+        .unsafeFlags([
+            "-Xfrontend", "-clang-header-expose-module",
+            "-Xfrontend", "NitroModulesAppleSwift=NitroModulesAppleSwift-Swift.h",
+        ]),
     ]
     let swiftTarget: Target = .target(
         name: "ReactNitroRenderer",

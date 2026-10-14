@@ -315,13 +315,15 @@ addNitrogenTargets(
 )
 ```
 
+If your specs use or extend a HybridObject from another Nitro module, add that module's package and pass its library in `dependencies:`, e.g. `.product(name: "ReactNitroCore", package: "react-nitro-core")`.
+
 Nitrogen leaves manifests that don't call `addNitrogenTargets` alone. `addNitrogenTargets` relies on the following layout and rules:
 
 - Run Nitrogen from the folder that contains `Package.swift` and `nitro.json`, and keep `--out` inside that folder.
 - Put your Swift code in `Sources/<iosModuleName>`. Every iOS module needs this Swift module, even when all of its specs use C++, because the generated bridge includes its Swift header.
 - Add the `nitro-modules` and `nitro-modules-swift-bridge` packages as dependencies. If the path or URL ends in a different name, name the dependency yourself, e.g. `.package(name: "nitro-modules", path: "../NitroModules")`.
 - Don't declare `products` or targets with the generated names, since the function adds them. Leave `cxxLanguageStandard` unset or set it to C++20 or newer.
-- `dependencies:` and `swiftSettings:` only apply to the Swift target. To change a C++ target, such as adding the dependency a custom C++ type needs to `NitroImageCxx`, look it up in `package.targets` after the call. To add Swift sources or resources at the package root, also remove their paths from the Swift target's `exclude`, which lists every other top-level entry.
+- `dependencies:` applies to the `NitroImageCxx`, `NitroImageAppleCxx` and Swift targets, and `swiftSettings:` only to the Swift target. To change a C++ target in other ways, look it up in `package.targets` after the call. To add Swift sources or resources at the package root, also remove their paths from the Swift target's `exclude`, which lists every other top-level entry.
 - The function computes `exclude` when SwiftPM evaluates the manifest, and SwiftPM and Xcode cache the result until `Package.swift` changes. If you add or remove top-level files later, for example by installing `node_modules` after the package was first opened, run `swift package purge-cache` or reset the package caches in Xcode.
 - The generated targets use unsafe flags, so use `swift-tools-version` 6.2 or later if other packages depend on yours through a versioned URL. Build with Swift 6.4's default Swift Build backend or with Xcode, because the Swift bridge needs their `GENERATED_MODULEMAP_DIR`.
 

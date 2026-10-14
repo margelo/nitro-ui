@@ -25,7 +25,7 @@ export function createIOSAutolinking(specs: HybridObjectSpec[]): IOSAutolinking 
     moduleDependencies
   )
   const hybridObjectInitializer = createHybridObjectInitializer(specs)
-  const appleCxxTarget = createAppleCxxTarget()
+  const appleCxxTarget = createAppleCxxTarget(moduleDependencies)
   const swiftBridgeModuleMap: SourceFile = {
     name: 'module.modulemap',
     language: 'c++',

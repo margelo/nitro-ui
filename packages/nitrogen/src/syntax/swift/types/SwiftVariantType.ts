@@ -29,9 +29,6 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     ]
   }
 
-  get canExportToCpp(): boolean {
-    return this.variants.every((v) => v.canExportToCpp)
-  }
   get isReferenceType(): boolean {
     return false
   }

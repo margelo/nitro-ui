@@ -14,10 +14,25 @@ import { SwiftConstructor } from './SwiftConstructor.js'
 import { getImportsCode } from '../getImportCode.js'
 import {
   getProtocolConformanceImport,
-  getSwiftBridgeImports,
   getSwiftImports,
 } from './getSwiftImports.js'
 import type { SwiftMethodBridge } from './SwiftMethodHelpers.js'
+
+function getCxxPartName(type: HybridObjectType): string {
+  const name = getHybridObjectName(type.hybridObjectName).HybridTSpecSwift
+  if (type.sourceConfig.isExternalConfig) {
+    return type.sourceConfig.getCxxNamespace('c++', name)
+  }
+  return name
+}
+
+/**
+ * Returns all direct and indirect base types of the given {@linkcode type},
+ * starting at the root. C++ constructs virtual bases in this order.
+ */
+function getBaseTypesFromRoot(type: HybridObjectType): HybridObjectType[] {
+  return type.baseTypes.flatMap((base) => [...getBaseTypesFromRoot(base), base])
+}
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec<'swift'>
@@ -29,17 +44,16 @@ export function createSwiftHybridObjectCxxBridge(
   const bridgeNames = getHybridObjectBridgeNames(type)
   const baseHybridObjects = type.baseTypes.map((base) => {
     const name = getHybridObjectName(base.hybridObjectName)
-    let cppName: string
-    if (base.sourceConfig.isExternalConfig) {
-      cppName = base.sourceConfig.getCxxNamespace('c++', name.HybridTSpecSwift)
-    } else {
-      cppName = name.HybridTSpecSwift
-    }
     const cppImport: SourceImport = {
       language: 'c++',
       declaration: new SwiftHybridObjectType(base).getCxxPartHeader(),
     }
-    return { name: name, type: base, cppName: cppName, cppImport: cppImport }
+    return {
+      name: name,
+      type: base,
+      cppName: getCxxPartName(base),
+      cppImport: cppImport,
+    }
   })
   const baseHybridObject = baseHybridObjects[0]
   const hasBase = baseHybridObjects.length > 0
@@ -198,7 +212,7 @@ ${swiftMemberAccess} override func getCxxPart() -> bridge.${getHybridObjectBridg
   const swiftImports = getImportsCode([
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
-    ...getSwiftBridgeImports(spec),
+    { language: 'swift', name: `${swiftModuleName}AppleCxx`, access: 'public' },
     ...getSwiftImports(type.baseTypes, 'public'),
     ...getSwiftImports(
       [...spec.methods, ...spec.properties, ...spec.staticMethods],
@@ -332,8 +346,10 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
     `public virtual ${hybridObjectNames.HybridTSpec}`,
     ...baseHybridObjects.map((base) => `public virtual ${base.cppName}`),
   ]
+  // The most derived class initializes every virtual base, including indirect ones.
+  const cppVirtualBaseNames = getBaseTypesFromRoot(type).map(getCxxPartName)
   const cppConstructorInitializers = [
-    ...baseHybridObjects.map((base) => `${base.cppName}(swiftPart)`),
+    ...cppVirtualBaseNames.map((name) => `${name}(swiftPart)`),
     '_swiftPart(swiftPart)',
   ]
   const cppClassDeclaration = `
