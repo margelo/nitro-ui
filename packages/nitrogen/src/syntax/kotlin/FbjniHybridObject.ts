@@ -10,7 +10,6 @@ import {
   getKotlinPropertyAccessors,
   KotlinInstanceMethod,
 } from './KotlinInstanceMethod.js'
-import type { KotlinMethodDefinition } from './KotlinMethodHelpers.js'
 import { wrapKotlinType } from './wrapKotlinType.js'
 import { getImportCode } from '../getImportCode.js'
 
@@ -37,8 +36,12 @@ export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
       new KotlinInstanceMethod({ method: method }).createBridge().cppMethods
   )
 
-  const propertiesDecl = getCppDeclarations(propertyDefinitions)
-  const methodsDecl = getCppDeclarations(methodDefinitions)
+  const propertiesDecl = propertyDefinitions
+    .map(({ method }) => method.getDeclaration('c++'))
+    .join('\n')
+  const methodsDecl = methodDefinitions
+    .map(({ method }) => method.getDeclaration('c++'))
+    .join('\n')
   const jniClassDescriptor = spec.config.getAndroidPackage(
     'c++/jni',
     name.HybridTSpec
@@ -152,11 +155,24 @@ namespace ${cxxNamespace} {
     },
   })
 
-  const propertiesImpl = getCppDefinitions(
-    propertyDefinitions,
-    name.JHybridTSpec
-  )
-  const methodsImpl = getCppDefinitions(methodDefinitions, name.JHybridTSpec)
+  const propertiesImpl = propertyDefinitions
+    .map(({ method, body }) =>
+      method.getDefinition('c++', {
+        placement: 'out-of-class',
+        className: name.JHybridTSpec,
+        body: body,
+      })
+    )
+    .join('\n')
+  const methodsImpl = methodDefinitions
+    .map(({ method, body }) =>
+      method.getDefinition('c++', {
+        placement: 'out-of-class',
+        className: name.JHybridTSpec,
+        body: body,
+      })
+    )
+    .join('\n')
   const allTypes = getAllTypes(spec)
   allTypes.push(...getAllBaseTypes(spec)) // <-- remember, we copy all base methods & properties over too
   const jniImports = allTypes
@@ -226,27 +242,6 @@ namespace ${cxxNamespace} {
     platform: 'android',
   })
   return files
-}
-
-function getCppDeclarations(definitions: KotlinMethodDefinition[]): string {
-  return definitions
-    .map(({ method }) => method.getDeclaration('c++'))
-    .join('\n')
-}
-
-function getCppDefinitions(
-  definitions: KotlinMethodDefinition[],
-  className: string
-): string {
-  return definitions
-    .map(({ method, body }) =>
-      method.getDefinition('c++', {
-        placement: 'out-of-class',
-        className: className,
-        body: body,
-      })
-    )
-    .join('\n')
 }
 
 function getAllBaseTypes(spec: HybridObjectSpec): Type[] {
