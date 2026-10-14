@@ -3,12 +3,15 @@ import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import { indent } from '../../utils.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
+import { InstanceMethod } from '../InstanceMethod.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getImportCode } from '../getImportCode.js'
 
 export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
   if (spec.baseTypes.length > 1) {
-    throw new Error(`${spec.name} cannot extend multiple HybridObjects. Use a single base class.`)
+    throw new Error(
+      `${spec.name} cannot extend multiple HybridObjects. Use a single base class.`
+    )
   }
   const baseSpec = spec.baseTypes[0]
   let prototypeBase: string
@@ -22,13 +25,11 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
   } else {
     prototypeBase = 'HybridObject'
   }
-  const members = [
-    ...spec.properties,
-    ...spec.methods,
-    ...spec.staticMethods,
-  ]
+  const members = [...spec.properties, ...spec.methods, ...spec.staticMethods]
   const extraFiles = members.flatMap((member) => member.getExtraFiles())
-  const memberImports = members.flatMap((member) => member.getRequiredImports('c++'))
+  const memberImports = members.flatMap((member) =>
+    member.getRequiredImports('c++')
+  )
   if (spec.constructor != null) {
     extraFiles.push(...spec.constructor.getExtraFiles())
     memberImports.push(...spec.constructor.getRequiredImports('c++'))
@@ -49,10 +50,12 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
       },
     },
     ...memberImports,
-    ...spec.baseTypes.map((base): SourceImport => ({
-      language: 'c++',
-      declaration: new HybridObjectType(base).getCppHeader(),
-    })),
+    ...spec.baseTypes.map(
+      (base): SourceImport => ({
+        language: 'c++',
+        declaration: new HybridObjectType(base).getCppHeader(),
+      })
+    ),
   ]
   const cppDeclarationIncludes = declarationImports
     .map((i) => getImportCode(i, 'declaration'))
@@ -67,7 +70,13 @@ export function createCppHybridObject(spec: HybridObjectSpec): SourceFile[] {
   const properties = spec.properties.map((p) =>
     p.getCode('c++', { virtual: true })
   )
-  const methods = spec.methods.map((m) => m.getCode('c++', { virtual: true }))
+  const abstractMethods = spec.methods.map(
+    (method) =>
+      new InstanceMethod(method.name, method.returnType, method.parameters, {
+        pureVirtual: true,
+      })
+  )
+  const methods = abstractMethods.map((method) => method.getDeclaration('c++'))
 
   const bases = ['public virtual HybridObject']
   for (const base of spec.baseTypes) {

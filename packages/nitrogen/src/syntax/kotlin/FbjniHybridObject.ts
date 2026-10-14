@@ -3,7 +3,7 @@ import { getAllTypes } from '../getAllTypes.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
-import { Method } from '../Method.js'
+import { InstanceMethod } from '../InstanceMethod.js'
 import type { Property } from '../Property.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { Type } from '../types/Type.js'
@@ -22,13 +22,22 @@ export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
     ...spec.properties,
     ...spec.baseTypes.flatMap((b) => b.properties),
   ]
-  const methods = [...spec.methods, ...spec.baseTypes.flatMap((b) => b.methods)]
+  const nativeMethods = [
+    ...spec.methods,
+    ...spec.baseTypes.flatMap((base) => base.methods),
+  ]
+  const methods = nativeMethods.map(
+    (method) =>
+      new InstanceMethod(method.name, method.returnType, method.parameters, {
+        override: true,
+      })
+  )
 
   const propertiesDecl = properties
     .map((p) => p.getCode('c++', { override: true }))
     .join('\n')
   const methodsDecl = methods
-    .map((p) => p.getCode('c++', { override: true }))
+    .map((method) => method.getDeclaration('c++'))
     .join('\n')
   const jniClassDescriptor = spec.config.getAndroidPackage(
     'c++/jni',
@@ -225,7 +234,7 @@ namespace ${cxxNamespace} {
 
 function getFbjniMethodForwardImplementation(
   spec: HybridObjectSpec,
-  method: Method,
+  method: InstanceMethod,
   jniMethodName: string
 ): string {
   const name = getHybridObjectName(spec.name)
@@ -269,13 +278,11 @@ static const auto method = _javaPart->javaClassStatic()->getMethod<${cxxSignatur
 method(${paramsForward.join(', ')});
    `
   }
-  const code = method.getCode(
-    'c++',
-    {
-      classDefinitionName: name.JHybridTSpec,
-    },
-    body.trim()
-  )
+  const code = method.getDefinition('c++', {
+    placement: 'out-of-class',
+    className: name.JHybridTSpec,
+    body: body.trim(),
+  })
   return code
 }
 

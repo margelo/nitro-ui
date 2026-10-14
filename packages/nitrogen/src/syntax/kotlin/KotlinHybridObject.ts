@@ -3,7 +3,7 @@ import { getAllTypes } from '../getAllTypes.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { createFileMetadataString, isNotDuplicate } from '../helpers.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
-import { Method } from '../Method.js'
+import { InstanceMethod } from '../InstanceMethod.js'
 import { Property } from '../Property.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
@@ -129,7 +129,7 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
   return files
 }
 
-function getMethodForwardImplementation(method: Method): string {
+function getMethodForwardImplementation(method: InstanceMethod): string {
   const bridgedReturn = new KotlinCxxBridgedType(method.returnType)
   const requiresBridge =
     bridgedReturn.needsSpecialHandling ||
@@ -151,7 +151,15 @@ function getMethodForwardImplementation(method: Method): string {
       '__result',
       'kotlin'
     )
-    const code = method.getCode('kotlin', { virtual: true })
+    const declaration = new InstanceMethod(
+      method.name,
+      method.returnType,
+      method.parameters,
+      {
+        pureVirtual: true,
+      }
+    )
+    const code = declaration.getDeclaration('kotlin')
     return `
 ${code}
 
@@ -163,7 +171,16 @@ private fun ${method.name}_cxx(${paramsSignature.join(', ')}): ${bridgedReturn.g
 }
     `.trim()
   } else {
-    const code = method.getCode('kotlin', { doNotStrip: true, virtual: true })
+    const declaration = new InstanceMethod(
+      method.name,
+      method.returnType,
+      method.parameters,
+      {
+        doNotStrip: true,
+        pureVirtual: true,
+      }
+    )
+    const code = declaration.getDeclaration('kotlin')
     return code
   }
 }

@@ -7,11 +7,9 @@ import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getHybridObjectBridgeNames } from './SwiftHybridObjectHelpers.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 
-import type { Callable } from '../Callable.js'
-import { SwiftMethod } from './SwiftMethod.js'
+import { SwiftInstanceMethod } from './SwiftInstanceMethod.js'
 import { SwiftStaticMethod } from './SwiftStaticMethod.js'
 import { SwiftConstructor } from './SwiftConstructor.js'
-import type { SwiftCallable } from './SwiftCallable.js'
 import { getImportsCode } from '../getImportCode.js'
 import { getSwiftImports } from './getSwiftImports.js'
 
@@ -40,18 +38,21 @@ export function createSwiftHybridObjectCxxBridge(
   const swiftMethodImplementations: string[] = []
   const swiftRequiredImports: SourceImport[] = []
   const cppMethodRegistrations: string[] = []
-  const callableGroups: { name: string; callables: SwiftCallable[] }[] = []
-  const properties: SwiftCallable[] = []
+  const callableGroups: {
+    name: string
+    callables: (SwiftInstanceMethod | SwiftStaticMethod | SwiftConstructor)[]
+  }[] = []
+  const properties: SwiftInstanceMethod[] = []
   for (const property of spec.properties) {
     properties.push(
-      new SwiftMethod({
+      new SwiftInstanceMethod({
         method: property.cppGetter,
         accessor: { kind: 'getter', name: property.name },
       })
     )
     if (property.cppSetter != null) {
       properties.push(
-        new SwiftMethod({
+        new SwiftInstanceMethod({
           method: property.cppSetter,
           accessor: { kind: 'setter', name: property.name },
         })
@@ -62,7 +63,7 @@ export function createSwiftHybridObjectCxxBridge(
   callableGroups.push({
     name: 'Methods',
     callables: spec.methods.map(
-      (method) => new SwiftMethod({ method: method })
+      (method) => new SwiftInstanceMethod({ method: method })
     ),
   })
   if (spec.constructor != null) {
@@ -87,29 +88,31 @@ export function createSwiftHybridObjectCxxBridge(
     cppHeaderDeclarations.push(comment)
     cppMethodImplementations.push(comment)
     swiftMethodImplementations.push(comment)
-    const cppCallables: Callable[] = group.callables.flatMap((callable) => [
-      callable.createNativeForwarder(),
-      callable,
-    ])
-    const swiftCallables: Callable[] = group.callables.map((callable) =>
-      callable.createSwiftEndpoint()
+    const bridges = group.callables.map((callable) =>
+      callable.createBridge(hybridObjectNames.HybridTSpecSwift)
     )
-    for (const callable of cppCallables) {
-      cppHeaderDeclarations.push(callable.getDeclaration('c++'))
+    const cppMethods = bridges.flatMap((bridge) => bridge.cppMethods)
+    const swiftMethods = bridges.map((bridge) => bridge.swiftMethod)
+    for (const { method, body } of cppMethods) {
+      cppHeaderDeclarations.push(method.getDeclaration('c++'))
       cppMethodImplementations.push(
-        callable.getDefinition('c++', hybridObjectNames.HybridTSpecSwift)
+        method.getDefinition('c++', {
+          placement: 'out-of-class',
+          className: hybridObjectNames.HybridTSpecSwift,
+          body: body,
+        })
       )
     }
-    for (const callable of swiftCallables) {
-      swiftMethodImplementations.push(callable.getDefinition('swift'))
+    for (const { method, body } of swiftMethods) {
+      swiftMethodImplementations.push(
+        method.getDefinition('swift', { body: body })
+      )
     }
     swiftRequiredImports.push(
-      ...group.callables.flatMap((callable) => callable.getSwiftImports())
+      ...bridges.flatMap((bridge) => bridge.swiftImports)
     )
     cppMethodRegistrations.push(
-      ...group.callables.flatMap((callable) =>
-        callable.getRegistration(hybridObjectNames.HybridTSpecSwift)
-      )
+      ...bridges.flatMap((bridge) => bridge.cppRegistrations)
     )
   }
 

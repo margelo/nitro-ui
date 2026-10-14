@@ -9,7 +9,9 @@ import {
 } from './getPlatformSpecs.js'
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 import { Property } from './syntax/Property.js'
-import { Method } from './syntax/Method.js'
+import { InstanceMethod } from './syntax/InstanceMethod.js'
+import { HybridObjectType } from './syntax/types/HybridObjectType.js'
+import { getHybridObjectName } from './syntax/getHybridObjectName.js'
 import { StaticMethod } from './syntax/StaticMethod.js'
 import { Constructor } from './syntax/Constructor.js'
 import { createSwiftHybridObject } from './syntax/swift/SwiftHybridObject.js'
@@ -64,7 +66,7 @@ function getHybridObjectSpec(
       `${name}: HybridObject declaration merging is not supported. Declare all native members in a single class.`
     )
   }
-  let constructor: Constructor | undefined
+  let constructorParameters: Parameter[] | undefined
   const declaration = typeDeclarations[0]
   if (!Node.isClassDeclaration(declaration)) {
     throw new Error(`${name}: HybridObject specs must be declared as classes.`)
@@ -107,7 +109,7 @@ function getHybridObjectSpec(
     const parameters = constructorDeclaration
       .getParameters()
       .map((parameter) => new Parameter(parameter, language))
-    constructor = new Constructor(parameters)
+    constructorParameters = parameters
   }
   const staticMethods = declaration.getStaticMembers().map((member) => {
     if (!Node.isMethodDeclaration(member)) {
@@ -131,7 +133,7 @@ function getHybridObjectSpec(
   })
 
   const properties: Property[] = []
-  const methods: Method[] = []
+  const methods: InstanceMethod[] = []
   for (const member of declaration.getInstanceMembers()) {
     const scope = member.getScope()
     const isPrivate = Node.isPrivateIdentifier(member.getNameNode())
@@ -153,11 +155,9 @@ function getHybridObjectSpec(
         isOptional,
         member.getTypeNode()
       )
-      properties.push(
-        new Property(memberName, propType, member.isReadonly())
-      )
+      properties.push(new Property(memberName, propType, member.isReadonly()))
     } else if (Node.isMethodDeclaration(member)) {
-      methods.push(new Method(member, language))
+      methods.push(new InstanceMethod(member, language))
     } else {
       throw new Error(
         `${name}: Property "${memberName}" is neither a property, nor a method!`
@@ -188,6 +188,21 @@ function getHybridObjectSpec(
       return base
     })
 
+  let constructor: Constructor | undefined
+  if (constructorParameters != null) {
+    const constructedType = new HybridObjectType(
+      name,
+      language,
+      bases.map((base) => new HybridObjectType(base)),
+      config
+    )
+    constructor = new Constructor(
+      getHybridObjectName(name).HybridTSpec,
+      constructedType,
+      constructorParameters
+    )
+  }
+
   const spec: HybridObjectSpec = {
     ...options,
     isFinal: options.allowInheritance !== true,
@@ -202,7 +217,10 @@ function getHybridObjectSpec(
 
   const accessorNames = new Set(getPropertyAccessorNames(spec))
   for (const method of staticMethods) {
-    if (type.getProperty(method.name) != null || accessorNames.has(method.name)) {
+    if (
+      type.getProperty(method.name) != null ||
+      accessorNames.has(method.name)
+    ) {
       throw new Error(
         `${name}.${method.name}: Static methods cannot share a name with an instance member or its generated accessor.`
       )

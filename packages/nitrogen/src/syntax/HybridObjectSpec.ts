@@ -3,7 +3,7 @@ import type {
   HybridObjectPlatformOptions,
   Language,
 } from '../getPlatformSpecs.js'
-import type { Method } from './Method.js'
+import type { InstanceMethod } from './InstanceMethod.js'
 import type { Property } from './Property.js'
 import type { Constructor } from './Constructor.js'
 import type { StaticMethod } from './StaticMethod.js'
@@ -23,7 +23,7 @@ export type HybridObjectSpec<L extends Language = Language> =
     name: string
     isFinal: boolean
     properties: Property[]
-    methods: Method[]
+    methods: InstanceMethod[]
     constructor?: Constructor
     staticMethods: StaticMethod[]
     baseTypes: HybridObjectSpec[]
