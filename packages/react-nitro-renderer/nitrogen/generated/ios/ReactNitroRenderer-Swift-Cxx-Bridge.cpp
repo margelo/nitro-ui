@@ -25,7 +25,6 @@
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include "HybridViewSpec.hpp"
 #include "HybridScreenSpecSwift.hpp"
-#include "HybridUIManagerSpecSwift.hpp"
 #include "HybridViewControllerSpecSwift.hpp"
 
 namespace margelo::nitro::renderer::swift_bridge {
@@ -137,16 +136,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   void* NON_NULL get_std__shared_ptr_HybridScreenSpec_(const std__shared_ptr_HybridScreenSpec_& value) {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridScreenSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridScreenSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
-  }
-
-  std__shared_ptr_HybridUIManagerSpec_ create_std__shared_ptr_HybridUIManagerSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::renderer::HybridUIManagerSpecSwift>(ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_HybridUIManagerSpec_(const std__shared_ptr_HybridUIManagerSpec_& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridUIManagerSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridUIManagerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 

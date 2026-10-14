@@ -25,18 +25,13 @@
         "language": "swift"
       }
     },
-    "UIManager": {
-      "ios": {
-        "implementation": {
-          "className": "HybridUIManager"
-        },
-        "language": "swift"
-      }
-    },
     "View": {
       "ios": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridView"
+        },
         "language": "swift",
         "protocolConformances": [
           {

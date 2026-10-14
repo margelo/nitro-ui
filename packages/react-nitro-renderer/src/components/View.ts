@@ -1,4 +1,4 @@
-import { UIManager } from "../hybrids";
+import { View as NativeView } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { PropsWithChildren } from "react";
@@ -13,6 +13,6 @@ export type ViewProps = PropsWithChildren<{
 
 export const View = registerView(
   "View",
-  () => UIManager.createView(),
+  () => new NativeView(),
   viewPropsSetters,
 );
