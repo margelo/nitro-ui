@@ -66,12 +66,11 @@ final class HybridResponse: HybridResponseSpec {
     }
   }
   
-  func json() -> any Promise<String> {
+  func json() -> any Promise<AnyJSON> {
     return .async {
       let text = try await self.text().await()
-      // The current spec returns JSON text rather than a parsed JavaScript value.
-      _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
-      return text
+      // Hermes parses the JSON when JS receives the value, and invalid JSON rejects the Promise.
+      return AnyJSON(data: Data(text.utf8))
     }
   }
   

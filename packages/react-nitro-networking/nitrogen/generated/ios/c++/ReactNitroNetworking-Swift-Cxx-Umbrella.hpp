@@ -42,6 +42,7 @@
 #include "JSIConverter+ResponseType.hpp"
 #include "SwiftConverter+ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftAnyJSON.hpp>
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
 #include <NitroModulesCxx/Callback.hpp>

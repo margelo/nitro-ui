@@ -14,6 +14,7 @@
 #include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
+#include <NitroModulesCxx/AnyJSON.hpp>
 
 namespace margelo::nitro::networking {
 
@@ -60,7 +61,7 @@ namespace margelo::nitro::networking {
     public:
       // Methods
       virtual Promise<ArrayBuffer> arrayBuffer() = 0;
-      virtual Promise<std::string> json() = 0;
+      virtual Promise<AnyJSON> json() = 0;
       virtual Promise<std::string> text() = 0;
 
     protected:

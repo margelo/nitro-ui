@@ -14,6 +14,7 @@
 #include <NitroModulesCxx/Promise.hpp>
 #include "HybridNetworkingSpecSwift.hpp"
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftAnyJSON.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesCxx/ArrayBuffer.hpp>
@@ -60,6 +61,24 @@ namespace margelo::nitro::networking::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridNetworkingSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridNetworkingSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise_NitroModulesAppleSwift__AnyJSON create_Promise_NitroModulesAppleSwift__AnyJSON() { return Promise_NitroModulesAppleSwift__AnyJSON::pending(); }
+
+  void reject_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModulesAppleSwift::copySwiftValue<NitroModulesAppleSwift::AnyJSON>(value));
+  }
+
+  void listen_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const NitroModulesAppleSwift::AnyJSON& value) {
+      NitroModulesAppleSwift::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
   }
 
   Promise_swift__String create_Promise_swift__String() { return Promise_swift__String::pending(); }

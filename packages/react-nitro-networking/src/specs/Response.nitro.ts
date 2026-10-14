@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-modules'
+import { iOS, type AnyJSON, type HybridObject } from 'nitro-modules'
 import type { ResponseType } from '../ResponseType'
 
 export * from '#nitro/Response'
@@ -28,6 +28,10 @@ export declare class Response extends HybridObject {
   readonly bodyUsed: boolean
 
   arrayBuffer(): Promise<ArrayBuffer>
-  json(): Promise<string>
+  /**
+   * Reads the body as UTF-8 text like {@link text} and parses it as JSON.
+   * Rejects with the JSON parse error if the body is not valid JSON.
+   */
+  json(): Promise<AnyJSON>
   text(): Promise<string>
 }
