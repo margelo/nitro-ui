@@ -20,6 +20,12 @@ namespace margelo::nitro {
    */
   struct AnyJSON {
     std::string stringRepresentation;
+
+    /**
+     * Compares the JSON text byte by byte. Values that only differ in
+     * key order or whitespace are not equal.
+     */
+    friend bool operator==(const AnyJSON& lhs, const AnyJSON& rhs) = default;
   };
 
 } // namespace margelo::nitro
