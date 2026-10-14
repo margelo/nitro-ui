@@ -63,7 +63,12 @@
         "implementation": {
           "className": "HybridWindow"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "Window"
+          }
+        ]
       }
     },
     "WindowScene": {
