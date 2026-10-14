@@ -134,6 +134,18 @@ function getHybridObjectSpec(
     }
     return new StaticMethod(member, language)
   })
+  const allowMultipleImplementations =
+    options.allowMultipleImplementations === true
+  if (
+    allowMultipleImplementations &&
+    options.implementation != null &&
+    constructorParameters == null &&
+    staticMethods.length === 0
+  ) {
+    throw new Error(
+      `${name}: With \`allowMultipleImplementations: true\`, \`implementation\` on ${platform} is only used by a public constructor or static methods. Declare one, or remove \`implementation\`.`
+    )
+  }
 
   const properties: Property[] = []
   const methods: InstanceMethod[] = []
@@ -188,6 +200,12 @@ function getHybridObjectSpec(
           `${name}: Base ${base.name} uses ${base.language} on ${platform}, but this spec uses ${language}.`
         )
       }
+      if (base.constructor != null && constructorDeclaration == null) {
+        // TypeScript would let JavaScript construct this class with the base's constructor.
+        throw new Error(
+          `${name}: ${base.name} has a public constructor, which ${name} would inherit. Declare a public constructor, or a protected constructor for objects created natively.`
+        )
+      }
       return base
     })
 
@@ -208,6 +226,7 @@ function getHybridObjectSpec(
 
   const spec: HybridObjectSpec = {
     ...options,
+    allowMultipleImplementations: allowMultipleImplementations,
     allowInheritance: options.allowInheritance === true,
     name: name,
     properties: properties,

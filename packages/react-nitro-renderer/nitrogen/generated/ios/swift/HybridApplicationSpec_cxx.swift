@@ -130,7 +130,7 @@ public final class HybridApplicationSpec_cxx {
 
   // Static methods
 
-  public static func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
+  public class func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
       try HybridApplication.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.Result_void.withValue()
@@ -139,7 +139,7 @@ public final class HybridApplicationSpec_cxx {
     }
   }
 
-  public static func reloadRuntime() -> bridge.Result_void {
+  public class func reloadRuntime() -> bridge.Result_void {
     do {
       try HybridApplication.reloadRuntime()
       return bridge.Result_void.withValue()

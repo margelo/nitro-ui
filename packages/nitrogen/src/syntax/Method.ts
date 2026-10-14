@@ -43,20 +43,30 @@ export interface MethodSignatureOptions {
   className?: string
 }
 
+/** Copies and freezes the options, which are all optional. */
+function freezeOptions<Options extends MethodOptions>(
+  options: Options | undefined
+): Readonly<Partial<Options>> {
+  if (options == null) return Object.freeze({})
+  return Object.freeze({ ...options })
+}
+
 /** Signature data and formatting shared by native callable declarations. */
-export abstract class Method implements CodeNode {
+export abstract class Method<Options extends MethodOptions = MethodOptions>
+  implements CodeNode
+{
   readonly name: string
   readonly returnType: Type
   readonly parameters: Parameter[]
-  readonly options: Readonly<MethodOptions>
+  readonly options: Readonly<Partial<Options>>
 
-  constructor(...args: MethodArguments) {
+  constructor(...args: MethodArguments<Options>) {
     if (typeof args[0] === 'string' && typeof args[1] === 'object') {
       const [name, returnType, parameters, options] = args
       this.name = name
       this.returnType = returnType
       this.parameters = parameters
-      this.options = Object.freeze({ ...options })
+      this.options = freezeOptions(options)
     } else if (typeof args[0] === 'object' && typeof args[1] === 'string') {
       const [declaration, language, options] = args
       const name = declaration.getSymbolOrThrow().getName()
@@ -79,7 +89,7 @@ export abstract class Method implements CodeNode {
       this.parameters = declaration
         .getParameters()
         .map((parameter) => new Parameter(parameter, language))
-      this.options = Object.freeze({ ...options })
+      this.options = freezeOptions(options)
     } else {
       throw new Error('Invalid method constructor arguments.')
     }

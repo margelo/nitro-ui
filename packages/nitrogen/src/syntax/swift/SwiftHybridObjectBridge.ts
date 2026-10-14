@@ -17,6 +17,7 @@ import {
   getSwiftBridgeImports,
   getSwiftImports,
 } from './getSwiftImports.js'
+import type { SwiftMethodBridge } from './SwiftMethodHelpers.js'
 
 export function createSwiftHybridObjectCxxBridge(
   spec: HybridObjectSpec<'swift'>
@@ -59,7 +60,7 @@ export function createSwiftHybridObjectCxxBridge(
   }
   let swiftImplementationType: string
   let swiftImplementationAssignment: string
-  if (spec.implementation != null) {
+  if (spec.implementation != null && !spec.allowMultipleImplementations) {
     swiftImplementationType = spec.implementation.className
     swiftImplementationAssignment = `
 guard let implementation = implementation as? ${swiftImplementationType} else {
@@ -77,15 +78,13 @@ self.__implementation = implementation
     : 'public final class'
   const swiftMemberAccess = spec.allowInheritance ? 'open' : 'public'
   const swiftOverrideModifier = hasBase ? 'override ' : ''
+  const cppClassName = hybridObjectNames.HybridTSpecSwift
   const cppHeaderDeclarations: string[] = []
   const cppMethodImplementations: string[] = []
   const swiftMethodImplementations: string[] = []
   const swiftRequiredImports: SourceImport[] = []
   const cppMethodRegistrations: string[] = []
-  const callableGroups: {
-    name: string
-    callables: (SwiftInstanceMethod | SwiftStaticMethod | SwiftConstructor)[]
-  }[] = []
+  const callableGroups: { name: string; bridges: SwiftMethodBridge[] }[] = []
   const properties: SwiftInstanceMethod[] = []
   for (const property of spec.properties) {
     properties.push(
@@ -103,38 +102,48 @@ self.__implementation = implementation
       )
     }
   }
-  callableGroups.push({ name: 'Properties', callables: properties })
+  callableGroups.push({
+    name: 'Properties',
+    bridges: properties.map((property) => property.createBridge(cppClassName)),
+  })
   callableGroups.push({
     name: 'Methods',
-    callables: spec.methods.map(
-      (method) => new SwiftInstanceMethod({ method: method })
+    bridges: spec.methods.map((method) =>
+      new SwiftInstanceMethod({ method: method }).createBridge(cppClassName)
     ),
   })
-  if (spec.constructor != null) {
-    callableGroups.push({
-      name: 'Constructor',
-      callables: [
-        new SwiftConstructor({ spec: spec, constructor: spec.constructor }),
-      ],
+  const { constructor, staticMethods } = getSwiftClassMembers(spec)
+  const inheritedClassMethods = new Set(
+    spec.baseTypes.flatMap((base) =>
+      getSwiftClassMethodDeclarations(base, swiftModuleName)
+    )
+  )
+  const createClassMethodBridge = (
+    callable: SwiftConstructor | SwiftStaticMethod
+  ): SwiftMethodBridge => {
+    const declaration = getSwiftClassMethodDeclaration(callable, cppClassName)
+    return callable.createBridge(cppClassName, {
+      override: inheritedClassMethods.has(declaration),
     })
   }
-  if (spec.staticMethods.length > 0) {
+  if (constructor != null) {
+    callableGroups.push({
+      name: 'Constructor',
+      bridges: [createClassMethodBridge(constructor)],
+    })
+  }
+  if (staticMethods.length > 0) {
     callableGroups.push({
       name: 'Static methods',
-      callables: spec.staticMethods.map(
-        (method) => new SwiftStaticMethod({ spec: spec, method: method })
-      ),
+      bridges: staticMethods.map(createClassMethodBridge),
     })
   }
 
-  for (const group of callableGroups) {
-    const comment = `// ${group.name}`
+  for (const { name, bridges } of callableGroups) {
+    const comment = `// ${name}`
     cppHeaderDeclarations.push(comment)
     cppMethodImplementations.push(comment)
     swiftMethodImplementations.push(comment)
-    const bridges = group.callables.map((callable) =>
-      callable.createBridge(hybridObjectNames.HybridTSpecSwift)
-    )
     const cppMethods = bridges.flatMap((bridge) => bridge.cppMethods)
     const swiftMethods = bridges.map((bridge) => bridge.swiftMethod)
     for (const { method, body } of cppMethods) {
@@ -142,7 +151,7 @@ self.__implementation = implementation
       cppMethodImplementations.push(
         method.getDefinition('c++', {
           placement: 'out-of-class',
-          className: hybridObjectNames.HybridTSpecSwift,
+          className: cppClassName,
           body: body,
         })
       )
@@ -466,4 +475,65 @@ namespace ${cppNamespace} {
       subdirectory: [],
     },
   ]
+}
+
+interface SwiftClassMembers {
+  constructor: SwiftConstructor | undefined
+  staticMethods: SwiftStaticMethod[]
+}
+
+/** The constructor and static methods C++ calls on the spec's `_cxx` class. */
+function getSwiftClassMembers(
+  spec: HybridObjectSpec<'swift'>
+): SwiftClassMembers {
+  let constructor: SwiftConstructor | undefined
+  if (spec.constructor != null) {
+    constructor = new SwiftConstructor({
+      spec: spec,
+      constructor: spec.constructor,
+    })
+  }
+  const staticMethods = spec.staticMethods.map(
+    (method) => new SwiftStaticMethod({ spec: spec, method: method })
+  )
+  return { constructor: constructor, staticMethods: staticMethods }
+}
+
+/** The `_cxx` declaration of a constructor or static method, before inheritance modifiers. */
+function getSwiftClassMethodDeclaration(
+  callable: SwiftConstructor | SwiftStaticMethod,
+  cppClassName: string
+): string {
+  const { swiftMethod } = callable.createBridge(cppClassName)
+  return swiftMethod.method.getDeclaration('swift')
+}
+
+/**
+ * The `_cxx` classes declare constructors and static methods as `class func`s.
+ * A derived `_cxx` class must override the ones it redeclares with the same
+ * signature. Bases from other Swift modules never match, since each module's
+ * bridge declares its own result types.
+ */
+function getSwiftClassMethodDeclarations(
+  spec: HybridObjectSpec,
+  swiftModuleName: string
+): string[] {
+  if (
+    spec.language !== 'swift' ||
+    spec.config.getIosModuleName() !== swiftModuleName
+  ) {
+    return []
+  }
+  const { constructor, staticMethods } = getSwiftClassMembers(spec)
+  const callables: (SwiftConstructor | SwiftStaticMethod)[] = []
+  if (constructor != null) callables.push(constructor)
+  callables.push(...staticMethods)
+  const { HybridTSpecSwift } = getHybridObjectName(spec.name)
+  const ownDeclarations = callables.map((callable) =>
+    getSwiftClassMethodDeclaration(callable, HybridTSpecSwift)
+  )
+  const inheritedDeclarations = spec.baseTypes.flatMap((base) =>
+    getSwiftClassMethodDeclarations(base, swiftModuleName)
+  )
+  return [...ownDeclarations, ...inheritedDeclarations]
 }

@@ -18,9 +18,8 @@ export interface ConstructorOptions extends MethodOptions {
 }
 
 /** A native constructor; bridges can lower it to a separate static factory. */
-export class Constructor extends Method {
+export class Constructor extends Method<ConstructorOptions> {
   readonly kind = 'constructor'
-  override readonly options: Readonly<ConstructorOptions>
 
   constructor(
     name: string,
@@ -29,7 +28,6 @@ export class Constructor extends Method {
     options: ConstructorOptions = {}
   ) {
     super(name, constructedType, parameters, options)
-    this.options = Object.freeze({ ...options })
   }
 
   toStaticMethod(

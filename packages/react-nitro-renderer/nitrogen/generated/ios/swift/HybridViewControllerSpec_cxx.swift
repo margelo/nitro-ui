@@ -172,7 +172,7 @@ public final class HybridViewControllerSpec_cxx {
 
   // Constructor
 
-  public static func constructor() -> bridge.Result_void_ {
+  public class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridViewController()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())

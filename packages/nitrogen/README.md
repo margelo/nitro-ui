@@ -88,6 +88,20 @@ The `HybridObject` base constructor is protected. Omit the constructor, or decla
 
 Every platform decorator must choose `implementation` or `allowMultipleImplementations: true`. `implementation` selects the concrete Swift type stored by the bridge. Every Swift instance of that spec must be an instance of the selected class. Use `allowMultipleImplementations: true` for a spec with several native implementations, such as an image backed by either UIImage or CGImage; the Swift bridge stores the spec protocol existential.
 
+A spec with `allowMultipleImplementations: true` can also set `implementation` to give it a public constructor or static methods. `new` then creates that class, and static methods call it, but other native classes can still implement the spec and the Swift bridge keeps storing the protocol existential. Nitrogen rejects `implementation` on such a spec if it declares neither.
+
+```ts
+@iOS({
+  language: 'swift',
+  allowMultipleImplementations: true,
+  allowInheritance: true,
+  implementation: { className: 'HybridView' },
+})
+export declare class View extends HybridObject {
+  public constructor()
+}
+```
+
 `allowInheritance` defaults to `false`. Set it to `true` to let another Nitrogen spec extend this spec on that platform. Specs with a concrete `implementation` cannot enable inheritance; an inheritable base spec must use `allowMultipleImplementations: true`. Swift specs with inheritance disabled get a final generated C++ wrapper. The abstract C++ spec remains inheritable by native implementations; mark native implementation classes final in their own language when appropriate.
 
 ## Importing classes

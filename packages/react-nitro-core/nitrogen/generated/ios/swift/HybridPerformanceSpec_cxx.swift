@@ -144,7 +144,7 @@ public final class HybridPerformanceSpec_cxx {
 
   // Constructor
 
-  public static func constructor() -> bridge.Result_void_ {
+  public class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridPerformance()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())

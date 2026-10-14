@@ -130,7 +130,7 @@ public final class HybridUIManagerSpec_cxx {
 
   // Static methods
 
-  public static func createView() -> bridge.Result_void_ {
+  public class func createView() -> bridge.Result_void_ {
     do {
       let value = try HybridUIManager.createView()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
