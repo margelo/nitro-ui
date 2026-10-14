@@ -38,8 +38,8 @@ namespace margelo::nitro {
       jsi::HostFunctionType executor = [promise](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
                                                  size_t) -> jsi::Value {
         // Add resolver listener
-        auto resolver = JSIConverter<std::function<void()>>::fromJSI(runtime, arguments[0]);
-        promise.addOnResolvedListener(std::move(resolver));
+        auto resolver = JSIConverter<Callback<void()>>::fromJSI(runtime, arguments[0]);
+        promise.addOnResolvedListener([resolver = std::move(resolver)]() { resolver.callAndForget(); });
         // Add rejecter listener
         auto rejecter = JSIConverter<Callback<void(std::exception_ptr)>>::fromJSI(runtime, arguments[1]);
         promise.addOnRejectedListener([rejecter = std::move(rejecter)](const std::exception_ptr& error) { rejecter.callAndForget(error); });
