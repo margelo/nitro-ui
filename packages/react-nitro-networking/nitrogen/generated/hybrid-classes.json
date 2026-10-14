@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "classes": {
+    "Networking": {
+      "ios": {
+        "implementation": {
+          "className": "HybridNetworking"
+        },
+        "language": "swift"
+      }
+    },
+    "Response": {
+      "ios": {
+        "implementation": {
+          "className": "HybridResponse"
+        },
+        "language": "swift"
+      }
+    },
+    "WebSocket": {
+      "ios": {
+        "implementation": {
+          "className": "HybridWebSocket"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

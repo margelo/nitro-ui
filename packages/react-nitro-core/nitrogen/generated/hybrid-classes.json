@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "classes": {
+    "AnimationFrameScheduler": {
+      "ios": {
+        "implementation": {
+          "className": "HybridAnimationFrameScheduler"
+        },
+        "language": "swift"
+      }
+    },
+    "Logger": {
+      "ios": {
+        "implementation": {
+          "className": "HybridLogger"
+        },
+        "language": "swift"
+      }
+    },
+    "Performance": {
+      "ios": {
+        "implementation": {
+          "className": "HybridPerformance"
+        },
+        "language": "swift"
+      }
+    },
+    "Timers": {
+      "ios": {
+        "implementation": {
+          "className": "HybridTimers"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

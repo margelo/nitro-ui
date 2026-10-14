@@ -12,6 +12,7 @@ import { isValidLogLevel, setLogLevel } from './Logger.js'
 import { initNewNitroModule } from './init.js'
 import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
 import { getHybridClassRuntimeDirectory } from './createHybridClassRuntime.js'
+import { getHybridClassManifestPath } from './hybridClassManifest.js'
 
 const commandName = 'nitrogen'
 
@@ -126,8 +127,9 @@ async function runNitrogenCommand(
   const danglingFiles = currentFiles.filter((f) => !generatedFiles.includes(f))
   // Only native output changes require refreshing the native build's file list.
   const runtimeDirectory = getHybridClassRuntimeDirectory(outputDirectory)
+  const manifestPath = getHybridClassManifestPath(outputDirectory)
   const nativeFiles = currentFiles.filter(
-    (f) => !f.startsWith(runtimeDirectory + path.sep)
+    (f) => !f.startsWith(runtimeDirectory + path.sep) && f !== manifestPath
   )
   const addedFiles = nativeFiles.filter(
     (f) => generatedFiles.includes(f) && !filesBefore.includes(f)

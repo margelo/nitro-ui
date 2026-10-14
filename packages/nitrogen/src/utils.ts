@@ -143,23 +143,30 @@ export function getHybridObjectNitroModuleConfig(
   if (!declarations) return undefined
 
   const sourceFile = declarations.getSourceFile()
-  let filePath: string = sourceFile.getFilePath()
+  const directory = getNitroModuleDirectory(sourceFile.getFilePath())
+  if (directory == null) return undefined
+
+  const config = readUserConfig(path.join(directory, 'nitro.json'))
+  return new NitroConfig(config)
+}
+
+/** Returns the directory of the nitro.json that configures the given file. */
+export function getNitroModuleDirectory(filePath: string): string | undefined {
+  let directory = filePath
 
   while (true) {
     // go up one dir
-    const newFilePath = path.resolve(path.join(filePath, '..'))
-    if (filePath === newFilePath) {
+    const parentDirectory = path.resolve(path.join(directory, '..'))
+    if (directory === parentDirectory) {
       // going 'cd ..' in that path didn't change a thing - so we
       // reached the root directory. we didn't find a nitro.json anywhere.
       return undefined
     }
-    filePath = newFilePath
+    directory = parentDirectory
+    // An installed package's nitro.json is inside the package, never above its node_modules.
+    if (path.basename(directory) === 'node_modules') return undefined
 
-    const nitroJsonPath = path.join(filePath, 'nitro.json')
-    const hasNitroJson = fs.existsSync(nitroJsonPath)
-    if (hasNitroJson) {
-      const config = readUserConfig(nitroJsonPath)
-      return new NitroConfig(config)
-    }
+    const hasNitroJson = fs.existsSync(path.join(directory, 'nitro.json'))
+    if (hasNitroJson) return directory
   }
 }

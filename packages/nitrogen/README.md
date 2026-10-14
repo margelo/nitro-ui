@@ -161,13 +161,15 @@ export declare class File extends Resource {
 
 Platform options are not inherited. A child may select a subset of its parent's platforms, but must declare its own decorator and implementation mode for each selected platform. If the parent has a public constructor, the derived spec must explicitly declare a public constructor of its own or a protected constructor. Swift's generated protocol and base class each inherit their counterpart from the parent spec.
 
+A base class can come from another package. If TypeScript resolves it to that package's `.nitro.ts` spec, Nitrogen reads the decorators there. tsc drops decorators from `.d.ts` output, so on every run Nitrogen also writes each class's decorator options to `hybrid-classes.json` in the output directory. When a base class is declared in tsc's `.nitro.d.ts` output, Nitrogen follows its `#nitro/<ClassName>` re-export to the other package's output directory and reads the options from the `hybrid-classes.json` there. If the re-export does not resolve, Nitrogen looks in `nitrogen/generated` next to that package's `nitro.json`. A package that others extend must publish `nitro.json` and its Nitrogen output directory.
+
 ## Migration and current limits
 
 Move constructor registration from `nitro.json.autolinking` into each spec's decorator `implementation` object and public constructor, then remove the `autolinking` field. Keep the namespace and build-module settings in `nitro.json`. Replace interface specs and `HybridObject<{ ... }>` platform arguments with decorated class declarations extending plain `HybridObject`. Use `allowInheritance: true` for inheritable specs, and `allowMultipleImplementations: true` for those bases. Use `export declare class` in `.nitro.ts` specs, add the `imports` entry, and run Nitrogen, which adds `export * from '#nitro/<ClassName>'` for each class. Import or re-export classes from their relative `.nitro` paths. Ordinary `.ts` and `.d.ts` files can still supply referenced types.
 
 Android/Kotlin generation is not implemented. Constructor and method overloads, rest parameters, static properties, generic specs and declaration merging are unsupported.
 
-Cross-package Swift class inheritance supports the class bindings described above. Nitrogen reads platform options from decorators, and tsc drops them from `.d.ts` output, so another package can only extend a class when TypeScript resolves the base to its `.nitro.ts` spec. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
+Cross-package Swift class inheritance supports the class bindings described above. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
 
 Use `new` for construction. JSI host functions currently also permit direct calls to native constructors.
 

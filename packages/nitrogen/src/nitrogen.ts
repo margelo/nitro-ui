@@ -8,7 +8,8 @@ import { mkdir } from 'fs/promises'
 import {
   isSomeHybridObject,
   isHybridView,
-  getHybridObjectPlatforms,
+  getHybridObjectLiteralOptions,
+  parseHybridObjectPlatforms,
   type Platform,
   type Language,
 } from './getPlatformSpecs.js'
@@ -40,6 +41,10 @@ import {
 } from './addHybridClassReExports.js'
 import { getRuntimeImportsErrors } from './checkHybridClassRuntimeImports.js'
 import { getBobPackageScopeWarnings } from './checkBobPackageScopes.js'
+import {
+  writeHybridClassManifest,
+  type HybridClassManifestEntry,
+} from './hybridClassManifest.js'
 
 interface NitrogenOptions {
   baseDirectory: string
@@ -168,6 +173,7 @@ export async function runNitrogen({
   }
   const filesAfter: string[] = []
   const specFiles: HybridClassSpecFile[] = []
+  const hybridClasses: HybridClassManifestEntry[] = []
 
   for (const sourceFile of specSourceFiles) {
     Logger.info(`⏳  Parsing ${sourceFile.getBaseName()}...`)
@@ -197,7 +203,12 @@ export async function runNitrogen({
         }
         targetSpecs++
         classNames.push(typeName)
-        const platformSpec = getHybridObjectPlatforms(declaration)
+        const literalOptions = getHybridObjectLiteralOptions(declaration)
+        const platformSpec = parseHybridObjectPlatforms({
+          declaration: declaration,
+          literalOptions: literalOptions,
+        })
+        hybridClasses.push({ name: typeName, platforms: literalOptions })
 
         const allPlatforms: Platform[] = ['ios', 'android']
         const platforms = allPlatforms.filter(
@@ -331,6 +342,13 @@ export async function runNitrogen({
     outputDirectory: outputDirectory,
   })
   filesAfter.push(...runtimeFiles)
+
+  Logger.info(`📋  Generating hybrid-classes.json...`)
+  const manifestFile = await writeHybridClassManifest({
+    hybridClasses: hybridClasses,
+    outputDirectory: outputDirectory,
+  })
+  filesAfter.push(manifestFile)
 
   for (const specFile of specFiles) {
     const addedLines = await addMissingHybridClassReExports(specFile)

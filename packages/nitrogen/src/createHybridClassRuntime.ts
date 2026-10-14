@@ -20,6 +20,14 @@ export function getHybridClassRuntimeDirectory(
   return path.join(outputDirectory, 'shared', 'javascript')
 }
 
+/**
+ * Returns the output directory of a runtime module, the inverse of
+ * getHybridClassRuntimeDirectory.
+ */
+export function getHybridClassOutputDirectory(runtimeFilePath: string): string {
+  return path.join(path.dirname(runtimeFilePath), '..', '..')
+}
+
 /** Creates the `.cjs` runtime module and its `.d.cts` declaration for each class. */
 function createHybridClassRuntime(
   classNames: readonly string[]

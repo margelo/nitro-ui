@@ -2,7 +2,11 @@ import type { ClassDeclaration, Type } from 'ts-morph'
 import { Node } from 'ts-morph'
 import { z } from 'zod'
 import { getDirectBaseTypes, getHybridObjectNitroModuleConfig } from './utils.js'
-import { getHybridObjectDecoratorOptions } from './getHybridObjectDecoratorOptions.js'
+import {
+  getHybridObjectDecoratorOptions,
+  type DecoratorOptions,
+} from './getHybridObjectDecoratorOptions.js'
+import { getHybridClassManifestOptions } from './hybridClassManifest.js'
 import { NitroConfig } from './config/NitroConfig.js'
 
 const platformSchema = z.enum(['ios', 'android'])
@@ -158,6 +162,20 @@ export function isHybridView(type: Type): boolean {
 export function getHybridObjectPlatforms(
   declaration: ClassDeclaration
 ): HybridObjectPlatforms {
+  const literalOptions = getHybridObjectLiteralOptions(declaration)
+  return parseHybridObjectPlatforms({
+    declaration: declaration,
+    literalOptions: literalOptions,
+  })
+}
+
+/**
+ * Returns the platform options as written in the class's decorators, or in
+ * its package's manifest when the class comes from tsc's `.nitro.d.ts` output.
+ */
+export function getHybridObjectLiteralOptions(
+  declaration: ClassDeclaration
+): DecoratorOptions {
   const name = declaration.getName()
   if (name == null) {
     throw new Error('HybridObject classes must have a name.')
@@ -166,19 +184,33 @@ export function getHybridObjectPlatforms(
     throw new Error(`${name}: Generic HybridObject specs are not supported.`)
   }
   const decoratorOptions = getHybridObjectDecoratorOptions(declaration, name)
-  if (decoratorOptions == null) {
-    throw new Error(
-      `${name}: Declare \`@iOS(...)\` or \`@Android(...)\` on this class in its \`.nitro.ts\` spec.`
-    )
+  if (decoratorOptions != null) return decoratorOptions
+  // tsc removes the decorators when it emits a spec as .nitro.d.ts.
+  if (declaration.getSourceFile().getBaseName().endsWith('.nitro.d.ts')) {
+    return getHybridClassManifestOptions(declaration, name)
   }
+  throw new Error(
+    `${name}: Declare \`@iOS(...)\` or \`@Android(...)\` on this class in its \`.nitro.ts\` spec.`
+  )
+}
 
+interface ParseHybridObjectPlatformsOptions {
+  declaration: ClassDeclaration
+  literalOptions: DecoratorOptions
+}
+
+/** Validates a class's literal platform options and resolves their implementations. */
+export function parseHybridObjectPlatforms({
+  declaration,
+  literalOptions,
+}: ParseHybridObjectPlatformsOptions): HybridObjectPlatforms {
   const platforms = platformSchema.options.filter(
-    (platform) => decoratorOptions[platform] != null
+    (platform) => literalOptions[platform] != null
   )
   const entries = platforms.map(
     (platform): [Platform, HybridObjectPlatformOptions] => {
       const options = platformOptionsSchemas[platform].parse(
-        decoratorOptions[platform]
+        literalOptions[platform]
       )
       return [
         platform,

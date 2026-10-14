@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "classes": {
+    "Application": {
+      "ios": {
+        "implementation": {
+          "className": "HybridApplication"
+        },
+        "language": "swift"
+      }
+    },
+    "Label": {
+      "ios": {
+        "implementation": {
+          "className": "HybridLabel"
+        },
+        "language": "swift"
+      }
+    },
+    "Screen": {
+      "ios": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "UIManager": {
+      "ios": {
+        "implementation": {
+          "className": "HybridUIManager"
+        },
+        "language": "swift"
+      }
+    },
+    "View": {
+      "ios": {
+        "allowInheritance": true,
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "ViewController": {
+      "ios": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "Window": {
+      "ios": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
+    "WindowScene": {
+      "ios": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    }
+  }
+}

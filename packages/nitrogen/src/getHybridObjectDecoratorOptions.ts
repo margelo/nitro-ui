@@ -1,11 +1,11 @@
 import { Node, SyntaxKind, type ClassDeclaration, type Decorator } from 'ts-morph'
 import type { Platform } from './getPlatformSpecs.js'
 
-type LiteralValue = string | boolean | LiteralValue[] | LiteralOptions
-interface LiteralOptions {
+export type LiteralValue = string | boolean | LiteralValue[] | LiteralOptions
+export interface LiteralOptions {
   [name: string]: LiteralValue
 }
-type DecoratorOptions = Partial<Record<Platform, LiteralOptions>>
+export type DecoratorOptions = Partial<Record<Platform, LiteralOptions>>
 
 function getDecoratorPlatform(decorator: Decorator, name: string): Platform {
   const expression =
