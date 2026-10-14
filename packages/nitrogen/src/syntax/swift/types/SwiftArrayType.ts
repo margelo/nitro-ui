@@ -15,9 +15,6 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     this.itemType = itemType
   }
 
-  get canExportToCpp(): boolean {
-    return this.itemType.canExportToCpp
-  }
   get isReferenceType(): boolean {
     return false
   }

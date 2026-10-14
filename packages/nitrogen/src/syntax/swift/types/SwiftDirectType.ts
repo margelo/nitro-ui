@@ -17,9 +17,6 @@ export class SwiftDirectType implements SwiftType {
   get isEquatable() {
     return this.type.isEquatable
   }
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
   }

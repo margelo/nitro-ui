@@ -8,9 +8,6 @@ export class SwiftNamedType
   extends NamedWrappingType<SwiftType>
   implements SwiftType
 {
-  get canExportToCpp(): boolean {
-    return this.type.canExportToCpp
-  }
   get isReferenceType(): boolean {
     return this.type.isReferenceType
   }

@@ -45,9 +45,6 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     ]
   }
 
-  get canExportToCpp(): boolean {
-    return this.keyType.canExportToCpp && this.valueType.canExportToCpp
-  }
   get isReferenceType(): boolean {
     return false
   }

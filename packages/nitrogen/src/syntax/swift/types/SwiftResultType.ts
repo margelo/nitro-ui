@@ -19,7 +19,6 @@ export class SwiftResultType implements SwiftType {
   readonly kind = 'swift-result'
   readonly isEquatable = false
   readonly canImportFromCpp = true
-  readonly canExportToCpp = true
   readonly isReferenceType = false
   readonly needsSwiftConversion = false
   readonly requiresExplicitSwiftTarget = false

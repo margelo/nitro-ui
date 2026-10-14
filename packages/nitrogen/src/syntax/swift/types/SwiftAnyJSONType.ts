@@ -6,11 +6,6 @@ import { AnyJSONType } from '../../types/AnyJSONType.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
-  // The generated Package.swift exposes NitroModulesAppleSwift's header to the
-  // module's generated header with -clang-header-expose-module.
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
   }

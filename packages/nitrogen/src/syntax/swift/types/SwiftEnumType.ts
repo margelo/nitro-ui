@@ -21,9 +21,6 @@ export class SwiftEnumType extends EnumType implements SwiftType {
     return createSwiftEnumBridge(this)
   }
 
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
   }

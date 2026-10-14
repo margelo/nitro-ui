@@ -6,9 +6,6 @@ import { StringType } from '../../types/StringType.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftStringType extends StringType implements SwiftType {
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
   }

@@ -58,9 +58,6 @@ export class SwiftHybridObjectType
     return createSwiftHybridObjectConverter(this)
   }
 
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return true
   }

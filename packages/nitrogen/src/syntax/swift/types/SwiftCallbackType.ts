@@ -74,9 +74,6 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   get inlineSpecializationName(): string {
     return `Inline${this.specializationName}`
   }
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
   }
