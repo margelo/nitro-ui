@@ -58,6 +58,8 @@ Map `#nitro/*` to Nitrogen's JavaScript output in your `package.json`:
 }
 ```
 
+Nitrogen reads this entry from the `package.json` closest to each spec before it generates anything. If the entry is missing or points somewhere else, Nitrogen stops and prints what to change. A conditions object with a `default` also works if every condition points to that path. A `types` condition can point to `./nitrogen/generated/shared/javascript/*.d.cts` instead.
+
 Run `npx nitrogen` after changing your specs and before building or publishing. Nitrogen writes a runtime module for each class to `nitrogen/generated/shared/javascript/`, and `#nitro/Image` resolves to it. Import from `./Image.nitro` to get both the class and its instance type.
 
 TypeScript (with `moduleResolution` set to `bundler`, `node16` or `nodenext`), Metro 0.81.3 or newer and Rolldown resolve the `imports` entry without aliases or custom resolvers. `@react-native/typescript-config` sets `resolvePackageJsonImports` to `false`. If your tsconfig extends it, set `"resolvePackageJsonImports": true`. Otherwise TypeScript cannot find `#nitro/*` when it type-checks `.nitro.ts` specs, for example in a monorepo or an example app that compiles your sources, or installed Nitro libraries with `skipLibCheck: false`.
@@ -124,7 +126,7 @@ nitrogen/generated/shared/javascript/
 
 Nitrogen only generates code for HybridObject classes. Other exports from a spec, such as types or helper functions, are ordinary TypeScript.
 
-Commit `nitrogen/generated` and include it when publishing, along with the `imports` entry, `nitro.json`, and the `.nitro.ts` specs with their referenced types. If you pass `--out`, map `#nitro/*` to `<out>/shared/javascript/*.cjs`. Nitrogen deletes files in its output directory that it did not generate, so do not put handwritten files there.
+Commit `nitrogen/generated` and include it when publishing, along with the `imports` entry, `nitro.json`, and the `.nitro.ts` specs with their referenced types. If you pass `--out`, the directory must be inside the package, and `#nitro/*` must map to `<out>/shared/javascript/*.cjs`. Nitrogen deletes files in its output directory that it did not generate, so do not put handwritten files there.
 
 ## Inheritance
 

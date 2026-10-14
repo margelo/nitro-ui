@@ -38,6 +38,7 @@ import {
   getHybridClassReExportErrors,
   type HybridClassSpecFile,
 } from './addHybridClassReExports.js'
+import { getRuntimeImportsErrors } from './checkHybridClassRuntimeImports.js'
 
 interface NitrogenOptions {
   baseDirectory: string
@@ -120,6 +121,15 @@ export async function runNitrogen({
     Logger.info(
       `    🔍  Nitrogen found ${specs} spec${specs === 1 ? '' : 's'} in ${chalk.underline(relativePath)}`
     )
+  }
+
+  // Specs resolve `#nitro/*` through the "imports" field of their nearest package.json.
+  const importsErrors = getRuntimeImportsErrors({
+    specPaths: specPaths,
+    outputDirectory: outputDirectory,
+  })
+  if (importsErrors.length > 0) {
+    throw new Error(importsErrors.join('\n'))
   }
 
   addHybridClassRuntimeStubs({

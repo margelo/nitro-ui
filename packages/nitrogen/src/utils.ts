@@ -37,7 +37,12 @@ export function errorToString(error: unknown): string {
   if (error instanceof Error) {
     let message = `${error.name}: ${error.message}`
     if (error.cause != null) {
-      message += ` (cause: ${JSON.stringify(error.cause)})`
+      // JSON.stringify() turns an Error into `{}`.
+      const cause =
+        error.cause instanceof Error
+          ? errorToString(error.cause)
+          : JSON.stringify(error.cause)
+      message += ` (cause: ${cause})`
     }
     return message
   }
