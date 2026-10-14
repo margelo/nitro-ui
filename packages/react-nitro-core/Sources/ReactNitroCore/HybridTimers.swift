@@ -1,9 +1,14 @@
 internal import Foundation
 internal import NitroModulesAppleSwift
+internal import OSLog
 
 final class HybridTimers: HybridTimersSpec {
-  private let queue = DispatchQueue(label: "com.margelo.nitro.timers")
-  // Nitro methods and timer events can arrive on different threads.
+  private let logger = Logger(
+    subsystem: Bundle.main.bundleIdentifier ?? "com.margelo.nitro",
+    category: "JavaScript"
+  )
+  // Timer events run on the main queue like JavaScript, but deinit can run on
+  // Hermes' finalizer thread.
   private let lock = NSLock()
   private var timers: [Double: DispatchSourceTimer] = [:]
   private var nextId: Double = 1
@@ -19,20 +24,23 @@ final class HybridTimers: HybridTimersSpec {
   private func scheduleTimer(ms: Double, repeats: Bool, callback: any Callback<(), Void>) -> Double {
     let normalizedMs = ms.isFinite && ms > 0 && ms <= Double(Int32.max) ? ms : 0
     let delay = (repeats ? max(normalizedMs, 1) : normalizedMs) / 1_000
-    let timer = DispatchSource.makeTimerSource(queue: queue)
+    let timer = DispatchSource.makeTimerSource(queue: .main)
 
     lock.lock()
     defer { lock.unlock() }
 
     let id = nextId
     nextId += 1
-    timer.setEventHandler { [weak self] in
+    timer.setEventHandler { [weak self, logger] in
       guard let timer = self?.getTimer(id: id, remove: !repeats) else { return }
       if !repeats {
         timer.cancel()
       }
-      // Nitro dispatches this callback back to its JavaScript runtime.
-      callback.callAndForget()
+      do {
+        try callback.callSync()
+      } catch {
+        logger.error("Timer callback failed: \(error.localizedDescription, privacy: .public)")
+      }
     }
     if repeats {
       timer.schedule(deadline: .now() + delay, repeating: delay)
