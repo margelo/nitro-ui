@@ -27,6 +27,18 @@ enum class ErrorSource {
    * A JS microtask, e.g. a Promise continuation, that ran after a native call into JS.
    */
   Microtask,
+  /**
+   * A `setTimeout` or `setInterval` callback.
+   */
+  Timer,
+  /**
+   * A `requestAnimationFrame` callback.
+   */
+  AnimationFrame,
+  /**
+   * A callback for a UI event, e.g. a key press or a finished view controller presentation.
+   */
+  UICallback,
 };
 
 /**

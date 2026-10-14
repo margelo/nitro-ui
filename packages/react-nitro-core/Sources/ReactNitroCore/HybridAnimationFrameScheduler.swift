@@ -1,14 +1,10 @@
 internal import Foundation
 internal import NitroModulesAppleSwift
-internal import OSLog
+internal import NitroModulesCxx
 internal import QuartzCore
 
 /// Owns frame requests separately from the platform display link.
 final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
-  private let logger = Logger(
-    subsystem: Bundle.main.bundleIdentifier ?? "com.margelo.nitro",
-    category: "JavaScript"
-  )
   private let timeOrigin = CACurrentMediaTime()
   private let lock = NSLock()
   private var callbacks: [Double: any Callback<(Double), Void>] = [:]
@@ -57,7 +53,7 @@ final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
       do {
         try callback?.callSync(timestampMs)
       } catch {
-        logger.error("Animation frame callback failed: \(error.localizedDescription, privacy: .public)")
+        margelo.nitro.GlobalErrorHandler.reportError(.AnimationFrame, error.toCpp())
       }
     }
 

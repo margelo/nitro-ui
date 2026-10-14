@@ -1,13 +1,9 @@
 internal import Foundation
 internal import NitroModulesAppleSwift
-internal import OSLog
+internal import NitroModulesCxx
 internal import UIKit
 
 final class HybridViewController: HybridViewControllerSpec {
-  private let logger = Logger(
-    subsystem: Bundle.main.bundleIdentifier ?? "com.margelo.nitro",
-    category: "JavaScript"
-  )
   let viewController = CustomViewController()
   
   class CustomViewController: UIViewController {
@@ -40,32 +36,32 @@ final class HybridViewController: HybridViewControllerSpec {
       throw RuntimeError("`other` is not of type `HybridViewController`!")
     }
     self.viewController.present(otherViewController.viewController,
-                                animated: animated) { [logger] in
+                                animated: animated) {
       do {
         try completion.callSync()
       } catch {
-        logger.error("Presentation completion callback failed: \(error.localizedDescription, privacy: .public)")
+        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
       }
     }
   }
   
   func dismiss(animated: Bool, completion: any Callback<(), Void>) throws {
-    self.viewController.dismiss(animated: animated) { [logger] in
+    self.viewController.dismiss(animated: animated) {
       do {
         try completion.callSync()
       } catch {
-        logger.error("Dismissal completion callback failed: \(error.localizedDescription, privacy: .public)")
+        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
       }
     }
   }
   
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription {
     self.viewController.addOnKeyPressedListener(key: key,
-                                                modifiers: modifiers) { [logger] in
+                                                modifiers: modifiers) {
       do {
         try onPress.callSync()
       } catch {
-        logger.error("Key press callback failed: \(error.localizedDescription, privacy: .public)")
+        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
       }
     }
   }
