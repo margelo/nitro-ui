@@ -9,6 +9,7 @@
 
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
+#include <NitroModulesCxx/GlobalErrorHandler.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
@@ -34,7 +35,7 @@ class Callback;
  * Drains the Runtime's microtask queue when it goes out of scope.
  *
  * This also runs while unwinding from a throwing JS call, so errors thrown by
- * microtasks are logged instead of propagated.
+ * microtasks are reported to the `GlobalErrorHandler` instead of propagated.
  */
 struct MicrotaskScope {
   MicrotaskScope(jsi::Runtime& runtime): _runtime(runtime) { }
@@ -49,10 +50,8 @@ struct MicrotaskScope {
         if (_runtime.drainMicrotasks()) {
           return;
         }
-      } catch (const std::exception& error) {
-        Logger::log(LogLevel::Error, "Callback", "A microtask threw an error: %s", error.what());
       } catch (...) {
-        Logger::log(LogLevel::Error, "Callback", "A microtask threw an unknown error.");
+        GlobalErrorHandler::reportError(ErrorSource::Microtask, std::current_exception());
       }
     }
     Logger::log(LogLevel::Error, "Callback", "Stopped draining microtasks after %i attempts!", maxDrainAttempts);
@@ -143,10 +142,8 @@ public:
       // It holds a native Callback (`std::function`)
       try {
         (*nativeCallback)(std::forward<Args>(args)...);
-      } catch (const std::exception& error) {
-        Logger::log(LogLevel::Error, "Callback", "Native callback failed: %s", error.what());
       } catch (...) {
-        Logger::log(LogLevel::Error, "Callback", "Native callback failed with an unknown exception.");
+        GlobalErrorHandler::reportError(ErrorSource::NativeCallback, std::current_exception());
       }
     } else {
       // It holds a JS Callback (`jsi::Function`)
@@ -203,7 +200,8 @@ private:
     }
     void callAsyncAndForget(Args&&... args) const {
       // Nobody observes the result, and native callers (e.g. Swift) cannot catch a throw,
-      // so failures are logged like failures of native callbacks.
+      // so errors are reported to the `GlobalErrorHandler` like errors of native callbacks.
+      // A destroyed Dispatcher means its Runtime is gone too, so there is nothing to report and we only log.
       std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
       if (!dispatcher) [[unlikely]] {
         Logger::log(LogLevel::Error, "Callback", "%s", getDispatcherDestroyedMessage().c_str());
@@ -216,10 +214,8 @@ private:
 
           MicrotaskScope scope(runtime);
           function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
-        } catch (const std::exception& error) {
-          Logger::log(LogLevel::Error, "Callback", "JS callback failed: %s", error.what());
         } catch (...) {
-          Logger::log(LogLevel::Error, "Callback", "JS callback failed with an unknown exception.");
+          GlobalErrorHandler::reportError(ErrorSource::JSCallback, std::current_exception());
         }
       });
     }
