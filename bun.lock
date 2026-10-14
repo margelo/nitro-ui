@@ -23,6 +23,7 @@
     "packages/bundler": {
       "name": "@react-nitro/bundler",
       "dependencies": {
+        "react-nitro-hermes": "workspace:*",
         "rolldown": "1.2.9",
       },
       "devDependencies": {
