@@ -73,9 +73,17 @@ declare abstract class HybridObject {
  * All `HybridObject`s are implemented using `NativeState`, and inherit their properties
  * and methods from their prototype, so the actual JS object is empty.
  *
+ * For a spec like `Image.nitro.ts` below, run Nitrogen to generate the runtime
+ * module behind `#nitro/Image`, then import both the class and its instance
+ * type from `./Image.nitro`.
+ *
  * @example
  * ```ts
- * // Image.nitro.d.ts
+ * // Image.nitro.ts
+ * import { iOS, type HybridObject } from 'nitro-modules'
+ *
+ * export * from '#nitro/Image'
+ *
  * @iOS({ language: 'swift', allowMultipleImplementations: true })
  * export declare class Image extends HybridObject {
  *   readonly width: number
@@ -84,8 +92,6 @@ declare abstract class HybridObject {
  *   saveToFile(path: string): Promise<void>
  * }
  * ```
- * Run Nitrogen to generate the adjacent `Image.nitro/` runtime directory,
- * then import both the class and its instance type from `./Image.nitro`.
  */
 const NativeHybridObject: typeof HybridObject =
   NitroModules.getHybridClass('HybridObject')

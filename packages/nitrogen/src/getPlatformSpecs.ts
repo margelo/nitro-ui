@@ -168,7 +168,7 @@ export function getHybridObjectPlatforms(
   const decoratorOptions = getHybridObjectDecoratorOptions(declaration, name)
   if (decoratorOptions == null) {
     throw new Error(
-      `${name}: Declare \`@iOS(...)\` or \`@Android(...)\` on this class in its original \`.nitro.d.ts\` spec.`
+      `${name}: Declare \`@iOS(...)\` or \`@Android(...)\` on this class in its \`.nitro.ts\` spec.`
     )
   }
 

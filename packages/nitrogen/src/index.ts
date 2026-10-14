@@ -7,9 +7,11 @@ import { prettifyDirectory } from './prettifyDirectory.js'
 import { getFiles } from './getFiles.js'
 import { runNitrogen } from './nitrogen.js'
 import { promises as fs } from 'fs'
+import path from 'path'
 import { isValidLogLevel, setLogLevel } from './Logger.js'
 import { initNewNitroModule } from './init.js'
 import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
+import { getHybridClassRuntimeDirectory } from './createHybridClassRuntime.js'
 
 const commandName = 'nitrogen'
 
@@ -34,19 +36,20 @@ await yargs(hideBin(process.argv))
   .command(
     '$0 [basePath]',
     `Usage: ${chalk.bold(`${commandName} <basePath> [options]`)}\n` +
-      `Run the nitro code-generator on all ${chalk.underline('**/*.nitro.d.ts')} files found ` +
-      `in the current directory and generate C++, Swift or Kotlin outputs in ${chalk.underline('./nitrogen/generated')}.`,
+      `Run the nitro code-generator on all ${chalk.underline('**/*.nitro.ts')} files found ` +
+      `in the current directory and generate C++, Swift or Kotlin outputs and JavaScript runtime modules in ${chalk.underline('./nitrogen/generated')}.`,
     (y) =>
       y
         .positional('basePath', {
           type: 'string',
-          description: `The base path of where Nitrogen will start looking for ${chalk.underline('**/*.nitro.d.ts')} specs.`,
+          description: `The base path of where Nitrogen will start looking for ${chalk.underline('**/*.nitro.ts')} specs.`,
           default: process.cwd(),
         })
         .option('out', {
           type: 'string',
           description:
-            'Configures the output path of the generated C++, Swift or Kotlin files.',
+            'Configures the output path of the generated C++, Swift or Kotlin files and JavaScript runtime modules. ' +
+            `Map ${chalk.bold('#nitro/*')} to ${chalk.underline('<out>/shared/javascript/*.cjs')} in your package.json ${chalk.bold('imports')}.`,
           default: './nitrogen/generated',
         })
         .option('config', {
@@ -84,7 +87,7 @@ await yargs(hideBin(process.argv))
   .usage(
     `Usage: ${chalk.bold('$0 [options]')}\n` +
       `$0 is a code-generater for Nitro Modules (${chalk.underline('https://github.com/margelo/nitro')})\n` +
-      `It converts all TypeScript specs found in ${chalk.underline('**/*.nitro.d.ts')} to C++, Swift or Kotlin specs.\n` +
+      `It converts all TypeScript specs found in ${chalk.underline('**/*.nitro.ts')} to C++, Swift or Kotlin specs.\n` +
       `Each library/module must have a ${chalk.underline('nitro.json')} configuration file in its root directory.\n` +
       `$Nitrogen Version: ${chalk.bold(NITROGEN_VERSION)}`
   )
@@ -115,16 +118,21 @@ async function runNitrogenCommand(
     `🎉  Generated ${generatedSpecsCount}/${targetSpecsCount} HybridObject${generatedSpecsCount === 1 ? '' : 's'} in ${timeS}s!`
   )
   console.log(
-    `💡  Native code is in ${chalk.underline(prettifyDirectory(outputDirectory))}; JavaScript modules are beside their .nitro.d.ts specs.`
+    `💡  Your code is in ${chalk.underline(prettifyDirectory(outputDirectory))}`
   )
 
   // 3. Delete all old dangling files
   const currentFiles = await getFiles(outputDirectory)
+  const danglingFiles = currentFiles.filter((f) => !generatedFiles.includes(f))
   // Only native output changes require refreshing the native build's file list.
-  const addedFiles = currentFiles.filter(
+  const runtimeDirectory = getHybridClassRuntimeDirectory(outputDirectory)
+  const nativeFiles = currentFiles.filter(
+    (f) => !f.startsWith(runtimeDirectory + path.sep)
+  )
+  const addedFiles = nativeFiles.filter(
     (f) => generatedFiles.includes(f) && !filesBefore.includes(f)
   )
-  const removedFiles = currentFiles.filter((f) => !generatedFiles.includes(f))
+  const removedFiles = nativeFiles.filter((f) => !generatedFiles.includes(f))
   if (addedFiles.length > 0 || removedFiles.length > 0) {
     let text = ''
     const as = addedFiles.length > 1 ? 's' : ''
@@ -141,7 +149,7 @@ async function runNitrogenCommand(
       `‼️   ${text} - ${chalk.bold('you need to run `pod install`/sync gradle to update files!')}`
     )
   }
-  const promises = removedFiles.map(async (file) => {
+  const promises = danglingFiles.map(async (file) => {
     const stat = await fs.stat(file)
     if (stat.isFile()) {
       await fs.rm(file)

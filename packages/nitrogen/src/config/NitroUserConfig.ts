@@ -72,18 +72,18 @@ export const NitroUserConfigSchema = z.object({
   }),
   /**
    * A list of paths relative to the project directory that should be ignored by nitrogen.
-   * Nitrogen will not look for `.nitro.d.ts` files or clean up `.nitro` directories in these paths.
+   * Nitrogen will not look for `.nitro.ts` specs in these paths.
    */
   ignorePaths: z.array(z.string()).optional(),
-  /** Removed in favor of implementation and constructor declarations in .nitro.d.ts. */
+  /** Removed in favor of implementation and constructor declarations in .nitro.ts. */
   autolinking: z.never({
-    error: 'autolinking has moved to .nitro.d.ts: declare implementation in each platform and a public constructor to enable new.',
+    error: 'autolinking has moved to .nitro.ts: declare implementation in each platform and a public constructor to enable new.',
   }).optional(),
   /**
    * Configures whether all nitro-generated files are marked as
    * [`linguist-generated`](https://docs.github.com/en/repositories/working-with-files/managing-files/customizing-how-changed-files-appear-on-github)
    * for GitHub. This disables diffing for generated content and excludes them from language statistics.
-   * This is controlled via `.gitattributes` in the native output and each generated `.nitro` directory.
+   * This is controlled via `.gitattributes` in the output directory.
    */
   gitAttributesGeneratedFlag: z.boolean().optional().default(true),
 })

@@ -4,6 +4,9 @@
   "types": "./src/index.ts",
   "type": "module",
   "private": true,
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
   "dependencies": {
     "nitro-modules": "workspace:*"
   },

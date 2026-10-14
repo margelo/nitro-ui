@@ -26,13 +26,15 @@ npx nitrogen
 
 ## Usage
 
-Nitrogen fails if no specs are found or if a `.nitro.d.ts` file contains no HybridObjects. Files containing only helper types should use `.ts` or `.d.ts`.
+Nitrogen fails if no specs are found or if a `.nitro.ts` file contains no HybridObjects. Files containing only helper types should use `.ts` or `.d.ts`.
 
-Declare and export a class in an `*.nitro.d.ts` file:
+Declare and export a class in an `*.nitro.ts` file, and re-export its runtime value from `#nitro/<ClassName>`:
 
 ```ts
-// Image.nitro.d.ts
+// Image.nitro.ts
 import { iOS, type HybridObject } from 'nitro-modules'
+
+export * from '#nitro/Image'
 
 @iOS({
   language: 'swift',
@@ -48,7 +50,19 @@ export declare class Image extends HybridObject {
 }
 ```
 
-Run `npx nitrogen` after changing your specs and before building or publishing. Nitrogen generates an adjacent `Image.nitro/` directory containing the runtime class exports. Import from `./Image.nitro` to get both the class and its instance type. Metro and the repository's Rolldown bundler resolve this layout without aliases, TypeScript path mappings, or custom resolvers. The authored declaration file never reaches the bundler, so no decorator transform is needed.
+Map `#nitro/*` to Nitrogen's JavaScript output in your `package.json`:
+
+```json
+"imports": {
+  "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+}
+```
+
+Run `npx nitrogen` after changing your specs and before building or publishing. Nitrogen writes a runtime module for each class to `nitrogen/generated/shared/javascript/`, and `#nitro/Image` resolves to it. Import from `./Image.nitro` to get both the class and its instance type.
+
+TypeScript (with `moduleResolution` set to `bundler`, `node16` or `nodenext`), Metro 0.81.3 or newer and Rolldown resolve the `imports` entry without aliases or custom resolvers. `@react-native/typescript-config` sets `resolvePackageJsonImports` to `false`. If your tsconfig extends it, set `"resolvePackageJsonImports": true`. Otherwise TypeScript cannot find `#nitro/*` when it type-checks `.nitro.ts` specs, for example in a monorepo or an example app that compiles your sources, or installed Nitro libraries with `skipLibCheck: false`.
+
+If Babel compiles your specs, for example when Metro bundles your sources, it needs decorator syntax support. Install `@babel/plugin-syntax-decorators@^7`, since version 8 requires `@babel/core` 8, and add `['@babel/plugin-syntax-decorators', { version: '2023-11' }]` (or `version: 'legacy'`) to your plugins. `@babel/plugin-proposal-decorators` works with `version: 'legacy'`, but crashes on decorated declared classes with `version: '2023-11'`. Apps also compile a library's specs when its `react-native` or `source` field points at `src`. Point these fields at the built output to keep the specs out of the app's Babel.
 
 Implement `HybridImage` in the same Swift module as the generated spec. C++ calls the generated `_cxx` Swift helper, which invokes `HybridImage(width:height:)` for the constructor and `HybridImage.square(size:)` for the static method. Missing native types or signatures produce compiler errors in the generated bridge.
 
@@ -62,7 +76,7 @@ The `implementation` object identifies the native type and, for C++ or Kotlin, i
 
 C++ `namespace` and Kotlin `package` are optional arrays of segments within the declaring spec's own `nitro.json` project. Omit them or use `[]` for that project's `cxxNamespace` or `androidNamespace`. For a project configured with `['image']`, `['internal']` selects `margelo::nitro::image::internal` or `com.margelo.nitro.image.internal`. Imported specs use their owning project's config. These options cannot select a namespace or package outside that project, and `null` is invalid. The C++ `include` must contain angle brackets or double quotes, for example `'<MyImages/HybridImage.hpp>'` or `'"HybridImage.hpp"'`. Nitrogen uses that header and the fully qualified C++ class name; the header filename can differ from the class name. Kotlin metadata is typed and validated, but Android generation is not implemented yet.
 
-Use `@iOS({ ... })` and `@Android({ ... })` to declare platform options. Decorators require TypeScript 5 or newer; standard decorators work without `experimentalDecorators`. Nitrogen reads literal objects, arrays, strings, and booleans from the source. Variables, spreads and computed values are unsupported. The imported helpers provide argument checking. Decorators in the authored declarations are metadata for Nitrogen and never execute at runtime.
+Use `@iOS({ ... })` and `@Android({ ... })` to declare platform options. Decorators require TypeScript 5 or newer; standard decorators work without `experimentalDecorators`. Nitrogen reads literal objects, arrays, strings, and booleans from the source. Variables, spreads and computed values are unsupported. The imported helpers provide argument checking. The decorators are metadata for Nitrogen. They sit on declared classes, which compile to no JavaScript, so they never run.
 
 Public constructors and static methods require `implementation` on every declared platform. A spec can declare at most one constructor. Declare a single public constructor to enable `new`; Nitrogen rejects constructor overloads during generation.
 
@@ -74,7 +88,7 @@ Every platform decorator must choose `implementation` or `allowMultipleImplement
 
 ## Importing classes
 
-Import classes using the spec path without `.d.ts`. Each import provides both the instance type and the native constructor:
+Import classes using the spec path without `.ts`. Each import provides both the instance type and the native constructor:
 
 ```ts
 import { HybridObject } from 'nitro-modules'
@@ -92,35 +106,36 @@ Re-export the class from your package entry point. Consumers import it from your
 export { Image } from './Image.nitro'
 ```
 
+Use named re-exports like this one. With `export * from './Image.nitro'`, the class export goes missing in Vite dev and in ESM library output from Rolldown or esbuild.
+
 The exported `HybridObject` is the abstract native base class. Its prototype is the root of every generated class's prototype chain, so `instanceof` uses ordinary JavaScript behavior without a custom `Symbol.hasInstance`. TypeScript rejects construction of the abstract base, and its native constructor also throws if called from JavaScript. `nitro-modules` gets the native base class with `NitroModules.getHybridClass('HybridObject')` when it is imported.
 
-For `Image.nitro.d.ts`, Nitrogen writes these files beside the authored spec:
+For `Image.nitro.ts`, Nitrogen writes:
 
 ```text
-Image.nitro.d.ts
-Image.nitro/
-  index.js
-  package.json
-  .gitattributes
+nitrogen/generated/shared/javascript/
+  Image.cjs
+  Image.d.cts
 ```
 
-TypeScript resolves `./Image.nitro` to the authored `Image.nitro.d.ts`; the bundler resolves it to `Image.nitro/index.js`. The generated `package.json` declares `"type": "commonjs"` and `"main": "./index.js"`, so the runtime keeps its CommonJS format inside an ESM package. There is no second generated declaration file. A spec may contain several HybridObject classes; its runtime module exports all of them. Spec basenames may repeat in different folders, but HybridObject class names must be unique within a library.
+`Image.d.cts` is `export {}`, so TypeScript only sees the declared `Image` class in the spec. At runtime the declaration emits nothing, and `Image` comes from `Image.cjs`. The `.cjs` extension keeps the module CommonJS inside an ESM package. Each class gets a module named after it, so HybridObject class names must be unique within a library, ignoring case. A spec with several classes needs one `export *` line per class.
 
-The generated JavaScript uses getters to fetch each native class on first access and cache it. The repository's Rolldown bundler preserves this behavior. Other module transforms may read the getters while importing or re-exporting classes, which resolves those classes eagerly. This layout targets Metro and Rolldown; direct Node ESM directory imports are unsupported.
+`Image.cjs` fetches the native class in a getter on first access and caches it. Bundlers that re-export CommonJS through getters, such as Rolldown, keep classes lazy until they are used. Node's ESM loader reads CommonJS exports while importing, which fetches classes eagerly.
 
-The authored spec contains declarations only. Put runtime code, such as `new Image(...)` or `Image.square(...)`, in a separate `.ts` file and import from `./Image.nitro`. Only HybridObject classes may be exported as runtime values from a spec. Put runtime enums, constants, and functions in ordinary `.ts` files. Interfaces and type aliases can be exported directly; use `export type` for export clauses and re-exports.
+Nitrogen only generates code for HybridObject classes. Other exports from a spec, such as types or helper functions, are ordinary TypeScript.
 
-Commit the generated `.nitro/` directories and include them when publishing. Publish the authored `.nitro.d.ts` specs with their decorators intact, their referenced types, and `nitro.json`. Preserve the relative paths between these files. Downstream Nitrogen runs read the original decorated declarations; ordinary declaration bundling can strip that metadata. The `--out` option controls native output, while runtime directories always stay beside their authored specs.
-
-Directories ending in `.nitro` inside Nitrogen's scan path are reserved for generated output. Nitrogen removes them when the adjacent `.nitro.d.ts` spec no longer exists, respecting `ignorePaths`. Do not put handwritten files in these directories.
+Commit `nitrogen/generated` and include it when publishing, along with the `imports` entry, `nitro.json`, and the `.nitro.ts` specs with their referenced types. If you pass `--out`, map `#nitro/*` to `<out>/shared/javascript/*.cjs`. Nitrogen deletes files in its output directory that it did not generate, so do not put handwritten files there.
 
 ## Inheritance
 
 Extend one declared HybridObject class whose decorator enables `allowInheritance`. Each class declares its own platforms and implementation mode:
 
 ```ts
-// Resources.nitro.d.ts
+// Resources.nitro.ts
 import { iOS, type HybridObject } from 'nitro-modules'
+
+export * from '#nitro/Resource'
+export * from '#nitro/File'
 
 @iOS({
   language: 'swift',
@@ -144,11 +159,11 @@ Platform options are not inherited. A child may select a subset of its parent's 
 
 ## Migration and current limits
 
-Move constructor registration from `nitro.json.autolinking` into each spec's decorator `implementation` object and public constructor, then remove the `autolinking` field. Keep the namespace and build-module settings in `nitro.json`. Replace interface specs and `HybridObject<{ ... }>` platform arguments with decorated class declarations extending plain `HybridObject`. Use `allowInheritance: true` for inheritable specs, and `allowMultipleImplementations: true` for those bases. Rename `.nitro.ts` specs to `.nitro.d.ts`, use `export declare class`, and run Nitrogen. Import or re-export classes from their relative `.nitro` paths. Nitrogen rejects `.nitro.ts` files and only selects `.nitro.d.ts` files as generation targets; ordinary `.ts` and `.d.ts` dependencies can still supply referenced types.
+Move constructor registration from `nitro.json.autolinking` into each spec's decorator `implementation` object and public constructor, then remove the `autolinking` field. Keep the namespace and build-module settings in `nitro.json`. Replace interface specs and `HybridObject<{ ... }>` platform arguments with decorated class declarations extending plain `HybridObject`. Use `allowInheritance: true` for inheritable specs, and `allowMultipleImplementations: true` for those bases. Use `export declare class` in `.nitro.ts` specs, add `export * from '#nitro/<ClassName>'` for each class and the `imports` entry, and run Nitrogen. Import or re-export classes from their relative `.nitro` paths. Ordinary `.ts` and `.d.ts` files can still supply referenced types.
 
 Android/Kotlin generation is not implemented. Constructor and method overloads, rest parameters, static properties, generic specs and declaration merging are unsupported.
 
-Cross-package Swift class inheritance supports the class bindings described above. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
+Cross-package Swift class inheritance supports the class bindings described above. Nitrogen reads platform options from decorators, and tsc drops them from `.d.ts` output, so another package can only extend a class when TypeScript resolves the base to its `.nitro.ts` spec. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
 
 Use `new` for construction. JSI host functions currently also permit direct calls to native constructors.
 

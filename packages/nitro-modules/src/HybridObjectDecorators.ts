@@ -9,8 +9,8 @@ type HybridObjectDecorator = (
 
 /**
  * Selects the iOS implementation of a declared HybridObject class.
- * Nitrogen reads this literal configuration from the original `.nitro.d.ts` file.
- * Declaration files are never executed; Nitrogen reads the decorator as metadata.
+ * Nitrogen reads this literal configuration from the `.nitro.ts` spec.
+ * The decorated class is declared with `declare`, so it emits no JavaScript and this never runs.
  */
 export function iOS(
   _options: HybridObjectPlatformOptions<'c++' | 'swift'>
@@ -20,8 +20,8 @@ export function iOS(
 
 /**
  * Selects the Android implementation of a declared HybridObject class.
- * Nitrogen reads this literal configuration from the original `.nitro.d.ts` file.
- * Declaration files are never executed; Nitrogen reads the decorator as metadata.
+ * Nitrogen reads this literal configuration from the `.nitro.ts` spec.
+ * The decorated class is declared with `declare`, so it emits no JavaScript and this never runs.
  */
 export function Android(
   _options: HybridObjectPlatformOptions<'c++' | 'kotlin'>

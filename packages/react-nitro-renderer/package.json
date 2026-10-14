@@ -13,6 +13,9 @@
       "default": "./src/hybrids.ts"
     }
   },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-reconciler": "^0.33.0",

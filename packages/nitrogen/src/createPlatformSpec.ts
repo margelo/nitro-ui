@@ -71,11 +71,14 @@ function getHybridObjectSpec(
   if (!Node.isClassDeclaration(declaration)) {
     throw new Error(`${name}: HybridObject specs must be declared as classes.`)
   }
-  const sourceFile = declaration.getSourceFile()
-  const expectedSyntax = `Use \`export declare class ${name}\` in a .nitro.d.ts spec.`
-  if (!sourceFile.getBaseName().endsWith('.nitro.d.ts')) {
+  const fileName = declaration.getSourceFile().getBaseName()
+  const expectedSyntax = `Use \`export declare class ${name}\` in a .nitro.ts spec.`
+  // Base classes from built packages are declared in tsc's .nitro.d.ts output.
+  const isSpecFile =
+    fileName.endsWith('.nitro.ts') || fileName.endsWith('.nitro.d.ts')
+  if (!isSpecFile) {
     throw new Error(
-      `${name}: HybridObject classes must be declared in a .nitro.d.ts file. ${expectedSyntax}`
+      `${name}: HybridObject classes must be declared in a .nitro.ts file. ${expectedSyntax}`
     )
   }
   if (!declaration.isAmbient()) {

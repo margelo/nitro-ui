@@ -60,6 +60,19 @@ export function toUnixPath(p: string): string {
   return p.replaceAll('\\', '/')
 }
 
+/**
+ * Resolves symlinks in `filePath`, which may not exist yet. A missing part is
+ * appended to the real path of its nearest existing parent.
+ */
+export function getRealPath(filePath: string): string {
+  const absolutePath = path.resolve(filePath)
+  const parentPath = path.dirname(absolutePath)
+  if (fs.existsSync(absolutePath) || parentPath === absolutePath) {
+    return fs.realpathSync(absolutePath)
+  }
+  return path.join(getRealPath(parentPath), path.basename(absolutePath))
+}
+
 const sep = path.sep
 export function unsafeFastJoin(...segments: string[]): string {
   // this function should really not take any unsafe strings like `/` or `\`.
