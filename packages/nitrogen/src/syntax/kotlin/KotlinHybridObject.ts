@@ -144,8 +144,14 @@ function getMethodForwardImplementation(method: InstanceMethod): string {
       const type = p.type.getCode('kotlin', { context: 'parameter' })
       return `${p.name}: ${type}`
     })
-    const paramsForward = parameters.map((p) => p.type.toKotlin(p.name))
-    const returnForward = returnType.fromKotlin('__result')
+    const paramsForward = parameters.map((p) =>
+      p.type.convert(p.name, { from: 'c++', to: 'kotlin', in: 'kotlin' })
+    )
+    const returnForward = returnType.convert('__result', {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'kotlin',
+    })
     const kotlinReturnType = returnType.getCode('kotlin', { context: 'return' })
     const declaration = new InstanceMethod(
       method.name,
@@ -185,8 +191,16 @@ function getPropertyForwardImplementation(property: Property): string {
   const type = wrapKotlinType(property.type)
   if (type.needsKotlinConversion) {
     const kotlinType = type.getCode('kotlin', { context: 'property' })
-    const kotlinValue = type.fromKotlin(property.name)
-    const publicValue = type.toKotlin('value')
+    const kotlinValue = type.convert(property.name, {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'kotlin',
+    })
+    const publicValue = type.convert('value', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'kotlin',
+    })
     let keyword = property.isReadonly ? 'val' : 'var'
     let lines: string[] = []
     lines.push(

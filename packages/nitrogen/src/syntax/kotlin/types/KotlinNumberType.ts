@@ -1,28 +1,31 @@
+import type { Language } from '../../../getPlatformSpecs.js'
 import { NumberType } from '../../types/NumberType.js'
-import { KotlinBoxedType } from './KotlinBoxedType.js'
-import type { KotlinType } from './KotlinType.js'
+import {
+  convertJniPrimitive,
+  getJniPrimitiveCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 export class KotlinNumberType extends NumberType implements KotlinType {
-  readonly jniPrimitiveArrayType = 'jni::JArrayDouble'
+  readonly jniValueKind = 'primitive'
   readonly needsKotlinConversion = false
 
-  get boxed(): KotlinType {
-    return new KotlinBoxedType(this, 'jni::JDouble')
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+    switch (language) {
+      case 'c++':
+        return getJniPrimitiveCode(
+          super.getCode(language, options),
+          'jni::JDouble',
+          options
+        )
+      default:
+        return super.getCode(language, options)
+    }
   }
 
-  fromKotlin(value: string): string {
-    return value
-  }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
-    return value
-  }
-  toCpp(value: string): string {
-    return value
-  }
-  dereferenceToJObject(value: string): string {
-    return `*${value}`
+  convert(value: string, conversion: KotlinConversion): string {
+    return convertJniPrimitive(value, conversion, 'jni::JDouble')
   }
 }

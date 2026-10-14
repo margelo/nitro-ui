@@ -1,28 +1,31 @@
+import type { Language } from '../../../getPlatformSpecs.js'
 import { Int64Type } from '../../types/Int64Type.js'
-import { KotlinBoxedType } from './KotlinBoxedType.js'
-import type { KotlinType } from './KotlinType.js'
+import {
+  convertJniPrimitive,
+  getJniPrimitiveCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 export class KotlinInt64Type extends Int64Type implements KotlinType {
-  readonly jniPrimitiveArrayType = 'jni::JArrayLong'
+  readonly jniValueKind = 'primitive'
   readonly needsKotlinConversion = false
 
-  get boxed(): KotlinType {
-    return new KotlinBoxedType(this, 'jni::JLong')
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+    switch (language) {
+      case 'c++':
+        return getJniPrimitiveCode(
+          super.getCode(language, options),
+          'jni::JLong',
+          options
+        )
+      default:
+        return super.getCode(language, options)
+    }
   }
 
-  fromKotlin(value: string): string {
-    return value
-  }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
-    return value
-  }
-  toCpp(value: string): string {
-    return value
-  }
-  dereferenceToJObject(value: string): string {
-    return `*${value}`
+  convert(value: string, conversion: KotlinConversion): string {
+    return convertJniPrimitive(value, conversion, 'jni::JLong')
   }
 }

@@ -134,7 +134,7 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
     return `${type} ${p.escapedName}`
   })
   const paramsForward = callbackType.parameters.map((p) =>
-    p.toCpp(p.escapedName)
+    p.convert(p.escapedName, { from: 'kotlin', to: 'c++', in: 'c++' })
   )
 
   // call() C++ -> Java
@@ -147,11 +147,16 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
   })
   const jniParamsForward = [
     'self()',
-    ...callbackType.parameters.map((p) => p.fromCpp(p.escapedName)),
+    ...callbackType.parameters.map((p) =>
+      p.convert(p.escapedName, { from: 'c++', to: 'kotlin', in: 'c++' })
+    ),
   ]
   // `invoke` overrides `FunctionN.invoke`, so primitive returns need boxing.
   // Its parameters can remain primitive, and `Unit` returns remain `void`.
-  const jniReturnType = returnType.boxed.getCode('c++', { context: 'return' })
+  const jniReturnType = returnType.getCode('c++', {
+    context: 'return',
+    boxed: true,
+  })
   const jniParamTypes = callbackType.parameters.map((p) => {
     const type = p.getCode('c++', { context: 'parameter' })
     return `${type} /* ${p.escapedName} */`
@@ -172,8 +177,17 @@ method(${jniParamsForward.join(', ')});
     const cppResultType = publicType.returnType.getCode('c++', {
       context: 'value',
     })
-    const jniResult = returnType.fromCpp('__result')
-    const cppResult = returnType.boxed.toCpp('__result')
+    const jniResult = returnType.convert('__result', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'c++',
+    })
+    const cppResult = returnType.convert('__result', {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'c++',
+      boxed: true,
+    })
     cppCallBody = `
 ${cppResultType} __result = _callback.callSync(${paramsForward.join(', ')});
 return ${jniResult};

@@ -202,7 +202,7 @@ function createKotlinConstructor(structType: KotlinStructType): string {
       return `${p.escapedName}: ${type}`
     })
     const paramsForward = structType.properties.map((p) =>
-      p.fromKotlin(p.escapedName)
+      p.convert(p.escapedName, { from: 'kotlin', to: 'c++', in: 'kotlin' })
     )
     return `
 /**
@@ -231,7 +231,7 @@ function createJNIStructInitializer(structType: KotlinStructType): string {
   }
 
   const propsForward = structType.properties.map((p) =>
-    p.toCpp(p.escapedName)
+    p.convert(p.escapedName, { from: 'kotlin', to: 'c++', in: 'c++' })
   )
   lines.push(`return ${structType.structName}(`)
   lines.push(`  ${indent(propsForward.join(',\n'), '  ')}`)
@@ -247,7 +247,13 @@ function createCppStructInitializer(
     .map((p) => p.getCode('c++', { context: 'parameter' }))
     .join(', ')
   const params = structType.properties
-    .map((p) => p.fromCpp(`${cppValueName}.${p.escapedName}`))
+    .map((p) =>
+      p.convert(`${cppValueName}.${p.escapedName}`, {
+        from: 'c++',
+        to: 'kotlin',
+        in: 'c++',
+      })
+    )
     .join(',\n')
 
   return `

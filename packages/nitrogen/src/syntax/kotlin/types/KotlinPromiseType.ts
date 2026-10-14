@@ -2,12 +2,17 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { indent } from '../../../utils.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { PromiseType } from '../../types/PromiseType.js'
-import type { GetCodeOptions } from '../../types/Type.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
-import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
+import {
+  getJniReferenceCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 export class KotlinPromiseType extends PromiseType implements KotlinType {
   override readonly resultingType: KotlinType
+  readonly jniValueKind = 'pointer'
   readonly needsKotlinConversion = false
 
   constructor(readonly type: PromiseType) {
@@ -16,17 +21,22 @@ export class KotlinPromiseType extends PromiseType implements KotlinType {
     this.resultingType = resultingType
   }
 
-  get boxed(): KotlinType {
-    return this
+  convert(value: string, conversion: KotlinConversion): string {
+    switch (conversion.in) {
+      case 'kotlin':
+        // Kotlin passes its public Promise through JNI without converting its result.
+        return value
+      case 'c++':
+        switch (conversion.from) {
+          case 'c++':
+            return this.getCppToJniCode(value)
+          case 'kotlin':
+            return this.getJniToCppCode(value)
+        }
+    }
   }
 
-  fromKotlin(value: string): string {
-    return value
-  }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
+  private getCppToJniCode(value: string): string {
     let resolveListenerCode: string
     if (this.resultingType.kind === 'void') {
       // void: resolve()
@@ -40,7 +50,12 @@ ${value}->addOnResolvedListener([=]() {
       const resolvingType = this.type.resultingType.getCode('c++', {
         context: 'type-argument',
       })
-      const jniResult = this.resultingType.boxed.fromCpp('__result')
+      const jniResult = this.resultingType.convert('__result', {
+        from: 'c++',
+        to: 'kotlin',
+        in: 'c++',
+        boxed: true,
+      })
       resolveListenerCode = `
 ${value}->addOnResolvedListener([=](const ${resolvingType}& __result) {
   __promise->cthis()->resolve(${indent(jniResult, '  ')});
@@ -60,7 +75,7 @@ ${value}->addOnResolvedListener([=](const ${resolvingType}& __result) {
 }()
 `.trim()
   }
-  toCpp(value: string): string {
+  private getJniToCppCode(value: string): string {
     const actualCppType = this.type.resultingType.getCode('c++', {
       context: 'type-argument',
     })
@@ -74,10 +89,16 @@ ${value}->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>&
 `.trim()
     } else {
       // it's a Promise<T>
-      const jniResultType = this.resultingType.boxed.getCode('c++', {
+      const jniResultType = this.resultingType.getCode('c++', {
         context: 'type-argument',
+        boxed: true,
       })
-      const cppResult = this.resultingType.boxed.toCpp('__result')
+      const cppResult = this.resultingType.convert('__result', {
+        from: 'kotlin',
+        to: 'c++',
+        in: 'c++',
+        boxed: true,
+      })
       resolveListenerCode = `
 ${value}->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
   auto __result = jni::static_ref_cast<${jniResultType}>(__boxedResult);
@@ -97,12 +118,7 @@ ${value}->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>&
 }()
 `.trim()
   }
-  dereferenceToJObject(value: string): string {
-    // jni::HybridClass references dereference with .get()
-    return `${value}.get()`
-  }
-
-  override getCode(language: Language, options: GetCodeOptions): string {
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode('JPromise::javaobject', options.context)

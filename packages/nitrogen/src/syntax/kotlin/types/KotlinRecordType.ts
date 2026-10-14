@@ -2,14 +2,19 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { indent } from '../../../utils.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { RecordType } from '../../types/RecordType.js'
-import type { GetCodeOptions } from '../../types/Type.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
-import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
+import {
+  getJniReferenceCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 /** JNI represents a record as a `java.util.Map` of boxed keys and values. */
 export class KotlinRecordType extends RecordType implements KotlinType {
   override readonly keyType: KotlinType
   override readonly valueType: KotlinType
+  readonly jniValueKind = 'wrapper'
 
   constructor(readonly type: RecordType) {
     const keyType = wrapKotlinType(type.keyType)
@@ -19,30 +24,48 @@ export class KotlinRecordType extends RecordType implements KotlinType {
     this.valueType = valueType
   }
 
-  get boxed(): KotlinType {
-    return this
-  }
   get needsKotlinConversion(): boolean {
     return (
       this.keyType.needsKotlinConversion || this.valueType.needsKotlinConversion
     )
   }
   private get jniKeyType(): string {
-    return this.keyType.boxed.getCode('c++', { context: 'type-argument' })
+    return this.keyType.getCode('c++', {
+      context: 'type-argument',
+      boxed: true,
+    })
   }
   private get jniValueType(): string {
-    return this.valueType.boxed.getCode('c++', { context: 'type-argument' })
+    return this.valueType.getCode('c++', {
+      context: 'type-argument',
+      boxed: true,
+    })
   }
 
-  fromKotlin(value: string): string {
-    return value
+  convert(value: string, conversion: KotlinConversion): string {
+    switch (conversion.in) {
+      case 'kotlin':
+        // Kotlin passes its public Map through JNI without converting entries.
+        return value
+      case 'c++':
+        switch (conversion.from) {
+          case 'c++':
+            return this.getCppToJniCode(value)
+          case 'kotlin':
+            return this.getJniToCppCode(value)
+        }
+    }
   }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
-    const jniKey = this.keyType.boxed.fromCpp('__entry.first')
-    const jniValue = this.valueType.boxed.fromCpp('__entry.second')
+
+  private getCppToJniCode(value: string): string {
+    const boxedConversion: KotlinConversion = {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'c++',
+      boxed: true,
+    }
+    const jniKey = this.keyType.convert('__entry.first', boxedConversion)
+    const jniValue = this.valueType.convert('__entry.second', boxedConversion)
     const javaMapType = `jni::JMap<${this.jniKeyType}, ${this.jniValueType}>`
     const javaHashMapType = `jni::JHashMap<${this.jniKeyType}, ${this.jniValueType}>`
     return `
@@ -55,9 +78,16 @@ export class KotlinRecordType extends RecordType implements KotlinType {
 }()
 `.trim()
   }
-  toCpp(value: string): string {
-    const cppKey = this.keyType.boxed.toCpp('__entry.first')
-    const cppValue = this.valueType.boxed.toCpp('__entry.second')
+
+  private getJniToCppCode(value: string): string {
+    const boxedConversion: KotlinConversion = {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'c++',
+      boxed: true,
+    }
+    const cppKey = this.keyType.convert('__entry.first', boxedConversion)
+    const cppValue = this.valueType.convert('__entry.second', boxedConversion)
     const cxxType = this.type.getCode('c++', { context: 'value' })
     return `
 [&]() {
@@ -70,11 +100,8 @@ export class KotlinRecordType extends RecordType implements KotlinType {
 }()
 `.trim()
   }
-  dereferenceToJObject(value: string): string {
-    return `*${value}`
-  }
 
-  override getCode(language: Language, options: GetCodeOptions): string {
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
     switch (language) {
       case 'c++': {
         const mapType = `jni::JMap<${this.jniKeyType}, ${this.jniValueType}>`

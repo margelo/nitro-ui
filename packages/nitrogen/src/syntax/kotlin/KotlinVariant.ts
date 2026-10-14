@@ -43,7 +43,11 @@ val is${innerName}: Boolean
     const innerName = capitalizeName(label)
     const optional = new OptionalType(publicType)
     const optionalType = optional.getCode('kotlin', { context: 'return' })
-    const publicValue = type.toKotlin('value')
+    const publicValue = type.convert('value', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'kotlin',
+    })
     return `
 fun as${innerName}OrNull(): ${optionalType} {
   val value = (this as? ${innerName})?.value ?: return null
@@ -60,14 +64,22 @@ fun as${innerName}OrNull(): ${optionalType} {
   })
   const matchCases = variant.kotlinCases.map(({ label, type }) => {
     const innerName = capitalizeName(label)
-    const publicValue = type.toKotlin('value')
+    const publicValue = type.convert('value', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'kotlin',
+    })
     return `
 is ${innerName} -> ${label}(${publicValue})
     `.trim()
   })
   const asCases = variant.kotlinCases.map(({ label, type }) => {
     const innerName = capitalizeName(label)
-    const publicValue = type.toKotlin('value')
+    const publicValue = type.convert('value', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'kotlin',
+    })
     return `
 is ${innerName} -> (${publicValue}) as? T
     `.trim()
@@ -76,7 +88,11 @@ is ${innerName} -> (${publicValue}) as? T
   const createFunctions = variant.kotlinCases.map(({ label, type }) => {
     const innerName = capitalizeName(label)
     const valueType = type.getCode('kotlin', { context: 'parameter' })
-    const publicValue = type.toKotlin('value')
+    const publicValue = type.convert('value', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'kotlin',
+    })
     return `
 @JvmStatic
 @DoNotStrip
@@ -148,13 +164,21 @@ jni::local_ref<${jniName}> ${jniName}::create_${i}(${jniType} value) {
     `.trim()
   })
   const variantCases = variant.kotlinCases.map(({ type }, i) => {
-    const jniValue = type.fromCpp(`std::get<${i}>(variant)`)
+    const jniValue = type.convert(`std::get<${i}>(variant)`, {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'c++',
+    })
     return `case ${i}: return create_${i}(${jniValue});`
   })
   const cppGetIfs = variant.kotlinCases.map(({ label, publicType, type }) => {
     const innerName = capitalizeName(label)
     const cppType = publicType.getCode('c++', { context: 'value' })
-    const cppValue = type.toCpp('jniValue')
+    const cppValue = type.convert('jniValue', {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'c++',
+    })
     return `
 if (isInstanceOf(${namespace}::${innerName}::javaClassStatic())) {
   // It's a \`${cppType}\`

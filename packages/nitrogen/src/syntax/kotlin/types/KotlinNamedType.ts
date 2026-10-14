@@ -1,36 +1,25 @@
 import { NamedWrappingType } from '../../types/NamedWrappingType.js'
-import type { KotlinType } from './KotlinType.js'
+import type {
+  JniValueKind,
+  KotlinConversion,
+  KotlinType,
+} from './KotlinType.js'
 
 export class KotlinNamedType
   extends NamedWrappingType<KotlinType>
   implements KotlinType
 {
-  get boxed(): KotlinType {
-    return this.type.boxed
-  }
-  get jniPrimitiveArrayType(): string | undefined {
-    return this.type.jniPrimitiveArrayType
-  }
-  get needsKotlinConversion(): boolean {
-    return this.type.needsKotlinConversion
+  get jniValueKind(): JniValueKind {
+    return this.type.jniValueKind
   }
   get fromCppReturnType(): string | undefined {
     return this.type.fromCppReturnType
   }
+  get needsKotlinConversion(): boolean {
+    return this.type.needsKotlinConversion
+  }
 
-  fromKotlin(value: string): string {
-    return this.type.fromKotlin(value)
-  }
-  toKotlin(value: string): string {
-    return this.type.toKotlin(value)
-  }
-  fromCpp(value: string): string {
-    return this.type.fromCpp(value)
-  }
-  toCpp(value: string): string {
-    return this.type.toCpp(value)
-  }
-  dereferenceToJObject(value: string): string {
-    return this.type.dereferenceToJObject(value)
+  convert(value: string, conversion: KotlinConversion): string {
+    return this.type.convert(value, conversion)
   }
 }

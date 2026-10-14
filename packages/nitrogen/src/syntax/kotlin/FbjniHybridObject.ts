@@ -255,12 +255,18 @@ function getFbjniMethodForwardImplementation(
     .join(', ')
   const cxxSignature = `${returnType}(${paramsTypes})`
 
-  const paramsForward = parameters.map((p) => p.type.fromCpp(p.name))
+  const paramsForward = parameters.map((p) =>
+    p.type.convert(p.name, { from: 'c++', to: 'kotlin', in: 'c++' })
+  )
   paramsForward.unshift('_javaPart') // <-- first param is always Java `this`
 
   let body: string
   if (returnJNI.kind !== 'void') {
-    const cppResult = returnJNI.toCpp('__result')
+    const cppResult = returnJNI.convert('__result', {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'c++',
+    })
     // return something - we need to parse it
     body = `
 static const auto method = _javaPart->javaClassStatic()->getMethod<${cxxSignature}>("${methodName}");

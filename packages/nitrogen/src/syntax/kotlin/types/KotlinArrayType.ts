@@ -2,12 +2,17 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { indent } from '../../../utils.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
-import type { GetCodeOptions } from '../../types/Type.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
-import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
+import {
+  getJniReferenceCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 export class KotlinArrayType extends ArrayType implements KotlinType {
   override readonly itemType: KotlinType
+  readonly jniValueKind = 'wrapper'
 
   constructor(readonly type: ArrayType) {
     const itemType = wrapKotlinType(type.itemType)
@@ -15,37 +20,50 @@ export class KotlinArrayType extends ArrayType implements KotlinType {
     this.itemType = itemType
   }
 
-  get boxed(): KotlinType {
-    return this
-  }
   get needsKotlinConversion(): boolean {
     return this.itemType.needsKotlinConversion
   }
+  /** fbjni arrays of JNI primitives copy whole regions instead of single elements. */
+  private get jniPrimitiveArrayType(): string | undefined {
+    switch (this.itemType.kind) {
+      case 'number':
+        return 'jni::JArrayDouble'
+      case 'boolean':
+        return 'jni::JArrayBoolean'
+      case 'int64':
+      case 'uint64':
+        // ULong is reinterpreted as Long.
+        return 'jni::JArrayLong'
+      default:
+        return undefined
+    }
+  }
   get jniArrayType(): string {
     const itemType = this.itemType.getCode('c++', { context: 'type-argument' })
-    return (
-      this.itemType.jniPrimitiveArrayType ?? `jni::JArrayClass<${itemType}>`
-    )
+    return this.jniPrimitiveArrayType ?? `jni::JArrayClass<${itemType}>`
   }
 
-  fromKotlin(value: string): string {
-    if (this.needsKotlinConversion) {
-      const item = this.itemType.fromKotlin(`${value}[i]`)
-      return `Array(${value}.size) { i -> ${item} }`
+  convert(value: string, conversion: KotlinConversion): string {
+    switch (conversion.in) {
+      case 'kotlin': {
+        if (!this.needsKotlinConversion) return value
+        const item = this.itemType.convert(`${value}[i]`, conversion)
+        return `Array(${value}.size) { i -> ${item} }`
+      }
+      case 'c++':
+        switch (conversion.from) {
+          case 'c++':
+            return this.getCppToJniCode(value)
+          case 'kotlin':
+            return this.getJniToCppCode(value)
+        }
     }
-    return value
   }
-  toKotlin(value: string): string {
-    if (this.needsKotlinConversion) {
-      const item = this.itemType.toKotlin(`${value}[i]`)
-      return `Array(${value}.size) { i -> ${item} }`
-    }
-    return value
-  }
-  fromCpp(value: string): string {
+
+  private getCppToJniCode(value: string): string {
     const arrayType = this.jniArrayType
     const arrayReference = this.getCode('c++', { context: 'value' })
-    if (this.itemType.jniPrimitiveArrayType != null) {
+    if (this.jniPrimitiveArrayType != null) {
       // primitive arrays can be constructed more efficiently with region/batch access.
       // no need to iterate through the entire array.
       return `
@@ -64,8 +82,21 @@ export class KotlinArrayType extends ArrayType implements KotlinType {
     //  an invalid self-referential `auto`-type deduction).
     // `auto&&` is a forwarding reference so it binds to both const and
     // non-const inputs across nesting levels.
-    const jniElement = this.itemType.fromCpp('__element')
-    const jniObject = this.itemType.dereferenceToJObject('__elementJni')
+    const jniElement = this.itemType.convert('__element', {
+      from: 'c++',
+      to: 'kotlin',
+      in: 'c++',
+    })
+    let jniObject: string
+    switch (this.itemType.jniValueKind) {
+      case 'pointer':
+        jniObject = '__elementJni.get()'
+        break
+      case 'primitive':
+      case 'wrapper':
+        jniObject = '*__elementJni'
+        break
+    }
     return `
 [&](auto&& __input) {
   size_t __size = __input.size();
@@ -79,11 +110,12 @@ export class KotlinArrayType extends ArrayType implements KotlinType {
 }(${value})
 `.trim()
   }
-  toCpp(value: string): string {
+
+  private getJniToCppCode(value: string): string {
     const itemType = this.type.itemType.getCode('c++', {
       context: 'type-argument',
     })
-    if (this.itemType.jniPrimitiveArrayType != null) {
+    if (this.jniPrimitiveArrayType != null) {
       // primitive arrays can use region/batch access,
       // which we can use to construct the vector directly instead of looping through it.
       return `
@@ -103,7 +135,11 @@ export class KotlinArrayType extends ArrayType implements KotlinType {
     // `auto&&` is a forwarding reference so it binds to both const and
     // non-const inputs across nesting levels (and to JNI `local_ref`s,
     // which expose non-const `getElement(...)`).
-    const cppElement = this.itemType.toCpp('__element')
+    const cppElement = this.itemType.convert('__element', {
+      from: 'kotlin',
+      to: 'c++',
+      in: 'c++',
+    })
     return `
 [&](auto&& __input) {
   size_t __size = __input->size();
@@ -117,11 +153,8 @@ export class KotlinArrayType extends ArrayType implements KotlinType {
 }(${value})
 `.trim()
   }
-  dereferenceToJObject(value: string): string {
-    return `*${value}`
-  }
 
-  override getCode(language: Language, options: GetCodeOptions): string {
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(this.jniArrayType, options.context)

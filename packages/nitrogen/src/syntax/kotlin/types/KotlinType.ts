@@ -1,4 +1,37 @@
-import type { Type, TypeContext } from '../../types/Type.js'
+import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions, Type, TypeContext } from '../../types/Type.js'
+
+export interface GetKotlinCodeOptions extends GetCodeOptions {
+  /**
+   * Renders the object JNI requires in optionals, records, promise results
+   * and callback results. Only primitives box, e.g. `double` as `jni::JDouble`.
+   */
+  boxed?: boolean
+}
+
+/** A conversion of a value across JNI, written in either language. */
+export type KotlinConversion = (
+  | { from: 'c++'; to: 'kotlin' }
+  | { from: 'kotlin'; to: 'c++' }
+) & {
+  /**
+   * The language the conversion is written in. In C++, it converts between the
+   * C++ value and its fbjni representation. In Kotlin, it converts between the
+   * public Kotlin value and the Kotlin type JNI uses.
+   */
+  in: 'c++' | 'kotlin'
+  /** Whether the fbjni side holds the boxed object, see `GetKotlinCodeOptions`. */
+  boxed?: boolean
+}
+
+/**
+ * How fbjni holds a value of a type, e.g. as an array element:
+ * - `primitive`: a JNI primitive such as `double`.
+ * - `wrapper`: a `jni::JavaClass` such as `jni::JString`. References give it with `*ref`.
+ * - `pointer`: a raw `javaobject` pointer such as `JArrayBuffer::javaobject`.
+ *   References give it with `ref.get()`.
+ */
+export type JniValueKind = 'primitive' | 'wrapper' | 'pointer'
 
 /**
  * A Kotlin representation that crosses JNI.
@@ -14,33 +47,17 @@ import type { Type, TypeContext } from '../../types/Type.js'
  * the original type provides its C++ declarations.
  */
 export interface KotlinType extends Type {
+  readonly jniValueKind: JniValueKind
   /**
-   * The representation used where JNI requires objects: optionals, records,
-   * promise results and callback results. Primitives box themselves, e.g. `jni::JDouble`.
-   */
-  readonly boxed: KotlinType
-  /**
-   * The fbjni primitive array holding this type, e.g. `jni::JArrayDouble`.
-   * Arrays of other types use `jni::JArrayClass<T>`.
-   */
-  readonly jniPrimitiveArrayType?: string
-  /**
-   * The fbjni type a native method returns for a `fromCpp()` result,
+   * The fbjni type a native method returns for a value converted from C++,
    * if it is not `getCode('c++', { context: 'return' })`.
    */
   readonly fromCppReturnType?: string
   /** Whether the public Kotlin API needs conversion to this representation. */
   readonly needsKotlinConversion: boolean
-  /** Converts a public Kotlin value to this representation, in Kotlin. */
-  fromKotlin(value: string): string
-  /** Converts this representation to the public Kotlin value, in Kotlin. */
-  toKotlin(value: string): string
-  /** Converts a C++ value to this JNI representation, in C++. */
-  fromCpp(value: string): string
-  /** Converts this JNI representation to its C++ value, in C++. */
-  toCpp(value: string): string
-  /** Dereferences a JNI reference of this type to the object it holds. */
-  dereferenceToJObject(value: string): string
+  getCode(language: Language, options: GetKotlinCodeOptions): string
+  /** Converts `value` across JNI, see `KotlinConversion`. */
+  convert(value: string, conversion: KotlinConversion): string
 }
 
 /** Renders an fbjni object reference for the context it is used in. */
@@ -58,5 +75,30 @@ export function getJniReferenceCode(
     case 'property':
     case 'type-argument':
       return jniType
+  }
+}
+
+/** Renders a JNI primitive, or the object that boxes it, e.g. `jni::JDouble`. */
+export function getJniPrimitiveCode(
+  jniType: string,
+  boxedType: string,
+  { context, boxed }: GetKotlinCodeOptions
+): string {
+  if (boxed === true) return getJniReferenceCode(boxedType, context)
+  return jniType
+}
+
+/** Boxes or unboxes a JNI primitive in C++ where JNI requires an object. */
+export function convertJniPrimitive(
+  value: string,
+  { from, in: language, boxed }: KotlinConversion,
+  boxedType: string
+): string {
+  if (language !== 'c++' || boxed !== true) return value
+  switch (from) {
+    case 'c++':
+      return `${boxedType}::valueOf(${value})`
+    case 'kotlin':
+      return `${value}->value()`
   }
 }

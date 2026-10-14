@@ -1,7 +1,11 @@
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import type { GetCodeOptions, Type } from '../../types/Type.js'
-import type { KotlinType } from './KotlinType.js'
+import type {
+  JniValueKind,
+  KotlinConversion,
+  KotlinType,
+} from './KotlinType.js'
 
 /**
  * A type without a JNI representation yet, such as `AnyJSON` or tuples.
@@ -21,23 +25,11 @@ export class KotlinUnsupportedType implements KotlinType {
   get isEquatable() {
     return this.type.isEquatable
   }
-  get boxed(): KotlinType {
-    return this
+  get jniValueKind(): JniValueKind {
+    return this.throwUnsupported()
   }
 
-  fromKotlin(_value: string): string {
-    return this.throwUnsupported()
-  }
-  toKotlin(_value: string): string {
-    return this.throwUnsupported()
-  }
-  fromCpp(_value: string): string {
-    return this.throwUnsupported()
-  }
-  toCpp(_value: string): string {
-    return this.throwUnsupported()
-  }
-  dereferenceToJObject(_value: string): string {
+  convert(_value: string, _conversion: KotlinConversion): string {
     return this.throwUnsupported()
   }
 

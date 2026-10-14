@@ -1,38 +1,37 @@
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { DateType } from '../../types/DateType.js'
-import type { GetCodeOptions } from '../../types/Type.js'
-import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
+import {
+  getJniReferenceCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 export class KotlinDateType extends DateType implements KotlinType {
+  readonly jniValueKind = 'wrapper'
   readonly needsKotlinConversion = false
 
-  get boxed(): KotlinType {
-    return this
-  }
-
-  fromKotlin(value: string): string {
-    return value
-  }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
-    return `JInstant::fromChrono(${value})`
-  }
-  toCpp(value: string): string {
-    return `${value}->toChrono()`
-  }
-  dereferenceToJObject(value: string): string {
-    return `*${value}`
-  }
-
-  override getCode(language: Language, options: GetCodeOptions): string {
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode('JInstant', options.context)
       default:
         return super.getCode(language, options)
+    }
+  }
+
+  convert(value: string, { from, in: language }: KotlinConversion): string {
+    switch (language) {
+      case 'kotlin':
+        return value
+      case 'c++':
+        switch (from) {
+          case 'c++':
+            return `JInstant::fromChrono(${value})`
+          case 'kotlin':
+            return `${value}->toChrono()`
+        }
     }
   }
 

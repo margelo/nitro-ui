@@ -7,7 +7,12 @@ import {
 import { createKotlinCallback } from '../KotlinCallback.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
 import { KotlinNamedType } from './KotlinNamedType.js'
-import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
+import {
+  getJniReferenceCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 /**
  * JNI represents a callback as a Kotlin `fun interface`.
@@ -16,6 +21,7 @@ import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
 export class KotlinCallbackType extends CallbackType implements KotlinType {
   override readonly returnType: KotlinType
   override readonly parameters: KotlinNamedType[]
+  readonly jniValueKind = 'pointer'
   readonly needsKotlinConversion = true
 
   constructor(readonly type: CallbackType) {
@@ -35,23 +41,30 @@ export class KotlinCallbackType extends CallbackType implements KotlinType {
   override get jsName(): string {
     return this.type.jsName
   }
-  get boxed(): KotlinType {
-    return this
-  }
   get jniName(): string {
     return `J${this.specializationName}`
   }
 
-  fromKotlin(value: string): string {
-    return `${this.specializationName}_java(${value})`
+  convert(value: string, { from, in: language }: KotlinConversion): string {
+    switch (language) {
+      case 'kotlin':
+        switch (from) {
+          case 'kotlin':
+            return `${this.specializationName}_java(${value})`
+          case 'c++':
+            return value
+        }
+      case 'c++':
+        switch (from) {
+          case 'c++':
+            return `${this.jniName}_cxx::fromCpp(${value})`
+          case 'kotlin':
+            return this.getJniToCppCode(value)
+        }
+    }
   }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
-    return `${this.jniName}_cxx::fromCpp(${value})`
-  }
-  toCpp(value: string): string {
+
+  private getJniToCppCode(value: string): string {
     const returnType = this.type.returnType.getCode('c++', {
       context: 'return',
     })
@@ -75,14 +88,9 @@ export class KotlinCallbackType extends CallbackType implements KotlinType {
 }()
 `.trim()
   }
-  dereferenceToJObject(value: string): string {
-    // jni::HybridClass references dereference with .get()
-    return `${value}.get()`
-  }
-
   override getCode(
     language: Language,
-    options: GetCallbackCodeOptions
+    options: GetCallbackCodeOptions & GetKotlinCodeOptions
   ): string {
     switch (language) {
       case 'c++':

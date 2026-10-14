@@ -4,7 +4,12 @@ import type { GetCodeOptions, Type } from '../../types/Type.js'
 import { VariantType } from '../../types/VariantType.js'
 import { createKotlinVariant } from '../KotlinVariant.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
-import { getJniReferenceCode, type KotlinType } from './KotlinType.js'
+import {
+  getJniReferenceCode,
+  type GetKotlinCodeOptions,
+  type KotlinConversion,
+  type KotlinType,
+} from './KotlinType.js'
 
 export interface KotlinVariantCase {
   label: string
@@ -17,6 +22,7 @@ export interface KotlinVariantCase {
 export class KotlinVariantType extends VariantType implements KotlinType {
   override readonly variants: KotlinType[]
   readonly kotlinCases: KotlinVariantCase[]
+  readonly jniValueKind = 'wrapper'
   readonly needsKotlinConversion = false
 
   constructor(readonly type: VariantType) {
@@ -31,9 +37,6 @@ export class KotlinVariantType extends VariantType implements KotlinType {
     this.kotlinCases = kotlinCases
   }
 
-  get boxed(): KotlinType {
-    return this
-  }
   /** The sealed class name, derived from the public Kotlin types. */
   get name(): string {
     return this.getAliasName('kotlin')
@@ -42,23 +45,21 @@ export class KotlinVariantType extends VariantType implements KotlinType {
     return `J${this.name}`
   }
 
-  fromKotlin(value: string): string {
-    return value
-  }
-  toKotlin(value: string): string {
-    return value
-  }
-  fromCpp(value: string): string {
-    return `${this.jniName}::fromCpp(${value})`
-  }
-  toCpp(value: string): string {
-    return `${value}->toCpp()`
-  }
-  dereferenceToJObject(value: string): string {
-    return `*${value}`
+  convert(value: string, { from, in: language }: KotlinConversion): string {
+    switch (language) {
+      case 'kotlin':
+        return value
+      case 'c++':
+        switch (from) {
+          case 'c++':
+            return `${this.jniName}::fromCpp(${value})`
+          case 'kotlin':
+            return `${value}->toCpp()`
+        }
+    }
   }
 
-  override getCode(language: Language, options: GetCodeOptions): string {
+  override getCode(language: Language, options: GetKotlinCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(this.jniName, options.context)
