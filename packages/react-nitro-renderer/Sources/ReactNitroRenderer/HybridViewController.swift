@@ -31,8 +31,12 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
     }
   }
 
+  // Created on first access so `viewController.view` isn't loaded at init.
+  // Every read must return the same wrapper so its Yoga node keeps its children.
+  private lazy var rootView = HybridView(view: viewController.view)
+
   var view: any HybridViewSpec {
-    return HybridView(view: viewController.view)
+    return rootView
   }
   
   func present(other: any HybridViewControllerSpec, animated: Bool, completion: any Callback<(), Void>) throws {
