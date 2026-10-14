@@ -12,10 +12,6 @@ final class HybridWindow: HybridWindowSpec {
   }
   
   convenience init(scene: any HybridWindowSceneSpec, rootViewController: any HybridViewControllerSpec) throws {
-    guard let scene = scene as? HybridWindowScene else {
-      throw RuntimeError("The given scene is not of type `HybridWindowScene`!")
-    }
-    
     let window = UIWindow(windowScene: scene.scene)
     window.rootViewController = rootViewController.viewController
     self.init(window: window)
