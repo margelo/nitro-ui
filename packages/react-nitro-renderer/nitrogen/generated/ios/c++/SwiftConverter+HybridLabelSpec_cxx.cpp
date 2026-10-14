@@ -17,7 +17,7 @@ namespace margelo::nitro {
   }
 
   SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>>::SwiftType SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>>::toSwift(const std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>& value) {
-    return SwiftType::fromUnsafe(margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_HybridLabelSpec_(value));
+    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_HybridLabelSpec_(value));
   }
 
 } // namespace margelo::nitro

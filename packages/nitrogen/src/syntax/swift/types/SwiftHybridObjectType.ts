@@ -13,6 +13,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftRetainedPointerType } from './SwiftRetainedPointerType.js'
 
 export class SwiftHybridObjectType
   extends HybridObjectType
@@ -137,8 +138,11 @@ export class SwiftHybridObjectType
         },
       },
     ]
-    const createSignature = `${bridge.strong} ${bridge.create}(void* NON_NULL pointer)`
-    const getSignature = `void* NON_NULL ${bridge.get}(const ${bridge.strong}& value)`
+    const pointer = new SwiftRetainedPointerType(this)
+    const pointerParameterType = pointer.getCode('c++', { context: 'parameter' })
+    const pointerReturnType = pointer.getCode('c++', { context: 'return' })
+    const createSignature = `${bridge.strong} ${bridge.create}(${pointerParameterType} pointer)`
+    const getSignature = `${pointerReturnType} ${bridge.get}(const ${bridge.strong}& value)`
     let createBody: string
     let getBody: string
     let implementationImports: SourceImport[]
@@ -168,11 +172,12 @@ export class SwiftHybridObjectType
         'c++',
         names.HybridTSpecSwift
       )
-      const wrapper = `${this.moduleName}::${names.HybridTSpecCxx}`
-      createBody = `return std::make_shared<${implementation}>(${wrapper}::fromUnsafe(pointer));`
+      const swiftPart = pointer.take('c++', 'pointer')
+      const swiftPartPointer = pointer.retain('c++', 'wrapper->getSwiftPart()')
+      createBody = `return std::make_shared<${implementation}>(${swiftPart});`
       getBody = `auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
 if (!wrapper) throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
-return wrapper->getSwiftPart().toUnsafe();`
+return ${swiftPartPointer};`
       implementationImports = [
         {
           language: 'c++',

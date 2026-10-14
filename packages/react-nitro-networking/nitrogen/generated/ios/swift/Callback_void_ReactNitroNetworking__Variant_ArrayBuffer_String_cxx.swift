@@ -36,9 +36,9 @@ extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx: Ca
     }
   }
   public init(_ closure: @escaping (Variant_ArrayBuffer_String) throws -> Return) {
-    self = bridge.create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(.init { (param0: UnsafeRawPointer?) -> bridge.Result_void in
+    self = bridge.create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(.init { (param0: UnsafeRawPointer!) -> bridge.Result_void in
       do {
-        try closure(param0!.load(as: Variant_ArrayBuffer_String_cxx.self).value)
+        try closure(param0.load(as: Variant_ArrayBuffer_String_cxx.self).value)
         return bridge.Result_void.withValue()
       } catch {
         return bridge.Result_void.withError(error.toCpp())

@@ -17,7 +17,7 @@ namespace margelo::nitro {
   }
 
   SwiftConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>>::SwiftType SwiftConverter<std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>>::toSwift(const std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpec>& value) {
-    return SwiftType::fromUnsafe(margelo::nitro::networking::swift_bridge::get_std__shared_ptr_HybridWebSocketSpec_(value));
+    return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(margelo::nitro::networking::swift_bridge::get_std__shared_ptr_HybridWebSocketSpec_(value));
   }
 
 } // namespace margelo::nitro

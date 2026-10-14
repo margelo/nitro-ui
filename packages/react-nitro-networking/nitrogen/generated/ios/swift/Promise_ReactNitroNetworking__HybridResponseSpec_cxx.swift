@@ -26,9 +26,8 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridResponseSpec)) -> Void) {
-    bridge.listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { (pointer: UnsafeRawPointer?) -> Void in
-      let value = pointer!.load(as: HybridResponseSpec_cxx.self)
-      listener(value.getHybridResponseSpec())
+    bridge.listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(self, .init { (value: UnsafeRawPointer!) -> Void in
+      listener(value.load(as: HybridResponseSpec_cxx.self).getHybridResponseSpec())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {

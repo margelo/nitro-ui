@@ -6,8 +6,11 @@ import { indent } from '../../utils.js'
 import { getSwiftConverter } from './SwiftConverter.js'
 import { getSwiftImports } from './getSwiftImports.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
+import { SwiftBorrowedPointerType } from './types/SwiftBorrowedPointerType.js'
+import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
+import { SwiftPointerType } from './types/SwiftPointerType.js'
 import { SwiftResultType } from './types/SwiftResultType.js'
-import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.js'
+import { SwiftRetainedPointerType } from './types/SwiftRetainedPointerType.js'
 import { SwiftVoidType } from './types/SwiftVoidType.js'
 import type { SwiftType } from './types/SwiftType.js'
 
@@ -16,10 +19,21 @@ export interface SwiftArgument {
   code: string
 }
 
+/** Swift functions exported to C++ take result storage as their last parameter. */
+export const SWIFT_RESULT_STORAGE = '__outResult'
+
+/** A value passed between C++ and a Swift function exported to C++. */
+export interface SwiftBridgeParameter {
+  name: string
+  /** The value's representation in the Swift function's signature. */
+  type: SwiftType
+}
+
 interface SwiftMethodParameter {
   native: Parameter
   swift: Parameter
   type: SwiftType
+  exported: SwiftBridgeParameter
 }
 
 export interface SwiftMethodDefinition {
@@ -38,11 +52,10 @@ export interface SwiftMethodBridge {
 export interface SwiftMethodInfo {
   nativeMethod: Method
   returnType: SwiftType
+  /** How the exported Swift function returns `returnType`. */
+  exportedReturnType: SwiftType
   parameters: SwiftMethodParameter[]
   isThrowing: boolean
-  returnsRetainedObject: boolean
-  needsResultPointer: boolean
-  needsParameterPointers: boolean
   wrapsResult: boolean
   resultType: SwiftResultType
 }
@@ -54,32 +67,40 @@ export function prepareSwiftMethod(
   const returnType = wrapSwiftType(nativeMethod.returnType)
   const parameters = nativeMethod.parameters.map((parameter) => {
     const swiftType = wrapSwiftType(parameter.type)
+    let exportedType: SwiftType
+    if (swiftType.canExportToCpp) {
+      exportedType = swiftType
+    } else {
+      exportedType = new SwiftBorrowedPointerType(swiftType)
+    }
     return {
       native: parameter,
       swift: new Parameter(parameter.name, swiftType),
       type: swiftType,
+      exported: { name: parameter.type.escapedName, type: exportedType },
     }
   })
-  // A throwing class result crosses the boundary as an owned opaque pointer.
-  const returnsRetainedObject = isThrowing && returnType.isReferenceType
-  // Swift cannot import Result<T> while a Swift-native T is incomplete.
-  // Return Result<void> alongside its value buffer; Core constructs Result<T>.
-  const needsResultPointer =
+  let exportedReturnType: SwiftType
+  if (isThrowing && returnType.isReferenceType) {
+    // A throwing class result crosses the boundary as an owned opaque pointer.
+    exportedReturnType = new SwiftRetainedPointerType(returnType)
+  } else if (
     !returnType.canExportToCpp ||
-    (isThrowing && !returnType.canImportFromCpp && !returnsRetainedObject)
-  const needsParameterPointers = parameters.some(
-    (parameter) => !parameter.type.canExportToCpp
-  )
-  const wrapsResult = isThrowing || needsResultPointer || needsParameterPointers
-  let wrappedResultType: SwiftType
-  if (returnsRetainedObject) {
-    wrappedResultType = new SwiftUnsafeVoidPointerType()
-  } else if (needsResultPointer) {
-    wrappedResultType = new SwiftVoidType()
+    (isThrowing && !returnType.canImportFromCpp)
+  ) {
+    // Swift cannot import Result<T> while a Swift-native T is incomplete.
+    // Return Result<void> alongside its value buffer; Core constructs Result<T>.
+    exportedReturnType = new SwiftOutPointerType(returnType)
   } else {
-    wrappedResultType = returnType
+    exportedReturnType = returnType
   }
-  const resultType = new SwiftResultType(wrappedResultType)
+  const exportedTypes = [
+    exportedReturnType,
+    ...parameters.map((parameter) => parameter.exported.type),
+  ]
+  const wrapsResult =
+    isThrowing || exportedTypes.some((type) => type instanceof SwiftPointerType)
+  const resultType = getSwiftResultType(exportedReturnType)
   if (wrapsResult) {
     addKnownType(
       `swift-result:${resultType.getCode('c++', { context: 'value' })}`,
@@ -90,14 +111,31 @@ export function prepareSwiftMethod(
   return {
     nativeMethod: nativeMethod,
     returnType: returnType,
+    exportedReturnType: exportedReturnType,
     parameters: parameters,
     isThrowing: isThrowing,
-    returnsRetainedObject: returnsRetainedObject,
-    needsResultPointer: needsResultPointer,
-    needsParameterPointers: needsParameterPointers,
     wrapsResult: wrapsResult,
     resultType: resultType,
   }
+}
+
+/** The Result returned by a Swift function; storage holds its value instead. */
+export function getSwiftResultType(returnType: SwiftType): SwiftResultType {
+  if (returnType instanceof SwiftOutPointerType) {
+    return new SwiftResultType(new SwiftVoidType())
+  }
+  return new SwiftResultType(returnType)
+}
+
+/** The parameters of a Swift function exported to C++, including result storage. */
+export function getSwiftBridgeParameters(
+  parameters: SwiftBridgeParameter[],
+  returnType: SwiftType
+): SwiftBridgeParameter[] {
+  if (returnType instanceof SwiftOutPointerType) {
+    return [...parameters, { name: SWIFT_RESULT_STORAGE, type: returnType }]
+  }
+  return parameters
 }
 
 interface CppForwarderOptions {
@@ -125,6 +163,56 @@ return ${getSwiftConverter(nativeMethod.returnType)}::fromSwift(__result);
 `.trim()
 }
 
+interface CppToSwiftCallOptions {
+  parameters: SwiftBridgeParameter[]
+  returnType: SwiftType
+  returnsVoid: boolean
+  /** Calls the Swift function, which returns a Result, with its C++ arguments. */
+  getCppInvocation: (args: string[]) => string
+}
+
+/**
+ * C++ code that calls a Swift function and returns its value or throws its error.
+ * Pointer types pass the arguments and result storage around the call.
+ */
+export function createCppToSwiftCall({
+  parameters,
+  returnType,
+  returnsVoid,
+  getCppInvocation,
+}: CppToSwiftCallOptions): string {
+  // Borrowed pointers shadow the values they point to.
+  const cppArguments = parameters.map((parameter) => parameter.name)
+  let cppSwiftInvocation: string
+  if (returnType instanceof SwiftOutPointerType) {
+    const cppStorageArguments = [...cppArguments, SWIFT_RESULT_STORAGE]
+    cppSwiftInvocation = returnType.tryAllocate(
+      SWIFT_RESULT_STORAGE,
+      getCppInvocation(cppStorageArguments)
+    )
+  } else {
+    cppSwiftInvocation = getCppInvocation(cppArguments)
+  }
+  for (const { name, type } of parameters.toReversed()) {
+    if (type instanceof SwiftBorrowedPointerType) {
+      cppSwiftInvocation = type.tryBorrow(name, name, cppSwiftInvocation)
+    }
+  }
+  let cppReturnCode = ''
+  if (returnType instanceof SwiftRetainedPointerType) {
+    cppReturnCode = `return ${returnType.take('c++', '__result.value()')};`
+  } else if (!returnsVoid) {
+    cppReturnCode = 'return std::move(__result.value());'
+  }
+  return `
+auto __result = ${cppSwiftInvocation};
+if (__result.hasError()) [[unlikely]] {
+  std::rethrow_exception(__result.error());
+}
+${cppReturnCode}
+`.trim()
+}
+
 interface CppBridgeBodyOptions {
   callable: SwiftMethodInfo
   getCppInvocation: (args: string[]) => string
@@ -134,88 +222,77 @@ export function createCppBridgeBody({
   callable,
   getCppInvocation,
 }: CppBridgeBodyOptions): string {
-  const parameters = callable.parameters
-  const swiftResultType = callable.returnType
-  const resultType = callable.resultType
-  const needsResultPointer = callable.needsResultPointer
-  const needsParameterPointers = callable.needsParameterPointers
-  const returnsRetainedObject = callable.returnsRetainedObject
-  const wrapsResult = callable.wrapsResult
-  const returnsVoid = callable.nativeMethod.returnType.kind === 'void'
-  const cppArguments = parameters.map((parameter) => {
-    if (!parameter.type.canExportToCpp) {
-      return `__${parameter.native.type.escapedName}Pointer`
-    }
-    return parameter.native.type.escapedName
+  const parameters = callable.parameters.map((parameter) => parameter.exported)
+  if (!callable.wrapsResult) {
+    const cppArguments = parameters.map((parameter) => parameter.name)
+    return `
+return ${getCppInvocation(cppArguments)};
+`.trim()
+  }
+  return createCppToSwiftCall({
+    parameters: parameters,
+    returnType: callable.exportedReturnType,
+    returnsVoid: callable.nativeMethod.returnType.kind === 'void',
+    getCppInvocation: getCppInvocation,
   })
-  if (needsResultPointer) cppArguments.push('__outResult')
-  let cppSwiftInvocation = getCppInvocation(cppArguments)
-  if (needsResultPointer) {
-    cppSwiftInvocation = `
-withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>([&](void* __outResult) {
-  return ${cppSwiftInvocation};
-})
+}
+
+interface SwiftResultBodyOptions {
+  /** The Swift call that produces the value. */
+  invocation: string
+  returnType: SwiftType
+  /** The Swift name of the Result returned to C++. */
+  resultType: string
+  returnsVoid: boolean
+}
+
+/**
+ * Swift statements that return the value of `invocation` to C++ as a Result,
+ * initializing the storage pointer when the value is returned through storage.
+ */
+export function createSwiftResultBody({
+  invocation,
+  returnType,
+  resultType,
+  returnsVoid,
+}: SwiftResultBodyOptions): string {
+  if (returnsVoid) {
+    return `
+${invocation}
+return ${resultType}.withValue()
 `.trim()
   }
-  let cppMethodBody: string
-  const cppResultAccess = needsParameterPointers ? '__result->' : '__result.'
-  if (needsParameterPointers) {
-    let cppResultType: string
-    if (needsResultPointer) {
-      cppResultType = `Result<${swiftResultType.getCode('c++', { context: 'type-argument' })}>`
-    } else {
-      cppResultType = resultType.getCode('c++', { context: 'value' })
-    }
-    let cppBorrowedInvocation = `
-__result.emplace(${cppSwiftInvocation});
-`.trim()
-    for (const parameter of [...parameters].reverse()) {
-      if (!parameter.type.canExportToCpp) {
-        // Do not unwind C++ exceptions through Swift's borrowed pointer scopes.
-        cppBorrowedInvocation = `
-NitroModulesAppleSwift::withSwiftValue(${parameter.native.type.escapedName}, [&](const void* __${parameter.native.type.escapedName}Pointer) {
-  try {
-    ${indent(cppBorrowedInvocation, '    ')}
-  } catch (...) {
-    __result.emplace(${cppResultType}::withError(std::current_exception()));
-  }
-});
-`.trim()
-      }
-    }
-    cppMethodBody = `
-std::optional<${cppResultType}> __result;
-${cppBorrowedInvocation}
-`.trim()
-  } else if (wrapsResult) {
-    cppMethodBody = `
-auto __result = ${cppSwiftInvocation};
-`.trim()
-  } else {
-    cppMethodBody = `
-return ${cppSwiftInvocation};
+  const swiftValue = returnType.fromSwift('value')
+  if (returnType instanceof SwiftOutPointerType) {
+    const initializeCode = returnType.initialize(
+      'swift',
+      SWIFT_RESULT_STORAGE,
+      swiftValue
+    )
+    return `
+let value = ${invocation}
+${initializeCode}
+return ${resultType}.withValue()
 `.trim()
   }
-  if (wrapsResult) {
-    cppMethodBody = `
-${cppMethodBody}
-if (${cppResultAccess}hasError()) [[unlikely]] {
-  std::rethrow_exception(${cppResultAccess}error());
+  return `
+let value = ${invocation}
+return ${resultType}.withValue(${swiftValue})
+`.trim()
+}
+
+/** Swift catches errors from `body` and returns them to C++ in a Result. */
+export function createSwiftCatchBody(body: string, resultType: string): string {
+  const swiftCatchBody = `
+return ${resultType}.withError(error.toCpp())
+`.trim()
+  return `
+do {
+  ${indent(body, '  ')}
+} catch {
+  ${indent(swiftCatchBody, '  ')}
 }
 `.trim()
-    if (returnsRetainedObject) {
-      cppMethodBody = `
-${cppMethodBody}
-return ${swiftResultType.getCode('c++', { context: 'value' })}::fromUnsafe(${cppResultAccess}value());
-`.trim()
-    } else if (!returnsVoid) {
-      cppMethodBody = `
-${cppMethodBody}
-return std::move(${cppResultAccess}value());
-`.trim()
-    }
-  }
-  return cppMethodBody
 }
 
 interface SwiftEndpointOptions {
@@ -234,98 +311,51 @@ export function createSwiftEndpoint({
   callable,
   getSwiftInvocation,
 }: SwiftEndpointOptions): SwiftEndpoint {
-  const parameters = callable.parameters
-  const swiftResultType = callable.returnType
-  const needsResultPointer = callable.needsResultPointer
-  const returnsRetainedObject = callable.returnsRetainedObject
-  const wrapsResult = callable.wrapsResult
+  const exportedReturnType = callable.exportedReturnType
   const returnsVoid = callable.nativeMethod.returnType.kind === 'void'
-  const isThrowing = callable.isThrowing
-  const cppResultAlias = callable.resultType.specializationName
-  const exportedParameters = parameters.map((parameter) => {
-    if (!parameter.type.canExportToCpp) {
-      return new Parameter(
-        parameter.native.name,
-        new SwiftUnsafeVoidPointerType(false)
-      )
-    }
-    return parameter.swift
-  })
-  if (needsResultPointer) {
-    exportedParameters.push(
-      new Parameter('__outResult', new SwiftUnsafeVoidPointerType(), {
-        generated: true,
-      })
-    )
-  }
-  const swiftArguments = parameters.map((parameter) => {
-    let swiftArgument = parameter.native.type.escapedName
-    if (!parameter.type.canExportToCpp) {
-      swiftArgument = `${swiftArgument}.load(as: ${parameter.type.getCode('swift', { context: 'type-argument' })}.self)`
+  const bridgeParameters = getSwiftBridgeParameters(
+    callable.parameters.map((parameter) => parameter.exported),
+    exportedReturnType
+  )
+  const exportedParameters = bridgeParameters.map(
+    ({ name, type }) => new Parameter(name, type, { generated: true })
+  )
+  const swiftArguments = callable.parameters.map(({ native, exported }) => ({
+    name: native.name,
+    code: exported.type.toSwift(exported.name),
+  }))
+  const swiftInvocation = getSwiftInvocation(swiftArguments)
+  if (!callable.wrapsResult) {
+    let swiftMethodBody = swiftInvocation
+    if (!returnsVoid) {
+      swiftMethodBody = `
+let value = ${swiftInvocation}
+return ${exportedReturnType.fromSwift('value')}
+`.trim()
     }
     return {
-      name: parameter.native.name,
-      code: parameter.type.toSwift(swiftArgument),
+      parameters: exportedParameters,
+      returnType: exportedReturnType,
+      body: swiftMethodBody,
     }
+  }
+  const swiftResultType = `bridge.${callable.resultType.specializationName}`
+  let swiftMethodBody = createSwiftResultBody({
+    invocation: swiftInvocation,
+    returnType: exportedReturnType,
+    resultType: swiftResultType,
+    returnsVoid: returnsVoid,
   })
-  const swiftInvocation = getSwiftInvocation(swiftArguments)
-  let swiftMethodBody = swiftInvocation
-  if (!returnsVoid) {
-    let swiftConvertedResult = swiftResultType.fromSwift('value')
-    if (returnsRetainedObject) swiftConvertedResult += '.toUnsafe()'
-    swiftMethodBody = `
-let value = ${swiftInvocation}
-`.trim()
-    if (needsResultPointer) {
-      swiftMethodBody = `
-${swiftMethodBody}
-__outResult.assumingMemoryBound(to: ${swiftResultType.getCode('swift', { context: 'type-argument' })}.self).initialize(to: ${swiftConvertedResult})
-`.trim()
-    } else if (wrapsResult) {
-      swiftMethodBody = `
-${swiftMethodBody}
-return bridge.${cppResultAlias}.withValue(${swiftConvertedResult})
-`.trim()
-    } else {
-      swiftMethodBody = `
-${swiftMethodBody}
-return ${swiftConvertedResult}
-`.trim()
-    }
-  }
-  if (wrapsResult) {
-    if (returnsVoid || needsResultPointer) {
-      swiftMethodBody = `
-${swiftMethodBody}
-return bridge.${cppResultAlias}.withValue()
-`.trim()
-    }
-  }
-  if (isThrowing) {
-    const swiftCatchBody = `
-return bridge.${cppResultAlias}.withError(error.toCpp())
-`.trim()
-    swiftMethodBody = `
-do {
-  ${indent(swiftMethodBody, '  ')}
-} catch {
-  ${indent(swiftCatchBody, '  ')}
-}
-`.trim()
-  }
-  let exportedReturnType: SwiftType
-  if (wrapsResult) {
-    exportedReturnType = new SwiftResultType(
-      callable.resultType.payload,
-      callable.resultType.sourceConfig,
-      'bridge'
-    )
-  } else {
-    exportedReturnType = swiftResultType
+  if (callable.isThrowing) {
+    swiftMethodBody = createSwiftCatchBody(swiftMethodBody, swiftResultType)
   }
   return {
     parameters: exportedParameters,
-    returnType: exportedReturnType,
+    returnType: new SwiftResultType(
+      callable.resultType.payload,
+      callable.resultType.sourceConfig,
+      'bridge'
+    ),
     body: swiftMethodBody,
   }
 }
@@ -333,9 +363,10 @@ do {
 export function getSwiftMethodImports(
   callable: SwiftMethodInfo
 ): SourceImport<'swift'>[] {
-  const publicSwiftTypes = callable.parameters
-    .filter((parameter) => parameter.type.canExportToCpp)
-    .map((parameter) => parameter.type)
+  // Pointer types need no imports, only their pointees do.
+  const publicSwiftTypes = callable.parameters.map(
+    (parameter) => parameter.exported.type
+  )
   if (callable.wrapsResult) {
     publicSwiftTypes.push(callable.resultType)
   } else {

@@ -19,7 +19,7 @@
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include "JSIConverter+Variant_ArrayBuffer_String.hpp"
 #include "SwiftConverter+Variant_ArrayBuffer_String.hpp"
-#include <optional>
+#include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <exception>
 #include "HybridWebSocketSpecSwift.hpp"
 
@@ -46,7 +46,9 @@ namespace margelo::nitro::networking::swift_bridge {
 
   void listen_Promise_ReactNitroNetworking__HybridResponseSpec_cxx(const Promise_ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const ReactNitroNetworking::HybridResponseSpec_cxx& value) {
-      NitroModulesAppleSwift::withSwiftValue(value, listener);
+      NitroModulesAppleSwift::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
     });
   }
 
@@ -72,7 +74,9 @@ namespace margelo::nitro::networking::swift_bridge {
 
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const swift::String& value) {
-      NitroModulesAppleSwift::withSwiftValue(value, listener);
+      NitroModulesAppleSwift::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
     });
   }
 
@@ -113,16 +117,11 @@ namespace margelo::nitro::networking::swift_bridge {
 
   Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx create_Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
     return Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx::make([closure = std::move(closure)](const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& param0) -> void {
-      std::optional<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>> __result;
-      NitroModulesAppleSwift::withSwiftValue(param0, [&](const void* param0) {
-        try {
-          __result.emplace(closure(param0));
-        } catch (...) {
-          __result.emplace(Result<void, margelo::nitro::networking::swift_bridge::ResultTag>::withError(std::current_exception()));
-        }
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
       });
-      if (__result->hasError()) [[unlikely]] {
-        std::rethrow_exception(__result->error());
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
       }
     });
   }
