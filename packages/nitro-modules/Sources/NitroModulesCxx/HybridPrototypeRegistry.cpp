@@ -33,7 +33,7 @@ jsi::Function HybridPrototypeRegistry::getHybridClass(jsi::Runtime& runtime, con
   if (entry == registry.end()) {
     throw jsi::JSError(runtime, "HybridClass \"" + name + "\" is not registered. Regenerate Nitrogen bindings and rebuild the native app.");
   }
-  return entry->second->getConstructor(runtime);
+  return entry->second->getOrCreateJSClass(runtime).constructor.getFunction(runtime);
 }
 
 bool HybridPrototypeRegistry::hasHybridObject(const std::string& name) {

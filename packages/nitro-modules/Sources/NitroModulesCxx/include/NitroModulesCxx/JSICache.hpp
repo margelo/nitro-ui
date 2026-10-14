@@ -8,6 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/BorrowingReference.hpp>
+#include <NitroModulesCxx/JSClass.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/WeakReference.hpp>
 #include <jsi/jsi.h>
@@ -22,12 +23,6 @@ namespace margelo::nitro {
 using namespace facebook;
 
 class JSICacheReference;
-
-/** Both JavaScript objects materialized from one Prototype in this Runtime. */
-struct PrototypeObjects final {
-  jsi::Object prototype;
-  jsi::Function constructor;
-};
 
 /**
  * A `JSICache` can safely store `jsi::Value` instances (e.g. `jsi::Object` or
@@ -72,9 +67,9 @@ private:
   std::vector<WeakReference<jsi::WeakObject>> _weakObjectCache;
   std::vector<WeakReference<jsi::PropNameID>> _propNameIDCache;
   std::vector<WeakReference<jsi::ArrayBuffer>> _arrayBufferCache;
-  // Own the constructor and instance prototype together. These handles never escape
-  // the cache; Prototype returns owned clones, so no external borrowers need invalidation.
-  std::unordered_map<std::type_index, PrototypeObjects> _prototypeCache;
+  // Own the constructor and instance prototype together until Runtime teardown.
+  // Callers borrow an entry on the Runtime's thread and clone the handle they need.
+  std::unordered_map<std::type_index, JSClass> _classesCache;
 
 private:
   static inline std::unordered_map<jsi::Runtime*, std::weak_ptr<JSICache>> _globalCache;
@@ -94,13 +89,13 @@ public:
   }
 
 public:
-  const PrototypeObjects* NULLABLE getPrototype(const std::type_index& type) const {
-    auto entry = _strongCache->_prototypeCache.find(type);
-    return entry == _strongCache->_prototypeCache.end() ? nullptr : &entry->second;
+  const JSClass* NULLABLE getClass(const std::type_index& type) const {
+    auto entry = _strongCache->_classesCache.find(type);
+    return entry == _strongCache->_classesCache.end() ? nullptr : &entry->second;
   }
 
-  const PrototypeObjects& setPrototype(const std::type_index& type, PrototypeObjects&& objects) {
-    auto entry = _strongCache->_prototypeCache.try_emplace(type, std::move(objects));
+  const JSClass& setClass(const std::type_index& type, JSClass&& jsClass) {
+    auto entry = _strongCache->_classesCache.try_emplace(type, std::move(jsClass));
     return entry.first->second;
   }
 

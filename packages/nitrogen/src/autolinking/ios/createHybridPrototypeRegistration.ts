@@ -17,6 +17,7 @@ export function createHybridPrototypeRegistration(
   switch (spec.language) {
     case 'swift':
       provider = names.HybridTSpecSwift
+      // This module's Swift bridge provider is generated beside its autolinking file.
       header = { name: `${provider}.hpp`, space: 'user' }
       break
     case 'c++':

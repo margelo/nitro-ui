@@ -8,6 +8,7 @@
 #pragma once
 
 #include <NitroModulesCxx/HybridFunction.hpp>
+#include <NitroModulesCxx/JSClass.hpp>
 #include <memory>
 #include <optional>
 #include <string>
@@ -24,8 +25,6 @@ using namespace facebook;
  * or used as a cache-key.
  */
 using NativeInstanceId = std::type_index;
-
-struct PrototypeObjects;
 
 /**
  * Represents a JS `Prototype`'s structure.
@@ -57,8 +56,6 @@ private:
   Prototype(std::string name, const NativeInstanceId& typeId, const std::shared_ptr<const Prototype>& base)
       : _name(std::move(name)), _instanceTypeId(typeId), _base(base) {}
 
-  const PrototypeObjects& getOrCreateObjects(jsi::Runtime& runtime) const;
-
 public:
   // Descriptors own potentially large member maps. Share their immutable pointer instead.
   Prototype(const Prototype&) = delete;
@@ -74,11 +71,12 @@ public:
     return prototype;
   }
 
-  /** Materialize this type's JavaScript prototype as the Value expected by Object::create, cached per Runtime. */
-  jsi::Value getObject(jsi::Runtime& runtime) const;
-
-  /** Return this type's constructor function, including its static methods. */
-  jsi::Function getConstructor(jsi::Runtime& runtime) const;
+  /**
+   * Materialize this type's JavaScript class, cached per Runtime.
+   * The returned reference belongs to the Runtime's cache and stays valid until Runtime teardown.
+   * Use it only on the Runtime's thread within the current call; do not store it.
+   */
+  const JSClass& getOrCreateJSClass(jsi::Runtime& runtime) const;
 
   inline const std::string& getName() const noexcept {
     return _name;

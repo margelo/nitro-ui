@@ -85,7 +85,8 @@ jsi::Value HybridObject::toObject(jsi::Runtime& runtime) {
   }
 
   // 2. Get the object's base prototype (global & shared)
-  jsi::Value prototype = getHybridPrototype()->getObject(runtime);
+  const JSClass& jsClass = getHybridPrototype()->getOrCreateJSClass(runtime);
+  jsi::Value prototype(runtime, jsClass.prototype);
 
   // 3. Create the object using Object.create(...)
   jsi::Object object = jsi::Object::create(runtime, prototype);
