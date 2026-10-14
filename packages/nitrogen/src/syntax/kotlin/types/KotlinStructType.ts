@@ -1,4 +1,5 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { StructType } from '../../types/StructType.js'
 import { createKotlinStruct } from '../KotlinStruct.js'
@@ -6,7 +7,6 @@ import { wrapKotlinType } from '../wrapKotlinType.js'
 import { KotlinNamedType } from './KotlinNamedType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -42,7 +42,7 @@ export class KotlinStructType extends StructType implements KotlinType {
     }
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(this.jniName, options.context)

@@ -1,11 +1,11 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { indent } from '../../../utils.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { RecordType } from '../../types/RecordType.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -17,8 +17,8 @@ export class KotlinRecordType extends RecordType implements KotlinType {
   readonly jniValueKind = 'wrapper'
 
   constructor(readonly type: RecordType) {
-    const keyType = wrapKotlinType(type.keyType)
-    const valueType = wrapKotlinType(type.valueType)
+    const keyType = wrapKotlinType(type.keyType, { boxed: true })
+    const valueType = wrapKotlinType(type.valueType, { boxed: true })
     super(keyType, valueType)
     this.keyType = keyType
     this.valueType = valueType
@@ -30,16 +30,10 @@ export class KotlinRecordType extends RecordType implements KotlinType {
     )
   }
   private get jniKeyType(): string {
-    return this.keyType.getCode('c++', {
-      context: 'type-argument',
-      boxed: true,
-    })
+    return this.keyType.getCode('c++', { context: 'type-argument' })
   }
   private get jniValueType(): string {
-    return this.valueType.getCode('c++', {
-      context: 'type-argument',
-      boxed: true,
-    })
+    return this.valueType.getCode('c++', { context: 'type-argument' })
   }
 
   convert(value: string, conversion: KotlinConversion): string {
@@ -58,14 +52,13 @@ export class KotlinRecordType extends RecordType implements KotlinType {
   }
 
   private getCppToJniCode(value: string): string {
-    const boxedConversion: KotlinConversion = {
+    const conversion: KotlinConversion = {
       from: 'c++',
       to: 'kotlin',
       in: 'c++',
-      boxed: true,
     }
-    const jniKey = this.keyType.convert('__entry.first', boxedConversion)
-    const jniValue = this.valueType.convert('__entry.second', boxedConversion)
+    const jniKey = this.keyType.convert('__entry.first', conversion)
+    const jniValue = this.valueType.convert('__entry.second', conversion)
     const javaMapType = `jni::JMap<${this.jniKeyType}, ${this.jniValueType}>`
     const javaHashMapType = `jni::JHashMap<${this.jniKeyType}, ${this.jniValueType}>`
     return `
@@ -80,14 +73,13 @@ export class KotlinRecordType extends RecordType implements KotlinType {
   }
 
   private getJniToCppCode(value: string): string {
-    const boxedConversion: KotlinConversion = {
+    const conversion: KotlinConversion = {
       from: 'kotlin',
       to: 'c++',
       in: 'c++',
-      boxed: true,
     }
-    const cppKey = this.keyType.convert('__entry.first', boxedConversion)
-    const cppValue = this.valueType.convert('__entry.second', boxedConversion)
+    const cppKey = this.keyType.convert('__entry.first', conversion)
+    const cppValue = this.valueType.convert('__entry.second', conversion)
     const cxxType = this.type.getCode('c++', { context: 'value' })
     return `
 [&]() {
@@ -101,7 +93,7 @@ export class KotlinRecordType extends RecordType implements KotlinType {
 `.trim()
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++': {
         const mapType = `jni::JMap<${this.jniKeyType}, ${this.jniValueType}>`

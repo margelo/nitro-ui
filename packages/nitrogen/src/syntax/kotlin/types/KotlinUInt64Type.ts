@@ -1,22 +1,36 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { UInt64Type } from '../../types/UInt64Type.js'
 import {
   convertJniPrimitive,
   getJniPrimitiveCode,
-  type GetKotlinCodeOptions,
+  type JniValueKind,
   type KotlinConversion,
   type KotlinType,
+  type KotlinTypeOptions,
 } from './KotlinType.js'
 
 /** JNI has no unsigned 64-bit integer, so `ULong` crosses it as a reinterpreted `Long`. */
 export class KotlinUInt64Type extends UInt64Type implements KotlinType {
-  readonly jniValueKind = 'primitive'
   readonly needsKotlinConversion = true
+  readonly boxed: boolean
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  constructor({ boxed }: KotlinTypeOptions = {}) {
+    super()
+    this.boxed = boxed === true
+  }
+
+  get jniValueKind(): JniValueKind {
+    return this.boxed ? 'wrapper' : 'primitive'
+  }
+  private get jniPrimitive() {
+    return { boxedType: 'jni::JLong', boxed: this.boxed }
+  }
+
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
-        return getJniPrimitiveCode('jlong', 'jni::JLong', options)
+        return getJniPrimitiveCode('jlong', options.context, this.jniPrimitive)
       case 'kotlin':
         return 'Long'
       default:
@@ -34,7 +48,11 @@ export class KotlinUInt64Type extends UInt64Type implements KotlinType {
             return `${value}.toULong()`
         }
       case 'c++': {
-        const jniValue = convertJniPrimitive(value, conversion, 'jni::JLong')
+        const jniValue = convertJniPrimitive(
+          value,
+          conversion,
+          this.jniPrimitive
+        )
         switch (conversion.from) {
           case 'kotlin':
             // jlong is signed in Java.

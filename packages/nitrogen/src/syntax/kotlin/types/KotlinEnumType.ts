@@ -1,10 +1,10 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { EnumType } from '../../types/EnumType.js'
 import { createKotlinEnum } from '../KotlinEnum.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -17,7 +17,7 @@ export class KotlinEnumType extends EnumType implements KotlinType {
     return `J${this.enumName}`
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(this.jniName, options.context)

@@ -1,10 +1,10 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { getHybridObjectName } from '../../getHybridObjectName.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { HybridObjectType } from '../../types/HybridObjectType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -40,7 +40,7 @@ export class KotlinHybridObjectType
     return `jni::global_ref<${jniType}>`
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(`${this.jniName}::JavaPart`, options.context)

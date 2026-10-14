@@ -1,10 +1,9 @@
-import type { Language } from '../../../getPlatformSpecs.js'
-import type { GetCodeOptions, Type, TypeContext } from '../../types/Type.js'
+import type { Type, TypeContext } from '../../types/Type.js'
 
-export interface GetKotlinCodeOptions extends GetCodeOptions {
+export interface KotlinTypeOptions {
   /**
-   * Renders the object JNI requires in optionals, records, promise results
-   * and callback results. Only primitives box, e.g. `double` as `jni::JDouble`.
+   * Whether JNI holds the value as an object, as in optionals, records, promise
+   * results and callback results. Only primitives box, e.g. `double` as `jni::JDouble`.
    */
   boxed?: boolean
 }
@@ -20,8 +19,6 @@ export type KotlinConversion = (
    * public Kotlin value and the Kotlin type JNI uses.
    */
   in: 'c++' | 'kotlin'
-  /** Whether the fbjni side holds the boxed object, see `GetKotlinCodeOptions`. */
-  boxed?: boolean
 }
 
 /**
@@ -55,7 +52,6 @@ export interface KotlinType extends Type {
   readonly fromCppReturnType?: string
   /** Whether the public Kotlin API needs conversion to this representation. */
   readonly needsKotlinConversion: boolean
-  getCode(language: Language, options: GetKotlinCodeOptions): string
   /** Converts `value` across JNI, see `KotlinConversion`. */
   convert(value: string, conversion: KotlinConversion): string
 }
@@ -78,23 +74,29 @@ export function getJniReferenceCode(
   }
 }
 
-/** Renders a JNI primitive, or the object that boxes it, e.g. `jni::JDouble`. */
+interface JniPrimitive {
+  /** The object that boxes the primitive, e.g. `jni::JDouble`. */
+  boxedType: string
+  boxed: boolean
+}
+
+/** Renders a JNI primitive, or the object that boxes it. */
 export function getJniPrimitiveCode(
   jniType: string,
-  boxedType: string,
-  { context, boxed }: GetKotlinCodeOptions
+  context: TypeContext,
+  { boxedType, boxed }: JniPrimitive
 ): string {
-  if (boxed === true) return getJniReferenceCode(boxedType, context)
+  if (boxed) return getJniReferenceCode(boxedType, context)
   return jniType
 }
 
 /** Boxes or unboxes a JNI primitive in C++ where JNI requires an object. */
 export function convertJniPrimitive(
   value: string,
-  { from, in: language, boxed }: KotlinConversion,
-  boxedType: string
+  { from, in: language }: KotlinConversion,
+  { boxedType, boxed }: JniPrimitive
 ): string {
-  if (language !== 'c++' || boxed !== true) return value
+  if (language !== 'c++' || !boxed) return value
   switch (from) {
     case 'c++':
       return `${boxedType}::valueOf(${value})`

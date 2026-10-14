@@ -1,9 +1,9 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { DateType } from '../../types/DateType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -12,7 +12,7 @@ export class KotlinDateType extends DateType implements KotlinType {
   readonly jniValueKind = 'wrapper'
   readonly needsKotlinConversion = false
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode('JInstant', options.context)

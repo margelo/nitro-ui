@@ -6,7 +6,6 @@ import { createKotlinVariant } from '../KotlinVariant.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -59,7 +58,7 @@ export class KotlinVariantType extends VariantType implements KotlinType {
     }
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(this.jniName, options.context)

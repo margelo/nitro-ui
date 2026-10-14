@@ -27,23 +27,28 @@ import { KotlinPromiseType } from './types/KotlinPromiseType.js'
 import { KotlinRecordType } from './types/KotlinRecordType.js'
 import { KotlinStringType } from './types/KotlinStringType.js'
 import { KotlinStructType } from './types/KotlinStructType.js'
-import type { KotlinType } from './types/KotlinType.js'
+import type { KotlinType, KotlinTypeOptions } from './types/KotlinType.js'
 import { KotlinUInt64Type } from './types/KotlinUInt64Type.js'
 import { KotlinUnsupportedType } from './types/KotlinUnsupportedType.js'
 import { KotlinVariantType } from './types/KotlinVariantType.js'
 import { KotlinVoidType } from './types/KotlinVoidType.js'
 
-export function wrapKotlinType(type: Type): KotlinType {
-  if (type instanceof NamedWrappingType) return wrapKotlinType(type.type)
+export function wrapKotlinType(
+  type: Type,
+  options: KotlinTypeOptions = {}
+): KotlinType {
+  if (type instanceof NamedWrappingType) {
+    return wrapKotlinType(type.type, options)
+  }
   switch (type.kind) {
     case 'number':
-      return new KotlinNumberType()
+      return new KotlinNumberType(options)
     case 'boolean':
-      return new KotlinBooleanType()
+      return new KotlinBooleanType(options)
     case 'int64':
-      return new KotlinInt64Type()
+      return new KotlinInt64Type(options)
     case 'uint64':
-      return new KotlinUInt64Type()
+      return new KotlinUInt64Type(options)
     case 'void':
       return new KotlinVoidType()
     case 'string':
@@ -78,7 +83,7 @@ export function wrapKotlinType(type: Type): KotlinType {
       const tuple = getTypeAs(type, TupleType)
       return new KotlinUnsupportedType(
         type,
-        tuple.itemTypes.map(wrapKotlinType)
+        tuple.itemTypes.map((item) => wrapKotlinType(item))
       )
     }
     case 'any-json':

@@ -161,7 +161,7 @@ namespace ${cxxNamespace} {
   const allTypes = getAllTypes(spec)
   allTypes.push(...getAllBaseTypes(spec)) // <-- remember, we copy all base methods & properties over too
   const jniImports = allTypes
-    .map(wrapKotlinType)
+    .map((type) => wrapKotlinType(type))
     .flatMap((t) => t.getRequiredImports('c++'))
   const cppImplementationIncludes = [
     `#include "${name.JHybridTSpec}.hpp"`,

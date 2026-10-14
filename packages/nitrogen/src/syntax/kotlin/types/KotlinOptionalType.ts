@@ -1,9 +1,9 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { OptionalType } from '../../types/OptionalType.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
 import type {
-  GetKotlinCodeOptions,
   JniValueKind,
   KotlinConversion,
   KotlinType,
@@ -14,20 +14,13 @@ export class KotlinOptionalType extends OptionalType implements KotlinType {
   override readonly wrappingType: KotlinType
 
   constructor(readonly type: OptionalType) {
-    const wrappingType = wrapKotlinType(type.wrappingType)
+    const wrappingType = wrapKotlinType(type.wrappingType, { boxed: true })
     super(wrappingType)
     this.wrappingType = wrappingType
   }
 
   get jniValueKind(): JniValueKind {
-    switch (this.wrappingType.jniValueKind) {
-      case 'primitive':
-        // Boxed primitives are wrappers such as `jni::JDouble`.
-        return 'wrapper'
-      case 'wrapper':
-      case 'pointer':
-        return this.wrappingType.jniValueKind
-    }
+    return this.wrappingType.jniValueKind
   }
   get needsKotlinConversion(): boolean {
     return this.wrappingType.needsKotlinConversion
@@ -45,17 +38,16 @@ export class KotlinOptionalType extends OptionalType implements KotlinType {
         return `${value}?.let { ${wrappedValue} }`
       }
       case 'c++': {
-        const boxedConversion = { ...conversion, boxed: true }
-        switch (boxedConversion.from) {
+        switch (conversion.from) {
           case 'c++': {
             const jniValue = this.wrappingType.convert(
               `${value}.value()`,
-              boxedConversion
+              conversion
             )
             return `${value}.has_value() ? ${jniValue} : nullptr`
           }
           case 'kotlin': {
-            const cppValue = this.wrappingType.convert(value, boxedConversion)
+            const cppValue = this.wrappingType.convert(value, conversion)
             return `${value} != nullptr ? std::make_optional(${cppValue}) : std::nullopt`
           }
         }
@@ -63,10 +55,10 @@ export class KotlinOptionalType extends OptionalType implements KotlinType {
     }
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
-        return this.wrappingType.getCode(language, { ...options, boxed: true })
+        return this.wrappingType.getCode(language, options)
       default:
         return super.getCode(language, options)
     }

@@ -153,9 +153,8 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
   ]
   // `invoke` overrides `FunctionN.invoke`, so primitive returns need boxing.
   // Its parameters can remain primitive, and `Unit` returns remain `void`.
-  const jniReturnType = returnType.getCode('c++', {
+  const jniReturnType = callbackType.boxedReturnType.getCode('c++', {
     context: 'return',
-    boxed: true,
   })
   const jniParamTypes = callbackType.parameters.map((p) => {
     const type = p.getCode('c++', { context: 'parameter' })
@@ -182,11 +181,10 @@ method(${jniParamsForward.join(', ')});
       to: 'kotlin',
       in: 'c++',
     })
-    const cppResult = returnType.convert('__result', {
+    const cppResult = callbackType.boxedReturnType.convert('__result', {
       from: 'kotlin',
       to: 'c++',
       in: 'c++',
-      boxed: true,
     })
     cppCallBody = `
 ${cppResultType} __result = _callback.callSync(${paramsForward.join(', ')});

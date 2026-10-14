@@ -112,7 +112,7 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
 
   // 3. Create enums or structs in Kotlin
   const extraFiles = getAllTypes(spec)
-    .map(wrapKotlinType)
+    .map((type) => wrapKotlinType(type))
     .flatMap((t) => t.getExtraFiles())
 
   const files: SourceFile[] = []

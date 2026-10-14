@@ -1,11 +1,11 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { indent } from '../../../utils.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -154,7 +154,7 @@ export class KotlinArrayType extends ArrayType implements KotlinType {
 `.trim()
   }
 
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode(this.jniArrayType, options.context)

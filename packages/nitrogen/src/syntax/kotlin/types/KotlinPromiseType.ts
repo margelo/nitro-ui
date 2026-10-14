@@ -1,11 +1,11 @@
 import type { Language } from '../../../getPlatformSpecs.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { indent } from '../../../utils.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { PromiseType } from '../../types/PromiseType.js'
 import { wrapKotlinType } from '../wrapKotlinType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -16,7 +16,8 @@ export class KotlinPromiseType extends PromiseType implements KotlinType {
   readonly needsKotlinConversion = false
 
   constructor(readonly type: PromiseType) {
-    const resultingType = wrapKotlinType(type.resultingType)
+    // JNI resolves promises with objects, so primitive results are boxed.
+    const resultingType = wrapKotlinType(type.resultingType, { boxed: true })
     super(resultingType)
     this.resultingType = resultingType
   }
@@ -54,7 +55,6 @@ ${value}->addOnResolvedListener([=]() {
         from: 'c++',
         to: 'kotlin',
         in: 'c++',
-        boxed: true,
       })
       resolveListenerCode = `
 ${value}->addOnResolvedListener([=](const ${resolvingType}& __result) {
@@ -91,13 +91,11 @@ ${value}->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>&
       // it's a Promise<T>
       const jniResultType = this.resultingType.getCode('c++', {
         context: 'type-argument',
-        boxed: true,
       })
       const cppResult = this.resultingType.convert('__result', {
         from: 'kotlin',
         to: 'c++',
         in: 'c++',
-        boxed: true,
       })
       resolveListenerCode = `
 ${value}->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>& __boxedResult) {
@@ -118,7 +116,7 @@ ${value}->cthis()->addOnResolvedListener([=](const jni::alias_ref<jni::JObject>&
 }()
 `.trim()
   }
-  override getCode(language: Language, options: GetKotlinCodeOptions): string {
+  override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
       case 'c++':
         return getJniReferenceCode('JPromise::javaobject', options.context)

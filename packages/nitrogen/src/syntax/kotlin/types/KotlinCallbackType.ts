@@ -9,7 +9,6 @@ import { wrapKotlinType } from '../wrapKotlinType.js'
 import { KotlinNamedType } from './KotlinNamedType.js'
 import {
   getJniReferenceCode,
-  type GetKotlinCodeOptions,
   type KotlinConversion,
   type KotlinType,
 } from './KotlinType.js'
@@ -20,6 +19,8 @@ import {
  */
 export class KotlinCallbackType extends CallbackType implements KotlinType {
   override readonly returnType: KotlinType
+  /** The result `invoke()` returns through JNI. It overrides `FunctionN.invoke`, so primitives are boxed. */
+  readonly boxedReturnType: KotlinType
   override readonly parameters: KotlinNamedType[]
   readonly jniValueKind = 'pointer'
   readonly needsKotlinConversion = true
@@ -31,6 +32,7 @@ export class KotlinCallbackType extends CallbackType implements KotlinType {
     )
     super(returnType, parameters)
     this.returnType = returnType
+    this.boxedReturnType = wrapKotlinType(type.returnType, { boxed: true })
     this.parameters = parameters
   }
 
@@ -90,7 +92,7 @@ export class KotlinCallbackType extends CallbackType implements KotlinType {
   }
   override getCode(
     language: Language,
-    options: GetCallbackCodeOptions & GetKotlinCodeOptions
+    options: GetCallbackCodeOptions
   ): string {
     switch (language) {
       case 'c++':
