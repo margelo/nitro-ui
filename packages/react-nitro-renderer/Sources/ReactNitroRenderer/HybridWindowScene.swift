@@ -1,7 +1,7 @@
 internal import NitroModulesAppleSwift
 internal import UIKit
 
-final class HybridWindowScene: HybridWindowSceneSpec, WindowScene {
+final class HybridWindowScene: HybridWindowSceneSpec {
   let scene: UIWindowScene
   
   var windows: [any HybridWindowSpec] {

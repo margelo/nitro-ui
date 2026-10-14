@@ -7,6 +7,9 @@
 
 #pragma once
 
+#include <memory>
+#include "HybridWindowSceneSpec.hpp"
+#include "HybridViewControllerSpec.hpp"
 #include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridWindowSpec.hpp"
 
@@ -63,6 +66,9 @@ namespace margelo::nitro::renderer {
     // Methods
     void makeKeyAndVisible() override;
     void makeKeyAndVisible_Swift();
+    // Constructor
+    static std::shared_ptr<HybridWindowSpec> constructor(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& rootViewController);
+    static ReactNitroRenderer::HybridWindowSpec_cxx constructor_Swift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ReactNitroRenderer::HybridViewControllerSpec_cxx& rootViewController);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

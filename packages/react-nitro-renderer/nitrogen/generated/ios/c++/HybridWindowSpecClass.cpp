@@ -8,6 +8,8 @@
 #include "HybridWindowSpec.hpp"
 #include <memory>
 #include "HybridScreenSpec.hpp"
+#include "HybridWindowSceneSpec.hpp"
+#include "HybridViewControllerSpec.hpp"
 
 
 namespace margelo::nitro::renderer {

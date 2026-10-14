@@ -1,5 +1,5 @@
 export * from './types/ReactNitroReconcilerHostConfig'
-export * from './Application'
+export { Application, ViewController, Window, WindowScene } from './hybrids'
 export * from './components/View'
 export * from './components/Text'
 export * from './getViewYogaNode'

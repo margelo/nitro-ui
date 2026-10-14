@@ -24,7 +24,7 @@ public final class HybridWindowSceneSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridWindowSceneSpec`.
    */
-  private let __implementation: any HybridWindowSceneSpec
+  private let __implementation: HybridWindowScene
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ public final class HybridWindowSceneSpec_cxx {
    * Create a new `HybridWindowSceneSpec_cxx` that wraps the given `HybridWindowSceneSpec`.
    */
   public init(_ implementation: any HybridWindowSceneSpec) {
+    guard let implementation = implementation as? HybridWindowScene else {
+      preconditionFailure("WindowScene selects HybridWindowScene as its Swift implementation. Every instance must inherit HybridWindowScene.")
+    }
     self.__implementation = implementation
 
   }

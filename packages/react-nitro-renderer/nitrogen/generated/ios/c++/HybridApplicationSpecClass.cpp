@@ -7,7 +7,6 @@
 
 #include "HybridApplicationSpec.hpp"
 #include <memory>
-#include "HybridViewControllerSpec.hpp"
 #include "HybridWindowSpec.hpp"
 #include "HybridWindowSceneSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>

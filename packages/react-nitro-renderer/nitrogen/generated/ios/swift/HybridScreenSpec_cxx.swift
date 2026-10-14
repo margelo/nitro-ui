@@ -24,7 +24,7 @@ public final class HybridScreenSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridScreenSpec`.
    */
-  private let __implementation: any HybridScreenSpec
+  private let __implementation: HybridScreen
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ public final class HybridScreenSpec_cxx {
    * Create a new `HybridScreenSpec_cxx` that wraps the given `HybridScreenSpec`.
    */
   public init(_ implementation: any HybridScreenSpec) {
+    guard let implementation = implementation as? HybridScreen else {
+      preconditionFailure("Screen selects HybridScreen as its Swift implementation. Every instance must inherit HybridScreen.")
+    }
     self.__implementation = implementation
 
   }

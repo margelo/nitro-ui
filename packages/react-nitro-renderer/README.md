@@ -2,12 +2,19 @@
 
 Install JavaScript dependencies from the repository root with `bun install`.
 
-The JavaScript package exports `Application` with static methods for creating
-view controllers and windows and registering the app's root callback:
+The JavaScript package exports `Application`, `ViewController`, `Window` and
+`WindowScene`. Register the app's root callback with `Application.registerRoot`,
+then create the view controller and window with their constructors:
 
-```ts
+```tsx
 import "react-nitro-runtime";
-import { Application } from "react-nitro-renderer";
+import { Application, renderRoot, ViewController, Window } from "react-nitro-renderer";
+
+Application.registerRoot((scene) => {
+  const viewController = new ViewController();
+  renderRoot(<App />, viewController);
+  return new Window(scene, viewController);
+});
 ```
 
 ## Native renderer

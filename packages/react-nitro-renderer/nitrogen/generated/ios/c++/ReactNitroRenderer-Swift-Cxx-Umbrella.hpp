@@ -27,9 +27,6 @@
 
 
 #include <memory>
-#include "HybridViewControllerSpec.hpp"
-#include "JSIConverter+HybridViewControllerSpec_cxx.hpp"
-#include "SwiftConverter+HybridViewControllerSpec_cxx.hpp"
 #include "HybridWindowSpec.hpp"
 #include "JSIConverter+HybridWindowSpec_cxx.hpp"
 #include "SwiftConverter+HybridWindowSpec_cxx.hpp"
@@ -60,6 +57,9 @@
 #include "HybridUIManagerSpec.hpp"
 #include "JSIConverter+HybridUIManagerSpec_cxx.hpp"
 #include "SwiftConverter+HybridUIManagerSpec_cxx.hpp"
+#include "HybridViewControllerSpec.hpp"
+#include "JSIConverter+HybridViewControllerSpec_cxx.hpp"
+#include "SwiftConverter+HybridViewControllerSpec_cxx.hpp"
 #include "JSIConverter+ListenerSubscription.hpp"
 #include "SwiftConverter+ListenerSubscription.hpp"
 #include "JSIConverter+ModifierKey.hpp"

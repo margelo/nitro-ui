@@ -19,7 +19,9 @@
     },
     "Screen": {
       "ios": {
-        "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridScreen"
+        },
         "language": "swift"
       }
     },
@@ -40,19 +42,25 @@
     },
     "ViewController": {
       "ios": {
-        "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridViewController"
+        },
         "language": "swift"
       }
     },
     "Window": {
       "ios": {
-        "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridWindow"
+        },
         "language": "swift"
       }
     },
     "WindowScene": {
       "ios": {
-        "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridWindowScene"
+        },
         "language": "swift"
       }
     }

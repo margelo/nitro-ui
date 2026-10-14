@@ -130,24 +130,6 @@ public final class HybridApplicationSpec_cxx {
 
   // Static methods
 
-  public static func createViewController() -> bridge.Result_void_ {
-    do {
-      let value = try HybridApplication.createViewController()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
-
-  public static func createWindow(scene: HybridWindowSceneSpec_cxx, viewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
-    do {
-      let value = try HybridApplication.createWindow(scene: scene.getHybridWindowSceneSpec(), viewController: viewController.getHybridViewControllerSpec())
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
-
   public static func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
     do {
       try HybridApplication.registerRoot(onSceneCreated: onSceneCreated)

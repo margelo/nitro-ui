@@ -23,8 +23,8 @@ public struct RegisterRootCallback {
     }
     let hybridWindowScene = HybridWindowScene(scene: scene)
     let hybridWindow = try onSceneCreated.callSync(hybridWindowScene)
-    guard let window = hybridWindow as? any Window else {
-      throw RuntimeError("Returned `HybridWindow` is not of type `Window`!")
+    guard let window = hybridWindow as? HybridWindow else {
+      throw RuntimeError("Returned `Window` is not of type `HybridWindow`!")
     }
     return window.window
   }

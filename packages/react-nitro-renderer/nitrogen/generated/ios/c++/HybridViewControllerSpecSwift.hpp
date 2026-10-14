@@ -69,6 +69,9 @@ namespace margelo::nitro::renderer {
     void removeAllChildren_Swift();
     ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const InlineCallback<void()>& onPress) override;
     ReactNitroRenderer::ListenerSubscription addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress);
+    // Constructor
+    static std::shared_ptr<HybridViewControllerSpec> constructor();
+    static ReactNitroRenderer::HybridViewControllerSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

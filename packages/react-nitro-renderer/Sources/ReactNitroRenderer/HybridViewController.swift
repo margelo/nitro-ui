@@ -3,7 +3,7 @@ internal import NitroModulesAppleSwift
 internal import OSLog
 internal import UIKit
 
-class HybridViewController: HybridViewControllerSpec, ViewController {
+final class HybridViewController: HybridViewControllerSpec {
   private let logger = Logger(
     subsystem: Bundle.main.bundleIdentifier ?? "com.margelo.nitro",
     category: "JavaScript"
@@ -36,8 +36,8 @@ class HybridViewController: HybridViewControllerSpec, ViewController {
   }
   
   func present(other: any HybridViewControllerSpec, animated: Bool, completion: any Callback<(), Void>) throws {
-    guard let otherViewController = other as? any ViewController else {
-      throw RuntimeError("`other` is not of type `ViewController`!")
+    guard let otherViewController = other as? HybridViewController else {
+      throw RuntimeError("`other` is not of type `HybridViewController`!")
     }
     self.viewController.present(otherViewController.viewController,
                                 animated: animated) { [logger] in
