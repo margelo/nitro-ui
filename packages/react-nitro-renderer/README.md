@@ -17,7 +17,9 @@ local `../nitro-modules` package. Add Swift sources under
 `Sources/ReactNitroRenderer/` and use `import NitroModulesAppleSwift` to access
 Nitro's Swift types. C++ interoperability is enabled for Nitro's C++-backed types.
 
-`Package.swift` declares the package dependencies and calls `addNitrogenTargets`, which Nitrogen generates at the end of the file. The function adds these targets, in dependency order:
+`Package.swift` declares the package dependencies and calls `addNitrogenTargets`,
+which Nitrogen generates at the end of the file. The function adds these
+targets, in dependency order:
 
 - `ReactNitroRendererCxx`: `nitrogen/generated/shared/c++`.
 - `ReactNitroRendererAppleCxx`: the generated C++ bridge declarations and the public autolinking header.
@@ -26,7 +28,8 @@ Nitro's Swift types. C++ interoperability is enabled for Nitro's C++-backed type
 
 The `ReactNitroRenderer` product includes both the Swift module and its C++ wrappers.
 Generated Swift imports `ReactNitroRendererAppleCxx` explicitly. Keep changes to
-generated code, including the generated section of `Package.swift`, in Nitrogen's templates and regenerate with `bun run specs`.
+generated code, including the generated section of `Package.swift`, in
+Nitrogen's templates and regenerate with `bun run specs`.
 
 Register the generated HybridObject classes before using their JavaScript classes:
 

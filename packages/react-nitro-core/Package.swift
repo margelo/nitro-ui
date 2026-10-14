@@ -32,6 +32,7 @@ import Foundation
 /// - `ReactNitroCoreSwiftBridge`: The generated C++ wrappers that call into Swift.
 ///
 /// `package` must depend on the `nitro-modules` and `nitro-modules-swift-bridge` packages.
+/// Packages without a C++ language standard use C++20.
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
@@ -120,7 +121,9 @@ func addNitrogenTargets(
         .library(name: "ReactNitroCore", targets: ["ReactNitroCore", "ReactNitroCoreSwiftBridge"])
     )
     package.targets += [cxxTarget, appleCxxTarget, swiftTarget, swiftBridgeTarget]
-    package.cxxLanguageStandard = .cxx20
+    if package.cxxLanguageStandard == nil {
+        package.cxxLanguageStandard = .cxx20
+    }
 }
 
 /// Returns the files and directories in `path` that are neither `sources` nor contain them.

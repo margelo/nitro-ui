@@ -1,5 +1,5 @@
 import { existsSync } from 'fs'
-import { readFile, writeFile } from 'fs/promises'
+import { readFile, realpath, writeFile } from 'fs/promises'
 import path from 'path'
 import chalk from 'chalk'
 import { Logger } from '../../Logger.js'
@@ -44,7 +44,11 @@ export async function updateSwiftPackageManifest({
   const lines = manifest.split('\n')
   const beginIndexes = getLineIndexes(lines, SWIFT_PACKAGE_SECTION_BEGIN)
   const endIndexes = getLineIndexes(lines, SWIFT_PACKAGE_SECTION_END)
-  const callsFunction = manifest.includes(`${SWIFT_PACKAGE_FUNCTION_NAME}(`)
+  const callsFunction = lines.some(
+    (line) =>
+      !line.trim().startsWith('//') &&
+      line.includes(`${SWIFT_PACKAGE_FUNCTION_NAME}(`)
+  )
   if (beginIndexes.length === 0 && endIndexes.length === 0 && !callsFunction) {
     Logger.debug(
       `    ${chalk.dim('Package.swift')} does not call ${SWIFT_PACKAGE_FUNCTION_NAME}(...), skipping Swift package setup.`
@@ -52,7 +56,7 @@ export async function updateSwiftPackageManifest({
     return
   }
 
-  const generatedDirectory = getGeneratedDirectory(
+  const generatedDirectory = await getGeneratedDirectory(
     packageDirectory,
     outputDirectory
   )
@@ -77,14 +81,16 @@ export async function updateSwiftPackageManifest({
     updatedManifest = [...linesBefore, section, ...linesAfter].join('\n')
   } else {
     throw new Error(
-      `${manifestPath} must contain exactly one "${SWIFT_PACKAGE_SECTION_BEGIN}" line, followed by exactly one "${SWIFT_PACKAGE_SECTION_END}" line.`
+      `${prettifyDirectory(manifestPath)} must contain exactly one "${SWIFT_PACKAGE_SECTION_BEGIN}" line, followed by exactly one "${SWIFT_PACKAGE_SECTION_END}" line.`
     )
   }
 
   if (updatedManifest === manifest) {
     return
   }
-  Logger.info(`    Updating Swift package targets in ${chalk.dim('Package.swift')}...`)
+  Logger.info(
+    `    Updating Swift package targets in ${chalk.dim('Package.swift')}...`
+  )
   await writeFile(manifestPath, updatedManifest, 'utf8')
 }
 
@@ -98,13 +104,14 @@ function getLineIndexes(lines: string[], marker: string): number[] {
   return indexes
 }
 
-function getGeneratedDirectory(
+async function getGeneratedDirectory(
   packageDirectory: string,
   outputDirectory: string
-): string {
+): Promise<string> {
+  // Both directories exist at this point. Resolve symlinks, since process.cwd() is a real path.
   const relativePath = path.relative(
-    path.resolve(packageDirectory),
-    path.resolve(outputDirectory)
+    await realpath(packageDirectory),
+    await realpath(outputDirectory)
   )
   const isOutsidePackage =
     relativePath === '..' ||

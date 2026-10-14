@@ -51,6 +51,7 @@ import Foundation
 /// - \`${swiftBridgeTargetName}\`: The generated C++ wrappers that call into Swift.
 ///
 /// \`package\` must depend on the \`nitro-modules\` and \`nitro-modules-swift-bridge\` packages.
+/// Packages without a C++ language standard use C++20.
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
@@ -139,7 +140,9 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
         .library(name: "${moduleName}", targets: ["${moduleName}", "${swiftBridgeTargetName}"])
     )
     package.targets += [cxxTarget, appleCxxTarget, swiftTarget, swiftBridgeTarget]
-    package.cxxLanguageStandard = .cxx20
+    if package.cxxLanguageStandard == nil {
+        package.cxxLanguageStandard = .cxx20
+    }
 }
 
 /// Returns the files and directories in \`path\` that are neither \`sources\` nor contain them.
