@@ -43,7 +43,8 @@ import Foundation
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
-///   - dependencies: Additional dependencies of the `ReactNitroNetworking` Swift target.
+///   - dependencies: Additional dependencies of the `ReactNitroNetworkingCxx`, `ReactNitroNetworkingAppleCxx` and `ReactNitroNetworking` targets,
+///     including the libraries of other Nitro modules that the specs use.
 ///   - swiftSettings: Additional Swift settings of the `ReactNitroNetworking` Swift target.
 func addNitrogenTargets(
     to package: Package,
@@ -61,7 +62,7 @@ func addNitrogenTargets(
         name: "ReactNitroNetworkingCxx",
         dependencies: [
             .product(name: "NitroModules", package: "nitro-modules"),
-        ],
+        ] + dependencies,
         path: "nitrogen/generated/shared/c++",
         publicHeadersPath: ".",
         cxxSettings: cxxSettings
@@ -69,7 +70,7 @@ func addNitrogenTargets(
 
     let appleCxxTarget: Target = .target(
         name: "ReactNitroNetworkingAppleCxx",
-        dependencies: ["ReactNitroNetworkingCxx"],
+        dependencies: ["ReactNitroNetworkingCxx"] + dependencies,
         path: "nitrogen/generated/ios/ReactNitroNetworkingAppleCxx",
         cxxSettings: cxxSettings
     )

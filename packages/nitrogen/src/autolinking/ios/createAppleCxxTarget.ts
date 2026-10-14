@@ -5,8 +5,8 @@ import type { SourceFile } from '../../syntax/SourceFile.js'
 /**
  * Gets the name of the C++ target that Swift imports to access the C++ bridge.
  */
-export function getAppleCxxTargetName(): string {
-  return `${NitroConfig.current.getIosModuleName()}AppleCxx`
+export function getAppleCxxTargetName(config = NitroConfig.current): string {
+  return `${config.getIosModuleName()}AppleCxx`
 }
 
 /**
@@ -14,19 +14,36 @@ export function getAppleCxxTargetName(): string {
  * Its public umbrella header exposes the C++ bridge declarations to Swift
  * and the autolinking header to C++ consumers.
  */
-export function createAppleCxxTarget(): SourceFile[] {
+export function createAppleCxxTarget(
+  moduleDependencies: NitroConfig[]
+): SourceFile[] {
   const moduleName = NitroConfig.current.getIosModuleName()
   const targetName = getAppleCxxTargetName()
   const autolinkingHeaderName = `${moduleName}Autolinking.hpp`
   const bridgeHeaderName = `${NitroConfig.current.getSwiftBridgeHeaderName()}.hpp`
   // Headers in <Module>AppleCxx/include/<Module>AppleCxx/ reach ios/ through three parents.
   const iosDirectory = '../../..'
+  let dependencyIncludes: string
+  if (moduleDependencies.length > 0) {
+    const includes = moduleDependencies.map((config) => {
+      const dependencyTargetName = getAppleCxxTargetName(config)
+      return `#include <${dependencyTargetName}/${dependencyTargetName}.h>`
+    })
+    dependencyIncludes = `
+// Each Nitro module declares parts of the margelo::nitro namespace, and Swift
+// treats the namespace as owned by one of them. Re-export the modules this one
+// uses, so Swift files that import this module can name the namespace.
+${includes.join('\n')}
+`
+  } else {
+    dependencyIncludes = ''
+  }
 
   const umbrellaHeaderCode = `
 ${createFileMetadataString(`${targetName}.h`)}
 
 #pragma once
-
+${dependencyIncludes}
 #include <${targetName}/${autolinkingHeaderName}>
 #include "${iosDirectory}/c++/${bridgeHeaderName}"
   `.trim()

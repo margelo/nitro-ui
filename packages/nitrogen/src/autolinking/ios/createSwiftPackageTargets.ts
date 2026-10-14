@@ -55,7 +55,8 @@ import Foundation
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
-///   - dependencies: Additional dependencies of the \`${moduleName}\` Swift target.
+///   - dependencies: Additional dependencies of the \`${cxxTargetName}\`, \`${appleCxxTargetName}\` and \`${moduleName}\` targets,
+///     including the libraries of other Nitro modules that the specs use.
 ///   - swiftSettings: Additional Swift settings of the \`${moduleName}\` Swift target.
 func ${SWIFT_PACKAGE_FUNCTION_NAME}(
     to package: Package,
@@ -73,7 +74,7 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
         name: "${cxxTargetName}",
         dependencies: [
             .product(name: "NitroModules", package: "nitro-modules"),
-        ],
+        ] + dependencies,
         path: "${generatedDirectory}/shared/c++",
         publicHeadersPath: ".",
         cxxSettings: cxxSettings
@@ -81,7 +82,7 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
 
     let appleCxxTarget: Target = .target(
         name: "${appleCxxTargetName}",
-        dependencies: ["${cxxTargetName}"],
+        dependencies: ["${cxxTargetName}"] + dependencies,
         path: "${iosDirectory}/${appleCxxTargetName}",
         cxxSettings: cxxSettings
     )

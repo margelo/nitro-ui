@@ -116,28 +116,9 @@ export class HybridObjectType implements Type {
     return []
   }
 
-  private getExternalCxxImportName(): string {
-    // TODO: We currently don't have a xplat way of handling import paths, therefore iosModuleName and androidCxxLibName need to have the same value.
-    if (
-      this.sourceConfig.getIosModuleName() !==
-      this.sourceConfig.getAndroidCxxLibName()
-    ) {
-      throw new Error(
-        `Cannot import external HybridObject "${this.hybridObjectName}" if it's nitro.json's iosModuleName and androidCxxLibName are not the same value!`
-      )
-    }
-    return this.sourceConfig.getIosModuleName()
-  }
-
   getCppHeader(): { name: string; space: 'user' | 'system' } {
     const { HybridTSpec } = getHybridObjectName(this.hybridObjectName)
-    if (this.sourceConfig.isExternalConfig) {
-      return {
-        name: `${this.getExternalCxxImportName()}/${HybridTSpec}.hpp`,
-        space: 'system',
-      }
-    }
-    return { name: `${HybridTSpec}.hpp`, space: 'user' }
+    return this.sourceConfig.getCxxHeader(`${HybridTSpec}.hpp`)
   }
 
   getRequiredImports(language: Language): SourceImport[] {

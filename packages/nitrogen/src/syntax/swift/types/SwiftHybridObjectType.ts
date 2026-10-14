@@ -73,13 +73,7 @@ export class SwiftHybridObjectType
   /** The header declaring the C++ class that wraps this Swift implementation. */
   getCxxPartHeader(): { name: string; space: 'user' | 'system' } {
     const { HybridTSpecSwift } = getHybridObjectName(this.hybridObjectName)
-    if (this.sourceConfig.isExternalConfig) {
-      return {
-        name: `${this.moduleName}/${HybridTSpecSwift}.hpp`,
-        space: 'system',
-      }
-    }
-    return { name: `${HybridTSpecSwift}.hpp`, space: 'user' }
+    return this.sourceConfig.getCxxHeader(`${HybridTSpecSwift}.hpp`)
   }
 
   override getCode(language: Language, options: GetCodeOptions): string {
@@ -173,10 +167,9 @@ export class SwiftHybridObjectType
       implementationImports = [
         {
           language: 'c++',
-          declaration: {
-            name: `${type.sourceConfig.getIosModuleName()}/${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`,
-            space: 'system',
-          },
+          declaration: type.sourceConfig.getCxxHeader(
+            `${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`
+          ),
         },
       ]
     } else {

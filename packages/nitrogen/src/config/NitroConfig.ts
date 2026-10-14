@@ -118,6 +118,18 @@ export class NitroConfig {
     )
   }
 
+  /**
+   * Get the include of a generated C++ header that belongs to this module.
+   * Swift packages expose another module's headers by file name, through the
+   * public header paths of its `<Module>Cxx` and `<Module>SwiftBridge` targets.
+   */
+  getCxxHeader(fileName: string): { name: string; space: 'user' | 'system' } {
+    return {
+      name: fileName,
+      space: this.isExternalConfig ? 'system' : 'user',
+    }
+  }
+
   getSwiftBridgeHeaderName(): string {
     const moduleName = this.getIosModuleName()
     return `${moduleName}-Swift-Cxx-Bridge`

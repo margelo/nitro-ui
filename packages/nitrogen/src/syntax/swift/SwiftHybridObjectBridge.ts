@@ -14,7 +14,6 @@ import { SwiftConstructor } from './SwiftConstructor.js'
 import { getImportsCode } from '../getImportCode.js'
 import {
   getProtocolConformanceImport,
-  getSwiftBridgeImports,
   getSwiftImports,
 } from './getSwiftImports.js'
 import type { SwiftMethodBridge } from './SwiftMethodHelpers.js'
@@ -213,7 +212,7 @@ ${swiftMemberAccess} override func getCxxPart() -> bridge.${getHybridObjectBridg
   const swiftImports = getImportsCode([
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
-    ...getSwiftBridgeImports(spec),
+    { language: 'swift', name: `${swiftModuleName}AppleCxx`, access: 'public' },
     ...getSwiftImports(type.baseTypes, 'public'),
     ...getSwiftImports(
       [...spec.methods, ...spec.properties, ...spec.staticMethods],
