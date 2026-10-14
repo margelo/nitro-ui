@@ -163,6 +163,48 @@ Platform options are not inherited. A child may select a subset of its parent's 
 
 A base class can come from another package. If TypeScript resolves it to that package's `.nitro.ts` spec, Nitrogen reads the decorators there. tsc drops decorators from `.d.ts` output, so on every run Nitrogen also writes each class's decorator options to `hybrid-classes.json` in the output directory. When a base class is declared in tsc's `.nitro.d.ts` output, Nitrogen follows its `#nitro/<ClassName>` re-export to the other package's output directory and reads the options from the `hybrid-classes.json` there. If the re-export does not resolve, Nitrogen looks in `nitrogen/generated` next to that package's `nitro.json`. A package that others extend must publish `nitro.json` and its Nitrogen output directory.
 
+## Swift packages
+
+`Package.swift` can't import code from other files, so Nitrogen keeps its part of the manifest in a section at the end of the file. Declare the package and its dependencies, then call `addNitrogenTargets(to:)`:
+
+```swift
+// swift-tools-version: 6.4
+
+import PackageDescription
+
+let package = Package(
+    name: "NitroImage",
+    platforms: [.iOS(.v16)],
+    dependencies: [
+        .package(path: "../nitro-modules"),
+        .package(path: "../nitro-modules-swift-bridge"),
+    ]
+)
+
+addNitrogenTargets(to: package)
+```
+
+Running Nitrogen appends `addNitrogenTargets` between `// nitrogen:begin` and `// nitrogen:end` and rewrites that section on every run, so don't edit it. The function adds the `NitroImage` library (named after `ios.iosModuleName`) and these targets:
+
+- `NitroImageCxx`: the C++ specs in `nitrogen/generated/shared/c++`.
+- `NitroImageAppleCxx`: the C++ bridge declarations that Swift imports, and the `<NitroImageAppleCxx/NitroImageAutolinking.hpp>` header that declares `registerHybridClasses()`.
+- `NitroImage`: your Swift sources in `Sources/NitroImage` and the generated Swift specs.
+- `NitroImageSwiftBridge`: the C++ wrappers that call your Swift implementations.
+
+Pass extra dependencies and Swift settings for the `NitroImage` target:
+
+```swift
+addNitrogenTargets(
+    to: package,
+    dependencies: [.product(name: "Yoga", package: "react-nitro-yoga")],
+    swiftSettings: [.swiftLanguageMode(.v5)]
+)
+```
+
+For other changes, modify `package.targets` after the call. Nitrogen leaves manifests that don't call `addNitrogenTargets` alone.
+
+The generated targets use unsafe flags. Packages that depend on yours through a versioned URL only accept them if your manifest uses `swift-tools-version` 6.2 or later. Build with Swift 6.4's default Swift Build backend or with Xcode, because the Swift bridge needs their `GENERATED_MODULEMAP_DIR`.
+
 ## Migration and current limits
 
 Move constructor registration from `nitro.json.autolinking` into each spec's decorator `implementation` object and public constructor, then remove the `autolinking` field. Keep the namespace and build-module settings in `nitro.json`. Replace interface specs and `HybridObject<{ ... }>` platform arguments with decorated class declarations extending plain `HybridObject`. Use `allowInheritance: true` for inheritable specs, and `allowMultipleImplementations: true` for those bases. Use `export declare class` in `.nitro.ts` specs, add the `imports` entry, and run Nitrogen, which adds `export * from '#nitro/<ClassName>'` for each class. Import or re-export classes from their relative `.nitro` paths. Ordinary `.ts` and `.d.ts` files can still supply referenced types.

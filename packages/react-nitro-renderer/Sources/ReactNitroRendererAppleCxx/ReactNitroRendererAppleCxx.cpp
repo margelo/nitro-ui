@@ -1,1 +1,0 @@
-#include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
