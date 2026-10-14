@@ -52,7 +52,7 @@ export class SwiftConstructor extends Constructor {
     this.callable = callable
   }
 
-  createBridge(_cppClassName: string): SwiftMethodBridge {
+  createBridge(cppClassName: string): SwiftMethodBridge {
     // The C++ bridge calls static factories rather than C++ constructors.
     const nativeFactory = this.nativeFactory
     const swiftFactory = new StaticMethod(
@@ -83,6 +83,9 @@ export class SwiftConstructor extends Constructor {
       endpoint.parameters,
       { access: 'public', throwing: false, generated: true }
     )
+    const cppRegistration = `
+prototype.registerHybridConstructor(&${cppClassName}::${swiftFactory.name});
+`.trim()
     return {
       cppMethods: [
         { method: nativeFactory, body: cppForwarderBody },
@@ -90,14 +93,7 @@ export class SwiftConstructor extends Constructor {
       ],
       swiftMethod: { method: swiftMethod, body: endpoint.body },
       swiftImports: getSwiftMethodImports(this.callable),
-      cppRegistrations: [],
+      cppRegistrations: [cppRegistration],
     }
-  }
-
-  override getRegistration(cppClassName: string): string[] {
-    const cppRegistration = `
-prototype.registerHybridConstructor(&${cppClassName}::${this.name});
-`.trim()
-    return [cppRegistration]
   }
 }

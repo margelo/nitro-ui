@@ -60,7 +60,12 @@ static_assert(std::is_constructible_v<${constructibleArguments.join(', ')}>,
               "${spec.name}: ${implementation} must implement the declared public constructor.");
 return std::make_shared<${implementation}>(${argumentsCode.join(', ')});
 `.trim()
-    adapters.push(method.getCode('c++', {}, constructorBody))
+    adapters.push(
+      method.getDefinition('c++', {
+        placement: 'in-class',
+        body: constructorBody,
+      })
+    )
     imports.push(
       { language: 'c++', declaration: { name: 'memory', space: 'system' } },
       { language: 'c++', declaration: { name: 'type_traits', space: 'system' } }
@@ -77,7 +82,12 @@ return std::make_shared<${implementation}>(${argumentsCode.join(', ')});
     const staticCallBody = `
 return ${implementation}::${method.name}(${argumentsCode.join(', ')});
 `.trim()
-    adapters.push(method.getCode('c++', {}, staticCallBody))
+    adapters.push(
+      method.getDefinition('c++', {
+        placement: 'in-class',
+        body: staticCallBody,
+      })
+    )
     registrations.push(
       `prototype.registerHybridStaticMethod("${method.name}", &${helper}::${method.name});`
     )

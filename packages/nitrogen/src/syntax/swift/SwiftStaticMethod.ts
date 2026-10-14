@@ -44,7 +44,7 @@ export class SwiftStaticMethod extends StaticMethod {
     this.callable = callable
   }
 
-  createBridge(_cppClassName: string): SwiftMethodBridge {
+  createBridge(cppClassName: string): SwiftMethodBridge {
     const nativeMethod = this.nativeMethod
     const forwarder = new StaticMethod(
       nativeMethod.name,
@@ -74,6 +74,9 @@ export class SwiftStaticMethod extends StaticMethod {
       endpoint.parameters,
       { access: 'public', throwing: false, generated: true }
     )
+    const cppRegistration = `
+prototype.registerHybridStaticMethod("${nativeMethod.name}", &${cppClassName}::${this.name});
+`.trim()
     return {
       cppMethods: [
         { method: forwarder, body: cppForwarderBody },
@@ -81,14 +84,7 @@ export class SwiftStaticMethod extends StaticMethod {
       ],
       swiftMethod: { method: swiftMethod, body: endpoint.body },
       swiftImports: getSwiftMethodImports(this.callable),
-      cppRegistrations: [],
+      cppRegistrations: [cppRegistration],
     }
-  }
-
-  override getRegistration(cppClassName: string): string[] {
-    const cppRegistration = `
-prototype.registerHybridStaticMethod("${this.nativeCallable.name}", &${cppClassName}::${this.name});
-`.trim()
-    return [cppRegistration]
   }
 }
