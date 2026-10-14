@@ -21,6 +21,7 @@ import {
   deduplicateFiles,
   errorToString,
   getRealPath,
+  toUnixPath,
 } from './utils.js'
 import { writeFile } from './writeFile.js'
 import chalk from 'chalk'
@@ -87,7 +88,6 @@ export async function runNitrogen({
       (ignorePath) => '!' + path.join(baseDirectory, ignorePath)
     ),
   ])
-  specPaths.sort()
   if (specPaths.length === 0) {
     const searchDir = prettifyDirectory(
       path.join(path.resolve(baseDirectory), '**', '*.nitro.ts')
@@ -102,11 +102,14 @@ export async function runNitrogen({
   // Add them by real path, because TypeScript resolves `#nitro/*` from the path
   // it was given, and Node and bundlers resolve it from the real path.
   // A symlink can match the same spec twice.
-  const realSpecPaths = new Set(
-    specPaths.map((filePath) => getRealPath(filePath))
+  // Use forward slashes like the glob, so the order is the same on every platform.
+  const uniqueRealSpecPaths = new Set(
+    specPaths.map((filePath) => toUnixPath(getRealPath(filePath)))
   )
+  // Sort the real paths, so a symlink doesn't change the order of the specs.
+  const realSpecPaths = Array.from(uniqueRealSpecPaths).toSorted()
   // The project also gets runtime stubs below, so use this list for the specs.
-  const specSourceFiles = Array.from(realSpecPaths, (filePath) =>
+  const specSourceFiles = realSpecPaths.map((filePath) =>
     project.addSourceFileAtPath(filePath)
   )
 
@@ -131,14 +134,14 @@ export async function runNitrogen({
 
   // Specs resolve `#nitro/*` through the "imports" field of their nearest package.json.
   const importsErrors = getRuntimeImportsErrors({
-    specPaths: specPaths,
+    realSpecPaths: realSpecPaths,
     outputDirectory: outputDirectory,
   })
   if (importsErrors.length > 0) {
     throw new Error(importsErrors.join('\n'))
   }
   // A package.json that react-native-builder-bob writes to its output hides that field.
-  for (const warning of getBobPackageScopeWarnings(specPaths)) {
+  for (const warning of getBobPackageScopeWarnings(realSpecPaths)) {
     Logger.warn(`⚠️   ${warning}`)
   }
 

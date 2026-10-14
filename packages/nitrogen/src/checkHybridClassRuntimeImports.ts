@@ -26,8 +26,8 @@ const importsTargetSchema: z.ZodType<ImportsTarget> = z.lazy(() =>
 const conditionsListFormat = new Intl.ListFormat('en', { type: 'conjunction' })
 
 interface RuntimeImportsErrorsOptions {
-  /** Spec files, which re-export `#nitro/<ClassName>`. */
-  specPaths: readonly string[]
+  /** Real paths of the spec files, which re-export `#nitro/<ClassName>`. */
+  realSpecPaths: readonly string[]
   outputDirectory: string
 }
 
@@ -59,7 +59,7 @@ interface ImportsEntryOptions {
  * `#nitro/*` to the generated runtime modules.
  */
 export function getRuntimeImportsErrors({
-  specPaths,
+  realSpecPaths,
   outputDirectory,
 }: RuntimeImportsErrorsOptions): string[] {
   // Compare real paths, so a symlink in the base path or the output path
@@ -69,13 +69,11 @@ export function getRuntimeImportsErrors({
   )
   const errors: string[] = []
   const packageJsonPaths = new Set<string>()
-  for (const specPath of specPaths) {
-    // Node and bundlers resolve imports from the real path of a file.
-    const realSpecPath = fs.realpathSync(specPath)
-    const packageJsonPath = findPackageJson(realSpecPath)
+  for (const specPath of realSpecPaths) {
+    const packageJsonPath = findPackageJson(specPath)
     if (packageJsonPath == null) {
       errors.push(
-        `${prettifyDirectory(realSpecPath)} is not inside a package. Specs import \`#nitro/*\` through the "imports" field of their nearest package.json.`
+        `${prettifyDirectory(specPath)} is not inside a package. Specs import \`#nitro/*\` through the "imports" field of their nearest package.json.`
       )
       continue
     }
@@ -87,7 +85,7 @@ export function getRuntimeImportsErrors({
     const targets = getRuntimeImportsTargets(packageDirectory, runtimeDirectory)
     if (targets == null) {
       errors.push(
-        `${prettifyDirectory(realSpecPath)} resolves \`#nitro/*\` through ${packageJsonName}, but Nitrogen writes the runtime modules to ${prettifyDirectory(runtimeDirectory)}, outside that package. ` +
+        `${prettifyDirectory(specPath)} resolves \`#nitro/*\` through ${packageJsonName}, but Nitrogen writes the runtime modules to ${prettifyDirectory(runtimeDirectory)}, outside that package. ` +
           `Package imports cannot point outside their package. Run Nitrogen from the package directory or set --out to a directory inside it. If ${packageJsonName} is not the package root, remove it.`
       )
       continue

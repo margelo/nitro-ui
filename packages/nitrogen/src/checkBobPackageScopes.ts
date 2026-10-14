@@ -40,11 +40,11 @@ const listFormat = new Intl.ListFormat('en', { type: 'conjunction' })
  * they cannot resolve `#nitro/*`.
  */
 export function getBobPackageScopeWarnings(
-  specPaths: readonly string[]
+  realSpecPaths: readonly string[]
 ): string[] {
   const packageJsonPaths = new Set<string>()
-  for (const specPath of specPaths) {
-    const packageJsonPath = findPackageJson(fs.realpathSync(specPath))
+  for (const specPath of realSpecPaths) {
+    const packageJsonPath = findPackageJson(specPath)
     if (packageJsonPath != null) packageJsonPaths.add(packageJsonPath)
   }
   return [...packageJsonPaths].flatMap((packageJsonPath) => {
