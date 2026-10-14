@@ -5,6 +5,7 @@
 #pragma once
 
 #include <NitroModulesCxx/CommonGlobals.hpp>
+#include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Null.hpp>
@@ -58,11 +59,26 @@ using namespace facebook;
         // It's pending, add listeners for later.
         jsi::HostFunctionType executor = [promise](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
                                                    size_t) -> jsi::Value {
-          // Add resolver listener
-          auto resolver = JSIConverter<std::function<void(TResult)>>::fromJSI(runtime, arguments[0]);
-          promise.addOnResolvedListener(std::move(resolver));
-          // Add rejecter listener
+          auto resolver = JSIConverter<Callback<void(TResult)>>::fromJSI(runtime, arguments[0]);
           auto rejecter = JSIConverter<std::function<void(TError)>>::fromJSI(runtime, arguments[1]);
+          std::weak_ptr<Dispatcher> weakDispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
+          // Add resolver listener
+          promise.addOnResolvedListener([weakDispatcher, resolver, rejecter](const TResult& result) {
+            std::shared_ptr<Dispatcher> dispatcher = weakDispatcher.lock();
+            if (!dispatcher) [[unlikely]] {
+              // The Runtime is gone, so there is no JS Promise left to resolve.
+              return;
+            }
+            dispatcher->runAsync([resolver, rejecter, result = TResult(result)]() mutable {
+              try {
+                resolver.callSync(std::move(result));
+              } catch (...) {
+                // Converting the result can fail, e.g. for an invalid `AnyJSON`.
+                rejecter(std::current_exception());
+              }
+            });
+          });
+          // Add rejecter listener
           promise.addOnRejectedListener(std::move(rejecter));
 
           return jsi::Value::undefined();
