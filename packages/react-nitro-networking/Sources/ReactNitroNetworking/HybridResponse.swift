@@ -8,7 +8,7 @@
 internal import NitroModulesAppleSwift
 internal import Foundation
 
-class HybridResponse: HybridResponseSpec {
+final class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes
   private let response: URLResponse
 

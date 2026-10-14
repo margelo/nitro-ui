@@ -1,7 +1,7 @@
 internal import NitroModulesAppleSwift
 internal import UIKit
 
-class HybridView: HybridViewSpec, View {
+final class HybridView: HybridViewSpec, View {
   let yogaNode = YGNode()
   
   let view: UIView
