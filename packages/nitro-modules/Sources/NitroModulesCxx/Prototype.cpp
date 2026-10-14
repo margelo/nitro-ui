@@ -76,7 +76,7 @@ const JSClass& Prototype::getOrCreateJSClass(jsi::Runtime& runtime) const {
                                         });
 #endif
 
-  // 6. Create the constructor with its static methods, then link it to the instance prototype.
+  // 6. Create the constructor function.
   jsi::HostFunctionType constructor;
   size_t argumentCount = 0;
   if (_constructor.has_value()) {
@@ -89,11 +89,20 @@ const JSClass& Prototype::getOrCreateJSClass(jsi::Runtime& runtime) const {
   }
   auto constructorFunction = jsi::Function::createFromHostFunction(runtime, PropNameIDCache::get(runtime, _name),
                                                                  static_cast<unsigned int>(argumentCount), std::move(constructor));
+
+  // 7. Set the constructor's prototype to the base constructor to inherit static methods.
+  if (base != nullptr) {
+    constructorFunction.setPrototype(runtime, jsi::Value(runtime, base->constructor));
+  }
+
+  // 8. Add own static methods.
   for (const auto& [name, method] : _staticMethods) {
     CommonGlobals::Object::defineProperty(runtime, constructorFunction, name.c_str(), PlainPropertyDescriptor{
       .configurable = false, .enumerable = false, .value = method.toJSFunction(runtime), .writable = false,
     });
   }
+
+  // 9. Link .prototype and .constructor for JavaScript.
   CommonGlobals::Object::defineProperty(runtime, constructorFunction, "prototype", PlainPropertyDescriptor{
     .configurable = false, .enumerable = false, .value = jsi::Value(runtime, prototypeObject), .writable = false,
   });
@@ -101,17 +110,12 @@ const JSClass& Prototype::getOrCreateJSClass(jsi::Runtime& runtime) const {
     .configurable = false, .enumerable = false, .value = jsi::Value(runtime, constructorFunction), .writable = false,
   });
 
-  // 7. Inherit static methods through the constructor chain, separately from the instance prototype chain.
-  if (base != nullptr) {
-    constructorFunction.setPrototype(runtime, jsi::Value(runtime, base->constructor));
-  }
-
-  // 8. Freeze the completed instance prototype in debug builds.
+  // 10. Freeze the completed instance prototype in debug builds.
 #ifdef NITRO_DEBUG
   CommonGlobals::Object::freeze(runtime, prototypeObject);
 #endif
 
-  // 9. Publish one complete cache entry. Its references stay valid until Runtime teardown.
+  // 11. Publish one complete cache entry. Its references stay valid until Runtime teardown.
   auto cache = JSICache::getOrCreateCache(runtime);
   return cache.setClass(getNativeInstanceId(), JSClass{std::move(prototypeObject), std::move(constructorFunction)});
 }
