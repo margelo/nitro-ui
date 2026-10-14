@@ -68,9 +68,10 @@ final class HybridResponse: HybridResponseSpec {
   
   func json() -> any Promise<AnyJSON> {
     return .async {
-      let text = try await self.text().await()
-      // Hermes parses the JSON when JS receives the value, and invalid JSON rejects the Promise.
-      return AnyJSON(data: Data(text.utf8))
+      let data = try await self.data
+      // Like text(), skip a leading UTF-8 BOM.
+      let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
+      return AnyJSON(data: content)
     }
   }
   

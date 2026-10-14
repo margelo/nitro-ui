@@ -29,7 +29,7 @@ export declare class Response extends HybridObject {
 
   arrayBuffer(): Promise<ArrayBuffer>
   /**
-   * Reads the body as UTF-8 text like {@link text} and parses it as JSON.
+   * Parses the body as UTF-8 JSON, skipping a leading UTF-8 BOM.
    * Rejects with the JSON parse error if the body is not valid JSON.
    */
   json(): Promise<AnyJSON>
