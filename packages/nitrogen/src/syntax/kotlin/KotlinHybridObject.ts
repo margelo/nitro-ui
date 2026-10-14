@@ -8,7 +8,7 @@ import { Property } from '../Property.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createFbjniHybridObject } from './FbjniHybridObject.js'
-import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { wrapKotlinType } from './wrapKotlinType.js'
 import { getImportCode } from '../getImportCode.js'
 
 export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
@@ -112,8 +112,8 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
 
   // 3. Create enums or structs in Kotlin
   const extraFiles = getAllTypes(spec)
-    .map((t) => new KotlinCxxBridgedType(t))
-    .flatMap((b) => b.getExtraFiles())
+    .map(wrapKotlinType)
+    .flatMap((t) => t.getExtraFiles())
 
   const files: SourceFile[] = []
   files.push({
@@ -130,27 +130,23 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
 }
 
 function getMethodForwardImplementation(method: InstanceMethod): string {
-  const bridgedReturn = new KotlinCxxBridgedType(method.returnType)
+  const returnType = wrapKotlinType(method.returnType)
+  const parameters = method.parameters.map((p) => ({
+    name: p.name,
+    type: wrapKotlinType(p.type),
+  }))
   const requiresBridge =
-    bridgedReturn.needsSpecialHandling ||
-    method.parameters.some((p) => {
-      const bridged = new KotlinCxxBridgedType(p.type)
-      return bridged.needsSpecialHandling
-    })
+    returnType.needsKotlinConversion ||
+    parameters.some((p) => p.type.needsKotlinConversion)
 
   if (requiresBridge) {
-    const paramsSignature = method.parameters.map((p) => {
-      const bridge = new KotlinCxxBridgedType(p.type)
-      return `${p.name}: ${bridge.getTypeCode('kotlin')}`
+    const paramsSignature = parameters.map((p) => {
+      const type = p.type.getCode('kotlin', { context: 'parameter' })
+      return `${p.name}: ${type}`
     })
-    const paramsForward = method.parameters.map((p) => {
-      const bridge = new KotlinCxxBridgedType(p.type)
-      return bridge.parseFromCppToKotlin(p.name, 'kotlin')
-    })
-    const returnForward = bridgedReturn.parseFromKotlinToCpp(
-      '__result',
-      'kotlin'
-    )
+    const paramsForward = parameters.map((p) => p.type.toKotlin(p.name))
+    const returnForward = returnType.fromKotlin('__result')
+    const kotlinReturnType = returnType.getCode('kotlin', { context: 'return' })
     const declaration = new InstanceMethod(
       method.name,
       method.returnType,
@@ -165,7 +161,7 @@ ${code}
 
 @DoNotStrip
 @Keep
-private fun ${method.name}_cxx(${paramsSignature.join(', ')}): ${bridgedReturn.getTypeCode('kotlin')} {
+private fun ${method.name}_cxx(${paramsSignature.join(', ')}): ${kotlinReturnType} {
   val __result = ${method.name}(${paramsForward.join(', ')})
   return ${returnForward}
 }
@@ -186,8 +182,11 @@ private fun ${method.name}_cxx(${paramsSignature.join(', ')}): ${bridgedReturn.g
 }
 
 function getPropertyForwardImplementation(property: Property): string {
-  const bridged = new KotlinCxxBridgedType(property.type)
-  if (bridged.needsSpecialHandling) {
+  const type = wrapKotlinType(property.type)
+  if (type.needsKotlinConversion) {
+    const kotlinType = type.getCode('kotlin', { context: 'property' })
+    const kotlinValue = type.fromKotlin(property.name)
+    const publicValue = type.toKotlin('value')
     let keyword = property.isReadonly ? 'val' : 'var'
     let lines: string[] = []
     lines.push(
@@ -195,7 +194,7 @@ function getPropertyForwardImplementation(property: Property): string {
 @Keep
 @DoNotStrip
 get() {
-  return ${indent(bridged.parseFromKotlinToCpp(property.name, 'kotlin'), '  ')}
+  return ${indent(kotlinValue, '  ')}
 }
     `.trim()
     )
@@ -205,7 +204,7 @@ get() {
 @Keep
 @DoNotStrip
 set(value) {
-  ${property.name} = ${indent(bridged.parseFromCppToKotlin('value', 'kotlin'), '  ')}
+  ${property.name} = ${indent(publicValue, '  ')}
 }
       `.trim()
       )
@@ -216,7 +215,7 @@ set(value) {
     return `
 ${code}
 
-private ${keyword} ${property.name}_cxx: ${bridged.getTypeCode('kotlin')}
+private ${keyword} ${property.name}_cxx: ${kotlinType}
   ${indent(lines.join('\n'), '  ')}
     `.trim()
   } else {

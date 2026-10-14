@@ -8,7 +8,7 @@ import type { Property } from '../Property.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import type { Type } from '../types/Type.js'
 import { addJNINativeRegistration } from './JNINativeRegistrations.js'
-import { KotlinCxxBridgedType } from './KotlinCxxBridgedType.js'
+import { wrapKotlinType } from './wrapKotlinType.js'
 import { getImportCode } from '../getImportCode.js'
 
 export function createFbjniHybridObject(spec: HybridObjectSpec): SourceFile[] {
@@ -161,7 +161,7 @@ namespace ${cxxNamespace} {
   const allTypes = getAllTypes(spec)
   allTypes.push(...getAllBaseTypes(spec)) // <-- remember, we copy all base methods & properties over too
   const jniImports = allTypes
-    .map((t) => new KotlinCxxBridgedType(t))
+    .map(wrapKotlinType)
     .flatMap((t) => t.getRequiredImports('c++'))
   const cppImplementationIncludes = [
     `#include "${name.JHybridTSpec}.hpp"`,
@@ -236,37 +236,36 @@ function getFbjniMethodForwardImplementation(
 ): string {
   const name = getHybridObjectName(spec.name)
 
-  const returnJNI = new KotlinCxxBridgedType(method.returnType)
+  const returnJNI = wrapKotlinType(method.returnType)
+  const parameters = method.parameters.map((p) => ({
+    name: p.name,
+    type: wrapKotlinType(p.type),
+  }))
   const requiresBridge =
-    returnJNI.needsSpecialHandling ||
-    method.parameters.some((p) => {
-      const bridged = new KotlinCxxBridgedType(p.type)
-      return bridged.needsSpecialHandling
-    })
+    returnJNI.needsKotlinConversion ||
+    parameters.some((p) => p.type.needsKotlinConversion)
   const methodName = requiresBridge ? `${jniMethodName}_cxx` : jniMethodName
 
-  const returnType = returnJNI.asJniReferenceType('local')
-  const paramsTypes = method.parameters
+  const returnType = returnJNI.getCode('c++', { context: 'return' })
+  const paramsTypes = parameters
     .map((p) => {
-      const bridge = new KotlinCxxBridgedType(p.type)
-      return `${bridge.asJniReferenceType('alias')} /* ${p.name} */`
+      const type = p.type.getCode('c++', { context: 'parameter' })
+      return `${type} /* ${p.name} */`
     })
     .join(', ')
   const cxxSignature = `${returnType}(${paramsTypes})`
 
-  const paramsForward = method.parameters.map((p) => {
-    const bridged = new KotlinCxxBridgedType(p.type)
-    return bridged.parse(p.name, 'c++', 'kotlin', 'c++')
-  })
+  const paramsForward = parameters.map((p) => p.type.fromCpp(p.name))
   paramsForward.unshift('_javaPart') // <-- first param is always Java `this`
 
   let body: string
-  if (returnJNI.hasType) {
+  if (returnJNI.kind !== 'void') {
+    const cppResult = returnJNI.toCpp('__result')
     // return something - we need to parse it
     body = `
 static const auto method = _javaPart->javaClassStatic()->getMethod<${cxxSignature}>("${methodName}");
 auto __result = method(${paramsForward.join(', ')});
-return ${returnJNI.parse('__result', 'kotlin', 'c++', 'c++')};
+return ${cppResult};
     `
   } else {
     // void method. no return
