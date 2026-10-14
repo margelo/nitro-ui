@@ -1,9 +1,7 @@
 import { getSwiftConverter } from './SwiftConverter.js'
 import { indent } from '../../utils.js'
-import { getHybridObjectName } from '../getHybridObjectName.js'
-import type { HybridObjectSpec } from '../HybridObjectSpec.js'
-import { Method } from '../Method.js'
-import { StaticMethod } from '../StaticMethod.js'
+import type { Method } from '../Method.js'
+import type { StaticMethod } from '../StaticMethod.js'
 import { Parameter } from '../Parameter.js'
 import { SwiftResultType } from './types/SwiftResultType.js'
 import { SwiftUnsafeVoidPointerType } from './types/SwiftUnsafeVoidPointerType.js'
@@ -12,74 +10,64 @@ import type { SwiftType } from './types/SwiftType.js'
 import { addKnownType } from '../createType.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { getSwiftImports } from './getSwiftImports.js'
+import type { SwiftArgument, SwiftCallableBridgeCode } from './SwiftCallable.js'
 
-export interface SwiftArgument {
-  name: string
-  code: string
+export interface SwiftCallableParameter {
+  native: Parameter
+  swift: Parameter
+  type: SwiftType
 }
 
-interface SwiftHybridCallableOptions {
-  spec: HybridObjectSpec<'swift'>
-  callable: Method | StaticMethod
-  bridgeMethodName: string
-  isThrowing: boolean
-  getSwiftInvocation: (args: SwiftArgument[]) => string
-}
-
-/** Shares type conversion and result handling after the native call is selected. */
-export function createSwiftHybridCallable({
-  spec,
-  callable,
-  bridgeMethodName,
-  isThrowing,
-  getSwiftInvocation,
-}: SwiftHybridCallableOptions) {
-  const hybridObjectNames = getHybridObjectName(spec.name)
-  const isInstance = callable.kind === 'instance'
-  const cppClassName = hybridObjectNames.HybridTSpecSwift
-  let swiftInvocationTarget: string
-  if (isInstance) {
-    swiftInvocationTarget = '_swiftPart'
-  } else {
-    swiftInvocationTarget = `${spec.config.getIosModuleName()}::${hybridObjectNames.HybridTSpecCxx}`
-  }
-  const cppInvocationOperator = isInstance ? '.' : '::'
-  const swiftMethodModifiers = isInstance ? 'final' : 'static'
-  const swiftResultType = wrapSwiftType(callable.returnType)
-  const parameters = callable.parameters.map((parameter) => {
+export function createSwiftCallableParameters(
+  parameters: Parameter[]
+): SwiftCallableParameter[] {
+  return parameters.map((parameter) => {
     const swiftType = wrapSwiftType(parameter.type)
     return {
       native: parameter,
       swift: new Parameter(parameter.name, swiftType),
       type: swiftType,
-      needsPointer: !swiftType.canExportToCpp,
     }
   })
-  const swiftParameters = parameters.map((parameter) => parameter.swift)
-  let swiftSpecializedMethod: Method | StaticMethod
-  let cppDeclaration: string
-  if (callable.kind === 'instance') {
-    swiftSpecializedMethod = new Method(
-      `${callable.name}_Swift`,
-      swiftResultType,
-      swiftParameters
-    )
-    cppDeclaration = callable.getCode('c++', { override: true })
-  } else {
-    swiftSpecializedMethod = new StaticMethod(
-      `${callable.name}_Swift`,
-      swiftResultType,
-      swiftParameters
-    )
-    cppDeclaration = callable.getCode('c++', { name: bridgeMethodName })
-  }
+}
+
+interface SwiftCallableBridgeOptions {
+  nativeCallable: Method | StaticMethod
+  swiftCallable: Method | StaticMethod
+  swiftResultType: SwiftType
+  parameters: SwiftCallableParameter[]
+  bridgeMethodName: string
+  cppClassName: string
+  cppDeclaration: string
+  cppMethodRegistrations: string[]
+  swiftMethodModifiers: 'final' | 'static'
+  isThrowing: boolean
+  getCppInvocation: (args: string[]) => string
+  getSwiftInvocation: (args: SwiftArgument[]) => string
+}
+
+/** Shares type conversion and result handling after the native call is selected. */
+export function createSwiftCallableBridge({
+  nativeCallable,
+  swiftCallable,
+  swiftResultType,
+  parameters,
+  bridgeMethodName,
+  cppClassName,
+  cppDeclaration,
+  cppMethodRegistrations,
+  swiftMethodModifiers,
+  isThrowing,
+  getCppInvocation,
+  getSwiftInvocation,
+}: SwiftCallableBridgeOptions): SwiftCallableBridgeCode {
   const cppSpecializedName = `${bridgeMethodName}_Swift`
   const cppHeaderDeclarations = [
     cppDeclaration,
-    swiftSpecializedMethod.getCode('c++', { name: cppSpecializedName }),
+    swiftCallable.getCode('c++', { name: cppSpecializedName }),
   ]
-  const returnsVoid = callable.returnType.kind === 'void'
-  const cppConvertedArguments = callable.parameters.map(
+  const returnsVoid = nativeCallable.returnType.kind === 'void'
+  const cppConvertedArguments = nativeCallable.parameters.map(
     (parameter) =>
       `${getSwiftConverter(parameter.type, 'parameter-type')}::toSwift(${parameter.type.escapedName})`
   )
@@ -92,12 +80,12 @@ ${cppForwardCall};
   } else {
     cppForwardBody = `
 auto __result = ${cppForwardCall};
-return ${getSwiftConverter(callable.returnType)}::fromSwift(__result);
+return ${getSwiftConverter(nativeCallable.returnType)}::fromSwift(__result);
 `.trim()
   }
   // Non-throwing Swift accessors can still require throwing C++ conversion code.
   const cppMethodImplementations = [
-    callable.getCode(
+    nativeCallable.getCode(
       'c++',
       { name: bridgeMethodName, classDefinitionName: cppClassName },
       cppForwardBody
@@ -111,7 +99,7 @@ return ${getSwiftConverter(callable.returnType)}::fromSwift(__result);
     !swiftResultType.canExportToCpp ||
     (isThrowing && !swiftResultType.canImportFromCpp && !returnsRetainedObject)
   const needsParameterPointers = parameters.some(
-    (parameter) => parameter.needsPointer
+    (parameter) => !parameter.type.canExportToCpp
   )
   const wrapsResult = isThrowing || needsResultPointer || needsParameterPointers
   let wrappedResultType: SwiftType
@@ -132,13 +120,13 @@ return ${getSwiftConverter(callable.returnType)}::fromSwift(__result);
     )
   }
   const cppArguments = parameters.map((parameter) => {
-    if (parameter.needsPointer) {
+    if (!parameter.type.canExportToCpp) {
       return `__${parameter.native.type.escapedName}Pointer`
     }
     return parameter.native.type.escapedName
   })
   if (needsResultPointer) cppArguments.push('__outResult')
-  let cppSwiftInvocation = `${swiftInvocationTarget}${cppInvocationOperator}${bridgeMethodName}(${cppArguments.join(', ')})`
+  let cppSwiftInvocation = getCppInvocation(cppArguments)
   if (needsResultPointer) {
     cppSwiftInvocation = `
 withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>([&](void* __outResult) {
@@ -159,7 +147,7 @@ withSwiftResult<${swiftResultType.getCode('c++', { context: 'type-argument' })}>
 __result.emplace(${cppSwiftInvocation});
 `.trim()
     for (const parameter of [...parameters].reverse()) {
-      if (parameter.needsPointer) {
+      if (!parameter.type.canExportToCpp) {
         // Do not unwind C++ exceptions through Swift's borrowed pointer scopes.
         cppBorrowedInvocation = `
 NitroModulesAppleSwift::withSwiftValue(${parameter.native.type.escapedName}, [&](const void* __${parameter.native.type.escapedName}Pointer) {
@@ -205,14 +193,14 @@ return std::move(${cppResultAccess}value());
     }
   }
   cppMethodImplementations.push(
-    swiftSpecializedMethod.getCode(
+    swiftCallable.getCode(
       'c++',
       { name: cppSpecializedName, classDefinitionName: cppClassName },
       cppMethodBody
     )
   )
   const swiftParameterDeclarations = parameters.map((parameter) => {
-    if (parameter.needsPointer) {
+    if (!parameter.type.canExportToCpp) {
       return `${parameter.swift.type.escapedName}: UnsafeRawPointer`
     }
     return parameter.swift.getCode('swift')
@@ -222,7 +210,7 @@ return std::move(${cppResultAccess}value());
   }
   const swiftArguments = parameters.map((parameter) => {
     let swiftArgument = parameter.native.type.escapedName
-    if (parameter.needsPointer) {
+    if (!parameter.type.canExportToCpp) {
       swiftArgument = `${swiftArgument}.load(as: ${parameter.type.getCode('swift', { context: 'type-argument' })}.self)`
     }
     return {
@@ -285,7 +273,7 @@ public ${swiftMethodModifiers} func ${bridgeMethodName}(${swiftParameterDeclarat
 `.trim(),
   ]
   const publicSwiftTypes = parameters
-    .filter((parameter) => !parameter.needsPointer)
+    .filter((parameter) => parameter.type.canExportToCpp)
     .map((parameter) => parameter.type)
   if (wrapsResult) {
     publicSwiftTypes.push(resultType)
@@ -293,7 +281,6 @@ public ${swiftMethodModifiers} func ${bridgeMethodName}(${swiftParameterDeclarat
     publicSwiftTypes.push(swiftResultType)
   }
   const swiftParameterTypes = parameters.map((parameter) => parameter.type)
-  const cppMethodRegistrations: string[] = []
   return {
     swiftImports: [
       ...getSwiftImports(publicSwiftTypes, 'public'),
