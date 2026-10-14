@@ -20,52 +20,24 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  // Static methods
+
   std::shared_ptr<HybridViewSpec> HybridUIManagerSpecSwift::createView() {
     auto __result = createView_Swift();
     return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
   }
 
   ReactNitroRenderer::HybridViewSpec_cxx HybridUIManagerSpecSwift::createView_Swift() {
-    auto __result = _swiftPart.createView();
+    auto __result = ReactNitroRenderer::HybridUIManagerSpec_cxx::createView();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
     return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
   }
 
-  std::shared_ptr<HybridLabelSpec> HybridUIManagerSpecSwift::createLabel() {
-    auto __result = createLabel_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>, ReactNitroRenderer::HybridLabelSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridLabelSpec_cxx HybridUIManagerSpecSwift::createLabel_Swift() {
-    auto __result = _swiftPart.createLabel();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
-  }
-
-  // Constructor
-
-  std::shared_ptr<HybridUIManagerSpec> HybridUIManagerSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridUIManagerSpec>, ReactNitroRenderer::HybridUIManagerSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridUIManagerSpec_cxx HybridUIManagerSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroRenderer::HybridUIManagerSpec_cxx::constructor();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ReactNitroRenderer::HybridUIManagerSpec_cxx::fromUnsafe(__result.value());
-  }
-
   const std::shared_ptr<const HybridClass>& HybridUIManagerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("createView", &HybridUIManagerSpecSwift::createView_Swift);
-      clazz.registerHybridMethod("createLabel", &HybridUIManagerSpecSwift::createLabel_Swift);
-      clazz.registerHybridConstructor(&HybridUIManagerSpecSwift::constructor_Swift);
+      clazz.registerHybridStaticMethod("createView", &HybridUIManagerSpecSwift::createView_Swift);
     });
     return hybridClass;
   }

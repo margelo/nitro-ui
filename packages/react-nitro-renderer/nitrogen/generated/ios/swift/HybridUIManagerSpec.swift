@@ -13,8 +13,7 @@ public protocol HybridUIManagerSpec_protocol: HybridObject {
 
 
   // Methods
-  func createView() throws -> (any HybridViewSpec)
-  func createLabel() throws -> (any HybridLabelSpec)
+
 }
 
 public extension HybridUIManagerSpec_protocol {

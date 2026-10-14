@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include <memory>
+#include "HybridViewSpec.hpp"
 #include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridUIManagerSpec.hpp"
 
@@ -59,13 +61,9 @@ namespace margelo::nitro::renderer {
 
     // Properties
     // Methods
-    std::shared_ptr<HybridViewSpec> createView() override;
-    ReactNitroRenderer::HybridViewSpec_cxx createView_Swift();
-    std::shared_ptr<HybridLabelSpec> createLabel() override;
-    ReactNitroRenderer::HybridLabelSpec_cxx createLabel_Swift();
-    // Constructor
-    static std::shared_ptr<HybridUIManagerSpec> constructor();
-    static ReactNitroRenderer::HybridUIManagerSpec_cxx constructor_Swift();
+    // Static methods
+    static std::shared_ptr<HybridViewSpec> createView();
+    static ReactNitroRenderer::HybridViewSpec_cxx createView_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -1,5 +1,5 @@
 //
-//  File.swift
+//  HybridUIManager.swift
 //  ReactNitroRenderer
 //
 //  Created by Hanno Gödecke on 18.09.2026.
@@ -7,14 +7,8 @@
 
 internal import Foundation
 
-class HybridUIManager: HybridUIManagerSpec {
-  func createView() throws -> any HybridViewSpec {
+final class HybridUIManager: HybridUIManagerSpec {
+  static func createView() throws -> any HybridViewSpec {
     return HybridView()
   }
-  
-  func createLabel() throws -> any HybridLabelSpec {
-    return HybridLabel()
-  }
-  
-  
 }

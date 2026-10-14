@@ -128,29 +128,11 @@ public final class HybridUIManagerSpec_cxx {
 
   // Methods
 
-  public final func createView() -> bridge.Result_void_ {
-    do {
-      let value = try __implementation.createView()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
+  // Static methods
 
-  public final func createLabel() -> bridge.Result_void_ {
+  public static func createView() -> bridge.Result_void_ {
     do {
-      let value = try __implementation.createLabel()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
-
-  // Constructor
-
-  public static func constructor() -> bridge.Result_void_ {
-    do {
-      let value = try HybridUIManager()
+      let value = try HybridUIManager.createView()
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

@@ -8,7 +8,6 @@
 #include "HybridUIManagerSpec.hpp"
 #include <memory>
 #include "HybridViewSpec.hpp"
-#include "HybridLabelSpec.hpp"
 
 
 namespace margelo::nitro::renderer {
@@ -17,8 +16,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridUIManagerSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("createView", &HybridUIManagerSpec::createView);
-      clazz.registerHybridMethod("createLabel", &HybridUIManagerSpec::createLabel);
+
     });
     return hybridClass;
   }
