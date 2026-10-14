@@ -28,7 +28,7 @@ npx nitrogen
 
 Nitrogen fails if no specs are found or if a `.nitro.ts` file contains no HybridObjects. Files containing only helper types should use `.ts` or `.d.ts`.
 
-Declare and export a class in an `*.nitro.ts` file, and re-export its runtime value from `#nitro/<ClassName>`:
+Declare and export a class in an `*.nitro.ts` file. The spec re-exports the class's runtime value from `#nitro/<ClassName>`, and Nitrogen adds that line after the imports when it is missing:
 
 ```ts
 // Image.nitro.ts
@@ -118,7 +118,7 @@ nitrogen/generated/shared/javascript/
   Image.d.cts
 ```
 
-`Image.d.cts` is `export {}`, so TypeScript only sees the declared `Image` class in the spec. At runtime the declaration emits nothing, and `Image` comes from `Image.cjs`. The `.cjs` extension keeps the module CommonJS inside an ESM package. Each class gets a module named after it, so HybridObject class names must be unique within a library, ignoring case. A spec with several classes needs one `export *` line per class.
+`Image.d.cts` is `export {}`, so TypeScript only sees the declared `Image` class in the spec. At runtime the declaration emits nothing, and `Image` comes from `Image.cjs`. The `.cjs` extension keeps the module CommonJS inside an ESM package. Each class gets a module named after it, so HybridObject class names must be unique within a library, ignoring case. A spec with several classes has one `export *` line per class. If a spec re-exports `#nitro/<Name>` but does not declare `<Name>`, for example after you rename a class, Nitrogen fails and names the line to remove.
 
 `Image.cjs` fetches the native class in a getter on first access and caches it. Bundlers that re-export CommonJS through getters, such as Rolldown, keep classes lazy until they are used. Node's ESM loader reads CommonJS exports while importing, which fetches classes eagerly.
 
@@ -159,7 +159,7 @@ Platform options are not inherited. A child may select a subset of its parent's 
 
 ## Migration and current limits
 
-Move constructor registration from `nitro.json.autolinking` into each spec's decorator `implementation` object and public constructor, then remove the `autolinking` field. Keep the namespace and build-module settings in `nitro.json`. Replace interface specs and `HybridObject<{ ... }>` platform arguments with decorated class declarations extending plain `HybridObject`. Use `allowInheritance: true` for inheritable specs, and `allowMultipleImplementations: true` for those bases. Use `export declare class` in `.nitro.ts` specs, add `export * from '#nitro/<ClassName>'` for each class and the `imports` entry, and run Nitrogen. Import or re-export classes from their relative `.nitro` paths. Ordinary `.ts` and `.d.ts` files can still supply referenced types.
+Move constructor registration from `nitro.json.autolinking` into each spec's decorator `implementation` object and public constructor, then remove the `autolinking` field. Keep the namespace and build-module settings in `nitro.json`. Replace interface specs and `HybridObject<{ ... }>` platform arguments with decorated class declarations extending plain `HybridObject`. Use `allowInheritance: true` for inheritable specs, and `allowMultipleImplementations: true` for those bases. Use `export declare class` in `.nitro.ts` specs, add the `imports` entry, and run Nitrogen, which adds `export * from '#nitro/<ClassName>'` for each class. Import or re-export classes from their relative `.nitro` paths. Ordinary `.ts` and `.d.ts` files can still supply referenced types.
 
 Android/Kotlin generation is not implemented. Constructor and method overloads, rest parameters, static properties, generic specs and declaration merging are unsupported.
 

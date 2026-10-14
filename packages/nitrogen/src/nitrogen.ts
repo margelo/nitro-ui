@@ -33,6 +33,11 @@ import { NITROGEN_VERSION } from './config/nitrogenVersion.js'
 import type { HybridObjectSpec } from './syntax/HybridObjectSpec.js'
 import { writeHybridClassRuntime } from './createHybridClassRuntime.js'
 import { addHybridClassRuntimeStubs } from './hybridClassReExports.js'
+import {
+  addMissingHybridClassReExports,
+  getHybridClassReExportErrors,
+  type HybridClassSpecFile,
+} from './addHybridClassReExports.js'
 
 interface NitrogenOptions {
   baseDirectory: string
@@ -147,12 +152,12 @@ export async function runNitrogen({
     android: [],
   }
   const filesAfter: string[] = []
-  const hybridClassNames: string[] = []
+  const specFiles: HybridClassSpecFile[] = []
 
   for (const sourceFile of specSourceFiles) {
     Logger.info(`⏳  Parsing ${sourceFile.getBaseName()}...`)
 
-    const specsBeforeFile = targetSpecs
+    const classNames: string[] = []
 
     for (const declaration of sourceFile.getInterfaces()) {
       if (isSomeHybridObject(declaration.getType())) {
@@ -176,6 +181,7 @@ export async function runNitrogen({
           continue
         }
         targetSpecs++
+        classNames.push(typeName)
         const platformSpec = getHybridObjectPlatforms(declaration)
 
         const allPlatforms: Platform[] = ['ios', 'android']
@@ -245,7 +251,6 @@ export async function runNitrogen({
         }
 
         // Done!
-        hybridClassNames.push(typeName)
         generatedSpecs++
       } catch (error) {
         const location = `${sourceFile.getFilePath()}:${declaration.getStartLineNumber()}`
@@ -258,13 +263,20 @@ export async function runNitrogen({
       }
     }
 
-    if (targetSpecs === specsBeforeFile) {
+    if (classNames.length === 0) {
       generationErrors.push(
         new Error(
           `${sourceFile.getFilePath()}: No HybridObject specs found. Export a declared HybridObject class, or remove the .nitro suffix from this file.`
         )
       )
     }
+
+    const specFile: HybridClassSpecFile = {
+      sourceFile: sourceFile,
+      classNames: classNames,
+    }
+    generationErrors.push(...getHybridClassReExportErrors(specFile))
+    specFiles.push(specFile)
   }
 
   if (generationErrors.length > 0) {
@@ -300,10 +312,20 @@ export async function runNitrogen({
 
   Logger.info(`📦  Generating JavaScript runtime modules...`)
   const runtimeFiles = await writeHybridClassRuntime({
-    classNames: hybridClassNames,
+    classNames: specFiles.flatMap((specFile) => specFile.classNames),
     outputDirectory: outputDirectory,
   })
   filesAfter.push(...runtimeFiles)
+
+  for (const specFile of specFiles) {
+    const addedLines = await addMissingHybridClassReExports(specFile)
+    const specPath = prettifyDirectory(specFile.sourceFile.getFilePath())
+    for (const line of addedLines) {
+      Logger.info(
+        `📝  Added ${chalk.bold(line)} to ${chalk.underline(specPath)}`
+      )
+    }
+  }
 
   try {
     // write a .gitattributes file

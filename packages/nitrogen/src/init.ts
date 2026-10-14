@@ -59,7 +59,7 @@ export async function initNewNitroModule(
     `👉 To install dependencies, use your package manager of choice (e.g. ${chalk.bold('npm install')})`
   )
   Logger.info(
-    `👉 To create your first Hybrid Object, add a ${chalk.underline(`*.nitro.ts`)} file with ${chalk.bold('export declare class')} extending ${chalk.bold('HybridObject')} with platform decorators, plus ${chalk.bold(`export * from '#nitro/YourClass'`)}. Map ${chalk.bold('#nitro/*')} to ${chalk.underline('./nitrogen/generated/shared/javascript/*.cjs')} in your package.json ${chalk.bold('imports')}, run ${chalk.bold('npx nitrogen')}, then import from ${chalk.bold('./YourClass.nitro')}. Include ${chalk.underline('nitrogen/generated')} when publishing.`
+    `👉 To create your first Hybrid Object, add a ${chalk.underline(`*.nitro.ts`)} file with ${chalk.bold('export declare class')} extending ${chalk.bold('HybridObject')} with platform decorators. Map ${chalk.bold('#nitro/*')} to ${chalk.underline('./nitrogen/generated/shared/javascript/*.cjs')} in your package.json ${chalk.bold('imports')} and run ${chalk.bold('npx nitrogen')}, which adds ${chalk.bold(`export * from '#nitro/YourClass'`)} to the spec. Then import from ${chalk.bold('./YourClass.nitro')}. Include ${chalk.underline('nitrogen/generated')} when publishing.`
   )
   Logger.info(
     `👉 If your ${chalk.underline('tsconfig.json')} extends ${chalk.bold('@react-native/typescript-config')}, set ${chalk.bold('"resolvePackageJsonImports": true')} so TypeScript resolves ${chalk.bold('#nitro/*')} in your specs.`
