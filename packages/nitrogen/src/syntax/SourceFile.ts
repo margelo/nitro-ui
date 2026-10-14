@@ -58,7 +58,12 @@ export type SourceImport<L extends Language = Language> = L extends 'c++'
         /** The widest declaration visibility that may reference this module. */
         access: 'private' | 'internal' | 'public'
       }
-    : { language: L; name: string }
+    : {
+        language: L
+        name: string
+        /** Imports the name under this alias instead. */
+        alias?: string
+      }
 
 type GroupedFiles = Record<SourceFile['platform'], SourceFile[]>
 

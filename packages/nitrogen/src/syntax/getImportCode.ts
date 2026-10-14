@@ -60,6 +60,9 @@ export function getImportCode(
           `Forward declarations are not supported in ${sourceImport.language}`
         )
       }
+      if (sourceImport.alias != null) {
+        return `import ${sourceImport.name} as ${sourceImport.alias}`
+      }
       return `import ${sourceImport.name}`
   }
 }

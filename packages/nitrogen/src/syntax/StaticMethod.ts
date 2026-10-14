@@ -55,6 +55,7 @@ ${signature}
       case 'kotlin': {
         let signature = `fun ${this.name}(${parameters.join(', ')}): ${returnType}`
         if (options.inline) signature = `inline ${signature}`
+        if (options.access != null) signature = `${options.access} ${signature}`
         if (options.doNotStrip) {
           signature = `
 @DoNotStrip
@@ -62,6 +63,12 @@ ${signature}
 ${signature}
 `.trim()
         }
+        // Kotlin declares statics in a companion object. @JvmStatic also emits them
+        // as static methods on the outer class, where JNI looks them up.
+        signature = `
+@JvmStatic
+${signature}
+`.trim()
         return signature
       }
       default:

@@ -7,7 +7,11 @@ import { InstanceMethod } from '../InstanceMethod.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { getImportCode, getImportsCode } from '../getImportCode.js'
 import type { Platform } from '../../getPlatformSpecs.js'
-import { createCppHybridClassBindings } from './CppHybridClassBindings.js'
+import {
+  createCppHybridClassBindings,
+  type HybridClassBindings,
+} from './CppHybridClassBindings.js'
+import { createKotlinHybridClassBindings } from '../kotlin/KotlinHybridClassBindings.js'
 
 export function createCppHybridObject(
   spec: HybridObjectSpec,
@@ -67,21 +71,22 @@ export function createCppHybridObject(
     .filter(isNotDuplicate)
   const cxxNamespace = spec.config.getCxxNamespace('c++')
   const name = getHybridObjectName(spec.name)
-  const hybridClassDefinitions: string[] = []
-  const classRegistrations: string[] = []
-  const classImports: SourceImport[] = []
+  let bindings: HybridClassBindings | undefined
   switch (spec.language) {
-    case 'c++': {
-      const bindings = createCppHybridClassBindings(spec)
-      hybridClassDefinitions.push(...bindings.definitions)
-      classRegistrations.push(...bindings.registrations)
-      classImports.push(...bindings.imports)
+    case 'c++':
+      bindings = createCppHybridClassBindings(spec)
       break
-    }
-    case 'swift':
     case 'kotlin':
+      bindings = createKotlinHybridClassBindings(spec)
+      break
+    case 'swift':
+      // The Swift bridge registers its constructor and static methods itself.
+      bindings = undefined
       break
   }
+  const hybridClassDefinitions = bindings?.definitions ?? []
+  const classRegistrations = bindings?.registrations ?? []
+  const classImports = bindings?.imports ?? []
   const cppClassIncludes = getImportsCode(classImports, 'implementation')
   const cppImplementationIncludes = [
     `#include "${name.HybridTSpec}.hpp"`,

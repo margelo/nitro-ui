@@ -226,6 +226,27 @@ function getHybridObjectSpec(
       )
     }
   }
+  switch (spec.language) {
+    case 'kotlin': {
+      // Kotlin statics forward through `<name>_cxx` on the spec class, next to the JVM
+      // methods of its instance members and accessors (e.g. `setEnabled` for `isEnabled`).
+      const jvmNames = new Set([
+        ...getInstanceMethodNames(spec),
+        ...getJvmAccessorNames(spec),
+      ])
+      for (const method of staticMethods) {
+        if (jvmNames.has(method.name) || jvmNames.has(`${method.name}_cxx`)) {
+          throw new Error(
+            `${name}.${method.name}: Static methods cannot share a JVM name with an instance member or its accessor on ${platform}.`
+          )
+        }
+      }
+      break
+    }
+    case 'c++':
+    case 'swift':
+      break
+  }
 
   if (spec.constructor != null) {
     const constructorMethodNames = new Set<string>()
@@ -240,6 +261,9 @@ function getHybridObjectSpec(
         constructorMethodNames.add('constructor')
         break
       case 'kotlin':
+        constructorMethodNames.add('constructor')
+        constructorMethodNames.add('constructor_cxx')
+        methodNames.push(...getInstanceMethodNames(spec))
         break
     }
     for (const methodName of methodNames) {
@@ -282,6 +306,16 @@ function getPropertyAccessorNames(spec: HybridObjectSpec): string[] {
   return [...ownNames, ...inheritedNames]
 }
 
+function getJvmAccessorNames(spec: HybridObjectSpec): string[] {
+  const ownNames = spec.properties.flatMap((property) => {
+    const names = [property.getGetterName('jvm')]
+    if (!property.isReadonly) names.push(property.getSetterName('jvm'))
+    return names
+  })
+  const inheritedNames = spec.baseTypes.flatMap(getJvmAccessorNames)
+  return [...ownNames, ...inheritedNames]
+}
+
 function generateCppFiles(
   spec: HybridObjectSpec,
   platform: Platform
@@ -298,7 +332,7 @@ function generateSwiftFiles(spec: HybridObjectSpec<'swift'>): SourceFile[] {
   return [...cppFiles, ...swiftFiles]
 }
 
-function generateKotlinFiles(spec: HybridObjectSpec): SourceFile[] {
+function generateKotlinFiles(spec: HybridObjectSpec<'kotlin'>): SourceFile[] {
   // 1. Always generate a C++ spec for the shared layer and type declarations (enums, interfaces, ...)
   const cppFiles = generateCppFiles(spec, 'android')
   // 2. Generate Kotlin specific files and potentially a C++ binding layer

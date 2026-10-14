@@ -8,21 +8,31 @@ import type { Property } from '../Property.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import { createFbjniHybridObject } from './FbjniHybridObject.js'
+import type { KotlinConstructor } from './KotlinConstructor.js'
+import { getKotlinClassMembers } from './KotlinHybridClassBindings.js'
 import {
   getKotlinPropertyAccessors,
   KotlinInstanceMethod,
 } from './KotlinInstanceMethod.js'
+import { getKotlinImplementation } from './KotlinMethodHelpers.js'
+import type { KotlinStaticMethod } from './KotlinStaticMethod.js'
 import { wrapKotlinType } from './wrapKotlinType.js'
 import { getImportCode } from '../getImportCode.js'
 
-export function createKotlinHybridObject(spec: HybridObjectSpec): SourceFile[] {
+export function createKotlinHybridObject(
+  spec: HybridObjectSpec<'kotlin'>
+): SourceFile[] {
   const name = getHybridObjectName(spec.name)
   const properties = spec.properties.map(getKotlinPropertyCode).join('\n\n')
   const methods = spec.methods.map(getKotlinMethodCode).join('\n\n')
+  const companion = getKotlinCompanion(spec)
 
   const extraImports: SourceImport[] = [
     ...spec.properties.flatMap((p) => p.getRequiredImports('kotlin')),
     ...spec.methods.flatMap((m) => m.getRequiredImports('kotlin')),
+    ...spec.staticMethods.flatMap((m) => m.getRequiredImports('kotlin')),
+    ...(spec.constructor?.getRequiredImports('kotlin') ?? []),
+    ...companion.imports,
     ...spec.baseTypes.flatMap((b) =>
       new HybridObjectType(b).getRequiredImports('kotlin')
     ),
@@ -102,7 +112,7 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
   }
 
   companion object {
-    protected const val TAG = "${name.HybridTSpec}"
+    ${indent(companion.code, '    ')}
   }
 }
   `.trim()
@@ -127,6 +137,49 @@ abstract class ${name.HybridTSpec}: ${kotlinBase}() {
   files.push(...extraFiles)
 
   return files
+}
+
+interface KotlinCompanion {
+  code: string
+  imports: SourceImport[]
+}
+
+interface KotlinCompanionGroup {
+  comment: string
+  callables: (KotlinConstructor | KotlinStaticMethod)[]
+}
+
+/** The companion object holds the forwarders JNI calls to construct the class or call its static methods. */
+function getKotlinCompanion(spec: HybridObjectSpec<'kotlin'>): KotlinCompanion {
+  const name = getHybridObjectName(spec.name)
+  const tagCode = `
+protected const val TAG = "${name.HybridTSpec}"
+`.trim()
+  const { constructor, staticMethods } = getKotlinClassMembers(spec)
+  const groups: KotlinCompanionGroup[] = []
+  if (constructor != null) {
+    groups.push({ comment: 'Constructor', callables: [constructor] })
+  }
+  if (staticMethods.length > 0) {
+    groups.push({ comment: 'Static methods', callables: staticMethods })
+  }
+  const sections = [tagCode]
+  for (const group of groups) {
+    const forwarders = group.callables
+      .flatMap((callable) => callable.createBridge().kotlinMethods)
+      .map(({ method, body }) => method.getDefinition('kotlin', { body: body }))
+    const groupCode = `
+// ${group.comment}
+${forwarders.join('\n\n')}
+`.trim()
+    sections.push(groupCode)
+  }
+  const imports: SourceImport[] = []
+  if (groups.length > 0) {
+    // The forwarders call the implementation through this aliased import.
+    imports.push(getKotlinImplementation(spec).kotlinImport)
+  }
+  return { code: sections.join('\n\n'), imports: imports }
 }
 
 function getKotlinMethodCode(method: InstanceMethod): string {
