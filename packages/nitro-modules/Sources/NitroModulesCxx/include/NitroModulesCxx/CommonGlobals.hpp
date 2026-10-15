@@ -33,7 +33,7 @@ struct ComputedPropertyDescriptor {
   jsi::Function set;
 };
 
-enum class KnownGlobalPropertyName { DISPATCHER, NITRO_MODULES_PROXY };
+enum class KnownGlobalPropertyName { NITRO_MODULES_PROXY };
 
 class CommonGlobals final {
 public:

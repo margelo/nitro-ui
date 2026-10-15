@@ -21,17 +21,15 @@ using namespace facebook;
 class Dispatcher : public jsi::NativeState {
 public:
   /**
-   Installs the Dispatcher into the given Runtime.
+   Installs the Dispatcher into the given Runtime, which keeps it alive until the Runtime is destroyed.
    It can be accessed using `getRuntimeGlobalDispatcher` later.
+   In debug, this throws if the Runtime already has a Dispatcher.
    */
   static void installRuntimeGlobalDispatcher(jsi::Runtime& runtime, std::shared_ptr<Dispatcher> dispatcher);
   /**
-   Gets the global Dispatcher in the given Runtime, or throws an error if not found.
+   Gets the Dispatcher of the given Runtime, or throws an error if not found.
   */
   static std::shared_ptr<Dispatcher> getRuntimeGlobalDispatcher(jsi::Runtime& runtime);
-
-private:
-  static jsi::Value getRuntimeGlobalDispatcherHolder(jsi::Runtime& runtime);
 
 public:
   /**

@@ -170,8 +170,6 @@ void CommonGlobals::defineGlobal(jsi::Runtime& runtime, KnownGlobalPropertyName 
 
 const char* CommonGlobals::getKnownGlobalPropertyNameString(KnownGlobalPropertyName name) {
   switch (name) {
-    case KnownGlobalPropertyName::DISPATCHER:
-      return "__nitroDispatcher";
     case KnownGlobalPropertyName::NITRO_MODULES_PROXY:
       return "NitroModulesProxy";
   }
