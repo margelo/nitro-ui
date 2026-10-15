@@ -15,12 +15,10 @@ namespace margelo::nitro {
 
 const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
   // 1. Reuse both objects from this Runtime's cache.
-  {
-    auto cache = JSICache::getOrCreateCache(runtime);
-    auto cached = cache.getClass(getId());
-    if (cached != nullptr) {
-      return *cached;
-    }
+  JSICache& cache = JSICache::getOrCreateCache(runtime);
+  const JSClass* cached = cache.getClass(getId());
+  if (cached != nullptr) {
+    return *cached;
   }
 
   // 2. Materialize the base first, then create this type's instance prototype.
@@ -115,7 +113,6 @@ const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
 #endif
 
   // 11. Publish one complete cache entry. Its references stay valid until Runtime teardown.
-  auto cache = JSICache::getOrCreateCache(runtime);
   return cache.setClass(getId(), JSClass{std::move(prototypeObject), std::move(constructorFunction)});
 }
 

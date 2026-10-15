@@ -123,12 +123,12 @@ private:
     [[nodiscard]]
     BorrowingReference<jsi::Function> escapeFunction() const & {
       jsi::Function copiedFunction = jsi::Value(_runtime, _function).getObject(_runtime).getFunction(_runtime);
-      auto cache = JSICache::getOrCreateCache(_runtime);
+      JSICache& cache = JSICache::getOrCreateCache(_runtime);
       return cache.makeShared(std::move(copiedFunction));
     }
     [[nodiscard]]
     BorrowingReference<jsi::Function> escapeFunction() && {
-      auto cache = JSICache::getOrCreateCache(_runtime);
+      JSICache& cache = JSICache::getOrCreateCache(_runtime);
       return cache.makeShared(std::move(_function));
     }
   private:

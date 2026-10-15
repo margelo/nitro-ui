@@ -31,7 +31,6 @@ JSICache::JSICache() {
 
 JSICache::~JSICache() {
   Logger::log(LogLevel::Info, TAG, "Destroying JSICache...");
-  std::unique_lock lock(_mutex);
 
   destroyReferences(_valueCache);
   destroyReferences(_objectCache);
@@ -41,8 +40,8 @@ JSICache::~JSICache() {
   destroyReferences(_arrayBufferCache);
 }
 
-JSICacheReference JSICache::getOrCreateCache(jsi::Runtime& runtime) {
-  return JSICacheReference(RuntimeData::getOrCreate(runtime, RUNTIME_DATA_UUID, [] { return JSICache(); }));
+JSICache& JSICache::getOrCreateCache(jsi::Runtime& runtime) {
+  return RuntimeData::getOrCreate(runtime, RUNTIME_DATA_UUID, [] { return JSICache(); });
 }
 
 } // namespace margelo::nitro

@@ -13,7 +13,6 @@
 #include <NitroModulesCxx/WeakReference.hpp>
 #include <jsi/jsi.h>
 #include <memory>
-#include <mutex>
 #include <unordered_map>
 #include <vector>
 #include <typeindex>
@@ -21,8 +20,6 @@
 namespace margelo::nitro {
 
 using namespace facebook;
-
-class JSICacheReference;
 
 /**
  * A `JSICache` can safely store `jsi::Value` instances (e.g. `jsi::Object` or
@@ -52,80 +49,51 @@ public:
 
 public:
   /**
-   Gets or creates the `JSICache` for the given `jsi::Runtime`, and locks it while the returned `JSICacheReference` exists.
-   Do not hold the returned `JSICacheReference` in memory, only use it in the calling function's scope.
+   Gets or creates the `JSICache` for the given `jsi::Runtime`.
+   Like the `jsi::Runtime`, only use it on the `jsi::Runtime`'s Thread. It lives until the `jsi::Runtime` is destroyed.
    */
   [[nodiscard]]
-  static JSICacheReference getOrCreateCache(jsi::Runtime& runtime);
-
-private:
-  friend class JSICacheReference;
-
-private:
-  std::mutex _mutex;
-  std::vector<WeakReference<jsi::Value>> _valueCache;
-  std::vector<WeakReference<jsi::Object>> _objectCache;
-  std::vector<WeakReference<jsi::Function>> _functionCache;
-  std::vector<WeakReference<jsi::WeakObject>> _weakObjectCache;
-  std::vector<WeakReference<jsi::PropNameID>> _propNameIDCache;
-  std::vector<WeakReference<jsi::ArrayBuffer>> _arrayBufferCache;
-  // Own the constructor and instance prototype together until Runtime teardown.
-  // Callers borrow an entry on the Runtime's thread and clone the handle they need.
-  std::unordered_map<std::type_index, JSClass> _classesCache;
-
-private:
-  static constexpr auto TAG = "JSICache";
-};
-
-class JSICacheReference final {
-public:
-  JSICacheReference() = delete;
-  JSICacheReference(const JSICacheReference&) = delete;
-  JSICacheReference(JSICacheReference&&) = delete;
-
-  ~JSICacheReference() {
-    _cache._mutex.unlock();
-  }
+  static JSICache& getOrCreateCache(jsi::Runtime& runtime);
 
 public:
   const JSClass* NULLABLE getClass(const std::type_index& type) const {
-    auto entry = _cache._classesCache.find(type);
-    return entry == _cache._classesCache.end() ? nullptr : &entry->second;
+    auto entry = _classesCache.find(type);
+    return entry == _classesCache.end() ? nullptr : &entry->second;
   }
 
   const JSClass& setClass(const std::type_index& type, JSClass&& jsClass) {
-    auto entry = _cache._classesCache.try_emplace(type, std::move(jsClass));
+    auto entry = _classesCache.try_emplace(type, std::move(jsClass));
     return entry.first->second;
   }
 
   BorrowingReference<jsi::Value> makeShared(jsi::Value&& value) {
     BorrowingReference<jsi::Value> owning(new jsi::Value(std::move(value)));
-    addToCache(_cache._valueCache, owning);
+    addToCache(_valueCache, owning);
     return owning;
   }
   BorrowingReference<jsi::Object> makeShared(jsi::Object&& value) {
     BorrowingReference<jsi::Object> owning(new jsi::Object(std::move(value)));
-    addToCache(_cache._objectCache, owning);
+    addToCache(_objectCache, owning);
     return owning;
   }
   BorrowingReference<jsi::Function> makeShared(jsi::Function&& value) {
     BorrowingReference<jsi::Function> owning(new jsi::Function(std::move(value)));
-    addToCache(_cache._functionCache, owning);
+    addToCache(_functionCache, owning);
     return owning;
   }
   BorrowingReference<jsi::WeakObject> makeShared(jsi::WeakObject&& value) {
     BorrowingReference<jsi::WeakObject> owning(new jsi::WeakObject(std::move(value)));
-    addToCache(_cache._weakObjectCache, owning);
+    addToCache(_weakObjectCache, owning);
     return owning;
   }
   BorrowingReference<jsi::PropNameID> makeShared(jsi::PropNameID&& value) {
     BorrowingReference<jsi::PropNameID> owning(new jsi::PropNameID(std::move(value)));
-    addToCache(_cache._propNameIDCache, owning);
+    addToCache(_propNameIDCache, owning);
     return owning;
   }
   BorrowingReference<jsi::ArrayBuffer> makeShared(jsi::ArrayBuffer&& value) {
     BorrowingReference<jsi::ArrayBuffer> owning(new jsi::ArrayBuffer(std::move(value)));
-    addToCache(_cache._arrayBufferCache, owning);
+    addToCache(_arrayBufferCache, owning);
     return owning;
   }
 
@@ -144,14 +112,18 @@ private:
   }
 
 private:
-  explicit JSICacheReference(JSICache& cache) : _cache(cache) {
-    _cache._mutex.lock();
-  }
+  std::vector<WeakReference<jsi::Value>> _valueCache;
+  std::vector<WeakReference<jsi::Object>> _objectCache;
+  std::vector<WeakReference<jsi::Function>> _functionCache;
+  std::vector<WeakReference<jsi::WeakObject>> _weakObjectCache;
+  std::vector<WeakReference<jsi::PropNameID>> _propNameIDCache;
+  std::vector<WeakReference<jsi::ArrayBuffer>> _arrayBufferCache;
+  // Own the constructor and instance prototype together until Runtime teardown.
+  // Callers borrow an entry on the Runtime's thread and clone the handle they need.
+  std::unordered_map<std::type_index, JSClass> _classesCache;
 
 private:
-  JSICache& _cache;
-
-  friend class JSICache;
+  static constexpr auto TAG = "JSICache";
 };
 
 } // namespace margelo::nitro

@@ -43,12 +43,9 @@ struct JSIConverter<ArrayBuffer> final {
       return ArrayBuffer(std::move(mutableBuffer));
     }
 
-    BorrowingReference<jsi::ArrayBuffer> borrowingArrayBuffer;
-    {
-      JSICacheReference cache = JSICache::getOrCreateCache(runtime);
-      borrowingArrayBuffer = cache.makeShared(std::move(jsArrayBuffer));
-    }
-    
+    JSICache& cache = JSICache::getOrCreateCache(runtime);
+    BorrowingReference<jsi::ArrayBuffer> borrowingArrayBuffer = cache.makeShared(std::move(jsArrayBuffer));
+
     JSArrayBuffer jsBuffer(runtime, std::move(borrowingArrayBuffer));
     return ArrayBuffer(std::move(jsBuffer));
   }
