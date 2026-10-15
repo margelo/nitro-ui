@@ -29,8 +29,20 @@ export function createCppStruct(
   const cppConstructorParams = properties
     .map((p) => `${p.getCode('c++', { context: 'value' })} ${p.escapedName}`)
     .join(', ')
+  // Parameters are taken by value, so move the ones that are expensive to copy
+  // (the types that other signatures pass by `const&`) into the members.
+  const movedProperties = properties.filter(
+    (p) =>
+      p.getCode('c++', { context: 'parameter' }) !==
+      p.getCode('c++', { context: 'value' })
+  )
   const cppInitializerParams = properties
-    .map((p) => `${p.escapedName}(${p.escapedName})`)
+    .map((p) => {
+      if (movedProperties.includes(p)) {
+        return `${p.escapedName}(std::move(${p.escapedName}))`
+      }
+      return `${p.escapedName}(${p.escapedName})`
+    })
     .join(', ')
   // Get C++ code for converting each member from a jsi::Value
   const codeOptions: GetCallbackCodeOptions = {
@@ -90,6 +102,12 @@ export function createCppStruct(
     },
     ...includedTypes,
   ]
+  if (movedProperties.length > 0) {
+    declarationImports.push({
+      language: 'c++',
+      declaration: { name: 'utility', space: 'system' },
+    })
+  }
   const implementationImports: SourceImport[] = [
     {
       language: 'c++',

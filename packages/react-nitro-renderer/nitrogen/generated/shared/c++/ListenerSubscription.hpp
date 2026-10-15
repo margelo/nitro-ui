@@ -11,6 +11,7 @@
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
+#include <utility>
 
 namespace margelo::nitro::renderer {
 
@@ -23,7 +24,7 @@ namespace margelo::nitro::renderer {
 
   public:
     ListenerSubscription() = default;
-    explicit ListenerSubscription(Callback<void()> remove): remove(remove) {}
+    explicit ListenerSubscription(Callback<void()> remove): remove(std::move(remove)) {}
 
   public:
     // ListenerSubscription is not equatable because these properties are not equatable: remove
