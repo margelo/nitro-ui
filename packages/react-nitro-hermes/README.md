@@ -65,8 +65,9 @@ data are checked in, so normal builds only require Xcode. Public headers are
 relative symlinks into the submodule.
 
 The package uses compiler flags to preserve Hermes' aliasing, exception, and RTTI
-requirements. It is intended for local package dependencies in this monorepo;
-SwiftPM restricts products with unsafe flags in versioned remote dependencies.
+requirements. Warning settings use SwiftPM's typed APIs. The remaining unsafe
+flags are supported in versioned dependencies with `swift-tools-version` 6.2 or
+later; this package requires 6.4.
 
 After changing the Hermes submodule, review the source lists and build settings
 in `Package.swift` against upstream CMake, update `HERMES_RELEASE_VERSION`, and
@@ -109,9 +110,10 @@ bun run --cwd packages/react-nitro-hermes build
 ```
 
 Both commands use `scripts/build-shermes.ts`, which configures and builds
-`shermes` in `.build/hermes-cmake/` inside this package. CMake and Ninja reuse
-existing build outputs and rebuild changed inputs. The root workspace build
-then runs the Yoga package build, which consumes this compiler.
+`shermes` and `hermesc` in `.build/hermes-cmake/` inside this package. CMake
+and Ninja reuse existing build outputs and rebuild changed inputs. The root
+workspace build then runs the Yoga package build, which consumes `shermes`.
+`packages/bundler` uses `hermesc` to compile release bundles to bytecode.
 
 Build tooling can depend on the `react-nitro-hermes` workspace package and import
 its paths without knowing where this package lives in the repository:
@@ -121,6 +123,7 @@ import {
   hermesSourceDirectory,
   hermesBuildDirectory,
   shermesPath,
+  hermescPath,
 } from 'react-nitro-hermes';
 ```
 

@@ -55,7 +55,8 @@ import Foundation
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
-///   - dependencies: Additional dependencies of the \`${moduleName}\` Swift target.
+///   - dependencies: Additional dependencies of the \`${cxxTargetName}\`, \`${appleCxxTargetName}\` and \`${moduleName}\` targets,
+///     including the libraries of other Nitro modules that the specs use.
 ///   - swiftSettings: Additional Swift settings of the \`${moduleName}\` Swift target.
 func ${SWIFT_PACKAGE_FUNCTION_NAME}(
     to package: Package,
@@ -66,14 +67,14 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
         .define("NDEBUG", .when(configuration: .release)),
     ]
     let cxxSettings: [CXXSetting] = releaseSettings + [
-        .unsafeFlags(["-Wno-nullability-extension"]),
+        .disableWarning("nullability-extension"),
     ]
 
     let cxxTarget: Target = .target(
         name: "${cxxTargetName}",
         dependencies: [
             .product(name: "NitroModules", package: "nitro-modules"),
-        ],
+        ] + dependencies,
         path: "${generatedDirectory}/shared/c++",
         publicHeadersPath: ".",
         cxxSettings: cxxSettings
@@ -81,7 +82,7 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
 
     let appleCxxTarget: Target = .target(
         name: "${appleCxxTargetName}",
-        dependencies: ["${cxxTargetName}"],
+        dependencies: ["${cxxTargetName}"] + dependencies,
         path: "${iosDirectory}/${appleCxxTargetName}",
         cxxSettings: cxxSettings
     )
@@ -99,6 +100,12 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
         .enableUpcomingFeature("MemberImportVisibility"),
         .interoperabilityMode(.Cxx),
         .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
+        // Swift leaves declarations that use another module's Swift types, like AnyJSON,
+        // out of the generated header unless that module's header is exposed to it.
+        .unsafeFlags([
+            "-Xfrontend", "-clang-header-expose-module",
+            "-Xfrontend", "NitroModulesAppleSwift=NitroModulesAppleSwift-Swift.h",
+        ]),
     ]
     let swiftTarget: Target = .target(
         name: "${moduleName}",

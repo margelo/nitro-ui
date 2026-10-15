@@ -1,5 +1,5 @@
 import type { YogaStyleProps } from "../types/YogaStyleProps";
-import { uiManager } from "../UIManager";
+import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { ViewProps } from "./View";
@@ -8,7 +8,7 @@ export interface ScrollViewProps extends ViewProps {}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",
-  () => uiManager.createScrollView(),
+  () => new ScrollViewHybrid(),
   { ...viewPropsSetters },
 );
 

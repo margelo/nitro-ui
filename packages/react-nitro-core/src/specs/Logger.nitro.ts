@@ -15,17 +15,15 @@ export * from '#nitro/Logger'
   },
 })
 export declare class Logger extends HybridObject {
-  public constructor()
-
   /** Writes a debug message. */
-  debug(message: string): void
+  static debug(message: string): void
 
   /** Writes an informational message. */
-  info(message: string): void
+  static info(message: string): void
 
   /** Writes a warning message. */
-  warn(message: string): void
+  static warn(message: string): void
 
   /** Writes an error message. */
-  error(message: string): void
+  static error(message: string): void
 }

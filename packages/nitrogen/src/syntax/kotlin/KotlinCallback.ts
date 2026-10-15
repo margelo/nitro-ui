@@ -5,6 +5,7 @@ import type { SourceFile } from '../SourceFile.js'
 import { addJNINativeRegistration } from './JNINativeRegistrations.js'
 import type { KotlinCallbackType } from './types/KotlinCallbackType.js'
 import { getImportCode } from '../getImportCode.js'
+import { CallbackType } from '../types/CallbackType.js'
 
 export function createKotlinCallback(
   callbackType: KotlinCallbackType
@@ -17,17 +18,11 @@ export function createKotlinCallback(
     context: 'return',
   })
   const kotlinParams = publicType.parameters.map((p) => {
-    const type = p.getCode('kotlin', {
-      context: 'parameter',
-      isNestedCallbackType: true,
-    })
+    const type = p.getCode('kotlin', { context: 'parameter' })
     return `${p.escapedName}: ${type}`
   })
   const kotlinParamTypes = publicType.parameters.map((p) =>
-    p.getCode('kotlin', {
-      context: 'parameter',
-      isNestedCallbackType: true,
-    })
+    p.getCode('kotlin', { context: 'parameter' })
   )
   const kotlinParamsForward = publicType.parameters.map((p) => p.escapedName)
   const lambdaSignature = `(${kotlinParamTypes.join(', ')}) -> ${kotlinReturnType}`
@@ -124,7 +119,14 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
   const returnType = callbackType.returnType
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
   const typename = publicType.getCode('c++', { context: 'value' })
-  const cppParameterType = publicType.getCode('c++', {
+  // Inline and owning variants of a signature share this file, so it always
+  // accepts an `InlineCallback` and escapes it into the callback it holds.
+  const inlineType = new CallbackType(
+    publicType.returnType,
+    publicType.parameters,
+    true
+  )
+  const inlineParameterType = inlineType.getCode('c++', {
     context: 'parameter',
   })
 
@@ -139,10 +141,7 @@ class ${name}_java(private val callback: ${lambdaSignature}): ${name} {
 
   // call() C++ -> Java
   const jniParams = publicType.parameters.map((p) => {
-    const type = p.getCode('c++', {
-      context: 'parameter',
-      isNestedCallbackType: true,
-    })
+    const type = p.getCode('c++', { context: 'parameter' })
     return `${type} ${p.escapedName}`
   })
   const jniParamsForward = [
@@ -206,7 +205,7 @@ return ${cppResult};
   const kotlinCallbackType = publicType.getCode('kotlin', { context: 'value' })
 
   const imports = [
-    ...publicType.getRequiredImports('c++'),
+    ...inlineType.getRequiredImports('c++'),
     ...returnType.getRequiredImports('c++'),
     ...callbackType.parameters.flatMap((p) => p.getRequiredImports('c++')),
   ]
@@ -253,7 +252,7 @@ namespace ${cxxNamespace} {
   class ${jniName}_cxx final : public jni::HybridClass<${jniName}_cxx, ${jniName}> {
   public:
     static jni::local_ref<${jniName}::javaobject> fromCpp(const ${typename}& callback);
-    static jni::local_ref<${jniName}::javaobject> fromCpp(${cppParameterType} callback);
+    static jni::local_ref<${jniName}::javaobject> fromCpp(${inlineParameterType} callback);
 
   public:
     /**
@@ -297,7 +296,7 @@ namespace ${cxxNamespace} {
     return newObjectCxxArgs(callback);
   }
 
-  jni::local_ref<${jniName}::javaobject> ${jniName}_cxx::fromCpp(${cppParameterType} callback) {
+  jni::local_ref<${jniName}::javaobject> ${jniName}_cxx::fromCpp(${inlineParameterType} callback) {
     return fromCpp(callback.escape());
   }
 

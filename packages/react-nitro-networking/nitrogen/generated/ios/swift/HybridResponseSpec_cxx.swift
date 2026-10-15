@@ -177,12 +177,12 @@ public final class HybridResponseSpec_cxx {
     }
   }
 
-  public final func json() -> bridge.Result_Promise_swift__String_ {
+  public final func json() -> bridge.Result_Promise_NitroModulesAppleSwift__AnyJSON_ {
     do {
       let value = try __implementation.json()
-      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
+      return bridge.Result_Promise_NitroModulesAppleSwift__AnyJSON_.withValue(value.toCpp())
     } catch {
-      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
+      return bridge.Result_Promise_NitroModulesAppleSwift__AnyJSON_.withError(error.toCpp())
     }
   }
 

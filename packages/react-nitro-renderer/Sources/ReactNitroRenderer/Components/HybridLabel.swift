@@ -2,7 +2,7 @@ internal import NitroModulesAppleSwift
 internal import UIKit
 internal import yoga
 
-class HybridLabel: HybridLabelSpec, View {
+final class HybridLabel: HybridLabelSpec {
   typealias AllowedChildrenType = Never
 
   let view: UILabel

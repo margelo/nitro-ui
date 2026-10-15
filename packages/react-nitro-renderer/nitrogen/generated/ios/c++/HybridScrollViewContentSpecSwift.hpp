@@ -60,6 +60,9 @@ namespace margelo::nitro::renderer {
 
     // Properties
     // Methods
+    // Constructor
+    static std::shared_ptr<HybridScrollViewContentSpec> constructor();
+    static ReactNitroRenderer::HybridScrollViewContentSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

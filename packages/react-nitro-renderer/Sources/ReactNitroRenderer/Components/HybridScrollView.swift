@@ -11,10 +11,10 @@ import UIKit
 import yoga
 import NitroModulesAppleSwift
 
-class HybridScrollView : HybridScrollViewSpec, View {
+final class HybridScrollView: HybridScrollViewSpec {
   typealias AllowedChildrenType = any ScrollViewContent
 
   let view = UIScrollView();
-  
+
   let yogaNode: YGNode = YGNode()
 }

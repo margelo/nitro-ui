@@ -31,13 +31,13 @@ namespace margelo::nitro {
     switch (value.index()) {
       case 0: {
         auto payload = SwiftConverter<ArrayBuffer, ArrayBuffer>::toSwift(std::get<0>(value));
-        return NitroModulesAppleSwift::makeSwiftValue<SwiftType>([&](void* result) {
+        return NitroModulesAppleSwift::makeSwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>([&](void* result) {
           SwiftType::initializeFirst(payload, result);
         });
       }
       case 1: {
         auto payload = SwiftConverter<std::string, swift::String>::toSwift(std::get<1>(value));
-        return NitroModulesAppleSwift::makeSwiftValue<SwiftType>([&](void* result) {
+        return NitroModulesAppleSwift::makeSwiftValue<ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>([&](void* result) {
           SwiftType::initializeSecond(payload, result);
         });
       }

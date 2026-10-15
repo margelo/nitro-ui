@@ -13,7 +13,6 @@
 #include "HybridScreenSpecSwift.hpp"
 #include "HybridScrollViewSpecSwift.hpp"
 #include "HybridScrollViewContentSpecSwift.hpp"
-#include "HybridUIManagerSpecSwift.hpp"
 #include "HybridViewSpecSwift.hpp"
 #include "HybridViewControllerSpecSwift.hpp"
 #include "HybridWindowSpecSwift.hpp"
@@ -29,7 +28,6 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass(HybridScreenSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridScrollViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridScrollViewContentSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridUIManagerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridViewControllerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridWindowSpecSwift::Class::get());

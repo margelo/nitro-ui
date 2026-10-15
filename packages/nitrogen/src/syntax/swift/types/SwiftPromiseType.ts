@@ -1,4 +1,4 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
@@ -6,8 +6,15 @@ import { escapeCppName } from '../../helpers.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { PromiseType } from '../../types/PromiseType.js'
 import { createSwiftPromiseBridge } from '../SwiftPromise.js'
+import {
+  getClangImporterReferenceName,
+  getQualifiedSwiftName,
+  type ImportedCxxRecord,
+} from '../ImportedCxxRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftBorrowedPointerType } from './SwiftBorrowedPointerType.js'
+import { indent } from '../../../utils.js'
 
 export class SwiftPromiseType extends PromiseType implements SwiftType {
   override readonly resultingType: SwiftType
@@ -21,11 +28,11 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   override get specializationName(): string {
     return `Promise_${escapeCppName(this.resultingType.getCode('c++', { context: 'type-argument' }))}`
   }
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return false
+  }
+  get containsSwiftGenerics(): boolean {
+    return this.resultingType.containsSwiftGenerics
   }
 
   readonly canImportFromCpp = true
@@ -58,6 +65,21 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  get importedCxxRecord(): ImportedCxxRecord {
+    const resultingType = this.resultingType.getClangImporterName('type-argument')
+    return {
+      namespaces: ['margelo', 'nitro'],
+      swiftName: `Promise<${resultingType}>`,
+      identifier: this.specializationName,
+    }
+  }
+  getClangImporterName(context: TypeContext): string {
+    const name = getQualifiedSwiftName(this.importedCxxRecord)
+    return getClangImporterReferenceName(name, context)
   }
 
   override getExtraFiles(): SourceFile[] {
@@ -102,6 +124,12 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     }
     return imports
   }
+  /** How the adapters pass resolved values; Swift borrows those it cannot import. */
+  get adapterResultingType(): SwiftType {
+    if (this.resultingType.canImportFromCpp) return this.resultingType
+    return new SwiftBorrowedPointerType(this.resultingType)
+  }
+
   private createCppHelpers(): CppHelper[] {
     const alias = this.specializationName
     const helpers: CppHelper[] = [
@@ -112,15 +140,23 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         },
       },
     ]
-    if (this.resultingType.canImportFromCpp) return helpers
+    const resolvedType = this.adapterResultingType
+    if (!(resolvedType instanceof SwiftBorrowedPointerType)) return helpers
 
     const imports = this.getRequiredImports('c++', 'implementation')
+    const pointerType = resolvedType.getCode('c++', { context: 'parameter' })
     const createSignature = `${alias} create_${alias}()`
     const rejectSignature = `void reject_${alias}(const ${alias}& promise, std::exception_ptr error)`
     const rejectedSignature = `void listenRejected_${alias}(const ${alias}& promise, std::function<void(const std::exception_ptr&)> listener)`
-    const resolveSignature = `void resolve_${alias}(const ${alias}& promise, const void* NON_NULL value)`
-    const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(const void* NON_NULL)> listener)`
+    const resolveSignature = `void resolve_${alias}(const ${alias}& promise, ${pointerType} value)`
+    const listenSignature = `void listen_${alias}(const ${alias}& promise, std::function<void(${pointerType})> listener)`
     const payload = this.resultingType.getCode('c++', { context: 'type-argument' })
+    const resolvedValue = resolvedType.load('c++', 'value')
+    const listenerCode = resolvedType.borrow('c++', {
+      value: 'value',
+      pointer: 'pointer',
+      body: 'listener(pointer);',
+    })
     helpers.push(
       {
         header: { code: `${createSignature};`, requiredImports: [] },
@@ -147,7 +183,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         header: { code: `${resolveSignature};`, requiredImports: [] },
         implementation: {
           code: `${resolveSignature} {
-  promise.resolve(NitroModulesAppleSwift::copySwiftValue<${payload}>(value));
+  promise.resolve(${resolvedValue});
 }`,
           requiredImports: imports,
         },
@@ -157,7 +193,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
         implementation: {
           code: `${listenSignature} {
   promise.addOnResolvedListener([listener = std::move(listener)](const ${payload}& value) {
-    NitroModulesAppleSwift::withSwiftValue(value, listener);
+    ${indent(listenerCode, '    ')}
   });
 }`,
           requiredImports: imports,

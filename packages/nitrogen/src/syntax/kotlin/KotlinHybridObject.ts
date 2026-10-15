@@ -1,3 +1,4 @@
+import type { KotlinImplementedInterface } from 'nitro-modules'
 import { indent } from '../../utils.js'
 import { getAllTypes } from '../getAllTypes.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
@@ -40,6 +41,7 @@ export function createKotlinHybridObject(
       name: 'com.margelo.nitro.core.HybridObject',
       language: 'kotlin',
     },
+    ...spec.implementedInterfaces.map(getImplementedInterfaceImport),
   ]
   let kotlinBase: string
   let cxxPartBase: string
@@ -57,6 +59,10 @@ export function createKotlinHybridObject(
     kotlinBase = 'HybridObject'
     cxxPartBase = 'HybridObject.CxxPart'
   }
+  const interfaceNames = spec.implementedInterfaces.map(
+    (implementedInterface) => implementedInterface.interface
+  )
+  const supertypes = [`${kotlinBase}()`, ...interfaceNames].join(', ')
 
   const imports = extraImports
     .map((i) => getImportCode(i))
@@ -87,7 +93,7 @@ ${imports.join('\n')}
   "RedundantSuppression", "RedundantUnitReturnType", "SimpleRedundantLet",
   "LocalVariableName", "PropertyName", "PrivatePropertyName", "FunctionName"
 )
-abstract class ${name.HybridTSpec}: ${kotlinBase}() {
+abstract class ${name.HybridTSpec}: ${supertypes} {
   // Properties
   ${indent(properties, '  ')}
 
@@ -222,4 +228,13 @@ function getKotlinPropertyCode(property: Property): string {
     .flatMap((accessor) => accessor.createBridge().kotlinMethods)
     .map(({ method, body }) => method.getDefinition('kotlin', { body: body }))
   return [declaration, ...forwarders].join('\n\n')
+}
+
+function getImplementedInterfaceImport(
+  implementedInterface: KotlinImplementedInterface
+): SourceImport<'kotlin'> {
+  return {
+    name: `${implementedInterface.package}.${implementedInterface.interface}`,
+    language: 'kotlin',
+  }
 }

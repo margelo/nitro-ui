@@ -15,9 +15,79 @@ const languageSchema = z.enum(['c++', 'swift', 'kotlin'])
 export type Language = z.infer<typeof languageSchema>
 
 const nativeNameSchema = z.string().min(1)
+
+interface DuplicateNameCheck {
+  /** The name of each array entry, in order. */
+  names: string[]
+  /** The entry key holding the name. */
+  key: string
+  getMessage: (name: string) => string
+}
+
+/** Reports every array entry whose name an earlier entry already uses. */
+function addDuplicateNameIssues(
+  context: z.RefinementCtx,
+  { names, key, getMessage }: DuplicateNameCheck
+): void {
+  const seenNames = new Set<string>()
+  for (const [index, name] of names.entries()) {
+    if (seenNames.has(name)) {
+      context.addIssue({
+        code: 'custom',
+        path: [index, key],
+        message: getMessage(name),
+      })
+    }
+    seenNames.add(name)
+  }
+}
+
 const swiftImplementationSchema = z.strictObject({
   className: nativeNameSchema,
 })
+const swiftProtocolConformanceSchema = z.strictObject({
+  protocol: nativeNameSchema,
+  module: nativeNameSchema.optional(),
+})
+const swiftProtocolConformancesSchema = z
+  .array(swiftProtocolConformanceSchema)
+  .superRefine((conformances, context) => {
+    addDuplicateNameIssues(context, {
+      names: conformances.map((conformance) => conformance.protocol),
+      key: 'protocol',
+      getMessage: (protocol) =>
+        `Swift protocol "${protocol}" is listed more than once.`,
+    })
+  })
+  .default([])
+const swiftOptions = {
+  protocolConformances: swiftProtocolConformancesSchema,
+}
+const kotlinImplementedInterfaceSchema = z.strictObject({
+  interface: z
+    .string()
+    .regex(
+      /^[A-Za-z_][A-Za-z0-9_]*$/,
+      'Use the simple name of the Kotlin interface without type arguments, e.g. "View". For a nested interface, put its outer class in `package`, e.g. "android.view.SurfaceHolder".'
+    ),
+  package: nativeNameSchema,
+})
+const kotlinImplementedInterfacesSchema = z
+  .array(kotlinImplementedInterfaceSchema)
+  .superRefine((implementedInterfaces, context) => {
+    addDuplicateNameIssues(context, {
+      names: implementedInterfaces.map(
+        (implementedInterface) => implementedInterface.interface
+      ),
+      key: 'interface',
+      getMessage: (name) =>
+        `Kotlin interface "${name}" is listed more than once.`,
+    })
+  })
+  .default([])
+const kotlinOptions = {
+  implementedInterfaces: kotlinImplementedInterfacesSchema,
+}
 const cppIncludeSchema = z.string().refine(
   (include) => {
     const isSystem = include.startsWith('<') && include.endsWith('>')
@@ -48,11 +118,11 @@ const concreteImplementationOptions = {
 const multipleImplementationOptions = {
   allowInheritance: z.boolean().default(false),
   allowMultipleImplementations: z.literal(true),
-  implementation: z.never().optional(),
 }
 const platformOptionsSchema = z.union([
   z.strictObject({
     ...concreteImplementationOptions,
+    ...swiftOptions,
     language: z.literal('swift'),
     implementation: swiftImplementationSchema,
   }),
@@ -63,20 +133,26 @@ const platformOptionsSchema = z.union([
   }),
   z.strictObject({
     ...concreteImplementationOptions,
+    ...kotlinOptions,
     language: z.literal('kotlin'),
     implementation: kotlinImplementationSchema,
   }),
   z.strictObject({
     ...multipleImplementationOptions,
+    ...swiftOptions,
     language: z.literal('swift'),
+    implementation: swiftImplementationSchema.optional(),
   }),
   z.strictObject({
     ...multipleImplementationOptions,
     language: z.literal('c++'),
+    implementation: cppImplementationSchema.optional(),
   }),
   z.strictObject({
     ...multipleImplementationOptions,
+    ...kotlinOptions,
     language: z.literal('kotlin'),
+    implementation: kotlinImplementationSchema.optional(),
   }),
 ])
 export type HybridObjectPlatformOptions = z.infer<typeof platformOptionsSchema>

@@ -24,7 +24,7 @@ public final class HybridScrollViewContentSpec_cxx: HybridViewSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridScrollViewContentSpec`.
    */
-  private let __implementation: any HybridScrollViewContentSpec
+  private let __implementation: HybridScrollViewContent
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ public final class HybridScrollViewContentSpec_cxx: HybridViewSpec_cxx {
    * Create a new `HybridScrollViewContentSpec_cxx` that wraps the given `HybridScrollViewContentSpec`.
    */
   public init(_ implementation: any HybridScrollViewContentSpec) {
+    guard let implementation = implementation as? HybridScrollViewContent else {
+      preconditionFailure("ScrollViewContent selects HybridScrollViewContent as its Swift implementation. Every instance must inherit HybridScrollViewContent.")
+    }
     self.__implementation = implementation
     super.init(implementation)
   }
@@ -130,4 +133,15 @@ public final class HybridScrollViewContentSpec_cxx: HybridViewSpec_cxx {
   // Properties
 
   // Methods
+
+  // Constructor
+
+  public override class func constructor() -> bridge.Result_void_ {
+    do {
+      let value = try HybridScrollViewContent()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
 }

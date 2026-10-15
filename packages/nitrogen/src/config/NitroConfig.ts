@@ -101,7 +101,7 @@ export class NitroConfig {
 
   /**
    * Get the paths that will be ignored when loading the TypeScript project.
-   * In most cases, this just contains `node_modules/`.
+   * `node_modules` is always ignored, so it doesn't need to be listed here.
    */
   getIgnorePaths(): string[] {
     return this.config.ignorePaths ?? []
@@ -116,6 +116,18 @@ export class NitroConfig {
     return (
       this.getCxxNamespace('c++') !== NitroConfig.current.getCxxNamespace('c++')
     )
+  }
+
+  /**
+   * Get the include of a generated C++ header that belongs to this module.
+   * Swift packages expose another module's headers by file name, through the
+   * public header paths of its `<Module>Cxx` and `<Module>SwiftBridge` targets.
+   */
+  getCxxHeader(fileName: string): { name: string; space: 'user' | 'system' } {
+    return {
+      name: fileName,
+      space: this.isExternalConfig ? 'system' : 'user',
+    }
   }
 
   getSwiftBridgeHeaderName(): string {

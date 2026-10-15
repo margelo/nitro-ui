@@ -9,6 +9,7 @@
 
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
+#include <NitroModulesCxx/GlobalErrorHandler.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
@@ -30,12 +31,32 @@ namespace margelo::nitro {
 template <typename Signature>
 class Callback;
 
+/**
+ * Drains the Runtime's microtask queue when it goes out of scope.
+ *
+ * This also runs while unwinding from a throwing JS call, so errors thrown by
+ * microtasks are reported to the `GlobalErrorHandler` instead of propagated.
+ */
 struct MicrotaskScope {
   MicrotaskScope(jsi::Runtime& runtime): _runtime(runtime) { }
   MicrotaskScope(const MicrotaskScope&) = delete;
   MicrotaskScope(MicrotaskScope&&) = delete;
-  ~MicrotaskScope() {
-    _runtime.drainMicrotasks();
+  ~MicrotaskScope() noexcept {
+    // Hermes stops draining at the first throwing microtask, so drain again for the remaining ones.
+    // The bound guards against microtasks that keep enqueueing throwing microtasks, like React Native does.
+    constexpr int maxDrainAttempts = 255;
+    for (int attempt = 0; attempt < maxDrainAttempts; attempt++) {
+      try {
+        if (_runtime.drainMicrotasks()) {
+          return;
+        }
+      } catch (...) {
+        GlobalErrorHandler::reportError(ErrorSource::Microtask, std::current_exception());
+      }
+    }
+    // The remaining microtasks stay queued until the next drain.
+    std::string message = "Stopped draining microtasks after " + std::to_string(maxDrainAttempts) + " attempts!";
+    GlobalErrorHandler::reportError(ErrorSource::Microtask, std::make_exception_ptr(std::runtime_error(message)));
   }
 private:
   jsi::Runtime& _runtime;
@@ -70,6 +91,8 @@ public:
 public:
   Callback(const Callback& other) = default;
   Callback(Callback&& other) = default;
+  Callback& operator=(const Callback& other) = default;
+  Callback& operator=(Callback&& other) = default;
   ~Callback() = default;
 private:
   Callback(std::function<R(Args...)>&& function): _impl(std::move(function)) { }
@@ -123,10 +146,8 @@ public:
       // It holds a native Callback (`std::function`)
       try {
         (*nativeCallback)(std::forward<Args>(args)...);
-      } catch (const std::exception& error) {
-        Logger::log(LogLevel::Error, "Callback", "Native callback failed: %s", error.what());
       } catch (...) {
-        Logger::log(LogLevel::Error, "Callback", "Native callback failed with an unknown exception.");
+        GlobalErrorHandler::reportError(ErrorSource::NativeCallback, std::current_exception());
       }
     } else {
       // It holds a JS Callback (`jsi::Function`)
@@ -146,7 +167,12 @@ private:
       _runtime(runtime), _function(std::move(function)), _dispatcher(dispatcher) { }
 
     R callSync(Args&&... args) const {
-      assert(getDispatcher()->isOnDispatcher() && "callSync(...) must be called on the JS Runtime's context/Thread!");
+      std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
+      if (!dispatcher) [[unlikely]] {
+        // The caller is on the JS Thread and can catch this.
+        throw std::runtime_error(getDispatcherDestroyedMessage());
+      }
+      assert(dispatcher->isOnDispatcher() && "callSync(...) must be called on the JS Runtime's context/Thread!");
       assertFunctionNotNull(_function);
 
       MicrotaskScope scope(_runtime);
@@ -158,8 +184,13 @@ private:
       }
     }
     Promise<R> callAsync(Args&&... args) const {
+      std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
+      if (!dispatcher) [[unlikely]] {
+        // Native callers (e.g. Swift) cannot catch a throw here, so reject instead.
+        return Promise<R>::rejected(std::make_exception_ptr(std::runtime_error(getDispatcherDestroyedMessage())));
+      }
       jsi::Runtime& runtime = _runtime;
-      return getDispatcher()->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() mutable -> R {
+      return dispatcher->runAsyncAwaitable([&runtime, function = _function, ...args = std::move(args)]() mutable -> R {
         assertFunctionNotNull(function);
 
         MicrotaskScope scope(runtime);
@@ -172,23 +203,31 @@ private:
       });
     }
     void callAsyncAndForget(Args&&... args) const {
+      // Nobody observes the result, and native callers (e.g. Swift) cannot catch a throw,
+      // so errors are reported to the `GlobalErrorHandler` like errors of native callbacks.
+      // A destroyed Dispatcher means its Runtime is gone too, so there is nothing to report and we only log.
+      std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
+      if (!dispatcher) [[unlikely]] {
+        Logger::log(LogLevel::Error, "Callback", "%s", getDispatcherDestroyedMessage().c_str());
+        return;
+      }
       jsi::Runtime& runtime = _runtime;
-      return getDispatcher()->runAsync([&runtime, function = _function, ...args = std::move(args)]() mutable -> void {
-        assertFunctionNotNull(function);
+      dispatcher->runAsync([&runtime, function = _function, ...args = std::move(args)]() mutable -> void {
+        try {
+          assertFunctionNotNull(function);
 
-        MicrotaskScope scope(runtime);
-        function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+          MicrotaskScope scope(runtime);
+          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+        } catch (...) {
+          GlobalErrorHandler::reportError(ErrorSource::JSCallback, std::current_exception());
+        }
       });
     }
 
   private:
-    std::shared_ptr<Dispatcher> getDispatcher() const {
-      std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
-      if (!dispatcher) [[unlikely]] {
-        std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
-        throw std::runtime_error("Cannot call " + typeName + " - the underlying `Dispatcher` has already been destroyed!");
-      }
-      return dispatcher;
+    static std::string getDispatcherDestroyedMessage() {
+      std::string typeName = TypeInfo::getFriendlyTypename<Callback<R(Args...)>>(true);
+      return "Cannot call " + typeName + " - the underlying `Dispatcher` has already been destroyed!";
     }
     static void assertFunctionNotNull(const BorrowingReference<jsi::Function>& function) {
       if (!function) [[unlikely]] {
@@ -197,7 +236,8 @@ private:
       }
     }
   private:
-    jsi::Runtime& _runtime;
+    // A reference_wrapper keeps the callback assignable, e.g. as the result of a Promise.
+    std::reference_wrapper<jsi::Runtime> _runtime;
     BorrowingReference<jsi::Function> _function;
     std::weak_ptr<Dispatcher> _dispatcher;
   };

@@ -10,10 +10,13 @@ export interface GetCallbackCodeOptions extends GetCodeOptions {
 export class CallbackType implements Type {
   readonly returnType: Type
   readonly parameters: NamedType[]
+  /** Whether the spec declares this callback as `Inline<...>`. */
+  readonly isInline: boolean
 
-  constructor(returnType: Type, parameters: NamedType[]) {
+  constructor(returnType: Type, parameters: NamedType[], isInline = false) {
     this.returnType = returnType
     this.parameters = parameters
+    this.isInline = isInline
   }
 
   get specializationName(): string {
@@ -42,11 +45,18 @@ export class CallbackType implements Type {
     return false
   }
 
+  /**
+   * An `Inline<...>` callback is only borrowed as the parameter it is declared as.
+   * Other contexts, such as the result of `escape()`, use the owning `Callback`.
+   */
+  protected isBorrowed(options: GetCodeOptions): boolean {
+    if (!this.isInline) return false
+    return options.context === 'parameter' || options.context === 'parameter-type'
+  }
+
   getCode(language: Language, options: GetCallbackCodeOptions): string {
     const includeNameInfo = options.includeNameInfo ?? true
-    const isInline =
-      !options.isNestedCallbackType &&
-      (options.context === 'parameter' || options.context === 'parameter-type')
+    const isBorrowed = this.isBorrowed(options)
     switch (language) {
       case 'c++': {
         const params = this.parameters
@@ -54,7 +64,6 @@ export class CallbackType implements Type {
             const code = p.getCode('c++', {
               ...options,
               context: 'parameter',
-              isNestedCallbackType: true,
             })
             if (includeNameInfo) return `${code} /* ${p.name} */`
             else return code
@@ -64,7 +73,7 @@ export class CallbackType implements Type {
           ...options,
           context: 'return',
         })
-        const name = isInline ? 'InlineCallback' : 'Callback'
+        const name = isBorrowed ? 'InlineCallback' : 'Callback'
         const type = `${name}<${returnType}(${params})>`
         return options.context === 'parameter' ? `const ${type}&` : type
       }
@@ -74,7 +83,6 @@ export class CallbackType implements Type {
             const code = p.getCode(language, {
               ...options,
               context: 'type-argument',
-              isNestedCallbackType: true,
             })
             if (includeNameInfo) return `/* ${p.escapedName} */ ${code}`
             else return code
@@ -84,6 +92,10 @@ export class CallbackType implements Type {
           ...options,
           context: 'type-argument',
         })
+        if (isBorrowed) {
+          const type = `some InlineCallback<(${params}), ${returnType}> & ~Copyable & ~Escapable`
+          return options.context === 'parameter' ? `borrowing ${type}` : type
+        }
         return `any Callback<(${params}), ${returnType}>`
       }
       case 'kotlin': {
@@ -92,7 +104,6 @@ export class CallbackType implements Type {
             const code = p.getCode(language, {
               ...options,
               context: 'parameter',
-              isNestedCallbackType: true,
             })
             if (includeNameInfo) return `${p.escapedName}: ${code}`
             else return code
@@ -127,10 +138,15 @@ export class CallbackType implements Type {
           language,
           declaration: { name: 'NitroModulesCxx/Callback.hpp', space: 'system' },
         })
-        imports.push({
-          language,
-          declaration: { name: 'NitroModulesCxx/InlineCallback.hpp', space: 'system' },
-        })
+        if (this.isInline) {
+          imports.push({
+            language,
+            declaration: {
+              name: 'NitroModulesCxx/InlineCallback.hpp',
+              space: 'system',
+            },
+          })
+        }
         imports.push({
           language,
           declaration: { name: 'functional', space: 'system' },

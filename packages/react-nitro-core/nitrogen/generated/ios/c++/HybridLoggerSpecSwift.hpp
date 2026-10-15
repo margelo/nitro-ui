@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include <string>
 #include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridLoggerSpec.hpp"
 
@@ -59,17 +60,15 @@ namespace margelo::nitro::core {
 
     // Properties
     // Methods
-    void debug(const std::string& message) override;
-    void debug_Swift(const swift::String& message);
-    void info(const std::string& message) override;
-    void info_Swift(const swift::String& message);
-    void warn(const std::string& message) override;
-    void warn_Swift(const swift::String& message);
-    void error(const std::string& message) override;
-    void error_Swift(const swift::String& message);
-    // Constructor
-    static std::shared_ptr<HybridLoggerSpec> constructor();
-    static ReactNitroCore::HybridLoggerSpec_cxx constructor_Swift();
+    // Static methods
+    static void debug(const std::string& message);
+    static void debug_Swift(const swift::String& message);
+    static void info(const std::string& message);
+    static void info_Swift(const swift::String& message);
+    static void warn(const std::string& message);
+    static void warn_Swift(const swift::String& message);
+    static void error(const std::string& message);
+    static void error_Swift(const swift::String& message);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

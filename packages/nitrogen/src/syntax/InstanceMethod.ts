@@ -13,19 +13,11 @@ export interface InstanceMethodOptions extends MethodOptions {
   readonly pureVirtual?: boolean
 }
 
-export class InstanceMethod extends Method {
+export class InstanceMethod extends Method<InstanceMethodOptions> {
   readonly kind = 'instance'
-  override readonly options: Readonly<InstanceMethodOptions>
 
   constructor(...args: MethodArguments<InstanceMethodOptions>) {
     super(...args)
-    if (typeof args[0] === 'string' && typeof args[1] === 'object') {
-      this.options = Object.freeze({ ...args[3] })
-    } else if (typeof args[0] === 'object' && typeof args[1] === 'string') {
-      this.options = Object.freeze({ ...args[2] })
-    } else {
-      throw new Error('Invalid instance method constructor arguments.')
-    }
     if (this.name === 'dispose') {
       // dispose() manages the JSI NativeState and cannot be replaced by a spec method.
       throw new Error(

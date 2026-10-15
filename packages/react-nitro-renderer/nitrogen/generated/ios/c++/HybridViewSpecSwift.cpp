@@ -108,6 +108,21 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  // Constructor
+
+  std::shared_ptr<HybridViewSpec> HybridViewSpecSwift::constructor() {
+    auto __result = constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::HybridViewSpec_cxx HybridViewSpecSwift::constructor_Swift() {
+    auto __result = ReactNitroRenderer::HybridViewSpec_cxx::constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
@@ -118,6 +133,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+      clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);
     });
     return hybridClass;
   }

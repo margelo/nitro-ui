@@ -12,6 +12,10 @@
 #include <memory>
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpec; }
+// Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
+// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 
 namespace margelo::nitro::renderer {
 

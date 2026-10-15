@@ -10,14 +10,11 @@
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/HybridClass.hpp>
 #include <memory>
-// Forward declaration of `HybridViewControllerSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
 // Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 #include <NitroModulesCxx/Callback.hpp>
-#include <NitroModulesCxx/InlineCallback.hpp>
 #include <functional>
 
 namespace margelo::nitro::renderer {

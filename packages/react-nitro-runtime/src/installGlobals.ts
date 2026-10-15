@@ -1,5 +1,5 @@
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
-import { Networking as networking } from 'react-nitro-networking'
+import { Networking } from 'react-nitro-networking'
 import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
@@ -24,7 +24,7 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
-globalThis.fetch = (url) => networking.fetch(url)
+globalThis.fetch = (url) => Networking.fetch(url)
 
 const animationFrameScheduler = new AnimationFrameScheduler()
 globalThis.requestAnimationFrame = (callback) => {
@@ -34,14 +34,13 @@ globalThis.cancelAnimationFrame = (handle) => {
   return animationFrameScheduler.cancelAnimationFrame(handle)
 }
 
-const logger = new Logger()
 globalThis.console = {
   ...globalThis.console,
-  log: (...data) => logger.info(formatConsoleArguments(data)),
-  debug: (...data) => logger.debug(formatConsoleArguments(data)),
-  info: (...data) => logger.info(formatConsoleArguments(data)),
-  warn: (...data) => logger.warn(formatConsoleArguments(data)),
-  error: (...data) => logger.error(formatConsoleArguments(data)),
+  log: (...data) => Logger.info(formatConsoleArguments(data)),
+  debug: (...data) => Logger.debug(formatConsoleArguments(data)),
+  info: (...data) => Logger.info(formatConsoleArguments(data)),
+  warn: (...data) => Logger.warn(formatConsoleArguments(data)),
+  error: (...data) => Logger.error(formatConsoleArguments(data)),
 }
 
 globalThis.queueMicrotask = HermesInternal.enqueueJob

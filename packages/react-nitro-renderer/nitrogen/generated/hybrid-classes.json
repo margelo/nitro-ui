@@ -19,26 +19,24 @@
     },
     "Screen": {
       "ios": {
-        "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridScreen"
+        },
         "language": "swift"
       }
     },
     "ScrollView": {
       "ios": {
-        "allowMultipleImplementations": true,
+        "implementation": {
+          "className": "HybridScrollView"
+        },
         "language": "swift"
       }
     },
     "ScrollViewContent": {
       "ios": {
-        "allowMultipleImplementations": true,
-        "language": "swift"
-      }
-    },
-    "UIManager": {
-      "ios": {
         "implementation": {
-          "className": "HybridUIManager"
+          "className": "HybridScrollViewContent"
         },
         "language": "swift"
       }
@@ -47,25 +45,54 @@
       "ios": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
-        "language": "swift"
+        "implementation": {
+          "className": "HybridView"
+        },
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "View"
+          }
+        ]
       }
     },
     "ViewController": {
       "ios": {
-        "allowMultipleImplementations": true,
-        "language": "swift"
+        "implementation": {
+          "className": "HybridViewController"
+        },
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "ViewController"
+          }
+        ]
       }
     },
     "Window": {
       "ios": {
-        "allowMultipleImplementations": true,
-        "language": "swift"
+        "implementation": {
+          "className": "HybridWindow"
+        },
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "Window"
+          }
+        ]
       }
     },
     "WindowScene": {
       "ios": {
-        "allowMultipleImplementations": true,
-        "language": "swift"
+        "implementation": {
+          "className": "HybridWindowScene"
+        },
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "WindowScene"
+          }
+        ]
       }
     }
   }

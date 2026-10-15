@@ -1,6 +1,7 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <optional>
 #include <type_traits>
 
 // The consuming translation unit includes the compiler-generated Swift definitions.
@@ -16,6 +17,12 @@ inline constexpr bool isSwiftResultStatus = false;
 
 template <typename OwnerTag>
 inline constexpr bool isSwiftResultStatus<Result<void, OwnerTag>> = true;
+
+template <typename T>
+inline constexpr bool isResult = false;
+
+template <typename T, typename OwnerTag>
+inline constexpr bool isResult<Result<T, OwnerTag>> = true;
 } // namespace detail
 
 /**
@@ -43,6 +50,27 @@ Result<T> withSwiftResult(Initializer&& initializer) {
     return Result<T>::withError(status.error());
   }
   return Result<T>::withValue(value.get());
+}
+
+/**
+ * Calls body with a pointer to value's Swift representation and returns
+ * body's Result. The pointer is only valid during the call. C++ exceptions
+ * thrown by body become the Result's error, because they must not unwind
+ * through the Swift frame that borrows value.
+ */
+template <typename T, typename Body>
+  requires detail::isResult<std::invoke_result_t<Body&, const void*>>
+std::invoke_result_t<Body&, const void*> borrowSwiftValue(const T& value, Body&& body) {
+  using R = std::invoke_result_t<Body&, const void*>;
+  std::optional<R> result;
+  NitroModulesAppleSwift::withSwiftValue(value, [&](const void* pointer) {
+    try {
+      result.emplace(body(pointer));
+    } catch (...) {
+      result.emplace(R::withError(std::current_exception()));
+    }
+  });
+  return std::move(*result);
 }
 
 } // namespace margelo::nitro

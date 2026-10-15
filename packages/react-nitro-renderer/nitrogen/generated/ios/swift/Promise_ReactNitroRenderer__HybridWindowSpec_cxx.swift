@@ -26,9 +26,8 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
   }
 
   public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
-    bridge.listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { (pointer: UnsafeRawPointer?) -> Void in
-      let value = pointer!.load(as: HybridWindowSpec_cxx.self)
-      listener(value.getHybridWindowSpec())
+    bridge.listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { (value: UnsafeRawPointer!) -> Void in
+      listener(value.load(as: HybridWindowSpec_cxx.self).getHybridWindowSpec())
     })
   }
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {

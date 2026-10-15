@@ -24,7 +24,7 @@ public final class HybridWindowSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridWindowSpec`.
    */
-  private let __implementation: any HybridWindowSpec
+  private let __implementation: HybridWindow
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ public final class HybridWindowSpec_cxx {
    * Create a new `HybridWindowSpec_cxx` that wraps the given `HybridWindowSpec`.
    */
   public init(_ implementation: any HybridWindowSpec) {
+    guard let implementation = implementation as? HybridWindow else {
+      preconditionFailure("Window selects HybridWindow as its Swift implementation. Every instance must inherit HybridWindow.")
+    }
     self.__implementation = implementation
 
   }
@@ -136,6 +139,17 @@ public final class HybridWindowSpec_cxx {
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  // Constructor
+
+  public class func constructor(scene: HybridWindowSceneSpec_cxx, rootViewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
+    do {
+      let value = try HybridWindow(scene: scene.getHybridWindowSceneSpec(), rootViewController: rootViewController.getHybridViewControllerSpec())
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

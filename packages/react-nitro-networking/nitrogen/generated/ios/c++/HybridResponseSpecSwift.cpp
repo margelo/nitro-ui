@@ -105,12 +105,12 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  Promise<std::string> HybridResponseSpecSwift::json() {
+  Promise<AnyJSON> HybridResponseSpecSwift::json() {
     auto __result = json_Swift();
-    return SwiftConverter<Promise<std::string>, Promise<swift::String>>::fromSwift(__result);
+    return SwiftConverter<Promise<AnyJSON>, Promise<NitroModulesAppleSwift::AnyJSON>>::fromSwift(__result);
   }
 
-  Promise<swift::String> HybridResponseSpecSwift::json_Swift() {
+  Promise<NitroModulesAppleSwift::AnyJSON> HybridResponseSpecSwift::json_Swift() {
     auto __result = _swiftPart.json();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

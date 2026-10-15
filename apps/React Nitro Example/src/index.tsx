@@ -2,11 +2,13 @@ import "react-nitro-runtime";
 import {
   Application,
   renderRoot,
+  ViewController,
+  Window,
 } from "react-nitro-renderer";
 import { App } from "./App";
 
 Application.registerRoot((scene) => {
-  const viewController = Application.createViewController();
+  const viewController = new ViewController();
 
   viewController.addOnKeyPressedListener('g', ['command'], () => {
     console.log('CMD + G pressed!')
@@ -16,5 +18,5 @@ Application.registerRoot((scene) => {
 
   renderRoot(<App />, viewController);
 
-  return Application.createWindow(scene, viewController);
+  return new Window(scene, viewController);
 });

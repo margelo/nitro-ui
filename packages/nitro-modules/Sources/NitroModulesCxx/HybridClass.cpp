@@ -86,7 +86,7 @@ const JSClass& HybridClass::getOrCreateJSClass(jsi::Runtime& runtime) const {
       throw jsi::JSError(runtime, "HybridClass \"" + name + "\" has no public constructor.");
     };
   }
-  auto constructorFunction = jsi::Function::createFromHostFunction(runtime, PropNameIDCache::get(runtime, _name),
+  auto constructorFunction = jsi::Function::createFromHostFunction(runtime, jsi::PropNameID::forAscii(runtime, _name),
                                                                  static_cast<unsigned int>(argumentCount), std::move(constructor));
 
   // 7. Set the constructor's prototype to the base constructor to inherit static methods.

@@ -3,6 +3,7 @@ import type { SourceFile } from '../syntax/SourceFile.js'
 import { createHybridObjectInitializer } from './ios/createHybridObjectInitializer.js'
 import { createAppleCxxTarget } from './ios/createAppleCxxTarget.js'
 import { createSwiftCxxBridge } from './ios/createSwiftCxxBridge.js'
+import { createSwiftForeignTypeMetadata } from './ios/createSwiftForeignTypeMetadata.js'
 import { createSwiftUmbrellaHeader } from './ios/createSwiftUmbrellaHeader.js'
 import { NitroConfig } from '../config/NitroConfig.js'
 import { createFileMetadataString } from '../syntax/helpers.js'
@@ -24,8 +25,11 @@ export function createIOSAutolinking(specs: HybridObjectSpec[]): IOSAutolinking 
     swiftTypes,
     moduleDependencies
   )
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  const swiftForeignTypeMetadata = createSwiftForeignTypeMetadata(swiftTypes)
   const hybridObjectInitializer = createHybridObjectInitializer(specs)
-  const appleCxxTarget = createAppleCxxTarget()
+  const appleCxxTarget = createAppleCxxTarget(moduleDependencies)
   const swiftBridgeModuleMap: SourceFile = {
     name: 'module.modulemap',
     language: 'c++',
@@ -47,6 +51,7 @@ module ${NitroConfig.current.getIosModuleName()}SwiftBridge {
     sourceFiles: [
       ...swiftCxxBridge,
       swiftUmbrellaHeader,
+      ...swiftForeignTypeMetadata,
       swiftBridgeModuleMap,
       ...hybridObjectInitializer,
       ...appleCxxTarget,

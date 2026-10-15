@@ -1,24 +1,20 @@
 import type { Language } from '../getPlatformSpecs.js'
 import {
   Method,
-  type MethodArguments,
   type MethodOptions,
   type MethodSignatureOptions,
 } from './Method.js'
 
 export interface StaticMethodOptions extends MethodOptions {
+  /** Swift only: overrides the superclass's `class func` with the same signature. */
+  readonly override?: boolean
   readonly virtual?: never
-  readonly override?: never
   readonly final?: never
   readonly pureVirtual?: never
 }
 
-export class StaticMethod extends Method {
+export class StaticMethod extends Method<StaticMethodOptions> {
   readonly kind = 'static'
-
-  constructor(...args: MethodArguments<StaticMethodOptions>) {
-    super(...args)
-  }
 
   protected getSignature(
     language: Language,
@@ -42,7 +38,10 @@ export class StaticMethod extends Method {
       case 'swift': {
         let throws = ''
         if (options.throwing !== false) throws = ' throws'
-        let signature = `static func ${this.name}(${parameters.join(', ')})${throws} -> ${returnType}`
+        // Swift only declares static methods on classes, where a subclass can
+        // override a `class func` with the same signature.
+        let signature = `class func ${this.name}(${parameters.join(', ')})${throws} -> ${returnType}`
+        if (options.override) signature = `override ${signature}`
         if (options.access != null) signature = `${options.access} ${signature}`
         if (options.inline) {
           signature = `

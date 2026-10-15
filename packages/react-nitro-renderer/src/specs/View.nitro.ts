@@ -7,8 +7,14 @@ export * from '#nitro/View'
   language: 'swift',
   allowMultipleImplementations: true,
   allowInheritance: true,
+  protocolConformances: [{ protocol: 'View' }],
+  implementation: {
+    className: 'HybridView',
+  },
 })
 export declare class View extends HybridObject {
+  public constructor()
+
   /**
    * We interact with yoga from typescript using static hermes ffi, which
    * doesn't support complex types. This is the c-pointer to the yoga node of this view.

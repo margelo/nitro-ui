@@ -46,26 +46,24 @@ public struct Variant_ArrayBuffer_String_cxx {
   }
 
   @_spi(NitroCxx)
-    public static func initializeFirst(_ payload: ArrayBuffer, result: UnsafeMutableRawPointer) {
-
-      result.assumingMemoryBound(to: Self.self).initialize(to: Self(.first(payload)))
-    }
-
-    @_spi(NitroCxx)
-    public borrowing func getFirst() -> ArrayBuffer {
-      guard case .first(let payload) = value else { preconditionFailure("Invalid variant case") }
-      return payload
-    }
+  public static func initializeFirst(_ payload: ArrayBuffer, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: Variant_ArrayBuffer_String_cxx.self).initialize(to: Self(.first(payload)))
+  }
 
   @_spi(NitroCxx)
-    public static func initializeSecond(_ payload: String, result: UnsafeMutableRawPointer) {
+  public borrowing func getFirst() -> ArrayBuffer {
+    guard case .first(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
 
-      result.assumingMemoryBound(to: Self.self).initialize(to: Self(.second(payload)))
-    }
+  @_spi(NitroCxx)
+  public static func initializeSecond(_ payload: String, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: Variant_ArrayBuffer_String_cxx.self).initialize(to: Self(.second(payload)))
+  }
 
-    @_spi(NitroCxx)
-    public borrowing func getSecond() -> String {
-      guard case .second(let payload) = value else { preconditionFailure("Invalid variant case") }
-      return payload
-    }
+  @_spi(NitroCxx)
+  public borrowing func getSecond() -> String {
+    guard case .second(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
 }

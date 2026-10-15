@@ -2,17 +2,19 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceImport } from '../../SourceFile.js'
 import { NamedWrappingType } from '../../types/NamedWrappingType.js'
+import type { TypeContext } from '../../types/Type.js'
+import type { ImportedCxxRecord } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftNamedType
   extends NamedWrappingType<SwiftType>
   implements SwiftType
 {
-  get canExportToCpp(): boolean {
-    return this.type.canExportToCpp
-  }
   get isReferenceType(): boolean {
     return this.type.isReferenceType
+  }
+  get containsSwiftGenerics(): boolean {
+    return this.type.containsSwiftGenerics
   }
 
   get canImportFromCpp(): boolean {
@@ -32,6 +34,14 @@ export class SwiftNamedType
   }
   get requiredCppHelpers(): CppHelper[] {
     return this.type.requiredCppHelpers
+  }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  get importedCxxRecord(): ImportedCxxRecord | undefined {
+    return this.type.importedCxxRecord
+  }
+  getClangImporterName(context: TypeContext): string {
+    return this.type.getClangImporterName(context)
   }
 
   override getRequiredImports(

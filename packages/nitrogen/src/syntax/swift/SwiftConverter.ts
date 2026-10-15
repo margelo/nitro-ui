@@ -16,8 +16,11 @@ export function getSwiftConverter(
     fullyQualified: true,
     context,
   })
+  // Inline parameters keep their borrowed representation on both sides.
+  const swiftContext =
+    context === 'parameter-type' ? 'parameter-type' : 'type-argument'
   const swiftType = swiftRepresentation.getCode('c++', {
-    context: 'type-argument',
+    context: swiftContext,
   })
   return `SwiftConverter<${cppType}, ${swiftType}>`
 }

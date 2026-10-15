@@ -5,6 +5,10 @@ export * from '#nitro/ScrollViewContent'
 
 @iOS({
   language: 'swift',
-  allowMultipleImplementations: true,
+  implementation: {
+    className: 'HybridScrollViewContent',
+  },
 })
-export declare class ScrollViewContent extends View {}
+export declare class ScrollViewContent extends View {
+  public constructor()
+}

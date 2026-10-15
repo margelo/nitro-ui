@@ -45,11 +45,6 @@ export interface GetCodeOptions {
    */
   context: TypeContext
   /**
-   * Whether this type is an argument of another callback.
-   * Nested callbacks use the owning `Callback` representation.
-   */
-  isNestedCallbackType?: boolean
-  /**
    * Specifies whether the name (e.g. a C++ class name)
    * should use the fully qualified namespace name prefix.
    */

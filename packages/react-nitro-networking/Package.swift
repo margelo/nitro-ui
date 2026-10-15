@@ -43,7 +43,8 @@ import Foundation
 ///
 /// - Parameters:
 ///   - package: The package to add the library and its targets to.
-///   - dependencies: Additional dependencies of the `ReactNitroNetworking` Swift target.
+///   - dependencies: Additional dependencies of the `ReactNitroNetworkingCxx`, `ReactNitroNetworkingAppleCxx` and `ReactNitroNetworking` targets,
+///     including the libraries of other Nitro modules that the specs use.
 ///   - swiftSettings: Additional Swift settings of the `ReactNitroNetworking` Swift target.
 func addNitrogenTargets(
     to package: Package,
@@ -54,14 +55,14 @@ func addNitrogenTargets(
         .define("NDEBUG", .when(configuration: .release)),
     ]
     let cxxSettings: [CXXSetting] = releaseSettings + [
-        .unsafeFlags(["-Wno-nullability-extension"]),
+        .disableWarning("nullability-extension"),
     ]
 
     let cxxTarget: Target = .target(
         name: "ReactNitroNetworkingCxx",
         dependencies: [
             .product(name: "NitroModules", package: "nitro-modules"),
-        ],
+        ] + dependencies,
         path: "nitrogen/generated/shared/c++",
         publicHeadersPath: ".",
         cxxSettings: cxxSettings
@@ -69,7 +70,7 @@ func addNitrogenTargets(
 
     let appleCxxTarget: Target = .target(
         name: "ReactNitroNetworkingAppleCxx",
-        dependencies: ["ReactNitroNetworkingCxx"],
+        dependencies: ["ReactNitroNetworkingCxx"] + dependencies,
         path: "nitrogen/generated/ios/ReactNitroNetworkingAppleCxx",
         cxxSettings: cxxSettings
     )
@@ -87,6 +88,12 @@ func addNitrogenTargets(
         .enableUpcomingFeature("MemberImportVisibility"),
         .interoperabilityMode(.Cxx),
         .unsafeFlags(["-Xfrontend", "-clang-header-expose-decls=has-expose-attr-or-stdlib"]),
+        // Swift leaves declarations that use another module's Swift types, like AnyJSON,
+        // out of the generated header unless that module's header is exposed to it.
+        .unsafeFlags([
+            "-Xfrontend", "-clang-header-expose-module",
+            "-Xfrontend", "NitroModulesAppleSwift=NitroModulesAppleSwift-Swift.h",
+        ]),
     ]
     let swiftTarget: Target = .target(
         name: "ReactNitroNetworking",

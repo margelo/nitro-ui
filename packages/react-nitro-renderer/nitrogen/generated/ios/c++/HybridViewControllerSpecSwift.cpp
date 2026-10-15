@@ -29,8 +29,8 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const InlineCallback<void()>& completion) {
-    present_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::toSwift(other), SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<InlineCallback<void()>, Callback<void()>>::toSwift(completion));
+  void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) {
+    present_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::toSwift(other), SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
   }
 
   void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
@@ -40,8 +40,8 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridViewControllerSpecSwift::dismiss(bool animated, const InlineCallback<void()>& completion) {
-    dismiss_Swift(SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<InlineCallback<void()>, Callback<void()>>::toSwift(completion));
+  void HybridViewControllerSpecSwift::dismiss(bool animated, const Callback<void()>& completion) {
+    dismiss_Swift(SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
   }
 
   void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {
@@ -62,8 +62,8 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const InlineCallback<void()>& onPress) {
-    auto __result = addOnKeyPressedListener_Swift(SwiftConverter<std::string, swift::String>::toSwift(key), SwiftConverter<std::vector<margelo::nitro::renderer::ModifierKey>, swift::Array<ReactNitroRenderer::ModifierKey>>::toSwift(modifiers), SwiftConverter<InlineCallback<void()>, Callback<void()>>::toSwift(onPress));
+  ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) {
+    auto __result = addOnKeyPressedListener_Swift(SwiftConverter<std::string, swift::String>::toSwift(key), SwiftConverter<std::vector<margelo::nitro::renderer::ModifierKey>, swift::Array<ReactNitroRenderer::ModifierKey>>::toSwift(modifiers), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(onPress));
     return SwiftConverter<margelo::nitro::renderer::ListenerSubscription, ReactNitroRenderer::ListenerSubscription>::fromSwift(__result);
   }
 
@@ -77,6 +77,21 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  // Constructor
+
+  std::shared_ptr<HybridViewControllerSpec> HybridViewControllerSpecSwift::constructor() {
+    auto __result = constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::HybridViewControllerSpec_cxx HybridViewControllerSpecSwift::constructor_Swift() {
+    auto __result = ReactNitroRenderer::HybridViewControllerSpec_cxx::constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridViewControllerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("view", &HybridViewControllerSpecSwift::getView_Swift);
@@ -84,6 +99,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss_Swift);
       clazz.registerHybridMethod("removeAllChildren", &HybridViewControllerSpecSwift::removeAllChildren_Swift);
       clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift);
+      clazz.registerHybridConstructor(&HybridViewControllerSpecSwift::constructor_Swift);
     });
     return hybridClass;
   }

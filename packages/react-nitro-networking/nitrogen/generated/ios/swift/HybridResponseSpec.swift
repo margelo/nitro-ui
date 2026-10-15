@@ -21,7 +21,7 @@ public protocol HybridResponseSpec_protocol: HybridObject {
 
   // Methods
   func arrayBuffer() throws -> any Promise<ArrayBuffer>
-  func json() throws -> any Promise<String>
+  func json() throws -> any Promise<AnyJSON>
   func text() throws -> any Promise<String>
 }
 

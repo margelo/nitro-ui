@@ -188,7 +188,7 @@ public final class HybridWebSocketSpec_cxx {
 
   // Constructor
 
-  public static func constructor(url: String) -> bridge.Result_void_ {
+  public class func constructor(url: String) -> bridge.Result_void_ {
     do {
       let value = try HybridWebSocket(url: url)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())

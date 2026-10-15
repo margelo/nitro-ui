@@ -8,7 +8,7 @@
 public import NitroModulesAppleSwift
 
 /// See ``HybridViewControllerSpec``
-public protocol HybridViewControllerSpec_protocol: HybridObject {
+public protocol HybridViewControllerSpec_protocol: HybridObject, ViewController {
   // Properties
   var view: (any HybridViewSpec) { get }
 

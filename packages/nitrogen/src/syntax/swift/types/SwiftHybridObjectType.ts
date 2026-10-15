@@ -1,4 +1,4 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import { indent } from '../../../utils.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
@@ -12,7 +12,9 @@ import {
 import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftRetainedPointerType } from './SwiftRetainedPointerType.js'
 
 export class SwiftHybridObjectType
   extends HybridObjectType
@@ -57,11 +59,11 @@ export class SwiftHybridObjectType
     return createSwiftHybridObjectConverter(this)
   }
 
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
     return true
+  }
+  get containsSwiftGenerics(): boolean {
+    return false
   }
 
   readonly canImportFromCpp = false
@@ -72,13 +74,7 @@ export class SwiftHybridObjectType
   /** The header declaring the C++ class that wraps this Swift implementation. */
   getCxxPartHeader(): { name: string; space: 'user' | 'system' } {
     const { HybridTSpecSwift } = getHybridObjectName(this.hybridObjectName)
-    if (this.sourceConfig.isExternalConfig) {
-      return {
-        name: `${this.moduleName}/${HybridTSpecSwift}.hpp`,
-        space: 'system',
-      }
-    }
-    return { name: `${HybridTSpecSwift}.hpp`, space: 'user' }
+    return this.sourceConfig.getCxxHeader(`${HybridTSpecSwift}.hpp`)
   }
 
   override getCode(language: Language, options: GetCodeOptions): string {
@@ -92,6 +88,11 @@ export class SwiftHybridObjectType
       default:
         return super.getCode(language, options)
     }
+  }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  getClangImporterName(context: TypeContext): string {
+    return getClangImporterReferenceName(`${this.moduleName}.${this.name}`, context)
   }
 
   get requiredCppHelpers(): CppHelper[] {
@@ -149,8 +150,11 @@ export class SwiftHybridObjectType
         },
       },
     ]
-    const createSignature = `${bridge.strong} ${bridge.create}(void* NON_NULL pointer)`
-    const getSignature = `void* NON_NULL ${bridge.get}(const ${bridge.strong}& value)`
+    const pointer = new SwiftRetainedPointerType(this)
+    const pointerParameterType = pointer.getCode('c++', { context: 'parameter' })
+    const pointerReturnType = pointer.getCode('c++', { context: 'return' })
+    const createSignature = `${bridge.strong} ${bridge.create}(${pointerParameterType} pointer)`
+    const getSignature = `${pointerReturnType} ${bridge.get}(const ${bridge.strong}& value)`
     let createBody: string
     let getBody: string
     let implementationImports: SourceImport[]
@@ -169,10 +173,9 @@ export class SwiftHybridObjectType
       implementationImports = [
         {
           language: 'c++',
-          declaration: {
-            name: `${type.sourceConfig.getIosModuleName()}/${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`,
-            space: 'system',
-          },
+          declaration: type.sourceConfig.getCxxHeader(
+            `${type.sourceConfig.getSwiftBridgeHeaderName()}.hpp`
+          ),
         },
       ]
     } else {
@@ -180,11 +183,12 @@ export class SwiftHybridObjectType
         'c++',
         names.HybridTSpecSwift
       )
-      const wrapper = `${this.moduleName}::${names.HybridTSpecCxx}`
-      createBody = `return std::make_shared<${implementation}>(${wrapper}::fromUnsafe(pointer));`
+      const swiftPart = pointer.take('c++', 'pointer')
+      const swiftPartPointer = pointer.retain('c++', 'wrapper->getSwiftPart()')
+      createBody = `return std::make_shared<${implementation}>(${swiftPart});`
       getBody = `auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
 if (!wrapper) throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
-return wrapper->getSwiftPart().toUnsafe();`
+return ${swiftPartPointer};`
       implementationImports = [
         { language: 'c++', declaration: this.getCxxPartHeader() },
       ]

@@ -40,10 +40,10 @@ extension Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__
     }
   }
   public init(_ closure: @escaping ((any HybridWindowSceneSpec)) throws -> Return) {
-    self = bridge.create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(.init { (result: UnsafeMutableRawPointer?, param0: UnsafeRawPointer?) -> bridge.Result_void in
+    self = bridge.create_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(.init { (param0: UnsafeRawPointer!, __outResult: UnsafeMutableRawPointer!) -> bridge.Result_void in
       do {
-        let value = try closure(param0!.load(as: HybridWindowSceneSpec_cxx.self).getHybridWindowSceneSpec())
-        result!.assumingMemoryBound(to: HybridWindowSpec_cxx.self).initialize(to: value.getCxxWrapper())
+        let value = try closure(param0.load(as: HybridWindowSceneSpec_cxx.self).getHybridWindowSceneSpec())
+        __outResult.assumingMemoryBound(to: HybridWindowSpec_cxx.self).initialize(to: value.getCxxWrapper())
         return bridge.Result_void.withValue()
       } catch {
         return bridge.Result_void.withError(error.toCpp())

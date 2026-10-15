@@ -1,8 +1,26 @@
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
-import type { GetCodeOptions, Type } from '../../types/Type.js'
+import type { GetCodeOptions, Type, TypeContext } from '../../types/Type.js'
+import {
+  getClangImporterReferenceName,
+  getQualifiedSwiftName,
+  type ImportedCxxRecord,
+} from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
+
+// TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+// https://github.com/swiftlang/swift/pull/93293.
+const ARRAY_BUFFER_RECORD: ImportedCxxRecord = {
+  namespaces: ['margelo', 'nitro'],
+  swiftName: 'ArrayBuffer',
+  identifier: 'ArrayBuffer',
+}
+const NULL_TYPE_RECORD: ImportedCxxRecord = {
+  namespaces: ['margelo', 'nitro'],
+  swiftName: 'NullType',
+  identifier: 'NullType',
+}
 
 /**
  * Imports a C++ type whose Swift representation is identical.
@@ -17,10 +35,10 @@ export class SwiftDirectType implements SwiftType {
   get isEquatable() {
     return this.type.isEquatable
   }
-  get canExportToCpp(): boolean {
-    return true
-  }
   get isReferenceType(): boolean {
+    return false
+  }
+  get containsSwiftGenerics(): boolean {
     return false
   }
 
@@ -41,6 +59,39 @@ export class SwiftDirectType implements SwiftType {
 
   getCode(language: Language, options: GetCodeOptions): string {
     return this.type.getCode(language, options)
+  }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  get importedCxxRecord(): ImportedCxxRecord | undefined {
+    switch (this.type.kind) {
+      case 'array-buffer':
+        return ARRAY_BUFFER_RECORD
+      case 'null':
+        return NULL_TYPE_RECORD
+      default:
+        return undefined
+    }
+  }
+  getClangImporterName(context: TypeContext): string {
+    switch (this.type.kind) {
+      case 'number':
+        return 'CDouble'
+      case 'boolean':
+        return 'CBool'
+      case 'int64':
+        return 'CLongLong'
+      case 'uint64':
+        return 'CUnsignedLongLong'
+      case 'array-buffer': {
+        const name = getQualifiedSwiftName(ARRAY_BUFFER_RECORD)
+        return getClangImporterReferenceName(name, context)
+      }
+      case 'null':
+        // C++ passes NullType by value.
+        return getQualifiedSwiftName(NULL_TYPE_RECORD)
+      default:
+        throw new Error(`${this.type.kind} is not a direct Swift type`)
+    }
   }
   getExtraFiles(): SourceFile[] {
     return this.type.getExtraFiles()

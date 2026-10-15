@@ -8,7 +8,7 @@
 public import NitroModulesAppleSwift
 
 /// See ``HybridViewSpec``
-public protocol HybridViewSpec_protocol: HybridObject {
+public protocol HybridViewSpec_protocol: HybridObject, View {
   // Properties
   var yogaNodePtr: Double { get }
   var backgroundColor: Double? { get }

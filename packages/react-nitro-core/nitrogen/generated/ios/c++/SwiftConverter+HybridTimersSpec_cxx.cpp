@@ -17,7 +17,7 @@ namespace margelo::nitro {
   }
 
   SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridTimersSpec>>::SwiftType SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridTimersSpec>>::toSwift(const std::shared_ptr<margelo::nitro::core::HybridTimersSpec>& value) {
-    return SwiftType::fromUnsafe(margelo::nitro::core::swift_bridge::get_std__shared_ptr_HybridTimersSpec_(value));
+    return ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(margelo::nitro::core::swift_bridge::get_std__shared_ptr_HybridTimersSpec_(value));
   }
 
 } // namespace margelo::nitro

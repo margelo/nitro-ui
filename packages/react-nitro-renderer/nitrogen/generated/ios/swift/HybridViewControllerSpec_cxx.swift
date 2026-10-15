@@ -24,7 +24,7 @@ public final class HybridViewControllerSpec_cxx {
   /**
    * Holds the Swift implementation of `HybridViewControllerSpec`.
    */
-  private let __implementation: any HybridViewControllerSpec
+  private let __implementation: HybridViewController
 
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
@@ -35,6 +35,9 @@ public final class HybridViewControllerSpec_cxx {
    * Create a new `HybridViewControllerSpec_cxx` that wraps the given `HybridViewControllerSpec`.
    */
   public init(_ implementation: any HybridViewControllerSpec) {
+    guard let implementation = implementation as? HybridViewController else {
+      preconditionFailure("ViewController selects HybridViewController as its Swift implementation. Every instance must inherit HybridViewController.")
+    }
     self.__implementation = implementation
 
   }
@@ -164,6 +167,17 @@ public final class HybridViewControllerSpec_cxx {
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  // Constructor
+
+  public class func constructor() -> bridge.Result_void_ {
+    do {
+      let value = try HybridViewController()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

@@ -11,6 +11,7 @@
 #include "ResponseType.hpp"
 #include <NitroModulesCxx/ArrayBuffer.hpp>
 #include <NitroModulesCxx/Promise.hpp>
+#include <NitroModulesCxx/AnyJSON.hpp>
 
 
 namespace margelo::nitro::networking {

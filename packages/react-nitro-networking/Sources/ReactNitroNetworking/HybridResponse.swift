@@ -8,7 +8,7 @@
 internal import NitroModulesAppleSwift
 internal import Foundation
 
-class HybridResponse: HybridResponseSpec {
+final class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes
   private let response: URLResponse
 
@@ -66,12 +66,12 @@ class HybridResponse: HybridResponseSpec {
     }
   }
   
-  func json() -> any Promise<String> {
+  func json() -> any Promise<AnyJSON> {
     return .async {
-      let text = try await self.text().await()
-      // The current spec returns JSON text rather than a parsed JavaScript value.
-      _ = try JSONSerialization.jsonObject(with: Data(text.utf8), options: [.fragmentsAllowed])
-      return text
+      let data = try await self.data
+      // Like text(), skip a leading UTF-8 BOM.
+      let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
+      return AnyJSON(data: content)
     }
   }
   

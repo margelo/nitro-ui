@@ -84,7 +84,7 @@ struct JSIConverter<Callback<R(Args...)>> final {
     requires JSICallbackEncodable<R, Args...>
   {
     if (auto* jsCallback = std::get_if<typename Callback<R(Args...)>::JSCallback>(&callback._impl)) {
-      assert(&runtime == &jsCallback->_runtime && "Cannot reuse a JS Callback across different JS Runtimes!");
+      assert(&runtime == &jsCallback->_runtime.get() && "Cannot reuse a JS Callback across different JS Runtimes!");
       jsCallback->assertFunctionNotNull(jsCallback->_function);
       return jsi::Value(runtime, *jsCallback->_function);
     }

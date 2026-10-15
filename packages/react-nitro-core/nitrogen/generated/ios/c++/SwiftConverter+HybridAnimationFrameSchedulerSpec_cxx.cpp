@@ -17,7 +17,7 @@ namespace margelo::nitro {
   }
 
   SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>>::SwiftType SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>>::toSwift(const std::shared_ptr<margelo::nitro::core::HybridAnimationFrameSchedulerSpec>& value) {
-    return SwiftType::fromUnsafe(margelo::nitro::core::swift_bridge::get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(value));
+    return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(margelo::nitro::core::swift_bridge::get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(value));
   }
 
 } // namespace margelo::nitro

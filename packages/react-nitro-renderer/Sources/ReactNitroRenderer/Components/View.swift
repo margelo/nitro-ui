@@ -16,7 +16,6 @@ public protocol View: AnyObject {
   var yogaNodePtr: Double { get }
 }
 
-// This extension provides the base implementation for the base props for any view
 public extension View {
   var yogaNodePtr: Double {
     let address = UInt(bitPattern: yogaNode.ref)
@@ -79,9 +78,6 @@ public extension View {
     guard child is AllowedChildrenType else {
       let expectedType = String(describing: AllowedChildrenType.self)
       throw RuntimeError("Unsupported child View type for \(Self.self). Expected \(expectedType).")
-    }
-    guard let child = child as? any View else {
-      throw RuntimeError("Expected child of \(Self.self) to be a HybridView")
     }
     return child.view
   }

@@ -56,10 +56,7 @@ fun as${innerName}OrNull(): ${optionalType} {
     `.trim()
   })
   const matchParameters = variant.kotlinCases.map(({ label, publicType }) => {
-    const type = publicType.getCode('kotlin', {
-      context: 'parameter',
-      isNestedCallbackType: true,
-    })
+    const type = publicType.getCode('kotlin', { context: 'parameter' })
     return `${label}: (${type}) -> R`
   })
   const matchCases = variant.kotlinCases.map(({ label, type }) => {

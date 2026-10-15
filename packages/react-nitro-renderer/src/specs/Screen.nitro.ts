@@ -3,7 +3,12 @@ import type { Size } from './Size'
 
 export * from '#nitro/Screen'
 
-@iOS({ language: 'swift', allowMultipleImplementations: true })
+@iOS({
+  language: 'swift',
+  implementation: {
+    className: 'HybridScreen',
+  },
+})
 export declare class Screen extends HybridObject {
   readonly size: Size
   readonly displayScale: number

@@ -17,7 +17,7 @@ namespace margelo::nitro {
   }
 
   SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScrollViewSpec>>::SwiftType SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScrollViewSpec>>::toSwift(const std::shared_ptr<margelo::nitro::renderer::HybridScrollViewSpec>& value) {
-    return SwiftType::fromUnsafe(margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_HybridScrollViewSpec_(value));
+    return ReactNitroRenderer::HybridScrollViewSpec_cxx::fromUnsafe(margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_HybridScrollViewSpec_(value));
   }
 
 } // namespace margelo::nitro

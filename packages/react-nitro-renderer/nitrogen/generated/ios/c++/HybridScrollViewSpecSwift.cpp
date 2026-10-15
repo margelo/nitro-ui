@@ -20,9 +20,24 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  // Constructor
+
+  std::shared_ptr<HybridScrollViewSpec> HybridScrollViewSpecSwift::constructor() {
+    auto __result = constructor_Swift();
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScrollViewSpec>, ReactNitroRenderer::HybridScrollViewSpec_cxx>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::HybridScrollViewSpec_cxx HybridScrollViewSpecSwift::constructor_Swift() {
+    auto __result = ReactNitroRenderer::HybridScrollViewSpec_cxx::constructor();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ReactNitroRenderer::HybridScrollViewSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-
+      clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor_Swift);
     });
     return hybridClass;
   }

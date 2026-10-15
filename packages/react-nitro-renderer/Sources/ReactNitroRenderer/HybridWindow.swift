@@ -1,7 +1,7 @@
 internal import NitroModulesAppleSwift
 internal import UIKit
 
-class HybridWindow: HybridWindowSpec, Window {
+final class HybridWindow: HybridWindowSpec {
   let window: UIWindow
   var screen: any HybridScreenSpec {
     return HybridScreen(screen: window.screen)
@@ -9,6 +9,12 @@ class HybridWindow: HybridWindowSpec, Window {
   
   init(window: UIWindow) {
     self.window = window
+  }
+  
+  convenience init(scene: any HybridWindowSceneSpec, rootViewController: any HybridViewControllerSpec) throws {
+    let window = UIWindow(windowScene: scene.scene)
+    window.rootViewController = rootViewController.viewController
+    self.init(window: window)
   }
   
   func makeKeyAndVisible() throws {

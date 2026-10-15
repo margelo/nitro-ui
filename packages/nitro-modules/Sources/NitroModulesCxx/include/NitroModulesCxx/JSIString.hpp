@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <jsi/jsi.h>
+#include <string_view>
 
 namespace margelo::nitro {
 
@@ -24,6 +25,16 @@ struct StringLiteral {
 
 template <size_t N>
 constexpr bool isAscii(const char (&string)[N]) {
+  for (char character : string) {
+    if (static_cast<unsigned char>(character) >= 128) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Whether `string` can be passed to `jsi::String::createFromAscii(...)` and `jsi::PropNameID::forAscii(...)`. */
+constexpr bool isAscii(std::string_view string) noexcept {
   for (char character : string) {
     if (static_cast<unsigned char>(character) >= 128) {
       return false;

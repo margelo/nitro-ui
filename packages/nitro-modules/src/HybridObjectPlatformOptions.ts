@@ -49,14 +49,72 @@ export interface KotlinHybridObjectImplementation {
   className: string
 }
 
+/**
+ * A Swift protocol that the generated Swift spec protocol inherits from.
+ */
+export interface SwiftProtocolConformance {
+  /**
+   * The Swift protocol to inherit from. It must be public.
+   * Without `module`, the generated spec adds no import, so declare it in the spec's own Swift module or use a Swift standard library protocol.
+   * @example "View"
+   */
+  protocol: string
+  /**
+   * The Swift module declaring the protocol, if it is not the spec's own module.
+   * The generated spec imports it publicly.
+   * @example "MyViews"
+   */
+  module?: string
+}
+
+/**
+ * A Kotlin interface that the generated Kotlin spec class implements.
+ */
+export interface KotlinImplementedInterface {
+  /**
+   * The simple name of the Kotlin interface to implement, without type arguments.
+   * @example "View"
+   */
+  interface: string
+  /**
+   * The full package declaring the interface, not relative to `androidNamespace`.
+   * For a nested interface, this includes its outer class, e.g. "android.view.SurfaceHolder".
+   * The generated spec imports the interface from there.
+   * @example "com.margelo.nitro.renderer"
+   */
+  package: string
+}
+
 interface HybridObjectImplementations {
   'c++': CppHybridObjectImplementation
   swift: SwiftHybridObjectImplementation
   kotlin: KotlinHybridObjectImplementation
 }
 
+interface HybridObjectLanguageOptions {
+  'c++': {}
+  swift: {
+    /**
+     * Extra Swift protocols the generated spec protocol inherits from, in this order.
+     * Implementations must satisfy their requirements.
+     * Defaults to none.
+     * @example [{ protocol: "View" }]
+     */
+    protocolConformances?: SwiftProtocolConformance[]
+  }
+  kotlin: {
+    /**
+     * Extra Kotlin interfaces the generated spec class implements, in this order.
+     * Implementations must implement their abstract members.
+     * Defaults to none.
+     * @example [{ interface: "View", package: "com.margelo.nitro.renderer" }]
+     */
+    implementedInterfaces?: KotlinImplementedInterface[]
+  }
+}
+
 /**
- * Selects a platform's language, implementation mode, and spec inheritance.
+ * Selects a platform's language, implementation mode, spec inheritance, and extra Swift protocols or Kotlin interfaces for the generated spec.
  *
  * @example
  * ```ts
@@ -79,7 +137,7 @@ export type HybridObjectPlatformOptions<
      * @example "swift"
      */
     language: L
-  } & (
+  } & HybridObjectLanguageOptions[L] & (
     | {
         /**
          * The native class implementing every instance of this spec.
@@ -103,9 +161,12 @@ export type HybridObjectPlatformOptions<
          */
         allowMultipleImplementations: true
         /**
-         * Cannot be combined with allowMultipleImplementations.
+         * The native class that the public constructor creates and whose static methods
+         * JavaScript calls. Other native classes can still implement this spec.
+         * Requires a public constructor or static methods.
+         * @example { className: "HybridView" }
          */
-        implementation?: never
+        implementation?: HybridObjectImplementations[L]
         /**
          * Allows other HybridObject specs to extend this spec on this platform.
          * Defaults to false.

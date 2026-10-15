@@ -3,6 +3,7 @@ import {
   ModuleResolutionKind,
   Project,
   type ClassDeclaration,
+  type Node,
 } from 'ts-morph'
 import { mkdir } from 'fs/promises'
 import {
@@ -160,14 +161,18 @@ export async function runNitrogen({
     throw new Error(project.formatDiagnosticsWithColorAndContext(diagnostics))
   }
 
-  // Check all names first, so no class overwrites another class's files.
+  // Check all names first, so no class overwrites another class's files
+  // and every name can reach JavaScript through JSI's ASCII functions.
   const classDeclarations = specSourceFiles.flatMap((sourceFile) =>
     sourceFile.getClasses()
   )
-  const classNameErrors = getHybridClassNameErrors(classDeclarations)
-  if (classNameErrors.length > 0) {
-    const messages = classNameErrors.map((error) => error.message)
-    throw new AggregateError(classNameErrors, messages.join('\n'))
+  const nameErrors = [
+    ...getHybridClassNameErrors(classDeclarations),
+    ...getNonAsciiNameErrors(classDeclarations),
+  ]
+  if (nameErrors.length > 0) {
+    const messages = nameErrors.map((error) => error.message)
+    throw new AggregateError(nameErrors, messages.join('\n'))
   }
 
   const usedPlatforms: Platform[] = []
@@ -412,6 +417,55 @@ function getHybridClassNameErrors(
           'HybridObject class names must be unique ignoring case, because they name the generated files.'
       )
     )
+  }
+  return errors
+}
+
+// A character outside ASCII, e.g. `é` in `café`.
+const NON_ASCII_CHARACTER_PATTERN = /\P{ASCII}/u
+
+/**
+ * Returns errors for HybridObject classes and members whose names are not ASCII.
+ * Nitro creates their JavaScript names with JSI's ASCII functions.
+ */
+function getNonAsciiNameErrors(
+  declarations: readonly ClassDeclaration[]
+): Error[] {
+  const errors: Error[] = []
+  for (const declaration of declarations) {
+    const className = declaration.getName()
+    if (className == null || !isSomeHybridObject(declaration.getType()))
+      continue
+    // Point at the class name, not at the decorators above it.
+    const classNameNode = declaration.getNameNode() ?? declaration
+    const names: { name: string; displayName: string; node: Node }[] = [
+      { name: className, displayName: className, node: classNameNode },
+    ]
+    const members = [
+      ...declaration.getInstanceMembers(),
+      ...declaration.getStaticMembers(),
+    ]
+    for (const member of members) {
+      // The symbol's name has no quotes or escape sequences, unlike the source text.
+      const memberName = member.getSymbol()?.getName()
+      if (memberName == null) continue
+      names.push({
+        name: memberName,
+        displayName: `${className}.${memberName}`,
+        node: member,
+      })
+    }
+    for (const { name, displayName, node } of names) {
+      const character = NON_ASCII_CHARACTER_PATTERN.exec(name)?.[0]
+      if (character == null) continue
+      const location = `${node.getSourceFile().getFilePath()}:${node.getStartLineNumber()}`
+      errors.push(
+        new Error(
+          `${location}: "${displayName}" contains the non-ASCII character "${character}". ` +
+            "HybridObject class and member names must be ASCII, because Nitro creates their JavaScript names with JSI's ASCII functions."
+        )
+      )
+    }
   }
   return errors
 }

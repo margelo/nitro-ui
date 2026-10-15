@@ -20,12 +20,14 @@ namespace margelo::nitro::core {
 
   // Methods
 
+  // Static methods
+
   void HybridLoggerSpecSwift::debug(const std::string& message) {
     debug_Swift(SwiftConverter<std::string, swift::String>::toSwift(message));
   }
 
   void HybridLoggerSpecSwift::debug_Swift(const swift::String& message) {
-    auto __result = _swiftPart.debug(message);
+    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::debug(message);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -36,7 +38,7 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::info_Swift(const swift::String& message) {
-    auto __result = _swiftPart.info(message);
+    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::info(message);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -47,7 +49,7 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::warn_Swift(const swift::String& message) {
-    auto __result = _swiftPart.warn(message);
+    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::warn(message);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -58,34 +60,18 @@ namespace margelo::nitro::core {
   }
 
   void HybridLoggerSpecSwift::error_Swift(const swift::String& message) {
-    auto __result = _swiftPart.error(message);
+    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::error(message);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-  }
-
-  // Constructor
-
-  std::shared_ptr<HybridLoggerSpec> HybridLoggerSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridLoggerSpec>, ReactNitroCore::HybridLoggerSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroCore::HybridLoggerSpec_cxx HybridLoggerSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroCore::HybridLoggerSpec_cxx::constructor();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridLoggerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
-      clazz.registerHybridMethod("info", &HybridLoggerSpecSwift::info_Swift);
-      clazz.registerHybridMethod("warn", &HybridLoggerSpecSwift::warn_Swift);
-      clazz.registerHybridMethod("error", &HybridLoggerSpecSwift::error_Swift);
-      clazz.registerHybridConstructor(&HybridLoggerSpecSwift::constructor_Swift);
+      clazz.registerHybridStaticMethod("debug", &HybridLoggerSpecSwift::debug_Swift);
+      clazz.registerHybridStaticMethod("info", &HybridLoggerSpecSwift::info_Swift);
+      clazz.registerHybridStaticMethod("warn", &HybridLoggerSpecSwift::warn_Swift);
+      clazz.registerHybridStaticMethod("error", &HybridLoggerSpecSwift::error_Swift);
     });
     return hybridClass;
   }

@@ -13,7 +13,6 @@
     "androidCxxLibName": "ReactNitroNetworking"
   },
   "ignorePaths": [
-    "**/node_modules",
     "**/.build",
     "**/.swiftpm"
   ]

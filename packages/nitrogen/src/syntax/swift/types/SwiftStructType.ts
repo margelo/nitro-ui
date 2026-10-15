@@ -1,4 +1,4 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile } from '../../SourceFile.js'
 import { StructType } from '../../types/StructType.js'
@@ -8,6 +8,7 @@ import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftNamedType } from './SwiftNamedType.js'
 
@@ -32,10 +33,10 @@ export class SwiftStructType extends StructType implements SwiftType {
     ]
   }
 
-  get canExportToCpp(): boolean {
-    return this.properties.every((p) => p.canExportToCpp)
-  }
   get isReferenceType(): boolean {
+    return false
+  }
+  get containsSwiftGenerics(): boolean {
     return false
   }
 
@@ -67,6 +68,11 @@ export class SwiftStructType extends StructType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  getClangImporterName(context: TypeContext): string {
+    return getClangImporterReferenceName(`${this.moduleName}.${this.name}`, context)
   }
 
   get requiredCppHelpers(): CppHelper[] {

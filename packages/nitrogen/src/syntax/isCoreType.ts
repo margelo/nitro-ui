@@ -71,3 +71,9 @@ export function isUInt64(type: TSMorphType): boolean {
   const unsignedTag = type.getProperty('__unsignedTag')
   return unsignedTag != null
 }
+
+/** `Inline<T>` is an intersection: `T & { __inlineTag?: never }`. */
+export function isInlineCallback(type: TSMorphType): boolean {
+  if (type.getCallSignatures().length === 0) return false
+  return type.getProperty('__inlineTag') != null
+}

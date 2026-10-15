@@ -36,13 +36,17 @@ class InlineCallback;
 template <typename R, typename... Args>
 class SWIFT_NONCOPYABLE SWIFT_NONESCAPABLE InlineCallback<R(Args...)> final {
   friend JSIConverter<InlineCallback>;
+  template <typename, typename>
+  friend struct SwiftCallbackConverter;
+
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
 public:
-  static InlineCallback make(jsi::Runtime& runtime, jsi::Function&& function) {
+  // Swift only imports factories of non-escapable types with lifetime annotations.
+  static InlineCallback make(jsi::Runtime& runtime [[clang::lifetimebound]], jsi::Function&& function) {
     return InlineCallback(JSCallback(runtime, std::move(function)));
   }
-  static InlineCallback make(std::function<R(Args...)>&& function) {
+  static InlineCallback make(std::function<R(Args...)>&& function) SWIFT_RETURNS_INDEPENDENT_VALUE {
     return InlineCallback(std::move(function));
   }
 public:
@@ -102,6 +106,9 @@ private:
   struct JSCallback {
     friend InlineCallback;
     friend JSIConverter<InlineCallback>;
+    template <typename, typename>
+    friend struct SwiftCallbackConverter;
+
   public:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
     R operator()(Args&&... args) const {
