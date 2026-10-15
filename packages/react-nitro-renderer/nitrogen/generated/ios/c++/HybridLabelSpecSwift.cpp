@@ -6,6 +6,7 @@
 ///
 
 #include "HybridLabelSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -52,8 +53,10 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Label, so every Label is a HybridLabelSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridLabelSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridLabelSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
       clazz.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor_Swift);

@@ -2,7 +2,6 @@ import type { HybridObjectSpec } from '../../syntax/HybridObjectSpec.js'
 import type { SourceImport } from '../../syntax/SourceFile.js'
 import { getHybridObjectName } from '../../syntax/getHybridObjectName.js'
 import { HybridObjectType } from '../../syntax/types/HybridObjectType.js'
-import { SwiftHybridObjectType } from '../../syntax/swift/types/SwiftHybridObjectType.js'
 
 interface HybridClassRegistration {
   imports: SourceImport[]
@@ -12,25 +11,19 @@ interface HybridClassRegistration {
 export function createHybridClassRegistration(
   spec: HybridObjectSpec
 ): HybridClassRegistration {
-  const names = getHybridObjectName(spec.name)
-  let className: string
-  let header: SourceImport<'c++'>['declaration']
   switch (spec.language) {
     case 'swift':
-      className = names.HybridTSpecSwift
-      header = new SwiftHybridObjectType(
-        new HybridObjectType(spec)
-      ).getCxxPartHeader()
+      // The Swift bridge defines the spec's Class::get().
       break
     case 'c++':
-      className = names.HybridTSpec
-      header = new HybridObjectType(spec).getCppHeader()
       break
     case 'kotlin':
       throw new Error('Kotlin class registration is not implemented yet.')
   }
+  const { HybridTSpec } = getHybridObjectName(spec.name)
+  const header = new HybridObjectType(spec).getCppHeader()
   const registration = `
-HybridClassRegistry::registerHybridClass(${className}::Class::get());
+HybridClassRegistry::registerHybridClass(${HybridTSpec}::Class::get());
 `.trim()
   return {
     imports: [{ language: 'c++', declaration: header }],

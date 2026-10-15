@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridWindowSceneSpec.hpp"
 
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridWindowSceneSpec_cxx.swift.
    *
-   * HybridWindowSceneSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridWindowSceneSpecSwift accesses the concrete Swift wrapper.
+   * HybridWindowSceneSpecSwift.cpp defines HybridWindowSceneSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any WindowScene, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridWindowSceneSpec directly to simplify this structure.
    */
   class HybridWindowSceneSpecSwift final : public virtual HybridWindowSceneSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "WindowScene";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridWindowSceneSpecSwift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& swiftPart):
@@ -61,11 +56,6 @@ namespace margelo::nitro::renderer {
     std::vector<std::shared_ptr<HybridWindowSpec>> getWindows() override;
     swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> getWindows_Swift();
     // Methods
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroRenderer::HybridWindowSceneSpec_cxx _swiftPart;

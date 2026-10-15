@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridScreenSpec.hpp"
 
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridScreenSpec_cxx.swift.
    *
-   * HybridScreenSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridScreenSpecSwift accesses the concrete Swift wrapper.
+   * HybridScreenSpecSwift.cpp defines HybridScreenSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any Screen, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridScreenSpec directly to simplify this structure.
    */
   class HybridScreenSpecSwift final : public virtual HybridScreenSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "Screen";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridScreenSpecSwift(const ReactNitroRenderer::HybridScreenSpec_cxx& swiftPart):
@@ -65,11 +60,6 @@ namespace margelo::nitro::renderer {
     double getBrightness() override;
     double getBrightness_Swift();
     // Methods
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroRenderer::HybridScreenSpec_cxx _swiftPart;

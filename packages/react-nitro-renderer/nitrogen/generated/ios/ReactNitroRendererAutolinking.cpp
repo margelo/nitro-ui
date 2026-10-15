@@ -8,29 +8,29 @@
 #include "ReactNitroRendererAutolinking.hpp"
 #include <NitroModulesCxx/HybridClassRegistry.hpp>
 
-#include "HybridApplicationSpecSwift.hpp"
-#include "HybridLabelSpecSwift.hpp"
-#include "HybridScreenSpecSwift.hpp"
-#include "HybridScrollViewSpecSwift.hpp"
-#include "HybridScrollViewContentSpecSwift.hpp"
-#include "HybridViewSpecSwift.hpp"
-#include "HybridViewControllerSpecSwift.hpp"
-#include "HybridWindowSpecSwift.hpp"
-#include "HybridWindowSceneSpecSwift.hpp"
+#include "HybridApplicationSpec.hpp"
+#include "HybridLabelSpec.hpp"
+#include "HybridScreenSpec.hpp"
+#include "HybridScrollViewSpec.hpp"
+#include "HybridScrollViewContentSpec.hpp"
+#include "HybridViewSpec.hpp"
+#include "HybridViewControllerSpec.hpp"
+#include "HybridWindowSpec.hpp"
+#include "HybridWindowSceneSpec.hpp"
 
 namespace margelo::nitro::renderer {
   void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
-    HybridClassRegistry::registerHybridClass(HybridApplicationSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridLabelSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridScreenSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridScrollViewSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridScrollViewContentSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridViewSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridViewControllerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridWindowSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridWindowSceneSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridApplicationSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridLabelSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridScreenSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridScrollViewSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridScrollViewContentSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridViewSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridViewControllerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridWindowSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridWindowSceneSpec::Class::get());
   }
 } // namespace margelo::nitro::renderer

@@ -6,6 +6,7 @@
 ///
 
 #include "HybridResponseSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -131,8 +132,10 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridResponseSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Response, so every Response is a HybridResponseSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridResponseSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridResponseSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
       clazz.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
       clazz.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);

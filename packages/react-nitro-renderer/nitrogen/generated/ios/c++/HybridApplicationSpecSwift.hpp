@@ -12,7 +12,6 @@
 #include "HybridWindowSceneSpec.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
-#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridApplicationSpec.hpp"
 
 
@@ -24,20 +23,15 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridApplicationSpec_cxx.swift.
    *
-   * HybridApplicationSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridApplicationSpecSwift accesses the concrete Swift wrapper.
+   * HybridApplicationSpecSwift.cpp defines HybridApplicationSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any Application, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridApplicationSpec directly to simplify this structure.
    */
   class HybridApplicationSpecSwift final : public virtual HybridApplicationSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "Application";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridApplicationSpecSwift(const ReactNitroRenderer::HybridApplicationSpec_cxx& swiftPart):
@@ -69,11 +63,6 @@ namespace margelo::nitro::renderer {
     static void registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     static void reloadRuntime();
     static void reloadRuntime_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroRenderer::HybridApplicationSpec_cxx _swiftPart;

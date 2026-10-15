@@ -16,9 +16,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `ScrollView`
-   * Inherit this class to create instances of `HybridScrollViewSpec` in C++.
-   * @example
+   * An abstract base class for `ScrollView`.
+   * C++ code can hold, call, pass and return any `ScrollView` through this class.
+   * On platforms where `ScrollView` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridScrollView : public HybridScrollViewSpec {
    * public:
@@ -26,6 +26,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridScrollViewSpec : public virtual HybridObject, public virtual HybridViewSpec {
     public:

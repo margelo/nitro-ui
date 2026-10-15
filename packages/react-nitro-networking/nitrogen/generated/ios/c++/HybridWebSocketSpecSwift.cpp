@@ -6,6 +6,7 @@
 ///
 
 #include "HybridWebSocketSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -119,8 +120,10 @@ namespace margelo::nitro::networking {
     return ReactNitroNetworking::HybridWebSocketSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridWebSocketSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements WebSocket, so every WebSocket is a HybridWebSocketSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridWebSocketSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridWebSocketSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("send", &HybridWebSocketSpecSwift::send_Swift);
       clazz.registerHybridMethod("close", &HybridWebSocketSpecSwift::close_Swift);
       clazz.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener_Swift);

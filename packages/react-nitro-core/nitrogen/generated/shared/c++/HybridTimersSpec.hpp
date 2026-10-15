@@ -17,9 +17,9 @@ namespace margelo::nitro::core {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Timers`
-   * Inherit this class to create instances of `HybridTimersSpec` in C++.
-   * @example
+   * An abstract base class for `Timers`.
+   * C++ code can hold, call, pass and return any `Timers` through this class.
+   * On platforms where `Timers` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridTimers : public HybridTimersSpec {
    * public:
@@ -27,6 +27,8 @@ namespace margelo::nitro::core {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridTimersSpec : public virtual HybridObject {
     public:

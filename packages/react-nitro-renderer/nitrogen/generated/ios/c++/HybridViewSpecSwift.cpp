@@ -6,6 +6,7 @@
 ///
 
 #include "HybridViewSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -123,8 +124,10 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements View, so every View is a HybridViewSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridViewSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridViewSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);

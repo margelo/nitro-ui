@@ -23,9 +23,9 @@ namespace margelo::nitro::networking {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `WebSocket`
-   * Inherit this class to create instances of `HybridWebSocketSpec` in C++.
-   * @example
+   * An abstract base class for `WebSocket`.
+   * C++ code can hold, call, pass and return any `WebSocket` through this class.
+   * On platforms where `WebSocket` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridWebSocket : public HybridWebSocketSpec {
    * public:
@@ -33,6 +33,8 @@ namespace margelo::nitro::networking {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridWebSocketSpec : public virtual HybridObject {
     public:

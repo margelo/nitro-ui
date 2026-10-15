@@ -6,6 +6,7 @@
 ///
 
 #include "HybridNetworkingSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -35,8 +36,10 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridNetworkingSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Networking, so every Networking is a HybridNetworkingSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridNetworkingSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridNetworkingSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridStaticMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
     });
     return hybridClass;

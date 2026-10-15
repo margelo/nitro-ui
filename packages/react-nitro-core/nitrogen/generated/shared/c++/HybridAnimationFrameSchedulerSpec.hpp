@@ -17,9 +17,9 @@ namespace margelo::nitro::core {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `AnimationFrameScheduler`
-   * Inherit this class to create instances of `HybridAnimationFrameSchedulerSpec` in C++.
-   * @example
+   * An abstract base class for `AnimationFrameScheduler`.
+   * C++ code can hold, call, pass and return any `AnimationFrameScheduler` through this class.
+   * On platforms where `AnimationFrameScheduler` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridAnimationFrameScheduler : public HybridAnimationFrameSchedulerSpec {
    * public:
@@ -27,6 +27,8 @@ namespace margelo::nitro::core {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridAnimationFrameSchedulerSpec : public virtual HybridObject {
     public:

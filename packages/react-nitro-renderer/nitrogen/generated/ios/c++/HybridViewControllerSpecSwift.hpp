@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridViewControllerSpec.hpp"
 
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridViewControllerSpec_cxx.swift.
    *
-   * HybridViewControllerSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridViewControllerSpecSwift accesses the concrete Swift wrapper.
+   * HybridViewControllerSpecSwift.cpp defines HybridViewControllerSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any ViewController, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridViewControllerSpec directly to simplify this structure.
    */
   class HybridViewControllerSpecSwift final : public virtual HybridViewControllerSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "ViewController";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridViewControllerSpecSwift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& swiftPart):
@@ -72,11 +67,6 @@ namespace margelo::nitro::renderer {
     // Constructor
     static std::shared_ptr<HybridViewControllerSpec> constructor();
     static ReactNitroRenderer::HybridViewControllerSpec_cxx constructor_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroRenderer::HybridViewControllerSpec_cxx _swiftPart;

@@ -6,6 +6,7 @@
 ///
 
 #include "HybridTimersSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -83,8 +84,10 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridTimersSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Timers, so every Timers is a HybridTimersSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridTimersSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridTimersSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
       clazz.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
       clazz.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);

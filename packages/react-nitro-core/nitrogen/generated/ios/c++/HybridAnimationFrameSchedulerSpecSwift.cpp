@@ -6,6 +6,7 @@
 ///
 
 #include "HybridAnimationFrameSchedulerSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -59,8 +60,10 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridAnimationFrameSchedulerSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements AnimationFrameScheduler, so every AnimationFrameScheduler is a HybridAnimationFrameSchedulerSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridAnimationFrameSchedulerSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridAnimationFrameSchedulerSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("requestAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift);
       clazz.registerHybridMethod("cancelAnimationFrame", &HybridAnimationFrameSchedulerSpecSwift::cancelAnimationFrame_Swift);
       clazz.registerHybridConstructor(&HybridAnimationFrameSchedulerSpecSwift::constructor_Swift);

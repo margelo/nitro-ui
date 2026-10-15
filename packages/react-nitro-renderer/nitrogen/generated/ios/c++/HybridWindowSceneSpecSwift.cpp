@@ -6,6 +6,7 @@
 ///
 
 #include "HybridWindowSceneSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -29,8 +30,10 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  const std::shared_ptr<const HybridClass>& HybridWindowSceneSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements WindowScene, so every WindowScene is a HybridWindowSceneSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridWindowSceneSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridWindowSceneSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("windows", &HybridWindowSceneSpecSwift::getWindows_Swift);
     });
     return hybridClass;

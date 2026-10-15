@@ -21,7 +21,7 @@ using namespace facebook;
  * Represents a C++ object that is exposed to JS.
  * `HybridObject`s can have native getters and setters, and normal methods.
  *
- * Generated specifications and Swift bridges declare a nested `Class` and override `getHybridClass`.
+ * Generated specifications declare a nested `Class` and override `getHybridClass`.
  * The descriptor registers member pointers, while each JavaScript instance holds this object's NativeState.
  *
  * The new class can then be passed to JS using the `JSIConverter<HybridObject>`.
@@ -38,10 +38,11 @@ public:
    * Accessing this metadata never constructs a HybridObject instance. Class bindings
    * can use it for construction, static methods, and instanceof without an instance.
    *
-   * Each generated spec or Swift bridge declares its own Class with a JavaScript `name` and its
+   * Each generated spec declares its own Class with a JavaScript `name` and its
    * `Base` class's Class, and overrides getHybridClass() to return Class::get().
    * A Class does not inherit its base's Class, so leaving out `name` or `Base` fails to compile.
-   * Concrete native implementations inherit the Class of their generated spec or bridge.
+   * Concrete native implementations inherit the Class of their generated spec. For Swift specs,
+   * the generated Swift bridge defines Class::get(), so only Swift can implement them.
    */
   struct Class {
     using Base = void;

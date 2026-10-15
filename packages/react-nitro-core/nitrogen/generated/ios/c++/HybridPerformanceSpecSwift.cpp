@@ -6,6 +6,7 @@
 ///
 
 #include "HybridPerformanceSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -57,8 +58,10 @@ namespace margelo::nitro::core {
     return ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridPerformanceSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Performance, so every Performance is a HybridPerformanceSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridPerformanceSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridPerformanceSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
       clazz.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
       clazz.registerHybridConstructor(&HybridPerformanceSpecSwift::constructor_Swift);

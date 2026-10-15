@@ -8,19 +8,19 @@
 #include "ReactNitroCoreAutolinking.hpp"
 #include <NitroModulesCxx/HybridClassRegistry.hpp>
 
-#include "HybridAnimationFrameSchedulerSpecSwift.hpp"
-#include "HybridLoggerSpecSwift.hpp"
-#include "HybridPerformanceSpecSwift.hpp"
-#include "HybridTimersSpecSwift.hpp"
+#include "HybridAnimationFrameSchedulerSpec.hpp"
+#include "HybridLoggerSpec.hpp"
+#include "HybridPerformanceSpec.hpp"
+#include "HybridTimersSpec.hpp"
 
 namespace margelo::nitro::core {
   void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::core;
 
-    HybridClassRegistry::registerHybridClass(HybridAnimationFrameSchedulerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridLoggerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridPerformanceSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridTimersSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridAnimationFrameSchedulerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridLoggerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridPerformanceSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridTimersSpec::Class::get());
   }
 } // namespace margelo::nitro::core

@@ -26,9 +26,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `ViewController`
-   * Inherit this class to create instances of `HybridViewControllerSpec` in C++.
-   * @example
+   * An abstract base class for `ViewController`.
+   * C++ code can hold, call, pass and return any `ViewController` through this class.
+   * On platforms where `ViewController` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridViewController : public HybridViewControllerSpec {
    * public:
@@ -36,6 +36,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridViewControllerSpec : public virtual HybridObject {
     public:

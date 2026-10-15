@@ -16,9 +16,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Screen`
-   * Inherit this class to create instances of `HybridScreenSpec` in C++.
-   * @example
+   * An abstract base class for `Screen`.
+   * C++ code can hold, call, pass and return any `Screen` through this class.
+   * On platforms where `Screen` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridScreen : public HybridScreenSpec {
    * public:
@@ -26,6 +26,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridScreenSpec : public virtual HybridObject {
     public:

@@ -22,9 +22,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Application`
-   * Inherit this class to create instances of `HybridApplicationSpec` in C++.
-   * @example
+   * An abstract base class for `Application`.
+   * C++ code can hold, call, pass and return any `Application` through this class.
+   * On platforms where `Application` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridApplication : public HybridApplicationSpec {
    * public:
@@ -32,6 +32,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridApplicationSpec : public virtual HybridObject {
     public:

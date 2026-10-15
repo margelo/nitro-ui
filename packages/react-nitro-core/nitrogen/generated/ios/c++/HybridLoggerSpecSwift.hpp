@@ -8,7 +8,6 @@
 #pragma once
 
 #include <string>
-#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridLoggerSpec.hpp"
 
 
@@ -20,20 +19,15 @@ namespace margelo::nitro::core {
   /**
    * The C++ part of HybridLoggerSpec_cxx.swift.
    *
-   * HybridLoggerSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridLoggerSpecSwift accesses the concrete Swift wrapper.
+   * HybridLoggerSpecSwift.cpp defines HybridLoggerSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any Logger, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridLoggerSpec directly to simplify this structure.
    */
   class HybridLoggerSpecSwift final : public virtual HybridLoggerSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "Logger";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridLoggerSpecSwift(const ReactNitroCore::HybridLoggerSpec_cxx& swiftPart):
@@ -69,11 +63,6 @@ namespace margelo::nitro::core {
     static void warn_Swift(const swift::String& message);
     static void error(const std::string& message);
     static void error_Swift(const swift::String& message);
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroCore::HybridLoggerSpec_cxx _swiftPart;

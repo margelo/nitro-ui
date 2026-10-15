@@ -18,9 +18,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Label`
-   * Inherit this class to create instances of `HybridLabelSpec` in C++.
-   * @example
+   * An abstract base class for `Label`.
+   * C++ code can hold, call, pass and return any `Label` through this class.
+   * On platforms where `Label` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridLabel : public HybridLabelSpec {
    * public:
@@ -28,6 +28,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridLabelSpec : public virtual HybridObject, public virtual HybridViewSpec {
     public:

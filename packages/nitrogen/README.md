@@ -104,7 +104,9 @@ export declare class View extends HybridObject {
 }
 ```
 
-`allowInheritance` defaults to `false`. Set it to `true` to let another Nitrogen spec extend this spec on that platform. Specs with a concrete `implementation` cannot enable inheritance; an inheritable base spec must use `allowMultipleImplementations: true`. Swift specs with inheritance disabled get a final generated C++ wrapper. The abstract C++ spec remains inheritable by native implementations; mark native implementation classes final in their own language when appropriate.
+`allowInheritance` defaults to `false`. Set it to `true` to let another Nitrogen spec extend this spec on that platform. Specs with a concrete `implementation` cannot enable inheritance; an inheritable base spec must use `allowMultipleImplementations: true`. Swift specs with inheritance disabled get a final generated C++ wrapper. Mark native implementation classes final in their own language when appropriate.
+
+Only Swift can implement a Swift spec. The generated Swift bridge defines the spec's JavaScript class, so all of its instances share one prototype and `instanceof` works for each of them. C++ code can hold, call, pass and return these instances through the abstract C++ spec, but must not inherit from it. C++ implementations of C++ specs still inherit the abstract C++ spec.
 
 ## Importing classes
 

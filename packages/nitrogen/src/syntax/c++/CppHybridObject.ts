@@ -71,27 +71,6 @@ export function createCppHybridObject(
     .filter(isNotDuplicate)
   const cxxNamespace = spec.config.getCxxNamespace('c++')
   const name = getHybridObjectName(spec.name)
-  let bindings: HybridClassBindings | undefined
-  switch (spec.language) {
-    case 'c++':
-      bindings = createCppHybridClassBindings(spec)
-      break
-    case 'kotlin':
-      bindings = createKotlinHybridClassBindings(spec)
-      break
-    case 'swift':
-      // The Swift bridge registers its constructor and static methods itself.
-      bindings = undefined
-      break
-  }
-  const hybridClassDefinitions = bindings?.definitions ?? []
-  const classRegistrations = bindings?.registrations ?? []
-  const classImports = bindings?.imports ?? []
-  const cppClassIncludes = getImportsCode(classImports, 'implementation')
-  const cppImplementationIncludes = [
-    `#include "${name.HybridTSpec}.hpp"`,
-    ...memberImports.map((i) => getImportCode(i, 'implementation')),
-  ].filter(isNotDuplicate)
 
   const properties = spec.properties.map((p) =>
     p.getCode('c++', { virtual: true })
@@ -126,9 +105,9 @@ namespace ${cxxNamespace} {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for \`${spec.name}\`
-   * Inherit this class to create instances of \`${name.HybridTSpec}\` in C++.
-   * @example
+   * An abstract base class for \`${spec.name}\`.
+   * C++ code can hold, call, pass and return any \`${spec.name}\` through this class.
+   * On platforms where \`${spec.name}\` uses C++, inherit this class to implement it:
    * \`\`\`cpp
    * class ${name.HybridT} : public ${name.HybridTSpec} {
    * public:
@@ -136,6 +115,8 @@ namespace ${cxxNamespace} {
    *   // ...
    * };
    * \`\`\`
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines \`Class::get()\`.
    */
   class ${name.HybridTSpec} : ${bases.join(', ')} {
     public:
@@ -170,6 +151,86 @@ namespace ${cxxNamespace} {
 } // namespace ${cxxNamespace}
 `.trim()
 
+  const cppBodyCode = `
+${createFileMetadataString(`${name.HybridTSpec}.cpp`)}
+
+#include "${name.HybridTSpec}.hpp"
+
+namespace ${cxxNamespace} {
+
+  ${name.HybridTSpec}::~${name.HybridTSpec}() = default;
+
+} // namespace ${cxxNamespace}
+`.trim()
+
+  const files: SourceFile[] = []
+  files.push({
+    content: cppHeaderCode,
+    name: `${name.HybridTSpec}.hpp`,
+    subdirectory: [],
+    language: 'c++',
+    platform: 'shared',
+  })
+  files.push({
+    content: cppBodyCode,
+    name: `${name.HybridTSpec}.cpp`,
+    subdirectory: [],
+    language: 'c++',
+    platform: 'shared',
+  })
+  let bindings: HybridClassBindings | undefined
+  switch (spec.language) {
+    case 'c++':
+      bindings = createCppHybridClassBindings(spec)
+      break
+    case 'kotlin':
+      bindings = createKotlinHybridClassBindings(spec)
+      break
+    case 'swift':
+      // The Swift bridge defines Class::get() with its Swift entry points,
+      // constructor and static methods. Swift specs have no C++ implementations.
+      bindings = undefined
+      break
+  }
+  if (bindings != null) {
+    files.push(
+      createCppHybridClassFile({
+        spec: spec,
+        platform: platform,
+        bindings: bindings,
+        memberImports: memberImports,
+      })
+    )
+  }
+  files.push(...extraFiles)
+  return files
+}
+
+interface CppHybridClassFileOptions {
+  spec: HybridObjectSpec
+  platform: Platform
+  bindings: HybridClassBindings
+  memberImports: SourceImport[]
+}
+
+/**
+ * Defines the spec's `Class::get()` with bindings to its C++ virtual methods,
+ * plus the platform's constructor and static methods.
+ */
+function createCppHybridClassFile({
+  spec,
+  platform,
+  bindings,
+  memberImports,
+}: CppHybridClassFileOptions): SourceFile {
+  const cxxNamespace = spec.config.getCxxNamespace('c++')
+  const name = getHybridObjectName(spec.name)
+  const cppClassIncludes = getImportsCode(bindings.imports, 'implementation')
+  const cppImplementationIncludes = [
+    `#include "${name.HybridTSpec}.hpp"`,
+    ...memberImports.map((i) => getImportCode(i, 'implementation')),
+  ].filter(isNotDuplicate)
+
   // Each C++ method needs to be registered in the HybridObject - that's getters, setters and normal methods.
   const registrations: string[] = []
   for (const property of spec.properties) {
@@ -196,18 +257,7 @@ clazz.registerHybridMethod("${method.name}", &${name.HybridTSpec}::${method.name
     registrations.push(methodRegistration)
   }
 
-  registrations.push(...classRegistrations)
-  const cppBodyCode = `
-${createFileMetadataString(`${name.HybridTSpec}.cpp`)}
-
-#include "${name.HybridTSpec}.hpp"
-
-namespace ${cxxNamespace} {
-
-  ${name.HybridTSpec}::~${name.HybridTSpec}() = default;
-
-} // namespace ${cxxNamespace}
-`.trim()
+  registrations.push(...bindings.registrations)
   const hybridClassFileName = `${name.HybridTSpec}Class.cpp`
   const cppHybridClassCode = `
 ${createFileMetadataString(hybridClassFileName)}
@@ -217,7 +267,7 @@ ${cppClassIncludes}
 
 namespace ${cxxNamespace} {
 
-  ${indent(hybridClassDefinitions.join('\n\n'), '  ')}
+  ${indent(bindings.definitions.join('\n\n'), '  ')}
 
   const std::shared_ptr<const HybridClass>& ${name.HybridTSpec}::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
@@ -229,28 +279,11 @@ namespace ${cxxNamespace} {
 } // namespace ${cxxNamespace}
 `.trim()
 
-  const files: SourceFile[] = []
-  files.push({
-    content: cppHeaderCode,
-    name: `${name.HybridTSpec}.hpp`,
-    subdirectory: [],
-    language: 'c++',
-    platform: 'shared',
-  })
-  files.push({
-    content: cppBodyCode,
-    name: `${name.HybridTSpec}.cpp`,
-    subdirectory: [],
-    language: 'c++',
-    platform: 'shared',
-  })
-  files.push({
+  return {
     content: cppHybridClassCode,
     name: hybridClassFileName,
     subdirectory: [],
     language: 'c++',
     platform: platform,
-  })
-  files.push(...extraFiles)
-  return files
+  }
 }

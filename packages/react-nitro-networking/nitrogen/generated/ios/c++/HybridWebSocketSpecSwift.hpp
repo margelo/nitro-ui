@@ -8,7 +8,6 @@
 #pragma once
 
 #include <string>
-#include <NitroModulesCxx/HybridClass.hpp>
 #include "HybridWebSocketSpec.hpp"
 
 
@@ -20,20 +19,15 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridWebSocketSpec_cxx.swift.
    *
-   * HybridWebSocketSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridWebSocketSpecSwift accesses the concrete Swift wrapper.
+   * HybridWebSocketSpecSwift.cpp defines HybridWebSocketSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any WebSocket, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridWebSocketSpec directly to simplify this structure.
    */
   class HybridWebSocketSpecSwift final : public virtual HybridWebSocketSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "WebSocket";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridWebSocketSpecSwift(const ReactNitroNetworking::HybridWebSocketSpec_cxx& swiftPart):
@@ -75,11 +69,6 @@ namespace margelo::nitro::networking {
     // Constructor
     static std::shared_ptr<HybridWebSocketSpec> constructor(const std::string& url);
     static ReactNitroNetworking::HybridWebSocketSpec_cxx constructor_Swift(const swift::String& url);
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroNetworking::HybridWebSocketSpec_cxx _swiftPart;

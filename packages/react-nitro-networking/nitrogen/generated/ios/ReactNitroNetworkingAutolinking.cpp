@@ -8,17 +8,17 @@
 #include "ReactNitroNetworkingAutolinking.hpp"
 #include <NitroModulesCxx/HybridClassRegistry.hpp>
 
-#include "HybridNetworkingSpecSwift.hpp"
-#include "HybridResponseSpecSwift.hpp"
-#include "HybridWebSocketSpecSwift.hpp"
+#include "HybridNetworkingSpec.hpp"
+#include "HybridResponseSpec.hpp"
+#include "HybridWebSocketSpec.hpp"
 
 namespace margelo::nitro::networking {
   void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::networking;
 
-    HybridClassRegistry::registerHybridClass(HybridNetworkingSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridResponseSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridWebSocketSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridNetworkingSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridResponseSpec::Class::get());
+    HybridClassRegistry::registerHybridClass(HybridWebSocketSpec::Class::get());
   }
 } // namespace margelo::nitro::networking

@@ -15,9 +15,9 @@ namespace margelo::nitro::core {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Performance`
-   * Inherit this class to create instances of `HybridPerformanceSpec` in C++.
-   * @example
+   * An abstract base class for `Performance`.
+   * C++ code can hold, call, pass and return any `Performance` through this class.
+   * On platforms where `Performance` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridPerformance : public HybridPerformanceSpec {
    * public:
@@ -25,6 +25,8 @@ namespace margelo::nitro::core {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridPerformanceSpec : public virtual HybridObject {
     public:

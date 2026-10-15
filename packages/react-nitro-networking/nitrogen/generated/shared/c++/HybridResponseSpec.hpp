@@ -21,9 +21,9 @@ namespace margelo::nitro::networking {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Response`
-   * Inherit this class to create instances of `HybridResponseSpec` in C++.
-   * @example
+   * An abstract base class for `Response`.
+   * C++ code can hold, call, pass and return any `Response` through this class.
+   * On platforms where `Response` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridResponse : public HybridResponseSpec {
    * public:
@@ -31,6 +31,8 @@ namespace margelo::nitro::networking {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridResponseSpec : public virtual HybridObject {
     public:

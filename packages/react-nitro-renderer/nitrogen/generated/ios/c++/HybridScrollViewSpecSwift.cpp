@@ -6,6 +6,7 @@
 ///
 
 #include "HybridScrollViewSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -35,8 +36,10 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridScrollViewSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements ScrollView, so every ScrollView is a HybridScrollViewSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridScrollViewSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridScrollViewSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor_Swift);
     });
     return hybridClass;

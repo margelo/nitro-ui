@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridLabelSpec.hpp"
 #include "HybridViewSpecSwift.hpp"
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridLabelSpec_cxx.swift.
    *
-   * HybridLabelSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridLabelSpecSwift accesses the concrete Swift wrapper.
+   * HybridLabelSpecSwift.cpp defines HybridLabelSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any Label, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridLabelSpec directly to simplify this structure.
    */
   class HybridLabelSpecSwift final : public virtual HybridLabelSpec, public virtual HybridViewSpecSwift {
-  public:
-    struct Class {
-      using Base = HybridViewSpecSwift::Class;
-      static constexpr const char* name = "Label";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridLabelSpecSwift(const ReactNitroRenderer::HybridLabelSpec_cxx& swiftPart):
@@ -67,11 +62,6 @@ namespace margelo::nitro::renderer {
     // Constructor
     static std::shared_ptr<HybridLabelSpec> constructor();
     static ReactNitroRenderer::HybridLabelSpec_cxx constructor_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroRenderer::HybridLabelSpec_cxx _swiftPart;

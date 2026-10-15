@@ -20,9 +20,9 @@ namespace margelo::nitro::networking {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Networking`
-   * Inherit this class to create instances of `HybridNetworkingSpec` in C++.
-   * @example
+   * An abstract base class for `Networking`.
+   * C++ code can hold, call, pass and return any `Networking` through this class.
+   * On platforms where `Networking` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridNetworking : public HybridNetworkingSpec {
    * public:
@@ -30,6 +30,8 @@ namespace margelo::nitro::networking {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridNetworkingSpec : public virtual HybridObject {
     public:

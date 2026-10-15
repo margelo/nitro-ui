@@ -20,9 +20,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `View`
-   * Inherit this class to create instances of `HybridViewSpec` in C++.
-   * @example
+   * An abstract base class for `View`.
+   * C++ code can hold, call, pass and return any `View` through this class.
+   * On platforms where `View` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridView : public HybridViewSpec {
    * public:
@@ -30,6 +30,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridViewSpec : public virtual HybridObject {
     public:

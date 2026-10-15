@@ -6,6 +6,7 @@
 ///
 
 #include "HybridViewControllerSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -92,8 +93,10 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridViewControllerSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements ViewController, so every ViewController is a HybridViewControllerSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridViewControllerSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridViewControllerSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("view", &HybridViewControllerSpecSwift::getView_Swift);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present_Swift);
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss_Swift);

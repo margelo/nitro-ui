@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridScrollViewContentSpec.hpp"
 #include "HybridViewSpecSwift.hpp"
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridScrollViewContentSpec_cxx.swift.
    *
-   * HybridScrollViewContentSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridScrollViewContentSpecSwift accesses the concrete Swift wrapper.
+   * HybridScrollViewContentSpecSwift.cpp defines HybridScrollViewContentSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any ScrollViewContent, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridScrollViewContentSpec directly to simplify this structure.
    */
   class HybridScrollViewContentSpecSwift final : public virtual HybridScrollViewContentSpec, public virtual HybridViewSpecSwift {
-  public:
-    struct Class {
-      using Base = HybridViewSpecSwift::Class;
-      static constexpr const char* name = "ScrollViewContent";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridScrollViewContentSpecSwift(const ReactNitroRenderer::HybridScrollViewContentSpec_cxx& swiftPart):
@@ -63,11 +58,6 @@ namespace margelo::nitro::renderer {
     // Constructor
     static std::shared_ptr<HybridScrollViewContentSpec> constructor();
     static ReactNitroRenderer::HybridScrollViewContentSpec_cxx constructor_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroRenderer::HybridScrollViewContentSpec_cxx _swiftPart;

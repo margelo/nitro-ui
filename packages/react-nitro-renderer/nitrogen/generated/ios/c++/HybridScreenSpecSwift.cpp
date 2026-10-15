@@ -6,6 +6,7 @@
 ///
 
 #include "HybridScreenSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -47,8 +48,10 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  const std::shared_ptr<const HybridClass>& HybridScreenSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Screen, so every Screen is a HybridScreenSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridScreenSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridScreenSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("size", &HybridScreenSpecSwift::getSize_Swift);
       clazz.registerHybridGetter("displayScale", &HybridScreenSpecSwift::getDisplayScale_Swift);
       clazz.registerHybridGetter("brightness", &HybridScreenSpecSwift::getBrightness_Swift);

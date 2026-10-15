@@ -66,12 +66,6 @@ export function createSwiftHybridObjectCxxBridge(
   const cppBaseImports = getImportsCode(
     baseHybridObjects.map((base) => base.cppImport)
   )
-  let hybridClassBase: string
-  if (baseHybridObject != null) {
-    hybridClassBase = baseHybridObject.cppName
-  } else {
-    hybridClassBase = 'HybridObject'
-  }
   let swiftImplementationType: string
   let swiftImplementationAssignment: string
   if (spec.implementation != null && !spec.allowMultipleImplementations) {
@@ -356,20 +350,15 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
 /**
  * The C++ part of ${hybridObjectNames.HybridTSpecCxx}.swift.
  *
- * ${hybridObjectNames.HybridTSpecSwift} accesses the concrete Swift wrapper and registers
- * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+ * ${hybridObjectNames.HybridTSpecSwift} accesses the concrete Swift wrapper.
+ * ${hybridObjectNames.HybridTSpecSwift}.cpp defines ${hybridObjectNames.HybridTSpec}::Class::get(), which registers
+ * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+ * can hold and call any ${spec.name}, but only Swift can implement it.
  *
  * Once Swift can inherit from C++ classes, the Swift implementation could
  * inherit ${hybridObjectNames.HybridTSpec} directly to simplify this structure.
  */
 class ${hybridObjectNames.HybridTSpecSwift}${cppFinality} : ${cppBaseClasses.join(', ')} {
-public:
-  struct Class {
-    using Base = ${hybridClassBase}::Class;
-    static constexpr const char* name = "${spec.name}";
-    static const std::shared_ptr<const HybridClass>& get();
-  };
-
 public:
   // Constructor from a Swift instance
   explicit ${hybridObjectNames.HybridTSpecSwift}(const ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx}& swiftPart):
@@ -396,11 +385,6 @@ public:
 
   ${indent(cppHeaderDeclarations.join('\n'), '  ')}
 
-protected:
-  const std::shared_ptr<const HybridClass>& getHybridClass() override {
-    return Class::get();
-  }
-
 private:
   ${swiftModuleName}::${hybridObjectNames.HybridTSpecCxx} _swiftPart;
 };
@@ -411,13 +395,6 @@ private:
         method.getRequiredImports('c++')
       ),
       ...(spec.constructor?.getRequiredImports('c++') ?? []),
-      {
-        language: 'c++',
-        declaration: {
-          name: 'NitroModulesCxx/HybridClass.hpp',
-          space: 'system',
-        },
-      },
     ],
     'implementation'
   )
@@ -446,8 +423,10 @@ std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
 
 ${cppMethodImplementations.join('\n\n')}
 
-const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpecSwift}::Class::get() {
-  static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+// Only Swift implements ${spec.name}, so every ${spec.name} is a ${hybridObjectNames.HybridTSpecSwift}
+// and all of them share this one JS class.
+const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpec}::Class::get() {
+  static const auto hybridClass = HybridClass::create<${hybridObjectNames.HybridTSpec}::Class>([](HybridClass& clazz) {
     ${indent(cppMethodRegistrations.join('\n'), '    ')}
   });
   return hybridClass;
@@ -458,6 +437,7 @@ const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpecSwift}:
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}
 
 #include "${hybridObjectNames.HybridTSpecSwift}.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>

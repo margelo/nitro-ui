@@ -16,9 +16,9 @@ namespace margelo::nitro::core {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `Logger`
-   * Inherit this class to create instances of `HybridLoggerSpec` in C++.
-   * @example
+   * An abstract base class for `Logger`.
+   * C++ code can hold, call, pass and return any `Logger` through this class.
+   * On platforms where `Logger` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridLogger : public HybridLoggerSpec {
    * public:
@@ -26,6 +26,8 @@ namespace margelo::nitro::core {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridLoggerSpec : public virtual HybridObject {
     public:

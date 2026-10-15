@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridAnimationFrameSchedulerSpec.hpp"
 
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::core {
   /**
    * The C++ part of HybridAnimationFrameSchedulerSpec_cxx.swift.
    *
-   * HybridAnimationFrameSchedulerSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridAnimationFrameSchedulerSpecSwift accesses the concrete Swift wrapper.
+   * HybridAnimationFrameSchedulerSpecSwift.cpp defines HybridAnimationFrameSchedulerSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any AnimationFrameScheduler, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridAnimationFrameSchedulerSpec directly to simplify this structure.
    */
   class HybridAnimationFrameSchedulerSpecSwift final : public virtual HybridAnimationFrameSchedulerSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "AnimationFrameScheduler";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridAnimationFrameSchedulerSpecSwift(const ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx& swiftPart):
@@ -66,11 +61,6 @@ namespace margelo::nitro::core {
     // Constructor
     static std::shared_ptr<HybridAnimationFrameSchedulerSpec> constructor();
     static ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx constructor_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx _swiftPart;

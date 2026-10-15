@@ -6,6 +6,7 @@
 ///
 
 #include "HybridWindowSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -55,8 +56,10 @@ namespace margelo::nitro::renderer {
     return ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(__result.value());
   }
 
-  const std::shared_ptr<const HybridClass>& HybridWindowSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Window, so every Window is a HybridWindowSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridWindowSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridWindowSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridGetter("screen", &HybridWindowSpecSwift::getScreen_Swift);
       clazz.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible_Swift);
       clazz.registerHybridConstructor(&HybridWindowSpecSwift::constructor_Swift);

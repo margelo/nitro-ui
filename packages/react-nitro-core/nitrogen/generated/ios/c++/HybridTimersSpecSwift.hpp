@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridTimersSpec.hpp"
 
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::core {
   /**
    * The C++ part of HybridTimersSpec_cxx.swift.
    *
-   * HybridTimersSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridTimersSpecSwift accesses the concrete Swift wrapper.
+   * HybridTimersSpecSwift.cpp defines HybridTimersSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any Timers, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridTimersSpec directly to simplify this structure.
    */
   class HybridTimersSpecSwift final : public virtual HybridTimersSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "Timers";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridTimersSpecSwift(const ReactNitroCore::HybridTimersSpec_cxx& swiftPart):
@@ -70,11 +65,6 @@ namespace margelo::nitro::core {
     // Constructor
     static std::shared_ptr<HybridTimersSpec> constructor();
     static ReactNitroCore::HybridTimersSpec_cxx constructor_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroCore::HybridTimersSpec_cxx _swiftPart;

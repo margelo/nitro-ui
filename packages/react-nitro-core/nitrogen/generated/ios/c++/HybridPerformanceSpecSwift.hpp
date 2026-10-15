@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesCxx/HybridClass.hpp>
+
 #include "HybridPerformanceSpec.hpp"
 
 
@@ -19,20 +19,15 @@ namespace margelo::nitro::core {
   /**
    * The C++ part of HybridPerformanceSpec_cxx.swift.
    *
-   * HybridPerformanceSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridPerformanceSpecSwift accesses the concrete Swift wrapper.
+   * HybridPerformanceSpecSwift.cpp defines HybridPerformanceSpec::Class::get(), which registers
+   * the Swift signatures for JS. The base spec keeps the public C++ signatures, so C++
+   * can hold and call any Performance, but only Swift can implement it.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridPerformanceSpec directly to simplify this structure.
    */
   class HybridPerformanceSpecSwift final : public virtual HybridPerformanceSpec {
-  public:
-    struct Class {
-      using Base = HybridObject::Class;
-      static constexpr const char* name = "Performance";
-      static const std::shared_ptr<const HybridClass>& get();
-    };
-
   public:
     // Constructor from a Swift instance
     explicit HybridPerformanceSpecSwift(const ReactNitroCore::HybridPerformanceSpec_cxx& swiftPart):
@@ -66,11 +61,6 @@ namespace margelo::nitro::core {
     // Constructor
     static std::shared_ptr<HybridPerformanceSpec> constructor();
     static ReactNitroCore::HybridPerformanceSpec_cxx constructor_Swift();
-
-  protected:
-    const std::shared_ptr<const HybridClass>& getHybridClass() override {
-      return Class::get();
-    }
 
   private:
     ReactNitroCore::HybridPerformanceSpec_cxx _swiftPart;

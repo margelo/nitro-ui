@@ -8,9 +8,9 @@ An adapted version of react-native-nitro-modules including various improvements 
 ## HybridObject classes
 
 `margelo::nitro::HybridClass` holds a HybridObject class's name, base class,
-constructor, static methods, and instance members. Generated specs and Swift
-bridges declare a nested `Class` with the JavaScript class name and its base
-class's `Class`, and override `getHybridClass()` on instances:
+constructor, static methods, and instance members. Generated specs declare a
+nested `Class` with the JavaScript class name and its base class's `Class`, and
+override `getHybridClass()` on instances:
 
 ```cpp
 class HybridImageSpec : public virtual HybridObject {
@@ -43,7 +43,10 @@ function. Handwritten registration uses the same descriptor as the instances:
 HybridClassRegistry::registerHybridClass(HybridImageSpec::Class::get());
 ```
 
-For a Swift implementation, use `HybridImageSpecSwift::Class::get()`.
+Swift specs register the same `HybridImageSpec::Class::get()`. The generated
+Swift bridge defines it with Swift bindings, so all instances share one
+JavaScript class. Only Swift can implement a Swift spec, but C++ can hold, call,
+pass and return its instances through `HybridImageSpec`.
 `HybridClassRegistry::hasHybridClass(name)` and `getAllHybridClassNames()` query
 registered classes. JavaScript exposes the same queries as
 `NitroModules.hasHybridClass(name)` and `NitroModules.getAllHybridClassNames()`.

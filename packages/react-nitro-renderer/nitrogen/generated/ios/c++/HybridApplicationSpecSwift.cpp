@@ -6,6 +6,7 @@
 ///
 
 #include "HybridApplicationSpecSwift.hpp"
+#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include <optional>
@@ -44,8 +45,10 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  const std::shared_ptr<const HybridClass>& HybridApplicationSpecSwift::Class::get() {
-    static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+  // Only Swift implements Application, so every Application is a HybridApplicationSpecSwift
+  // and all of them share this one JS class.
+  const std::shared_ptr<const HybridClass>& HybridApplicationSpec::Class::get() {
+    static const auto hybridClass = HybridClass::create<HybridApplicationSpec::Class>([](HybridClass& clazz) {
       clazz.registerHybridStaticMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);
       clazz.registerHybridStaticMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime_Swift);
     });

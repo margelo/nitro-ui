@@ -19,9 +19,9 @@ namespace margelo::nitro::renderer {
   using namespace margelo::nitro;
 
   /**
-   * An abstract base class for `WindowScene`
-   * Inherit this class to create instances of `HybridWindowSceneSpec` in C++.
-   * @example
+   * An abstract base class for `WindowScene`.
+   * C++ code can hold, call, pass and return any `WindowScene` through this class.
+   * On platforms where `WindowScene` uses C++, inherit this class to implement it:
    * ```cpp
    * class HybridWindowScene : public HybridWindowSceneSpec {
    * public:
@@ -29,6 +29,8 @@ namespace margelo::nitro::renderer {
    *   // ...
    * };
    * ```
+   * On platforms where it uses Swift, only Swift can implement it, because the
+   * Swift bridge defines `Class::get()`.
    */
   class HybridWindowSceneSpec : public virtual HybridObject {
     public:
