@@ -46,14 +46,13 @@ export function createCppEnum(
     .join('\n')
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
 
+  const minValue = getEnumMinValue(enumMembers)
+  const maxValue = getEnumMaxValue(enumMembers)
   let isInsideValidValues: string | undefined
   if (isIncrementingEnum(enumMembers)) {
-    // It's just incrementing one after another, so we can simplify this to a bounds check
-    const minValue = getEnumMinValue(enumMembers)
-    const maxValue = getEnumMaxValue(enumMembers)
+    // It's just incrementing one after another, so the bounds check covers it.
     isInsideValidValues = `
-// Check if we are within the bounds of the enum.
-return integer >= ${minValue} && integer <= ${maxValue};
+return true;
     `.trim()
   } else {
     const cases = enumMembers.map(
@@ -109,8 +108,11 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<${fullyQualifiedTypename}> final {
     static inline ${fullyQualifiedTypename} fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-      int enumValue = JSIConverter<int>::fromJSI(runtime, arg);
-      return static_cast<${fullyQualifiedTypename}>(enumValue);
+      double number = JSIConverter<double>::fromJSI(runtime, arg);
+      if (!canConvert(runtime, arg)) [[unlikely]] {
+        throw std::invalid_argument("Cannot convert " + arg.toString(runtime).utf8(runtime) + " to enum ${typename} - invalid value!");
+      }
+      return static_cast<${fullyQualifiedTypename}>(static_cast<int>(number));
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, ${fullyQualifiedTypename} arg) {
       int enumValue = static_cast<int>(arg);
@@ -121,6 +123,10 @@ namespace margelo::nitro {
         return false;
       }
       double number = value.getNumber();
+      if (!(number >= ${minValue} && number <= ${maxValue})) {
+        // Out of bounds, NaN or infinite. Check this before the integer cast, which would be undefined.
+        return false;
+      }
       int integer = static_cast<int>(number);
       if (number != integer) {
         // The integer is not the same value as the double - we truncated floating points.
