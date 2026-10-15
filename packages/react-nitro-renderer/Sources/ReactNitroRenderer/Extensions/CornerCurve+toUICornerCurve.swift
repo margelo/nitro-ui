@@ -1,6 +1,6 @@
 internal import UIKit
 
-extension BorderRadiusCurve {
+extension CornerCurve {
   init(_ uiCornerCurve: CALayerCornerCurve) {
     switch uiCornerCurve {
     case .circular:

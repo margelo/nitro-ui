@@ -16,7 +16,7 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   var borderColor: Double? { get }
   var cornerRadius: Double { get set }
   var maskedCorners: [Corner] { get set }
-  var borderRadiusCurve: BorderRadiusCurve { get set }
+  var cornerCurve: CornerCurve { get set }
 
   // Methods
   func setBackgroundColor(color: Double) throws -> Void

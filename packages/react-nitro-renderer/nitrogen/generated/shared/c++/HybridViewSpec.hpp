@@ -12,7 +12,7 @@
 #include <optional>
 #include "Corner.hpp"
 #include <vector>
-#include "BorderRadiusCurve.hpp"
+#include "CornerCurve.hpp"
 #include "Frame.hpp"
 #include <memory>
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
@@ -60,8 +60,8 @@ namespace margelo::nitro::renderer {
       virtual void setCornerRadius(double cornerRadius) = 0;
       virtual std::vector<Corner> getMaskedCorners() = 0;
       virtual void setMaskedCorners(const std::vector<Corner>& maskedCorners) = 0;
-      virtual BorderRadiusCurve getBorderRadiusCurve() = 0;
-      virtual void setBorderRadiusCurve(BorderRadiusCurve borderRadiusCurve) = 0;
+      virtual CornerCurve getCornerCurve() = 0;
+      virtual void setCornerCurve(CornerCurve cornerCurve) = 0;
 
     public:
       // Methods

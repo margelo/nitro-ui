@@ -76,10 +76,10 @@ namespace margelo::nitro::renderer {
     swift::Array<ReactNitroRenderer::Corner> getMaskedCorners_Swift();
     void setMaskedCorners(const std::vector<Corner>& maskedCorners) override;
     void setMaskedCorners_Swift(const swift::Array<ReactNitroRenderer::Corner>& maskedCorners);
-    BorderRadiusCurve getBorderRadiusCurve() override;
-    ReactNitroRenderer::BorderRadiusCurve getBorderRadiusCurve_Swift();
-    void setBorderRadiusCurve(BorderRadiusCurve borderRadiusCurve) override;
-    void setBorderRadiusCurve_Swift(ReactNitroRenderer::BorderRadiusCurve borderRadiusCurve);
+    CornerCurve getCornerCurve() override;
+    ReactNitroRenderer::CornerCurve getCornerCurve_Swift();
+    void setCornerCurve(CornerCurve cornerCurve) override;
+    void setCornerCurve_Swift(ReactNitroRenderer::CornerCurve cornerCurve);
     // Methods
     void setBackgroundColor(double color) override;
     void setBackgroundColor_Swift(double color);

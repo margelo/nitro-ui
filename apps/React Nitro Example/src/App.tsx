@@ -36,7 +36,7 @@ export function App() {
           borderColor: 0x0000ffff,
           cornerRadius: 10,
           maskedCorners: ["topLeft", "topRight"],
-          borderRadiusCurve: "continuous",
+          cornerCurve: "continuous",
         }}
       >
         <Text

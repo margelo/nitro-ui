@@ -14,7 +14,7 @@ public protocol View: AnyObject {
   var view: ViewType { get }
   var yogaNode: YGNode { get }
   var yogaNodePtr: Double { get }
-  var borderRadiusCurve: BorderRadiusCurve { get set }
+  var cornerCurve: CornerCurve { get set }
 }
 
 public extension View {
@@ -102,10 +102,10 @@ public extension View {
     }
   }
 
-  var borderRadiusCurve: BorderRadiusCurve {
+  var cornerCurve: CornerCurve {
     get {
       let curve = view.layer.cornerCurve
-      return BorderRadiusCurve(curve)
+      return CornerCurve(curve)
     }
     set {
       let curve = newValue.toUICornerCurve()

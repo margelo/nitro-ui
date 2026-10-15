@@ -9,7 +9,7 @@ const StrictMap: StrictMap<keyof StyleProps, StylePropSetter> = Map;
 
 export const DEFAULTS = {
   cornerRadius: 0,
-  borderRadiusCurve: "circular",
+  cornerCurve: "circular",
 } as const;
 
 export const stylePropSetters = new StrictMap([
@@ -47,9 +47,9 @@ export const stylePropSetters = new StrictMap([
     },
   ],
   [
-    "borderRadiusCurve",
+    "cornerCurve",
     (view, props) => {
-      view.borderRadiusCurve = props.borderRadiusCurve ?? DEFAULTS.borderRadiusCurve;
+      view.cornerCurve = props.cornerCurve ?? DEFAULTS.cornerCurve;
     },
   ],
 ]);

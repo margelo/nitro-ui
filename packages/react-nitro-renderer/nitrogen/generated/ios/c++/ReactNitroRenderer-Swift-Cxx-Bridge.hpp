@@ -23,8 +23,8 @@ namespace ReactNitroRenderer { class Corner; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Array; }
 #endif
-// Forward declaration of `BorderRadiusCurve` to properly resolve imports.
-namespace ReactNitroRenderer { class BorderRadiusCurve; }
+// Forward declaration of `CornerCurve` to properly resolve imports.
+namespace ReactNitroRenderer { class CornerCurve; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace ReactNitroRenderer { class Frame; }
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
