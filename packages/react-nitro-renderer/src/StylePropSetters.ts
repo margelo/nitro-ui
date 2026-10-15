@@ -25,36 +25,20 @@ export const stylePropSetters = new StrictMap([
     },
   ],
   [
-    "borderRadius",
+    "cornerRadius",
     (view, props) => {
-      view.borderRadiusTopLeft = props.borderRadius ?? 0;
-      view.borderRadiusTopRight = props.borderRadius ?? 0;
-      view.borderRadiusBottomLeft = props.borderRadius ?? 0;
-      view.borderRadiusBottomRight = props.borderRadius ?? 0;
+      view.cornerRadius = props.cornerRadius ?? 0;
     },
   ],
   [
-    "borderRadiusTopLeft",
+    "maskedCorners",
     (view, props) => {
-      view.borderRadiusTopLeft = props.borderRadiusTopLeft ?? 0;
-    },
-  ],
-  [
-    "borderRadiusTopRight",
-    (view, props) => {
-      view.borderRadiusTopRight = props.borderRadiusTopRight ?? 0;
-    },
-  ],
-  [
-    "borderRadiusBottomLeft",
-    (view, props) => {
-      view.borderRadiusBottomLeft = props.borderRadiusBottomLeft ?? 0;
-    },
-  ],
-  [
-    "borderRadiusBottomRight",
-    (view, props) => {
-      view.borderRadiusBottomRight = props.borderRadiusBottomRight ?? 0;
+      view.maskedCorners = props.maskedCorners ?? [
+        "topLeft",
+        "topRight",
+        "bottomLeft",
+        "bottomRight",
+      ];
     },
   ],
 ]);

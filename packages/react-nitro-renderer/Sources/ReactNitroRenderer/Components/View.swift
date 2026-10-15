@@ -14,8 +14,6 @@ public protocol View: AnyObject {
   var view: ViewType { get }
   var yogaNode: YGNode { get }
   var yogaNodePtr: Double { get }
-
-  var borderRadiusState: BorderRadiusState { get set }
 }
 
 public extension View {
@@ -75,43 +73,34 @@ public extension View {
     view.layer.borderColor = UIColor(rgba: rgba).cgColor
   }
   
-  var borderRadiusTopLeft: Double {
+  var cornerRadius: Double {
     get {
-      return borderRadiusState.topLeft
+      return view.layer.cornerRadius
     }
     set {
-      borderRadiusState.topLeft = newValue
+      view.layer.cornerRadius = newValue
     }
   }
 
-  var borderRadiusTopRight: Double {
+  var maskedCorners: [Corner] {
     get {
-      return borderRadiusState.topRight
+      let mask = view.layer.maskedCorners
+      let corners: [Corner] = [.topleft, .topright, .bottomleft, .bottomright]
+      return corners.filter { corner in
+        let cornerMask = corner.toCACornerMask()
+        return mask.contains(cornerMask)
+      }
     }
     set {
-      borderRadiusState.topRight = newValue
+      var mask: CACornerMask = []
+      for corner in newValue {
+        let cornerMask = corner.toCACornerMask()
+        mask.formUnion(cornerMask)
+      }
+      view.layer.maskedCorners = mask
     }
   }
 
-  var borderRadiusBottomLeft: Double {
-    get {
-      return borderRadiusState.bottomLeft
-    }
-    set {
-      borderRadiusState.bottomLeft = newValue
-    }
-  }
-
-  var borderRadiusBottomRight: Double {
-    get {
-      return borderRadiusState.bottomRight
-    }
-    set {
-      borderRadiusState.bottomRight = newValue
-    }
-  }
-
-  
   func getFrame() -> Frame {
     return Frame(x: view.frame.minX,
                  y: view.frame.minY,
@@ -151,36 +140,5 @@ public extension View {
       throw RuntimeError("Unsupported child View type for \(Self.self). Expected \(expectedType).")
     }
     return child.view
-  }
-
-  func afterUpdate() {
-    if borderRadiusState.needsUpdate {
-      // TODO: in the future use UICornerConfiguration (iOS 26+)
-      let cornerRadius = max(
-        borderRadiusTopLeft,
-        borderRadiusTopRight,
-        borderRadiusBottomRight,
-        borderRadiusBottomLeft
-      )
-  
-      view.layer.cornerRadius = cornerRadius
-  
-      var maskedCorners: CACornerMask = []
-      if borderRadiusTopLeft > 0 {
-        maskedCorners.formUnion(.layerMinXMaxYCorner)
-      }
-      if borderRadiusTopRight > 0 {
-        maskedCorners.formUnion(.layerMaxXMaxYCorner)
-      }
-      if borderRadiusBottomRight > 0 {
-        maskedCorners.formUnion(.layerMaxXMinYCorner)
-      }
-      if borderRadiusBottomLeft > 0 {
-        maskedCorners.formUnion(.layerMinXMinYCorner)
-      }
-  
-      view.layer.maskedCorners = maskedCorners
-      borderRadiusState.needsUpdate = false
-    }
   }
 }

@@ -42,6 +42,9 @@
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
+#include "JSIConverter+Corner.hpp"
+#include "SwiftConverter+Corner.hpp"
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include "JSIConverter+Frame.hpp"
 #include "SwiftConverter+Frame.hpp"
 #include "HybridViewSpec.hpp"
@@ -68,4 +71,3 @@
 #include "SwiftConverter+ListenerSubscription.hpp"
 #include "JSIConverter+ModifierKey.hpp"
 #include "SwiftConverter+ModifierKey.hpp"
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>

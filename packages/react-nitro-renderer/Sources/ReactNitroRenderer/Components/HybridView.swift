@@ -7,7 +7,6 @@ final class HybridView: HybridViewSpec {
   let yogaNode = YGNode()
   
   let view: UIView
-  var borderRadiusState = BorderRadiusState()
   
   override convenience init() {
     let view = UIView()

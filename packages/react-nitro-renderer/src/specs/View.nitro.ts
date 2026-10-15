@@ -1,5 +1,6 @@
 import { iOS, type HybridObject } from 'nitro-modules'
 import type { Frame } from './Frame'
+import type { Corner } from './Corner'
 
 export * from '#nitro/View'
 
@@ -37,10 +38,12 @@ export declare class View extends HybridObject {
   borderWidth?: number
   readonly borderColor?: number
   setBorderColor(color?: number): void
-  borderRadiusTopLeft: number
-  borderRadiusTopRight: number
-  borderRadiusBottomLeft: number
-  borderRadiusBottomRight: number
+  cornerRadius: number
+  /**
+   * The corners rounded by cornerRadius. Defaults to all four corners.
+   * Pass an empty array to leave every corner square.
+   */
+  maskedCorners: Corner[]
 
   getFrame(): Frame
   setFrame(frame: Frame): void
@@ -48,8 +51,4 @@ export declare class View extends HybridObject {
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;
   removeChild(child: View): void; 
-  /**
-   * Called right after updating props.
-   */
-  afterUpdate(): void
 }

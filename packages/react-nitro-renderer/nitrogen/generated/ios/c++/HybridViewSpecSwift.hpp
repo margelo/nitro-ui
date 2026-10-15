@@ -68,22 +68,14 @@ namespace margelo::nitro::renderer {
     void setBorderWidth_Swift(const swift::Optional<double>& borderWidth);
     std::optional<double> getBorderColor() override;
     swift::Optional<double> getBorderColor_Swift();
-    double getBorderRadiusTopLeft() override;
-    double getBorderRadiusTopLeft_Swift();
-    void setBorderRadiusTopLeft(double borderRadiusTopLeft) override;
-    void setBorderRadiusTopLeft_Swift(double borderRadiusTopLeft);
-    double getBorderRadiusTopRight() override;
-    double getBorderRadiusTopRight_Swift();
-    void setBorderRadiusTopRight(double borderRadiusTopRight) override;
-    void setBorderRadiusTopRight_Swift(double borderRadiusTopRight);
-    double getBorderRadiusBottomLeft() override;
-    double getBorderRadiusBottomLeft_Swift();
-    void setBorderRadiusBottomLeft(double borderRadiusBottomLeft) override;
-    void setBorderRadiusBottomLeft_Swift(double borderRadiusBottomLeft);
-    double getBorderRadiusBottomRight() override;
-    double getBorderRadiusBottomRight_Swift();
-    void setBorderRadiusBottomRight(double borderRadiusBottomRight) override;
-    void setBorderRadiusBottomRight_Swift(double borderRadiusBottomRight);
+    double getCornerRadius() override;
+    double getCornerRadius_Swift();
+    void setCornerRadius(double cornerRadius) override;
+    void setCornerRadius_Swift(double cornerRadius);
+    std::vector<Corner> getMaskedCorners() override;
+    swift::Array<ReactNitroRenderer::Corner> getMaskedCorners_Swift();
+    void setMaskedCorners(const std::vector<Corner>& maskedCorners) override;
+    void setMaskedCorners_Swift(const swift::Array<ReactNitroRenderer::Corner>& maskedCorners);
     // Methods
     void setBackgroundColor(double color) override;
     void setBackgroundColor_Swift(double color);
@@ -99,8 +91,6 @@ namespace margelo::nitro::renderer {
     void insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild);
     void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
     void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
-    void afterUpdate() override;
-    void afterUpdate_Swift();
     // Constructor
     static std::shared_ptr<HybridViewSpec> constructor();
     static ReactNitroRenderer::HybridViewSpec_cxx constructor_Swift();

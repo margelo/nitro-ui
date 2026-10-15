@@ -147,40 +147,22 @@ open class HybridViewSpec_cxx {
     return value
   }
 
-  public final func getBorderRadiusTopLeft() -> Double {
-    let value = __implementation.borderRadiusTopLeft
+  public final func getCornerRadius() -> Double {
+    let value = __implementation.cornerRadius
     return value
   }
 
-  public final func setBorderRadiusTopLeft(borderRadiusTopLeft: Double) -> Void {
-    __implementation.borderRadiusTopLeft = borderRadiusTopLeft
+  public final func setCornerRadius(cornerRadius: Double) -> Void {
+    __implementation.cornerRadius = cornerRadius
   }
 
-  public final func getBorderRadiusTopRight() -> Double {
-    let value = __implementation.borderRadiusTopRight
+  public final func getMaskedCorners() -> [Corner] {
+    let value = __implementation.maskedCorners
     return value
   }
 
-  public final func setBorderRadiusTopRight(borderRadiusTopRight: Double) -> Void {
-    __implementation.borderRadiusTopRight = borderRadiusTopRight
-  }
-
-  public final func getBorderRadiusBottomLeft() -> Double {
-    let value = __implementation.borderRadiusBottomLeft
-    return value
-  }
-
-  public final func setBorderRadiusBottomLeft(borderRadiusBottomLeft: Double) -> Void {
-    __implementation.borderRadiusBottomLeft = borderRadiusBottomLeft
-  }
-
-  public final func getBorderRadiusBottomRight() -> Double {
-    let value = __implementation.borderRadiusBottomRight
-    return value
-  }
-
-  public final func setBorderRadiusBottomRight(borderRadiusBottomRight: Double) -> Void {
-    __implementation.borderRadiusBottomRight = borderRadiusBottomRight
+  public final func setMaskedCorners(maskedCorners: [Corner]) -> Void {
+    __implementation.maskedCorners = maskedCorners
   }
 
   // Methods
@@ -243,15 +225,6 @@ open class HybridViewSpec_cxx {
   public final func removeChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.removeChild(child: child.getHybridViewSpec())
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  public final func afterUpdate() -> bridge.Result_void {
-    do {
-      try __implementation.afterUpdate()
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
