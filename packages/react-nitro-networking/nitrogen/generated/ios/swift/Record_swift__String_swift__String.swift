@@ -21,7 +21,7 @@ public struct Record_swift__String_swift__String {
   }
 
   public mutating func set(key: String, value: String) {
-    storage[key] = value
+    storage.updateValue(value, forKey: key)
   }
 
   public borrowing func makeCursor() -> Cursor {
@@ -41,7 +41,7 @@ public struct Record_swift__String_swift__String {
         return false
       }
       key = entry.key
-      value = entry.value
+      value = .some(entry.value)
       return true
     }
   }
