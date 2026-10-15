@@ -31,6 +31,8 @@ export function createSwiftUmbrellaHeader(
   // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
   // https://github.com/swiftlang/swift/pull/93293.
   const foreignTypeMetadataPragmas = createForeignTypeMetadataPragmas(types)
+  // TODO: Include the bridge header before the NitroModulesAppleSwift umbrella again once our
+  // minimum Xcode includes https://github.com/swiftlang/swift/pull/93299 (see getSwiftGenericImport.ts).
 
   const code = `
 ${createFileMetadataString(filename, '///')}
