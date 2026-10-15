@@ -17,13 +17,6 @@ export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
   ])
-  // Optional values that need a conversion use `.map`. The subscript setter
-  // takes `Value?` and the cursor slot is optional too, so Swift would infer
-  // a double optional for that `.map` and turn `nil` into the outer `.none`:
-  // the subscript removes the key and the slot is set to `.none` while next()
-  // returns true. `updateValue` and `.some(...)` take the wrapped type, so
-  // `nil` stays a value.
-  const setBody = `storage.updateValue(${swiftValueType.toSwift('value')}, forKey: ${swiftKeyType.toSwift('key')})`
   const enumerateBody = `
 guard let entry = iterator.next() else {
   return false
@@ -55,7 +48,7 @@ public struct ${swiftStructName} {
   }
 
   public mutating func set(key: ${swiftKeyType.getCode('swift', { context: 'property' })}, value: ${swiftValueType.getCode('swift', { context: 'property' })}) {
-    ${indent(setBody, '    ')}
+    storage.updateValue(${swiftValueType.toSwift('value')}, forKey: ${swiftKeyType.toSwift('key')})
   }
 
   public borrowing func makeCursor() -> Cursor {
