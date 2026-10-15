@@ -3,27 +3,7 @@ import { indent, toLowerCamelCase } from '../../utils.js'
 import type { SourceFile, SourceImport } from '../SourceFile.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { EnumMember } from '../types/EnumType.js'
-import { getImportCode } from '../getImportCode.js'
-
-function getEnumMinValue(enumMembers: EnumMember[]): number {
-  return Math.min(...enumMembers.map((m) => m.value))
-}
-function getEnumMaxValue(enumMembers: EnumMember[]): number {
-  return Math.max(...enumMembers.map((m) => m.value))
-}
-
-function isIncrementingEnum(enumMembers: EnumMember[]): boolean {
-  let lastValue = getEnumMinValue(enumMembers) - 1
-  for (const enumMember of enumMembers) {
-    if (enumMember.value !== lastValue + 1) {
-      // it is not just one higher than the last value!
-      return false
-    }
-    lastValue = enumMember.value
-  }
-  // all enum values were incrementing!
-  return true
-}
+import { getImportsCode } from '../getImportCode.js'
 
 /**
  * Creates a C++ enum that converts to a JS enum (aka just int)
@@ -46,25 +26,22 @@ export function createCppEnum(
     .join('\n')
   const cxxNamespace = NitroConfig.current.getCxxNamespace('c++')
 
-  const minValue = getEnumMinValue(enumMembers)
-  const maxValue = getEnumMaxValue(enumMembers)
-  let isInsideValidValues: string | undefined
-  if (isIncrementingEnum(enumMembers)) {
-    // It's just incrementing one after another, so the bounds check covers it.
-    isInsideValidValues = `
-return true;
-    `.trim()
-  } else {
-    const cases = enumMembers.map(
-      (m) => `case ${m.value} /* ${m.name} */: return true;`
-    )
-    isInsideValidValues = `
-switch (integer) {
-  ${indent(cases.join('\n'), '  ')}
-  default: return false;
-}
-    `.trim()
+  // Aliases share a value, so only emit one case for each number.
+  const membersByValue = new Map<number, EnumMember>()
+  for (const member of enumMembers) {
+    membersByValue.set(member.value, member)
   }
+  const uniqueMembers = [...membersByValue.values()]
+  const fromJSICases = uniqueMembers.map(
+    (member) => `
+case ${member.value}: return ${fullyQualifiedTypename}::${member.name};
+    `.trim()
+  )
+  const canConvertCases = uniqueMembers.map(
+    (member) => `
+case ${member.value}: return true;
+    `.trim()
+  )
 
   const imports: SourceImport[] = [
     {
@@ -81,6 +58,13 @@ switch (integer) {
         space: 'system',
       },
     },
+    {
+      language: 'c++',
+      declaration: {
+        name: 'NitroModulesCxx/NumberUtils.hpp',
+        space: 'system',
+      },
+    },
   ]
 
   // Create entire C++ file
@@ -89,7 +73,7 @@ ${createFileMetadataString(`${typename}.hpp`)}
 
 #pragma once
 
-${imports.map((i) => getImportCode(i)).join('\n')}
+${getImportsCode(imports)}
 
 namespace ${cxxNamespace} {
 
@@ -108,11 +92,12 @@ namespace margelo::nitro {
   template <>
   struct JSIConverter<${fullyQualifiedTypename}> final {
     static inline ${fullyQualifiedTypename} fromJSI(jsi::Runtime& runtime, const jsi::Value& arg) {
-      double number = JSIConverter<double>::fromJSI(runtime, arg);
-      if (!canConvert(runtime, arg)) [[unlikely]] {
-        throw std::invalid_argument("Cannot convert " + arg.toString(runtime).utf8(runtime) + " to enum ${typename} - invalid value!");
+      int integer = doubleToInt(arg.asNumber());
+      switch (integer) {
+        ${indent(fromJSICases.join('\n'), '        ')}
+        default: [[unlikely]]
+          throw std::invalid_argument("Cannot convert " + arg.toString(runtime).utf8(runtime) + " to enum ${typename} - invalid value!");
       }
-      return static_cast<${fullyQualifiedTypename}>(static_cast<int>(number));
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, ${fullyQualifiedTypename} arg) {
       int enumValue = static_cast<int>(arg);
@@ -122,23 +107,19 @@ namespace margelo::nitro {
       if (!value.isNumber()) {
         return false;
       }
-      double number = value.getNumber();
-      if (!(number >= ${minValue} && number <= ${maxValue})) {
-        // Out of bounds, NaN or infinite. Check this before the integer cast, which would be undefined.
+      auto integer = tryDoubleToInt(value.getNumber());
+      if (!integer.has_value()) {
         return false;
       }
-      int integer = static_cast<int>(number);
-      if (number != integer) {
-        // The integer is not the same value as the double - we truncated floating points.
-        // Enums are all integers, so the input floating point number is obviously invalid.
-        return false;
+      switch (*integer) {
+        ${indent(canConvertCases.join('\n'), '        ')}
+        default: return false;
       }
-      ${indent(isInsideValidValues, '      ')}
     }
   };
 
 } // namespace margelo::nitro
-        `
+        `.trim()
 
   return {
     content: cppCode,
