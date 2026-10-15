@@ -74,14 +74,14 @@ public extension View {
 
   private func getAllowedChildView(child: any HybridViewSpec) throws -> UIView {
     if AllowedChildrenType.self == Never.self {
-      throw RuntimeError("This View does not support children!")
+      throw RuntimeError("\(Self.self) does not support children!")
     }
     guard child is AllowedChildrenType else {
       let expectedType = String(describing: AllowedChildrenType.self)
-      throw RuntimeError("Unsupported child View type. Expected \(expectedType).")
+      throw RuntimeError("Unsupported child View type for \(Self.self). Expected \(expectedType).")
     }
     guard let child = child as? any View else {
-      throw RuntimeError("Expected child to be a HybridView")
+      throw RuntimeError("Expected child of \(Self.self) to be a HybridView")
     }
     return child.view
   }
