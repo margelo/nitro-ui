@@ -51,6 +51,11 @@ export abstract class SwiftPointerType implements SwiftType {
     }
   }
 
+  getClangImporterName(): string {
+    // Pointers only carry values through std::function adapters.
+    throw new Error('Swift pointers never appear in imported C++ templates')
+  }
+
   // The code that reads or writes the pointee requires its declarations.
   getRequiredImports(): SourceImport[] {
     return []

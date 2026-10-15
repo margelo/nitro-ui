@@ -3,6 +3,7 @@ import type { SwiftType } from '../../syntax/swift/types/SwiftType.js'
 import { createFileMetadataString } from '../../syntax/helpers.js'
 import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
 import { getImportsCode } from '../../syntax/getImportCode.js'
+import { createForeignTypeMetadataPragmas } from './createSwiftForeignTypeMetadata.js'
 
 export function getUmbrellaHeaderName(config = NitroConfig.current): string {
   const moduleName = config.getIosModuleName()
@@ -27,12 +28,13 @@ export function createSwiftUmbrellaHeader(
     types.flatMap((t) => t.getRequiredImports('c++', 'implementation')),
     'implementation'
   )
+  const foreignTypeMetadataPragmas = createForeignTypeMetadataPragmas(types)
 
   const code = `
 ${createFileMetadataString(filename, '///')}
 
 #pragma once
-
+${foreignTypeMetadataPragmas}
 // C++ helpers for Swift
 #include "${moduleName}-Swift-Cxx-Bridge.hpp"
 

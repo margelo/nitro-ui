@@ -18,4 +18,7 @@ export class SwiftVoidType extends VoidType implements SwiftType {
   get requiredCppHelpers(): CppHelper[] {
     return []
   }
+  getClangImporterName(): string {
+    return 'Void'
+  }
 }

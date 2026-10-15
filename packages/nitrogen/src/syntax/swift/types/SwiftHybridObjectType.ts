@@ -1,4 +1,4 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import { indent } from '../../../utils.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
@@ -12,6 +12,7 @@ import {
 import type { Language } from '../../../getPlatformSpecs.js'
 import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftRetainedPointerType } from './SwiftRetainedPointerType.js'
 
@@ -84,6 +85,9 @@ export class SwiftHybridObjectType
       default:
         return super.getCode(language, options)
     }
+  }
+  getClangImporterName(context: TypeContext): string {
+    return getClangImporterReferenceName(`${this.moduleName}.${this.name}`, context)
   }
 
   get requiredCppHelpers(): CppHelper[] {

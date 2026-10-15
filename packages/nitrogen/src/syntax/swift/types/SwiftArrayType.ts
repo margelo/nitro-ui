@@ -2,8 +2,9 @@ import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
+import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftArrayType extends ArrayType implements SwiftType {
@@ -56,6 +57,10 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+  getClangImporterName(context: TypeContext): string {
+    const item = this.itemType.getClangImporterName('type-argument')
+    return getClangImporterReferenceName(`swift.Array<${item}>`, context)
   }
 
   override getExtraFiles(): SourceFile[] {

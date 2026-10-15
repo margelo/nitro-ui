@@ -52,6 +52,9 @@ export class SwiftEnumType extends EnumType implements SwiftType {
         return super.getCode(language, options)
     }
   }
+  getClangImporterName(): string {
+    return `${this.moduleName}.${this.name}`
+  }
 
   get requiredCppHelpers(): CppHelper[] {
     return []

@@ -3,6 +3,7 @@ import type { CppHelper } from '../../c++/CppHelper.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { escapeCppName } from '../../helpers.js'
+import type { TypeContext } from '../../types/Type.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import {
   CallbackType,
@@ -13,6 +14,11 @@ import {
   createSwiftCallbackBridge,
   createSwiftInlineCallbackBridge,
 } from '../SwiftCallback.js'
+import {
+  getClangImporterReferenceName,
+  getQualifiedSwiftName,
+  type ImportedCxxRecord,
+} from '../ImportedCxxRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftNamedType } from './SwiftNamedType.js'
@@ -116,6 +122,22 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+
+  get importedCxxRecord(): ImportedCxxRecord {
+    const parameters = this.parameters
+      .map((p) => p.getClangImporterName('parameter'))
+      .join(', ')
+    const returnType = this.returnType.getClangImporterName('return')
+    return {
+      namespaces: ['margelo', 'nitro'],
+      swiftName: `Callback<((${parameters}) -> ${returnType})>`,
+      identifier: this.specializationName,
+    }
+  }
+  getClangImporterName(context: TypeContext): string {
+    const name = getQualifiedSwiftName(this.importedCxxRecord)
+    return getClangImporterReferenceName(name, context)
   }
 
   override getExtraFiles(): SourceFile[] {

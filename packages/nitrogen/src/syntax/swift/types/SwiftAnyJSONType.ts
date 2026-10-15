@@ -1,8 +1,9 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { AnyJSONType } from '../../types/AnyJSONType.js'
+import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
@@ -32,6 +33,10 @@ export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+
+  getClangImporterName(context: TypeContext): string {
+    return getClangImporterReferenceName('NitroModulesAppleSwift.AnyJSON', context)
   }
 
   get requiredCppHelpers(): CppHelper[] {

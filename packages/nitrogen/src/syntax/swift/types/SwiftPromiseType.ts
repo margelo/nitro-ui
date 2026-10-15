@@ -1,4 +1,4 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
@@ -6,6 +6,11 @@ import { escapeCppName } from '../../helpers.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { PromiseType } from '../../types/PromiseType.js'
 import { createSwiftPromiseBridge } from '../SwiftPromise.js'
+import {
+  getClangImporterReferenceName,
+  getQualifiedSwiftName,
+  type ImportedCxxRecord,
+} from '../ImportedCxxRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftBorrowedPointerType } from './SwiftBorrowedPointerType.js'
@@ -57,6 +62,19 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+
+  get importedCxxRecord(): ImportedCxxRecord {
+    const resultingType = this.resultingType.getClangImporterName('type-argument')
+    return {
+      namespaces: ['margelo', 'nitro'],
+      swiftName: `Promise<${resultingType}>`,
+      identifier: this.specializationName,
+    }
+  }
+  getClangImporterName(context: TypeContext): string {
+    const name = getQualifiedSwiftName(this.importedCxxRecord)
+    return getClangImporterReferenceName(name, context)
   }
 
   override getExtraFiles(): SourceFile[] {
