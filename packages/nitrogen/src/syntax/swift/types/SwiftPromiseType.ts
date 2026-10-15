@@ -64,6 +64,8 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     }
   }
 
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   get importedCxxRecord(): ImportedCxxRecord {
     const resultingType = this.resultingType.getClangImporterName('type-argument')
     return {

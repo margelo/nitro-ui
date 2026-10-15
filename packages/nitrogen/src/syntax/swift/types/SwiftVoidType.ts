@@ -18,6 +18,8 @@ export class SwiftVoidType extends VoidType implements SwiftType {
   get requiredCppHelpers(): CppHelper[] {
     return []
   }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   getClangImporterName(): string {
     return 'Void'
   }

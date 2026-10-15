@@ -1,8 +1,9 @@
 import type { TypeContext } from '../types/Type.js'
 
-// Nitrogen names imported C++ records only to work around
-// https://github.com/swiftlang/swift/issues/93289. See createSwiftForeignTypeMetadata.ts
-// for what to remove once react-nitro's minimum Xcode includes the fix.
+// TODO: Remove this file once our minimum Xcode includes
+// https://github.com/swiftlang/swift/pull/93293. Nitrogen names imported C++ records
+// only to work around https://github.com/swiftlang/swift/issues/93289;
+// createSwiftForeignTypeMetadata.ts lists the other parts to remove.
 
 /** A C++ record that Swift imports, such as `margelo::nitro::ArrayBuffer`. */
 export interface ImportedCxxRecord {

@@ -25,6 +25,8 @@ export function createIOSAutolinking(specs: HybridObjectSpec[]): IOSAutolinking 
     swiftTypes,
     moduleDependencies
   )
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   const swiftForeignTypeMetadata = createSwiftForeignTypeMetadata(swiftTypes)
   const hybridObjectInitializer = createHybridObjectInitializer(specs)
   const appleCxxTarget = createAppleCxxTarget(moduleDependencies)

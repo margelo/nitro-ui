@@ -12,10 +12,12 @@ import { SwiftOptionalType } from '../../syntax/swift/types/SwiftOptionalType.js
 import { SwiftRecordType } from '../../syntax/swift/types/SwiftRecordType.js'
 import type { SwiftType } from '../../syntax/swift/types/SwiftType.js'
 
-// Works around https://github.com/swiftlang/swift/issues/93289, fixed by
-// https://github.com/swiftlang/swift/pull/93293. Once react-nitro's minimum
-// Xcode includes the fix, remove this file, ImportedCxxRecord.ts and
-// SwiftType's `importedCxxRecord` and `getClangImporterName()`.
+// TODO: Remove this workaround for https://github.com/swiftlang/swift/issues/93289
+// once our minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// Delete this file, ImportedCxxRecord.ts, SwiftType's `importedCxxRecord` and
+// `getClangImporterName()` with their implementations, and the calls in
+// createIOSAutolinking.ts and createSwiftUmbrellaHeader.ts. Each of them has a
+// TODO that links the pull request.
 //
 // C++ gets the type metadata of an imported C++ record from Swift's metadata
 // accessor when it stores the record in a swift::Optional, swift::Array or
@@ -78,10 +80,10 @@ export function createForeignTypeMetadataPragmas(types: SwiftType[]): string {
       `#pragma redefine_extname ${accessor} _${forwarder}`
   )
   return `
-// Works around https://github.com/swiftlang/swift/issues/93289 (fixed by https://github.com/swiftlang/swift/pull/93293).
-// ${moduleName}-Swift.h calls hidden Swift metadata accessors. Call the exported
-// functions in ${moduleName}+ForeignTypeMetadata.swift instead.
-// Must precede every -Swift.h include. Remove once react-nitro's minimum Xcode includes the fix.
+// TODO: Remove once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// Works around https://github.com/swiftlang/swift/issues/93289: ${moduleName}-Swift.h calls hidden
+// Swift metadata accessors, so call the exported functions in ${moduleName}+ForeignTypeMetadata.swift
+// instead. Must precede every -Swift.h include.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
 ${pragmas.join('\n')}
@@ -120,11 +122,10 @@ ${createFileMetadataString(filename)}
 
 ${imports}
 
-// Works around https://github.com/swiftlang/swift/issues/93289 (fixed by https://github.com/swiftlang/swift/pull/93293).
-// ${moduleName}-Swift.h gets the type metadata of imported C++ types from their
-// metadata accessors, which Swift emits as hidden. ${moduleName}-Swift-Cxx-Umbrella.hpp
-// renames those calls to these exported functions.
-// Remove this file once react-nitro's minimum Xcode includes the fix.
+// TODO: Remove this file once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// Works around https://github.com/swiftlang/swift/issues/93289: ${moduleName}-Swift.h gets the type metadata
+// of imported C++ types from their metadata accessors, which Swift emits as hidden.
+// ${moduleName}-Swift-Cxx-Umbrella.hpp renames those calls to these exported functions.
 
 ${forwarders.join('\n\n')}
 `.trim()

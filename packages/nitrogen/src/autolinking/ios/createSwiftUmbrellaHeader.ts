@@ -28,6 +28,8 @@ export function createSwiftUmbrellaHeader(
     types.flatMap((t) => t.getRequiredImports('c++', 'implementation')),
     'implementation'
   )
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   const foreignTypeMetadataPragmas = createForeignTypeMetadataPragmas(types)
 
   const code = `

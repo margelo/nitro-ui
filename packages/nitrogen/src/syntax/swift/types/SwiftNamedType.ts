@@ -32,6 +32,8 @@ export class SwiftNamedType
   get requiredCppHelpers(): CppHelper[] {
     return this.type.requiredCppHelpers
   }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   get importedCxxRecord(): ImportedCxxRecord | undefined {
     return this.type.importedCxxRecord
   }

@@ -38,6 +38,8 @@ export class SwiftStringType extends StringType implements SwiftType {
     }
   }
 
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   getClangImporterName(context: TypeContext): string {
     return getClangImporterReferenceName('swift.String', context)
   }

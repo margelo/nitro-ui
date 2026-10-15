@@ -9,6 +9,8 @@ import {
 } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
+// TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+// https://github.com/swiftlang/swift/pull/93293.
 const ARRAY_BUFFER_RECORD: ImportedCxxRecord = {
   namespaces: ['margelo', 'nitro'],
   swiftName: 'ArrayBuffer',
@@ -55,6 +57,8 @@ export class SwiftDirectType implements SwiftType {
   getCode(language: Language, options: GetCodeOptions): string {
     return this.type.getCode(language, options)
   }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   get importedCxxRecord(): ImportedCxxRecord | undefined {
     switch (this.type.kind) {
       case 'array-buffer':

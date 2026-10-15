@@ -70,6 +70,8 @@ export class SwiftRecordType extends RecordType implements SwiftType {
         return super.getCode(language, options)
     }
   }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   getClangImporterName(context: TypeContext): string {
     return getClangImporterReferenceName(`${this.moduleName}.${this.name}`, context)
   }

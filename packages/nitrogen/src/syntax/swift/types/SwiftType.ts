@@ -23,6 +23,8 @@ export interface SwiftType extends Type {
    * requiring an explicit Swift target in its SwiftConverter specialization.
    */
   readonly requiresExplicitSwiftTarget: boolean
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   /**
    * The C++ record Swift imports for this type, if Swift does not define it.
    * C++ gets its type metadata from Swift when it stores it in a `swift::Optional`,

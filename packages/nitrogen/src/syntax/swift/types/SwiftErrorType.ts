@@ -37,6 +37,8 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
         return super.getCode(language, options)
     }
   }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   readonly importedCxxRecord: ImportedCxxRecord = {
     namespaces: ['std'],
     swiftName: 'exception_ptr',

@@ -56,6 +56,8 @@ export class SwiftResultType implements SwiftType {
     }
   }
 
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   get importedCxxRecord(): ImportedCxxRecord {
     const payload = this.payload.getClangImporterName('type-argument')
     const owner = this.sourceConfig.getSwiftBridgeNamespace('swift')

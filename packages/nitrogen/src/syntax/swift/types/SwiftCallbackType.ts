@@ -124,11 +124,15 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     }
   }
 
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
   get importedCxxRecord(): ImportedCxxRecord {
     const parameters = this.parameters
       .map((p) => p.getClangImporterName('parameter'))
       .join(', ')
     const returnType = this.returnType.getClangImporterName('return')
+    // The C++ `Callback<R(Args...)>` has one function type argument, which Swift
+    // names `((Args) -> R)`. The Swift protocol `Callback<Arguments, Return>` is unrelated.
     return {
       namespaces: ['margelo', 'nitro'],
       swiftName: `Callback<((${parameters}) -> ${returnType})>`,
