@@ -47,6 +47,7 @@
 #include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesCxx/ReferenceState.hpp>
 #include <NitroModulesCxx/RoundTripResult.hpp>
+#include <NitroModulesCxx/RuntimeData.hpp>
 #include <NitroModulesCxx/ThreadPool.hpp>
 #include <NitroModulesCxx/ThreadUtils.hpp>
 #include <NitroModulesCxx/TypeIndex.hpp>

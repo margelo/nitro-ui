@@ -6,16 +6,17 @@
 //
 
 #include <NitroModulesCxx/CommonGlobals.hpp>
-#include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
+#include <NitroModulesCxx/RuntimeData.hpp>
 
 namespace margelo::nitro {
 
 using namespace facebook;
 
-std::unordered_map<jsi::Runtime*, CommonGlobals::FunctionCache> CommonGlobals::_cache;
+// Identifies the cached global functions in a jsi::Runtime's runtime data.
+static constexpr jsi::UUID RUNTIME_DATA_UUID{0xaf898054, 0xabce, 0x43db, 0xa651, 0x9424aa9a5347};
 
 // pragma MARK: Object
 
@@ -171,8 +172,6 @@ const char* CommonGlobals::getKnownGlobalPropertyNameString(KnownGlobalPropertyN
   switch (name) {
     case KnownGlobalPropertyName::DISPATCHER:
       return "__nitroDispatcher";
-    case KnownGlobalPropertyName::JSI_CACHE:
-      return "__nitroJsiCache";
     case KnownGlobalPropertyName::NITRO_MODULES_PROXY:
       return "NitroModulesProxy";
   }
@@ -185,31 +184,22 @@ const jsi::PropNameID& CommonGlobals::getKnownGlobalPropertyName(jsi::Runtime& r
 const jsi::Function& CommonGlobals::getGlobalFunction(jsi::Runtime& runtime, const char* key,
                                                       std::function<jsi::Function(jsi::Runtime&)> getFunction) {
   // Let's try to find the function in cache
-  FunctionCache& functionCache = _cache[&runtime];
+  FunctionCache& functionCache = RuntimeData::getOrCreate(runtime, RUNTIME_DATA_UUID, [] { return FunctionCache(); });
   std::string stringKey = key;
   auto iterator = functionCache.find(stringKey);
-  if (iterator != functionCache.end()) {
-    // We found it! Let's check if the reference is still valid...
-    BorrowingReference<jsi::Function> function = iterator->second;
-    if (function != nullptr) [[likely]] {
-      // It's still alive - let's use it from cache!
-      return *function;
-    }
+  if (iterator != functionCache.end()) [[likely]] {
+    // We found it! Let's use it from cache!
+    return iterator->second;
   }
 
   // We haven't found the function with the given key in cache - so let's get it:
   jsi::Function function = getFunction(runtime);
 
   // Let's throw it in cache!
-  BorrowingReference<jsi::Function> sharedFunction;
-  {
-    JSICacheReference jsiCache = JSICache::getOrCreateCache(runtime);
-    sharedFunction = jsiCache.makeShared(std::move(function));
-  }
-  functionCache[stringKey] = sharedFunction;
+  auto inserted = functionCache.try_emplace(std::move(stringKey), std::move(function));
 
   // And now return:
-  return *sharedFunction;
+  return inserted.first->second;
 }
 
 } // namespace margelo::nitro

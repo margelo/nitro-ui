@@ -1,11 +1,5 @@
 declare global {
   /**
-   * The native `JSICache` for Nitro.
-   * This is created on the fly natively when needed.
-   * @readonly
-   */
-  var __nitroJsiCache: {} | undefined
-  /**
    * The native `Dispatcher` for Nitro.
    *
    * A `Dispatcher` is only available in a `jsi::Runtime` when

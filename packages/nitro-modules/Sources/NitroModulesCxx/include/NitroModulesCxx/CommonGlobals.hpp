@@ -33,7 +33,7 @@ struct ComputedPropertyDescriptor {
   jsi::Function set;
 };
 
-enum class KnownGlobalPropertyName { DISPATCHER, JSI_CACHE, NITRO_MODULES_PROXY };
+enum class KnownGlobalPropertyName { DISPATCHER, NITRO_MODULES_PROXY };
 
 class CommonGlobals final {
 public:
@@ -157,8 +157,7 @@ private:
                                                 std::function<jsi::Function(jsi::Runtime&)> getFunction);
 
 private:
-  using FunctionCache = std::unordered_map<std::string, BorrowingReference<jsi::Function>>;
-  static std::unordered_map<jsi::Runtime*, FunctionCache> _cache;
+  using FunctionCache = std::unordered_map<std::string, jsi::Function>;
 };
 
 } // namespace margelo::nitro

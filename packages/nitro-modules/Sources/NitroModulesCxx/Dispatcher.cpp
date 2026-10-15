@@ -11,35 +11,31 @@
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
+#include <NitroModulesCxx/RuntimeData.hpp>
 
 namespace margelo::nitro {
 
 using namespace facebook;
 
-/**
- * This map is only statically linked once to this library.
- * If multiple versions of react-native-nitro-modules are linked, there would be multiple maps. We catch that issue later.
- */
-std::unordered_map<jsi::Runtime * NON_NULL, std::weak_ptr<Dispatcher>> Dispatcher::_globalCache;
+// Identifies the weak reference to the Dispatcher in a jsi::Runtime's runtime data.
+static constexpr jsi::UUID RUNTIME_DATA_UUID{0x98d1d247, 0x9aa3, 0x4f4f, 0xbf4a, 0xdecce3bd8dc1};
 
 void Dispatcher::installRuntimeGlobalDispatcher(jsi::Runtime& runtime, std::shared_ptr<Dispatcher> dispatcher) {
   Logger::log(LogLevel::Info, TAG, "Installing global Dispatcher Holder into Runtime \"%s\"...", getRuntimeId(runtime).c_str());
 
-  // Store a weak reference in global cache
-  _globalCache[&runtime] = dispatcher;
-
   // Inject the dispatcher into Runtime global (runtime will hold a strong reference)
   jsi::Value dispatcherHolder = JSIConverter<std::shared_ptr<Dispatcher>>::toJSI(runtime, dispatcher);
   CommonGlobals::defineGlobal(runtime, KnownGlobalPropertyName::DISPATCHER, std::move(dispatcherHolder));
+
+  // Store a weak reference in the Runtime's data
+  RuntimeData::set(runtime, RUNTIME_DATA_UUID, std::weak_ptr<Dispatcher>(dispatcher));
 }
 
 std::shared_ptr<Dispatcher> Dispatcher::getRuntimeGlobalDispatcher(jsi::Runtime& runtime) {
-  auto found = _globalCache.find(&runtime);
-  if (found != _globalCache.end()) [[likely]] {
-    // the runtime is known - we have something in cache
-    std::weak_ptr<Dispatcher> weakDispatcher = found->second;
-    std::shared_ptr<Dispatcher> strongDispatcher = weakDispatcher.lock();
-    if (strongDispatcher) {
+  std::weak_ptr<Dispatcher>* weakDispatcher = RuntimeData::get<std::weak_ptr<Dispatcher>>(runtime, RUNTIME_DATA_UUID);
+  if (weakDispatcher != nullptr) [[likely]] {
+    std::shared_ptr<Dispatcher> strongDispatcher = weakDispatcher->lock();
+    if (strongDispatcher) [[likely]] {
       // the weak reference we cached is still valid - return it!
       return strongDispatcher;
     }
@@ -58,7 +54,7 @@ std::shared_ptr<Dispatcher> Dispatcher::getRuntimeGlobalDispatcher(jsi::Runtime&
   // 2. Cast it to the jsi::Object
   std::shared_ptr<Dispatcher> dispatcher = JSIConverter<std::shared_ptr<Dispatcher>>::fromJSI(runtime, dispatcherHolderValue);
   // 3. Throw it in our cache and return
-  _globalCache[&runtime] = dispatcher;
+  RuntimeData::set(runtime, RUNTIME_DATA_UUID, std::weak_ptr<Dispatcher>(dispatcher));
   return dispatcher;
 }
 

@@ -50,8 +50,7 @@ public:
   }
 
 private:
-  using CacheMap = std::unordered_map<std::string, BorrowingReference<jsi::PropNameID>>;
-  static std::unordered_map<jsi::Runtime*, CacheMap> _cache;
+  using CacheMap = std::unordered_map<std::string, jsi::PropNameID>;
 };
 
 } // namespace margelo::nitro

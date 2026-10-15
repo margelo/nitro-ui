@@ -94,9 +94,6 @@ public:
   }
 
 private:
-  static std::unordered_map<jsi::Runtime * NON_NULL, std::weak_ptr<Dispatcher>> _globalCache;
-
-private:
   static constexpr auto TAG = "Dispatcher";
 };
 
