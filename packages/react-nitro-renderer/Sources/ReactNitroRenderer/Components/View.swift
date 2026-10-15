@@ -105,20 +105,11 @@ public extension View {
   var borderRadiusCurve: BorderRadiusCurve {
     get {
       let curve = view.layer.cornerCurve
-      switch curve {
-      case .circular:
-        return BorderRadiusCurve.circular
-      default:
-        return BorderRadiusCurve.continuous
-      }
+      return BorderRadiusCurve(curve)
     }
     set {
-      switch newValue {
-      case .circular:
-        view.layer.cornerCurve = .circular
-      default:
-        view.layer.cornerCurve = .continuous
-      }
+      let curve = newValue.toUICornerCurve()
+      view.layer.cornerCurve = curve
     }
   }
 
