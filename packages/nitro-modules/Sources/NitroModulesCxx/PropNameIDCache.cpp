@@ -5,8 +5,8 @@
 //  Created by Marc Rousavy on 17.10.25.
 //
 
-#include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
+#include <NitroModulesCxx/PropNameIDCache.hpp>
 
 namespace margelo::nitro {
 
@@ -15,6 +15,10 @@ using namespace facebook;
 std::unordered_map<jsi::Runtime*, PropNameIDCache::CacheMap> PropNameIDCache::_cache;
 
 const jsi::PropNameID& PropNameIDCache::get(jsi::Runtime& runtime, const std::string& value) {
+  return get(runtime, std::string_view(value));
+}
+
+const jsi::PropNameID& PropNameIDCache::get(jsi::Runtime& runtime, std::string_view value) {
   CacheMap& cache = _cache[&runtime];
   const auto& cachedName = cache.find(value);
   if (cachedName != cache.end()) {
@@ -28,12 +32,12 @@ const jsi::PropNameID& PropNameIDCache::get(jsi::Runtime& runtime, const std::st
   }
 
   // not cached - create the jsi::PropNameID...
-  auto propName = jsi::PropNameID::forUtf8(runtime, value);
+  auto propName = jsi::PropNameID::forUtf8(runtime, reinterpret_cast<const uint8_t*>(value.empty() ? "" : value.data()), value.size());
   auto jsiCache = JSICache::getOrCreateCache(runtime);
   auto sharedPropName = jsiCache.makeShared(std::move(propName));
 
   // store it in cache...
-  cache.insert_or_assign(value, sharedPropName);
+  cache.insert_or_assign(std::string(value), sharedPropName);
 
   // return it!
   return *sharedPropName;
