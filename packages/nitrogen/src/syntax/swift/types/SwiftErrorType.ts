@@ -1,8 +1,13 @@
-import type { GetCodeOptions } from '../../types/Type.js'
+import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { ErrorType } from '../../types/ErrorType.js'
+import {
+  getClangImporterReferenceName,
+  getQualifiedSwiftName,
+  type ImportedCxxRecord,
+} from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftErrorType extends ErrorType implements SwiftType {
@@ -34,6 +39,17 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
+  }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  readonly importedCxxRecord: ImportedCxxRecord = {
+    namespaces: ['std'],
+    swiftName: 'exception_ptr',
+    identifier: 'std__exception_ptr',
+  }
+  getClangImporterName(context: TypeContext): string {
+    const name = getQualifiedSwiftName(this.importedCxxRecord)
+    return getClangImporterReferenceName(name, context)
   }
 
   override getRequiredImports(language: Language): SourceImport[] {

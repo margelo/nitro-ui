@@ -55,6 +55,11 @@ export class SwiftEnumType extends EnumType implements SwiftType {
         return super.getCode(language, options)
     }
   }
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  getClangImporterName(): string {
+    return `${this.moduleName}.${this.name}`
+  }
 
   get requiredCppHelpers(): CppHelper[] {
     return []

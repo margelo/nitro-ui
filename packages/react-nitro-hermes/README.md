@@ -65,8 +65,9 @@ data are checked in, so normal builds only require Xcode. Public headers are
 relative symlinks into the submodule.
 
 The package uses compiler flags to preserve Hermes' aliasing, exception, and RTTI
-requirements. It is intended for local package dependencies in this monorepo;
-SwiftPM restricts products with unsafe flags in versioned remote dependencies.
+requirements. Warning settings use SwiftPM's typed APIs. The remaining unsafe
+flags are supported in versioned dependencies with `swift-tools-version` 6.2 or
+later; this package requires 6.4.
 
 After changing the Hermes submodule, review the source lists and build settings
 in `Package.swift` against upstream CMake, update `HERMES_RELEASE_VERSION`, and

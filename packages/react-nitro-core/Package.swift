@@ -48,7 +48,7 @@ func addNitrogenTargets(
         .define("NDEBUG", .when(configuration: .release)),
     ]
     let cxxSettings: [CXXSetting] = releaseSettings + [
-        .unsafeFlags(["-Wno-nullability-extension"]),
+        .disableWarning("nullability-extension"),
     ]
 
     let cxxTarget: Target = .target(

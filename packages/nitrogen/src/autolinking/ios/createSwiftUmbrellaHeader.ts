@@ -3,6 +3,7 @@ import type { SwiftType } from '../../syntax/swift/types/SwiftType.js'
 import { createFileMetadataString } from '../../syntax/helpers.js'
 import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
 import { getImportsCode } from '../../syntax/getImportCode.js'
+import { createForeignTypeMetadataPragmas } from './createSwiftForeignTypeMetadata.js'
 
 export function getUmbrellaHeaderName(config = NitroConfig.current): string {
   const moduleName = config.getIosModuleName()
@@ -27,12 +28,15 @@ export function createSwiftUmbrellaHeader(
     types.flatMap((t) => t.getRequiredImports('c++', 'implementation')),
     'implementation'
   )
+  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
+  // https://github.com/swiftlang/swift/pull/93293.
+  const foreignTypeMetadataPragmas = createForeignTypeMetadataPragmas(types)
 
   const code = `
 ${createFileMetadataString(filename, '///')}
 
 #pragma once
-
+${foreignTypeMetadataPragmas}
 // Private C++ implementation includes. Never import this umbrella from Swift.
 // Include Swift defined types. They define swift::Optional and swift::Array,
 // which the C++ helpers below only forward-declare for Swift's importer.
