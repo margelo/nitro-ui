@@ -154,35 +154,33 @@ public extension View {
   }
 
   func afterUpdate() {
-    guard borderRadiusState.needsUpdate else {
-      return
+    if borderRadiusState.needsUpdate {
+      // TODO: in the future use UICornerConfiguration (iOS 26+)
+      let cornerRadius = max(
+        borderRadiusTopLeft,
+        borderRadiusTopRight,
+        borderRadiusBottomRight,
+        borderRadiusBottomLeft
+      )
+  
+      view.layer.cornerRadius = cornerRadius
+  
+      var maskedCorners: CACornerMask = []
+      if borderRadiusTopLeft > 0 {
+        maskedCorners.formUnion(.layerMinXMaxYCorner)
+      }
+      if borderRadiusTopRight > 0 {
+        maskedCorners.formUnion(.layerMaxXMaxYCorner)
+      }
+      if borderRadiusBottomRight > 0 {
+        maskedCorners.formUnion(.layerMaxXMinYCorner)
+      }
+      if borderRadiusBottomLeft > 0 {
+        maskedCorners.formUnion(.layerMinXMinYCorner)
+      }
+  
+      view.layer.maskedCorners = maskedCorners
+      borderRadiusState.needsUpdate = false
     }
-
-    // TODO: in the future use UICornerConfiguration (iOS 26+)
-    let cornerRadius = max(
-      borderRadiusTopLeft,
-      borderRadiusTopRight,
-      borderRadiusBottomRight,
-      borderRadiusBottomLeft
-    )
-
-    view.layer.cornerRadius = cornerRadius
-
-    var maskedCorners: CACornerMask = []
-    if borderRadiusTopLeft > 0 {
-      maskedCorners.formUnion(.layerMinXMaxYCorner)
-    }
-    if borderRadiusTopRight > 0 {
-      maskedCorners.formUnion(.layerMaxXMaxYCorner)
-    }
-    if borderRadiusBottomRight > 0 {
-      maskedCorners.formUnion(.layerMaxXMinYCorner)
-    }
-    if borderRadiusBottomLeft > 0 {
-      maskedCorners.formUnion(.layerMinXMinYCorner)
-    }
-
-    view.layer.maskedCorners = maskedCorners
-    borderRadiusState.needsUpdate = false
   }
 }
