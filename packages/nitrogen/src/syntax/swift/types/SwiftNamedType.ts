@@ -10,6 +10,10 @@ export class SwiftNamedType
   extends NamedWrappingType<SwiftType>
   implements SwiftType
 {
+  get isHashable(): boolean {
+    return this.type.isHashable
+  }
+
   get isReferenceType(): boolean {
     return this.type.isReferenceType
   }

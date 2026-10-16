@@ -7,6 +7,8 @@ import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftAnyJSONType extends AnyJSONType implements SwiftType {
+  readonly isHashable = true
+
   get isReferenceType(): boolean {
     return false
   }

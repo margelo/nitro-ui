@@ -46,6 +46,10 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     ]
   }
 
+  get isHashable(): boolean {
+    return this.keyType.isHashable && this.valueType.isHashable
+  }
+
   get isReferenceType(): boolean {
     return false
   }

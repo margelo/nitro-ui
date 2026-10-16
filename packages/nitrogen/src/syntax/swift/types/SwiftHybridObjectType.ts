@@ -63,6 +63,8 @@ export class SwiftHybridObjectType
     return createSwiftHybridObjectConverter(this)
   }
 
+  readonly isHashable = false
+
   get isReferenceType(): boolean {
     return true
   }

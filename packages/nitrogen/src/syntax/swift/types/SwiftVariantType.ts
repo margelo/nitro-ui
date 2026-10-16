@@ -30,6 +30,10 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     ]
   }
 
+  get isHashable(): boolean {
+    return this.variants.every((variant) => variant.isHashable)
+  }
+
   get isReferenceType(): boolean {
     return false
   }

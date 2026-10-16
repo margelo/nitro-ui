@@ -10,7 +10,7 @@ public import NitroModulesAppleCxx
 
 /// Equality compares the encoded JSON bytes, including key order and whitespace.
 @_expose(Cxx)
-public struct AnyJSON: Equatable, Sendable {
+public struct AnyJSON: Equatable, Hashable, Sendable {
   /// The encoded UTF-8 JSON data, stored without validation.
   public let data: Data
 

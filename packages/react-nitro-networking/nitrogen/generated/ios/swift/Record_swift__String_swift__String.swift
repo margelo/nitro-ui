@@ -9,7 +9,7 @@ internal import NitroModulesAppleSwift
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct Record_swift__String_swift__String: Equatable {
+public struct Record_swift__String_swift__String: Equatable, Hashable {
   private var storage: Dictionary<String, String>
   public var dictionary: Dictionary<String, String> { storage }
 

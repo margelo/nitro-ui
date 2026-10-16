@@ -21,6 +21,8 @@ export class SwiftEnumType extends EnumType implements SwiftType {
     return createSwiftEnumBridge(this)
   }
 
+  readonly isHashable = true
+
   get isReferenceType(): boolean {
     return false
   }

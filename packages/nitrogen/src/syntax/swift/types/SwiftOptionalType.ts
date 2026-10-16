@@ -17,6 +17,10 @@ export class SwiftOptionalType extends OptionalType implements SwiftType {
     this.wrappingType = wrappingType
   }
 
+  get isHashable(): boolean {
+    return this.wrappingType.isHashable
+  }
+
   get isReferenceType(): boolean {
     return false
   }

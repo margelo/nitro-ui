@@ -33,6 +33,10 @@ export class SwiftStructType extends StructType implements SwiftType {
     ]
   }
 
+  get isHashable(): boolean {
+    return this.properties.every((property) => property.isHashable)
+  }
+
   get isReferenceType(): boolean {
     return false
   }

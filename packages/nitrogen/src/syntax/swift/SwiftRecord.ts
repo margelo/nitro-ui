@@ -1,3 +1,4 @@
+import { getSwiftConformanceCode } from './getSwiftConformanceCode.js'
 import { createSwiftConverter } from './SwiftConverter.js'
 import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -9,7 +10,7 @@ import { getSwiftImports } from './getSwiftImports.js'
 
 export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftStructName = type.name
-  const conformance = type.isEquatable ? ': Equatable' : ''
+  const conformance = getSwiftConformanceCode(type)
   const swiftKeyType = type.keyType
   const swiftValueType = type.valueType
   const swiftDictionaryType = type.type.getCode('swift', { context: 'property' })

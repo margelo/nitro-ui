@@ -80,6 +80,8 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
   get inlineSpecializationName(): string {
     return `Inline${this.specializationName}`
   }
+  readonly isHashable = false
+
   get isReferenceType(): boolean {
     return false
   }

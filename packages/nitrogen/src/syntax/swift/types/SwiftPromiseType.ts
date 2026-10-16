@@ -28,6 +28,8 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   override get specializationName(): string {
     return `Promise_${escapeCppName(this.resultingType.getCode('c++', { context: 'type-argument' }))}`
   }
+  readonly isHashable = false
+
   get isReferenceType(): boolean {
     return false
   }

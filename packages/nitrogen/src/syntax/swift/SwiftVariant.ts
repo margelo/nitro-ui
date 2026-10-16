@@ -1,3 +1,4 @@
+import { getSwiftConformanceCode } from './getSwiftConformanceCode.js'
 import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
 import { wrapSwiftType } from './wrapSwiftType.js'
 import { capitalizeName, indent } from '../../utils.js'
@@ -12,7 +13,7 @@ import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const variantType = type.type
   const swiftEnumName = variantType.getAliasName('swift')
-  const conformance = type.isEquatable ? ': Equatable' : ''
+  const conformance = getSwiftConformanceCode(type)
   const imports = getSwiftImports(variantType.variants, 'public')
   const enumCases = variantType.cases
     .map(([label, v]) => {

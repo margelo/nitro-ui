@@ -23,6 +23,7 @@ export class SwiftResultType implements SwiftType {
 
   readonly kind = 'swift-result'
   readonly isEquatable = false
+  readonly isHashable = false
   readonly canImportFromCpp = true
   readonly isReferenceType = false
   get containsSwiftGenerics(): boolean {

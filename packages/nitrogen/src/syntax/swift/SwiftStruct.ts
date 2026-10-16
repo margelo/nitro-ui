@@ -1,3 +1,4 @@
+import { getSwiftConformanceCode } from './getSwiftConformanceCode.js'
 import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
 import { capitalizeName, indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
@@ -11,7 +12,7 @@ export function createSwiftStructBridge(
   swiftType: SwiftStructType
 ): SourceFile[] {
   const structType = swiftType.type
-  const conformance = swiftType.isEquatable ? ': Equatable' : ''
+  const conformance = getSwiftConformanceCode(swiftType)
   const swiftProperties = structType.properties.map(
     (p) => `public let ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`
   )
