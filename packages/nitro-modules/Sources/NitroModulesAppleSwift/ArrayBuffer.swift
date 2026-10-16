@@ -23,6 +23,33 @@ public extension ArrayBuffer {
   }
 }
 
+// pragma MARK: Bytes
+
+extension ArrayBuffer {
+  /// Calls `body` once with a read-only view of the buffer's bytes, without copying them.
+  /// The pointer must not escape `body`.
+  /// JS-backed buffers must be accessed synchronously on the JS Runtime Thread, and their
+  /// storage must remain valid throughout `body`. Call `asOwning()` on that thread before
+  /// accessing the bytes elsewhere.
+  public func withUnsafeBytes<R>(_ body: (UnsafeRawBufferPointer) throws -> R) rethrows -> R {
+    return try withUnsafeMutableBytes { bytes in
+      try body(UnsafeRawBufferPointer(bytes))
+    }
+  }
+
+  /// Calls `body` once with a mutable view of the buffer's bytes, without copying them.
+  /// The pointer must not escape `body`. Writes affect all references to the same storage,
+  /// and access is not synchronized.
+  /// JS-backed buffers must be accessed synchronously on the JS Runtime Thread, and their
+  /// storage must remain valid throughout `body`. Call `asOwning()` on that thread before
+  /// accessing the bytes elsewhere.
+  public func withUnsafeMutableBytes<R>(_ body: (UnsafeMutableRawBufferPointer) throws -> R) rethrows -> R {
+    return try withExtendedLifetime(self) {
+      try body(UnsafeMutableRawBufferPointer(start: self.data, count: self.size))
+    }
+  }
+}
+
 // pragma MARK: Wrap
 
 extension ArrayBuffer {
@@ -93,6 +120,9 @@ extension ArrayBuffer {
    *                   This flag controls that.
    */
   public func toData(copyIfNeeded: Bool) -> Data {
+    if copyIfNeeded && !self.isOwner {
+      return withUnsafeBytes { Data($0) }
+    }
     let size = self.size
     if size == 0 {
       return Data()
@@ -100,17 +130,10 @@ extension ArrayBuffer {
     guard let data = self.data else {
       preconditionFailure("Non-empty ArrayBuffers require a valid data pointer.")
     }
-    let shouldCopy = copyIfNeeded && !self.isOwner
-    if shouldCopy {
-      // Copy data
-      return Data.init(bytes: data, count: size)
-    } else {
-      // Wrap data
-      return Data(
-        bytesNoCopy: data, count: size,
-        deallocator: .custom({ buffer, size in
-          withExtendedLifetime(self) { }
-        }))
-    }
+    return Data(
+      bytesNoCopy: data, count: size,
+      deallocator: .custom({ buffer, size in
+        withExtendedLifetime(self) { }
+      }))
   }
 }
