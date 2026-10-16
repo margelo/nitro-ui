@@ -7,7 +7,6 @@ let package = Package(
     platforms: [.iOS(.v16), .macOS(.v13)],
     dependencies: [
         .package(path: "../nitro-modules"),
-        .package(path: "../nitro-modules-swift-bridge"),
     ]
 )
 
@@ -38,7 +37,7 @@ import Foundation
 /// - `ReactNitroNetworking`: The Swift sources in `Sources/ReactNitroNetworking` and the generated Swift specs.
 /// - `ReactNitroNetworkingSwiftBridge`: The generated C++ wrappers that call into Swift.
 ///
-/// `package` must depend on the `nitro-modules` and `nitro-modules-swift-bridge` packages.
+/// `package` must depend on the `nitro-modules` package.
 /// Packages without a C++ language standard use C++20.
 ///
 /// - Parameters:
@@ -116,7 +115,6 @@ func addNitrogenTargets(
         dependencies: [
             "ReactNitroNetworking",
             "ReactNitroNetworkingAppleCxx",
-            .product(name: "NitroModulesSwiftBridge", package: "nitro-modules-swift-bridge"),
         ],
         path: "nitrogen/generated/ios",
         exclude: nitrogenExcludes(in: "nitrogen/generated/ios", keeping: swiftBridgeSources),

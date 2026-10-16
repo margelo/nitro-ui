@@ -50,7 +50,7 @@ import Foundation
 /// - \`${moduleName}\`: The Swift sources in \`Sources/${moduleName}\` and the generated Swift specs.
 /// - \`${swiftBridgeTargetName}\`: The generated C++ wrappers that call into Swift.
 ///
-/// \`package\` must depend on the \`nitro-modules\` and \`nitro-modules-swift-bridge\` packages.
+/// \`package\` must depend on the \`nitro-modules\` package.
 /// Packages without a C++ language standard use C++20.
 ///
 /// - Parameters:
@@ -128,7 +128,6 @@ func ${SWIFT_PACKAGE_FUNCTION_NAME}(
         dependencies: [
             "${moduleName}",
             "${appleCxxTargetName}",
-            .product(name: "NitroModulesSwiftBridge", package: "nitro-modules-swift-bridge"),
         ],
         path: "${iosDirectory}",
         exclude: nitrogenExcludes(in: "${iosDirectory}", keeping: swiftBridgeSources),

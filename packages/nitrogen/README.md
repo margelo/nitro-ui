@@ -291,7 +291,6 @@ let package = Package(
     platforms: [.iOS(.v16)],
     dependencies: [
         .package(path: "../nitro-modules"),
-        .package(path: "../nitro-modules-swift-bridge"),
     ]
 )
 
@@ -321,7 +320,7 @@ Nitrogen leaves manifests that don't call `addNitrogenTargets` alone. `addNitrog
 
 - Run Nitrogen from the folder that contains `Package.swift` and `nitro.json`, and keep `--out` inside that folder.
 - Put your Swift code in `Sources/<iosModuleName>`. Every iOS module needs this Swift module, even when all of its specs use C++, because the generated bridge includes its Swift header.
-- Add the `nitro-modules` and `nitro-modules-swift-bridge` packages as dependencies. If the path or URL ends in a different name, name the dependency yourself, e.g. `.package(name: "nitro-modules", path: "../NitroModules")`.
+- Add the `nitro-modules` package as a dependency. If the path or URL ends in a different name, name the dependency yourself, e.g. `.package(name: "nitro-modules", path: "../NitroModules")`.
 - Don't declare `products` or targets with the generated names, since the function adds them. Leave `cxxLanguageStandard` unset or set it to C++20 or newer.
 - `dependencies:` applies to the `NitroImageCxx`, `NitroImageAppleCxx` and Swift targets, and `swiftSettings:` only to the Swift target. To change a C++ target in other ways, look it up in `package.targets` after the call. To add Swift sources or resources at the package root, also remove their paths from the Swift target's `exclude`, which lists every other top-level entry.
 - The function computes `exclude` when SwiftPM evaluates the manifest, and SwiftPM and Xcode cache the result until `Package.swift` changes. If you add or remove top-level files later, for example by installing `node_modules` after the package was first opened, run `swift package purge-cache` or reset the package caches in Xcode.

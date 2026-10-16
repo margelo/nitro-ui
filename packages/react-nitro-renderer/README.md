@@ -20,8 +20,7 @@ Application.registerRoot((scene) => {
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
-local `../nitro-modules`, `../nitro-modules-swift-bridge`, and
-`../react-nitro-yoga` packages. Add Swift sources under
+local `../nitro-modules` and `../react-nitro-yoga` packages. Add Swift sources under
 `Sources/ReactNitroRenderer/` and use `import NitroModulesAppleSwift` to access
 Nitro's Swift types. C++ interoperability is enabled for Nitro's C++-backed types.
 
