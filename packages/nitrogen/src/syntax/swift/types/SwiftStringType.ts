@@ -1,16 +1,12 @@
-import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceImport } from '../../SourceFile.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import { StringType } from '../../types/StringType.js'
-import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftStringType extends StringType implements SwiftType {
   get isReferenceType(): boolean {
-    return false
-  }
-  get containsSwiftGenerics(): boolean {
     return false
   }
 
@@ -39,12 +35,6 @@ export class SwiftStringType extends StringType implements SwiftType {
       default:
         return super.getCode(language, options)
     }
-  }
-
-  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
-  // https://github.com/swiftlang/swift/pull/93293.
-  getClangImporterName(context: TypeContext): string {
-    return getClangImporterReferenceName('swift.String', context)
   }
 
   get requiredCppHelpers(): CppHelper[] {

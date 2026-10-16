@@ -1,14 +1,9 @@
-import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { escapeCppName } from '../../helpers.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
-import {
-  getClangImporterReferenceName,
-  getQualifiedSwiftName,
-  type ImportedCxxRecord,
-} from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 /** A result introduced when lowering a Swift method, accessor or callback. */
@@ -25,9 +20,6 @@ export class SwiftResultType implements SwiftType {
   readonly isEquatable = false
   readonly canImportFromCpp = true
   readonly isReferenceType = false
-  get containsSwiftGenerics(): boolean {
-    return this.payload.containsSwiftGenerics
-  }
   readonly needsSwiftConversion = false
   readonly requiresExplicitSwiftTarget = false
   fromSwift(value: string): string {
@@ -57,22 +49,6 @@ export class SwiftResultType implements SwiftType {
       default:
         throw new Error(`Swift results cannot be represented in ${language}`)
     }
-  }
-
-  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
-  // https://github.com/swiftlang/swift/pull/93293.
-  get importedCxxRecord(): ImportedCxxRecord {
-    const payload = this.payload.getClangImporterName('type-argument')
-    const owner = this.sourceConfig.getSwiftBridgeNamespace('swift')
-    return {
-      namespaces: ['margelo', 'nitro'],
-      swiftName: `Result<${payload}, ${owner}.ResultTag>`,
-      identifier: this.specializationName,
-    }
-  }
-  getClangImporterName(context: TypeContext): string {
-    const name = getQualifiedSwiftName(this.importedCxxRecord)
-    return getClangImporterReferenceName(name, context)
   }
 
   get requiredCppHelpers(): CppHelper[] {

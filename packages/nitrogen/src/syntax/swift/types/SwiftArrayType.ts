@@ -2,10 +2,8 @@ import type { CppHelper } from '../../c++/CppHelper.js'
 import type { Language } from '../../../getPlatformSpecs.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
 import { ArrayType } from '../../types/ArrayType.js'
-import type { GetCodeOptions, TypeContext } from '../../types/Type.js'
-import { getSwiftGenericImport } from '../getSwiftGenericImport.js'
+import type { GetCodeOptions } from '../../types/Type.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
-import { getClangImporterReferenceName } from '../ImportedCxxRecord.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftArrayType extends ArrayType implements SwiftType {
@@ -19,9 +17,6 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
 
   get isReferenceType(): boolean {
     return false
-  }
-  get containsSwiftGenerics(): boolean {
-    return true
   }
 
   get canImportFromCpp(): boolean {
@@ -62,12 +57,6 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
         return super.getCode(language, options)
     }
   }
-  // TODO: Remove with ImportedCxxRecord.ts once our minimum Xcode includes
-  // https://github.com/swiftlang/swift/pull/93293.
-  getClangImporterName(context: TypeContext): string {
-    const item = this.itemType.getClangImporterName('type-argument')
-    return getClangImporterReferenceName(`swift.Array<${item}>`, context)
-  }
 
   override getExtraFiles(): SourceFile[] {
     return this.itemType.getExtraFiles()
@@ -84,12 +73,15 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     const imports = this.itemType.getRequiredImports(language, context)
     switch (language) {
       case 'c++':
-        imports.push(
-          getSwiftGenericImport(
-            'Array',
-            'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp'
-          )
-        )
+        if (context === 'implementation') {
+          imports.push({
+            language,
+            declaration: {
+              name: 'NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp',
+              space: 'system',
+            },
+          })
+        }
         break
     }
     return imports
