@@ -56,3 +56,9 @@ public extension Corner {
     }
   }
 }
+
+extension Corner: CustomStringConvertible {
+  public var description: String {
+    return stringValue
+  }
+}

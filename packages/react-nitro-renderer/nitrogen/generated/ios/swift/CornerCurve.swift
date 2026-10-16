@@ -46,3 +46,9 @@ public extension CornerCurve {
     }
   }
 }
+
+extension CornerCurve: CustomStringConvertible {
+  public var description: String {
+    return stringValue
+  }
+}

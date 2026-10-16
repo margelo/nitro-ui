@@ -66,3 +66,9 @@ public extension ResponseType {
     }
   }
 }
+
+extension ResponseType: CustomStringConvertible {
+  public var description: String {
+    return stringValue
+  }
+}

@@ -56,3 +56,9 @@ public extension ModifierKey {
     }
   }
 }
+
+extension ModifierKey: CustomStringConvertible {
+  public var description: String {
+    return stringValue
+  }
+}

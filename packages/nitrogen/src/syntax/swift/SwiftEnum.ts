@@ -60,6 +60,12 @@ public extension ${enumType.enumName} {
     }
   }
 }
+
+extension ${enumType.enumName}: CustomStringConvertible {
+  public var description: String {
+    return stringValue
+  }
+}
 `.trim()
 
   const swiftFile: SourceFile = {
