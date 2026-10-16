@@ -18,7 +18,7 @@ namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
 #include <NitroModulesCxx/ArrayBuffer.hpp>
-namespace NitroModulesAppleSwift { class AnyJSON; }
+#include <NitroModulesCxx/AnyJSON.hpp>
 // Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 #include <NitroModulesCxx/Callback.hpp>
@@ -57,12 +57,7 @@ namespace margelo::nitro::networking::swift_bridge {
   struct ResultTag {};
   using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
-  using Promise_NitroModulesAppleSwift__AnyJSON = Promise<NitroModulesAppleSwift::AnyJSON>;
-  Promise_NitroModulesAppleSwift__AnyJSON create_Promise_NitroModulesAppleSwift__AnyJSON();
-  void reject_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, std::exception_ptr error);
-  void listenRejected_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, std::function<void(const std::exception_ptr&)> listener);
-  void resolve_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, const void* NON_NULL value);
-  void listen_Promise_NitroModulesAppleSwift__AnyJSON(const Promise_NitroModulesAppleSwift__AnyJSON& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_AnyJSON = Promise<AnyJSON>;
   using Promise_swift__String = Promise<swift::String>;
   Promise_swift__String create_Promise_swift__String();
   void reject_Promise_swift__String(const Promise_swift__String& promise, std::exception_ptr error);
@@ -70,7 +65,7 @@ namespace margelo::nitro::networking::swift_bridge {
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
   using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>, margelo::nitro::networking::swift_bridge::ResultTag>;
-  using Result_Promise_NitroModulesAppleSwift__AnyJSON_ = Result<Promise<NitroModulesAppleSwift::AnyJSON>, margelo::nitro::networking::swift_bridge::ResultTag>;
+  using Result_Promise_AnyJSON_ = Result<Promise<AnyJSON>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Result_Promise_swift__String_ = Result<Promise<swift::String>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_void = Promise<void>;
   using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;

@@ -78,7 +78,7 @@ namespace margelo::nitro::networking {
     Promise<ArrayBuffer> arrayBuffer() override;
     Promise<ArrayBuffer> arrayBuffer_Swift();
     Promise<AnyJSON> json() override;
-    Promise<NitroModulesAppleSwift::AnyJSON> json_Swift();
+    Promise<AnyJSON> json_Swift();
     Promise<std::string> text() override;
     Promise<swift::String> text_Swift();
 

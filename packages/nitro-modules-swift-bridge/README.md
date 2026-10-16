@@ -55,7 +55,6 @@ Values roundTrip = SwiftConverter<Values>::fromSwift(swiftValues);
 | --- | --- |
 | `double`, `bool`, and other types with Swift interop metadata | `T` (unchanged) |
 | `std::string` | `swift::String` |
-| `margelo::nitro::AnyJSON` | `NitroModulesAppleSwift::AnyJSON` |
 | `std::optional<T>` | `swift::Optional<SwiftConverter<T>::SwiftType>` |
 | `Promise<T>` | `Promise<SwiftConverter<T>::SwiftType>` |
 | `Callback<R(Args...)>` | `Callback` with converted arguments and return type |

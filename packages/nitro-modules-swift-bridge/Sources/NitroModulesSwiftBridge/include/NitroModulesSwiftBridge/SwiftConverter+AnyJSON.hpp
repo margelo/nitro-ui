@@ -8,18 +8,21 @@
 #include <NitroModulesCxx/AnyJSON.hpp>
 #include <NitroModulesSwiftBridge/SwiftConverter.hpp>
 
-namespace NitroModulesAppleSwift {
-class AnyJSON;
-}
-
 namespace margelo::nitro {
 
+// Swift uses the C++ AnyJSON directly. It has no Swift generic metadata, so it
+// cannot use the pass-through converter.
 template <>
 struct SwiftConverter<AnyJSON> final {
-  using SwiftType = NitroModulesAppleSwift::AnyJSON;
+  using SwiftType = AnyJSON;
 
-  static AnyJSON fromSwift(const SwiftType& value);
-  static SwiftType toSwift(const AnyJSON& value);
+  static inline AnyJSON fromSwift(const SwiftType& value) {
+    return value;
+  }
+
+  static inline SwiftType toSwift(const AnyJSON& value) {
+    return value;
+  }
 };
 
 } // namespace margelo::nitro

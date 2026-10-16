@@ -12,7 +12,6 @@ import { RecordType } from '../types/RecordType.js'
 import { StructType } from '../types/StructType.js'
 import { VariantType } from '../types/VariantType.js'
 import type { Type } from '../types/Type.js'
-import { SwiftAnyJSONType } from './types/SwiftAnyJSONType.js'
 import { SwiftArrayType } from './types/SwiftArrayType.js'
 import { SwiftCallbackType } from './types/SwiftCallbackType.js'
 import { SwiftEnumType } from './types/SwiftEnumType.js'
@@ -38,6 +37,7 @@ export function wrapSwiftType(type: Type): SwiftType {
     case 'int64':
     case 'uint64':
     case 'array-buffer':
+    case 'any-json':
     case 'null':
       return new SwiftDirectType(type)
     case 'void':
@@ -56,8 +56,6 @@ export function wrapSwiftType(type: Type): SwiftType {
       return new SwiftArrayType(getTypeAs(type, ArrayType))
     case 'optional':
       return new SwiftOptionalType(getTypeAs(type, OptionalType))
-    case 'any-json':
-      return new SwiftAnyJSONType()
     case 'error':
       return new SwiftErrorType()
     case 'hybrid-object':

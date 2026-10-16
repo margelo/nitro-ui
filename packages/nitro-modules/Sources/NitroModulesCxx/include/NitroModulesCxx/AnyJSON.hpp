@@ -25,7 +25,11 @@ namespace margelo::nitro {
      * Compares the JSON text byte by byte. Values that only differ in
      * key order or whitespace are not equal.
      */
-    friend bool operator==(const AnyJSON& lhs, const AnyJSON& rhs) = default;
+    friend bool operator==(const AnyJSON& lhs, const AnyJSON& rhs) {
+      // TODO: Use `= default` once Swift links calls to defaulted friend operators:
+      // https://github.com/swiftlang/swift/issues/88710
+      return lhs.stringRepresentation == rhs.stringRepresentation;
+    }
   };
 
 } // namespace margelo::nitro
