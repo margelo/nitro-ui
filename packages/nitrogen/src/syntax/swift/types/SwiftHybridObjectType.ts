@@ -38,6 +38,10 @@ export class SwiftHybridObjectType
   get name(): string {
     return getHybridObjectName(this.type.hybridObjectName).HybridTSpecCxx
   }
+  override get isEquatable(): boolean {
+    // HybridObject protocol existentials do not conform to Equatable.
+    return false
+  }
   get moduleName(): string {
     return this.type.sourceConfig.getIosModuleName()
   }

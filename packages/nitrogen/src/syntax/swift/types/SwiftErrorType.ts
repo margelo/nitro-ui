@@ -11,6 +11,11 @@ import {
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftErrorType extends ErrorType implements SwiftType {
+  override get isEquatable(): boolean {
+    // The public API uses `any Error`, even though std::exception_ptr is comparable.
+    return false
+  }
+
   get isReferenceType(): boolean {
     return false
   }

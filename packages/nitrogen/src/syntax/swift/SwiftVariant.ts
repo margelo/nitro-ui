@@ -12,6 +12,7 @@ import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const variantType = type.type
   const swiftEnumName = variantType.getAliasName('swift')
+  const conformance = type.isEquatable ? ': Equatable' : ''
   const imports = getSwiftImports(variantType.variants, 'public')
   const enumCases = variantType.cases
     .map(([label, v]) => {
@@ -72,7 +73,7 @@ ${swiftImports}
  * JS type: \`${jsSignature}\`
  */
 @frozen
-public enum ${swiftEnumName} {
+public enum ${swiftEnumName}${conformance} {
   ${indent(enumCases, '  ')}
 }
 
@@ -89,7 +90,7 @@ public extension ${swiftEnumName} {
 
 // Raw Swift storage keeps associated values containing imported C++ types exportable.
 @_expose(Cxx)
-public struct ${swiftEnumName}_cxx {
+public struct ${swiftEnumName}_cxx${conformance} {
   let value: ${swiftEnumName}
 
   init(_ value: ${swiftEnumName}) {

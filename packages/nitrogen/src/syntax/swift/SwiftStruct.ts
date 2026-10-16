@@ -11,6 +11,7 @@ export function createSwiftStructBridge(
   swiftType: SwiftStructType
 ): SourceFile[] {
   const structType = swiftType.type
+  const conformance = swiftType.isEquatable ? ': Equatable' : ''
   const swiftProperties = structType.properties.map(
     (p) => `public let ${p.escapedName}: ${p.getCode('swift', { context: 'property' })}`
   )
@@ -54,7 +55,7 @@ ${createFileMetadataString(`${structType.structName}.swift`)}
 ${swiftImports}
 
 @_expose(Cxx)
-public struct ${structType.structName} {
+public struct ${structType.structName}${conformance} {
   ${indent(swiftProperties.join('\n'), '  ')}
 
   public init(${swiftInitializerParameters}) {

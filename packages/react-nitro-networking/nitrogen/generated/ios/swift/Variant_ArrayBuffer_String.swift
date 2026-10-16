@@ -12,7 +12,7 @@ public import NitroModulesAppleSwift
  * JS type: `array-buffer | string`
  */
 @frozen
-public enum Variant_ArrayBuffer_String {
+public enum Variant_ArrayBuffer_String: Equatable {
   case first(ArrayBuffer)
   case second(String)
 }
@@ -31,7 +31,7 @@ public extension Variant_ArrayBuffer_String {
 
 // Raw Swift storage keeps associated values containing imported C++ types exportable.
 @_expose(Cxx)
-public struct Variant_ArrayBuffer_String_cxx {
+public struct Variant_ArrayBuffer_String_cxx: Equatable {
   let value: Variant_ArrayBuffer_String
 
   init(_ value: Variant_ArrayBuffer_String) {

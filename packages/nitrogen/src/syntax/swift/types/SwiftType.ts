@@ -6,6 +6,8 @@ import type { ImportedCxxRecord } from '../ImportedCxxRecord.js'
 
 /** A concrete Swift representation used by C++ JSI converters. */
 export interface SwiftType extends Type {
+  /** Whether the public Swift API type conforms to Equatable, before bridge conversion. */
+  readonly isEquatable: boolean
   readonly requiredCppHelpers: CppHelper[]
   /** Header imports may forward-declare types; implementations need their definitions. */
   getRequiredImports(

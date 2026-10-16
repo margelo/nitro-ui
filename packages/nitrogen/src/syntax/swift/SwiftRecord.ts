@@ -9,6 +9,7 @@ import { getSwiftImports } from './getSwiftImports.js'
 
 export function createSwiftRecordBridge(type: SwiftRecordType): SourceFile[] {
   const swiftStructName = type.name
+  const conformance = type.isEquatable ? ': Equatable' : ''
   const swiftKeyType = type.keyType
   const swiftValueType = type.valueType
   const swiftDictionaryType = type.type.getCode('swift', { context: 'property' })
@@ -36,7 +37,7 @@ ${createFileMetadataString(`${swiftStructName}.swift`)}
 ${swiftImports}
 
 @_expose(Cxx)
-public struct ${swiftStructName} {
+public struct ${swiftStructName}${conformance} {
   private var storage: ${swiftDictionaryType}
   public var dictionary: ${swiftDictionaryType} { storage }
 

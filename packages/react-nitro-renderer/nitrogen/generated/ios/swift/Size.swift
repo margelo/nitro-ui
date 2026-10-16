@@ -9,7 +9,7 @@ internal import NitroModulesAppleSwift
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct Size {
+public struct Size: Equatable {
   public let width: Double
   public let height: Double
 
