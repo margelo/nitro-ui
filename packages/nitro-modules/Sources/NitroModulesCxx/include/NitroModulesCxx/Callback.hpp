@@ -74,8 +74,6 @@ private:
 template <typename R, typename... Args>
 class Callback<R(Args...)> final {
   friend JSIConverter<Callback>;
-  template <typename, typename>
-  friend struct SwiftCallbackConverter;
 
   struct JSCallback;
   using NativeCallback = std::function<R(Args...)>;
@@ -159,8 +157,6 @@ public:
 private:
   struct JSCallback {
     friend JSIConverter<Callback>;
-    template <typename, typename>
-    friend struct SwiftCallbackConverter;
 
   public:
     JSCallback(jsi::Runtime& runtime, BorrowingReference<jsi::Function>&& function, const std::weak_ptr<Dispatcher>& dispatcher):

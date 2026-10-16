@@ -17,11 +17,6 @@ let package = Package(
     ],
     dependencies: [
         .package(path: "../react-nitro-hermes"),
-        .package(
-            url: "https://github.com/margelo/simdutf-swift.git",
-            from: "1.0.1",
-            traits: ["UTF8", "UTF16", "ASCII"]
-        ),
     ],
     targets: [
         .target(
@@ -53,7 +48,6 @@ let package = Package(
             dependencies: [
                 "NitroModulesCxx",
                 "NitroModulesAppleCxx",
-                .product(name: "SimdUTF", package: "simdutf-swift"),
             ],
             cxxSettings: [
                 .define("NDEBUG", .when(configuration: .release)),
