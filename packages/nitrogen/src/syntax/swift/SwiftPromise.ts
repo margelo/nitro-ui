@@ -4,7 +4,7 @@ import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftPromiseType } from './types/SwiftPromiseType.js'
 import { getImportsCode } from '../getImportCode.js'
-import { SwiftBorrowedPointerType } from './types/SwiftBorrowedPointerType.js'
+import { getSwiftImports } from './getSwiftImports.js'
 
 export function createSwiftPromiseBridge(
   type: SwiftPromiseType
@@ -17,32 +17,15 @@ export function createSwiftPromiseBridge(
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'public' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
     { language: 'swift', name: 'Dispatch', access: 'public' },
-    {
-      language: 'swift',
-      name: `${NitroConfig.current.getIosModuleName()}AppleCxx`,
-      access: 'public',
-    },
+    ...getSwiftImports([type], 'public'),
     ...promiseType.getRequiredImports('swift'),
   ])
 
   const swiftResultType = promiseType.resultingType.getCode('swift', { context: 'type-argument' })
-  const resolvedType = type.adapterResultingType
-  const needsAdapter = resolvedType instanceof SwiftBorrowedPointerType
-  const pendingCall = needsAdapter
-    ? `${bridgeNamespace}.create_${swiftClassName}()`
-    : `${swiftClassName}.__pending()`
-  const rejectCall = needsAdapter
-    ? `bridge.reject_${swiftClassName}(self, error.toCpp())`
-    : 'reject(consuming: error.toCpp())'
-  const rejectedListenerCall = needsAdapter
-    ? `bridge.listenRejected_${swiftClassName}(self, `
-    : 'addOnRejectedListener('
-  const resolvedListenerCall = needsAdapter
-    ? `bridge.listen_${swiftClassName}(self, `
-    : 'addOnResolvedListener('
+  const resultingType = type.resultingType
   let resolveBody: string
   let addOnResolvedListenerBody: string
-  if (resolvedType.kind === 'void') {
+  if (resultingType.kind === 'void') {
     // Resolve without a payload.
     resolveBody = 'resolve()'
     addOnResolvedListenerBody = `
@@ -51,21 +34,16 @@ addOnResolvedListener(.init { () -> Void in
 })
 `.trim()
   } else {
-    // Resolve a payload, either directly or through borrowed Swift storage.
-    const resolvedValue = resolvedType.fromSwift('result')
-    if (needsAdapter) {
-      resolveBody = resolvedType.borrow('swift', {
-        value: resolvedValue,
-        pointer: 'pointer',
-        body: `bridge.resolve_${swiftClassName}(self, pointer)`,
-      })
-    } else {
-      resolveBody = `resolve(consuming: ${resolvedValue})`
-    }
-    const listenerType = resolvedType.getCode('swift', { context: 'type-argument' })
+    // Resolve and listen with the C++ payload, converted in Swift.
+    const swiftToCppResultCode = resultingType.fromSwift('result')
+    const cppToSwiftResultCode = resultingType.toSwift('value')
+    const listenerType = resultingType.getCode('swift', { context: 'type-argument' })
+    resolveBody = `
+resolve(consuming: ${swiftToCppResultCode})
+`.trim()
     addOnResolvedListenerBody = `
-${resolvedListenerCall}.init { (value: ${listenerType}) -> Void in
-  listener(${resolvedType.toSwift('value')})
+addOnResolvedListener(.init { (value: ${listenerType}) -> Void in
+  listener(${indent(cppToSwiftResultCode, '  ')})
 })
 `.trim()
   }
@@ -128,12 +106,12 @@ extension ${swiftClassName}: Promise {
 
   ${indent(resolveFunction, '  ')}
   public func reject(error: any Error) {
-    ${rejectCall}
+    reject(consuming: error.toCpp())
   }
 
   ${indent(addOnResolvedListenerFunction, '  ')}
   public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
-    ${rejectedListenerCall}.init { (exceptionPtr: std.exception_ptr) -> Void in
+    addOnRejectedListener(.init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
   }
@@ -143,7 +121,7 @@ extension ${swiftClassName}: @unchecked Sendable {}
 
 extension Promise<${swiftResultType}> where Self == ${swiftClassName} {
   public static func pending() -> Self {
-    return ${pendingCall}
+    return ${swiftClassName}.__pending()
   }
 
   ${indent(resolvedFunction, '  ')}

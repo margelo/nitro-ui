@@ -1,18 +1,17 @@
-import { createSwiftConverter, getSwiftConverter } from './SwiftConverter.js'
-import { wrapSwiftType } from './wrapSwiftType.js'
-import { capitalizeName, indent } from '../../utils.js'
+import { NitroConfig } from '../../config/NitroConfig.js'
+import { indent } from '../../utils.js'
 import { createFileMetadataString } from '../helpers.js'
 import type { SourceFile } from '../SourceFile.js'
 import type { SwiftVariantType } from './types/SwiftVariantType.js'
-import { createSwiftJSIConverter } from './SwiftJSIConverter.js'
 import { getImportsCode } from '../getImportCode.js'
 import { getSwiftImports } from './getSwiftImports.js'
-import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 
 export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
   const variantType = type.type
-  const swiftEnumName = variantType.getAliasName('swift')
-  const imports = getSwiftImports(variantType.variants, 'public')
+  const swiftEnumName = type.name
+  const bridgeNamespace = NitroConfig.current.getSwiftBridgeNamespace('swift')
+  // Public signatures cannot use the file's private `bridge` alias.
+  const cppWrapperType = `${bridgeNamespace}.${type.specializationName}`
   const enumCases = variantType.cases
     .map(([label, v]) => {
       const swiftCaseType = v.getCode('swift', { context: 'property' })
@@ -24,43 +23,35 @@ export function createSwiftVariant(type: SwiftVariantType): SourceFile[] {
       return `case .${label}(let value): return value as? T`
     })
     .join('\n')
-
-  const indexCases = variantType.cases.map(
-    ([label], index) => `case .${label}: return ${index}`
-  )
-  // C++ initializes the variant in Swift storage.
-  const storage = new SwiftOutPointerType(type)
-  const payloads = variantType.cases.map(([label, inner]) => ({
-    label: label,
-    name: capitalizeName(label),
-    type: inner,
-    swiftType: wrapSwiftType(inner),
-  }))
-  const accessors = payloads.map(({ label, name, swiftType }) => {
-    imports.push(...getSwiftImports([swiftType], 'public'))
-    const payloadType = swiftType.getCode('swift', { context: 'property' })
-    const storageType = storage.getCode('swift', { context: 'parameter' })
-    const initializeCode = storage.initialize(
-      'swift',
-      'result',
-      `Self(.${label}(${swiftType.toSwift('payload')}))`
-    )
+  const cases = variantType.cases.map(([label], index) => {
+    const payload = type.variants[index]
+    if (payload == null) {
+      throw new Error(`${swiftEnumName}: Case ${label} has no Swift type.`)
+    }
+    return { label: label, index: index, payload: payload }
+  })
+  const cppToSwiftCases = cases.map(({ label, index, payload }) => {
+    const cppToSwiftPayloadCode = payload.toSwift(`cppValue.get_${index}()`)
     return `
-@_spi(NitroCxx)
-public static func initialize${name}(_ payload: ${payloadType}, result: ${storageType}) {
-  ${initializeCode}
-}
-
-@_spi(NitroCxx)
-public borrowing func get${name}() -> ${swiftType.getCode('swift', { context: 'return' })} {
-  guard case .${label}(let payload) = value else { preconditionFailure("Invalid variant case") }
-  return ${swiftType.fromSwift('payload')}
-}
+case ${index}:
+  self = .${label}(${indent(cppToSwiftPayloadCode, '  ')})
+`.trim()
+  })
+  const swiftToCppCases = cases.map(({ label, payload }) => {
+    const swiftToCppPayloadCode = payload.fromSwift('__value')
+    return `
+case .${label}(let __value):
+  return bridge.create_${type.specializationName}(${indent(swiftToCppPayloadCode, '  ')})
 `.trim()
   })
   const jsSignature = variantType.variants.map((t) => t.kind).join(' | ')
 
-  const swiftImports = getImportsCode(imports)
+  const swiftImports = getImportsCode([
+    ...getSwiftImports([...variantType.variants, type], 'public'),
+    ...getSwiftImports(type.variants, 'internal'),
+    { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
+    { language: 'swift', name: 'CxxStdlib', access: 'internal' },
+  ])
 
   const swiftCode = `
 ${createFileMetadataString(`${swiftEnumName}.swift`)}
@@ -87,97 +78,38 @@ public extension ${swiftEnumName} {
   }
 }
 
-// Raw Swift storage keeps associated values containing imported C++ types exportable.
-@_expose(Cxx)
-public struct ${swiftEnumName}_cxx {
-  let value: ${swiftEnumName}
+public extension ${swiftEnumName} {
+  private typealias bridge = ${bridgeNamespace}
 
-  init(_ value: ${swiftEnumName}) {
-    self.value = value
-  }
-
-  public var index: Int {
-    switch value {
-      ${indent(indexCases.join('\n'), '      ')}
+  /**
+   * Creates a \`${swiftEnumName}\` from its C++ variant.
+   */
+  init(_ cppValue: ${cppWrapperType}) {
+    switch cppValue.index() {
+      ${indent(cppToSwiftCases.join('\n'), '      ')}
+      default:
+        fatalError("Invalid ${swiftEnumName} index: \\(cppValue.index())")
     }
   }
 
-  ${indent(accessors.join('\n\n'), '  ')}
-}
-`.trim()
-
-  const swiftFile: SourceFile = {
-    content: swiftCode,
-    language: 'swift',
-    name: `${swiftEnumName}.swift`,
-    platform: 'ios',
-    subdirectory: [],
+  /**
+   * Converts this \`${swiftEnumName}\` to its C++ variant.
+   */
+  func toCpp() -> ${cppWrapperType} {
+    switch self {
+      ${indent(swiftToCppCases.join('\n'), '      ')}
+    }
   }
+}
+`.trim()
 
-  const cppVariantType = variantType.getCode('c++', {
-    context: 'value',
-    fullyQualified: true,
-  })
-  const swiftToCppCases = payloads.map(({ name, type }, index) => {
-    return `
-case ${index}: {
-  auto payload = value.get${name}();
-  return ${cppVariantType}(std::in_place_index<${index}>, ${getSwiftConverter(type)}::fromSwift(payload));
-}
-`.trim()
-  })
-  const cppToSwiftCases = payloads.map(({ name, type }, index) => {
-    const swiftValue = storage.allocate('c++', {
-      storage: 'result',
-      body: (pointer) => `SwiftType::initialize${name}(payload, ${pointer});`,
-    })
-    return `
-case ${index}: {
-  auto payload = ${getSwiftConverter(type)}::toSwift(std::get<${index}>(value));
-  return ${indent(swiftValue, '  ')};
-}
-`.trim()
-  })
-  const swiftToCppConverterCode = `
-switch (value.getIndex()) {
-  ${indent(swiftToCppCases.join('\n'), '  ')}
-  default: throw std::invalid_argument("Invalid variant index");
-}
-`.trim()
-  const cppToSwiftConverterCode = `
-switch (value.index()) {
-  ${indent(cppToSwiftCases.join('\n'), '  ')}
-  default: throw std::bad_variant_access();
-}
-`.trim()
-  const cppJSIConverter = `JSIConverter<${cppVariantType}>`
-  const swiftConverter = getSwiftConverter(variantType)
-  const jsToSwiftConverterCode = `return ${swiftConverter}::toSwift(${cppJSIConverter}::fromJSI(runtime, value));`
-  const swiftToJSConverterCode = `return ${cppJSIConverter}::toJSI(runtime, ${swiftConverter}::fromSwift(value));`
-  const jsCanConvertCode = `return ${cppJSIConverter}::canConvert(runtime, value);`
   return [
-    swiftFile,
-    ...createSwiftConverter({
-      name: type.name,
-      cppType: variantType,
-      swiftType: type,
-      fromSwift: swiftToCppConverterCode,
-      toSwift: cppToSwiftConverterCode,
-    }),
-    ...createSwiftJSIConverter({
-      name: type.name,
-      cppType: type.getCode('c++', { context: 'value' }),
-      forwardDeclaration: type.forwardDeclaration,
-      imports: [
-        ...variantType.getRequiredImports('c++'),
-        {
-          language: 'c++',
-          declaration: { name: `SwiftConverter+${type.name}.hpp`, space: 'user' },
-        },
-      ],
-      fromJSI: jsToSwiftConverterCode,
-      toJSI: swiftToJSConverterCode,
-      canConvert: jsCanConvertCode,
-    }),
+    {
+      content: swiftCode,
+      language: 'swift',
+      name: `${swiftEnumName}.swift`,
+      platform: 'ios',
+      subdirectory: [],
+    },
   ]
 }

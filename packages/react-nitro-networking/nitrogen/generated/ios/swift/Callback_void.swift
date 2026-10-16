@@ -24,10 +24,10 @@ extension Callback_void: Callback {
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return __callAsync()
+    return bridge.callAsync_Callback_void(self)
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    __callAndForget()
+    bridge.callAndForget_Callback_void(self)
   }
   public init(_ closure: @escaping () throws -> Return) {
     self = bridge.create_Callback_void(.init { () -> bridge.Result_void in

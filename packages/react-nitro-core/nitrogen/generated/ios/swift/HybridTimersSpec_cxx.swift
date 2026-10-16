@@ -82,14 +82,6 @@ public final class HybridTimersSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridTimersSpec_cxx) -> bridge.std__shared_ptr_HybridTimersSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -128,10 +120,10 @@ public final class HybridTimersSpec_cxx {
 
   // Methods
 
-  public final func setTimeout(callback: margelo.nitro.core.swift_bridge.Callback_void, ms: Double) -> bridge.Result_double {
+  public final func setTimeout(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setTimeout(callback: callback, ms: ms)
-      return bridge.Result_double.withValue(value)
+      return bridge.Result_double.withValue(consuming: value)
     } catch {
       return bridge.Result_double.withError(error.toCpp())
     }
@@ -146,10 +138,10 @@ public final class HybridTimersSpec_cxx {
     }
   }
 
-  public final func setInterval(callback: margelo.nitro.core.swift_bridge.Callback_void, ms: Double) -> bridge.Result_double {
+  public final func setInterval(callback: bridge.Callback_void, ms: Double) -> bridge.Result_double {
     do {
       let value = try __implementation.setInterval(callback: callback, ms: ms)
-      return bridge.Result_double.withValue(value)
+      return bridge.Result_double.withValue(consuming: value)
     } catch {
       return bridge.Result_double.withError(error.toCpp())
     }
@@ -169,7 +161,7 @@ public final class HybridTimersSpec_cxx {
   public class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridTimers()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

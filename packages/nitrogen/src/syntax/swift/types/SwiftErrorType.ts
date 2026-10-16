@@ -6,23 +6,16 @@ import { ErrorType } from '../../types/ErrorType.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftErrorType extends ErrorType implements SwiftType {
-  get isReferenceType(): boolean {
-    return false
+  fromSwift(swiftValue: string): string {
+    return `${swiftValue}.toCpp()`
   }
-
-  readonly canImportFromCpp = true
-
-  readonly requiresExplicitSwiftTarget = false
-
-  get needsSwiftConversion(): boolean {
-    return true
+  toSwift(cppValue: string): string {
+    return `RuntimeError.from(cppError: ${cppValue})`
   }
-  fromSwift(value: string): string {
-    return `${value}.toCpp()`
+  get exposedType(): SwiftType {
+    return this
   }
-  toSwift(value: string): string {
-    return `RuntimeError.from(cppError: ${value})`
-  }
+  readonly isCppTriviallyCopyable = false
 
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
@@ -37,7 +30,11 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
     const imports = super.getRequiredImports(language)
     switch (language) {
       case 'swift':
-        imports.push({ language, name: 'CxxStdlib', access: 'public' })
+        imports.push({
+          language: language,
+          name: 'NitroModulesAppleSwift',
+          access: 'public',
+        })
         break
     }
     return imports
@@ -46,5 +43,4 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
   get requiredCppHelpers(): CppHelper[] {
     return []
   }
-
 }

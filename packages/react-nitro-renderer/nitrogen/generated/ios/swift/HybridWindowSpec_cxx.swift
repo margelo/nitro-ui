@@ -82,14 +82,6 @@ public final class HybridWindowSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridWindowSpec_cxx) -> bridge.std__shared_ptr_HybridWindowSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -126,9 +118,9 @@ public final class HybridWindowSpec_cxx {
 
   // Properties
 
-  public final func getScreen() -> HybridScreenSpec_cxx {
+  public final func getScreen() -> bridge.std__shared_ptr_HybridScreenSpec_ {
     let value = __implementation.screen
-    return value.getCxxWrapper()
+    return value.getCxxWrapper().getCxxPart()
   }
 
   // Methods
@@ -144,10 +136,10 @@ public final class HybridWindowSpec_cxx {
 
   // Constructor
 
-  public class func constructor(scene: HybridWindowSceneSpec_cxx, rootViewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {
+  public class func constructor(scene: bridge.std__shared_ptr_HybridWindowSceneSpec_, rootViewController: bridge.std__shared_ptr_HybridViewControllerSpec_) -> bridge.Result_void_ {
     do {
-      let value = try HybridWindow(scene: scene.getHybridWindowSceneSpec(), rootViewController: rootViewController.getHybridViewControllerSpec())
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      let value = try HybridWindow(scene: HybridWindowSceneSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridWindowSceneSpec_(scene)).getHybridWindowSceneSpec(), rootViewController: HybridViewControllerSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridViewControllerSpec_(rootViewController)).getHybridViewControllerSpec())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

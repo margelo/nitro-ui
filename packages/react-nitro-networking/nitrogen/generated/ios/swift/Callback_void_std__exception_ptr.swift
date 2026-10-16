@@ -24,10 +24,10 @@ extension Callback_void_std__exception_ptr: Callback {
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return __callAsync(arguments.toCpp())
+    return bridge.callAsync_Callback_void_std__exception_ptr(self, arguments.toCpp())
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    __callAndForget(arguments.toCpp())
+    bridge.callAndForget_Callback_void_std__exception_ptr(self, arguments.toCpp())
   }
   public init(_ closure: @escaping (any Error) throws -> Return) {
     self = bridge.create_Callback_void_std__exception_ptr(.init { (param0: std.exception_ptr) -> bridge.Result_void in

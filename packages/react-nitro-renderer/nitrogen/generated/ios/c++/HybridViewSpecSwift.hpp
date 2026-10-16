@@ -19,8 +19,8 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridViewSpec_cxx.swift.
    *
-   * HybridViewSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridViewSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridViewSpec directly to simplify this structure.
@@ -59,47 +59,27 @@ namespace margelo::nitro::renderer {
 
     // Properties
     double getYogaNodePtr() override;
-    double getYogaNodePtr_Swift();
     std::optional<double> getBackgroundColor() override;
-    swift::Optional<double> getBackgroundColor_Swift();
     std::optional<double> getBorderWidth() override;
-    swift::Optional<double> getBorderWidth_Swift();
     void setBorderWidth(const std::optional<double>& borderWidth) override;
-    void setBorderWidth_Swift(const swift::Optional<double>& borderWidth);
     std::optional<double> getBorderColor() override;
-    swift::Optional<double> getBorderColor_Swift();
     double getCornerRadius() override;
-    double getCornerRadius_Swift();
     void setCornerRadius(double cornerRadius) override;
-    void setCornerRadius_Swift(double cornerRadius);
     std::vector<Corner> getMaskedCorners() override;
-    swift::Array<ReactNitroRenderer::Corner> getMaskedCorners_Swift();
     void setMaskedCorners(const std::vector<Corner>& maskedCorners) override;
-    void setMaskedCorners_Swift(const swift::Array<ReactNitroRenderer::Corner>& maskedCorners);
     CornerCurve getCornerCurve() override;
-    ReactNitroRenderer::CornerCurve getCornerCurve_Swift();
     void setCornerCurve(CornerCurve cornerCurve) override;
-    void setCornerCurve_Swift(ReactNitroRenderer::CornerCurve cornerCurve);
     // Methods
     void setBackgroundColor(double color) override;
-    void setBackgroundColor_Swift(double color);
     void setBorderColor(const std::optional<double>& color) override;
-    void setBorderColor_Swift(const swift::Optional<double>& color);
     Frame getFrame() override;
-    ReactNitroRenderer::Frame getFrame_Swift();
     void setFrame(const Frame& frame) override;
-    void setFrame_Swift(const ReactNitroRenderer::Frame& frame);
     void appendChild(const std::shared_ptr<HybridViewSpec>& child) override;
-    void appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
     void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) override;
-    void insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild);
     void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
-    void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
     void afterUpdate() override;
-    void afterUpdate_Swift();
     // Constructor
     static std::shared_ptr<HybridViewSpec> constructor();
-    static ReactNitroRenderer::HybridViewSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

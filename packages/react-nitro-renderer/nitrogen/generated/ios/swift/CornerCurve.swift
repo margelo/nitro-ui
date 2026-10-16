@@ -5,17 +5,15 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+public import ReactNitroRendererAppleCxx
+
 /**
  * Represents the JS union `CornerCurve`.
  */
-@_expose(Cxx)
+@frozen
 public enum CornerCurve: Int32, Sendable {
   case `circular` = 0
   case `continuous` = 1
-
-  public static func fromRawValue(_ value: Int32) -> Self {
-    return Self(rawValue: value)!
-  }
 }
 
 public extension CornerCurve {
@@ -44,5 +42,21 @@ public extension CornerCurve {
       case .continuous:
         return "continuous"
     }
+  }
+}
+
+public extension CornerCurve {
+  /**
+   * Creates a `CornerCurve` from its C++ enum, which has the same raw values.
+   */
+  init(_ cppValue: margelo.nitro.renderer.CornerCurve) {
+    self.init(rawValue: cppValue.rawValue)!
+  }
+
+  /**
+   * Converts this `CornerCurve` to its C++ enum.
+   */
+  func toCpp() -> margelo.nitro.renderer.CornerCurve {
+    return margelo.nitro.renderer.CornerCurve(rawValue: self.rawValue)!
   }
 }

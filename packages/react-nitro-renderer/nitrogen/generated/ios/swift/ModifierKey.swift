@@ -5,19 +5,17 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+public import ReactNitroRendererAppleCxx
+
 /**
  * Represents the JS union `ModifierKey`.
  */
-@_expose(Cxx)
+@frozen
 public enum ModifierKey: Int32, Sendable {
   case `command` = 0
   case `alternate` = 1
   case `control` = 2
   case `shift` = 3
-
-  public static func fromRawValue(_ value: Int32) -> Self {
-    return Self(rawValue: value)!
-  }
 }
 
 public extension ModifierKey {
@@ -54,5 +52,21 @@ public extension ModifierKey {
       case .shift:
         return "shift"
     }
+  }
+}
+
+public extension ModifierKey {
+  /**
+   * Creates a `ModifierKey` from its C++ enum, which has the same raw values.
+   */
+  init(_ cppValue: margelo.nitro.renderer.ModifierKey) {
+    self.init(rawValue: cppValue.rawValue)!
+  }
+
+  /**
+   * Converts this `ModifierKey` to its C++ enum.
+   */
+  func toCpp() -> margelo.nitro.renderer.ModifierKey {
+    return margelo.nitro.renderer.ModifierKey(rawValue: self.rawValue)!
   }
 }

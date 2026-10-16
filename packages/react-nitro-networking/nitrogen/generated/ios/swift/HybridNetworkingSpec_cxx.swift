@@ -82,14 +82,6 @@ public final class HybridNetworkingSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridNetworkingSpec_cxx) -> bridge.std__shared_ptr_HybridNetworkingSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -130,12 +122,12 @@ public final class HybridNetworkingSpec_cxx {
 
   // Static methods
 
-  public class func fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
+  public class func fetch(url: std.string) -> bridge.Result_Promise_std__shared_ptr_HybridResponseSpec__ {
     do {
-      let value = try HybridNetworking.fetch(url: url)
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())
+      let value = try HybridNetworking.fetch(url: String(url))
+      return bridge.Result_Promise_std__shared_ptr_HybridResponseSpec__.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withError(error.toCpp())
+      return bridge.Result_Promise_std__shared_ptr_HybridResponseSpec__.withError(error.toCpp())
     }
   }
 }

@@ -6,35 +6,22 @@
 ///
 
 #include "HybridPerformanceSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::core {
 
   std::string HybridPerformanceSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
 
   double HybridPerformanceSpecSwift::getTimeOrigin() {
-    auto __result = getTimeOrigin_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridPerformanceSpecSwift::getTimeOrigin_Swift() {
     return _swiftPart.getTimeOrigin();
   }
 
   // Methods
 
   double HybridPerformanceSpecSwift::now() {
-    auto __result = now_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridPerformanceSpecSwift::now_Swift() {
     auto __result = _swiftPart.now();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -45,23 +32,18 @@ namespace margelo::nitro::core {
   // Constructor
 
   std::shared_ptr<HybridPerformanceSpec> HybridPerformanceSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridPerformanceSpec>, ReactNitroCore::HybridPerformanceSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroCore::HybridPerformanceSpec_cxx HybridPerformanceSpecSwift::constructor_Swift() {
     auto __result = ReactNitroCore::HybridPerformanceSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(__result.value()).getCxxPart();
   }
 
   const std::shared_ptr<const HybridClass>& HybridPerformanceSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin_Swift);
-      clazz.registerHybridMethod("now", &HybridPerformanceSpecSwift::now_Swift);
-      clazz.registerHybridConstructor(&HybridPerformanceSpecSwift::constructor_Swift);
+      clazz.registerHybridGetter("timeOrigin", &HybridPerformanceSpecSwift::getTimeOrigin);
+      clazz.registerHybridMethod("now", &HybridPerformanceSpecSwift::now);
+      clazz.registerHybridConstructor(&HybridPerformanceSpecSwift::constructor);
     });
     return hybridClass;
   }

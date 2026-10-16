@@ -80,20 +80,11 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __cxxPart = bridge.weakify_std__shared_ptr_HybridLabelSpec_(value)
     return value
   }
-  // C++ uses the accessor for this spec. Keep base upcasts in Swift to avoid
-  // exporting the same imported pointer metadata from two Swift modules.
+  // C++ uses the accessor for this spec, and cannot overload it by return type.
   @_expose(!Cxx)
   public override func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let own: bridge.std__shared_ptr_HybridLabelSpec_ = getCxxPart()
     return bridge.upcast_Label_to_View(own)
-  }
-
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridLabelSpec_cxx) -> bridge.std__shared_ptr_HybridLabelSpec_ {
-    return value.getCxxPart()
   }
 
   /**
@@ -132,13 +123,19 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
-  public final func getText() -> String? {
+  public final func getText() -> bridge.std__optional_std__string_ {
     let value = __implementation.text
-    return value
+    return { (__optional: String?) -> bridge.std__optional_std__string_ in
+      if let __unwrapped = __optional {
+        return bridge.create_std__optional_std__string_(std.string(__unwrapped))
+      } else {
+        return .init()
+      }
+    }(value)
   }
 
-  public final func setText(text: String?) -> Void {
-    __implementation.text = text
+  public final func setText(text: bridge.std__optional_std__string_) -> Void {
+    __implementation.text = bridge.has_value_std__optional_std__string_(text) ? String(bridge.get_std__optional_std__string_(text)) : nil
   }
 
   // Methods
@@ -148,7 +145,7 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   public override class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridLabel()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

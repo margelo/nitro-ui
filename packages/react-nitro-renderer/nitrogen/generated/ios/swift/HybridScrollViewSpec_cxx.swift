@@ -80,20 +80,11 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __cxxPart = bridge.weakify_std__shared_ptr_HybridScrollViewSpec_(value)
     return value
   }
-  // C++ uses the accessor for this spec. Keep base upcasts in Swift to avoid
-  // exporting the same imported pointer metadata from two Swift modules.
+  // C++ uses the accessor for this spec, and cannot overload it by return type.
   @_expose(!Cxx)
   public override func getCxxPart() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let own: bridge.std__shared_ptr_HybridScrollViewSpec_ = getCxxPart()
     return bridge.upcast_ScrollView_to_View(own)
-  }
-
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridScrollViewSpec_cxx) -> bridge.std__shared_ptr_HybridScrollViewSpec_ {
-    return value.getCxxPart()
   }
 
   /**
@@ -139,7 +130,7 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
   public override class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridScrollView()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

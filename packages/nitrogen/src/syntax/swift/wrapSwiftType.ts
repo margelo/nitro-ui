@@ -1,5 +1,7 @@
-import { SwiftPointerType } from './types/SwiftPointerType.js'
 import { SwiftResultType } from './types/SwiftResultType.js'
+import { SwiftRetainedPointerType } from './types/SwiftRetainedPointerType.js'
+import { SwiftVariantWrapperType } from './types/SwiftVariantWrapperType.js'
+import { SwiftIndirectType } from './types/SwiftIndirectType.js'
 import { ArrayType } from '../types/ArrayType.js'
 import { CallbackType } from '../types/CallbackType.js'
 import { EnumType } from '../types/EnumType.js'
@@ -29,7 +31,9 @@ import type { SwiftType } from './types/SwiftType.js'
 
 export function wrapSwiftType(type: Type): SwiftType {
   if (type instanceof SwiftResultType) return type
-  if (type instanceof SwiftPointerType) return type
+  if (type instanceof SwiftRetainedPointerType) return type
+  if (type instanceof SwiftVariantWrapperType) return type
+  if (type instanceof SwiftIndirectType) return type
   if (type instanceof NamedWrappingType) return wrapSwiftType(type.type)
   switch (type.kind) {
     case 'number':

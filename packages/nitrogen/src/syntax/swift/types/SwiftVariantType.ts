@@ -4,11 +4,13 @@ import type { SourceFile } from '../../SourceFile.js'
 import { VariantType } from '../../types/VariantType.js'
 import { createSwiftVariant } from '../SwiftVariant.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
-import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
+import { escapeCppName } from '../../helpers.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { indent } from '../../../utils.js'
+import { getSwiftBridgeImports } from '../getSwiftImports.js'
 import type { SwiftType } from './SwiftType.js'
+import { SwiftVariantWrapperType } from './SwiftVariantWrapperType.js'
 
 export class SwiftVariantType extends VariantType implements SwiftType {
   override readonly variants: SwiftType[]
@@ -19,9 +21,15 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     this.variants = variants
   }
 
+  /** The Swift enum of this variant. */
   get name(): string {
     return this.type.getAliasName('swift')
   }
+  /** The `swift_bridge` struct that wraps the `std::variant`. */
+  get specializationName(): string {
+    return escapeCppName(this.getCode('c++', { context: 'value' }))
+  }
+
   override getExtraFiles(): SourceFile[] {
     return [
       ...this.variants.flatMap((v) => v.getExtraFiles()),
@@ -29,42 +37,92 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     ]
   }
 
-  get isReferenceType(): boolean {
-    return false
+  toSwift(cppValue: string): string {
+    return this.exposedType.toSwift(
+      `bridge.${this.specializationName}(${cppValue})`
+    )
   }
-
-  readonly canImportFromCpp = false
-  readonly needsSwiftConversion = true
-  readonly requiresExplicitSwiftTarget = true
-  fromSwift(value: string): string {
-    return `${this.name}_cxx(${value})`
+  fromSwift(swiftValue: string): string {
+    const swiftToCppWrapperCode = this.exposedType.fromSwift(swiftValue)
+    return `bridge.unwrap_${this.specializationName}(${swiftToCppWrapperCode})`
   }
-  toSwift(value: string): string {
-    return `${value}.value`
+  get exposedType(): SwiftType {
+    return new SwiftVariantWrapperType(this)
   }
-
-  get moduleName(): string {
-    return NitroConfig.current.getIosModuleName()
-  }
-  get forwardDeclaration(): string {
-    return getForwardDeclaration('class', `${this.name}_cxx`, this.moduleName)
+  get isCppTriviallyCopyable(): boolean {
+    return this.variants.every((v) => v.isCppTriviallyCopyable)
   }
 
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
-      case 'c++': {
-        const type = `${this.moduleName}::${this.name}_cxx`
-        return options.context === 'parameter' ? `const ${type}&` : type
-      }
       case 'swift':
-        return `${this.name}_cxx`
+        // The raw std::variant, which Swift can hold and pass but not inspect.
+        return `bridge.${this.specializationName}.Variant`
       default:
         return super.getCode(language, options)
     }
   }
 
   get requiredCppHelpers(): CppHelper[] {
-    return this.variants.flatMap((v) => v.requiredCppHelpers)
+    const name = this.specializationName
+    const variantType = this.getCode('c++', { context: 'value' })
+    const getters = this.variants.map((variant, index) => {
+      const type = variant.getCode('c++', { context: 'return' })
+      return `
+inline ${type} get_${index}() const noexcept {
+  return std::get<${index}>(variant);
+}
+`.trim()
+    })
+    // `return value;` cannot convert to the wrapper, so construct it explicitly.
+    const factories = this.variants.map((variant) => {
+      const type = variant.getCode('c++', { context: 'value' })
+      return `
+inline ${name} create_${name}(${type} value) noexcept {
+  return ${name}(std::move(value));
+}
+`.trim()
+    })
+    const wrapperCode = `
+/**
+ * Wraps \`${variantType}\`, which Swift cannot inspect or use at the top level of
+ * \`@_expose(Cxx)\` signatures (https://github.com/swiftlang/swift/issues/75865).
+ * Swift passes trivially copyable values to and from -Swift.h in registers with a
+ * mismatched layout. The user-provided copy constructor and destructor make Swift
+ * pass the wrapper indirectly instead.
+ */
+struct ${name} final {
+  using Variant = ${variantType};
+  Variant variant;
+  ${name}(Variant variant): variant(std::move(variant)) { }
+  ${name}(const ${name}& other): variant(other.variant) { }
+  ${name}(${name}&& other): variant(std::move(other.variant)) { }
+  ~${name}() { }
+  operator Variant() const & noexcept {
+    return variant;
+  }
+  operator Variant() && noexcept {
+    return std::move(variant);
+  }
+  inline size_t index() const noexcept {
+    return variant.index();
+  }
+  ${indent(getters.join('\n'), '  ')}
+};
+${factories.join('\n')}
+inline ${name}::Variant unwrap_${name}(${name} wrapper) noexcept {
+  return std::move(wrapper.variant);
+}
+`.trim()
+    return [
+      ...this.variants.flatMap((v) => v.requiredCppHelpers),
+      {
+        header: {
+          code: wrapperCode,
+          requiredImports: this.getRequiredImports('c++', 'declaration'),
+        },
+      },
+    ]
   }
 
   override getRequiredImports(
@@ -79,27 +137,13 @@ export class SwiftVariantType extends VariantType implements SwiftType {
             v.getRequiredImports(language, context)
           ),
           {
-            language,
-            declaration: { forwardDeclaration: this.forwardDeclaration },
+            language: language,
+            declaration: { name: 'variant', space: 'system' },
           }
         )
-        if (context === 'implementation') {
-          imports.push(
-            {
-              language,
-              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-            },
-            {
-              language,
-              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
-            }
-          )
-        }
         break
       case 'swift':
-        break
-      case 'kotlin':
-        imports.push(...super.getRequiredImports(language))
+        imports.push(...getSwiftBridgeImports())
         break
     }
     return imports

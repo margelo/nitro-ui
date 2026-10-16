@@ -82,14 +82,6 @@ public final class HybridApplicationSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridApplicationSpec_cxx) -> bridge.std__shared_ptr_HybridApplicationSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -130,7 +122,7 @@ public final class HybridApplicationSpec_cxx {
 
   // Static methods
 
-  public class func registerRoot(onSceneCreated: margelo.nitro.renderer.swift_bridge.Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx) -> bridge.Result_void {
+  public class func registerRoot(onSceneCreated: bridge.Callback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_) -> bridge.Result_void {
     do {
       try HybridApplication.registerRoot(onSceneCreated: onSceneCreated)
       return bridge.Result_void.withValue()

@@ -7,27 +7,19 @@
 #pragma once
 
 #include <NitroModulesCxx/Callback.hpp>
-// Forward declaration of `HybridAnimationFrameSchedulerSpec_cxx` to properly resolve imports.
-namespace ReactNitroCore { class HybridAnimationFrameSchedulerSpec_cxx; }
-#include <NitroModulesAppleCxx/Result.hpp>
-namespace swift { class String; }
-// Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
-namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
-// Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
-namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
-// Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
-namespace ReactNitroCore { class HybridTimersSpec_cxx; }
-#include <NitroModulesCxx/Promise.hpp>
 #include <memory>
 // Forward declaration of `HybridAnimationFrameSchedulerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpec; }
-#include <NitroModulesCxx/NitroDefines.hpp>
+#include <NitroModulesAppleCxx/Result.hpp>
+#include <string>
 // Forward declaration of `HybridLoggerSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridLoggerSpec; }
 // Forward declaration of `HybridPerformanceSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridPerformanceSpec; }
 // Forward declaration of `HybridTimersSpec` to properly resolve imports.
 namespace margelo::nitro::core { class HybridTimersSpec; }
+#include <NitroModulesCxx/Promise.hpp>
+#include <NitroModulesCxx/NitroDefines.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
   using Promise_void = Promise<void>;
@@ -36,6 +28,8 @@ namespace margelo::nitro::core::swift_bridge {
   using Result_void = Result<void, margelo::nitro::core::swift_bridge::ResultTag>;
   using Callback_void_double = Callback<void(double)>;
   Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Promise<void> callAsync_Callback_void_double(const Callback_void_double& callback, double param0);
+  void callAndForget_Callback_void_double(const Callback_void_double& callback, double param0);
   Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(double param0)> closure);
   using std__shared_ptr_HybridAnimationFrameSchedulerSpec_ = std::shared_ptr<HybridAnimationFrameSchedulerSpec>;
   using std__weak_ptr_HybridAnimationFrameSchedulerSpec_ = std::weak_ptr<HybridAnimationFrameSchedulerSpec>;
@@ -56,6 +50,8 @@ namespace margelo::nitro::core::swift_bridge {
   void* NON_NULL get_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value);
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Promise<void> callAsync_Callback_void(const Callback_void& callback);
+  void callAndForget_Callback_void(const Callback_void& callback);
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure);
   using std__shared_ptr_HybridTimersSpec_ = std::shared_ptr<HybridTimersSpec>;
   using std__weak_ptr_HybridTimersSpec_ = std::weak_ptr<HybridTimersSpec>;

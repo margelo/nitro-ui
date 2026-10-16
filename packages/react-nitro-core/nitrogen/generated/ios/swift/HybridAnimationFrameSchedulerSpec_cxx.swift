@@ -82,14 +82,6 @@ public final class HybridAnimationFrameSchedulerSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridAnimationFrameSchedulerSpec_cxx) -> bridge.std__shared_ptr_HybridAnimationFrameSchedulerSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -128,10 +120,10 @@ public final class HybridAnimationFrameSchedulerSpec_cxx {
 
   // Methods
 
-  public final func requestAnimationFrame(callback: margelo.nitro.core.swift_bridge.Callback_void_double) -> bridge.Result_double {
+  public final func requestAnimationFrame(callback: bridge.Callback_void_double) -> bridge.Result_double {
     do {
       let value = try __implementation.requestAnimationFrame(callback: callback)
-      return bridge.Result_double.withValue(value)
+      return bridge.Result_double.withValue(consuming: value)
     } catch {
       return bridge.Result_double.withError(error.toCpp())
     }
@@ -151,7 +143,7 @@ public final class HybridAnimationFrameSchedulerSpec_cxx {
   public class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridAnimationFrameScheduler()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

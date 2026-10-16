@@ -6,98 +6,50 @@
 ///
 
 #include "HybridResponseSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::networking {
 
   std::string HybridResponseSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
 
   std::unordered_map<std::string, std::string> HybridResponseSpecSwift::getHeaders() {
-    auto __result = getHeaders_Swift();
-    return SwiftConverter<std::unordered_map<std::string, std::string>, ReactNitroNetworking::Record_swift__String_swift__String>::fromSwift(__result);
-  }
-
-  ReactNitroNetworking::Record_swift__String_swift__String HybridResponseSpecSwift::getHeaders_Swift() {
     return _swiftPart.getHeaders();
   }
 
   double HybridResponseSpecSwift::getStatus() {
-    auto __result = getStatus_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridResponseSpecSwift::getStatus_Swift() {
     return _swiftPart.getStatus();
   }
 
   bool HybridResponseSpecSwift::getOk() {
-    auto __result = getOk_Swift();
-    return SwiftConverter<bool, bool>::fromSwift(__result);
-  }
-
-  bool HybridResponseSpecSwift::getOk_Swift() {
     return _swiftPart.getOk();
   }
 
   std::string HybridResponseSpecSwift::getStatusText() {
-    auto __result = getStatusText_Swift();
-    return SwiftConverter<std::string, swift::String>::fromSwift(__result);
-  }
-
-  swift::String HybridResponseSpecSwift::getStatusText_Swift() {
     return _swiftPart.getStatusText();
   }
 
   std::string HybridResponseSpecSwift::getUrl() {
-    auto __result = getUrl_Swift();
-    return SwiftConverter<std::string, swift::String>::fromSwift(__result);
-  }
-
-  swift::String HybridResponseSpecSwift::getUrl_Swift() {
     return _swiftPart.getUrl();
   }
 
   bool HybridResponseSpecSwift::getRedirected() {
-    auto __result = getRedirected_Swift();
-    return SwiftConverter<bool, bool>::fromSwift(__result);
-  }
-
-  bool HybridResponseSpecSwift::getRedirected_Swift() {
     return _swiftPart.getRedirected();
   }
 
   ResponseType HybridResponseSpecSwift::getType() {
-    auto __result = getType_Swift();
-    return SwiftConverter<margelo::nitro::networking::ResponseType, ReactNitroNetworking::ResponseType>::fromSwift(__result);
-  }
-
-  ReactNitroNetworking::ResponseType HybridResponseSpecSwift::getType_Swift() {
     return _swiftPart.getType();
   }
 
   bool HybridResponseSpecSwift::getBodyUsed() {
-    auto __result = getBodyUsed_Swift();
-    return SwiftConverter<bool, bool>::fromSwift(__result);
-  }
-
-  bool HybridResponseSpecSwift::getBodyUsed_Swift() {
     return _swiftPart.getBodyUsed();
   }
 
   // Methods
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer() {
-    auto __result = arrayBuffer_Swift();
-    return SwiftConverter<Promise<ArrayBuffer>, Promise<ArrayBuffer>>::fromSwift(__result);
-  }
-
-  Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer_Swift() {
     auto __result = _swiftPart.arrayBuffer();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -106,11 +58,6 @@ namespace margelo::nitro::networking {
   }
 
   Promise<AnyJSON> HybridResponseSpecSwift::json() {
-    auto __result = json_Swift();
-    return SwiftConverter<Promise<AnyJSON>, Promise<AnyJSON>>::fromSwift(__result);
-  }
-
-  Promise<AnyJSON> HybridResponseSpecSwift::json_Swift() {
     auto __result = _swiftPart.json();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -119,11 +66,6 @@ namespace margelo::nitro::networking {
   }
 
   Promise<std::string> HybridResponseSpecSwift::text() {
-    auto __result = text_Swift();
-    return SwiftConverter<Promise<std::string>, Promise<swift::String>>::fromSwift(__result);
-  }
-
-  Promise<swift::String> HybridResponseSpecSwift::text_Swift() {
     auto __result = _swiftPart.text();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -133,17 +75,17 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const HybridClass>& HybridResponseSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders_Swift);
-      clazz.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus_Swift);
-      clazz.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk_Swift);
-      clazz.registerHybridGetter("statusText", &HybridResponseSpecSwift::getStatusText_Swift);
-      clazz.registerHybridGetter("url", &HybridResponseSpecSwift::getUrl_Swift);
-      clazz.registerHybridGetter("redirected", &HybridResponseSpecSwift::getRedirected_Swift);
-      clazz.registerHybridGetter("type", &HybridResponseSpecSwift::getType_Swift);
-      clazz.registerHybridGetter("bodyUsed", &HybridResponseSpecSwift::getBodyUsed_Swift);
-      clazz.registerHybridMethod("arrayBuffer", &HybridResponseSpecSwift::arrayBuffer_Swift);
-      clazz.registerHybridMethod("json", &HybridResponseSpecSwift::json_Swift);
-      clazz.registerHybridMethod("text", &HybridResponseSpecSwift::text_Swift);
+      clazz.registerHybridGetter("headers", &HybridResponseSpecSwift::getHeaders);
+      clazz.registerHybridGetter("status", &HybridResponseSpecSwift::getStatus);
+      clazz.registerHybridGetter("ok", &HybridResponseSpecSwift::getOk);
+      clazz.registerHybridGetter("statusText", &HybridResponseSpecSwift::getStatusText);
+      clazz.registerHybridGetter("url", &HybridResponseSpecSwift::getUrl);
+      clazz.registerHybridGetter("redirected", &HybridResponseSpecSwift::getRedirected);
+      clazz.registerHybridGetter("type", &HybridResponseSpecSwift::getType);
+      clazz.registerHybridGetter("bodyUsed", &HybridResponseSpecSwift::getBodyUsed);
+      clazz.registerHybridMethod("arrayBuffer", &HybridResponseSpecSwift::arrayBuffer);
+      clazz.registerHybridMethod("json", &HybridResponseSpecSwift::json);
+      clazz.registerHybridMethod("text", &HybridResponseSpecSwift::text);
     });
     return hybridClass;
   }

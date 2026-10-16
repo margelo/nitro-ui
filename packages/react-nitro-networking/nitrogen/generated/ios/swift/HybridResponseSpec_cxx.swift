@@ -82,14 +82,6 @@ public final class HybridResponseSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridResponseSpec_cxx) -> bridge.std__shared_ptr_HybridResponseSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -126,9 +118,15 @@ public final class HybridResponseSpec_cxx {
 
   // Properties
 
-  public final func getHeaders() -> Record_swift__String_swift__String {
+  public final func getHeaders() -> bridge.std__unordered_map_std__string__std__string_ {
     let value = __implementation.headers
-    return Record_swift__String_swift__String(value)
+    return { (__dictionary: Dictionary<String, String>) -> bridge.std__unordered_map_std__string__std__string_ in
+      var __map = bridge.create_std__unordered_map_std__string__std__string_(__dictionary.count)
+      for (__key, __value) in __dictionary {
+        bridge.emplace_std__unordered_map_std__string__std__string_(&__map, std.string(__key), std.string(__value))
+      }
+      return __map
+    }(value)
   }
 
   public final func getStatus() -> Double {
@@ -141,14 +139,14 @@ public final class HybridResponseSpec_cxx {
     return value
   }
 
-  public final func getStatusText() -> String {
+  public final func getStatusText() -> std.string {
     let value = __implementation.statusText
-    return value
+    return std.string(value)
   }
 
-  public final func getUrl() -> String {
+  public final func getUrl() -> std.string {
     let value = __implementation.url
-    return value
+    return std.string(value)
   }
 
   public final func getRedirected() -> Bool {
@@ -156,9 +154,9 @@ public final class HybridResponseSpec_cxx {
     return value
   }
 
-  public final func getType() -> ResponseType {
+  public final func getType() -> margelo.nitro.networking.ResponseType {
     let value = __implementation.type
-    return value
+    return value.toCpp()
   }
 
   public final func getBodyUsed() -> Bool {
@@ -171,7 +169,7 @@ public final class HybridResponseSpec_cxx {
   public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer_ {
     do {
       let value = try __implementation.arrayBuffer()
-      return bridge.Result_Promise_ArrayBuffer_.withValue(value.toCpp())
+      return bridge.Result_Promise_ArrayBuffer_.withValue(consuming: value.toCpp())
     } catch {
       return bridge.Result_Promise_ArrayBuffer_.withError(error.toCpp())
     }
@@ -180,18 +178,18 @@ public final class HybridResponseSpec_cxx {
   public final func json() -> bridge.Result_Promise_AnyJSON_ {
     do {
       let value = try __implementation.json()
-      return bridge.Result_Promise_AnyJSON_.withValue(value.toCpp())
+      return bridge.Result_Promise_AnyJSON_.withValue(consuming: value.toCpp())
     } catch {
       return bridge.Result_Promise_AnyJSON_.withError(error.toCpp())
     }
   }
 
-  public final func text() -> bridge.Result_Promise_swift__String_ {
+  public final func text() -> bridge.Result_Promise_std__string_ {
     do {
       let value = try __implementation.text()
-      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
+      return bridge.Result_Promise_std__string_.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
+      return bridge.Result_Promise_std__string_.withError(error.toCpp())
     }
   }
 }

@@ -200,6 +200,21 @@ function getHybridObjectSpec(
           `${name}: Base ${base.name} uses ${base.language} on ${platform}, but this spec uses ${language}.`
         )
       }
+      switch (language) {
+        case 'swift': {
+          const baseModuleName = base.config.getIosModuleName()
+          if (baseModuleName !== config.getIosModuleName()) {
+            // TODO: Allow this once https://github.com/swiftlang/swift/issues/93318 is fixed.
+            throw new Error(
+              `${name} extends ${base.name} from ${baseModuleName}. Swift HybridObjects cannot inherit Swift HybridObjects from another Nitro module yet, because both modules' generated -Swift.h headers would define the same C++ type traits (https://github.com/swiftlang/swift/issues/93318).`
+            )
+          }
+          break
+        }
+        case 'c++':
+        case 'kotlin':
+          break
+      }
       if (base.constructor != null && constructorDeclaration == null) {
         // TypeScript would let JavaScript construct this class with the base's constructor.
         throw new Error(
@@ -276,7 +291,6 @@ function getHybridObjectSpec(
     switch (spec.language) {
       case 'swift':
         constructorMethodNames.add('constructor')
-        constructorMethodNames.add('constructor_Swift')
         methodNames.push(...getInstanceMethodNames(spec))
         break
       case 'c++':

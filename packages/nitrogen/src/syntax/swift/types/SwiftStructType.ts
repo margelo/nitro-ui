@@ -6,8 +6,9 @@ import { createSwiftStructBridge } from '../SwiftStruct.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { getSwiftBridgeImports } from '../getSwiftImports.js'
+import { boxIfNeeded } from './SwiftIndirectType.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftNamedType } from './SwiftNamedType.js'
 
@@ -32,35 +33,23 @@ export class SwiftStructType extends StructType implements SwiftType {
     ]
   }
 
-  get isReferenceType(): boolean {
-    return false
+  toSwift(cppValue: string): string {
+    return `${this.name}(${cppValue})`
   }
-
-  readonly canImportFromCpp = false
-  readonly needsSwiftConversion = false
-  readonly requiresExplicitSwiftTarget = false
-  fromSwift(value: string): string {
-    return value
+  fromSwift(swiftValue: string): string {
+    return `${swiftValue}.toCpp()`
   }
-  toSwift(value: string): string {
-    return value
+  get exposedType(): SwiftType {
+    return boxIfNeeded(this)
   }
-
-  get moduleName(): string {
-    return NitroConfig.current.getIosModuleName()
-  }
-  get forwardDeclaration(): string {
-    return getForwardDeclaration('class', this.name, this.moduleName)
+  get isCppTriviallyCopyable(): boolean {
+    return this.properties.every((p) => p.isCppTriviallyCopyable)
   }
 
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
-      case 'c++': {
-        const type = `${this.moduleName}::${this.name}`
-        return options.context === 'parameter' ? `const ${type}&` : type
-      }
       case 'swift':
-        return this.name
+        return NitroConfig.current.getCxxNamespace('swift', this.name)
       default:
         return super.getCode(language, options)
     }
@@ -81,27 +70,11 @@ export class SwiftStructType extends StructType implements SwiftType {
           ...this.properties.flatMap((p) =>
             p.getRequiredImports(language, context)
           ),
-          {
-            language,
-            declaration: { forwardDeclaration: this.forwardDeclaration },
-          }
+          ...super.getRequiredImports(language)
         )
-        if (context === 'implementation') {
-          imports.push(
-            {
-              language,
-              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-            },
-            {
-              language,
-              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
-            }
-          )
-        }
         break
       case 'swift':
-      case 'kotlin':
-        imports.push(...super.getRequiredImports(language))
+        imports.push(...getSwiftBridgeImports())
         break
     }
     return imports

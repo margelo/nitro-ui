@@ -41,6 +41,7 @@
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Null.hpp>
+#include <NitroModulesCxx/NumberUtils.hpp>
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>

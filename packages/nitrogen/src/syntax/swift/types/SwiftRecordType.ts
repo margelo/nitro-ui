@@ -2,12 +2,12 @@ import type { GetCodeOptions } from '../../types/Type.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import type { SourceFile } from '../../SourceFile.js'
 import { RecordType } from '../../types/RecordType.js'
-import { createSwiftRecordBridge } from '../SwiftRecord.js'
 import { wrapSwiftType } from '../wrapSwiftType.js'
-import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
+import { escapeCppName } from '../../helpers.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { indent } from '../../../utils.js'
+import { getSwiftBridgeImports } from '../getSwiftImports.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftRecordType extends RecordType implements SwiftType {
@@ -22,58 +22,91 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     this.valueType = valueType
   }
 
-  get name(): string {
-    return this.specializationName
-  }
-  readonly requiresExplicitSwiftTarget = true
-
-  get needsSwiftConversion(): boolean {
-    return true
-  }
-  fromSwift(value: string): string {
-    return `${this.name}(${value})`
-  }
-  toSwift(value: string): string {
-    return `${value}.dictionary`
+  /** The `swift_bridge` alias of the `std::unordered_map`. */
+  override get specializationName(): string {
+    return escapeCppName(this.getCode('c++', { context: 'value' }))
   }
 
-  override getExtraFiles(): SourceFile[] {
-    return [
-      ...this.keyType.getExtraFiles(),
-      ...this.valueType.getExtraFiles(),
-      ...createSwiftRecordBridge(this),
-    ]
+  toSwift(cppValue: string): string {
+    const swiftDictionaryType = this.type.getCode('swift', { context: 'value' })
+    const cppMapType = this.getCode('swift', { context: 'value' })
+    const cppToSwiftKeyCode = this.keyType.toSwift('__entry.first')
+    const cppToSwiftValueCode = this.valueType.toSwift('__entry.second')
+    // Swift can only iterate C++ maps with for-in from iOS/macOS 27 on.
+    // updateValue keeps nil values that a subscript assignment would remove.
+    return `
+{ (__map: ${cppMapType}) -> ${swiftDictionaryType} in
+  var __dictionary = ${swiftDictionaryType}(minimumCapacity: __map.size())
+  __map.forEach({ __entry in
+    __dictionary.updateValue(${indent(cppToSwiftValueCode, '    ')}, forKey: ${indent(cppToSwiftKeyCode, '    ')})
+  })
+  return __dictionary
+}(${cppValue})
+`.trim()
   }
-
-  get isReferenceType(): boolean {
-    return false
+  fromSwift(swiftValue: string): string {
+    const alias = this.specializationName
+    const swiftDictionaryType = this.type.getCode('swift', { context: 'value' })
+    const cppMapType = this.getCode('swift', { context: 'value' })
+    const swiftToCppKeyCode = this.keyType.fromSwift('__key')
+    const swiftToCppValueCode = this.valueType.fromSwift('__value')
+    return `
+{ (__dictionary: ${swiftDictionaryType}) -> ${cppMapType} in
+  var __map = bridge.create_${alias}(__dictionary.count)
+  for (__key, __value) in __dictionary {
+    bridge.emplace_${alias}(&__map, ${indent(swiftToCppKeyCode, '    ')}, ${indent(swiftToCppValueCode, '    ')})
   }
-
-  readonly canImportFromCpp = false
-  get moduleName(): string {
-    return NitroConfig.current.getIosModuleName()
+  return __map
+}(${swiftValue})
+`.trim()
   }
-  get forwardDeclaration(): string {
-    return getForwardDeclaration('class', this.name, this.moduleName)
+  get exposedType(): SwiftType {
+    return this
   }
+  readonly isCppTriviallyCopyable = false
 
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
-      case 'c++': {
-        const type = `${this.moduleName}::${this.name}`
-        return options.context === 'parameter' ? `const ${type}&` : type
-      }
       case 'swift':
-        return this.name
+        return `bridge.${this.specializationName}`
       default:
         return super.getCode(language, options)
     }
   }
 
+  override getExtraFiles(): SourceFile[] {
+    return [...this.keyType.getExtraFiles(), ...this.valueType.getExtraFiles()]
+  }
+
   get requiredCppHelpers(): CppHelper[] {
+    const alias = this.specializationName
+    const mapType = this.getCode('c++', { context: 'value' })
+    const keyType = this.keyType.getCode('c++', { context: 'value' })
+    const valueType = this.valueType.getCode('c++', { context: 'value' })
+    // Swift inserts through emplace_ instead of the map's subscript. The subscript
+    // needs the CxxPair conformance of the map's std::pair, whose synthesized
+    // `first` setter every Swift file using it emits again, so linking the module
+    // fails with duplicate symbols.
+    const mapHelpersCode = `
+using ${alias} = ${mapType};
+inline ${alias} create_${alias}(size_t size) noexcept {
+  ${alias} map;
+  map.reserve(size);
+  return map;
+}
+inline void emplace_${alias}(${alias}& map, ${keyType} key, ${valueType} value) noexcept {
+  map.emplace(std::move(key), std::move(value));
+}
+`.trim()
     return [
       ...this.keyType.requiredCppHelpers,
       ...this.valueType.requiredCppHelpers,
+      {
+        header: {
+          code: mapHelpersCode,
+          requiredImports: this.getRequiredImports('c++', 'declaration'),
+        },
+      },
     ]
   }
 
@@ -88,27 +121,13 @@ export class SwiftRecordType extends RecordType implements SwiftType {
           ...this.keyType.getRequiredImports(language, context),
           ...this.valueType.getRequiredImports(language, context),
           {
-            language,
-            declaration: { forwardDeclaration: this.forwardDeclaration },
+            language: language,
+            declaration: { name: 'unordered_map', space: 'system' },
           }
         )
-        if (context === 'implementation') {
-          imports.push(
-            {
-              language,
-              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-            },
-            {
-              language,
-              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
-            }
-          )
-        }
         break
       case 'swift':
-        break
-      case 'kotlin':
-        imports.push(...super.getRequiredImports(language))
+        imports.push(...getSwiftBridgeImports())
         break
     }
     return imports

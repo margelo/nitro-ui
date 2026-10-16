@@ -5,19 +5,17 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+public import ReactNitroRendererAppleCxx
+
 /**
  * Represents the JS union `Corner`.
  */
-@_expose(Cxx)
+@frozen
 public enum Corner: Int32, Sendable {
   case `topleft` = 0
   case `topright` = 1
   case `bottomleft` = 2
   case `bottomright` = 3
-
-  public static func fromRawValue(_ value: Int32) -> Self {
-    return Self(rawValue: value)!
-  }
 }
 
 public extension Corner {
@@ -54,5 +52,21 @@ public extension Corner {
       case .bottomright:
         return "bottomRight"
     }
+  }
+}
+
+public extension Corner {
+  /**
+   * Creates a `Corner` from its C++ enum, which has the same raw values.
+   */
+  init(_ cppValue: margelo.nitro.renderer.Corner) {
+    self.init(rawValue: cppValue.rawValue)!
+  }
+
+  /**
+   * Converts this `Corner` to its C++ enum.
+   */
+  func toCpp() -> margelo.nitro.renderer.Corner {
+    return margelo.nitro.renderer.Corner(rawValue: self.rawValue)!
   }
 }

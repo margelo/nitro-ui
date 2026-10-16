@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+public import ReactNitroRendererAppleCxx
 internal import NitroModulesAppleSwift
 internal import CxxStdlib
 
-@_expose(Cxx)
 public struct Frame {
   public let x: Double
   public let y: Double
@@ -21,29 +21,32 @@ public struct Frame {
     self.width = width
     self.height = height
   }
+}
 
-  @_spi(NitroCxx)
-  public static func init_cxx(_ x: Double, _ y: Double, _ width: Double, _ height: Double) -> Self {
-    return Self(x: x, y: y, width: width, height: height)
+public extension Frame {
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
+
+  /**
+   * Creates a `Frame` from its C++ struct.
+   */
+  init(_ cppValue: margelo.nitro.renderer.Frame) {
+    self.init(
+      x: cppValue.__x,
+      y: cppValue.__y,
+      width: cppValue.__width,
+      height: cppValue.__height
+    )
   }
 
-  @_spi(NitroCxx)
-  public borrowing func getX_cxx() -> Double {
-    return self.x
-  }
-
-  @_spi(NitroCxx)
-  public borrowing func getY_cxx() -> Double {
-    return self.y
-  }
-
-  @_spi(NitroCxx)
-  public borrowing func getWidth_cxx() -> Double {
-    return self.width
-  }
-
-  @_spi(NitroCxx)
-  public borrowing func getHeight_cxx() -> Double {
-    return self.height
+  /**
+   * Converts this `Frame` to its C++ struct.
+   */
+  func toCpp() -> margelo.nitro.renderer.Frame {
+    return margelo.nitro.renderer.Frame(
+      self.x,
+      self.y,
+      self.width,
+      self.height
+    )
   }
 }

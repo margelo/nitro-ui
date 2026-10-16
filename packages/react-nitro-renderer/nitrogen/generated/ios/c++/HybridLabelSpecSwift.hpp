@@ -19,8 +19,8 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridLabelSpec_cxx.swift.
    *
-   * HybridLabelSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridLabelSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridLabelSpec directly to simplify this structure.
@@ -60,13 +60,10 @@ namespace margelo::nitro::renderer {
 
     // Properties
     std::optional<std::string> getText() override;
-    swift::Optional<swift::String> getText_Swift();
     void setText(const std::optional<std::string>& text) override;
-    void setText_Swift(const swift::Optional<swift::String>& text);
     // Methods
     // Constructor
     static std::shared_ptr<HybridLabelSpec> constructor();
-    static ReactNitroRenderer::HybridLabelSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

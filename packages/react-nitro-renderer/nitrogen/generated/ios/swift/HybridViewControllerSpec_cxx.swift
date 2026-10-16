@@ -82,14 +82,6 @@ public final class HybridViewControllerSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridViewControllerSpec_cxx) -> bridge.std__shared_ptr_HybridViewControllerSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -126,23 +118,23 @@ public final class HybridViewControllerSpec_cxx {
 
   // Properties
 
-  public final func getView() -> HybridViewSpec_cxx {
+  public final func getView() -> bridge.std__shared_ptr_HybridViewSpec_ {
     let value = __implementation.view
-    return value.getCxxWrapper()
+    return value.getCxxWrapper().getCxxPart()
   }
 
   // Methods
 
-  public final func present(other: HybridViewControllerSpec_cxx, animated: Bool, completion: margelo.nitro.renderer.swift_bridge.Callback_void) -> bridge.Result_void {
+  public final func present(other: bridge.std__shared_ptr_HybridViewControllerSpec_, animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void {
     do {
-      try __implementation.present(other: other.getHybridViewControllerSpec(), animated: animated, completion: completion)
+      try __implementation.present(other: HybridViewControllerSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridViewControllerSpec_(other)).getHybridViewControllerSpec(), animated: animated, completion: completion)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func dismiss(animated: Bool, completion: margelo.nitro.renderer.swift_bridge.Callback_void) -> bridge.Result_void {
+  public final func dismiss(animated: Bool, completion: bridge.Callback_void) -> bridge.Result_void {
     do {
       try __implementation.dismiss(animated: animated, completion: completion)
       return bridge.Result_void.withValue()
@@ -160,13 +152,14 @@ public final class HybridViewControllerSpec_cxx {
     }
   }
 
-  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnKeyPressedListener(key: std.string, modifiers: bridge.std__vector_ModifierKey_, onPress: bridge.Callback_void) -> bridge.Result_ListenerSubscription {
     do {
-      let value = try __implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
-      return bridge.Result_void.withValue()
+      let value = try __implementation.addOnKeyPressedListener(key: String(key), modifiers: modifiers.map({ __item in
+        ModifierKey(__item)
+      }), onPress: onPress)
+      return bridge.Result_ListenerSubscription.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_void.withError(error.toCpp())
+      return bridge.Result_ListenerSubscription.withError(error.toCpp())
     }
   }
 
@@ -175,7 +168,7 @@ public final class HybridViewControllerSpec_cxx {
   public class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridViewController()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

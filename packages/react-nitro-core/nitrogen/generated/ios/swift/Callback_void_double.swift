@@ -24,10 +24,10 @@ extension Callback_void_double: Callback {
     }
   }
   public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
-    return __callAsync(arguments)
+    return bridge.callAsync_Callback_void_double(self, arguments)
   }
   public borrowing func callAndForget(_ arguments: Arguments) {
-    __callAndForget(arguments)
+    bridge.callAndForget_Callback_void_double(self, arguments)
   }
   public init(_ closure: @escaping (Double) throws -> Return) {
     self = bridge.create_Callback_void_double(.init { (param0: Double) -> bridge.Result_void in

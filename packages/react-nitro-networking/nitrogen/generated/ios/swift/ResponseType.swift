@@ -5,10 +5,12 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+public import ReactNitroNetworkingAppleCxx
+
 /**
  * Represents the JS union `ResponseType`.
  */
-@_expose(Cxx)
+@frozen
 public enum ResponseType: Int32, Sendable {
   case `basic` = 0
   case `cors` = 1
@@ -16,10 +18,6 @@ public enum ResponseType: Int32, Sendable {
   case `error` = 3
   case `opaque` = 4
   case `opaqueredirect` = 5
-
-  public static func fromRawValue(_ value: Int32) -> Self {
-    return Self(rawValue: value)!
-  }
 }
 
 public extension ResponseType {
@@ -64,5 +62,21 @@ public extension ResponseType {
       case .opaqueredirect:
         return "opaqueredirect"
     }
+  }
+}
+
+public extension ResponseType {
+  /**
+   * Creates a `ResponseType` from its C++ enum, which has the same raw values.
+   */
+  init(_ cppValue: margelo.nitro.networking.ResponseType) {
+    self.init(rawValue: cppValue.rawValue)!
+  }
+
+  /**
+   * Converts this `ResponseType` to its C++ enum.
+   */
+  func toCpp() -> margelo.nitro.networking.ResponseType {
+    return margelo.nitro.networking.ResponseType(rawValue: self.rawValue)!
   }
 }

@@ -6,6 +6,8 @@
 ///
 
 public import NitroModulesAppleSwift
+public import ReactNitroNetworkingAppleCxx
+internal import CxxStdlib
 
 /**
  * A Swift enum with associated values representing a Variant/Union type.
@@ -29,41 +31,32 @@ public extension Variant_ArrayBuffer_String {
   }
 }
 
-// Raw Swift storage keeps associated values containing imported C++ types exportable.
-@_expose(Cxx)
-public struct Variant_ArrayBuffer_String_cxx {
-  let value: Variant_ArrayBuffer_String
+public extension Variant_ArrayBuffer_String {
+  private typealias bridge = margelo.nitro.networking.swift_bridge
 
-  init(_ value: Variant_ArrayBuffer_String) {
-    self.value = value
-  }
-
-  public var index: Int {
-    switch value {
-      case .first: return 0
-      case .second: return 1
+  /**
+   * Creates a `Variant_ArrayBuffer_String` from its C++ variant.
+   */
+  init(_ cppValue: margelo.nitro.networking.swift_bridge.std__variant_ArrayBuffer__std__string_) {
+    switch cppValue.index() {
+      case 0:
+        self = .first(cppValue.get_0())
+      case 1:
+        self = .second(String(cppValue.get_1()))
+      default:
+        fatalError("Invalid Variant_ArrayBuffer_String index: \(cppValue.index())")
     }
   }
 
-  @_spi(NitroCxx)
-  public static func initializeFirst(_ payload: ArrayBuffer, result: UnsafeMutableRawPointer) {
-    result.assumingMemoryBound(to: Variant_ArrayBuffer_String_cxx.self).initialize(to: Self(.first(payload)))
-  }
-
-  @_spi(NitroCxx)
-  public borrowing func getFirst() -> ArrayBuffer {
-    guard case .first(let payload) = value else { preconditionFailure("Invalid variant case") }
-    return payload
-  }
-
-  @_spi(NitroCxx)
-  public static func initializeSecond(_ payload: String, result: UnsafeMutableRawPointer) {
-    result.assumingMemoryBound(to: Variant_ArrayBuffer_String_cxx.self).initialize(to: Self(.second(payload)))
-  }
-
-  @_spi(NitroCxx)
-  public borrowing func getSecond() -> String {
-    guard case .second(let payload) = value else { preconditionFailure("Invalid variant case") }
-    return payload
+  /**
+   * Converts this `Variant_ArrayBuffer_String` to its C++ variant.
+   */
+  func toCpp() -> margelo.nitro.networking.swift_bridge.std__variant_ArrayBuffer__std__string_ {
+    switch self {
+      case .first(let __value):
+        return bridge.create_std__variant_ArrayBuffer__std__string_(__value)
+      case .second(let __value):
+        return bridge.create_std__variant_ArrayBuffer__std__string_(std.string(__value))
+    }
   }
 }

@@ -207,7 +207,7 @@ export declare class File extends Resource {
 
 Platform options are not inherited. A child may select a subset of its parent's platforms, but must declare its own decorator and implementation mode for each selected platform. If the parent has a public constructor, the derived spec must explicitly declare a public constructor of its own or a protected constructor. Swift's generated protocol and base class each inherit their counterpart from the parent spec.
 
-A base class can come from another package. If TypeScript resolves it to that package's `.nitro.ts` spec, Nitrogen reads the decorators there. tsc drops decorators from `.d.ts` output, so on every run Nitrogen also writes each class's decorator options to `hybrid-classes.json` in the output directory. When a base class is declared in tsc's `.nitro.d.ts` output, Nitrogen follows its `#nitro/<ClassName>` re-export to the other package's output directory and reads the options from the `hybrid-classes.json` there. If the re-export does not resolve, Nitrogen looks in `nitrogen/generated` next to that package's `nitro.json`. A package that others extend must publish `nitro.json` and its Nitrogen output directory.
+A base class can come from another package. For now, Swift specs can only extend Swift specs from the same Nitro module (see [Migration and current limits](#migration-and-current-limits), [swiftlang/swift#93318](https://github.com/swiftlang/swift/issues/93318)). If TypeScript resolves the base class to that package's `.nitro.ts` spec, Nitrogen reads the decorators there. tsc drops decorators from `.d.ts` output, so on every run Nitrogen also writes each class's decorator options to `hybrid-classes.json` in the output directory. When a base class is declared in tsc's `.nitro.d.ts` output, Nitrogen follows its `#nitro/<ClassName>` re-export to the other package's output directory and reads the options from the `hybrid-classes.json` there. If the re-export does not resolve, Nitrogen looks in `nitrogen/generated` next to that package's `nitro.json`. A package that others extend must publish `nitro.json` and its Nitrogen output directory.
 
 ## Swift protocol conformances
 
@@ -333,7 +333,7 @@ Move constructor registration from `nitro.json.autolinking` into each spec's dec
 
 Android/Kotlin generation is not implemented. Constructor and method overloads, rest parameters, static properties, generic specs and declaration merging are unsupported.
 
-Cross-package Swift class inheritance supports the class bindings described above. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
+A Swift spec cannot extend a Swift spec from another Nitro module yet, and Nitrogen reports an error for it: both modules' generated `-Swift.h` headers would define the same C++ type traits ([swiftlang/swift#93318](https://github.com/swiftlang/swift/issues/93318)). Swift specs can still use another module's HybridObjects. Reusing the same callback/promise helper types in multiple Swift modules still hits an existing helper-conformance generation limitation.
 
 Use `new` for construction. JSI host functions currently also permit direct calls to native constructors.
 

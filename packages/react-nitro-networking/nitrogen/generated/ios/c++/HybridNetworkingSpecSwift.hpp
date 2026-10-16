@@ -23,8 +23,8 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridNetworkingSpec_cxx.swift.
    *
-   * HybridNetworkingSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridNetworkingSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridNetworkingSpec directly to simplify this structure.
@@ -65,7 +65,6 @@ namespace margelo::nitro::networking {
     // Methods
     // Static methods
     static Promise<std::shared_ptr<HybridResponseSpec>> fetch(const std::string& url);
-    static Promise<ReactNitroNetworking::HybridResponseSpec_cxx> fetch_Swift(const swift::String& url);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

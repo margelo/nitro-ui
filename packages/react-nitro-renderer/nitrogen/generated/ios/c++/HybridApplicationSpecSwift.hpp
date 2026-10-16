@@ -24,8 +24,8 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridApplicationSpec_cxx.swift.
    *
-   * HybridApplicationSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridApplicationSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridApplicationSpec directly to simplify this structure.
@@ -66,9 +66,7 @@ namespace margelo::nitro::renderer {
     // Methods
     // Static methods
     static void registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated);
-    static void registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     static void reloadRuntime();
-    static void reloadRuntime_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

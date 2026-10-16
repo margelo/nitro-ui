@@ -2,16 +2,12 @@ import type { GetCodeOptions } from '../../types/Type.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import { indent } from '../../../utils.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
-import type { SourceFile } from '../../SourceFile.js'
 import { getHybridObjectName } from '../../getHybridObjectName.js'
 import { HybridObjectType } from '../../types/HybridObjectType.js'
-import {
-  createSwiftHybridObjectConverter,
-  getHybridObjectBridgeNames,
-} from '../SwiftHybridObjectHelpers.js'
+import { getHybridObjectBridgeNames } from '../SwiftHybridObjectHelpers.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { getSwiftBridgeImports } from '../getSwiftImports.js'
 import type { SwiftType } from './SwiftType.js'
 import { SwiftRetainedPointerType } from './SwiftRetainedPointerType.js'
 
@@ -34,37 +30,31 @@ export class SwiftHybridObjectType
     this.baseTypes = baseTypes
   }
 
+  /** The Swift class that wraps the implementation for C++ (`HybridTSpec_cxx`). */
   get name(): string {
     return getHybridObjectName(this.type.hybridObjectName).HybridTSpecCxx
   }
   get moduleName(): string {
     return this.type.sourceConfig.getIosModuleName()
   }
-  readonly requiresExplicitSwiftTarget = false
 
-  get needsSwiftConversion(): boolean {
-    return true
+  toSwift(cppValue: string): string {
+    const { get } = getHybridObjectBridgeNames(this.type)
+    const pointer = new SwiftRetainedPointerType(this)
+    return pointer.toSwift(`bridge.${get}(${cppValue})`)
   }
-  fromSwift(value: string): string {
-    return `${value}.getCxxWrapper()`
+  fromSwift(swiftValue: string): string {
+    return `${swiftValue}.getCxxWrapper().getCxxPart()`
   }
-  toSwift(value: string): string {
-    return `${value}.get${getHybridObjectName(this.type.hybridObjectName).HybridTSpec}()`
+  get exposedType(): SwiftType {
+    return this
   }
+  readonly isCppTriviallyCopyable = false
 
-  override getExtraFiles(): SourceFile[] {
-    // External converters are provided by their module's private umbrella.
-    if (this.sourceConfig.isExternalConfig) return []
-    return createSwiftHybridObjectConverter(this)
-  }
-
-  get isReferenceType(): boolean {
-    return true
-  }
-
-  readonly canImportFromCpp = false
-  get forwardDeclaration(): string {
-    return getForwardDeclaration('class', this.name, this.moduleName)
+  /** Swift expression: the implementation that a `_cxx` `wrapper` holds. */
+  getImplementation(wrapper: string): string {
+    const { HybridTSpec } = getHybridObjectName(this.type.hybridObjectName)
+    return `${wrapper}.get${HybridTSpec}()`
   }
 
   /** The header declaring the C++ class that wraps this Swift implementation. */
@@ -75,12 +65,8 @@ export class SwiftHybridObjectType
 
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
-      case 'c++': {
-        const type = `${this.moduleName}::${this.name}`
-        return options.context === 'parameter' ? `const ${type}&` : type
-      }
       case 'swift':
-        return this.name
+        return `bridge.${getHybridObjectBridgeNames(this.type).strong}`
       default:
         return super.getCode(language, options)
     }
@@ -93,40 +79,16 @@ export class SwiftHybridObjectType
     ]
   }
 
-  override getRequiredImports(
-    language: Language,
-    context: 'declaration' | 'implementation' = 'implementation'
-  ): SourceImport[] {
-    const imports: SourceImport[] = []
+  override getRequiredImports(language: Language): SourceImport[] {
     switch (language) {
-      case 'c++':
-        imports.push({
-          language,
-          declaration: { forwardDeclaration: this.forwardDeclaration },
-        })
-        if (context === 'implementation') {
-          imports.push(...this.type.getRequiredImports(language))
-          if (!this.sourceConfig.isExternalConfig) {
-            imports.push(
-              {
-                language,
-                declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-              },
-              {
-                language,
-                declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
-              }
-            )
-          }
-        }
-        break
       case 'swift':
-      case 'kotlin':
-        imports.push(...super.getRequiredImports(language))
-        break
+        // Conversions name the `_cxx` class, which the public type's imports provide.
+        return getSwiftBridgeImports()
+      default:
+        return this.type.getRequiredImports(language)
     }
-    return imports
   }
+
   private createCppHelpers(): CppHelper[] {
     const type = this.type
     const bridge = getHybridObjectBridgeNames(type)
@@ -146,10 +108,11 @@ export class SwiftHybridObjectType
     const pointerReturnType = pointer.getCode('c++', { context: 'return' })
     const createSignature = `${bridge.strong} ${bridge.create}(${pointerParameterType} pointer)`
     const getSignature = `${pointerReturnType} ${bridge.get}(const ${bridge.strong}& value)`
-    let createBody: string
-    let getBody: string
+    let swiftToCppBody: string
+    let cppToSwiftBody: string
     let implementationImports: SourceImport[]
     if (type.sourceConfig.isExternalConfig) {
+      // The owning module's bridge wraps and unwraps its Swift implementations.
       const namespace = type.sourceConfig.getSwiftBridgeNamespace('c++')
       const localNames = getHybridObjectBridgeNames(
         new HybridObjectType(
@@ -159,8 +122,12 @@ export class SwiftHybridObjectType
           NitroConfig.current
         )
       )
-      createBody = `return ${namespace}::${localNames.create}(pointer);`
-      getBody = `return ${namespace}::${localNames.get}(value);`
+      swiftToCppBody = `
+return ${namespace}::${localNames.create}(pointer);
+`.trim()
+      cppToSwiftBody = `
+return ${namespace}::${localNames.get}(value);
+`.trim()
       implementationImports = [
         {
           language: 'c++',
@@ -175,62 +142,95 @@ export class SwiftHybridObjectType
         names.HybridTSpecSwift
       )
       const swiftPart = pointer.take('c++', 'pointer')
-      const swiftPartPointer = pointer.retain('c++', 'wrapper->getSwiftPart()')
-      createBody = `return std::make_shared<${implementation}>(${swiftPart});`
-      getBody = `auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
-if (!wrapper) throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
-return ${swiftPartPointer};`
+      const swiftPartPointer = pointer.retain('wrapper->getSwiftPart()')
+      swiftToCppBody = `
+return std::make_shared<${implementation}>(${swiftPart});
+`.trim()
+      // Swift calls this, so the exception cannot reach JS and terminates the
+      // app. Only debug builds check for C++ implementations of Swift specs.
+      cppToSwiftBody = `
+auto wrapper = std::dynamic_pointer_cast<${implementation}>(value);
+#ifdef NITRO_DEBUG
+if (wrapper == nullptr) [[unlikely]] {
+  throw std::runtime_error("${names.HybridTSpec} is not implemented in Swift");
+}
+#endif
+return ${swiftPartPointer};
+`.trim()
       implementationImports = [
         { language: 'c++', declaration: this.getCxxPartHeader() },
       ]
     }
+    const strongType = type.getCode('c++', { context: 'value' })
+    const weakType = type.getCode('c++', { context: 'value', mode: 'weak' })
+    const strongAliasCode = `
+using ${bridge.strong} = ${strongType};
+`.trim()
+    const weakAliasCode = `
+using ${bridge.weak} = ${weakType};
+`.trim()
+    const weakifyCode = `
+inline ${bridge.weak} ${bridge.weakify}(const ${bridge.strong}& value) { return value; }
+`.trim()
+    const swiftToCppDeclarationCode = `
+${createSignature};
+`.trim()
+    const swiftToCppImplementationCode = `
+${createSignature} {
+  ${indent(swiftToCppBody, '  ')}
+}
+`.trim()
+    const cppToSwiftDeclarationCode = `
+${getSignature};
+`.trim()
+    const cppToSwiftImplementationCode = `
+${getSignature} {
+  ${indent(cppToSwiftBody, '  ')}
+}
+`.trim()
+    const upcastHelpers = type.baseTypes.map((base): CppHelper => {
+      const baseType = base.getCode('c++', { context: 'value' })
+      const signature = `${baseType} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value)`
+      const imports = [...headerImports, ...base.getRequiredImports('c++')]
+      const upcastDeclarationCode = `
+${signature};
+`.trim()
+      const upcastImplementationCode = `
+${signature} { return value; }
+`.trim()
+      return {
+        header: { code: upcastDeclarationCode, requiredImports: imports },
+        implementation: {
+          code: upcastImplementationCode,
+          requiredImports: imports,
+        },
+      }
+    })
     return [
       {
-        header: {
-          code: `using ${bridge.strong} = ${type.getCode('c++', { context: 'value' })};`,
-          requiredImports: headerImports,
-        },
+        header: { code: strongAliasCode, requiredImports: headerImports },
       },
       {
-        header: {
-          code: `using ${bridge.weak} = ${type.getCode('c++', { context: 'value', mode: 'weak' })};`,
-          requiredImports: headerImports,
-        },
+        header: { code: weakAliasCode, requiredImports: headerImports },
       },
       {
-        header: {
-          code: `inline ${bridge.weak} ${bridge.weakify}(const ${bridge.strong}& value) { return value; }`,
-          requiredImports: [],
-        },
+        header: { code: weakifyCode, requiredImports: [] },
       },
       {
-        header: { code: `${createSignature};`, requiredImports: [] },
+        header: { code: swiftToCppDeclarationCode, requiredImports: [] },
         implementation: {
-          code: `${createSignature} {\n  ${indent(createBody, '  ')}\n}`,
+          code: swiftToCppImplementationCode,
           requiredImports: implementationImports,
         },
       },
       {
-        header: { code: `${getSignature};`, requiredImports: [] },
+        header: { code: cppToSwiftDeclarationCode, requiredImports: [] },
         implementation: {
-          code: `${getSignature} {\n  ${indent(getBody, '  ')}\n}`,
+          code: cppToSwiftImplementationCode,
           requiredImports: implementationImports,
         },
       },
-      ...type.baseTypes.map((base): CppHelper => {
-        const signature = `${base.getCode('c++', { context: 'value' })} upcast_${type.hybridObjectName}_to_${base.hybridObjectName}(const ${bridge.strong}& value)`
-        const imports = [...headerImports, ...base.getRequiredImports('c++')]
-        return {
-          header: {
-            code: `${signature};`,
-            requiredImports: imports,
-          },
-          implementation: {
-            code: `${signature} { return value; }`,
-            requiredImports: imports,
-          },
-        }
-      }),
+      ...upcastHelpers,
     ]
   }
 }

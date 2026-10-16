@@ -5,8 +5,8 @@ import { EnumType } from '../../types/EnumType.js'
 import { createSwiftEnumBridge } from '../SwiftEnum.js'
 import { NitroConfig } from '../../../config/NitroConfig.js'
 import type { Language } from '../../../getPlatformSpecs.js'
-import { getForwardDeclaration } from '../../c++/getForwardDeclaration.js'
 import type { SourceImport } from '../../SourceFile.js'
+import { getSwiftBridgeImports } from '../getSwiftImports.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftEnumType extends EnumType implements SwiftType {
@@ -21,33 +21,21 @@ export class SwiftEnumType extends EnumType implements SwiftType {
     return createSwiftEnumBridge(this)
   }
 
-  get isReferenceType(): boolean {
-    return false
+  toSwift(cppValue: string): string {
+    return `${this.name}(${cppValue})`
   }
-
-  readonly canImportFromCpp = false
-  readonly needsSwiftConversion = false
-  readonly requiresExplicitSwiftTarget = false
-  fromSwift(value: string): string {
-    return value
+  fromSwift(swiftValue: string): string {
+    return `${swiftValue}.toCpp()`
   }
-  toSwift(value: string): string {
-    return value
+  get exposedType(): SwiftType {
+    return this
   }
-
-  get moduleName(): string {
-    return NitroConfig.current.getIosModuleName()
-  }
-  get forwardDeclaration(): string {
-    return getForwardDeclaration('class', this.name, this.moduleName)
-  }
+  readonly isCppTriviallyCopyable = true
 
   override getCode(language: Language, options: GetCodeOptions): string {
     switch (language) {
-      case 'c++':
-        return `${this.moduleName}::${this.name}`
       case 'swift':
-        return this.name
+        return NitroConfig.current.getCxxNamespace('swift', this.name)
       default:
         return super.getCode(language, options)
     }
@@ -57,33 +45,14 @@ export class SwiftEnumType extends EnumType implements SwiftType {
     return []
   }
 
-  override getRequiredImports(
-    language: Language,
-    context: 'declaration' | 'implementation' = 'implementation'
-  ): SourceImport[] {
+  override getRequiredImports(language: Language): SourceImport[] {
     const imports: SourceImport[] = []
     switch (language) {
       case 'c++':
-        imports.push({
-          language,
-          declaration: { forwardDeclaration: this.forwardDeclaration },
-        })
-        if (context === 'implementation') {
-          imports.push(
-            {
-              language,
-              declaration: { name: `JSIConverter+${this.name}.hpp`, space: 'user' },
-            },
-            {
-              language,
-              declaration: { name: `SwiftConverter+${this.name}.hpp`, space: 'user' },
-            }
-          )
-        }
+        imports.push(...super.getRequiredImports(language))
         break
       case 'swift':
-      case 'kotlin':
-        imports.push(...super.getRequiredImports(language))
+        imports.push(...getSwiftBridgeImports())
         break
     }
     return imports

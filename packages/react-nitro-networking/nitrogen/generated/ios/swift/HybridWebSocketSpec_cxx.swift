@@ -82,14 +82,6 @@ public final class HybridWebSocketSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridWebSocketSpec_cxx) -> bridge.std__shared_ptr_HybridWebSocketSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -128,10 +120,10 @@ public final class HybridWebSocketSpec_cxx {
 
   // Methods
 
-  public final func send(data: Variant_ArrayBuffer_String_cxx) -> bridge.Result_Promise_void_ {
+  public final func send(data: bridge.std__variant_ArrayBuffer__std__string_) -> bridge.Result_Promise_void_ {
     do {
-      let value = try __implementation.send(data: data.value)
-      return bridge.Result_Promise_void_.withValue(value.toCpp())
+      let value = try __implementation.send(data: Variant_ArrayBuffer_String(data))
+      return bridge.Result_Promise_void_.withValue(consuming: value.toCpp())
     } catch {
       return bridge.Result_Promise_void_.withError(error.toCpp())
     }
@@ -146,52 +138,48 @@ public final class HybridWebSocketSpec_cxx {
     }
   }
 
-  public final func addOnOpenedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnOpenedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription {
     do {
       let value = try __implementation.addOnOpenedListener(listener: listener)
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
-      return bridge.Result_void.withValue()
+      return bridge.Result_ListenerSubscription.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_void.withError(error.toCpp())
+      return bridge.Result_ListenerSubscription.withError(error.toCpp())
     }
   }
 
-  public final func addOnMessageReceivedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnMessageReceivedListener(listener: bridge.Callback_void_std__variant_ArrayBuffer__std__string_) -> bridge.Result_ListenerSubscription {
     do {
       let value = try __implementation.addOnMessageReceivedListener(listener: listener)
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
-      return bridge.Result_void.withValue()
+      return bridge.Result_ListenerSubscription.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_void.withError(error.toCpp())
+      return bridge.Result_ListenerSubscription.withError(error.toCpp())
     }
   }
 
-  public final func addOnClosedListener(listener: margelo.nitro.networking.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnClosedListener(listener: bridge.Callback_void) -> bridge.Result_ListenerSubscription {
     do {
       let value = try __implementation.addOnClosedListener(listener: listener)
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
-      return bridge.Result_void.withValue()
+      return bridge.Result_ListenerSubscription.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_void.withError(error.toCpp())
+      return bridge.Result_ListenerSubscription.withError(error.toCpp())
     }
   }
 
-  public final func addOnErrorListener(listener: margelo.nitro.networking.swift_bridge.Callback_void_std__exception_ptr, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnErrorListener(listener: bridge.Callback_void_std__exception_ptr) -> bridge.Result_ListenerSubscription {
     do {
       let value = try __implementation.addOnErrorListener(listener: listener)
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
-      return bridge.Result_void.withValue()
+      return bridge.Result_ListenerSubscription.withValue(consuming: value.toCpp())
     } catch {
-      return bridge.Result_void.withError(error.toCpp())
+      return bridge.Result_ListenerSubscription.withError(error.toCpp())
     }
   }
 
   // Constructor
 
-  public class func constructor(url: String) -> bridge.Result_void_ {
+  public class func constructor(url: std.string) -> bridge.Result_void_ {
     do {
-      let value = try HybridWebSocket(url: url)
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      let value = try HybridWebSocket(url: String(url))
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

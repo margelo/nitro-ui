@@ -17,23 +17,45 @@ export class SwiftDirectType implements SwiftType {
   get isEquatable() {
     return this.type.isEquatable
   }
-  get isReferenceType(): boolean {
-    return false
+
+  fromSwift(swiftValue: string): string {
+    return swiftValue
+  }
+  toSwift(cppValue: string): string {
+    return cppValue
+  }
+  get exposedType(): SwiftType {
+    return this
+  }
+  get isCppTriviallyCopyable(): boolean {
+    switch (this.kind) {
+      case 'array-buffer':
+      case 'any-json':
+        return false
+      default:
+        return true
+    }
+  }
+  get isBulkCopyable(): boolean {
+    switch (this.kind) {
+      case 'number':
+      case 'int64':
+      case 'uint64':
+        return true
+      default:
+        // Only plain numbers. std::vector<bool> packs its items into bits.
+        return false
+    }
   }
 
-  get canImportFromCpp(): boolean {
-    return true
-  }
-  readonly requiresExplicitSwiftTarget = false
-
-  get needsSwiftConversion(): boolean {
-    return false
-  }
-  fromSwift(value: string): string {
-    return value
-  }
-  toSwift(value: string): string {
-    return value
+  vectorItemToSwift(cppItem: string): string {
+    switch (this.kind) {
+      case 'boolean':
+        // std::vector<bool> packs its items, so Swift iterates bit references instead of `Bool`s.
+        return `Bool(fromCxx: ${cppItem})`
+      default:
+        return this.toSwift(cppItem)
+    }
   }
 
   getCode(language: Language, options: GetCodeOptions): string {

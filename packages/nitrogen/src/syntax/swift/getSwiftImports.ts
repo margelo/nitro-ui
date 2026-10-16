@@ -1,4 +1,6 @@
 import type { SwiftProtocolConformance } from 'nitro-modules'
+import { getAppleCxxTargetName } from '../../autolinking/ios/createAppleCxxTarget.js'
+import { NitroConfig } from '../../config/NitroConfig.js'
 import type { SourceImport } from '../SourceFile.js'
 import type { Type } from '../types/Type.js'
 
@@ -14,6 +16,15 @@ export function getProtocolConformanceImport(
     return undefined
   }
   return { language: 'swift', name: conformance.module, access: access }
+}
+
+/** The module declaring a Nitro module's `swift_bridge` namespace and C++ types. */
+export function getSwiftBridgeImports(
+  config: NitroConfig = NitroConfig.current
+): SourceImport<'swift'>[] {
+  return [
+    { language: 'swift', name: getAppleCxxTargetName(config), access: 'public' },
+  ]
 }
 
 /** Collect dependencies at the access level needed by their generated Swift usage. */

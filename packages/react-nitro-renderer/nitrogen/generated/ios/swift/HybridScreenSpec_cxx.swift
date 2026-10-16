@@ -82,14 +82,6 @@ public final class HybridScreenSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridScreenSpec_cxx) -> bridge.std__shared_ptr_HybridScreenSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -126,9 +118,9 @@ public final class HybridScreenSpec_cxx {
 
   // Properties
 
-  public final func getSize() -> Size {
+  public final func getSize() -> bridge.Indirect_Size {
     let value = __implementation.size
-    return value
+    return bridge.Indirect_Size(value.toCpp())
   }
 
   public final func getDisplayScale() -> Double {

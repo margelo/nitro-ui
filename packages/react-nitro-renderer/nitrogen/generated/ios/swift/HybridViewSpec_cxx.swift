@@ -79,14 +79,6 @@ open class HybridViewSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridViewSpec_cxx) -> bridge.std__shared_ptr_HybridViewSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -128,23 +120,43 @@ open class HybridViewSpec_cxx {
     return value
   }
 
-  public final func getBackgroundColor() -> Double? {
+  public final func getBackgroundColor() -> bridge.Indirect_std__optional_double_ {
     let value = __implementation.backgroundColor
-    return value
+    return bridge.Indirect_std__optional_double_({ (__optional: Double?) -> bridge.std__optional_double_ in
+      if let __unwrapped = __optional {
+        return bridge.create_std__optional_double_(__unwrapped)
+      } else {
+        return .init()
+      }
+    }(value))
   }
 
-  public final func getBorderWidth() -> Double? {
+  public final func getBorderWidth() -> bridge.Indirect_std__optional_double_ {
     let value = __implementation.borderWidth
-    return value
+    return bridge.Indirect_std__optional_double_({ (__optional: Double?) -> bridge.std__optional_double_ in
+      if let __unwrapped = __optional {
+        return bridge.create_std__optional_double_(__unwrapped)
+      } else {
+        return .init()
+      }
+    }(value))
   }
 
-  public final func setBorderWidth(borderWidth: Double?) -> Void {
-    __implementation.borderWidth = borderWidth
+  public final func setBorderWidth(borderWidth: bridge.Indirect_std__optional_double_) -> Void {
+    __implementation.borderWidth = { (__optional: bridge.std__optional_double_) -> Double? in
+      return bridge.has_value_std__optional_double_(__optional) ? bridge.get_std__optional_double_(__optional) : nil
+    }(borderWidth.boxed)
   }
 
-  public final func getBorderColor() -> Double? {
+  public final func getBorderColor() -> bridge.Indirect_std__optional_double_ {
     let value = __implementation.borderColor
-    return value
+    return bridge.Indirect_std__optional_double_({ (__optional: Double?) -> bridge.std__optional_double_ in
+      if let __unwrapped = __optional {
+        return bridge.create_std__optional_double_(__unwrapped)
+      } else {
+        return .init()
+      }
+    }(value))
   }
 
   public final func getCornerRadius() -> Double {
@@ -156,22 +168,30 @@ open class HybridViewSpec_cxx {
     __implementation.cornerRadius = cornerRadius
   }
 
-  public final func getMaskedCorners() -> [Corner] {
+  public final func getMaskedCorners() -> bridge.std__vector_Corner_ {
     let value = __implementation.maskedCorners
-    return value
+    return { (__array: [Corner]) -> bridge.std__vector_Corner_ in
+      var __vector = bridge.create_std__vector_Corner_(__array.count)
+      for __item in __array {
+        __vector.push_back(__item.toCpp())
+      }
+      return __vector
+    }(value)
   }
 
-  public final func setMaskedCorners(maskedCorners: [Corner]) -> Void {
-    __implementation.maskedCorners = maskedCorners
+  public final func setMaskedCorners(maskedCorners: bridge.std__vector_Corner_) -> Void {
+    __implementation.maskedCorners = maskedCorners.map({ __item in
+      Corner(__item)
+    })
   }
 
-  public final func getCornerCurve() -> CornerCurve {
+  public final func getCornerCurve() -> margelo.nitro.renderer.CornerCurve {
     let value = __implementation.cornerCurve
-    return value
+    return value.toCpp()
   }
 
-  public final func setCornerCurve(cornerCurve: CornerCurve) -> Void {
-    __implementation.cornerCurve = cornerCurve
+  public final func setCornerCurve(cornerCurve: margelo.nitro.renderer.CornerCurve) -> Void {
+    __implementation.cornerCurve = CornerCurve(cornerCurve)
   }
 
   // Methods
@@ -185,55 +205,56 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func setBorderColor(color: Double?) -> bridge.Result_void {
+  public final func setBorderColor(color: bridge.Indirect_std__optional_double_) -> bridge.Result_void {
     do {
-      try __implementation.setBorderColor(color: color)
+      try __implementation.setBorderColor(color: { (__optional: bridge.std__optional_double_) -> Double? in
+        return bridge.has_value_std__optional_double_(__optional) ? bridge.get_std__optional_double_(__optional) : nil
+      }(color.boxed))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func getFrame(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getFrame() -> bridge.Result_Frame {
     do {
       let value = try __implementation.getFrame()
-      __outResult.assumingMemoryBound(to: Frame.self).initialize(to: value)
+      return bridge.Result_Frame.withValue(consuming: value.toCpp())
+    } catch {
+      return bridge.Result_Frame.withError(error.toCpp())
+    }
+  }
+
+  public final func setFrame(frame: bridge.Indirect_Frame) -> bridge.Result_void {
+    do {
+      try __implementation.setFrame(frame: Frame(frame.boxed))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func setFrame(frame: Frame) -> bridge.Result_void {
+  public final func appendChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void {
     do {
-      try __implementation.setFrame(frame: frame)
+      try __implementation.appendChild(child: HybridViewSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridViewSpec_(child)).getHybridViewSpec())
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func appendChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
+  public final func insertBefore(child: bridge.std__shared_ptr_HybridViewSpec_, beforeChild: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void {
     do {
-      try __implementation.appendChild(child: child.getHybridViewSpec())
+      try __implementation.insertBefore(child: HybridViewSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridViewSpec_(child)).getHybridViewSpec(), beforeChild: HybridViewSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridViewSpec_(beforeChild)).getHybridViewSpec())
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func insertBefore(child: HybridViewSpec_cxx, beforeChild: HybridViewSpec_cxx) -> bridge.Result_void {
+  public final func removeChild(child: bridge.std__shared_ptr_HybridViewSpec_) -> bridge.Result_void {
     do {
-      try __implementation.insertBefore(child: child.getHybridViewSpec(), beforeChild: beforeChild.getHybridViewSpec())
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  public final func removeChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
-    do {
-      try __implementation.removeChild(child: child.getHybridViewSpec())
+      try __implementation.removeChild(child: HybridViewSpec_cxx.fromUnsafe(pointer: bridge.get_std__shared_ptr_HybridViewSpec_(child)).getHybridViewSpec())
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
@@ -254,7 +275,7 @@ open class HybridViewSpec_cxx {
   public class func constructor() -> bridge.Result_void_ {
     do {
       let value = try HybridView()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+      return bridge.Result_void_.withValue(consuming: value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }

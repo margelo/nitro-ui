@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
+public import ReactNitroRendererAppleCxx
 internal import NitroModulesAppleSwift
 internal import CxxStdlib
 
-@_expose(Cxx)
 public struct Size {
   public let width: Double
   public let height: Double
@@ -17,19 +17,28 @@ public struct Size {
     self.width = width
     self.height = height
   }
+}
 
-  @_spi(NitroCxx)
-  public static func init_cxx(_ width: Double, _ height: Double) -> Self {
-    return Self(width: width, height: height)
+public extension Size {
+  private typealias bridge = margelo.nitro.renderer.swift_bridge
+
+  /**
+   * Creates a `Size` from its C++ struct.
+   */
+  init(_ cppValue: margelo.nitro.renderer.Size) {
+    self.init(
+      width: cppValue.__width,
+      height: cppValue.__height
+    )
   }
 
-  @_spi(NitroCxx)
-  public borrowing func getWidth_cxx() -> Double {
-    return self.width
-  }
-
-  @_spi(NitroCxx)
-  public borrowing func getHeight_cxx() -> Double {
-    return self.height
+  /**
+   * Converts this `Size` to its C++ struct.
+   */
+  func toCpp() -> margelo.nitro.renderer.Size {
+    return margelo.nitro.renderer.Size(
+      self.width,
+      self.height
+    )
   }
 }

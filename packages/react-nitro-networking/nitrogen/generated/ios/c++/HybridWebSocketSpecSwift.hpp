@@ -20,8 +20,8 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridWebSocketSpec_cxx.swift.
    *
-   * HybridWebSocketSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridWebSocketSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridWebSocketSpec directly to simplify this structure.
@@ -61,20 +61,13 @@ namespace margelo::nitro::networking {
     // Properties
     // Methods
     Promise<void> send(const std::variant<ArrayBuffer, std::string>& data) override;
-    Promise<void> send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& data);
     void close() override;
-    void close_Swift();
     ListenerSubscription addOnOpenedListener(const Callback<void()>& listener) override;
-    ReactNitroNetworking::ListenerSubscription addOnOpenedListener_Swift(const Callback<void()>& listener);
     ListenerSubscription addOnMessageReceivedListener(const Callback<void(const std::variant<ArrayBuffer, std::string>& /* data */)>& listener) override;
-    ReactNitroNetworking::ListenerSubscription addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>& listener);
     ListenerSubscription addOnClosedListener(const Callback<void()>& listener) override;
-    ReactNitroNetworking::ListenerSubscription addOnClosedListener_Swift(const Callback<void()>& listener);
     ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr& /* error */)>& listener) override;
-    ReactNitroNetworking::ListenerSubscription addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener);
     // Constructor
     static std::shared_ptr<HybridWebSocketSpec> constructor(const std::string& url);
-    static ReactNitroNetworking::HybridWebSocketSpec_cxx constructor_Swift(const swift::String& url);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

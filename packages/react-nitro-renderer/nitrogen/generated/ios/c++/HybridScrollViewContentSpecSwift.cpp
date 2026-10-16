@@ -6,14 +6,11 @@
 ///
 
 #include "HybridScrollViewContentSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridScrollViewContentSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
@@ -23,21 +20,16 @@ namespace margelo::nitro::renderer {
   // Constructor
 
   std::shared_ptr<HybridScrollViewContentSpec> HybridScrollViewContentSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScrollViewContentSpec>, ReactNitroRenderer::HybridScrollViewContentSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridScrollViewContentSpec_cxx HybridScrollViewContentSpecSwift::constructor_Swift() {
     auto __result = ReactNitroRenderer::HybridScrollViewContentSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridScrollViewContentSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroRenderer::HybridScrollViewContentSpec_cxx::fromUnsafe(__result.value()).getCxxPart();
   }
 
   const std::shared_ptr<const HybridClass>& HybridScrollViewContentSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridConstructor(&HybridScrollViewContentSpecSwift::constructor_Swift);
+      clazz.registerHybridConstructor(&HybridScrollViewContentSpecSwift::constructor);
     });
     return hybridClass;
   }

@@ -19,8 +19,8 @@ namespace margelo::nitro::core {
   /**
    * The C++ part of HybridTimersSpec_cxx.swift.
    *
-   * HybridTimersSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridTimersSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridTimersSpec directly to simplify this structure.
@@ -60,16 +60,11 @@ namespace margelo::nitro::core {
     // Properties
     // Methods
     double setTimeout(const Callback<void()>& callback, double ms) override;
-    double setTimeout_Swift(const Callback<void()>& callback, double ms);
     void clearTimeout(double id) override;
-    void clearTimeout_Swift(double id);
     double setInterval(const Callback<void()>& callback, double ms) override;
-    double setInterval_Swift(const Callback<void()>& callback, double ms);
     void clearInterval(double id) override;
-    void clearInterval_Swift(double id);
     // Constructor
     static std::shared_ptr<HybridTimersSpec> constructor();
-    static ReactNitroCore::HybridTimersSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -105,6 +105,11 @@ public:
     return value();
   }
 
+  // Moves the value out, for callers that no longer need the Result.
+  T moveValue() noexcept(std::is_nothrow_move_constructible<T>::value) {
+    return std::move(value());
+  }
+
   std::exception_ptr error() const noexcept {
     assert(_hasError && "Result<T> does not hold an error!");
     return _error;

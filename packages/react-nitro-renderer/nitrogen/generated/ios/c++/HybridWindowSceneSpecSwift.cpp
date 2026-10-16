@@ -6,24 +6,16 @@
 ///
 
 #include "HybridWindowSceneSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridWindowSceneSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
 
   std::vector<std::shared_ptr<HybridWindowSpec>> HybridWindowSceneSpecSwift::getWindows() {
-    auto __result = getWindows_Swift();
-    return SwiftConverter<std::vector<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>>, swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx>>::fromSwift(__result);
-  }
-
-  swift::Array<ReactNitroRenderer::HybridWindowSpec_cxx> HybridWindowSceneSpecSwift::getWindows_Swift() {
     return _swiftPart.getWindows();
   }
 
@@ -31,7 +23,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridWindowSceneSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("windows", &HybridWindowSceneSpecSwift::getWindows_Swift);
+      clazz.registerHybridGetter("windows", &HybridWindowSceneSpecSwift::getWindows);
     });
     return hybridClass;
   }

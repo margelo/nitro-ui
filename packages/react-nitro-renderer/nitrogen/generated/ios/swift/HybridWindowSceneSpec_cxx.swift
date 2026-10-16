@@ -82,14 +82,6 @@ public final class HybridWindowSceneSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridWindowSceneSpec_cxx) -> bridge.std__shared_ptr_HybridWindowSceneSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -126,9 +118,15 @@ public final class HybridWindowSceneSpec_cxx {
 
   // Properties
 
-  public final func getWindows() -> [HybridWindowSpec_cxx] {
+  public final func getWindows() -> bridge.std__vector_std__shared_ptr_HybridWindowSpec__ {
     let value = __implementation.windows
-    return value.map { $0.getCxxWrapper() }
+    return { (__array: [(any HybridWindowSpec)]) -> bridge.std__vector_std__shared_ptr_HybridWindowSpec__ in
+      var __vector = bridge.create_std__vector_std__shared_ptr_HybridWindowSpec__(__array.count)
+      for __item in __array {
+        __vector.push_back(consuming: __item.getCxxWrapper().getCxxPart())
+      }
+      return __vector
+    }(value)
   }
 
   // Methods

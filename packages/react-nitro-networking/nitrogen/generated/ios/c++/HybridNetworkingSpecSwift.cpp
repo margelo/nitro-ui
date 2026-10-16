@@ -6,14 +6,11 @@
 ///
 
 #include "HybridNetworkingSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::networking {
 
   std::string HybridNetworkingSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
@@ -23,11 +20,6 @@ namespace margelo::nitro::networking {
   // Static methods
 
   Promise<std::shared_ptr<HybridResponseSpec>> HybridNetworkingSpecSwift::fetch(const std::string& url) {
-    auto __result = fetch_Swift(SwiftConverter<std::string, swift::String>::toSwift(url));
-    return SwiftConverter<Promise<std::shared_ptr<margelo::nitro::networking::HybridResponseSpec>>, Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>::fromSwift(__result);
-  }
-
-  Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
     auto __result = ReactNitroNetworking::HybridNetworkingSpec_cxx::fetch(url);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -37,7 +29,7 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const HybridClass>& HybridNetworkingSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridStaticMethod("fetch", &HybridNetworkingSpecSwift::fetch_Swift);
+      clazz.registerHybridStaticMethod("fetch", &HybridNetworkingSpecSwift::fetch);
     });
     return hybridClass;
   }

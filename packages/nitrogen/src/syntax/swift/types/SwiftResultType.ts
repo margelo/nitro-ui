@@ -4,6 +4,7 @@ import type { Language } from '../../../getPlatformSpecs.js'
 import type { CppHelper } from '../../c++/CppHelper.js'
 import { escapeCppName } from '../../helpers.js'
 import type { SourceFile, SourceImport } from '../../SourceFile.js'
+import { getSwiftBridgeImports } from '../getSwiftImports.js'
 import type { SwiftType } from './SwiftType.js'
 
 /** A result introduced when lowering a Swift method, accessor or callback. */
@@ -18,16 +19,16 @@ export class SwiftResultType implements SwiftType {
 
   readonly kind = 'swift-result'
   readonly isEquatable = false
-  readonly canImportFromCpp = true
-  readonly isReferenceType = false
-  readonly needsSwiftConversion = false
-  readonly requiresExplicitSwiftTarget = false
-  fromSwift(value: string): string {
-    return value
+  fromSwift(swiftValue: string): string {
+    return swiftValue
   }
-  toSwift(value: string): string {
-    return value
+  toSwift(cppValue: string): string {
+    return cppValue
   }
+  get exposedType(): SwiftType {
+    return this
+  }
+  readonly isCppTriviallyCopyable = false
 
   get specializationName(): string {
     return `Result_${escapeCppName(this.payload.getCode('c++', { context: 'type-argument' }))}`
@@ -95,11 +96,7 @@ using ${this.specializationName} = ${this.getCode('c++', { context: 'value' })};
         )
         break
       case 'swift':
-        imports.push({
-          language: language,
-          name: `${this.sourceConfig.getIosModuleName()}AppleCxx`,
-          access: 'public',
-        })
+        imports.push(...getSwiftBridgeImports(this.sourceConfig))
         break
     }
     return imports

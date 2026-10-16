@@ -6,120 +6,62 @@
 ///
 
 #include "HybridViewSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridViewSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
 
   double HybridViewSpecSwift::getYogaNodePtr() {
-    auto __result = getYogaNodePtr_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridViewSpecSwift::getYogaNodePtr_Swift() {
     return _swiftPart.getYogaNodePtr();
   }
 
   std::optional<double> HybridViewSpecSwift::getBackgroundColor() {
-    auto __result = getBackgroundColor_Swift();
-    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
-  }
-
-  swift::Optional<double> HybridViewSpecSwift::getBackgroundColor_Swift() {
     return _swiftPart.getBackgroundColor();
   }
 
   std::optional<double> HybridViewSpecSwift::getBorderWidth() {
-    auto __result = getBorderWidth_Swift();
-    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
-  }
-
-  swift::Optional<double> HybridViewSpecSwift::getBorderWidth_Swift() {
     return _swiftPart.getBorderWidth();
   }
 
   void HybridViewSpecSwift::setBorderWidth(const std::optional<double>& borderWidth) {
-    setBorderWidth_Swift(SwiftConverter<std::optional<double>, swift::Optional<double>>::toSwift(borderWidth));
-  }
-
-  void HybridViewSpecSwift::setBorderWidth_Swift(const swift::Optional<double>& borderWidth) {
-    return _swiftPart.setBorderWidth(borderWidth);
+    _swiftPart.setBorderWidth(borderWidth);
   }
 
   std::optional<double> HybridViewSpecSwift::getBorderColor() {
-    auto __result = getBorderColor_Swift();
-    return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
-  }
-
-  swift::Optional<double> HybridViewSpecSwift::getBorderColor_Swift() {
     return _swiftPart.getBorderColor();
   }
 
   double HybridViewSpecSwift::getCornerRadius() {
-    auto __result = getCornerRadius_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridViewSpecSwift::getCornerRadius_Swift() {
     return _swiftPart.getCornerRadius();
   }
 
   void HybridViewSpecSwift::setCornerRadius(double cornerRadius) {
-    setCornerRadius_Swift(SwiftConverter<double, double>::toSwift(cornerRadius));
-  }
-
-  void HybridViewSpecSwift::setCornerRadius_Swift(double cornerRadius) {
-    return _swiftPart.setCornerRadius(cornerRadius);
+    _swiftPart.setCornerRadius(cornerRadius);
   }
 
   std::vector<Corner> HybridViewSpecSwift::getMaskedCorners() {
-    auto __result = getMaskedCorners_Swift();
-    return SwiftConverter<std::vector<margelo::nitro::renderer::Corner>, swift::Array<ReactNitroRenderer::Corner>>::fromSwift(__result);
-  }
-
-  swift::Array<ReactNitroRenderer::Corner> HybridViewSpecSwift::getMaskedCorners_Swift() {
     return _swiftPart.getMaskedCorners();
   }
 
   void HybridViewSpecSwift::setMaskedCorners(const std::vector<Corner>& maskedCorners) {
-    setMaskedCorners_Swift(SwiftConverter<std::vector<margelo::nitro::renderer::Corner>, swift::Array<ReactNitroRenderer::Corner>>::toSwift(maskedCorners));
-  }
-
-  void HybridViewSpecSwift::setMaskedCorners_Swift(const swift::Array<ReactNitroRenderer::Corner>& maskedCorners) {
-    return _swiftPart.setMaskedCorners(maskedCorners);
+    _swiftPart.setMaskedCorners(maskedCorners);
   }
 
   CornerCurve HybridViewSpecSwift::getCornerCurve() {
-    auto __result = getCornerCurve_Swift();
-    return SwiftConverter<margelo::nitro::renderer::CornerCurve, ReactNitroRenderer::CornerCurve>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::CornerCurve HybridViewSpecSwift::getCornerCurve_Swift() {
     return _swiftPart.getCornerCurve();
   }
 
   void HybridViewSpecSwift::setCornerCurve(CornerCurve cornerCurve) {
-    setCornerCurve_Swift(SwiftConverter<margelo::nitro::renderer::CornerCurve, ReactNitroRenderer::CornerCurve>::toSwift(cornerCurve));
-  }
-
-  void HybridViewSpecSwift::setCornerCurve_Swift(ReactNitroRenderer::CornerCurve cornerCurve) {
-    return _swiftPart.setCornerCurve(cornerCurve);
+    _swiftPart.setCornerCurve(cornerCurve);
   }
 
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(double color) {
-    setBackgroundColor_Swift(SwiftConverter<double, double>::toSwift(color));
-  }
-
-  void HybridViewSpecSwift::setBackgroundColor_Swift(double color) {
     auto __result = _swiftPart.setBackgroundColor(color);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -127,10 +69,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setBorderColor(const std::optional<double>& color) {
-    setBorderColor_Swift(SwiftConverter<std::optional<double>, swift::Optional<double>>::toSwift(color));
-  }
-
-  void HybridViewSpecSwift::setBorderColor_Swift(const swift::Optional<double>& color) {
     auto __result = _swiftPart.setBorderColor(color);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -138,14 +76,7 @@ namespace margelo::nitro::renderer {
   }
 
   Frame HybridViewSpecSwift::getFrame() {
-    auto __result = getFrame_Swift();
-    return SwiftConverter<margelo::nitro::renderer::Frame, ReactNitroRenderer::Frame>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::Frame HybridViewSpecSwift::getFrame_Swift() {
-    auto __result = withSwiftResult<ReactNitroRenderer::Frame>([&](void* __outResult) {
-      return _swiftPart.getFrame(__outResult);
-    });
+    auto __result = _swiftPart.getFrame();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -153,10 +84,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::setFrame(const Frame& frame) {
-    setFrame_Swift(SwiftConverter<margelo::nitro::renderer::Frame, ReactNitroRenderer::Frame>::toSwift(frame));
-  }
-
-  void HybridViewSpecSwift::setFrame_Swift(const ReactNitroRenderer::Frame& frame) {
     auto __result = _swiftPart.setFrame(frame);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -164,10 +91,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::appendChild(const std::shared_ptr<HybridViewSpec>& child) {
-    appendChild_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(child));
-  }
-
-  void HybridViewSpecSwift::appendChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
     auto __result = _swiftPart.appendChild(child);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -175,10 +98,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) {
-    insertBefore_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(child), SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(beforeChild));
-  }
-
-  void HybridViewSpecSwift::insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild) {
     auto __result = _swiftPart.insertBefore(child, beforeChild);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -186,10 +105,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::removeChild(const std::shared_ptr<HybridViewSpec>& child) {
-    removeChild_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(child));
-  }
-
-  void HybridViewSpecSwift::removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child) {
     auto __result = _swiftPart.removeChild(child);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -197,10 +112,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewSpecSwift::afterUpdate() {
-    afterUpdate_Swift();
-  }
-
-  void HybridViewSpecSwift::afterUpdate_Swift() {
     auto __result = _swiftPart.afterUpdate();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -210,40 +121,35 @@ namespace margelo::nitro::renderer {
   // Constructor
 
   std::shared_ptr<HybridViewSpec> HybridViewSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridViewSpec_cxx HybridViewSpecSwift::constructor_Swift() {
     auto __result = ReactNitroRenderer::HybridViewSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
+    return ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value()).getCxxPart();
   }
 
   const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
-      clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
-      clazz.registerHybridGetter("borderWidth", &HybridViewSpecSwift::getBorderWidth_Swift);
-      clazz.registerHybridSetter("borderWidth", &HybridViewSpecSwift::setBorderWidth_Swift);
-      clazz.registerHybridGetter("borderColor", &HybridViewSpecSwift::getBorderColor_Swift);
-      clazz.registerHybridGetter("cornerRadius", &HybridViewSpecSwift::getCornerRadius_Swift);
-      clazz.registerHybridSetter("cornerRadius", &HybridViewSpecSwift::setCornerRadius_Swift);
-      clazz.registerHybridGetter("maskedCorners", &HybridViewSpecSwift::getMaskedCorners_Swift);
-      clazz.registerHybridSetter("maskedCorners", &HybridViewSpecSwift::setMaskedCorners_Swift);
-      clazz.registerHybridGetter("cornerCurve", &HybridViewSpecSwift::getCornerCurve_Swift);
-      clazz.registerHybridSetter("cornerCurve", &HybridViewSpecSwift::setCornerCurve_Swift);
-      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
-      clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
-      clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
-      clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
-      clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
-      clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
-      clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
-      clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
-      clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);
+      clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr);
+      clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor);
+      clazz.registerHybridGetter("borderWidth", &HybridViewSpecSwift::getBorderWidth);
+      clazz.registerHybridSetter("borderWidth", &HybridViewSpecSwift::setBorderWidth);
+      clazz.registerHybridGetter("borderColor", &HybridViewSpecSwift::getBorderColor);
+      clazz.registerHybridGetter("cornerRadius", &HybridViewSpecSwift::getCornerRadius);
+      clazz.registerHybridSetter("cornerRadius", &HybridViewSpecSwift::setCornerRadius);
+      clazz.registerHybridGetter("maskedCorners", &HybridViewSpecSwift::getMaskedCorners);
+      clazz.registerHybridSetter("maskedCorners", &HybridViewSpecSwift::setMaskedCorners);
+      clazz.registerHybridGetter("cornerCurve", &HybridViewSpecSwift::getCornerCurve);
+      clazz.registerHybridSetter("cornerCurve", &HybridViewSpecSwift::setCornerCurve);
+      clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
+      clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);
+      clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame);
+      clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame);
+      clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild);
+      clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore);
+      clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild);
+      clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate);
+      clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor);
     });
     return hybridClass;
   }

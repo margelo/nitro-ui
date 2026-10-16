@@ -6,14 +6,11 @@
 ///
 
 #include "HybridApplicationSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace margelo::nitro::renderer {
 
   std::string HybridApplicationSpecSwift::toString() {
-    return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+    return _swiftPart.toString();
   }
 
   // Properties
@@ -23,10 +20,6 @@ namespace margelo::nitro::renderer {
   // Static methods
 
   void HybridApplicationSpecSwift::registerRoot(const Callback<std::shared_ptr<HybridWindowSpec>(const std::shared_ptr<HybridWindowSceneSpec>& /* scene */)>& onSceneCreated) {
-    registerRoot_Swift(SwiftConverter<Callback<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>(const std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpec>& /* scene */)>, Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>>::toSwift(onSceneCreated));
-  }
-
-  void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
     auto __result = ReactNitroRenderer::HybridApplicationSpec_cxx::registerRoot(onSceneCreated);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -34,10 +27,6 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridApplicationSpecSwift::reloadRuntime() {
-    reloadRuntime_Swift();
-  }
-
-  void HybridApplicationSpecSwift::reloadRuntime_Swift() {
     auto __result = ReactNitroRenderer::HybridApplicationSpec_cxx::reloadRuntime();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -46,8 +35,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridApplicationSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridStaticMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot_Swift);
-      clazz.registerHybridStaticMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime_Swift);
+      clazz.registerHybridStaticMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot);
+      clazz.registerHybridStaticMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime);
     });
     return hybridClass;
   }

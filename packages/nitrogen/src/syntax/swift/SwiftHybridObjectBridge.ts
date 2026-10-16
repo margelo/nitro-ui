@@ -14,16 +14,14 @@ import { SwiftConstructor } from './SwiftConstructor.js'
 import { getImportsCode } from '../getImportCode.js'
 import {
   getProtocolConformanceImport,
+  getSwiftBridgeImports,
   getSwiftImports,
 } from './getSwiftImports.js'
 import type { SwiftMethodBridge } from './SwiftMethodHelpers.js'
 
+// Swift specs only inherit specs of their own module (see createPlatformSpec.ts).
 function getCxxPartName(type: HybridObjectType): string {
-  const name = getHybridObjectName(type.hybridObjectName).HybridTSpecSwift
-  if (type.sourceConfig.isExternalConfig) {
-    return type.sourceConfig.getCxxNamespace('c++', name)
-  }
-  return name
+  return getHybridObjectName(type.hybridObjectName).HybridTSpecSwift
 }
 
 /**
@@ -128,9 +126,7 @@ self.__implementation = implementation
   })
   const { constructor, staticMethods } = getSwiftClassMembers(spec)
   const inheritedClassMethods = new Set(
-    spec.baseTypes.flatMap((base) =>
-      getSwiftClassMethodDeclarations(base, swiftModuleName)
-    )
+    spec.baseTypes.flatMap(getSwiftClassMethodDeclarations)
   )
   const createClassMethodBridge = (
     callable: SwiftConstructor | SwiftStaticMethod
@@ -185,8 +181,7 @@ self.__implementation = implementation
 
   const swiftBaseOverrides = baseHybridObjects.map((base) =>
     `
-// C++ uses the accessor for this spec. Keep base upcasts in Swift to avoid
-// exporting the same imported pointer metadata from two Swift modules.
+// C++ uses the accessor for this spec, and cannot overload it by return type.
 @_expose(!Cxx)
 ${swiftMemberAccess} override func getCxxPart() -> bridge.${getHybridObjectBridgeNames(base.type).strong} {
   let own: bridge.${bridgeNames.strong} = getCxxPart()
@@ -212,7 +207,7 @@ ${swiftMemberAccess} override func getCxxPart() -> bridge.${getHybridObjectBridg
   const swiftImports = getImportsCode([
     { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
     { language: 'swift', name: 'CxxStdlib', access: 'internal' },
-    { language: 'swift', name: `${swiftModuleName}AppleCxx`, access: 'public' },
+    ...getSwiftBridgeImports(spec.config),
     ...getSwiftImports(type.baseTypes, 'public'),
     ...getSwiftImports(
       [...spec.methods, ...spec.properties, ...spec.staticMethods],
@@ -297,14 +292,6 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
   }
   ${indent(swiftBaseOverrides.join('\n'), '  ')}
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing ${hybridObjectNames.HybridTSpecCxx}) -> bridge.${bridgeNames.strong} {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -356,8 +343,8 @@ ${swiftClassDeclaration} ${hybridObjectNames.HybridTSpecCxx}${swiftSuperclass} {
 /**
  * The C++ part of ${hybridObjectNames.HybridTSpecCxx}.swift.
  *
- * ${hybridObjectNames.HybridTSpecSwift} accesses the concrete Swift wrapper and registers
- * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+ * ${hybridObjectNames.HybridTSpecSwift} implements the spec's C++ methods by calling
+ * the concrete Swift wrapper, which converts between C++ and Swift values.
  *
  * Once Swift can inherit from C++ classes, the Swift implementation could
  * inherit ${hybridObjectNames.HybridTSpec} directly to simplify this structure.
@@ -439,9 +426,11 @@ namespace ${cppNamespace} {
 
 } // namespace ${cppNamespace}
 `.trim()
+  // toString() returns a Swift String, whose C++ traits -Swift.h prints in the
+  // guarded stdlib section, so it does not collide across modules.
   const cppClassImplementation = `
 std::string ${hybridObjectNames.HybridTSpecSwift}::toString() {
-  return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
+  return _swiftPart.toString();
 }
 
 ${cppMethodImplementations.join('\n\n')}
@@ -458,9 +447,6 @@ const std::shared_ptr<const HybridClass>& ${hybridObjectNames.HybridTSpecSwift}:
 ${createFileMetadataString(`${hybridObjectNames.HybridTSpecSwift}.cpp`)}
 
 #include "${hybridObjectNames.HybridTSpecSwift}.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
-#include <optional>
 
 namespace ${cppNamespace} {
 
@@ -527,17 +513,10 @@ function getSwiftClassMethodDeclaration(
 /**
  * The `_cxx` classes declare constructors and static methods as `class func`s.
  * A derived `_cxx` class must override the ones it redeclares with the same
- * signature. Bases from other Swift modules never match, since each module's
- * bridge declares its own result types.
+ * signature.
  */
-function getSwiftClassMethodDeclarations(
-  spec: HybridObjectSpec,
-  swiftModuleName: string
-): string[] {
-  if (
-    spec.language !== 'swift' ||
-    spec.config.getIosModuleName() !== swiftModuleName
-  ) {
+function getSwiftClassMethodDeclarations(spec: HybridObjectSpec): string[] {
+  if (spec.language !== 'swift') {
     return []
   }
   const { constructor, staticMethods } = getSwiftClassMembers(spec)
@@ -548,8 +527,8 @@ function getSwiftClassMethodDeclarations(
   const ownDeclarations = callables.map((callable) =>
     getSwiftClassMethodDeclaration(callable, HybridTSpecSwift)
   )
-  const inheritedDeclarations = spec.baseTypes.flatMap((base) =>
-    getSwiftClassMethodDeclarations(base, swiftModuleName)
+  const inheritedDeclarations = spec.baseTypes.flatMap(
+    getSwiftClassMethodDeclarations
   )
   return [...ownDeclarations, ...inheritedDeclarations]
 }

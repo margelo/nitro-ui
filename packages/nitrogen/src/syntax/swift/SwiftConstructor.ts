@@ -1,11 +1,10 @@
-import { Constructor } from '../Constructor.js'
+import type { Constructor } from '../Constructor.js'
 import type { HybridObjectSpec } from '../HybridObjectSpec.js'
 import { StaticMethod } from '../StaticMethod.js'
 import { getHybridObjectName } from '../getHybridObjectName.js'
 import { HybridObjectType } from '../types/HybridObjectType.js'
 import {
-  createCppBridgeBody,
-  createCppForwarderBody,
+  createCppToSwiftCall,
   createSwiftEndpoint,
   getSwiftMethodImports,
   prepareSwiftMethod,
@@ -13,19 +12,23 @@ import {
   type SwiftMethodBridge,
   type SwiftMethodInfo,
 } from './SwiftMethodHelpers.js'
-import type { SwiftType } from './types/SwiftType.js'
+import { SwiftHybridObjectType } from './types/SwiftHybridObjectType.js'
+import { SwiftRetainedPointerType } from './types/SwiftRetainedPointerType.js'
 
 interface SwiftConstructorOptions {
   spec: HybridObjectSpec<'swift'>
   constructor: Constructor
 }
 
-export class SwiftConstructor extends Constructor {
-  override readonly returnType: SwiftType
-  private readonly nativeFactory: StaticMethod
+/**
+ * The C++ static factory that constructs the Swift implementation.
+ * C++ registers it as the JS constructor instead of a C++ constructor.
+ */
+export class SwiftConstructor extends StaticMethod {
   private readonly implementationClassName: string
   private readonly cppInvocationTarget: string
   private readonly callable: SwiftMethodInfo
+  private readonly pointer: SwiftRetainedPointerType
 
   constructor({ spec, constructor }: SwiftConstructorOptions) {
     const implementation = spec.implementation
@@ -36,39 +39,33 @@ export class SwiftConstructor extends Constructor {
     }
     const returnType = new HybridObjectType(spec)
     const nativeFactory = constructor.toStaticMethod(returnType)
-    const callable = prepareSwiftMethod(nativeFactory, true)
-    const parameters = callable.parameters.map((parameter) => parameter.swift)
-    super(constructor.name, callable.returnType, parameters, {
+    super(nativeFactory.name, nativeFactory.returnType, nativeFactory.parameters, {
       generated: true,
     })
-    this.returnType = callable.returnType
-    this.nativeFactory = nativeFactory
     this.implementationClassName = implementation.className
     const hybridObjectNames = getHybridObjectName(spec.name)
     this.cppInvocationTarget = `${spec.config.getIosModuleName()}::${hybridObjectNames.HybridTSpecCxx}`
-    this.callable = callable
+    // Every constructor in a class hierarchy returns the same opaque pointer
+    // type, so a derived `_cxx` class can override its base's constructor.
+    this.pointer = new SwiftRetainedPointerType(
+      new SwiftHybridObjectType(returnType)
+    )
+    this.callable = prepareSwiftMethod(nativeFactory, {
+      isThrowing: true,
+      exportedReturnType: this.pointer,
+    })
   }
 
   createBridge(
     cppClassName: string,
     swiftOptions: SwiftClassMethodOptions = {}
   ): SwiftMethodBridge {
-    // The C++ bridge calls static factories rather than C++ constructors.
-    const nativeFactory = this.nativeFactory
-    const swiftFactory = new StaticMethod(
-      `${nativeFactory.name}_Swift`,
-      this.returnType,
-      this.parameters,
-      { generated: true }
-    )
-    const cppForwarderBody = createCppForwarderBody({
-      nativeMethod: nativeFactory,
-      swiftMethod: swiftFactory,
-    })
-    const cppBridgeBody = createCppBridgeBody({
+    const cppBody = createCppToSwiftCall({
       callable: this.callable,
       getCppInvocation: (args) =>
-        `${this.cppInvocationTarget}::${nativeFactory.name}(${args.join(', ')})`,
+        `${this.cppInvocationTarget}::${this.name}(${args.join(', ')})`,
+      getCppReturnValue: (result) =>
+        `${this.pointer.take('c++', result)}.getCxxPart()`,
     })
     const endpoint = createSwiftEndpoint({
       callable: this.callable,
@@ -78,19 +75,16 @@ export class SwiftConstructor extends Constructor {
       },
     })
     const swiftMethod = new StaticMethod(
-      nativeFactory.name,
+      this.name,
       endpoint.returnType,
       endpoint.parameters,
       { ...swiftOptions, access: 'public', throwing: false, generated: true }
     )
     const cppRegistration = `
-clazz.registerHybridConstructor(&${cppClassName}::${swiftFactory.name});
+clazz.registerHybridConstructor(&${cppClassName}::${this.name});
 `.trim()
     return {
-      cppMethods: [
-        { method: nativeFactory, body: cppForwarderBody },
-        { method: swiftFactory, body: cppBridgeBody },
-      ],
+      cppMethods: [{ method: this, body: cppBody }],
       swiftMethod: { method: swiftMethod, body: endpoint.body },
       swiftImports: getSwiftMethodImports(this.callable),
       cppRegistrations: [cppRegistration],

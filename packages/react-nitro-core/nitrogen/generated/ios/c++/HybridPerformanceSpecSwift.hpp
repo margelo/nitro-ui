@@ -19,8 +19,8 @@ namespace margelo::nitro::core {
   /**
    * The C++ part of HybridPerformanceSpec_cxx.swift.
    *
-   * HybridPerformanceSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridPerformanceSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridPerformanceSpec directly to simplify this structure.
@@ -59,13 +59,10 @@ namespace margelo::nitro::core {
 
     // Properties
     double getTimeOrigin() override;
-    double getTimeOrigin_Swift();
     // Methods
     double now() override;
-    double now_Swift();
     // Constructor
     static std::shared_ptr<HybridPerformanceSpec> constructor();
-    static ReactNitroCore::HybridPerformanceSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

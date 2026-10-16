@@ -1,7 +1,6 @@
 import { InstanceMethod } from '../InstanceMethod.js'
 import {
-  createCppBridgeBody,
-  createCppForwarderBody,
+  createCppToSwiftCall,
   createSwiftEndpoint,
   getSwiftMethodImports,
   prepareSwiftMethod,
@@ -9,55 +8,37 @@ import {
   type SwiftMethodBridge,
   type SwiftMethodInfo,
 } from './SwiftMethodHelpers.js'
-import type { SwiftType } from './types/SwiftType.js'
 
 interface SwiftInstanceMethodOptions {
   method: InstanceMethod
   accessor?: { kind: 'getter' | 'setter'; name: string }
 }
 
+/** The C++ override of an instance method or accessor that calls its Swift implementation. */
 export class SwiftInstanceMethod extends InstanceMethod {
-  override readonly returnType: SwiftType
-  private readonly nativeMethod: InstanceMethod
   private readonly accessor: SwiftInstanceMethodOptions['accessor']
   private readonly callable: SwiftMethodInfo
 
   constructor({ method, accessor }: SwiftInstanceMethodOptions) {
-    const callable = prepareSwiftMethod(method, accessor == null)
-    const parameters = callable.parameters.map((parameter) => parameter.swift)
-    super(`${method.name}_Swift`, callable.returnType, parameters, {
-      generated: true,
+    super(method.name, method.returnType, method.parameters, {
+      override: true,
     })
-    this.returnType = callable.returnType
-    this.nativeMethod = method
     this.accessor = accessor
-    this.callable = callable
+    // Accessors cannot throw, so they return their values directly.
+    this.callable = prepareSwiftMethod(method, { isThrowing: accessor == null })
   }
 
   createBridge(cppClassName: string): SwiftMethodBridge {
-    const nativeMethod = this.nativeMethod
-    // Non-throwing accessors can still require throwing C++ conversions.
-    const forwarder = new InstanceMethod(
-      nativeMethod.name,
-      nativeMethod.returnType,
-      nativeMethod.parameters,
-      { override: true, generated: true }
-    )
-    const cppForwarderBody = createCppForwarderBody({
-      nativeMethod: nativeMethod,
-      swiftMethod: this,
-    })
-    const cppBridgeBody = createCppBridgeBody({
+    const cppBody = createCppToSwiftCall({
       callable: this.callable,
-      getCppInvocation: (args) =>
-        `_swiftPart.${nativeMethod.name}(${args.join(', ')})`,
+      getCppInvocation: (args) => `_swiftPart.${this.name}(${args.join(', ')})`,
     })
     const endpoint = createSwiftEndpoint({
       callable: this.callable,
       getSwiftInvocation: (args) => this.getSwiftInvocation(args),
     })
     const swiftMethod = new InstanceMethod(
-      nativeMethod.name,
+      this.name,
       endpoint.returnType,
       endpoint.parameters,
       { access: 'public', final: true, throwing: false, generated: true }
@@ -68,15 +49,12 @@ export class SwiftInstanceMethod extends InstanceMethod {
       getter: 'registerHybridGetter',
       setter: 'registerHybridSetter',
     }[registrationKind]
-    const registrationName = this.accessor?.name ?? nativeMethod.name
+    const registrationName = this.accessor?.name ?? this.name
     const cppRegistration = `
 clazz.${registrationMethod}("${registrationName}", &${cppClassName}::${this.name});
 `.trim()
     return {
-      cppMethods: [
-        { method: forwarder, body: cppForwarderBody },
-        { method: this, body: cppBridgeBody },
-      ],
+      cppMethods: [{ method: this, body: cppBody }],
       swiftMethod: { method: swiftMethod, body: endpoint.body },
       swiftImports: getSwiftMethodImports(this.callable),
       cppRegistrations: [cppRegistration],
@@ -86,7 +64,7 @@ clazz.${registrationMethod}("${registrationName}", &${cppClassName}::${this.name
   private getSwiftInvocation(args: SwiftArgument[]): string {
     if (this.accessor == null) {
       const argumentsList = args.map((arg) => `${arg.name}: ${arg.code}`)
-      return `try __implementation.${this.nativeMethod.name}(${argumentsList.join(', ')})`
+      return `try __implementation.${this.name}(${argumentsList.join(', ')})`
     }
     switch (this.accessor.kind) {
       case 'getter':

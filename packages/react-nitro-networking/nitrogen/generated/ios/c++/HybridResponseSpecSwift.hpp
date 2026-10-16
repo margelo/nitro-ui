@@ -19,8 +19,8 @@ namespace margelo::nitro::networking {
   /**
    * The C++ part of HybridResponseSpec_cxx.swift.
    *
-   * HybridResponseSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridResponseSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridResponseSpec directly to simplify this structure.
@@ -59,28 +59,17 @@ namespace margelo::nitro::networking {
 
     // Properties
     std::unordered_map<std::string, std::string> getHeaders() override;
-    ReactNitroNetworking::Record_swift__String_swift__String getHeaders_Swift();
     double getStatus() override;
-    double getStatus_Swift();
     bool getOk() override;
-    bool getOk_Swift();
     std::string getStatusText() override;
-    swift::String getStatusText_Swift();
     std::string getUrl() override;
-    swift::String getUrl_Swift();
     bool getRedirected() override;
-    bool getRedirected_Swift();
     ResponseType getType() override;
-    ReactNitroNetworking::ResponseType getType_Swift();
     bool getBodyUsed() override;
-    bool getBodyUsed_Swift();
     // Methods
     Promise<ArrayBuffer> arrayBuffer() override;
-    Promise<ArrayBuffer> arrayBuffer_Swift();
     Promise<AnyJSON> json() override;
-    Promise<AnyJSON> json_Swift();
     Promise<std::string> text() override;
-    Promise<swift::String> text_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

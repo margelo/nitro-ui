@@ -8,24 +8,17 @@ export class SwiftNamedType
   extends NamedWrappingType<SwiftType>
   implements SwiftType
 {
-  get isReferenceType(): boolean {
-    return this.type.isReferenceType
+  fromSwift(swiftValue: string): string {
+    return this.type.fromSwift(swiftValue)
   }
-
-  get canImportFromCpp(): boolean {
-    return this.type.canImportFromCpp
+  toSwift(cppValue: string): string {
+    return this.type.toSwift(cppValue)
   }
-  get requiresExplicitSwiftTarget(): boolean {
-    return this.type.requiresExplicitSwiftTarget
+  get exposedType(): SwiftType {
+    return this.type.exposedType
   }
-  get needsSwiftConversion(): boolean {
-    return this.type.needsSwiftConversion
-  }
-  fromSwift(value: string): string {
-    return this.type.fromSwift(value)
-  }
-  toSwift(value: string): string {
-    return this.type.toSwift(value)
+  get isCppTriviallyCopyable(): boolean {
+    return this.type.isCppTriviallyCopyable
   }
   get requiredCppHelpers(): CppHelper[] {
     return this.type.requiredCppHelpers

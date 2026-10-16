@@ -1,32 +1,70 @@
-import { SwiftPointerType } from './SwiftPointerType.js'
+import type { Language } from '../../../getPlatformSpecs.js'
+import type { CppHelper } from '../../c++/CppHelper.js'
+import type { SourceFile, SourceImport } from '../../SourceFile.js'
+import type { GetCodeOptions } from '../../types/Type.js'
+import type { SwiftHybridObjectType } from './SwiftHybridObjectType.js'
+import type { SwiftType } from './SwiftType.js'
 
 /**
- * Points to a Swift class instance and transfers one retain to the receiver.
- * Both languages use the class's `toUnsafe()` and `fromUnsafe(pointer:)`.
+ * Points to a HybridObject's Swift `_cxx` wrapper and transfers one retain to
+ * the receiver. Both languages use the class's `toUnsafe()` and
+ * `fromUnsafe(pointer:)`.
  */
-export class SwiftRetainedPointerType extends SwiftPointerType {
-  protected readonly isMutable = true
+export class SwiftRetainedPointerType implements SwiftType {
+  readonly kind = 'unsafe-void-pointer'
+  readonly isEquatable = false
+  readonly requiredCppHelpers: CppHelper[] = []
 
-  fromSwift(value: string): string {
-    return this.retain('swift', this.pointee.fromSwift(value))
+  constructor(readonly pointee: SwiftHybridObjectType) {}
+
+  fromSwift(swiftValue: string): string {
+    return this.retain(`${swiftValue}.getCxxWrapper()`)
   }
-  toSwift(pointer: string): string {
-    return this.pointee.toSwift(this.take('swift', pointer))
+  toSwift(cppValue: string): string {
+    return this.pointee.getImplementation(this.take('swift', cppValue))
+  }
+  get exposedType(): SwiftType {
+    return this
+  }
+  readonly isCppTriviallyCopyable = true
+
+  /** Retains a `_cxx` `wrapper` and returns its opaque pointer. */
+  retain(wrapper: string): string {
+    return `${wrapper}.toUnsafe()`
   }
 
-  /** Retains a bridge `value` and returns its opaque pointer. */
-  retain(_language: 'swift' | 'c++', value: string): string {
-    return `${value}.toUnsafe()`
-  }
-
-  /** Takes over the retain behind `pointer` and returns its bridge value. */
+  /** Takes over the retain behind `pointer` and returns its `_cxx` wrapper. */
   take(language: 'swift' | 'c++', pointer: string): string {
-    const type = this.pointee.getCode(language, { context: 'value' })
+    const wrapperName = this.pointee.name
     switch (language) {
       case 'swift':
-        return `${type}.fromUnsafe(pointer: ${pointer})`
+        return `${wrapperName}.fromUnsafe(pointer: ${pointer})`
       case 'c++':
-        return `${type}::fromUnsafe(${pointer})`
+        return `${this.pointee.moduleName}::${wrapperName}::fromUnsafe(${pointer})`
     }
+  }
+
+  getCode(language: Language, options: GetCodeOptions): string {
+    switch (language) {
+      case 'c++':
+        switch (options.context) {
+          case 'value':
+          case 'type-argument':
+            return 'void*'
+          default:
+            // Swift imports signature pointers as non-optional.
+            return 'void* NON_NULL'
+        }
+      default:
+        throw new Error(`Swift pointers cannot be represented in ${language}`)
+    }
+  }
+
+  // The code that reads or writes the pointee requires its declarations.
+  getRequiredImports(): SourceImport[] {
+    return []
+  }
+  getExtraFiles(): SourceFile[] {
+    return []
   }
 }

@@ -19,8 +19,8 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridScrollViewSpec_cxx.swift.
    *
-   * HybridScrollViewSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridScrollViewSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridScrollViewSpec directly to simplify this structure.
@@ -62,7 +62,6 @@ namespace margelo::nitro::renderer {
     // Methods
     // Constructor
     static std::shared_ptr<HybridScrollViewSpec> constructor();
-    static ReactNitroRenderer::HybridScrollViewSpec_cxx constructor_Swift();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

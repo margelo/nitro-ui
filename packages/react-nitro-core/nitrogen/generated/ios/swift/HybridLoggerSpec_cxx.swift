@@ -82,14 +82,6 @@ public final class HybridLoggerSpec_cxx {
   }
 
 
-  // A static borrowing accessor lets C++ pass a const reference without copying it.
-  // TODO: Remove this adapter and call the instance method directly once
-  // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
-  @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridLoggerSpec_cxx) -> bridge.std__shared_ptr_HybridLoggerSpec_ {
-    return value.getCxxPart()
-  }
-
   /**
    * Get the memory size of the Swift class (plus size of any other allocations)
    * so the JS VM can properly track it and garbage-collect the JS object if needed.
@@ -130,36 +122,36 @@ public final class HybridLoggerSpec_cxx {
 
   // Static methods
 
-  public class func debug(message: String) -> bridge.Result_void {
+  public class func debug(message: std.string) -> bridge.Result_void {
     do {
-      try HybridLogger.debug(message: message)
+      try HybridLogger.debug(message: String(message))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public class func info(message: String) -> bridge.Result_void {
+  public class func info(message: std.string) -> bridge.Result_void {
     do {
-      try HybridLogger.info(message: message)
+      try HybridLogger.info(message: String(message))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public class func warn(message: String) -> bridge.Result_void {
+  public class func warn(message: std.string) -> bridge.Result_void {
     do {
-      try HybridLogger.warn(message: message)
+      try HybridLogger.warn(message: String(message))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public class func error(message: String) -> bridge.Result_void {
+  public class func error(message: std.string) -> bridge.Result_void {
     do {
-      try HybridLogger.error(message: message)
+      try HybridLogger.error(message: String(message))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

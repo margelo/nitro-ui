@@ -8,67 +8,16 @@ import { getSwiftImports } from './getSwiftImports.js'
 import {
   createSwiftCatchBody,
   createSwiftResultBody,
-  getSwiftBridgeParameters,
-  type SwiftBridgeParameter,
 } from './SwiftMethodHelpers.js'
-import { SwiftBorrowedPointerType } from './types/SwiftBorrowedPointerType.js'
-import { SwiftOutPointerType } from './types/SwiftOutPointerType.js'
 
-interface SwiftCallbackArgument {
-  parameter: SwiftBridgeParameter
-  argument: string
-}
-
-function getSwiftCallbackArguments(
-  type: SwiftCallbackType
-): SwiftCallbackArgument[] {
-  const adapterParameters = type.adapterParameters
-  return adapterParameters.map((parameter, index) => {
+/** The callback's arguments, converted from the Swift `arguments` tuple to C++. */
+function getSwiftToCppArguments(type: SwiftCallbackType): string[] {
+  const parameters = type.parameters
+  return parameters.map((parameter, index) => {
     let argument = `arguments.${index}`
-    if (adapterParameters.length === 1) argument = 'arguments'
-    return {
-      parameter: parameter,
-      argument: parameter.type.fromSwift(argument),
-    }
+    if (parameters.length === 1) argument = 'arguments'
+    return parameter.fromSwift(argument)
   })
-}
-
-function getSwiftCallArguments(
-  swiftArguments: SwiftCallbackArgument[]
-): string[] {
-  return swiftArguments.map(({ parameter, argument }) => {
-    if (parameter.type instanceof SwiftBorrowedPointerType) return parameter.name
-    return argument
-  })
-}
-
-interface BorrowSwiftArgumentsOptions {
-  swiftArguments: SwiftCallbackArgument[]
-  code: string
-  returnType: string
-  isThrowing: boolean
-}
-
-/** Each pointer borrows its argument for this invocation only. */
-function borrowSwiftArguments({
-  swiftArguments,
-  code,
-  returnType,
-  isThrowing,
-}: BorrowSwiftArgumentsOptions): string {
-  const tryKeyword = isThrowing ? 'try ' : ''
-  let borrowedCode = code
-  for (const { parameter, argument } of swiftArguments.toReversed()) {
-    if (!(parameter.type instanceof SwiftBorrowedPointerType)) continue
-    const scopeCode = parameter.type.borrow('swift', {
-      value: argument,
-      pointer: parameter.name,
-      body: borrowedCode,
-      returnType: returnType,
-    })
-    borrowedCode = `return ${tryKeyword}${scopeCode}`
-  }
-  return borrowedCode
 }
 
 interface SwiftSyncCallOptions {
@@ -81,52 +30,25 @@ function createSwiftSyncCallCode({
   type,
   bridgeFunction,
 }: SwiftSyncCallOptions): string {
-  const isVoid = type.returnType.kind === 'void'
-  const adapterReturnType = type.adapterReturnType
-  const swiftArguments = getSwiftCallbackArguments(type)
-  const adapterArguments = ['self', ...getSwiftCallArguments(swiftArguments)]
-  const cppToSwiftErrorCode = `
+  const callArguments = ['self', ...getSwiftToCppArguments(type)]
+  const swiftToCppCallCode = `bridge.${bridgeFunction}(${callArguments.join(', ')})`
+  if (type.returnType.kind === 'void') {
+    return `
+let __result = ${swiftToCppCallCode}
 if __result.hasError() {
   throw RuntimeError.from(cppError: __result.error())
 }
 `.trim()
-  let swiftToCppCallSyncCode: string
-  if (adapterReturnType instanceof SwiftOutPointerType) {
-    const getSwiftToCppStorageCode = (pointer: string): string => {
-      const callSyncArguments = [...adapterArguments, pointer]
-      return `
-let __result = bridge.${bridgeFunction}(${callSyncArguments.join(', ')})
-${cppToSwiftErrorCode}
-`.trim()
-    }
-    const allocateCode = adapterReturnType.allocate('swift', {
-      storage: 'result',
-      returnType: 'Return',
-      body: getSwiftToCppStorageCode,
-    })
-    swiftToCppCallSyncCode = `
-return try ${allocateCode}
-`.trim()
-  } else {
-    let cppToSwiftReturnCode = ''
-    if (!isVoid) {
-      const swiftResult = adapterReturnType.toSwift('__result.copyValue()')
-      cppToSwiftReturnCode = `
-return ${swiftResult}
-`.trim()
-    }
-    swiftToCppCallSyncCode = `
-let __result = bridge.${bridgeFunction}(${adapterArguments.join(', ')})
-${cppToSwiftErrorCode}
-${cppToSwiftReturnCode}
-`.trim()
   }
-  return borrowSwiftArguments({
-    swiftArguments: swiftArguments,
-    code: swiftToCppCallSyncCode,
-    returnType: 'Return',
-    isThrowing: true,
-  })
+  // The Result is not used afterwards, so its value is moved out instead of copied.
+  const cppToSwiftResultCode = type.returnType.toSwift('__result.moveValue()')
+  return `
+var __result = ${swiftToCppCallCode}
+if __result.hasError() {
+  throw RuntimeError.from(cppError: __result.error())
+}
+return ${cppToSwiftResultCode}
+`.trim()
 }
 
 export function createSwiftCallbackBridge(
@@ -138,69 +60,31 @@ export function createSwiftCallbackBridge(
     parameter.getCode('swift', { context: 'type-argument' })
   )
   const swiftReturnType = type.type.returnType.getCode('swift', { context: 'return' })
-  const swiftAsyncResultType = type.asyncResult.getCode('swift', { context: 'return' })
+  const swiftAsyncResultType = `${bridgeNamespace}.${type.asyncResult.specializationName}`
   const swiftResultType = `bridge.${type.syncResult.specializationName}`
   const isVoid = type.returnType.kind === 'void'
-  const needsAdapter = type.needsAdapter
-  const adapterParameters = type.adapterParameters
-  const adapterReturnType = type.adapterReturnType
-  const swiftArguments = getSwiftCallbackArguments(type)
-  const swiftCallArguments = getSwiftCallArguments(swiftArguments)
-  const adapterArguments = ['self', ...swiftCallArguments]
+  const callArguments = ['self', ...getSwiftToCppArguments(type)]
   const swiftToCppCallSyncCode = createSwiftSyncCallCode({
     type: type,
     bridgeFunction: `callSync_${swiftClassName}`,
   })
+  const swiftToCppCallAsyncCode = `
+return bridge.callAsync_${swiftClassName}(${callArguments.join(', ')})
+`.trim()
+  const swiftToCppCallAndForgetCode = `
+bridge.callAndForget_${swiftClassName}(${callArguments.join(', ')})
+`.trim()
 
-  let swiftToCppCallAsyncCode: string
-  let swiftToCppCallAndForgetCode: string
-  let callingConvention: string
-  if (needsAdapter) {
-    // Capturing self in pointer closures around C++ adapters consumes it in
-    // Swift's ownership model.
-    callingConvention = ''
-    swiftToCppCallAsyncCode = `
-return bridge.callAsync_${swiftClassName}(${adapterArguments.join(', ')})
-`.trim()
-    swiftToCppCallAndForgetCode = `
-bridge.callAndForget_${swiftClassName}(${adapterArguments.join(', ')})
-`.trim()
-  } else {
-    callingConvention = 'borrowing '
-    swiftToCppCallAsyncCode = `
-return __callAsync(${swiftCallArguments.join(', ')})
-`.trim()
-    swiftToCppCallAndForgetCode = `
-__callAndForget(${swiftCallArguments.join(', ')})
-`.trim()
-  }
-  swiftToCppCallAsyncCode = borrowSwiftArguments({
-    swiftArguments: swiftArguments,
-    code: swiftToCppCallAsyncCode,
-    returnType: 'AsyncResult',
-    isThrowing: false,
-  })
-  swiftToCppCallAndForgetCode = borrowSwiftArguments({
-    swiftArguments: swiftArguments,
-    code: swiftToCppCallAndForgetCode,
-    returnType: 'Void',
-    isThrowing: false,
-  })
-
-  const closureParameters = getSwiftBridgeParameters(
-    adapterParameters,
-    adapterReturnType
+  const closureParameterDeclarations = type.parameters.map(
+    (parameter) =>
+      `${parameter.escapedName}: ${parameter.getCode('swift', { context: 'type-argument' })}`
   )
-  const closureParameterDeclarations = closureParameters.map(
-    ({ name, type }) =>
-      `${name}: ${type.getCode('swift', { context: 'type-argument' })}`
-  )
-  const swiftClosureArguments = adapterParameters.map(({ name, type }) =>
-    type.toSwift(name)
+  const swiftClosureArguments = type.parameters.map((parameter) =>
+    parameter.toSwift(parameter.escapedName)
   )
   const cppToSwiftClosureCode = createSwiftResultBody({
     invocation: `try closure(${swiftClosureArguments.join(', ')})`,
-    returnType: adapterReturnType,
+    returnType: type.returnType,
     resultType: swiftResultType,
     returnsVoid: isVoid,
   })
@@ -248,13 +132,13 @@ extension ${swiftClassName}: Callback {
   public typealias AsyncResult = ${swiftAsyncResultType}
   private typealias bridge = ${bridgeNamespace}
 
-  public ${callingConvention}func callSync(_ arguments: Arguments) throws -> Return {
+  public borrowing func callSync(_ arguments: Arguments) throws -> Return {
     ${indent(swiftToCppCallSyncCode, '    ')}
   }
-  public ${callingConvention}func callAsync(_ arguments: Arguments) -> AsyncResult {
+  public borrowing func callAsync(_ arguments: Arguments) -> AsyncResult {
     ${indent(swiftToCppCallAsyncCode, '    ')}
   }
-  public ${callingConvention}func callAndForget(_ arguments: Arguments) {
+  public borrowing func callAndForget(_ arguments: Arguments) {
     ${indent(swiftToCppCallAndForgetCode, '    ')}
   }
   public init(_ closure: @escaping (${swiftParameterTypes.join(', ')}) throws -> Return) {

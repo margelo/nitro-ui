@@ -19,8 +19,8 @@ namespace margelo::nitro::renderer {
   /**
    * The C++ part of HybridScreenSpec_cxx.swift.
    *
-   * HybridScreenSpecSwift accesses the concrete Swift wrapper and registers
-   * its Swift signatures for JS. The base spec keeps the public C++ signatures.
+   * HybridScreenSpecSwift implements the spec's C++ methods by calling
+   * the concrete Swift wrapper, which converts between C++ and Swift values.
    *
    * Once Swift can inherit from C++ classes, the Swift implementation could
    * inherit HybridScreenSpec directly to simplify this structure.
@@ -59,11 +59,8 @@ namespace margelo::nitro::renderer {
 
     // Properties
     Size getSize() override;
-    ReactNitroRenderer::Size getSize_Swift();
     double getDisplayScale() override;
-    double getDisplayScale_Swift();
     double getBrightness() override;
-    double getBrightness_Swift();
     // Methods
 
   protected:

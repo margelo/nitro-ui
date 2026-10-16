@@ -3,17 +3,16 @@ import { VoidType } from '../../types/VoidType.js'
 import type { SwiftType } from './SwiftType.js'
 
 export class SwiftVoidType extends VoidType implements SwiftType {
-  readonly canImportFromCpp = true
-  readonly isReferenceType = false
-  readonly needsSwiftConversion = false
-  readonly requiresExplicitSwiftTarget = false
-
-  fromSwift(value: string): string {
-    return value
+  fromSwift(swiftValue: string): string {
+    return swiftValue
   }
-  toSwift(value: string): string {
-    return value
+  toSwift(cppValue: string): string {
+    return cppValue
   }
+  get exposedType(): SwiftType {
+    return this
+  }
+  readonly isCppTriviallyCopyable = false
 
   get requiredCppHelpers(): CppHelper[] {
     return []
