@@ -21,15 +21,8 @@ static constexpr jsi::UUID RUNTIME_DATA_UUID{0x98d1d247, 0x9aa3, 0x4f4f, 0xbf4a,
 void Dispatcher::installRuntimeGlobalDispatcher(jsi::Runtime& runtime, std::shared_ptr<Dispatcher> dispatcher) {
   Logger::log(LogLevel::Info, TAG, "Installing Dispatcher into Runtime \"%s\"...", getRuntimeId(runtime).c_str());
 
-#ifdef NITRO_DEBUG
-  // In debug, let's perform additional safety checks.
-  if (RuntimeData::get<std::shared_ptr<Dispatcher>>(runtime, RUNTIME_DATA_UUID) != nullptr) [[unlikely]] {
-    throw std::runtime_error("Failed to install a `Dispatcher` - Runtime \"" + getRuntimeId(runtime) +
-                             "\" already has one! Did you call `installRuntimeGlobalDispatcher(...)` twice?");
-  }
-#endif
   // Store it in the Runtime's data, which holds a strong reference until the Runtime is destroyed
-  RuntimeData::set(runtime, RUNTIME_DATA_UUID, std::move(dispatcher));
+  RuntimeData::create(runtime, RUNTIME_DATA_UUID, std::move(dispatcher));
 }
 
 std::shared_ptr<Dispatcher> Dispatcher::getRuntimeGlobalDispatcher(jsi::Runtime& runtime) {
