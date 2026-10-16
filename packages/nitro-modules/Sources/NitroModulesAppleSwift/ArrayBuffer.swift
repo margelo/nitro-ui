@@ -11,6 +11,9 @@ public import NitroModulesAppleCxx
 
 public typealias ArrayBuffer = margelo.nitro.ArrayBuffer
 
+// Use the C++ operator to compare backing handles without accessing their bytes.
+extension ArrayBuffer: @retroactive Equatable {}
+
 public extension ArrayBuffer {
   var size: Int {
     return self.__size()
