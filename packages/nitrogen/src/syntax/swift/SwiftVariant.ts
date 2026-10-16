@@ -62,7 +62,10 @@ public borrowing func get${name}() -> ${swiftType.getCode('swift', { context: 'r
   })
   const jsSignature = variantType.variants.map((t) => t.kind).join(' | ')
 
-  const swiftImports = getImportsCode(imports)
+  const swiftImports = getImportsCode([
+    ...imports,
+    { language: 'swift', name: 'NitroModulesAppleSwift', access: 'internal' },
+  ])
 
   const swiftCode = `
 ${createFileMetadataString(`${swiftEnumName}.swift`)}
