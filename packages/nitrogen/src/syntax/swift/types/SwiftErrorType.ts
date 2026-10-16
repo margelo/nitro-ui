@@ -17,6 +17,7 @@ export class SwiftErrorType extends ErrorType implements SwiftType {
   }
 
   readonly isHashable = false
+  readonly isSendable = true
 
   get isReferenceType(): boolean {
     return false

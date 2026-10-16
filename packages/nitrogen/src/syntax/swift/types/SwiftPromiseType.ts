@@ -29,6 +29,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
     return `Promise_${escapeCppName(this.resultingType.getCode('c++', { context: 'type-argument' }))}`
   }
   readonly isHashable = false
+  readonly isSendable = true
 
   get isReferenceType(): boolean {
     return false

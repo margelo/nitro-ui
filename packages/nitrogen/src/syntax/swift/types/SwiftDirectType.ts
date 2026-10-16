@@ -47,6 +47,18 @@ export class SwiftDirectType implements SwiftType {
         return false
     }
   }
+  get isSendable(): boolean {
+    switch (this.type.kind) {
+      case 'number':
+      case 'boolean':
+      case 'int64':
+      case 'uint64':
+      case 'null':
+        return true
+      default:
+        return false
+    }
+  }
   get isReferenceType(): boolean {
     return false
   }

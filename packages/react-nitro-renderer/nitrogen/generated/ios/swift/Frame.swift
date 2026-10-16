@@ -9,7 +9,7 @@ internal import NitroModulesAppleSwift
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct Frame: Equatable, Hashable {
+public struct Frame: Equatable, Hashable, Sendable {
   public let x: Double
   public let y: Double
   public let width: Double

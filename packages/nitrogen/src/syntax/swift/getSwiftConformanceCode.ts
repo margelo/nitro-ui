@@ -9,6 +9,9 @@ export function getSwiftConformanceCode(type: SwiftType): string {
   if (type.isHashable) {
     protocols.push('Hashable')
   }
+  if (type.isSendable) {
+    protocols.push('Sendable')
+  }
   if (protocols.length === 0) return ''
   return `
 : ${protocols.join(', ')}

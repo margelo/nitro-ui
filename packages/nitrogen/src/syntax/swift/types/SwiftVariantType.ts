@@ -34,6 +34,10 @@ export class SwiftVariantType extends VariantType implements SwiftType {
     return this.variants.every((variant) => variant.isHashable)
   }
 
+  get isSendable(): boolean {
+    return this.variants.every((variant) => variant.isSendable)
+  }
+
   get isReferenceType(): boolean {
     return false
   }

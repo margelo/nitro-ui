@@ -22,6 +22,7 @@ export class SwiftEnumType extends EnumType implements SwiftType {
   }
 
   readonly isHashable = true
+  readonly isSendable = true
 
   get isReferenceType(): boolean {
     return false

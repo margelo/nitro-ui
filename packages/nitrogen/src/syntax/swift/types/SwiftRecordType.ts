@@ -50,6 +50,10 @@ export class SwiftRecordType extends RecordType implements SwiftType {
     return this.keyType.isHashable && this.valueType.isHashable
   }
 
+  get isSendable(): boolean {
+    return this.keyType.isSendable && this.valueType.isSendable
+  }
+
   get isReferenceType(): boolean {
     return false
   }

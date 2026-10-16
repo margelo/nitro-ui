@@ -10,6 +10,8 @@ export interface SwiftType extends Type {
   readonly isEquatable: boolean
   /** Whether the public Swift API type conforms to Hashable, before bridge conversion. */
   readonly isHashable: boolean
+  /** Whether the public Swift API type conforms to Sendable, before bridge conversion. */
+  readonly isSendable: boolean
   readonly requiredCppHelpers: CppHelper[]
   /** Header imports may forward-declare types; implementations need their definitions. */
   getRequiredImports(

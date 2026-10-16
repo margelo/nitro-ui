@@ -14,6 +14,10 @@ export class SwiftNamedType
     return this.type.isHashable
   }
 
+  get isSendable(): boolean {
+    return this.type.isSendable
+  }
+
   get isReferenceType(): boolean {
     return this.type.isReferenceType
   }

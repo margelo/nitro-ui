@@ -21,6 +21,10 @@ export class SwiftArrayType extends ArrayType implements SwiftType {
     return this.itemType.isHashable
   }
 
+  get isSendable(): boolean {
+    return this.itemType.isSendable
+  }
+
   get isReferenceType(): boolean {
     return false
   }

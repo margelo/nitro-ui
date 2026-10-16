@@ -64,6 +64,7 @@ export class SwiftHybridObjectType
   }
 
   readonly isHashable = false
+  readonly isSendable = false
 
   get isReferenceType(): boolean {
     return true

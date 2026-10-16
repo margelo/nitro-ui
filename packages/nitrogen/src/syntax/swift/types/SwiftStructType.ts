@@ -37,6 +37,10 @@ export class SwiftStructType extends StructType implements SwiftType {
     return this.properties.every((property) => property.isHashable)
   }
 
+  get isSendable(): boolean {
+    return this.properties.every((property) => property.isSendable)
+  }
+
   get isReferenceType(): boolean {
     return false
   }

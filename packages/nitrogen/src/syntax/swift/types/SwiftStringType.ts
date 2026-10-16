@@ -8,6 +8,7 @@ import type { SwiftType } from './SwiftType.js'
 
 export class SwiftStringType extends StringType implements SwiftType {
   readonly isHashable = true
+  readonly isSendable = true
 
   get isReferenceType(): boolean {
     return false
