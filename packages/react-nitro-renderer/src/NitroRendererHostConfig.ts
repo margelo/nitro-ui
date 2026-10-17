@@ -113,10 +113,11 @@ export function createNitroRenderer(rootView: View) {
     },
 
     detachDeletedInstance(instance) {
-      // TODO: eagerly "gc", figure out if this is a good idea performance wise
-      instance.dispose();
       const yogaNode = getViewYogaNode(instance);
       yogaNodeToViewMap.delete(yogaNode);
+      // TODO: eagerly "gc", figure out if this is a good idea performance wise
+      // TODO: disabled for now, measure memory impact of this!
+      // instance.dispose();
     },
 
     clearContainer(container) {
