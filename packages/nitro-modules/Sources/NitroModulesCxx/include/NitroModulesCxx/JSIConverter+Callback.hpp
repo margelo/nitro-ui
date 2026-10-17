@@ -13,8 +13,10 @@ class Callback;
 } // namespace margelo::nitro
 
 #include <NitroModulesCxx/Callback.hpp>
+#include <NitroModulesCxx/ErrorContext.hpp>
 #include <NitroModulesCxx/InlineCallback.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <cassert>
 #include <jsi/jsi.h>
@@ -96,7 +98,12 @@ struct JSIConverter<Callback<R(Args...)>> final {
         throw jsi::JSError(runtime, "Callback expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
                                         std::to_string(count) + "!");
       }
-      return callCallback(runtime, callback, args, std::index_sequence_for<Args...>{});
+      NativeCallScope errorContext(runtime);
+      try {
+        return callCallback(runtime, callback, args, std::index_sequence_for<Args...>{});
+      } catch (...) {
+        throwJSIException(runtime, std::current_exception());
+      }
     };
     return jsi::Function::createFromHostFunction(runtime,                                   //
                                                  PropNameIDCache::get(runtime, "callback"), //

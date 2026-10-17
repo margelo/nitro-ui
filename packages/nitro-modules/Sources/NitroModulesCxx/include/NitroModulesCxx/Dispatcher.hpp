@@ -64,6 +64,7 @@ public:
     auto promise = Promise<T>::pending();
 
     runAsync([function = std::forward<Func>(function), promise]() mutable {
+      ErrorContextScope context(promise.getErrorContext(), true);
       try {
         if constexpr (std::is_pointer_v<std::decay_t<Func>>) {
           if (function == nullptr) {

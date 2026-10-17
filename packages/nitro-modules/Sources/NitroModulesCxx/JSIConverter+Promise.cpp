@@ -19,30 +19,46 @@ namespace margelo::nitro {
 
     // Chain .then listeners on JS Promise (onResolved and onRejected)
     jsi::Object jsPromise = value.asObject(runtime);
-    jsi::Function thenFn = jsPromise.getProperty(runtime, PropNameIDCache::get(runtime, "then")).asObject(runtime).getFunction(runtime);
-    thenFn.callWithThis(runtime, jsPromise, thenCallback, catchCallback);
+    JavaScriptCallScope context(runtime);
+    try {
+      jsi::Function thenFn = jsPromise.getProperty(runtime, PropNameIDCache::get(runtime, "then")).asObject(runtime).getFunction(runtime);
+      thenFn.callWithThis(runtime, jsPromise, thenCallback, catchCallback);
+    } catch (const jsi::JSError&) {
+      std::rethrow_exception(captureJSIException(runtime, std::current_exception()));
+    }
 
     return promise;
   }
 
   jsi::Value JSIConverter<Promise<void>>::toJSI(jsi::Runtime& runtime, const Promise<void>& promise) {
+    auto errorContext = promise.getErrorContext();
+    if (errorContext == nullptr) {
+      errorContext = ErrorContext::captureObservation();
+    }
     if (promise.isResolved()) {
       // Already resolved!
       return CommonGlobals::Promise::resolved(runtime);
     } else if (const std::exception_ptr* error = promise.getErrorOrNull()) {
       // Already rejected!
+      ErrorContextScope context(errorContext, true);
       jsi::Value jsError = JSIConverter<std::exception_ptr>::toJSI(runtime, *error);
       return CommonGlobals::Promise::rejected(runtime, std::move(jsError));
     } else {
       // Still pending.
-      jsi::HostFunctionType executor = [promise](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
-                                                 size_t) -> jsi::Value {
+      jsi::HostFunctionType executor = [promise, errorContext](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
+                                                               size_t) -> jsi::Value {
         // Add resolver listener
         auto resolver = JSIConverter<Callback<void()>>::fromJSI(runtime, arguments[0]);
-        promise.addOnResolvedListener([resolver = std::move(resolver)]() { resolver.callAndForget(); });
+        promise.addOnResolvedListener([resolver = std::move(resolver), errorContext]() {
+          ErrorContextScope context(errorContext, true);
+          resolver.callAndForget();
+        });
         // Add rejecter listener
         auto rejecter = JSIConverter<Callback<void(std::exception_ptr)>>::fromJSI(runtime, arguments[1]);
-        promise.addOnRejectedListener([rejecter = std::move(rejecter)](const std::exception_ptr& error) { rejecter.callAndForget(error); });
+        promise.addOnRejectedListener([rejecter = std::move(rejecter), errorContext](const std::exception_ptr& error) {
+          ErrorContextScope context(errorContext, true);
+          rejecter.callAndForget(error);
+        });
 
         return jsi::Value::undefined();
       };

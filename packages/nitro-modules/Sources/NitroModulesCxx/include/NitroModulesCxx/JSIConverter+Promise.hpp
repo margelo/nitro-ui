@@ -38,8 +38,13 @@ using namespace facebook;
 
       // Chain .then listeners on JS Promise (onResolved and onRejected)
       jsi::Object jsPromise = value.asObject(runtime);
-      jsi::Function thenFn = jsPromise.getProperty(runtime, PropNameIDCache::get(runtime, "then")).asObject(runtime).getFunction(runtime);
-      thenFn.callWithThis(runtime, jsPromise, thenCallback, catchCallback);
+      JavaScriptCallScope context(runtime);
+      try {
+        jsi::Function thenFn = jsPromise.getProperty(runtime, PropNameIDCache::get(runtime, "then")).asObject(runtime).getFunction(runtime);
+        thenFn.callWithThis(runtime, jsPromise, thenCallback, catchCallback);
+      } catch (const jsi::JSError&) {
+        std::rethrow_exception(captureJSIException(runtime, std::current_exception()));
+      }
 
       return promise;
     }
@@ -47,29 +52,36 @@ using namespace facebook;
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const Promise<TResult>& promise)
       requires(JSIEncodable<const TResult&> && JSIEncodable<TResult>)
     {
+      // A Promise may have been created before this JS call, outside a Nitro boundary.
+      auto errorContext = promise.getErrorContext();
+      if (errorContext == nullptr) {
+        errorContext = ErrorContext::captureObservation();
+      }
       if (const TResult* result = promise.getResultOrNull()) {
         // It's already resolved!
         jsi::Value jsResult = JSIConverter<std::remove_cvref_t<TResult>>::toJSI(runtime, *result);
         return CommonGlobals::Promise::resolved(runtime, std::move(jsResult));
       } else if (const TError* error = promise.getErrorOrNull()) {
         // It's already rejected!
+        ErrorContextScope context(errorContext, true);
         jsi::Value jsError = JSIConverter<TError>::toJSI(runtime, *error);
         return CommonGlobals::Promise::rejected(runtime, std::move(jsError));
       } else {
         // It's pending, add listeners for later.
-        jsi::HostFunctionType executor = [promise](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
-                                                   size_t) -> jsi::Value {
+        jsi::HostFunctionType executor = [promise, errorContext](jsi::Runtime& runtime, const jsi::Value&, const jsi::Value* arguments,
+                                                                 size_t) -> jsi::Value {
           auto resolver = JSIConverter<Callback<void(TResult)>>::fromJSI(runtime, arguments[0]);
           auto rejecter = JSIConverter<Callback<void(TError)>>::fromJSI(runtime, arguments[1]);
           std::weak_ptr<Dispatcher> weakDispatcher = Dispatcher::getRuntimeGlobalDispatcher(runtime);
           // Add resolver listener
-          promise.addOnResolvedListener([weakDispatcher, resolver, rejecter](const TResult& result) {
+          promise.addOnResolvedListener([weakDispatcher, resolver, rejecter, errorContext](const TResult& result) {
             std::shared_ptr<Dispatcher> dispatcher = weakDispatcher.lock();
             if (!dispatcher) [[unlikely]] {
               // The Runtime is gone, so there is no JS Promise left to resolve.
               return;
             }
-            dispatcher->runAsync([resolver, rejecter, result = TResult(result)]() mutable {
+            dispatcher->runAsync([resolver, rejecter, errorContext, result = TResult(result)]() mutable {
+              ErrorContextScope context(errorContext, true);
               try {
                 resolver.callSync(std::move(result));
               } catch (...) {
@@ -79,7 +91,10 @@ using namespace facebook;
             });
           });
           // Add rejecter listener
-          promise.addOnRejectedListener([rejecter = std::move(rejecter)](const TError& error) { rejecter.callAndForget(error); });
+          promise.addOnRejectedListener([rejecter = std::move(rejecter), errorContext](const TError& error) {
+            ErrorContextScope context(errorContext, true);
+            rejecter.callAndForget(error);
+          });
 
           return jsi::Value::undefined();
         };

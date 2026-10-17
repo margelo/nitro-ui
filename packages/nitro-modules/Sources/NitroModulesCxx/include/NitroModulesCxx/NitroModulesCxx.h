@@ -10,11 +10,14 @@
 #include <NitroModulesCxx/CommonGlobals.hpp>
 #include <NitroModulesCxx/CountTrailingOptionals.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
+#include <NitroModulesCxx/Error.hpp>
+#include <NitroModulesCxx/ErrorContext.hpp>
 #include <NitroModulesCxx/GlobalErrorHandler.hpp>
+#include <NitroModulesCxx/HybridClass.hpp>
+#include <NitroModulesCxx/HybridClassRegistry.hpp>
 #include <NitroModulesCxx/HybridFunction.hpp>
 #include <NitroModulesCxx/HybridNitroModulesProxy.hpp>
 #include <NitroModulesCxx/HybridObject.hpp>
-#include <NitroModulesCxx/HybridClassRegistry.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
 #include <NitroModulesCxx/IsSharedPtrTo.hpp>
 #include <NitroModulesCxx/JSClass.hpp>
@@ -35,6 +38,7 @@
 #include <NitroModulesCxx/JSIConverter+Variant.hpp>
 #include <NitroModulesCxx/JSIConverter+Vector.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/JSIHelpers.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroHash.hpp>
@@ -44,10 +48,10 @@
 #include <NitroModulesCxx/Promise.hpp>
 #include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
-#include <NitroModulesCxx/HybridClass.hpp>
 #include <NitroModulesCxx/ReferenceState.hpp>
 #include <NitroModulesCxx/RoundTripResult.hpp>
 #include <NitroModulesCxx/RuntimeData.hpp>
+#include <NitroModulesCxx/StackTrace.hpp>
 #include <NitroModulesCxx/ThreadPool.hpp>
 #include <NitroModulesCxx/ThreadUtils.hpp>
 #include <NitroModulesCxx/TypeIndex.hpp>

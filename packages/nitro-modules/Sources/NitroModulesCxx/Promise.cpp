@@ -14,6 +14,7 @@ namespace margelo::nitro {
   Promise<void> Promise<void>::async(std::function<void()>&& run) {
     auto promise = pending();
     ThreadPool::shared().run([run = std::move(run), promise]() {
+      ErrorContextScope context(promise.getErrorContext(), true);
       try {
         run();
         promise.resolve();

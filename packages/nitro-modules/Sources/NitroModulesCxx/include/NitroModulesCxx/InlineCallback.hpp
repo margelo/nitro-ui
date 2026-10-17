@@ -12,6 +12,7 @@
 #include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <cassert>
 #include <cstdlib>
@@ -23,6 +24,12 @@
 #include <variant>
 
 namespace margelo::nitro {
+
+// JSIConverter.hpp can include this header before Callback.hpp defines the helper.
+namespace detail {
+  template <typename R, typename... Args>
+  R callJSCallback(jsi::Runtime& runtime, const jsi::Function& function, Args&&... args);
+}
 
 template <typename Signature>
 class InlineCallback;
@@ -112,12 +119,7 @@ private:
   public:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
     R operator()(Args&&... args) const {
-      if constexpr (std::is_void_v<R>) {
-        _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-      } else {
-        jsi::Value result = _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-        return JSIConverter<R>::fromJSI(_runtime, result);
-      }
+      return detail::callJSCallback<R>(_runtime, _function, std::forward<Args>(args)...);
     }
     
     [[nodiscard]]

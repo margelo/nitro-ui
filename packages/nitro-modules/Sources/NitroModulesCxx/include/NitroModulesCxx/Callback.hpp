@@ -9,12 +9,15 @@
 
 #include <NitroModulesCxx/BorrowingReference.hpp>
 #include <NitroModulesCxx/Dispatcher.hpp>
+#include <NitroModulesCxx/ErrorContext.hpp>
 #include <NitroModulesCxx/GlobalErrorHandler.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
 #include <NitroModulesCxx/Promise.hpp>
+#include <array>
 #include <cassert>
 #include <exception>
 #include <functional>
@@ -30,6 +33,34 @@ namespace margelo::nitro {
 
 template <typename Signature>
 class Callback;
+
+namespace detail {
+
+  template <typename R, typename... Args>
+  R callJSCallback(jsi::Runtime& runtime, const jsi::Function& function, Args&&... args) {
+    try {
+      // Converting an Error argument must see the caller's context, before we enter JS.
+      const std::array<jsi::Value, sizeof...(Args)> arguments = {
+          JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...};
+      JavaScriptCallScope context(runtime);
+      try {
+        if constexpr (std::is_void_v<R>) {
+          function.call(runtime, arguments.data(), arguments.size());
+        } else {
+          jsi::Value result = function.call(runtime, arguments.data(), arguments.size());
+          return JSIConverter<R>::fromJSI(runtime, result);
+        }
+      } catch (const jsi::JSError&) {
+        // Capture while the JS/native boundary is still active.
+        std::rethrow_exception(captureJSIException(runtime, std::current_exception()));
+      }
+    } catch (const jsi::JSError&) {
+      // Argument conversion can throw before the JS/native boundary is entered.
+      std::rethrow_exception(captureJSIException(runtime, std::current_exception()));
+    }
+  }
+
+} // namespace detail
 
 /**
  * Drains the Runtime's microtask queue when it goes out of scope.
@@ -51,7 +82,7 @@ struct MicrotaskScope {
           return;
         }
       } catch (...) {
-        GlobalErrorHandler::reportError(ErrorSource::Microtask, std::current_exception());
+        GlobalErrorHandler::reportError(ErrorSource::Microtask, captureJSIException(_runtime, std::current_exception()));
       }
     }
     // The remaining microtasks stay queued until the next drain.
@@ -176,12 +207,7 @@ private:
       assertFunctionNotNull(_function);
 
       MicrotaskScope scope(_runtime);
-      if constexpr (std::is_void_v<R>) {
-        _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-      } else {
-        jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-        return JSIConverter<R>::fromJSI(_runtime, result);
-      }
+      return detail::callJSCallback<R>(_runtime, *_function, std::forward<Args>(args)...);
     }
     Promise<R> callAsync(Args&&... args) const {
       std::shared_ptr<Dispatcher> dispatcher = _dispatcher.lock();
@@ -194,12 +220,7 @@ private:
         assertFunctionNotNull(function);
 
         MicrotaskScope scope(runtime);
-        if constexpr (std::is_void_v<R>) {
-          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
-        } else {
-          jsi::Value result = function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
-          return JSIConverter<R>::fromJSI(runtime, result);
-        }
+        return detail::callJSCallback<R>(runtime, *function, std::forward<Args>(args)...);
       });
     }
     void callAsyncAndForget(Args&&... args) const {
@@ -212,14 +233,16 @@ private:
         return;
       }
       jsi::Runtime& runtime = _runtime;
-      dispatcher->runAsync([&runtime, function = _function, ...args = std::move(args)]() mutable -> void {
+      auto errorContext = ErrorContext::captureAsync();
+      dispatcher->runAsync([&runtime, function = _function, errorContext, ... args = std::move(args)]() mutable -> void {
+        ErrorContextScope context(errorContext, true);
         try {
           assertFunctionNotNull(function);
 
           MicrotaskScope scope(runtime);
-          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+          detail::callJSCallback<void>(runtime, *function, std::forward<Args>(args)...);
         } catch (...) {
-          GlobalErrorHandler::reportError(ErrorSource::JSCallback, std::current_exception());
+          GlobalErrorHandler::reportError(ErrorSource::JSCallback, captureJSIException(runtime, std::current_exception()));
         }
       });
     }

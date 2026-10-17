@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include <NitroModulesCxx/ErrorContext.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
@@ -40,6 +41,7 @@ public:
   static Promise<TResult> async(std::function<TResult()>&& run) {
     auto promise = pending();
     ThreadPool::shared().run([run = std::move(run), promise]() {
+      ErrorContextScope context(promise.getErrorContext(), true);
       try {
         promise.resolve(run());
       } catch (...) {
@@ -124,6 +126,14 @@ public:
   }
 
 public:
+  /**
+   * Gets the call context that created this Promise, including its initiating JS stack.
+   * The context contains no JSI values and can be retained on any thread.
+   */
+  [[nodiscard]]
+  const std::shared_ptr<const ErrorContext>& getErrorContext() const {
+    return _state->errorContext;
+  }
   [[nodiscard]]
   bool isPending() const {
     std::unique_lock lock(_state->mutex);
@@ -143,6 +153,7 @@ public:
   
 private:
   struct State {
+    const std::shared_ptr<const ErrorContext> errorContext = ErrorContext::captureAsync();
     std::mutex mutex;
     std::variant<TPending, TResult, TError> result;
     std::vector<OnResolvedFunc> onResolvedListeners;
@@ -264,6 +275,13 @@ public:
   std::future<void> await() const;
 
 public:
+  /**
+   * Gets the call context that created this Promise, including its initiating JS stack.
+   */
+  [[nodiscard]]
+  const std::shared_ptr<const ErrorContext>& getErrorContext() const {
+    return _state->errorContext;
+  }
   [[nodiscard]]
   bool isPending() const;
   [[nodiscard]]
@@ -273,6 +291,7 @@ public:
   
 private:
   struct State {
+    const std::shared_ptr<const ErrorContext> errorContext = ErrorContext::captureAsync();
     std::mutex mutex;
     bool isResolved;
     TError error;
