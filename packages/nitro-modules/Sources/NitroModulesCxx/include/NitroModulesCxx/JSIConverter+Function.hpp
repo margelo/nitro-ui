@@ -6,6 +6,7 @@
 
 #include <NitroModulesCxx/Callback.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/PromiseType.hpp>
 #include <NitroModulesCxx/PropNameIDCache.hpp>
 #include <functional>
@@ -52,7 +53,11 @@ struct JSIConverter<std::function<R(Args...)>> final {
         throw jsi::JSError(runtime, "Function expected " + std::to_string(sizeof...(Args)) + " arguments, but received " +
                                         std::to_string(count) + "!");
       }
-      return callFunction(runtime, function, args, std::index_sequence_for<Args...>{});
+      try {
+        return callFunction(runtime, function, args, std::index_sequence_for<Args...>{});
+      } catch (...) {
+        throwJSIException(runtime, std::current_exception());
+      }
     };
     return jsi::Function::createFromHostFunction(runtime, PropNameIDCache::get(runtime, functionName), sizeof...(Args),
                                                  std::move(jsFunction));

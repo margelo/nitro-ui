@@ -11,6 +11,7 @@
 #include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/GlobalErrorHandler.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroLogger.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
@@ -51,7 +52,7 @@ struct MicrotaskScope {
           return;
         }
       } catch (...) {
-        GlobalErrorHandler::reportError(ErrorSource::Microtask, std::current_exception());
+        GlobalErrorHandler::reportError(ErrorSource::Microtask, captureJSIException(_runtime, std::current_exception()));
       }
     }
     // The remaining microtasks stay queued until the next drain.
@@ -176,11 +177,15 @@ private:
       assertFunctionNotNull(_function);
 
       MicrotaskScope scope(_runtime);
-      if constexpr (std::is_void_v<R>) {
-        _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-      } else {
-        jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-        return JSIConverter<R>::fromJSI(_runtime, result);
+      try {
+        if constexpr (std::is_void_v<R>) {
+          _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+        } else {
+          jsi::Value result = _function->call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+          return JSIConverter<R>::fromJSI(_runtime, result);
+        }
+      } catch (const jsi::JSError&) {
+        std::rethrow_exception(captureJSIException(_runtime, std::current_exception()));
       }
     }
     Promise<R> callAsync(Args&&... args) const {
@@ -194,11 +199,15 @@ private:
         assertFunctionNotNull(function);
 
         MicrotaskScope scope(runtime);
-        if constexpr (std::is_void_v<R>) {
-          function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
-        } else {
-          jsi::Value result = function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
-          return JSIConverter<R>::fromJSI(runtime, result);
+        try {
+          if constexpr (std::is_void_v<R>) {
+            function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+          } else {
+            jsi::Value result = function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
+            return JSIConverter<R>::fromJSI(runtime, result);
+          }
+        } catch (const jsi::JSError&) {
+          std::rethrow_exception(captureJSIException(runtime, std::current_exception()));
         }
       });
     }
@@ -219,7 +228,7 @@ private:
           MicrotaskScope scope(runtime);
           function->call(runtime, JSIConverter<std::decay_t<Args>>::toJSI(runtime, std::forward<Args>(args))...);
         } catch (...) {
-          GlobalErrorHandler::reportError(ErrorSource::JSCallback, std::current_exception());
+          GlobalErrorHandler::reportError(ErrorSource::JSCallback, captureJSIException(runtime, std::current_exception()));
         }
       });
     }

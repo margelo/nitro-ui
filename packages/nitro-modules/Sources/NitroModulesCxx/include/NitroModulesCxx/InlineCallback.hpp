@@ -12,6 +12,7 @@
 #include <NitroModulesCxx/Dispatcher.hpp>
 #include <NitroModulesCxx/JSICache.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <cassert>
 #include <cstdlib>
@@ -112,11 +113,15 @@ private:
   public:
     JSCallback(jsi::Runtime& runtime, jsi::Function&& function): _runtime(runtime), _function(std::move(function)) { }
     R operator()(Args&&... args) const {
-      if constexpr (std::is_void_v<R>) {
-        _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-      } else {
-        jsi::Value result = _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
-        return JSIConverter<R>::fromJSI(_runtime, result);
+      try {
+        if constexpr (std::is_void_v<R>) {
+          _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+        } else {
+          jsi::Value result = _function.call(_runtime, JSIConverter<std::decay_t<Args>>::toJSI(_runtime, std::forward<Args>(args))...);
+          return JSIConverter<R>::fromJSI(_runtime, result);
+        }
+      } catch (const jsi::JSError&) {
+        std::rethrow_exception(captureJSIException(_runtime, std::current_exception()));
       }
     }
     

@@ -15,6 +15,7 @@ struct JSIConverter;
 #include <NitroModulesCxx/CountTrailingOptionals.hpp>
 #include <NitroModulesCxx/InstanceMethod.hpp>
 #include <NitroModulesCxx/JSIConverter.hpp>
+#include <NitroModulesCxx/JSIException.hpp>
 #include <NitroModulesCxx/JSIString.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/NitroTypeInfo.hpp>
@@ -130,16 +131,8 @@ public:
         // 3. Actually call the method with JSI values as arguments and return a JSI value again.
         //    Internally, this method converts the JSI values to C++ values using `JSIConverter<T>`.
         return callMethod(hybridInstance.get(), method, runtime, args, count, std::index_sequence_for<Args...>{});
-      } catch (const std::exception& exception) {
-        // Some exception was thrown - add method name information and re-throw as `JSError`.
-        std::string funcName = getHybridFuncFullName<THybrid>(kind, name, hybridInstance.get());
-        std::string message = exception.what();
-        throw jsi::JSError(runtime, funcName + ": " + message);
       } catch (...) {
-        // Some unknown exception was thrown - add method name information and re-throw as `JSError`.
-        std::string funcName = getHybridFuncFullName<THybrid>(kind, name, hybridInstance.get());
-        std::string errorName = TypeInfo::getCurrentExceptionName();
-        throw jsi::JSError(runtime, "`" + funcName + "` threw an unknown " + errorName + " error.");
+        throwJSIException(runtime, std::current_exception());
       }
     };
 
@@ -160,10 +153,8 @@ public:
       }
       try {
         return callStaticFunction(function, runtime, args, count, std::index_sequence_for<Args...>{});
-      } catch (const std::exception& error) {
-        throw jsi::JSError(runtime, name + ": " + error.what());
       } catch (...) {
-        throw jsi::JSError(runtime, "`" + name + "` threw an unknown " + TypeInfo::getCurrentExceptionName() + " error.");
+        throwJSIException(runtime, std::current_exception());
       }
     };
     return HybridFunction(std::move(hostFunction), sizeof...(Args), name);
