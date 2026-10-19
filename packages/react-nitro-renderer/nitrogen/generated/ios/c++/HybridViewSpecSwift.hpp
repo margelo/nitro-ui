@@ -101,6 +101,8 @@ namespace margelo::nitro::renderer {
     void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
     void afterUpdate() override;
     void afterUpdate_Swift();
+    void setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridUIGestureRecognizerSpec>>>& gestureRecognizers) override;
+    void setGestureRecognizers_Swift(const swift::Optional<swift::Array<ReactNitroRenderer::HybridUIGestureRecognizerSpec_cxx>>& gestureRecognizers);
     // Constructor
     static std::shared_ptr<HybridViewSpec> constructor();
     static ReactNitroRenderer::HybridViewSpec_cxx constructor_Swift();

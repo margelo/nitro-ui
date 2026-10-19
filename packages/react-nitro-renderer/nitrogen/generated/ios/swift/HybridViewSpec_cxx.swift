@@ -258,6 +258,15 @@ open class HybridViewSpec_cxx {
     }
   }
 
+  public final func setGestureRecognizers(gestureRecognizers: [HybridUIGestureRecognizerSpec_cxx]?) -> bridge.Result_void {
+    do {
+      try __implementation.setGestureRecognizers(gestureRecognizers: gestureRecognizers.map { $0.map { $0.getHybridUIGestureRecognizerSpec() } })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

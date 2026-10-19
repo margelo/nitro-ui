@@ -224,6 +224,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridUIGestureRecognizerSpec>>>& gestureRecognizers) {
+    setGestureRecognizers_Swift(SwiftConverter<std::optional<std::vector<std::shared_ptr<margelo::nitro::renderer::HybridUIGestureRecognizerSpec>>>, swift::Optional<swift::Array<ReactNitroRenderer::HybridUIGestureRecognizerSpec_cxx>>>::toSwift(gestureRecognizers));
+  }
+
+  void HybridViewSpecSwift::setGestureRecognizers_Swift(const swift::Optional<swift::Array<ReactNitroRenderer::HybridUIGestureRecognizerSpec_cxx>>& gestureRecognizers) {
+    auto __result = _swiftPart.setGestureRecognizers(gestureRecognizers);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   std::shared_ptr<HybridViewSpec> HybridViewSpecSwift::constructor() {
@@ -262,6 +273,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
+      clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpecSwift::setGestureRecognizers_Swift);
       clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);
     });
     return hybridClass;

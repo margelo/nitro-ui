@@ -41,6 +41,27 @@
         "language": "swift"
       }
     },
+    "UIGestureRecognizer": {
+      "ios": {
+        "allowInheritance": true,
+        "allowMultipleImplementations": true,
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "HybridUIGestureRecognizer"
+          }
+        ]
+      }
+    },
+    "UITapGestureRecognizer": {
+      "ios": {
+        "allowInheritance": false,
+        "implementation": {
+          "className": "HybridUITapGestureRecognizer"
+        },
+        "language": "swift"
+      }
+    },
     "View": {
       "ios": {
         "allowInheritance": true,

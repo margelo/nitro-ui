@@ -1,17 +1,13 @@
 import { View as NativeView } from "../hybrids";
 import { registerView } from "../ViewRegistry";
-import { viewPropsSetters } from "../ViewPropSetters";
+import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from "../ViewPropSetters";
 import type { PropsWithChildren } from "react";
-import type { YogaStyleProps } from "../types/YogaStyleProps";
 import type { View as ViewSpec } from "../specs/View.nitro";
 
 export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderColor"> &
   Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners" | "cornerCurve">>;
 
-export type ViewProps = PropsWithChildren<{
-  layout?: YogaStyleProps;
-  style?: StyleProps;
-}>;
+export type ViewProps = PropsWithChildren<ViewPropsFromViewPropSetters>;
 
 export const View = registerView(
   "View",

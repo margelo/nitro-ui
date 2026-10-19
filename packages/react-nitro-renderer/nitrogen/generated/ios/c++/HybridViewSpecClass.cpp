@@ -12,6 +12,7 @@
 #include "CornerCurve.hpp"
 #include "Frame.hpp"
 #include <memory>
+#include "HybridUIGestureRecognizerSpec.hpp"
 
 
 namespace margelo::nitro::renderer {
@@ -41,6 +42,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
       clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpec::afterUpdate);
+      clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpec::setGestureRecognizers);
     });
     return hybridClass;
   }

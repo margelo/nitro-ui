@@ -1,7 +1,26 @@
 import { applyYogaProps } from "./YogaPropSetters";
 import { applyStyleProps } from "./StylePropSetters";
+import type { StyleProps } from "./components/View";
+import type { UIGestureRecognizer } from "./specs/Gestures.nitro";
+import type { YogaStyleProps } from "./types/YogaStyleProps";
+import type { View } from "./specs/View.nitro";
 
-export const viewPropsSetters = {
+export type ViewProps = {
+  layout?: YogaStyleProps;
+  style?: StyleProps;
+  gestureRecognizers?: UIGestureRecognizer[];
+  isUserInteractionEnabled?: boolean
+}
+
+export const viewPropsSetters: {
+  [propName in keyof ViewProps]: (view: View, value: ViewProps[propName]) => void
+} = {
   layout: applyYogaProps,
   style: applyStyleProps,
+  gestureRecognizers: (view: View, value?: UIGestureRecognizer[]) => {
+    view.setGestureRecognizers(value)
+  },
+  isUserInteractionEnabled: (view: View, value?: boolean) => {
+    view.isUserInteractionEnabled = value ?? true
+  },
 };
