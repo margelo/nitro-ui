@@ -39,6 +39,7 @@ final class HybridLabel: HybridLabelSpec {
       return YGSize(width: measuredWidth, height: measuredHeight)
     })
     super.init()
+    attachHybridView()
   }
 
   func setFrame(frame: Frame) throws {

@@ -23,6 +23,11 @@ class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewContent {
   let view = UIView()
   let yogaNode = YGNode()
 
+  override init() {
+    super.init()
+    attachHybridView()
+  }
+
   func setFrame(frame: Frame) throws {
     guard let scrollView = view.superview as? UIScrollView else {
       throw RuntimeError("<ScrollViewContent> must be the direct and only child of <ScrollView>!")

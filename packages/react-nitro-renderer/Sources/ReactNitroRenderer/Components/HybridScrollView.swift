@@ -17,4 +17,9 @@ final class HybridScrollView: HybridScrollViewSpec {
   let view = UIScrollView();
 
   let yogaNode: YGNode = YGNode()
+
+  override init() {
+    super.init()
+    attachHybridView()
+  }
 }

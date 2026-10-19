@@ -15,5 +15,7 @@ final class HybridView: HybridViewSpec {
   
   init(view: UIView) {
     self.view = view
+    super.init()
+    attachHybridView()
   }
 }
