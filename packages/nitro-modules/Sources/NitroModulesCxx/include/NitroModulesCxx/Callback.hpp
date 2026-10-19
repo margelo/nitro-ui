@@ -72,7 +72,7 @@ private:
  * context/Thread) or async (which returns a `Promise<T>` and uses the `Dispatcher`)
  */
 template <typename R, typename... Args>
-class Callback<R(Args...)> final {
+class SWIFT_CONFORMS_TO_PROTOCOL(NitroModulesAppleSwift.CxxCallback) Callback<R(Args...)> final {
   friend JSIConverter<Callback>;
   template <typename, typename>
   friend struct SwiftCallbackConverter;

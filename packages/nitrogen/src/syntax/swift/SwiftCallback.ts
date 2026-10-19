@@ -242,7 +242,7 @@ ${swiftImports}
 
 public typealias ${swiftClassName} = ${bridgeNamespace}.${swiftClassName}
 
-extension ${swiftClassName}: Callback {
+extension ${swiftClassName} {
   public typealias Arguments = (${swiftParameterTypes.join(', ')})
   public typealias Return = ${swiftReturnType}
   public typealias AsyncResult = ${swiftAsyncResultType}

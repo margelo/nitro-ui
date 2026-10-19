@@ -12,7 +12,7 @@ public import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_NitroModulesAppleSwift__AnyJSON = margelo.nitro.networking.swift_bridge.Promise_NitroModulesAppleSwift__AnyJSON
 
-extension Promise_NitroModulesAppleSwift__AnyJSON: Promise {
+extension Promise_NitroModulesAppleSwift__AnyJSON {
   public typealias T = AnyJSON
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
@@ -36,8 +36,6 @@ extension Promise_NitroModulesAppleSwift__AnyJSON: Promise {
     })
   }
 }
-
-extension Promise_NitroModulesAppleSwift__AnyJSON: @unchecked Sendable {}
 
 extension Promise<AnyJSON> where Self == Promise_NitroModulesAppleSwift__AnyJSON {
   public static func pending() -> Self {

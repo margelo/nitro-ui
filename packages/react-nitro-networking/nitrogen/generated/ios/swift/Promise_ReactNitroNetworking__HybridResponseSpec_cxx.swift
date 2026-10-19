@@ -12,7 +12,7 @@ public import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_ReactNitroNetworking__HybridResponseSpec_cxx = margelo.nitro.networking.swift_bridge.Promise_ReactNitroNetworking__HybridResponseSpec_cxx
 
-extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
+extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx {
   public typealias T = (any HybridResponseSpec)
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
@@ -36,8 +36,6 @@ extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: Promise {
     })
   }
 }
-
-extension Promise_ReactNitroNetworking__HybridResponseSpec_cxx: @unchecked Sendable {}
 
 extension Promise<(any HybridResponseSpec)> where Self == Promise_ReactNitroNetworking__HybridResponseSpec_cxx {
   public static func pending() -> Self {

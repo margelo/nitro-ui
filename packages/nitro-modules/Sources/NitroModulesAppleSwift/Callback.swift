@@ -55,6 +55,9 @@ public protocol Callback<Arguments, Return> {
   func callAndForget(_ arguments: Arguments) -> Void
 }
 
+/// Conformance imported from the C++ callback declaration.
+public protocol CxxCallback<Arguments, Return>: Callback {}
+
 /// Extension to spread out the single tuple-argument into separate parameters
 public extension Callback {
   func callSync<each A>(_ args: repeat each A) throws -> Return where Arguments == (repeat each A) {
