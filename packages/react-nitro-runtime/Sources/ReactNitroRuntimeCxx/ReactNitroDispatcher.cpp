@@ -35,7 +35,7 @@ void ReactNitroDispatcher::runSync(std::function<void()>&& function) {
 
 void ReactNitroDispatcher::runAsync(std::function<void()>&& function) {
   auto weakDispatcher = weak_from_this();
-  auto task = std::move(function);
+  __block auto task = std::move(function);
   dispatch_async(dispatch_get_main_queue(), ^{
     // A queued task can outlive a runtime reload. Check on the main thread,
     // where runtime teardown happens too, before accessing the borrowed VM.
