@@ -18,6 +18,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
     return true
   }
 
+  func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+    runtime.handleMemoryPressure()
+  }
+
   // MARK: UISceneSession Lifecycle
 
   func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
