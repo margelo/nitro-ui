@@ -10,10 +10,6 @@
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/HybridClass.hpp>
 #include "UIGestureRecognizerState.hpp"
-#include <memory>
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
-#include <optional>
 
 namespace margelo::nitro::renderer {
 
@@ -52,7 +48,6 @@ namespace margelo::nitro::renderer {
       virtual bool getIsEnabled() = 0;
       virtual void setIsEnabled(bool isEnabled) = 0;
       virtual UIGestureRecognizerState getState() = 0;
-      virtual std::optional<std::shared_ptr<HybridViewSpec>> getView() = 0;
 
     public:
       // Methods

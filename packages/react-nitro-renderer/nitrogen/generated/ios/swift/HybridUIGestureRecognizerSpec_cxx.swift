@@ -142,10 +142,5 @@ open class HybridUIGestureRecognizerSpec_cxx {
     return value
   }
 
-  public final func getView() -> HybridViewSpec_cxx? {
-    let value = __implementation.view
-    return value.map { $0.getCxxWrapper() }
-  }
-
   // Methods
 }

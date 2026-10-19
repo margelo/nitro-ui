@@ -53,15 +53,6 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getState();
   }
 
-  std::optional<std::shared_ptr<HybridViewSpec>> HybridUIGestureRecognizerSpecSwift::getView() {
-    auto __result = getView_Swift();
-    return SwiftConverter<std::optional<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>, swift::Optional<ReactNitroRenderer::HybridViewSpec_cxx>>::fromSwift(__result);
-  }
-
-  swift::Optional<ReactNitroRenderer::HybridViewSpec_cxx> HybridUIGestureRecognizerSpecSwift::getView_Swift() {
-    return _swiftPart.getView();
-  }
-
   // Methods
 
   const std::shared_ptr<const HybridClass>& HybridUIGestureRecognizerSpecSwift::Class::get() {
@@ -70,7 +61,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("isEnabled", &HybridUIGestureRecognizerSpecSwift::getIsEnabled_Swift);
       clazz.registerHybridSetter("isEnabled", &HybridUIGestureRecognizerSpecSwift::setIsEnabled_Swift);
       clazz.registerHybridGetter("state", &HybridUIGestureRecognizerSpecSwift::getState_Swift);
-      clazz.registerHybridGetter("view", &HybridUIGestureRecognizerSpecSwift::getView_Swift);
     });
     return hybridClass;
   }

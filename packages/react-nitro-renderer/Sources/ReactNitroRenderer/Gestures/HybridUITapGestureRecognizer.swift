@@ -53,13 +53,6 @@ class HybridUITapGestureRecognizer : HybridUITapGestureRecognizerSpec, HybridUIG
     }
   }
   
-  var view: (any HybridViewSpec)? {
-    get {
-      // TODO: Laurids laurids laurids
-      return nil
-    }
-  }
-  
   init(handleTap: HandleTap) {
     self.handleTap = handleTap;
     super.init()

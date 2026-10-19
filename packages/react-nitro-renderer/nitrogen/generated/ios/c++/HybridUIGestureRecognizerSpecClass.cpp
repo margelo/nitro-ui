@@ -7,9 +7,6 @@
 
 #include "HybridUIGestureRecognizerSpec.hpp"
 #include "UIGestureRecognizerState.hpp"
-#include <memory>
-#include "HybridViewSpec.hpp"
-#include <optional>
 
 
 namespace margelo::nitro::renderer {
@@ -22,7 +19,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("isEnabled", &HybridUIGestureRecognizerSpec::getIsEnabled);
       clazz.registerHybridSetter("isEnabled", &HybridUIGestureRecognizerSpec::setIsEnabled);
       clazz.registerHybridGetter("state", &HybridUIGestureRecognizerSpec::getState);
-      clazz.registerHybridGetter("view", &HybridUIGestureRecognizerSpec::getView);
     });
     return hybridClass;
   }

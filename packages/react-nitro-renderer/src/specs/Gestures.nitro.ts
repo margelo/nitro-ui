@@ -25,7 +25,6 @@ export declare class UIGestureRecognizer extends HybridObject {
     isEnabled: boolean;
 
     readonly state: UIGestureRecognizerState
-    readonly view?: View
 }
 
 @iOS({

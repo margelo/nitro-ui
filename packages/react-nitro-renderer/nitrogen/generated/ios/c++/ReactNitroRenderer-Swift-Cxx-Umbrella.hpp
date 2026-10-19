@@ -41,10 +41,6 @@
 #include <NitroModulesAppleCxx/Result.hpp>
 #include "JSIConverter+UIGestureRecognizerState.hpp"
 #include "SwiftConverter+UIGestureRecognizerState.hpp"
-#include "HybridViewSpec.hpp"
-#include "JSIConverter+HybridViewSpec_cxx.hpp"
-#include "SwiftConverter+HybridViewSpec_cxx.hpp"
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "HybridUIGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridUIGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridUIGestureRecognizerSpec_cxx.hpp"
@@ -53,6 +49,7 @@
 #include "SwiftConverter+HybridUITapGestureRecognizerSpec_cxx.hpp"
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "JSIConverter+Corner.hpp"
 #include "SwiftConverter+Corner.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
@@ -60,6 +57,9 @@
 #include "SwiftConverter+CornerCurve.hpp"
 #include "JSIConverter+Frame.hpp"
 #include "SwiftConverter+Frame.hpp"
+#include "HybridViewSpec.hpp"
+#include "JSIConverter+HybridViewSpec_cxx.hpp"
+#include "SwiftConverter+HybridViewSpec_cxx.hpp"
 #include "HybridLabelSpec.hpp"
 #include "JSIConverter+HybridLabelSpec_cxx.hpp"
 #include "SwiftConverter+HybridLabelSpec_cxx.hpp"

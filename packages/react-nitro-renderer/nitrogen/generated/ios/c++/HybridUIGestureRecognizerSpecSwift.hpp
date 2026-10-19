@@ -66,8 +66,6 @@ namespace margelo::nitro::renderer {
     void setIsEnabled_Swift(bool isEnabled);
     UIGestureRecognizerState getState() override;
     ReactNitroRenderer::UIGestureRecognizerState getState_Swift();
-    std::optional<std::shared_ptr<HybridViewSpec>> getView() override;
-    swift::Optional<ReactNitroRenderer::HybridViewSpec_cxx> getView_Swift();
     // Methods
 
   protected:

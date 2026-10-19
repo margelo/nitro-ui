@@ -13,7 +13,6 @@ public protocol HybridUIGestureRecognizerSpec_protocol: HybridObject, HybridUIGe
   var numberOfTouches: Double { get }
   var isEnabled: Bool { get set }
   var state: UIGestureRecognizerState { get }
-  var view: (any HybridViewSpec)? { get }
 
   // Methods
 
