@@ -26,7 +26,9 @@ namespace margelo::nitro::core {
   }
 
   double HybridAnimationFrameSchedulerSpecSwift::requestAnimationFrame_Swift(const Callback<void(double)>& callback) {
-    auto __result = _swiftPart.requestAnimationFrame(callback);
+    auto __result = ([&](const void* callback) {
+      return _swiftPart.requestAnimationFrame(callback);
+    })(std::addressof(callback));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

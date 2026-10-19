@@ -27,6 +27,13 @@ export interface SwiftType extends Type {
   ): SourceImport[]
   /** Whether Swift can import this C++ representation directly. */
   readonly canImportFromCpp: boolean
+  /**
+   * Whether exported Swift method signatures must pass this imported C++ value
+   * through native C++ storage instead of naming its record.
+   * TODO: Remove once our minimum Xcode includes
+   * https://github.com/swiftlang/swift/pull/93321.
+   */
+  readonly requiresOpaqueCxxBridge?: boolean
   /** Whether this Swift value uses the retained class-reference bridge. */
   readonly isReferenceType: boolean
   /**

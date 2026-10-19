@@ -98,7 +98,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<ArrayBuffer> HybridResponseSpecSwift::arrayBuffer_Swift() {
-    auto __result = _swiftPart.arrayBuffer();
+    auto __result = withCxxResult<Promise<ArrayBuffer>>([&](void* __outResult) {
+      return _swiftPart.arrayBuffer(__outResult);
+    });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -111,7 +113,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<NitroModulesAppleSwift::AnyJSON> HybridResponseSpecSwift::json_Swift() {
-    auto __result = _swiftPart.json();
+    auto __result = withCxxResult<Promise<NitroModulesAppleSwift::AnyJSON>>([&](void* __outResult) {
+      return _swiftPart.json(__outResult);
+    });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -124,7 +128,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<swift::String> HybridResponseSpecSwift::text_Swift() {
-    auto __result = _swiftPart.text();
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return _swiftPart.text(__outResult);
+    });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

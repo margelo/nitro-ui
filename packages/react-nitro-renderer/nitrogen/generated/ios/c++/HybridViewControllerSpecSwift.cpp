@@ -34,7 +34,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
-    auto __result = _swiftPart.present(other, animated, completion);
+    auto __result = ([&](const void* completion) {
+      return _swiftPart.present(other, animated, completion);
+    })(std::addressof(completion));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -45,7 +47,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {
-    auto __result = _swiftPart.dismiss(animated, completion);
+    auto __result = ([&](const void* completion) {
+      return _swiftPart.dismiss(animated, completion);
+    })(std::addressof(completion));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -68,9 +72,11 @@ namespace margelo::nitro::renderer {
   }
 
   ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    auto __result = withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
-      return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
-    });
+    auto __result = ([&](const void* onPress) {
+      return withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
+        return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
+      });
+    })(std::addressof(onPress));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

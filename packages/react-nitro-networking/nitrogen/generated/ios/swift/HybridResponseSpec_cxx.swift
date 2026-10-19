@@ -168,30 +168,33 @@ public final class HybridResponseSpec_cxx {
 
   // Methods
 
-  public final func arrayBuffer() -> bridge.Result_Promise_ArrayBuffer_ {
+  public final func arrayBuffer(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.arrayBuffer()
-      return bridge.Result_Promise_ArrayBuffer_.withValue(value.toCpp())
+      __outResult.initializeMemory(as: margelo.nitro.networking.swift_bridge.Promise_ArrayBuffer.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
     } catch {
-      return bridge.Result_Promise_ArrayBuffer_.withError(error.toCpp())
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func json() -> bridge.Result_Promise_NitroModulesAppleSwift__AnyJSON_ {
+  public final func json(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.json()
-      return bridge.Result_Promise_NitroModulesAppleSwift__AnyJSON_.withValue(value.toCpp())
+      __outResult.initializeMemory(as: margelo.nitro.networking.swift_bridge.Promise_NitroModulesAppleSwift__AnyJSON.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
     } catch {
-      return bridge.Result_Promise_NitroModulesAppleSwift__AnyJSON_.withError(error.toCpp())
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func text() -> bridge.Result_Promise_swift__String_ {
+  public final func text(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.text()
-      return bridge.Result_Promise_swift__String_.withValue(value.toCpp())
+      __outResult.initializeMemory(as: margelo.nitro.networking.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
     } catch {
-      return bridge.Result_Promise_swift__String_.withError(error.toCpp())
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

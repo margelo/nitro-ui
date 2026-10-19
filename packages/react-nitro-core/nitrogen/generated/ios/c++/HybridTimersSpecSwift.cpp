@@ -26,7 +26,9 @@ namespace margelo::nitro::core {
   }
 
   double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
-    auto __result = _swiftPart.setTimeout(callback, ms);
+    auto __result = ([&](const void* callback) {
+      return _swiftPart.setTimeout(callback, ms);
+    })(std::addressof(callback));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -50,7 +52,9 @@ namespace margelo::nitro::core {
   }
 
   double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
-    auto __result = _swiftPart.setInterval(callback, ms);
+    auto __result = ([&](const void* callback) {
+      return _swiftPart.setInterval(callback, ms);
+    })(std::addressof(callback));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

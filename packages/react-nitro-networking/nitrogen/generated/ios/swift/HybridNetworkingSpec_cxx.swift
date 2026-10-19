@@ -130,12 +130,13 @@ public final class HybridNetworkingSpec_cxx {
 
   // Static methods
 
-  public class func fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
+  public class func fetch(url: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridNetworking.fetch(url: url)
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())
+      __outResult.initializeMemory(as: margelo.nitro.networking.swift_bridge.Promise_ReactNitroNetworking__HybridResponseSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
     } catch {
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withError(error.toCpp())
+      return bridge.Result_void.withError(error.toCpp())
     }
   }
 }

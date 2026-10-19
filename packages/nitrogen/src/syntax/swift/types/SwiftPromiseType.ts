@@ -44,6 +44,7 @@ export class SwiftPromiseType extends PromiseType implements SwiftType {
   }
 
   readonly canImportFromCpp = true
+  readonly requiresOpaqueCxxBridge = true
 
   get requiresExplicitSwiftTarget(): boolean {
     return this.resultingType.requiresExplicitSwiftTarget

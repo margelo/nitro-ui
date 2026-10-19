@@ -33,6 +33,9 @@ export class SwiftNamedType
   get canImportFromCpp(): boolean {
     return this.type.canImportFromCpp
   }
+  get requiresOpaqueCxxBridge(): boolean {
+    return this.type.requiresOpaqueCxxBridge ?? false
+  }
   get requiresExplicitSwiftTarget(): boolean {
     return this.type.requiresExplicitSwiftTarget
   }

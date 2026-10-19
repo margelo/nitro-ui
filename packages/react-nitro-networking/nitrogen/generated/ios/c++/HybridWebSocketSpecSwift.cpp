@@ -26,7 +26,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<void> HybridWebSocketSpecSwift::send_Swift(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx& data) {
-    auto __result = _swiftPart.send(data);
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.send(data, __outResult);
+    });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -50,9 +52,11 @@ namespace margelo::nitro::networking {
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnOpenedListener_Swift(const Callback<void()>& listener) {
-    auto __result = withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
-      return _swiftPart.addOnOpenedListener(listener, __outResult);
-    });
+    auto __result = ([&](const void* listener) {
+      return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
+        return _swiftPart.addOnOpenedListener(listener, __outResult);
+      });
+    })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -65,9 +69,11 @@ namespace margelo::nitro::networking {
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnMessageReceivedListener_Swift(const Callback<void(const ReactNitroNetworking::Variant_ArrayBuffer_String_cxx&)>& listener) {
-    auto __result = withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
-      return _swiftPart.addOnMessageReceivedListener(listener, __outResult);
-    });
+    auto __result = ([&](const void* listener) {
+      return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
+        return _swiftPart.addOnMessageReceivedListener(listener, __outResult);
+      });
+    })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -80,9 +86,11 @@ namespace margelo::nitro::networking {
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnClosedListener_Swift(const Callback<void()>& listener) {
-    auto __result = withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
-      return _swiftPart.addOnClosedListener(listener, __outResult);
-    });
+    auto __result = ([&](const void* listener) {
+      return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
+        return _swiftPart.addOnClosedListener(listener, __outResult);
+      });
+    })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -95,9 +103,11 @@ namespace margelo::nitro::networking {
   }
 
   ReactNitroNetworking::ListenerSubscription HybridWebSocketSpecSwift::addOnErrorListener_Swift(const Callback<void(const std::exception_ptr&)>& listener) {
-    auto __result = withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
-      return _swiftPart.addOnErrorListener(listener, __outResult);
-    });
+    auto __result = ([&](const void* listener) {
+      return withSwiftResult<ReactNitroNetworking::ListenerSubscription>([&](void* __outResult) {
+        return _swiftPart.addOnErrorListener(listener, __outResult);
+      });
+    })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

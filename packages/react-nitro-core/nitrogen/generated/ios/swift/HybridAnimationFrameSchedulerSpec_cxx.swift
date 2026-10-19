@@ -128,9 +128,9 @@ public final class HybridAnimationFrameSchedulerSpec_cxx {
 
   // Methods
 
-  public final func requestAnimationFrame(callback: margelo.nitro.core.swift_bridge.Callback_void_double) -> bridge.Result_double {
+  public final func requestAnimationFrame(callback: UnsafeRawPointer) -> bridge.Result_double {
     do {
-      let value = try __implementation.requestAnimationFrame(callback: callback)
+      let value = try __implementation.requestAnimationFrame(callback: callback.load(as: margelo.nitro.core.swift_bridge.Callback_void_double.self))
       return bridge.Result_double.withValue(value)
     } catch {
       return bridge.Result_double.withError(error.toCpp())

@@ -27,7 +27,9 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridApplicationSpecSwift::registerRoot_Swift(const Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
-    auto __result = ReactNitroRenderer::HybridApplicationSpec_cxx::registerRoot(onSceneCreated);
+    auto __result = ([&](const void* onSceneCreated) {
+      return ReactNitroRenderer::HybridApplicationSpec_cxx::registerRoot(onSceneCreated);
+    })(std::addressof(onSceneCreated));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

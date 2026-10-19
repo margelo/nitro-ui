@@ -21,6 +21,19 @@ public protocol InlineCallback<Arguments, Return>: ~Copyable, ~Escapable {
   /// Retains this callback as a `Callback` that can be stored or called later.
   func escape() -> Escaped
 }
+
+/// Conformance imported from the C++ inline callback declaration.
+public protocol CxxInlineCallback<Arguments, Return>: InlineCallback, ~Copyable, ~Escapable {
+  func __nitroCall(_ arguments: Arguments) throws -> Return
+}
+
+public extension CxxInlineCallback where Self: ~Copyable & ~Escapable {
+  @inlinable
+  func callAsFunction(_ arguments: Arguments) throws -> Return {
+    return try __nitroCall(arguments)
+  }
+}
+
 public extension InlineCallback where Self: ~Copyable & ~Escapable {
   func callAsFunction<each A>(_ args: repeat each A) throws -> Return where Arguments == (repeat each A) {
     return try callAsFunction((repeat each args))

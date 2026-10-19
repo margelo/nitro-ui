@@ -28,7 +28,9 @@ namespace margelo::nitro::networking {
   }
 
   Promise<ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch_Swift(const swift::String& url) {
-    auto __result = ReactNitroNetworking::HybridNetworkingSpec_cxx::fetch(url);
+    auto __result = withCxxResult<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>>([&](void* __outResult) {
+      return ReactNitroNetworking::HybridNetworkingSpec_cxx::fetch(url, __outResult);
+    });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

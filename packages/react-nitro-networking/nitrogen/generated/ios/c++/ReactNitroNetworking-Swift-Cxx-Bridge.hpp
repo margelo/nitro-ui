@@ -55,7 +55,7 @@ namespace margelo::nitro::networking::swift_bridge {
   void* NON_NULL get_std__shared_ptr_HybridNetworkingSpec_(const std__shared_ptr_HybridNetworkingSpec_& value);
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
-  using Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ = Result<Promise<ReactNitroNetworking::HybridResponseSpec_cxx>, margelo::nitro::networking::swift_bridge::ResultTag>;
+  using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   using Promise_NitroModulesAppleSwift__AnyJSON = Promise<NitroModulesAppleSwift::AnyJSON>;
   Promise_NitroModulesAppleSwift__AnyJSON create_Promise_NitroModulesAppleSwift__AnyJSON();
@@ -69,11 +69,7 @@ namespace margelo::nitro::networking::swift_bridge {
   void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
-  using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>, margelo::nitro::networking::swift_bridge::ResultTag>;
-  using Result_Promise_NitroModulesAppleSwift__AnyJSON_ = Result<Promise<NitroModulesAppleSwift::AnyJSON>, margelo::nitro::networking::swift_bridge::ResultTag>;
-  using Result_Promise_swift__String_ = Result<Promise<swift::String>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_void = Promise<void>;
-  using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>()> closure);
@@ -90,6 +86,5 @@ namespace margelo::nitro::networking::swift_bridge {
   inline std__weak_ptr_HybridWebSocketSpec_ weakify_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value) { return value; }
   std__shared_ptr_HybridWebSocketSpec_ create_std__shared_ptr_HybridWebSocketSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridWebSocketSpec_(const std__shared_ptr_HybridWebSocketSpec_& value);
-  using Result_Promise_void_ = Result<Promise<void>, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Result_void_ = Result<void*, margelo::nitro::networking::swift_bridge::ResultTag>;
 } // namespace margelo::nitro::networking::swift_bridge
