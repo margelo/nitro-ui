@@ -4,5 +4,5 @@ internal import ReactNitroRuntimeCxx
 /// Keep the source file unchanged while this value is alive: its contents are memory mapped.
 @MainActor
 public struct PreparedJavaScript {
-  internal let value: margelo.nitro.PreparedJavaScript
+  internal let value: margelo.nitro.runtime.PreparedJavaScript
 }

@@ -14,13 +14,12 @@
 #include <string>
 #include <swift/bridging>
 
-namespace react_nitro {
-class ReactNitroDispatcher;
-}
+namespace margelo::nitro::runtime {
 
-namespace margelo::nitro {
-
+using namespace margelo;
 using namespace facebook;
+
+class ReactNitroDispatcher;
 
 /**
  Holds prepared JS
@@ -39,16 +38,16 @@ public:
   JSRuntime& operator=(JSRuntime&&) = delete;
   ~JSRuntime();
 
-  Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
-  Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
-  Result<std::string> runJavaScriptFromFile(const std::string& filePath);
+  nitro::Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
+  nitro::Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
+  nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath);
 
 private:
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
 
 private:
   std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
-  std::shared_ptr<react_nitro::ReactNitroDispatcher> _dispatcher;
+  std::shared_ptr<ReactNitroDispatcher> _dispatcher;
 } SWIFT_NONCOPYABLE;
 
-} // namespace margelo::nitro
+} // namespace margelo::nitro::runtime

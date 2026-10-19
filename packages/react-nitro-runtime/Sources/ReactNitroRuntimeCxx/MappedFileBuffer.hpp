@@ -3,10 +3,13 @@
 #include <jsi/jsi.h>
 #include <string>
 
-namespace margelo::nitro {
+namespace margelo::nitro::runtime {
+
+using namespace margelo;
+using namespace facebook;
 
 // The mapped file must remain unchanged while this buffer is in use.
-class MappedFileBuffer final : public facebook::jsi::Buffer {
+class MappedFileBuffer final : public jsi::Buffer {
 public:
   explicit MappedFileBuffer(const std::string& path);
   MappedFileBuffer(const MappedFileBuffer&) = delete;
@@ -21,4 +24,4 @@ private:
   size_t _size = 0;
 };
 
-} // namespace margelo::nitro
+} // namespace margelo::nitro::runtime

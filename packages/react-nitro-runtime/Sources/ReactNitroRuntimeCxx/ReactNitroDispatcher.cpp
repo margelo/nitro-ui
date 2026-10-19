@@ -6,9 +6,12 @@
 #include <dispatch/dispatch.h>
 #include <stdexcept>
 
-namespace react_nitro {
+namespace margelo::nitro::runtime {
 
-ReactNitroDispatcher::ReactNitroDispatcher(facebook::jsi::Runtime& runtime) : _runtime(&runtime) {}
+using namespace margelo;
+using namespace facebook;
+
+ReactNitroDispatcher::ReactNitroDispatcher(jsi::Runtime& runtime) : _runtime(&runtime) {}
 
 void ReactNitroDispatcher::runSync(std::function<void()>&& function) {
   if (isOnDispatcher()) {
@@ -43,16 +46,16 @@ void ReactNitroDispatcher::runAsync(std::function<void()>&& function) {
     try {
       dispatcher->withJSEntry(*dispatcher->_runtime, task);
     } catch (...) {
-      margelo::nitro::GlobalErrorHandler::reportError(margelo::nitro::ErrorSource::JSCallback, std::current_exception());
+      nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::JSCallback, std::current_exception());
     }
   });
 }
 
 bool ReactNitroDispatcher::isOnDispatcher() {
-  return margelo::nitro::ThreadUtils::isUIThread();
+  return nitro::ThreadUtils::isUIThread();
 }
 
-facebook::jsi::Runtime& ReactNitroDispatcher::getRuntime() {
+jsi::Runtime& ReactNitroDispatcher::getRuntime() {
 #ifdef NITRO_DEBUG
   assert(isOnDispatcher() && "Access the JS runtime on its thread!");
 #endif
@@ -62,15 +65,15 @@ facebook::jsi::Runtime& ReactNitroDispatcher::getRuntime() {
   return *_runtime;
 }
 
-void ReactNitroDispatcher::enterJS(facebook::jsi::Runtime& runtime) {
-  [[maybe_unused]] auto& activeRuntime = getRuntime();
+void ReactNitroDispatcher::enterJS(jsi::Runtime& runtime) {
 #ifdef NITRO_DEBUG
-  assert(&runtime == &activeRuntime && "The JS entry belongs to another runtime!");
+  assert(isOnDispatcher() && "JS entries must enter on the runtime's thread!");
+  assert(&runtime == _runtime && "The JS entry belongs to another runtime!");
 #endif
   ++_entryDepth;
 }
 
-void ReactNitroDispatcher::leaveJS(facebook::jsi::Runtime& runtime) noexcept {
+void ReactNitroDispatcher::leaveJS(jsi::Runtime& runtime) noexcept {
 #ifdef NITRO_DEBUG
   assert(isOnDispatcher() && "JS entries must leave on the runtime's thread!");
   assert(&runtime == _runtime && "The JS entry belongs to another runtime!");
@@ -92,7 +95,7 @@ void ReactNitroDispatcher::invalidate() noexcept {
   _runtime = nullptr;
 }
 
-void ReactNitroDispatcher::drainMicrotasks(facebook::jsi::Runtime& runtime) noexcept {
+void ReactNitroDispatcher::drainMicrotasks(jsi::Runtime& runtime) noexcept {
   constexpr int maxDrainAttempts = 255;
   for (int attempt = 0; attempt < maxDrainAttempts; ++attempt) {
     try {
@@ -102,14 +105,14 @@ void ReactNitroDispatcher::drainMicrotasks(facebook::jsi::Runtime& runtime) noex
     } catch (...) {
       // Hermes can stop at a throwing job. Report it independently of the
       // entry's result, then resume the remaining jobs.
-      margelo::nitro::GlobalErrorHandler::reportError(margelo::nitro::ErrorSource::Microtask, std::current_exception());
+      nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::Microtask, std::current_exception());
     }
   }
   try {
     throw std::runtime_error("Stopped draining microtasks after 255 attempts!");
   } catch (...) {
-    margelo::nitro::GlobalErrorHandler::reportError(margelo::nitro::ErrorSource::Microtask, std::current_exception());
+    nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::Microtask, std::current_exception());
   }
 }
 
-} // namespace react_nitro
+} // namespace margelo::nitro::runtime

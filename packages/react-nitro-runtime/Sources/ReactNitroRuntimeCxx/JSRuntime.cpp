@@ -18,8 +18,9 @@
 #include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
 
-namespace margelo::nitro {
+namespace margelo::nitro::runtime {
 
+using namespace margelo;
 using namespace facebook;
 
 static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
@@ -34,19 +35,19 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
   return facebook::hermes::makeHermesRuntime(config);
 }
 
-JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<react_nitro::ReactNitroDispatcher>(*_runtime)) {
+JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<ReactNitroDispatcher>(*_runtime)) {
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      margelo::nitro::yoga::installHermesBindings(*_runtime);
-      margelo::nitro::install(*_runtime, _dispatcher);
+      nitro::yoga::installHermesBindings(*_runtime);
+      nitro::install(*_runtime, _dispatcher);
     });
 
     // Register the shared HybridClass descriptors once for all runtimes.
     static std::once_flag registrationFlag;
     std::call_once(registrationFlag, [] {
-      margelo::nitro::core::registerHybridClasses();
-      margelo::nitro::networking::registerHybridClasses();
-      margelo::nitro::renderer::registerHybridClasses();
+      nitro::core::registerHybridClasses();
+      nitro::networking::registerHybridClasses();
+      nitro::renderer::registerHybridClasses();
     });
   } catch (...) {
     _dispatcher->invalidate();
@@ -55,42 +56,43 @@ JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_
 }
 
 JSRuntime::~JSRuntime() {
-  // Cancel queued work before Hermes and its runtime data are destroyed.
+  // Destroy the Dispatcher now, before the jsi::Runtime is destroyed.
+  // This prevents in-flight weak_ptr<Dispatcher>.lock() from accessing an about-to-be-destroyed Runtime
   if (_dispatcher != nullptr) {
     _dispatcher->invalidate();
   }
 }
 
-Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
+nitro::Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
   try {
     auto buffer = loadFile(filePath);
     auto prepared = _runtime->prepareJavaScript(buffer, filePath);
-    return Result<PreparedJavaScript>::withValue(PreparedJavaScript(prepared));
+    return nitro::Result<PreparedJavaScript>::withValue(PreparedJavaScript(prepared));
   } catch (...) {
-    return Result<PreparedJavaScript>::withError(std::current_exception());
+    return nitro::Result<PreparedJavaScript>::withError(std::current_exception());
   }
 }
 
-Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
+nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
     return _dispatcher->withJSEntry(*_runtime, [&] {
       jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
-      return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });
   } catch (...) {
-    return Result<std::string>::withError(std::current_exception());
+    return nitro::Result<std::string>::withError(std::current_exception());
   }
 }
 
-Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
+nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
   try {
     auto buffer = loadFile(filePath);
     return _dispatcher->withJSEntry(*_runtime, [&] {
       auto result = _runtime->evaluateJavaScript(buffer, filePath);
-      return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });
   } catch (...) {
-    return Result<std::string>::withError(std::current_exception());
+    return nitro::Result<std::string>::withError(std::current_exception());
   }
 }
 
@@ -98,4 +100,4 @@ std::shared_ptr<jsi::Buffer> JSRuntime::loadFile(const std::string& filePath) {
   return std::make_shared<MappedFileBuffer>(filePath);
 }
 
-} // namespace margelo::nitro
+} // namespace margelo::nitro::runtime

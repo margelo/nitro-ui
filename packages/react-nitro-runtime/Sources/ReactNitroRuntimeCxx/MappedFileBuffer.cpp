@@ -8,7 +8,10 @@
 #include <system_error>
 #include <unistd.h>
 
-namespace margelo::nitro {
+namespace margelo::nitro::runtime {
+
+using namespace margelo;
+using namespace facebook;
 
 MappedFileBuffer::MappedFileBuffer(const std::string& path) {
   const auto file = std::unique_ptr<FILE, decltype(&std::fclose)>(std::fopen(path.c_str(), "rb"), &std::fclose);
@@ -55,4 +58,4 @@ const uint8_t* MappedFileBuffer::data() const {
   return _size == 0 ? &empty : static_cast<const uint8_t*>(_mapping);
 }
 
-} // namespace margelo::nitro
+} // namespace margelo::nitro::runtime
