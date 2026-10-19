@@ -5,7 +5,7 @@ import type { ViewProps } from "./View";
 
 export type TextProps = Omit<ViewProps, "children"> &
   Pick<Label, "text"> & {
-    children?: string;
+    children?: string | string[];
   };
 
 export const Text = registerView(
@@ -17,7 +17,11 @@ export const Text = registerView(
       view.text = newText;
     },
     children: (view, childrenAsText) => {
-      view.text = childrenAsText;
+      let text = childrenAsText;
+      if (Array.isArray(text)) {
+        text = text.join('');
+      }
+      view.text = text;
     },
   },
 );

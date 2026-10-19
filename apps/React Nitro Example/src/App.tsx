@@ -71,7 +71,7 @@ export function App() {
                 margin: 10,
               }}
             >
-              {text}
+              {text} #{index}
             </Text>
           ))}
         </ScrollViewContent>
