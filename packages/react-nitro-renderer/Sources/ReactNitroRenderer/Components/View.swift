@@ -25,6 +25,8 @@ public extension View {
     return Double(bitPattern: bits)
   }
   
+  //MARK: Props
+  
   var backgroundColor: Double? {
     guard let color = view.backgroundColor else {
       return nil
@@ -127,6 +129,8 @@ public extension View {
                         width: frame.width,
                         height: frame.height)
   }
+  
+  //MARK: React methods
 
   func appendChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
@@ -160,6 +164,17 @@ public extension View {
     if isYogaNodeDirty {
       let overflow = YGNodeStyleGetOverflow(yogaNode.ref)
       view.clipsToBounds = overflow == .hidden
+    }
+  }
+
+  //MARK: Gestures
+
+  var isUserInteractionEnabled: Bool {
+    get {
+      return view.isUserInteractionEnabled
+    }
+    set {
+      view.isUserInteractionEnabled = newValue
     }
   }
 }

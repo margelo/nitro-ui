@@ -58,4 +58,6 @@ export declare class View extends HybridObject {
    * Called right after updating props.
    */
   afterUpdate(): void
+
+  isUserInteractionEnabled: boolean
 }

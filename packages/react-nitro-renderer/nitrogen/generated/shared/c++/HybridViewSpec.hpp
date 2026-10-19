@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
       virtual void setMaskedCorners(const std::vector<Corner>& maskedCorners) = 0;
       virtual CornerCurve getCornerCurve() = 0;
       virtual void setCornerCurve(CornerCurve cornerCurve) = 0;
+      virtual bool getIsUserInteractionEnabled() = 0;
+      virtual void setIsUserInteractionEnabled(bool isUserInteractionEnabled) = 0;
 
     public:
       // Methods

@@ -17,6 +17,7 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   var cornerRadius: Double { get set }
   var maskedCorners: [Corner] { get set }
   var cornerCurve: CornerCurve { get set }
+  var isUserInteractionEnabled: Bool { get set }
 
   // Methods
   func setBackgroundColor(color: Double) throws -> Void

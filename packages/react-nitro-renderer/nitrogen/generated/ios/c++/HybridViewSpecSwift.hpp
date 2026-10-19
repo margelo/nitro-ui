@@ -80,6 +80,10 @@ namespace margelo::nitro::renderer {
     ReactNitroRenderer::CornerCurve getCornerCurve_Swift();
     void setCornerCurve(CornerCurve cornerCurve) override;
     void setCornerCurve_Swift(ReactNitroRenderer::CornerCurve cornerCurve);
+    bool getIsUserInteractionEnabled() override;
+    bool getIsUserInteractionEnabled_Swift();
+    void setIsUserInteractionEnabled(bool isUserInteractionEnabled) override;
+    void setIsUserInteractionEnabled_Swift(bool isUserInteractionEnabled);
     // Methods
     void setBackgroundColor(double color) override;
     void setBackgroundColor_Swift(double color);

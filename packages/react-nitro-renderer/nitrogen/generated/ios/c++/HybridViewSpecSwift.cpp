@@ -113,6 +113,23 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setCornerCurve(cornerCurve);
   }
 
+  bool HybridViewSpecSwift::getIsUserInteractionEnabled() {
+    auto __result = getIsUserInteractionEnabled_Swift();
+    return SwiftConverter<bool, bool>::fromSwift(__result);
+  }
+
+  bool HybridViewSpecSwift::getIsUserInteractionEnabled_Swift() {
+    return _swiftPart.getIsUserInteractionEnabled();
+  }
+
+  void HybridViewSpecSwift::setIsUserInteractionEnabled(bool isUserInteractionEnabled) {
+    setIsUserInteractionEnabled_Swift(SwiftConverter<bool, bool>::toSwift(isUserInteractionEnabled));
+  }
+
+  void HybridViewSpecSwift::setIsUserInteractionEnabled_Swift(bool isUserInteractionEnabled) {
+    return _swiftPart.setIsUserInteractionEnabled(isUserInteractionEnabled);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(double color) {
@@ -235,6 +252,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("maskedCorners", &HybridViewSpecSwift::setMaskedCorners_Swift);
       clazz.registerHybridGetter("cornerCurve", &HybridViewSpecSwift::getCornerCurve_Swift);
       clazz.registerHybridSetter("cornerCurve", &HybridViewSpecSwift::setCornerCurve_Swift);
+      clazz.registerHybridGetter("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled_Swift);
+      clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpecSwift::setIsUserInteractionEnabled_Swift);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);

@@ -174,6 +174,15 @@ open class HybridViewSpec_cxx {
     __implementation.cornerCurve = cornerCurve
   }
 
+  public final func getIsUserInteractionEnabled() -> Bool {
+    let value = __implementation.isUserInteractionEnabled
+    return value
+  }
+
+  public final func setIsUserInteractionEnabled(isUserInteractionEnabled: Bool) -> Void {
+    __implementation.isUserInteractionEnabled = isUserInteractionEnabled
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double) -> bridge.Result_void {
