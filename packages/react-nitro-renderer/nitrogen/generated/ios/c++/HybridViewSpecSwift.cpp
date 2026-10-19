@@ -224,11 +224,11 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridViewSpecSwift::setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridUIGestureRecognizerSpec>>>& gestureRecognizers) {
-    setGestureRecognizers_Swift(SwiftConverter<std::optional<std::vector<std::shared_ptr<margelo::nitro::renderer::HybridUIGestureRecognizerSpec>>>, swift::Optional<swift::Array<ReactNitroRenderer::HybridUIGestureRecognizerSpec_cxx>>>::toSwift(gestureRecognizers));
+  void HybridViewSpecSwift::setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridGestureRecognizerSpec>>>& gestureRecognizers) {
+    setGestureRecognizers_Swift(SwiftConverter<std::optional<std::vector<std::shared_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpec>>>, swift::Optional<swift::Array<ReactNitroRenderer::HybridGestureRecognizerSpec_cxx>>>::toSwift(gestureRecognizers));
   }
 
-  void HybridViewSpecSwift::setGestureRecognizers_Swift(const swift::Optional<swift::Array<ReactNitroRenderer::HybridUIGestureRecognizerSpec_cxx>>& gestureRecognizers) {
+  void HybridViewSpecSwift::setGestureRecognizers_Swift(const swift::Optional<swift::Array<ReactNitroRenderer::HybridGestureRecognizerSpec_cxx>>& gestureRecognizers) {
     auto __result = _swiftPart.setGestureRecognizers(gestureRecognizers);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

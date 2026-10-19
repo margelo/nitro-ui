@@ -7,3 +7,7 @@ export * from './components/ScrollView'
 export * from './components/ScrollViewContent'
 export * from './getViewYogaNode'
 export * from './renderRoot'
+
+// Gestures
+export { GestureRecognizerState } from './specs/Gestures/GestureRecognizer.nitro'
+export * from './specs/Gestures/TapGestureRecognizer.nitro'

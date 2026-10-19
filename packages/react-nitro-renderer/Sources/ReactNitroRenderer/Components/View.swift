@@ -169,7 +169,7 @@ public extension View {
 
   //MARK: Gestures
 
-  func setGestureRecognizers(gestureRecognizers: [(any HybridUIGestureRecognizerSpec)]?) throws {
+  func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
     view.gestureRecognizers?.forEach { prevGestureRecognizer in
       view.removeGestureRecognizer(prevGestureRecognizer)
     }

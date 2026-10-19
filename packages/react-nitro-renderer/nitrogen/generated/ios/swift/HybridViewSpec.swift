@@ -28,7 +28,7 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   func insertBefore(child: (any HybridViewSpec), beforeChild: (any HybridViewSpec)) throws -> Void
   func removeChild(child: (any HybridViewSpec)) throws -> Void
   func afterUpdate() throws -> Void
-  func setGestureRecognizers(gestureRecognizers: [(any HybridUIGestureRecognizerSpec)]?) throws -> Void
+  func setGestureRecognizers(gestureRecognizers: [(any HybridGestureRecognizerSpec)]?) throws -> Void
 }
 
 public extension HybridViewSpec_protocol {

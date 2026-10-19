@@ -4,8 +4,9 @@ import {
   Text,
   ScrollView,
   ScrollViewContent,
+  TapGestureRecognizer,
+  GestureRecognizerState,
 } from "react-nitro-renderer";
-import { UIGestureRecognizerState, UITapGestureRecognizer } from "../../../packages/react-nitro-renderer/src/specs/Gestures.nitro";
 
 const appData = new Array(50).fill("Example Text");
 
@@ -30,7 +31,7 @@ export function App() {
           width: 100,
           flexDirection: "row",
           borderWidth: 2,
-          overflow: 'hidden'
+          overflow: "hidden",
         }}
         style={{
           backgroundColor: 0xff0000ff,
@@ -39,13 +40,6 @@ export function App() {
           maskedCorners: ["topLeft", "topRight"],
           cornerCurve: "continuous",
         }}
-        gestureRecognizers={[
-          new UITapGestureRecognizer((gestureRecognizer) => {
-            if (gestureRecognizer.state === UIGestureRecognizerState.Ended) {
-              console.log("Tapped on the red view");
-            }
-          })
-        ]}
       >
         <Text
           layout={{
@@ -72,23 +66,25 @@ export function App() {
       </View>
       <ScrollView>
         <ScrollViewContent>
-          {appData.map((text, index) => (
-            <Text
-              key={index}
-              layout={{
-                margin: 10,
-              }}
-              gestureRecognizers={[
-                new UITapGestureRecognizer((gestureRecognizer) => {
-                  if (gestureRecognizer.state === UIGestureRecognizerState.Ended) {
-                    console.log(`Tapped on text item #${index}`)
-                  }
-                })
-              ]}
-            >
-              {text} #{index}
-            </Text>
-          ))}
+          {appData.map((text, index) => {
+            const gesture = new TapGestureRecognizer();
+            gesture.onTap = (gestureRecognizer) => {
+              if (gestureRecognizer.state === GestureRecognizerState.Ended) {
+                console.log(`Tapped on text item #${index}`);
+              }
+            };
+            return (
+              <Text
+                key={index}
+                layout={{
+                  margin: 10,
+                }}
+                gestureRecognizers={[gesture]}
+              >
+                {text} #{index}
+              </Text>
+            );
+          })}
         </ScrollViewContent>
       </ScrollView>
     </View>

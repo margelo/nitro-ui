@@ -12,7 +12,7 @@
 #include "CornerCurve.hpp"
 #include "Frame.hpp"
 #include <memory>
-#include "HybridUIGestureRecognizerSpec.hpp"
+#include "HybridGestureRecognizerSpec.hpp"
 
 
 namespace margelo::nitro::renderer {

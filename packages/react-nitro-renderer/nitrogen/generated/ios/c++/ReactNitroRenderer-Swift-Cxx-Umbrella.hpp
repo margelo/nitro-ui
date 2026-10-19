@@ -6,7 +6,14 @@
 ///
 
 #pragma once
-
+// TODO: Remove once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// Works around https://github.com/swiftlang/swift/issues/93289: ReactNitroRenderer-Swift.h calls hidden
+// Swift metadata accessors, so call the exported functions in ReactNitroRenderer+ForeignTypeMetadata.swift
+// instead. Must precede every -Swift.h include.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
+#pragma redefine_extname $sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridTapGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa _nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx
+#pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
 // Include Swift defined types. They define swift::Optional and swift::Array,
 // which the C++ helpers below only forward-declare for Swift's importer.
@@ -39,17 +46,17 @@
 #include "JSIConverter+HybridApplicationSpec_cxx.hpp"
 #include "SwiftConverter+HybridApplicationSpec_cxx.hpp"
 #include <NitroModulesAppleCxx/Result.hpp>
-#include "JSIConverter+UIGestureRecognizerState.hpp"
-#include "SwiftConverter+UIGestureRecognizerState.hpp"
-#include "HybridUIGestureRecognizerSpec.hpp"
-#include "JSIConverter+HybridUIGestureRecognizerSpec_cxx.hpp"
-#include "SwiftConverter+HybridUIGestureRecognizerSpec_cxx.hpp"
-#include "HybridUITapGestureRecognizerSpec.hpp"
-#include "JSIConverter+HybridUITapGestureRecognizerSpec_cxx.hpp"
-#include "SwiftConverter+HybridUITapGestureRecognizerSpec_cxx.hpp"
+#include "JSIConverter+GestureRecognizerState.hpp"
+#include "SwiftConverter+GestureRecognizerState.hpp"
+#include "HybridGestureRecognizerSpec.hpp"
+#include "JSIConverter+HybridGestureRecognizerSpec_cxx.hpp"
+#include "SwiftConverter+HybridGestureRecognizerSpec_cxx.hpp"
+#include "HybridTapGestureRecognizerSpec.hpp"
+#include "JSIConverter+HybridTapGestureRecognizerSpec_cxx.hpp"
+#include "SwiftConverter+HybridTapGestureRecognizerSpec_cxx.hpp"
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "JSIConverter+Corner.hpp"
 #include "SwiftConverter+Corner.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>

@@ -1,6 +1,6 @@
 internal import UIKit
 
-extension UIGestureRecognizerState {
+extension GestureRecognizerState {
   init(_ uiGestureRecognizerState: UIGestureRecognizer.State) {
     switch uiGestureRecognizerState {
     case .possible:
