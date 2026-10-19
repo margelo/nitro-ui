@@ -24,6 +24,7 @@ let package = Package(
                 .product(name: "Hermes", package: "react-nitro-hermes"),
                 .product(name: "NitroModules", package: "nitro-modules"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
+                .product(name: "ReactNitroRuntimeSupportCxx", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
             ],

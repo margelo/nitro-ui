@@ -1,6 +1,7 @@
 internal import Foundation
 internal import NitroModulesAppleSwift
 internal import NitroModulesCxx
+internal import ReactNitroRuntimeSupport
 
 final class HybridTimers: HybridTimersSpec {
   // Timer events run on the main queue like JavaScript, but deinit can run on
@@ -10,14 +11,15 @@ final class HybridTimers: HybridTimersSpec {
   private var nextId: Double = 1
 
   func setTimeout(callback: any Callback<(), Void>, ms: Double) throws -> Double {
-    return scheduleTimer(ms: ms, repeats: false, callback: callback)
+    return try scheduleTimer(ms: ms, repeats: false, callback: callback)
   }
 
   func setInterval(callback: any Callback<(), Void>, ms: Double) throws -> Double {
-    return scheduleTimer(ms: ms, repeats: true, callback: callback)
+    return try scheduleTimer(ms: ms, repeats: true, callback: callback)
   }
 
-  private func scheduleTimer(ms: Double, repeats: Bool, callback: any Callback<(), Void>) -> Double {
+  private func scheduleTimer(ms: Double, repeats: Bool, callback: any Callback<(), Void>) throws -> Double {
+    let runtimeContext = try JSRuntimeContext.captureCurrent()
     let normalizedMs = ms.isFinite && ms > 0 && ms <= Double(Int32.max) ? ms : 0
     let delay = (repeats ? max(normalizedMs, 1) : normalizedMs) / 1_000
     let timer = DispatchSource.makeTimerSource(queue: .main)
@@ -33,7 +35,9 @@ final class HybridTimers: HybridTimersSpec {
         timer.cancel()
       }
       do {
-        try callback.callSync()
+        try runtimeContext.withJSEntry {
+          try callback.callSync()
+        }
       } catch {
         margelo.nitro.GlobalErrorHandler.reportError(.Timer, error.toCpp())
       }

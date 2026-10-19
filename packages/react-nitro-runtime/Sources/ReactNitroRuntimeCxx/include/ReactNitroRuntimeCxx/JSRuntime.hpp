@@ -8,6 +8,7 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
+#include <ReactNitroRuntimeSupportCxx/JSRuntimeContext.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
 #include <memory>
@@ -31,6 +32,9 @@ struct PreparedJavaScript {
 class JSRuntime {
 public:
   JSRuntime();
+  JSRuntime(JSRuntime&&) = default;
+  JSRuntime& operator=(JSRuntime&&) = delete;
+  ~JSRuntime();
 
   Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
   Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
@@ -41,6 +45,7 @@ private:
 
 private:
   std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
+  react_nitro::JSRuntimeContext _context;
 } SWIFT_NONCOPYABLE;
 
 } // namespace margelo::nitro

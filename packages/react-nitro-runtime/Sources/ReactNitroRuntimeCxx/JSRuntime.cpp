@@ -6,7 +6,7 @@
 //
 
 #include "MappedFileBuffer.hpp"
-#include <NitroModulesAppleCxx/UIThreadDispatcher.hpp>
+#include <ReactNitroRuntimeSupportCxx/ReactNitroDispatcher.hpp>
 #include <NitroModulesCxx/InstallNitro.hpp>
 #include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
@@ -22,8 +22,7 @@ namespace margelo::nitro {
 
 using namespace facebook;
 
-JSRuntime::JSRuntime() {
-  // 1. Create Hermes Runtime
+static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
   auto config = ::hermes::vm::RuntimeConfig::Builder()
                     .withES6BlockScoping(true)
                     .withES6Proxy(true)
@@ -32,12 +31,16 @@ JSRuntime::JSRuntime() {
                     .withIntl(true)
                     .withMicrotaskQueue(true)
                     .build();
-  _runtime = facebook::hermes::makeHermesRuntime(config);
-  margelo::nitro::yoga::installHermesBindings(*_runtime);
+  return facebook::hermes::makeHermesRuntime(config);
+}
 
-  // 2. Install Nitro
-  auto dispatcher = std::make_shared<margelo::nitro::UIThreadDispatcher>();
-  margelo::nitro::install(*_runtime, dispatcher);
+JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _context(*_runtime) {
+  _context.withJSEntry([&] {
+    margelo::nitro::yoga::installHermesBindings(*_runtime);
+
+    auto dispatcher = std::make_shared<react_nitro::ReactNitroDispatcher>(_context);
+    margelo::nitro::install(*_runtime, dispatcher);
+  });
   
   // 3. Register the shared HybridClass descriptors once for all runtimes
   static std::once_flag registrationFlag;
@@ -46,6 +49,14 @@ JSRuntime::JSRuntime() {
     margelo::nitro::networking::registerHybridClasses();
     margelo::nitro::renderer::registerHybridClasses();
   });
+}
+
+JSRuntime::~JSRuntime() {
+  // Queued native events may retain their context after a runtime reload.
+  // Invalidate them before Hermes and its runtime data are destroyed.
+  if (_runtime != nullptr) {
+    _context.invalidate();
+  }
 }
 
 Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
@@ -60,9 +71,10 @@ Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::strin
 
 Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
-    jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
-    _runtime->drainMicrotasks();
-    return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+    return _context.withJSEntry([&] {
+      jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
+      return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+    });
   } catch (...) {
     return Result<std::string>::withError(std::current_exception());
   }
@@ -71,9 +83,10 @@ Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript prepared
 Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
   try {
     auto buffer = loadFile(filePath);
-    auto result = _runtime->evaluateJavaScript(buffer, filePath);
-    _runtime->drainMicrotasks();
-    return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+    return _context.withJSEntry([&] {
+      auto result = _runtime->evaluateJavaScript(buffer, filePath);
+      return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+    });
   } catch (...) {
     return Result<std::string>::withError(std::current_exception());
   }
