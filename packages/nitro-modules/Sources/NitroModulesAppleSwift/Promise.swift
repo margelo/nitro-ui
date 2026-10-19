@@ -25,8 +25,36 @@ public protocol Promise<T>: Sendable {
   func addOnRejectedListener(_: @escaping @Sendable (Error) -> Void)
 }
 
-/// Conformance imported from the C++ Promise declaration.
-public protocol CxxPromise<T>: Promise {}
+/**
+ * A C++ Promise specialization imported with its conformance owned by Nitro core.
+ * Generated Swift extensions provide the adapter witnesses. Public operations
+ * live in core so importing several generated modules does not duplicate them.
+ */
+public protocol CxxPromise<T>: Promise {
+  func __nitroResolve(result: T)
+  func __nitroReject(error: Error)
+  func __nitroAddOnResolvedListener(_: @escaping @Sendable (T) -> Void)
+  func __nitroAddOnRejectedListener(_: @escaping @Sendable (Error) -> Void)
+}
+
+public extension CxxPromise {
+  @inlinable
+  func resolve(result: T) {
+    __nitroResolve(result: result)
+  }
+  @inlinable
+  func reject(error: Error) {
+    __nitroReject(error: error)
+  }
+  @inlinable
+  func addOnResolvedListener(_ listener: @escaping @Sendable (T) -> Void) {
+    __nitroAddOnResolvedListener(listener)
+  }
+  @inlinable
+  func addOnRejectedListener(_ listener: @escaping @Sendable (Error) -> Void) {
+    __nitroAddOnRejectedListener(listener)
+  }
+}
 
 public extension Promise where T == Void {
   func resolve() {

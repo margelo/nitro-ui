@@ -56,7 +56,26 @@ public protocol Callback<Arguments, Return> {
 }
 
 /// Conformance imported from the C++ callback declaration.
-public protocol CxxCallback<Arguments, Return>: Callback {}
+public protocol CxxCallback<Arguments, Return>: Callback {
+  func __nitroCallSync(_ arguments: Arguments) throws -> Return
+  func __nitroCallAsync(_ arguments: Arguments) -> AsyncResult
+  func __nitroCallAndForget(_ arguments: Arguments)
+}
+
+public extension CxxCallback {
+  @inlinable
+  func callSync(_ arguments: Arguments) throws -> Return {
+    return try __nitroCallSync(arguments)
+  }
+  @inlinable
+  func callAsync(_ arguments: Arguments) -> AsyncResult {
+    return __nitroCallAsync(arguments)
+  }
+  @inlinable
+  func callAndForget(_ arguments: Arguments) {
+    __nitroCallAndForget(arguments)
+  }
+}
 
 /// Extension to spread out the single tuple-argument into separate parameters
 public extension Callback {

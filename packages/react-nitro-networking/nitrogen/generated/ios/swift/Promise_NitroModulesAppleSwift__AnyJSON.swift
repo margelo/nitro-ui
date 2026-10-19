@@ -16,21 +16,21 @@ extension Promise_NitroModulesAppleSwift__AnyJSON {
   public typealias T = AnyJSON
   private typealias bridge = margelo.nitro.networking.swift_bridge
 
-  public func resolve(result: AnyJSON) {
+  public func __nitroResolve(result: AnyJSON) {
     withUnsafePointer(to: result) { (pointer: UnsafePointer<AnyJSON>) -> Void in
       bridge.resolve_Promise_NitroModulesAppleSwift__AnyJSON(self, pointer)
     }
   }
-  public func reject(error: any Error) {
+  public func __nitroReject(error: any Error) {
     bridge.reject_Promise_NitroModulesAppleSwift__AnyJSON(self, error.toCpp())
   }
 
-  public func addOnResolvedListener(_ listener: @escaping @Sendable (AnyJSON) -> Void) {
+  public func __nitroAddOnResolvedListener(_ listener: @escaping @Sendable (AnyJSON) -> Void) {
     bridge.listen_Promise_NitroModulesAppleSwift__AnyJSON(self, .init { (value: UnsafeRawPointer!) -> Void in
       listener(value.load(as: AnyJSON.self))
     })
   }
-  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
+  public func __nitroAddOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     bridge.listenRejected_Promise_NitroModulesAppleSwift__AnyJSON(self, .init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
