@@ -8,12 +8,15 @@
 #pragma once
 
 #include <NitroModulesAppleCxx/Result.hpp>
-#include <ReactNitroRuntimeSupportCxx/JSRuntimeContext.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
 #include <memory>
 #include <string>
 #include <swift/bridging>
+
+namespace react_nitro {
+class ReactNitroDispatcher;
+}
 
 namespace margelo::nitro {
 
@@ -45,7 +48,7 @@ private:
 
 private:
   std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
-  react_nitro::JSRuntimeContext _context;
+  std::shared_ptr<react_nitro::ReactNitroDispatcher> _dispatcher;
 } SWIFT_NONCOPYABLE;
 
 } // namespace margelo::nitro

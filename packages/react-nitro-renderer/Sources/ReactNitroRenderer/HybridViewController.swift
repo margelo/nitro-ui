@@ -1,7 +1,6 @@
 internal import Foundation
 internal import NitroModulesAppleSwift
 internal import NitroModulesCxx
-internal import ReactNitroRuntimeSupport
 internal import UIKit
 
 final class HybridViewController: HybridViewControllerSpec {
@@ -37,13 +36,10 @@ final class HybridViewController: HybridViewControllerSpec {
   }
   
   func present(other: any HybridViewControllerSpec, animated: Bool, completion: any Callback<(), Void>) throws {
-    let runtimeContext = try JSRuntimeContext.captureCurrent()
     self.viewController.present(other.viewController,
                                 animated: animated) {
       do {
-        try runtimeContext.withJSEntry {
-          try completion.callSync()
-        }
+        try completion.callSync()
       } catch {
         margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
       }
@@ -51,12 +47,9 @@ final class HybridViewController: HybridViewControllerSpec {
   }
   
   func dismiss(animated: Bool, completion: any Callback<(), Void>) throws {
-    let runtimeContext = try JSRuntimeContext.captureCurrent()
     self.viewController.dismiss(animated: animated) {
       do {
-        try runtimeContext.withJSEntry {
-          try completion.callSync()
-        }
+        try completion.callSync()
       } catch {
         margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
       }
@@ -64,13 +57,10 @@ final class HybridViewController: HybridViewControllerSpec {
   }
   
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription {
-    let runtimeContext = try JSRuntimeContext.captureCurrent()
-    return self.viewController.addOnKeyPressedListener(key: key,
+    self.viewController.addOnKeyPressedListener(key: key,
                                                 modifiers: modifiers) {
       do {
-        try runtimeContext.withJSEntry {
-          try onPress.callSync()
-        }
+        try onPress.callSync()
       } catch {
         margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
       }

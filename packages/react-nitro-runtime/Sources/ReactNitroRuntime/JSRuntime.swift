@@ -16,6 +16,9 @@ public final class JSRuntime {
     self.runtime = margelo.nitro.JSRuntime()
   }
 
+  // Destroy the C++ runtime on the same thread as its dispatcher and JS entries.
+  isolated deinit {}
+
   /// Prepares a bundle resource for later execution, throwing on loading or parsing errors.
   public func prepareJavaScript(fromFile path: String) throws -> PreparedJavaScript {
     let resolvedPath = resolveFilePath(path)

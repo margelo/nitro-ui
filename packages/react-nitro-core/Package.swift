@@ -5,37 +5,14 @@ import PackageDescription
 let package = Package(
     name: "ReactNitroCore",
     platforms: [.iOS(.v16), .macOS(.v13)],
-    products: [
-        .library(name: "ReactNitroRuntimeSupportCxx", targets: ["ReactNitroRuntimeSupportCxx"]),
-        .library(name: "ReactNitroRuntimeSupport", targets: ["ReactNitroRuntimeSupport"]),
-    ],
     dependencies: [
         .package(path: "../nitro-modules"),
         .package(path: "../nitro-modules-swift-bridge"),
-    ],
-    targets: [
-        .target(
-            name: "ReactNitroRuntimeSupportCxx",
-            dependencies: [.product(name: "NitroModules", package: "nitro-modules")],
-            cxxSettings: [.define("NDEBUG", .when(configuration: .release))]
-        ),
-        .target(
-            name: "ReactNitroRuntimeSupport",
-            dependencies: [
-                "ReactNitroRuntimeSupportCxx",
-                .product(name: "NitroModules", package: "nitro-modules"),
-            ],
-            swiftSettings: [
-                .enableUpcomingFeature("InternalImportsByDefault"),
-                .enableUpcomingFeature("MemberImportVisibility"),
-                .interoperabilityMode(.Cxx),
-            ]
-        ),
     ]
 )
 
 // Nitrogen generates this function at the end of the file.
-addNitrogenTargets(to: package, dependencies: ["ReactNitroRuntimeSupport"])
+addNitrogenTargets(to: package)
 
 // nitrogen:begin
 //

@@ -9,7 +9,6 @@ let package = Package(
         .package(path: "../nitro-modules"),
         .package(path: "../nitro-modules-swift-bridge"),
         .package(path: "../react-nitro-yoga"),
-        .package(path: "../react-nitro-core"),
     ]
 )
 
@@ -18,7 +17,6 @@ addNitrogenTargets(
     to: package,
     dependencies: [
         .product(name: "Yoga", package: "react-nitro-yoga"),
-        .product(name: "ReactNitroRuntimeSupport", package: "react-nitro-core"),
     ],
     swiftSettings: [
         // JS calls UIKit synchronously on the UI thread; relax checking for now.

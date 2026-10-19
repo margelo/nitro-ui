@@ -6,7 +6,7 @@
 //
 
 #include "MappedFileBuffer.hpp"
-#include <ReactNitroRuntimeSupportCxx/ReactNitroDispatcher.hpp>
+#include "ReactNitroDispatcher.hpp"
 #include <NitroModulesCxx/InstallNitro.hpp>
 #include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
@@ -34,28 +34,30 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
   return facebook::hermes::makeHermesRuntime(config);
 }
 
-JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _context(*_runtime) {
-  _context.withJSEntry([&] {
-    margelo::nitro::yoga::installHermesBindings(*_runtime);
+JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<react_nitro::ReactNitroDispatcher>(*_runtime)) {
+  try {
+    _dispatcher->withJSEntry(*_runtime, [&] {
+      margelo::nitro::yoga::installHermesBindings(*_runtime);
+      margelo::nitro::install(*_runtime, _dispatcher);
+    });
 
-    auto dispatcher = std::make_shared<react_nitro::ReactNitroDispatcher>(_context);
-    margelo::nitro::install(*_runtime, dispatcher);
-  });
-  
-  // 3. Register the shared HybridClass descriptors once for all runtimes
-  static std::once_flag registrationFlag;
-  std::call_once(registrationFlag, [] {
-    margelo::nitro::core::registerHybridClasses();
-    margelo::nitro::networking::registerHybridClasses();
-    margelo::nitro::renderer::registerHybridClasses();
-  });
+    // Register the shared HybridClass descriptors once for all runtimes.
+    static std::once_flag registrationFlag;
+    std::call_once(registrationFlag, [] {
+      margelo::nitro::core::registerHybridClasses();
+      margelo::nitro::networking::registerHybridClasses();
+      margelo::nitro::renderer::registerHybridClasses();
+    });
+  } catch (...) {
+    _dispatcher->invalidate();
+    throw;
+  }
 }
 
 JSRuntime::~JSRuntime() {
-  // Queued native events may retain their context after a runtime reload.
-  // Invalidate them before Hermes and its runtime data are destroyed.
-  if (_runtime != nullptr) {
-    _context.invalidate();
+  // Cancel queued work before Hermes and its runtime data are destroyed.
+  if (_dispatcher != nullptr) {
+    _dispatcher->invalidate();
   }
 }
 
@@ -71,7 +73,7 @@ Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::strin
 
 Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
-    return _context.withJSEntry([&] {
+    return _dispatcher->withJSEntry(*_runtime, [&] {
       jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
       return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });
@@ -83,7 +85,7 @@ Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript prepared
 Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
   try {
     auto buffer = loadFile(filePath);
-    return _context.withJSEntry([&] {
+    return _dispatcher->withJSEntry(*_runtime, [&] {
       auto result = _runtime->evaluateJavaScript(buffer, filePath);
       return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });
