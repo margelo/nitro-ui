@@ -16,9 +16,6 @@ export enum UIGestureRecognizerState {
 
 @iOS({
     language: "swift",
-    // implementation: {
-    //     className: "HybridUIGestureRecognizer",
-    // },
     allowInheritance: true,
     allowMultipleImplementations: true,
     protocolConformances: [{ protocol: "HybridUIGestureRecognizer" }],
