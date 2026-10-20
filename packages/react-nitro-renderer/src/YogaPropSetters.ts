@@ -10,46 +10,45 @@ import type { StrictMap } from "./types/StrictMap";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
 import { getViewYogaNode } from "./getViewYogaNode";
 
-type YogaStyleValues = Required<YogaStyleProps>;
-
-const flexDirectionMap: Record<
-  YogaStyleValues["flexDirection"],
+// Map lookups are faster than object/Record lookups in Hermes for these values.
+const flexDirectionMap = new Map<
+  YogaStyleProps["flexDirection"],
   YGFlexDirection
-> = {
-  column: yoga.YGFlexDirectionColumn,
-  "column-reverse": yoga.YGFlexDirectionColumnReverse,
-  row: yoga.YGFlexDirectionRow,
-  "row-reverse": yoga.YGFlexDirectionRowReverse,
-};
+>([
+  ["column", yoga.YGFlexDirectionColumn],
+  ["column-reverse", yoga.YGFlexDirectionColumnReverse],
+  ["row", yoga.YGFlexDirectionRow],
+  ["row-reverse", yoga.YGFlexDirectionRowReverse],
+]);
 
-const alignItemsMap: Record<YogaStyleValues["alignItems"], YGAlign> = {
-  "flex-start": yoga.YGAlignFlexStart,
-  center: yoga.YGAlignCenter,
-  "flex-end": yoga.YGAlignFlexEnd,
-  stretch: yoga.YGAlignStretch,
-  baseline: yoga.YGAlignBaseline,
-};
+const alignItemsMap = new Map<YogaStyleProps["alignItems"], YGAlign>([
+  ["flex-start", yoga.YGAlignFlexStart],
+  ["center", yoga.YGAlignCenter],
+  ["flex-end", yoga.YGAlignFlexEnd],
+  ["stretch", yoga.YGAlignStretch],
+  ["baseline", yoga.YGAlignBaseline],
+]);
 
 // Only alignSelf supports inheriting the parent's alignItems through "auto".
-const alignSelfMap: Record<YogaStyleValues["alignSelf"], YGAlign> = {
-  auto: yoga.YGAlignAuto,
+const alignSelfMap = new Map<YogaStyleProps["alignSelf"], YGAlign>([
+  ["auto", yoga.YGAlignAuto],
   ...alignItemsMap,
-};
+]);
 
-const justifyContentMap: Record<YogaStyleValues["justifyContent"], YGJustify> = {
-  "flex-start": yoga.YGJustifyFlexStart,
-  center: yoga.YGJustifyCenter,
-  "flex-end": yoga.YGJustifyFlexEnd,
-  "space-between": yoga.YGJustifySpaceBetween,
-  "space-around": yoga.YGJustifySpaceAround,
-  "space-evenly": yoga.YGJustifySpaceEvenly,
-};
+const justifyContentMap = new Map<YogaStyleProps["justifyContent"], YGJustify>([
+  ["flex-start", yoga.YGJustifyFlexStart],
+  ["center", yoga.YGJustifyCenter],
+  ["flex-end", yoga.YGJustifyFlexEnd],
+  ["space-between", yoga.YGJustifySpaceBetween],
+  ["space-around", yoga.YGJustifySpaceAround],
+  ["space-evenly", yoga.YGJustifySpaceEvenly],
+]);
 
-const overflowMap: Record<YogaStyleValues["overflow"], YGOverflow> = {
-  visible: yoga.YGOverflowVisible,
-  hidden: yoga.YGOverflowHidden,
-  scroll: yoga.YGOverflowScroll,
-};
+const overflowMap = new Map<YogaStyleProps["overflow"], YGOverflow>([
+  ["visible", yoga.YGOverflowVisible],
+  ["hidden", yoga.YGOverflowHidden],
+  ["scroll", yoga.YGOverflowScroll],
+]);
 
 type YogaPropSetter = (yogaNode: YGNodeRef, props: YogaStyleProps, view: View) => void;
 
@@ -72,8 +71,8 @@ export const yogaPropSetters = new StrictMap([
   [
     "flexDirection",
     (yogaNode, props) => {
-      const flexDirectionRaw = props.flexDirection ?? "column";
-      const flexDirection = flexDirectionMap[flexDirectionRaw];
+      const flexDirection =
+        flexDirectionMap.get(props.flexDirection) ?? yoga.YGFlexDirectionColumn;
       yoga.YGNodeStyleSetFlexDirection(yogaNode, flexDirection);
     },
   ],
@@ -94,24 +93,22 @@ export const yogaPropSetters = new StrictMap([
   [
     "justifyContent",
     (yogaNode, props) => {
-      const justifyContentRaw = props.justifyContent ?? "flex-start";
-      const justifyContent = justifyContentMap[justifyContentRaw];
+      const justifyContent =
+        justifyContentMap.get(props.justifyContent) ?? yoga.YGJustifyFlexStart;
       yoga.YGNodeStyleSetJustifyContent(yogaNode, justifyContent);
     },
   ],
   [
     "alignItems",
     (yogaNode, props) => {
-      const alignItemsRaw = props.alignItems ?? "stretch";
-      const alignItems = alignItemsMap[alignItemsRaw];
+      const alignItems = alignItemsMap.get(props.alignItems) ?? yoga.YGAlignStretch;
       yoga.YGNodeStyleSetAlignItems(yogaNode, alignItems);
     },
   ],
   [
     "alignSelf",
     (yogaNode, props) => {
-      const alignSelfRaw = props.alignSelf ?? "auto";
-      const alignSelf = alignSelfMap[alignSelfRaw];
+      const alignSelf = alignSelfMap.get(props.alignSelf) ?? yoga.YGAlignAuto;
       yoga.YGNodeStyleSetAlignSelf(yogaNode, alignSelf);
     },
   ],
@@ -244,8 +241,7 @@ export const yogaPropSetters = new StrictMap([
   [
     "overflow",
     (yogaNode, props) => {
-      const overflowRaw = props.overflow ?? "visible";
-      const overflow = overflowMap[overflowRaw];
+      const overflow = overflowMap.get(props.overflow) ?? yoga.YGOverflowVisible;
       yoga.YGNodeStyleSetOverflow(yogaNode, overflow);
     },
   ],
