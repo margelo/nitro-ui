@@ -17,6 +17,17 @@ Application.registerRoot((scene) => {
 });
 ```
 
+Scale and translation are flat style props:
+
+```tsx
+<View style={{ scale: 1.2, scaleX: 1.5, translateX: 20 }} />
+```
+
+`scale` defaults to `1` and sets all three axes. `scaleX`, `scaleY`, and `scaleZ`
+override their respective axes. Scaling preserves
+translation and does not change Yoga layout dimensions. Native view refs expose
+`setScale(x, y, z)` and a readonly `scale` value with `x`, `y`, and `z` fields.
+
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the

@@ -39,6 +39,8 @@ export function App() {
           translateX: 20,
           translateY: 10,
           translateZ: 0,
+          scale: 0.9,
+          scaleX: 1.1,
         }}
         gestureRecognizers={(view) => {
           const panGesture = new PanGestureRecognizer();

@@ -84,6 +84,8 @@ namespace margelo::nitro::renderer {
     void setCornerCurve_Swift(ReactNitroRenderer::CornerCurve cornerCurve);
     Point3D getTranslation() override;
     ReactNitroRenderer::Point3D getTranslation_Swift();
+    Point3D getScale() override;
+    ReactNitroRenderer::Point3D getScale_Swift();
     bool getIsUserInteractionEnabled() override;
     bool getIsUserInteractionEnabled_Swift();
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled) override;
@@ -95,6 +97,8 @@ namespace margelo::nitro::renderer {
     void setBorderColor_Swift(const swift::Optional<double>& color);
     void setTranslation(double x, double y, double z) override;
     void setTranslation_Swift(double x, double y, double z);
+    void setScale(double x, double y, double z) override;
+    void setScale_Swift(double x, double y, double z);
     Frame getFrame() override;
     ReactNitroRenderer::Frame getFrame_Swift();
     void setFrame(const Frame& frame) override;

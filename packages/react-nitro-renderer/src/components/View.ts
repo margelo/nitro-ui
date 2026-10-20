@@ -10,9 +10,17 @@ export type TranslationStyleProps = {
   translateZ?: number;
 };
 
+export type ScaleStyleProps = {
+  scale?: number;
+  scaleX?: number;
+  scaleY?: number;
+  scaleZ?: number;
+};
+
 export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderColor"> &
   Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners" | "cornerCurve">> &
-  TranslationStyleProps;
+  TranslationStyleProps &
+  ScaleStyleProps;
 
 export type ViewProps = PropsWithChildren<ViewPropsFromViewPropSetters>;
 

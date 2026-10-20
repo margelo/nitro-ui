@@ -67,6 +67,7 @@ namespace margelo::nitro::renderer {
       virtual CornerCurve getCornerCurve() = 0;
       virtual void setCornerCurve(CornerCurve cornerCurve) = 0;
       virtual Point3D getTranslation() = 0;
+      virtual Point3D getScale() = 0;
       virtual bool getIsUserInteractionEnabled() = 0;
       virtual void setIsUserInteractionEnabled(bool isUserInteractionEnabled) = 0;
 
@@ -75,6 +76,7 @@ namespace margelo::nitro::renderer {
       virtual void setBackgroundColor(double color) = 0;
       virtual void setBorderColor(const std::optional<double>& color) = 0;
       virtual void setTranslation(double x, double y, double z) = 0;
+      virtual void setScale(double x, double y, double z) = 0;
       virtual Frame getFrame() = 0;
       virtual void setFrame(const Frame& frame) = 0;
       virtual void appendChild(const std::shared_ptr<HybridViewSpec>& child) = 0;

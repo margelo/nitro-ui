@@ -184,6 +184,11 @@ open class HybridViewSpec_cxx {
     return value
   }
 
+  public final func getScale() -> Point3D {
+    let value = __implementation.scale
+    return value
+  }
+
   public final func getIsUserInteractionEnabled() -> Bool {
     let value = __implementation.isUserInteractionEnabled
     return value
@@ -216,6 +221,15 @@ open class HybridViewSpec_cxx {
   public final func setTranslation(x: Double, y: Double, z: Double) -> bridge.Result_void {
     do {
       try __implementation.setTranslation(x: x, y: y, z: z)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setScale(x: Double, y: Double, z: Double) -> bridge.Result_void {
+    do {
+      try __implementation.setScale(x: x, y: y, z: z)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

@@ -64,6 +64,10 @@ export declare class View extends HybridObject {
   setTranslation(x: number, y: number, z: number): void
   readonly translation: Point3D
 
+  /** Scales each axis around the view's center without changing its layout or translation. */
+  setScale(x: number, y: number, z: number): void
+  readonly scale: Point3D
+
   getFrame(): Frame
   setFrame(frame: Frame): void
   

@@ -19,12 +19,14 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   var maskedCorners: [Corner] { get set }
   var cornerCurve: CornerCurve { get set }
   var translation: Point3D { get }
+  var scale: Point3D { get }
   var isUserInteractionEnabled: Bool { get set }
 
   // Methods
   func setBackgroundColor(color: Double) throws -> Void
   func setBorderColor(color: Double?) throws -> Void
   func setTranslation(x: Double, y: Double, z: Double) throws -> Void
+  func setScale(x: Double, y: Double, z: Double) throws -> Void
   func getFrame() throws -> Frame
   func setFrame(frame: Frame) throws -> Void
   func appendChild(child: (any HybridViewSpec)) throws -> Void

@@ -20,6 +20,17 @@ const translationPropSetter = groupPropSetter<View, StyleProps>(
   },
 );
 
+const scalePropSetter = groupPropSetter<View, StyleProps>(
+  ["scale", "scaleX", "scaleY", "scaleZ"],
+  (view, props) => {
+    const scale = props.scale ?? 1;
+    const scaleX = props.scaleX ?? scale;
+    const scaleY = props.scaleY ?? scale;
+    const scaleZ = props.scaleZ ?? scale;
+    view.setScale(scaleX, scaleY, scaleZ);
+  },
+);
+
 export const DEFAULTS = {
   cornerRadius: 0,
   cornerCurve: "circular",
@@ -69,6 +80,10 @@ export const stylePropSetters = new StrictMap([
   ["translateX", translationPropSetter],
   ["translateY", translationPropSetter],
   ["translateZ", translationPropSetter],
+  ["scale", scalePropSetter],
+  ["scaleX", scalePropSetter],
+  ["scaleY", scalePropSetter],
+  ["scaleZ", scalePropSetter],
 ]);
 
 export function applyStyleProps(

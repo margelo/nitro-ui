@@ -35,11 +35,13 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("cornerCurve", &HybridViewSpec::getCornerCurve);
       clazz.registerHybridSetter("cornerCurve", &HybridViewSpec::setCornerCurve);
       clazz.registerHybridGetter("translation", &HybridViewSpec::getTranslation);
+      clazz.registerHybridGetter("scale", &HybridViewSpec::getScale);
       clazz.registerHybridGetter("isUserInteractionEnabled", &HybridViewSpec::getIsUserInteractionEnabled);
       clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpec::setBorderColor);
       clazz.registerHybridMethod("setTranslation", &HybridViewSpec::setTranslation);
+      clazz.registerHybridMethod("setScale", &HybridViewSpec::setScale);
       clazz.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
       clazz.registerHybridMethod("setFrame", &HybridViewSpec::setFrame);
       clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);

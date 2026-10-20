@@ -133,7 +133,33 @@ public extension View {
     guard x.isFinite && y.isFinite && z.isFinite else {
       throw RuntimeError("Invalid translation (\(x), \(y), \(z)): expected finite numbers.")
     }
-    let transform = CATransform3DMakeTranslation(x, y, z)
+    var transform = view.layer.transform
+    transform.m41 = CGFloat(x)
+    transform.m42 = CGFloat(y)
+    transform.m43 = CGFloat(z)
+    let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
+    if isUnchanged {
+      return
+    }
+    view.layer.transform = transform
+  }
+
+  var scale: Point3D {
+    let transform = view.layer.transform
+    let x = Double(transform.m11)
+    let y = Double(transform.m22)
+    let z = Double(transform.m33)
+    return Point3D(x: x, y: y, z: z)
+  }
+
+  func setScale(x: Double, y: Double, z: Double) throws {
+    guard x.isFinite && y.isFinite && z.isFinite else {
+      throw RuntimeError("Invalid scale (\(x), \(y), \(z)): expected finite numbers.")
+    }
+    var transform = view.layer.transform
+    transform.m11 = CGFloat(x)
+    transform.m22 = CGFloat(y)
+    transform.m33 = CGFloat(z)
     let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
     if isUnchanged {
       return

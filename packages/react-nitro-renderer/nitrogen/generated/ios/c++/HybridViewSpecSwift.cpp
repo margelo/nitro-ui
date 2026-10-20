@@ -131,6 +131,15 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getTranslation();
   }
 
+  Point3D HybridViewSpecSwift::getScale() {
+    auto __result = getScale_Swift();
+    return SwiftConverter<margelo::nitro::renderer::Point3D, ReactNitroRenderer::Point3D>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::Point3D HybridViewSpecSwift::getScale_Swift() {
+    return _swiftPart.getScale();
+  }
+
   bool HybridViewSpecSwift::getIsUserInteractionEnabled() {
     auto __result = getIsUserInteractionEnabled_Swift();
     return SwiftConverter<bool, bool>::fromSwift(__result);
@@ -178,6 +187,17 @@ namespace margelo::nitro::renderer {
 
   void HybridViewSpecSwift::setTranslation_Swift(double x, double y, double z) {
     auto __result = _swiftPart.setTranslation(x, y, z);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridViewSpecSwift::setScale(double x, double y, double z) {
+    setScale_Swift(SwiftConverter<double, double>::toSwift(x), SwiftConverter<double, double>::toSwift(y), SwiftConverter<double, double>::toSwift(z));
+  }
+
+  void HybridViewSpecSwift::setScale_Swift(double x, double y, double z) {
+    auto __result = _swiftPart.setScale(x, y, z);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -294,11 +314,13 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("cornerCurve", &HybridViewSpecSwift::getCornerCurve_Swift);
       clazz.registerHybridSetter("cornerCurve", &HybridViewSpecSwift::setCornerCurve_Swift);
       clazz.registerHybridGetter("translation", &HybridViewSpecSwift::getTranslation_Swift);
+      clazz.registerHybridGetter("scale", &HybridViewSpecSwift::getScale_Swift);
       clazz.registerHybridGetter("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled_Swift);
       clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpecSwift::setIsUserInteractionEnabled_Swift);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
       clazz.registerHybridMethod("setTranslation", &HybridViewSpecSwift::setTranslation_Swift);
+      clazz.registerHybridMethod("setScale", &HybridViewSpecSwift::setScale_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
       clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
