@@ -2,7 +2,7 @@ import type { StyleProps } from "./components/View";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
 import { groupPropSetter, type PropSetter } from "./PropSetter";
-import { arePropArraysEqual } from "./arePropArraysEqual";
+import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 
 type StylePropSetter = PropSetter<View, StyleProps>;
 
