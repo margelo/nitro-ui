@@ -103,8 +103,6 @@ namespace margelo::nitro::renderer {
     void insertBefore_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child, const ReactNitroRenderer::HybridViewSpec_cxx& beforeChild);
     void removeChild(const std::shared_ptr<HybridViewSpec>& child) override;
     void removeChild_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& child);
-    void removeAllChildren() override;
-    void removeAllChildren_Swift();
     void afterUpdate() override;
     void afterUpdate_Swift();
     void setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridGestureRecognizerSpec>>>& gestureRecognizers) override;

@@ -151,15 +151,6 @@ public final class HybridViewControllerSpec_cxx {
     }
   }
 
-  public final func removeAllChildren() -> bridge.Result_void {
-    do {
-      try __implementation.removeAllChildren()
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
   public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: margelo.nitro.renderer.swift_bridge.Callback_void, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress)

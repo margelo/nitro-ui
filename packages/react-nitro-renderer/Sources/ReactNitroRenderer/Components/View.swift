@@ -15,21 +15,12 @@ public protocol View: AnyObject {
   var view: ViewType { get }
   var yogaNode: YGNode { get }
   var parentReference: (any HybridViewSpec)? { get set }
-  var parentGeneration: UInt64 { get set }
-  var childrenGeneration: UInt64 { get set }
   var yogaNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
 
 public extension View {
   var parent: (any HybridViewSpec)? {
-    guard let parentReference else {
-      return nil
-    }
-    guard parentGeneration == parentReference.childrenGeneration else {
-      self.parentReference = nil
-      return nil
-    }
     return parentReference
   }
 
@@ -165,7 +156,6 @@ public extension View where Self: HybridViewSpec {
     let childView = try getAllowedChildView(child: child)
     view.addSubview(childView)
     child.parentReference = self
-    child.parentGeneration = childrenGeneration
   }
   
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
@@ -179,7 +169,6 @@ public extension View where Self: HybridViewSpec {
     }
     view.insertSubview(childView, belowSubview: beforeChildView)
     child.parentReference = self
-    child.parentGeneration = childrenGeneration
   }
   
   func removeChild(child: any HybridViewSpec) throws {
@@ -189,14 +178,6 @@ public extension View where Self: HybridViewSpec {
     }
     childView.removeFromSuperview()
     child.parentReference = nil
-  }
-
-  func removeAllChildren() {
-    // Invalidate direct children's links without retaining their wrappers.
-    childrenGeneration += 1
-    for subview in view.subviews {
-      subview.removeFromSuperview()
-    }
   }
 
   private func getAllowedChildView(child: any HybridViewSpec) throws -> UIView {

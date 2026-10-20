@@ -8,8 +8,6 @@ final class HybridLabel: HybridLabelSpec {
   let view: LabelView
   let yogaNode: YGNode
   var parentReference: (any HybridViewSpec)?
-  var parentGeneration: UInt64 = 0
-  var childrenGeneration: UInt64 = 0
 
   override init() {
     let label = LabelView()

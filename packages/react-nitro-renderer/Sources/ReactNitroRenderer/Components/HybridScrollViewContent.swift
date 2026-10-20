@@ -23,8 +23,6 @@ class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewContent {
   let view = UIView()
   let yogaNode = YGNode()
   var parentReference: (any HybridViewSpec)?
-  var parentGeneration: UInt64 = 0
-  var childrenGeneration: UInt64 = 0
 
   func setFrame(frame: Frame) throws {
     guard let parent, let scrollView = parent.view as? UIScrollView else {

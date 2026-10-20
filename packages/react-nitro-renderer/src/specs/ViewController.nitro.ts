@@ -19,6 +19,5 @@ export declare class ViewController extends HybridObject {
   readonly view: View
   present(other: ViewController, animated: boolean, completion: () => void): void
   dismiss(animated: boolean, completion: () => void): void
-  removeAllChildren(): void
   addOnKeyPressedListener(key: string, modifiers: ModifierKey[], onPress: () => void): ListenerSubscription
 }

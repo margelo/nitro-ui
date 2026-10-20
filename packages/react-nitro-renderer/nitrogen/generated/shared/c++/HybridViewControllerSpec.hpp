@@ -60,7 +60,6 @@ namespace margelo::nitro::renderer {
       // Methods
       virtual void present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) = 0;
       virtual void dismiss(bool animated, const Callback<void()>& completion) = 0;
-      virtual void removeAllChildren() = 0;
       virtual ListenerSubscription addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) = 0;
 
     protected:

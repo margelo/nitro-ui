@@ -66,8 +66,4 @@ final class HybridViewController: HybridViewControllerSpec {
       }
     }
   }
-  
-  func removeAllChildren() throws {
-    rootView.removeAllChildren()
-  }
 }

@@ -63,8 +63,6 @@ export declare class View extends HybridObject {
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;
   removeChild(child: View): void; 
-  /** Removes direct children while preserving the relationships within their subtrees. */
-  removeAllChildren(): void
   /**
    * Called right after updating props.
    */

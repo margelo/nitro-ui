@@ -51,17 +51,6 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridViewControllerSpecSwift::removeAllChildren() {
-    removeAllChildren_Swift();
-  }
-
-  void HybridViewControllerSpecSwift::removeAllChildren_Swift() {
-    auto __result = _swiftPart.removeAllChildren();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-  }
-
   ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) {
     auto __result = addOnKeyPressedListener_Swift(SwiftConverter<std::string, swift::String>::toSwift(key), SwiftConverter<std::vector<margelo::nitro::renderer::ModifierKey>, swift::Array<ReactNitroRenderer::ModifierKey>>::toSwift(modifiers), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(onPress));
     return SwiftConverter<margelo::nitro::renderer::ListenerSubscription, ReactNitroRenderer::ListenerSubscription>::fromSwift(__result);
@@ -97,7 +86,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("view", &HybridViewControllerSpecSwift::getView_Swift);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present_Swift);
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss_Swift);
-      clazz.registerHybridMethod("removeAllChildren", &HybridViewControllerSpecSwift::removeAllChildren_Swift);
       clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift);
       clazz.registerHybridConstructor(&HybridViewControllerSpecSwift::constructor_Swift);
     });

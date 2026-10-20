@@ -233,17 +233,6 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridViewSpecSwift::removeAllChildren() {
-    removeAllChildren_Swift();
-  }
-
-  void HybridViewSpecSwift::removeAllChildren_Swift() {
-    auto __result = _swiftPart.removeAllChildren();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-  }
-
   void HybridViewSpecSwift::afterUpdate() {
     afterUpdate_Swift();
   }
@@ -305,7 +294,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
-      clazz.registerHybridMethod("removeAllChildren", &HybridViewSpecSwift::removeAllChildren_Swift);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
       clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpecSwift::setGestureRecognizers_Swift);
       clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);

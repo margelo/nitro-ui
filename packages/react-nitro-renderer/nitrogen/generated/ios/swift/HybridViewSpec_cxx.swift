@@ -263,15 +263,6 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func removeAllChildren() -> bridge.Result_void {
-    do {
-      try __implementation.removeAllChildren()
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
   public final func afterUpdate() -> bridge.Result_void {
     do {
       try __implementation.afterUpdate()

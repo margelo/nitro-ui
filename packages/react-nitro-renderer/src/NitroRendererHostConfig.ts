@@ -121,13 +121,15 @@ export function createNitroRenderer(rootView: View) {
     },
 
     clearContainer(container) {
-      container.clear();
-      // The root view keeps its Yoga node across renders, so detach children
-      // that an earlier renderer left on it. That renderer still owns their views.
       const rootYogaNode = getViewYogaNode(container.rootView);
       const childCount = globalThis.yoga.YGNodeGetChildCount(rootYogaNode);
       for (let index = childCount - 1; index >= 0; index--) {
         const childYogaNode = globalThis.yoga.YGNodeGetChild(rootYogaNode, index);
+        const child = yogaNodeToViewMap.get(childYogaNode);
+        if (child == null) {
+          throw new Error("View not found for yoga node");
+        }
+        container.rootView.removeChild(child);
         globalThis.yoga.YGNodeRemoveChild(rootYogaNode, childYogaNode);
       }
     },

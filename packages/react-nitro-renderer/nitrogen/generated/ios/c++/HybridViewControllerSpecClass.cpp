@@ -25,7 +25,6 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("view", &HybridViewControllerSpec::getView);
       clazz.registerHybridMethod("present", &HybridViewControllerSpec::present);
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpec::dismiss);
-      clazz.registerHybridMethod("removeAllChildren", &HybridViewControllerSpec::removeAllChildren);
       clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpec::addOnKeyPressedListener);
     });
     return hybridClass;
