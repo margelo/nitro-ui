@@ -9,14 +9,14 @@
 
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/HybridClass.hpp>
+#include <memory>
+// Forward declaration of `HybridViewSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridViewSpec; }
 #include <optional>
 #include "Corner.hpp"
 #include <vector>
 #include "CornerCurve.hpp"
 #include "Frame.hpp"
-#include <memory>
-// Forward declaration of `HybridViewSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridViewSpec; }
 // Forward declaration of `HybridGestureRecognizerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridGestureRecognizerSpec; }
 
@@ -53,6 +53,7 @@ namespace margelo::nitro::renderer {
 
     public:
       // Properties
+      virtual std::optional<std::shared_ptr<HybridViewSpec>> getParent() = 0;
       virtual double getYogaNodePtr() = 0;
       virtual std::optional<double> getBackgroundColor() = 0;
       virtual std::optional<double> getBorderWidth() = 0;
@@ -77,6 +78,7 @@ namespace margelo::nitro::renderer {
       virtual void appendChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
       virtual void insertBefore(const std::shared_ptr<HybridViewSpec>& child, const std::shared_ptr<HybridViewSpec>& beforeChild) = 0;
       virtual void removeChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
+      virtual void removeAllChildren() = 0;
       virtual void afterUpdate() = 0;
       virtual void setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridGestureRecognizerSpec>>>& gestureRecognizers) = 0;
 

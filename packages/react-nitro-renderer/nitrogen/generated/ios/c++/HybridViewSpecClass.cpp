@@ -6,12 +6,12 @@
 ///
 
 #include "HybridViewSpec.hpp"
+#include <memory>
 #include <optional>
 #include "Corner.hpp"
 #include <vector>
 #include "CornerCurve.hpp"
 #include "Frame.hpp"
-#include <memory>
 #include "HybridGestureRecognizerSpec.hpp"
 
 
@@ -21,6 +21,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("parent", &HybridViewSpec::getParent);
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
       clazz.registerHybridGetter("borderWidth", &HybridViewSpec::getBorderWidth);
@@ -42,6 +43,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpec::insertBefore);
       clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
+      clazz.registerHybridMethod("removeAllChildren", &HybridViewSpec::removeAllChildren);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpec::afterUpdate);
       clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpec::setGestureRecognizers);
     });

@@ -14,11 +14,16 @@ public protocol View: AnyObject {
   associatedtype AllowedChildrenType
   var view: ViewType { get }
   var yogaNode: YGNode { get }
+  var hierarchy: ViewHierarchy { get }
   var yogaNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
 
 public extension View {
+  var parent: (any HybridViewSpec)? {
+    return hierarchy.parent
+  }
+
   var yogaNodePtr: Double {
     let address = UInt(bitPattern: yogaNode.ref)
     let bits = UInt64(address)
@@ -142,23 +147,56 @@ public extension View {
     view.center = CGPoint(x: frame.x + frame.width / 2,
                           y: frame.y + frame.height / 2)
   }
-  
-  //MARK: React methods
+}
+
+public extension View where Self: HybridViewSpec {
+  //MARK: Child mutations
 
   func appendChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
+    try validateInsertion(child: child)
     view.addSubview(childView)
+    child.hierarchy.attach(to: self)
   }
   
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
     let beforeChildView = try getAllowedChildView(child: beforeChild)
+    guard beforeChild.parent === self else {
+      throw RuntimeError("Cannot insert child: beforeChild is not a child of this view.")
+    }
+    if child === beforeChild {
+      return
+    }
+    try validateInsertion(child: child)
     view.insertSubview(childView, belowSubview: beforeChildView)
+    child.hierarchy.attach(to: self)
   }
   
   func removeChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
+    guard child.parent === self else {
+      throw RuntimeError("Cannot remove child: child is not a child of this view.")
+    }
     childView.removeFromSuperview()
+    child.hierarchy.detach()
+  }
+
+  func removeAllChildren() {
+    hierarchy.detachChildren()
+    for subview in view.subviews {
+      subview.removeFromSuperview()
+    }
+  }
+
+  private func validateInsertion(child: any HybridViewSpec) throws {
+    var ancestor: (any HybridViewSpec)? = self
+    while let current = ancestor {
+      guard current !== child else {
+        throw RuntimeError("Cannot insert a view into itself or one of its descendants.")
+      }
+      ancestor = current.parent
+    }
   }
 
   private func getAllowedChildView(child: any HybridViewSpec) throws -> UIView {
@@ -171,7 +209,9 @@ public extension View {
     }
     return child.view
   }
+}
 
+public extension View {
   func afterUpdate() {
     let isYogaNodeDirty = YGNodeIsDirty(yogaNode.ref)
     if isYogaNodeDirty {

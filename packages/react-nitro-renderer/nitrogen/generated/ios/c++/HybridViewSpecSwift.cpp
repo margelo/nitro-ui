@@ -18,6 +18,15 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  std::optional<std::shared_ptr<HybridViewSpec>> HybridViewSpecSwift::getParent() {
+    auto __result = getParent_Swift();
+    return SwiftConverter<std::optional<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>>, swift::Optional<ReactNitroRenderer::HybridViewSpec_cxx>>::fromSwift(__result);
+  }
+
+  swift::Optional<ReactNitroRenderer::HybridViewSpec_cxx> HybridViewSpecSwift::getParent_Swift() {
+    return _swiftPart.getParent();
+  }
+
   double HybridViewSpecSwift::getYogaNodePtr() {
     auto __result = getYogaNodePtr_Swift();
     return SwiftConverter<double, double>::fromSwift(__result);
@@ -224,6 +233,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::removeAllChildren() {
+    removeAllChildren_Swift();
+  }
+
+  void HybridViewSpecSwift::removeAllChildren_Swift() {
+    auto __result = _swiftPart.removeAllChildren();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridViewSpecSwift::afterUpdate() {
     afterUpdate_Swift();
   }
@@ -263,6 +283,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridGetter("parent", &HybridViewSpecSwift::getParent_Swift);
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
       clazz.registerHybridGetter("borderWidth", &HybridViewSpecSwift::getBorderWidth_Swift);
@@ -284,6 +305,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);
       clazz.registerHybridMethod("insertBefore", &HybridViewSpecSwift::insertBefore_Swift);
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
+      clazz.registerHybridMethod("removeAllChildren", &HybridViewSpecSwift::removeAllChildren_Swift);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
       clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpecSwift::setGestureRecognizers_Swift);
       clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);

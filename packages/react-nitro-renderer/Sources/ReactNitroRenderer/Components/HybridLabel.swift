@@ -7,6 +7,7 @@ final class HybridLabel: HybridLabelSpec {
 
   let view: LabelView
   let yogaNode: YGNode
+  let hierarchy = ViewHierarchy()
 
   override init() {
     let label = LabelView()

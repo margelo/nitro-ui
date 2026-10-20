@@ -5,6 +5,7 @@ final class HybridView: HybridViewSpec {
   typealias AllowedChildrenType = any View
 
   let yogaNode = YGNode()
+  let hierarchy = ViewHierarchy()
   
   let view: UIView
   

@@ -24,6 +24,8 @@ namespace ReactNitroRenderer { class HybridTapGestureRecognizerSpec_cxx; }
 namespace swift { template <class T> class Optional; }
 #endif
 namespace swift { class String; }
+// Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 // Forward declaration of `Corner` to properly resolve imports.
 namespace ReactNitroRenderer { class Corner; }
 #ifndef SWIFT_SWIFT_H
@@ -33,8 +35,6 @@ namespace swift { template <class T> class Array; }
 namespace ReactNitroRenderer { class CornerCurve; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace ReactNitroRenderer { class Frame; }
-// Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `Size` to properly resolve imports.

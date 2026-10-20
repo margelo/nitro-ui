@@ -123,6 +123,11 @@ open class HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getParent() -> HybridViewSpec_cxx? {
+    let value = __implementation.parent
+    return value.map { $0.getCxxWrapper() }
+  }
+
   public final func getYogaNodePtr() -> Double {
     let value = __implementation.yogaNodePtr
     return value
@@ -252,6 +257,15 @@ open class HybridViewSpec_cxx {
   public final func removeChild(child: HybridViewSpec_cxx) -> bridge.Result_void {
     do {
       try __implementation.removeChild(child: child.getHybridViewSpec())
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func removeAllChildren() -> bridge.Result_void {
+    do {
+      try __implementation.removeAllChildren()
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

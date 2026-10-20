@@ -22,9 +22,10 @@ class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewContent {
 
   let view = UIView()
   let yogaNode = YGNode()
+  let hierarchy = ViewHierarchy()
 
   func setFrame(frame: Frame) throws {
-    guard let scrollView = view.superview as? UIScrollView else {
+    guard let parent, let scrollView = parent.view as? UIScrollView else {
       throw RuntimeError("<ScrollViewContent> must be the direct and only child of <ScrollView>!")
     }
     view.bounds.size = CGSize(width: frame.width, height: frame.height)

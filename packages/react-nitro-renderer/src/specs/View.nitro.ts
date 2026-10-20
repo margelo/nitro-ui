@@ -20,6 +20,12 @@ export declare class View extends HybridObject {
   public constructor()
 
   /**
+   * The logical parent set by appendChild or insertBefore.
+   * Returns the existing wrapper, or undefined for roots and detached views.
+   */
+  readonly parent?: View
+
+  /**
    * We interact with yoga from typescript using static hermes ffi, which
    * doesn't support complex types. This is the c-pointer to the yoga node of this view.
    * It's a 64-bit Double with the bit pattern of a unsigned 64-bit Int (UInt64 in Swift).
@@ -57,6 +63,8 @@ export declare class View extends HybridObject {
   appendChild(child: View): void;
   insertBefore(child: View, beforeChild: View): void;
   removeChild(child: View): void; 
+  /** Removes direct children while preserving the relationships within their subtrees. */
+  removeAllChildren(): void
   /**
    * Called right after updating props.
    */
