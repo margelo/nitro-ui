@@ -64,6 +64,7 @@ export function applyStyleProps(
 ): void {
   const nextProps = props ?? emptyStyleProps;
   let key: keyof StyleProps;
+  // Apply new style prop values first:
   for (key in nextProps) {
     const setter = stylePropSetters.get(key);
     if (setter === undefined) {
@@ -71,6 +72,8 @@ export function applyStyleProps(
     }
     setter(view, nextProps);
   }
+
+  // Apply removed style prop values next:
   if (previousProps == null) {
     return;
   }
@@ -82,6 +85,8 @@ export function applyStyleProps(
     if (setter === undefined) {
       continue;
     }
+    // we always pass the full style object
+    // in this case the prop exists on the previousProps but not in nextProps, so the read here will be "undefined"
     setter(view, nextProps);
   }
 }
