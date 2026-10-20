@@ -154,7 +154,6 @@ public extension View where Self: HybridViewSpec {
 
   func appendChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
-    try validateInsertion(child: child)
     view.addSubview(childView)
     child.hierarchy.attach(to: self)
   }
@@ -168,7 +167,6 @@ public extension View where Self: HybridViewSpec {
     if child === beforeChild {
       return
     }
-    try validateInsertion(child: child)
     view.insertSubview(childView, belowSubview: beforeChildView)
     child.hierarchy.attach(to: self)
   }
@@ -186,16 +184,6 @@ public extension View where Self: HybridViewSpec {
     hierarchy.detachChildren()
     for subview in view.subviews {
       subview.removeFromSuperview()
-    }
-  }
-
-  private func validateInsertion(child: any HybridViewSpec) throws {
-    var ancestor: (any HybridViewSpec)? = self
-    while let current = ancestor {
-      guard current !== child else {
-        throw RuntimeError("Cannot insert a view into itself or one of its descendants.")
-      }
-      ancestor = current.parent
     }
   }
 
