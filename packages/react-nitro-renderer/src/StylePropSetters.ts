@@ -2,6 +2,7 @@ import type { StyleProps } from "./components/View";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
 import { groupPropSetter, type PropSetter } from "./PropSetter";
+import { arePropArraysEqual } from "./arePropArraysEqual";
 
 type StylePropSetter = PropSetter<View, StyleProps>;
 
@@ -75,10 +76,27 @@ export function applyStyleProps(
   props: StyleProps | undefined,
   previousProps?: StyleProps,
 ): void {
+  if (props === previousProps) {
+    return;
+  }
   const nextProps = props ?? emptyStyleProps;
   let key: keyof StyleProps;
-  // Apply new style prop values first:
+  // A performance benchmark showed that Hermes favored scanning present keys
+  // over Object.keys() allocations or checking every supported prop.
   for (key in nextProps) {
+    const value = nextProps[key];
+    const previousValue = previousProps?.[key];
+    if (value === previousValue) {
+      continue;
+    }
+    const isArray = Array.isArray(value);
+    const wasArray = Array.isArray(previousValue);
+    if (isArray && wasArray) {
+      const sameArray = arePropArraysEqual(value, previousValue);
+      if (sameArray) {
+        continue;
+      }
+    }
     const setter = stylePropSetters.get(key);
     if (setter === undefined) {
       continue;
@@ -91,7 +109,7 @@ export function applyStyleProps(
     return;
   }
   for (key in previousProps) {
-    if (key in nextProps) {
+    if (key in nextProps || previousProps[key] === undefined) {
       continue;
     }
     const setter = stylePropSetters.get(key);

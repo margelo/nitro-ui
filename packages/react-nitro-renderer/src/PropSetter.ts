@@ -15,14 +15,15 @@ export function groupPropSetter<Target, Props extends object>(
 ): PropSetter<Target, Props> {
   return (target, props, propName, previousProps) => {
     for (const groupedPropName of propNames) {
-      const hasProp = groupedPropName in props;
-      const hadProp = previousProps != null && groupedPropName in previousProps;
-      if (hasProp || hadProp) {
-        if (propName === groupedPropName) {
-          setter(target, props);
-        }
-        return;
+      const value = props[groupedPropName];
+      const previousValue = previousProps?.[groupedPropName];
+      if (value === previousValue) {
+        continue;
       }
+      if (propName === groupedPropName) {
+        setter(target, props);
+      }
+      return;
     }
   };
 }

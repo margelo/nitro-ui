@@ -12,6 +12,7 @@ import { DefaultEventPriority } from "react-reconciler/constants";
 import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { getViewYogaNode } from "./getViewYogaNode";
+import { arePropArraysEqual } from "./arePropArraysEqual";
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.
@@ -357,6 +358,9 @@ const updatePropsOnView = ((
       if (key in props) {
         continue
       }
+      if (prevProps[key] === undefined) {
+        continue
+      }
       // Prop was reset / removed:
       const propSetter = propSetters?.[key]
       if (propSetter != null) {
@@ -365,13 +369,27 @@ const updatePropsOnView = ((
     }
   }
 
-  // Apply new prop values:
+  // A performance benchmark showed that Hermes favored scanning present keys
+  // over Object.keys() allocations or checking every supported prop.
   for (const key in props) {
     const propSetter = propSetters?.[key]
-    const propValue = props[key]
-    if (propSetter != null) {
-      propSetter(view, propValue, prevProps?.[key])
+    if (propSetter == null) {
+      continue
     }
+    const propValue = props[key]
+    const previousPropValue = prevProps?.[key]
+    if (propValue === previousPropValue) {
+      continue
+    }
+    const isArray = Array.isArray(propValue)
+    const wasArray = Array.isArray(previousPropValue)
+    if (isArray && wasArray) {
+      const sameArray = arePropArraysEqual(propValue, previousPropValue)
+      if (sameArray) {
+        continue
+      }
+    }
+    propSetter(view, propValue, previousPropValue)
   }
   view.afterUpdate();
 });

@@ -249,15 +249,29 @@ export const yogaPropSetters = new StrictMap([
 export function applyYogaProps(
   view: View,
   props: YogaStyleProps | undefined,
+  previousProps?: YogaStyleProps,
 ): void {
-  if (props === undefined) {
+  if (props === undefined || props === previousProps) {
     return;
   }
-    
-  const yogaNode = getViewYogaNode(view);
+
+  let yogaNode: YGNodeRef | undefined;
   let key: keyof YogaStyleProps;
+  // A performance benchmark showed that Hermes favored scanning present keys
+  // over Object.keys() allocations or checking every supported prop.
   for (key in props) {
-    const setter = yogaPropSetters.get(key)!;
+    const value = props[key];
+    const previousValue = previousProps?.[key];
+    if (value === previousValue) {
+      continue;
+    }
+    const setter = yogaPropSetters.get(key);
+    if (setter === undefined) {
+      continue;
+    }
+    if (yogaNode === undefined) {
+      yogaNode = getViewYogaNode(view);
+    }
     setter(yogaNode, props, view);
   }
 }
