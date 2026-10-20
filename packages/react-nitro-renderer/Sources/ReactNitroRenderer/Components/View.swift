@@ -14,14 +14,23 @@ public protocol View: AnyObject {
   associatedtype AllowedChildrenType
   var view: ViewType { get }
   var yogaNode: YGNode { get }
-  var hierarchy: ViewHierarchy { get }
+  var parentReference: (any HybridViewSpec)? { get set }
+  var parentGeneration: UInt64 { get set }
+  var childrenGeneration: UInt64 { get set }
   var yogaNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
 
 public extension View {
   var parent: (any HybridViewSpec)? {
-    return hierarchy.parent
+    guard let parentReference else {
+      return nil
+    }
+    guard parentGeneration == parentReference.childrenGeneration else {
+      self.parentReference = nil
+      return nil
+    }
+    return parentReference
   }
 
   var yogaNodePtr: Double {
@@ -155,7 +164,8 @@ public extension View where Self: HybridViewSpec {
   func appendChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
     view.addSubview(childView)
-    child.hierarchy.attach(to: self)
+    child.parentReference = self
+    child.parentGeneration = childrenGeneration
   }
   
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
@@ -168,7 +178,8 @@ public extension View where Self: HybridViewSpec {
       return
     }
     view.insertSubview(childView, belowSubview: beforeChildView)
-    child.hierarchy.attach(to: self)
+    child.parentReference = self
+    child.parentGeneration = childrenGeneration
   }
   
   func removeChild(child: any HybridViewSpec) throws {
@@ -177,11 +188,12 @@ public extension View where Self: HybridViewSpec {
       throw RuntimeError("Cannot remove child: child is not a child of this view.")
     }
     childView.removeFromSuperview()
-    child.hierarchy.detach()
+    child.parentReference = nil
   }
 
   func removeAllChildren() {
-    hierarchy.detachChildren()
+    // Invalidate direct children's links without retaining their wrappers.
+    childrenGeneration += 1
     for subview in view.subviews {
       subview.removeFromSuperview()
     }

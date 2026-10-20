@@ -17,5 +17,7 @@ final class HybridScrollView: HybridScrollViewSpec {
   let view = UIScrollView();
 
   let yogaNode: YGNode = YGNode()
-  let hierarchy = ViewHierarchy()
+  var parentReference: (any HybridViewSpec)?
+  var parentGeneration: UInt64 = 0
+  var childrenGeneration: UInt64 = 0
 }
