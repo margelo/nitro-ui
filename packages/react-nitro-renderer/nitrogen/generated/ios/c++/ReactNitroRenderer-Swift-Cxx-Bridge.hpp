@@ -18,6 +18,12 @@ namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 namespace ReactNitroRenderer { class GestureRecognizerState; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridGestureRecognizerSpec_cxx; }
+// Forward declaration of `Point` to properly resolve imports.
+namespace ReactNitroRenderer { class Point; }
+// Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
+// Forward declaration of `HybridPanGestureRecognizerSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridPanGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridTapGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridTapGestureRecognizerSpec_cxx; }
 #ifndef SWIFT_SWIFT_H
@@ -62,10 +68,12 @@ namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 namespace margelo::nitro::renderer { class HybridApplicationSpec; }
 // Forward declaration of `HybridGestureRecognizerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridGestureRecognizerSpec; }
-// Forward declaration of `HybridTapGestureRecognizerSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class HybridTapGestureRecognizerSpec; }
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
+// Forward declaration of `HybridPanGestureRecognizerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridPanGestureRecognizerSpec; }
+// Forward declaration of `HybridTapGestureRecognizerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridTapGestureRecognizerSpec; }
 // Forward declaration of `HybridLabelSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpec; }
 // Forward declaration of `HybridScreenSpec` to properly resolve imports.
@@ -112,6 +120,18 @@ namespace margelo::nitro::renderer::swift_bridge {
   inline std__weak_ptr_HybridGestureRecognizerSpec_ weakify_std__shared_ptr_HybridGestureRecognizerSpec_(const std__shared_ptr_HybridGestureRecognizerSpec_& value) { return value; }
   std__shared_ptr_HybridGestureRecognizerSpec_ create_std__shared_ptr_HybridGestureRecognizerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_HybridGestureRecognizerSpec_(const std__shared_ptr_HybridGestureRecognizerSpec_& value);
+  using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
+  using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
+  inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value) { return value; }
+  std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value);
+  using std__shared_ptr_HybridPanGestureRecognizerSpec_ = std::shared_ptr<HybridPanGestureRecognizerSpec>;
+  using std__weak_ptr_HybridPanGestureRecognizerSpec_ = std::weak_ptr<HybridPanGestureRecognizerSpec>;
+  inline std__weak_ptr_HybridPanGestureRecognizerSpec_ weakify_std__shared_ptr_HybridPanGestureRecognizerSpec_(const std__shared_ptr_HybridPanGestureRecognizerSpec_& value) { return value; }
+  std__shared_ptr_HybridPanGestureRecognizerSpec_ create_std__shared_ptr_HybridPanGestureRecognizerSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridPanGestureRecognizerSpec_(const std__shared_ptr_HybridPanGestureRecognizerSpec_& value);
+  std::shared_ptr<HybridGestureRecognizerSpec> upcast_PanGestureRecognizer_to_GestureRecognizer(const std__shared_ptr_HybridPanGestureRecognizerSpec_& value);
+  using Result_void_ = Result<void*, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_HybridTapGestureRecognizerSpec_ = std::shared_ptr<HybridTapGestureRecognizerSpec>;
   using std__weak_ptr_HybridTapGestureRecognizerSpec_ = std::weak_ptr<HybridTapGestureRecognizerSpec>;
   inline std__weak_ptr_HybridTapGestureRecognizerSpec_ weakify_std__shared_ptr_HybridTapGestureRecognizerSpec_(const std__shared_ptr_HybridTapGestureRecognizerSpec_& value) { return value; }
@@ -124,12 +144,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx(const Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx(const Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0);
   Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx create_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
-  using Result_void_ = Result<void*, margelo::nitro::renderer::swift_bridge::ResultTag>;
-  using std__shared_ptr_HybridViewSpec_ = std::shared_ptr<HybridViewSpec>;
-  using std__weak_ptr_HybridViewSpec_ = std::weak_ptr<HybridViewSpec>;
-  inline std__weak_ptr_HybridViewSpec_ weakify_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value) { return value; }
-  std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer);
-  void* NON_NULL get_std__shared_ptr_HybridViewSpec_(const std__shared_ptr_HybridViewSpec_& value);
   using std__shared_ptr_HybridLabelSpec_ = std::shared_ptr<HybridLabelSpec>;
   using std__weak_ptr_HybridLabelSpec_ = std::weak_ptr<HybridLabelSpec>;
   inline std__weak_ptr_HybridLabelSpec_ weakify_std__shared_ptr_HybridLabelSpec_(const std__shared_ptr_HybridLabelSpec_& value) { return value; }

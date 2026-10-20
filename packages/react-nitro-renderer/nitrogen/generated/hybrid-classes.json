@@ -29,6 +29,15 @@
         "language": "swift"
       }
     },
+    "PanGestureRecognizer": {
+      "ios": {
+        "allowInheritance": false,
+        "implementation": {
+          "className": "HybridPanGestureRecognizer"
+        },
+        "language": "swift"
+      }
+    },
     "Screen": {
       "ios": {
         "implementation": {

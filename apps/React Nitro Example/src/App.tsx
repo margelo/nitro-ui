@@ -83,7 +83,7 @@ export function App() {
                 layout={{
                   margin: 10,
                 }}
-                gestureRecognizers={[gesture]}
+                gestureRecognizers={() => [gesture]}
               >
                 {text} #{index}
               </Text>
