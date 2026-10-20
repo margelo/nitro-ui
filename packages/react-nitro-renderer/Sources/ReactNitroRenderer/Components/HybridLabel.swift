@@ -49,10 +49,9 @@ final class HybridLabel: HybridLabelSpec {
     let bottom = contentInset(for: .bottom)
     let right = contentInset(for: .right)
     view.contentInsets = UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
-    view.frame = CGRect(x: frame.x,
-                        y: frame.y,
-                        width: frame.width,
-                        height: frame.height)
+    view.bounds.size = CGSize(width: frame.width, height: frame.height)
+    view.center = CGPoint(x: frame.x + frame.width / 2,
+                          y: frame.y + frame.height / 2)
   }
 
   private func contentInset(for edge: YGEdge) -> CGFloat {

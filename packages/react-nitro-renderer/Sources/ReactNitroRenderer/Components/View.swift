@@ -117,17 +117,18 @@ public extension View {
   }
 
   func getFrame() -> Frame {
-    return Frame(x: view.frame.minX,
-                 y: view.frame.minY,
-                 width: view.frame.width,
-                 height: view.frame.height)
+    let size = view.bounds.size
+    let center = view.center
+    return Frame(x: center.x - size.width / 2,
+                 y: center.y - size.height / 2,
+                 width: size.width,
+                 height: size.height)
   }
 
   func setFrame(frame: Frame) throws {
-    view.frame = CGRect(x: frame.x,
-                        y: frame.y,
-                        width: frame.width,
-                        height: frame.height)
+    view.bounds.size = CGSize(width: frame.width, height: frame.height)
+    view.center = CGPoint(x: frame.x + frame.width / 2,
+                          y: frame.y + frame.height / 2)
   }
   
   //MARK: React methods

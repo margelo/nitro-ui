@@ -27,10 +27,9 @@ class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewContent {
     guard let scrollView = view.superview as? UIScrollView else {
       throw RuntimeError("<ScrollViewContent> must be the direct and only child of <ScrollView>!")
     }
-    view.frame = CGRect(x: frame.x,
-                        y: frame.y,
-                        width: frame.width,
-                        height: frame.height)
-    scrollView.contentSize = view.frame.size
+    view.bounds.size = CGSize(width: frame.width, height: frame.height)
+    view.center = CGPoint(x: frame.x + frame.width / 2,
+                          y: frame.y + frame.height / 2)
+    scrollView.contentSize = view.bounds.size
   }
 }

@@ -32,6 +32,7 @@ export function App() {
           flexDirection: "row",
           borderWidth: 2,
           overflow: "hidden",
+          marginTop: 40,
         }}
         style={{
           backgroundColor: 0xff0000ff,
