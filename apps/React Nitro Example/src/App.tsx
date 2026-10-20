@@ -109,7 +109,13 @@ export function App() {
 
       <Text
         layout={{
-          margin: 10,
+          padding: 10,
+          alignSelf: "flex-start",
+          overflow: "hidden",
+        }}
+        style={{
+          backgroundColor: 0xdbeafeff,
+          cornerRadius: 8,
         }}
         gestureRecognizers={() => {
           const tap = new TapGestureRecognizer();
