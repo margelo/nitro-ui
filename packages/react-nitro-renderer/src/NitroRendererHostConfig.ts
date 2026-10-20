@@ -342,17 +342,22 @@ const updatePropsOnView = ((
   prevProps?: ReconcilerProps,
 ) => {
   const propSetters = reconcilerViewRegistry.propSetters[type]
+
+  // Check if a prop has been removed
   if (prevProps != null) {
     for (const key in prevProps) {
       if (key in props) {
         continue
       }
+      // Prop was reset / removed:
       const propSetter = propSetters?.[key]
       if (propSetter != null) {
         propSetter(view, undefined, prevProps[key])
       }
     }
   }
+
+  // Apply new prop values:
   for (const key in props) {
     const propSetter = propSetters?.[key]
     const propValue = props[key]
