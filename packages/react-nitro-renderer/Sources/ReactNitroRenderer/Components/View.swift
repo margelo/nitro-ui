@@ -147,6 +147,34 @@ public extension View {
     view.center = CGPoint(x: frame.x + frame.width / 2,
                           y: frame.y + frame.height / 2)
   }
+
+  func afterUpdate() {
+    let isYogaNodeDirty = YGNodeIsDirty(yogaNode.ref)
+    if isYogaNodeDirty {
+      let overflow = YGNodeStyleGetOverflow(yogaNode.ref)
+      view.clipsToBounds = overflow == .hidden
+    }
+  }
+
+  //MARK: Gestures
+
+  func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
+    view.gestureRecognizers?.forEach { prevGestureRecognizer in
+      view.removeGestureRecognizer(prevGestureRecognizer)
+    }
+    gestureRecognizers?.forEach { newGestureRecognizer in
+      view.addGestureRecognizer(newGestureRecognizer.gestureRecognizer)
+    }
+  }
+
+  var isUserInteractionEnabled: Bool {
+    get {
+      return view.isUserInteractionEnabled
+    }
+    set {
+      view.isUserInteractionEnabled = newValue
+    }
+  }
 }
 
 public extension View where Self: HybridViewSpec {
@@ -183,35 +211,5 @@ public extension View where Self: HybridViewSpec {
       throw RuntimeError("Unsupported child View type for \(Self.self). Expected \(expectedType).")
     }
     return child.view
-  }
-}
-
-public extension View {
-  func afterUpdate() {
-    let isYogaNodeDirty = YGNodeIsDirty(yogaNode.ref)
-    if isYogaNodeDirty {
-      let overflow = YGNodeStyleGetOverflow(yogaNode.ref)
-      view.clipsToBounds = overflow == .hidden
-    }
-  }
-
-  //MARK: Gestures
-
-  func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
-    view.gestureRecognizers?.forEach { prevGestureRecognizer in
-      view.removeGestureRecognizer(prevGestureRecognizer)
-    }
-    gestureRecognizers?.forEach { newGestureRecognizer in
-      view.addGestureRecognizer(newGestureRecognizer.gestureRecognizer)
-    }
-  }
-  
-  var isUserInteractionEnabled: Bool {
-    get {
-      return view.isUserInteractionEnabled
-    }
-    set {
-      view.isUserInteractionEnabled = newValue
-    }
   }
 }
