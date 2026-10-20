@@ -13,6 +13,7 @@ type ViewPropSetterMap = {
     [PropName in keyof ViewPropsMap[Type]]: (
       view: ViewDefinitionMap[Type]["view"],
       propValue: ViewPropsMap[Type][PropName],
+      previousPropValue?: ViewPropsMap[Type][PropName],
     ) => void;
   };
 };

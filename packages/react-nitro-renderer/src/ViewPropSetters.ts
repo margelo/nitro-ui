@@ -13,7 +13,11 @@ export type ViewProps = {
 }
 
 export const viewPropsSetters: {
-  [propName in keyof ViewProps]: (view: View, value: ViewProps[propName]) => void
+  [propName in keyof ViewProps]: (
+    view: View,
+    value: ViewProps[propName],
+    previousValue?: ViewProps[propName],
+  ) => void
 } = {
   layout: applyYogaProps,
   style: applyStyleProps,

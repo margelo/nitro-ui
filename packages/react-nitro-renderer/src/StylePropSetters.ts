@@ -7,6 +7,8 @@ type StylePropSetter = (view: View, props: StyleProps) => void;
 
 const StrictMap: StrictMap<keyof StyleProps, StylePropSetter> = Map;
 
+const emptyStyleProps: StyleProps = {};
+
 export const DEFAULTS = {
   cornerRadius: 0,
   cornerCurve: "circular",
@@ -18,6 +20,7 @@ export const stylePropSetters = new StrictMap([
     (view, props) => {
       const backgroundColor = props.backgroundColor;
       if (backgroundColor == null) {
+        // TODO: Allow clearing backgroundColor when the prop is removed.
         return;
       }
       view.setBackgroundColor(backgroundColor);
@@ -57,17 +60,28 @@ export const stylePropSetters = new StrictMap([
 export function applyStyleProps(
   view: View,
   props: StyleProps | undefined,
+  previousProps?: StyleProps,
 ): void {
-  // TODO: Support unsetting styles when the style object is removed.
-  if (props == null) {
-    return;
-  }
+  const nextProps = props ?? emptyStyleProps;
   let key: keyof StyleProps;
-  for (key in props) {
+  for (key in nextProps) {
     const setter = stylePropSetters.get(key);
     if (setter === undefined) {
       continue;
     }
-    setter(view, props);
+    setter(view, nextProps);
+  }
+  if (previousProps == null) {
+    return;
+  }
+  for (key in previousProps) {
+    if (key in nextProps) {
+      continue;
+    }
+    const setter = stylePropSetters.get(key);
+    if (setter === undefined) {
+      continue;
+    }
+    setter(view, nextProps);
   }
 }

@@ -22,7 +22,7 @@ const reconcilerViewRegistry = viewRegistry as {
   propSetters: Partial<
     Record<
       ReconcilerElementType,
-      Record<string, (view: View, propValue: unknown) => void>
+      Record<string, (view: View, propValue: unknown, previousPropValue?: unknown) => void>
     >
   >;
 };
@@ -172,8 +172,8 @@ export function createNitroRenderer(rootView: View) {
       applyLayout(rootViewNode);
       console.log(`Layout application took ${performance.now() - end} ms`);
     },
-    commitUpdate(instance, type, _prevProps, nextProps) {
-      updatePropsOnView(instance, type, nextProps);
+    commitUpdate(instance, type, prevProps, nextProps) {
+      updatePropsOnView(instance, type, nextProps, prevProps);
     },
 
     preparePortalMount() {
@@ -335,13 +335,29 @@ function detachYogaChild(parent: YGNodeRef, child: YGNodeRef): void {
   }
 }
 
-const updatePropsOnView = ((view: View, type: ReconcilerElementType, props: ReconcilerProps) => {
+const updatePropsOnView = ((
+  view: View,
+  type: ReconcilerElementType,
+  props: ReconcilerProps,
+  prevProps?: ReconcilerProps,
+) => {
   const propSetters = reconcilerViewRegistry.propSetters[type]
+  if (prevProps != null) {
+    for (const key in prevProps) {
+      if (key in props) {
+        continue
+      }
+      const propSetter = propSetters?.[key]
+      if (propSetter != null) {
+        propSetter(view, undefined, prevProps[key])
+      }
+    }
+  }
   for (const key in props) {
     const propSetter = propSetters?.[key]
     const propValue = props[key]
     if (propSetter != null) {
-      propSetter(view, propValue)
+      propSetter(view, propValue, prevProps?.[key])
     }
   }
   view.afterUpdate();
