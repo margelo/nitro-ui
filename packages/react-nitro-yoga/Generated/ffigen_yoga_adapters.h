@@ -15,6 +15,10 @@ static inline void  ffigen_yoga_YGNodeStyleSetMarginAuto(YGNodeRef _node, int32_
   YGNodeStyleSetMarginAuto((YGNodeRef)_node, (YGEdge)_edge);
 }
 
+static inline void  ffigen_yoga_YGNodeStyleSetPadding(YGNodeRef _node, int32_t _edge, float _padding) {
+  YGNodeStyleSetPadding((YGNodeRef)_node, (YGEdge)_edge, (float)_padding);
+}
+
 static inline void  ffigen_yoga_YGNodeStyleSetJustifyContent(YGNodeRef _node, int32_t _justifyContent) {
   YGNodeStyleSetJustifyContent((YGNodeRef)_node, (YGJustify)_justifyContent);
 }

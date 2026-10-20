@@ -25,6 +25,13 @@ export interface YogaStyleProps {
   marginBottom?: "auto" | number;
   marginLeft?: "auto" | number;
   marginRight?: "auto" | number;
+  padding?: number;
+  paddingTop?: number;
+  paddingBottom?: number;
+  paddingLeft?: number;
+  paddingRight?: number;
+  paddingHorizontal?: number;
+  paddingVertical?: number;
   overflow?: "visible" | "hidden" | "scroll";
   borderWidth?: number;
 }

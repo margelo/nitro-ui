@@ -41,6 +41,7 @@ export function App() {
           borderWidth: 2,
           overflow: "hidden",
           marginTop: 40,
+          padding: 10,
         }}
         style={{
           backgroundColor: 0xff0000ff,
@@ -84,6 +85,8 @@ export function App() {
           layout={{
             alignSelf: "flex-start",
             borderWidth: 2,
+            paddingHorizontal: 8,
+            paddingVertical: 4,
           }}
           style={{
             backgroundColor: 0x0000ff80,

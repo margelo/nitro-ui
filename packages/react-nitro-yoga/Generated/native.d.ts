@@ -17,6 +17,7 @@ declare global {
     YGNodeStyleSetOverflow: (_node: c_ptr, _overflow: number) => void;
     YGNodeStyleSetMargin: (_node: c_ptr, _edge: number, _margin: number) => void;
     YGNodeStyleSetMarginAuto: (_node: c_ptr, _edge: number) => void;
+    YGNodeStyleSetPadding: (_node: c_ptr, _edge: number, _padding: number) => void;
     YGNodeStyleSetJustifyContent: (_node: c_ptr, _justifyContent: number) => void;
     YGNodeStyleSetAlignItems: (_node: c_ptr, _alignItems: number) => void;
     YGNodeStyleSetAlignSelf: (_node: c_ptr, _alignSelf: number) => void;

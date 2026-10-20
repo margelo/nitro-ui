@@ -29,6 +29,7 @@ export interface API {
   YGNodeStyleSetOverflow(_node: YGNodeRef, _overflow: YGOverflow): void;
   YGNodeStyleSetMargin(_node: YGNodeRef, _edge: YGEdge, _margin: number): void;
   YGNodeStyleSetMarginAuto(_node: YGNodeRef, _edge: YGEdge): void;
+  YGNodeStyleSetPadding(_node: YGNodeRef, _edge: YGEdge, _padding: number): void;
   YGNodeStyleSetJustifyContent(_node: YGNodeRef, _justifyContent: YGJustify): void;
   YGNodeStyleSetAlignItems(_node: YGNodeRef, _alignItems: YGAlign): void;
   YGNodeStyleSetAlignSelf(_node: YGNodeRef, _alignSelf: YGAlign): void;

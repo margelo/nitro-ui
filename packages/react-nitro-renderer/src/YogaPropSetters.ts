@@ -222,6 +222,76 @@ export const yogaPropSetters = new StrictMap([
     },
   ],
   [
+    "padding",
+    (yogaNode, props) => {
+      const padding = props.padding;
+      if (padding === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeAll, padding);
+    },
+  ],
+  [
+    "paddingTop",
+    (yogaNode, props) => {
+      const paddingTop = props.paddingTop;
+      if (paddingTop === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeTop, paddingTop);
+    },
+  ],
+  [
+    "paddingBottom",
+    (yogaNode, props) => {
+      const paddingBottom = props.paddingBottom;
+      if (paddingBottom === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeBottom, paddingBottom);
+    },
+  ],
+  [
+    "paddingLeft",
+    (yogaNode, props) => {
+      const paddingLeft = props.paddingLeft;
+      if (paddingLeft === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeLeft, paddingLeft);
+    },
+  ],
+  [
+    "paddingRight",
+    (yogaNode, props) => {
+      const paddingRight = props.paddingRight;
+      if (paddingRight === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeRight, paddingRight);
+    },
+  ],
+  [
+    "paddingHorizontal",
+    (yogaNode, props) => {
+      const paddingHorizontal = props.paddingHorizontal;
+      if (paddingHorizontal === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeHorizontal, paddingHorizontal);
+    },
+  ],
+  [
+    "paddingVertical",
+    (yogaNode, props) => {
+      const paddingVertical = props.paddingVertical;
+      if (paddingVertical === undefined) {
+        return;
+      }
+      yoga.YGNodeStyleSetPadding(yogaNode, yoga.YGEdgeVertical, paddingVertical);
+    },
+  ],
+  [
     "overflow",
     (yogaNode, props) => {
       const overflowRaw = props.overflow;
