@@ -67,6 +67,10 @@ namespace margelo::nitro::renderer {
     double getMinimumNumberOfTouches_Swift();
     void setMinimumNumberOfTouches(double minimumNumberOfTouches) override;
     void setMinimumNumberOfTouches_Swift(double minimumNumberOfTouches);
+    std::optional<Callback<void(const std::shared_ptr<HybridPanGestureRecognizerSpec>& /* recognizer */)>> getOnPan() override;
+    swift::Optional<Callback<void(const ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>> getOnPan_Swift();
+    void setOnPan(const std::optional<Callback<void(const std::shared_ptr<HybridPanGestureRecognizerSpec>& /* recognizer */)>>& onPan) override;
+    void setOnPan_Swift(const swift::Optional<Callback<void(const ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>>& onPan);
     // Methods
     Point translation(const std::shared_ptr<HybridViewSpec>& inParent) override;
     ReactNitroRenderer::Point translation_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& inParent);

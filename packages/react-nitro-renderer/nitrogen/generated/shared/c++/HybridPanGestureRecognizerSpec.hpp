@@ -9,8 +9,13 @@
 
 #include <NitroModulesCxx/HybridObject.hpp>
 #include <NitroModulesCxx/HybridClass.hpp>
-#include "Point.hpp"
 #include <memory>
+// Forward declaration of `HybridPanGestureRecognizerSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridPanGestureRecognizerSpec; }
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
+#include <optional>
+#include "Point.hpp"
 // Forward declaration of `HybridViewSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpec; }
 #include "HybridGestureRecognizerSpec.hpp"
@@ -52,6 +57,8 @@ namespace margelo::nitro::renderer {
       virtual void setMaximumNumberOfTouches(double maximumNumberOfTouches) = 0;
       virtual double getMinimumNumberOfTouches() = 0;
       virtual void setMinimumNumberOfTouches(double minimumNumberOfTouches) = 0;
+      virtual std::optional<Callback<void(const std::shared_ptr<HybridPanGestureRecognizerSpec>& /* recognizer */)>> getOnPan() = 0;
+      virtual void setOnPan(const std::optional<Callback<void(const std::shared_ptr<HybridPanGestureRecognizerSpec>& /* recognizer */)>>& onPan) = 0;
 
     public:
       // Methods

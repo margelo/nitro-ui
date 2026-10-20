@@ -82,6 +82,8 @@ namespace margelo::nitro::renderer {
     ReactNitroRenderer::CornerCurve getCornerCurve_Swift();
     void setCornerCurve(CornerCurve cornerCurve) override;
     void setCornerCurve_Swift(ReactNitroRenderer::CornerCurve cornerCurve);
+    Point3D getTranslation() override;
+    ReactNitroRenderer::Point3D getTranslation_Swift();
     bool getIsUserInteractionEnabled() override;
     bool getIsUserInteractionEnabled_Swift();
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled) override;

@@ -150,6 +150,15 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
     __implementation.minimumNumberOfTouches = minimumNumberOfTouches
   }
 
+  public final func getOnPan() -> (margelo.nitro.renderer.swift_bridge.Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx)? {
+    let value = __implementation.onPan
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnPan(onPan: (margelo.nitro.renderer.swift_bridge.Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx)?) -> Void {
+    __implementation.onPan = onPan.map { $0 }
+  }
+
   // Methods
 
   public final func translation(inParent: HybridViewSpec_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {

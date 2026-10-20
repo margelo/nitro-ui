@@ -6,6 +6,8 @@ import {
   ScrollViewContent,
   TapGestureRecognizer,
   GestureRecognizerState,
+  PanGestureRecognizer,
+  type Point3D,
 } from "react-nitro-renderer";
 
 const appData = new Array(50).fill("Example Text");
@@ -43,6 +45,31 @@ export function App() {
           translateX: 20,
           translateY: 10,
           translateZ: 0,
+        }}
+        gestureRecognizers={(view) => {
+          const panGesture = new PanGestureRecognizer();
+          let initial3dPoint: Point3D  = {
+            x: 0,
+            y: 0,
+            z: 0,
+          }
+          panGesture.onPan = (gestureRecognizer) => {
+            const parent = view.parent
+            if (parent == null) return;
+            const translation = gestureRecognizer.translation(parent);
+            if (gestureRecognizer.state === GestureRecognizerState.Began) {
+              initial3dPoint = view.translation;
+            }
+
+            if (gestureRecognizer.state !== GestureRecognizerState.Cancelled) {
+              view.setTranslation(
+                translation.x + initial3dPoint.x,
+                translation.y + initial3dPoint.y,
+                0,
+              )
+            }
+          }
+          return [panGesture]
         }}
       >
         <Text

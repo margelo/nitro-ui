@@ -121,6 +121,14 @@ public extension View {
     }
   }
 
+  var translation: Point3D {
+    let transform = view.layer.transform
+    let x = Double(transform.m41)
+    let y = Double(transform.m42)
+    let z = Double(transform.m43)
+    return Point3D(x: x, y: y, z: z)
+  }
+
   func setTranslation(x: Double, y: Double, z: Double) throws {
     guard x.isFinite && y.isFinite && z.isFinite else {
       throw RuntimeError("Invalid translation (\(x), \(y), \(z)): expected finite numbers.")

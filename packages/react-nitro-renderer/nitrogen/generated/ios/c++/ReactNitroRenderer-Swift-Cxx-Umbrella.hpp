@@ -12,6 +12,7 @@
 // instead. Must precede every -Swift.h include.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
+#pragma redefine_extname $sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridPanGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa _nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx
 #pragma redefine_extname $sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridTapGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa _nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx
 #pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
@@ -59,20 +60,19 @@
 #include "HybridPanGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridPanGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridPanGestureRecognizerSpec_cxx.hpp"
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "HybridTapGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridTapGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridTapGestureRecognizerSpec_cxx.hpp"
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include <NitroModulesSwiftBridge/NitroModulesAppleSwift-Swift-Cxx-Umbrella.hpp>
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftString.hpp>
-#include "HybridViewSpec.hpp"
-#include "JSIConverter+HybridViewSpec_cxx.hpp"
-#include "SwiftConverter+HybridViewSpec_cxx.hpp"
 #include "JSIConverter+Corner.hpp"
 #include "SwiftConverter+Corner.hpp"
 #include <NitroModulesSwiftBridge/JSIConverter+SwiftArray.hpp>
 #include "JSIConverter+CornerCurve.hpp"
 #include "SwiftConverter+CornerCurve.hpp"
+#include "JSIConverter+Point3D.hpp"
+#include "SwiftConverter+Point3D.hpp"
 #include "JSIConverter+Frame.hpp"
 #include "SwiftConverter+Frame.hpp"
 #include "HybridLabelSpec.hpp"

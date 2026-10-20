@@ -16,6 +16,7 @@ namespace margelo::nitro::renderer { class HybridViewSpec; }
 #include "Corner.hpp"
 #include <vector>
 #include "CornerCurve.hpp"
+#include "Point3D.hpp"
 #include "Frame.hpp"
 // Forward declaration of `HybridGestureRecognizerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridGestureRecognizerSpec; }
@@ -65,6 +66,7 @@ namespace margelo::nitro::renderer {
       virtual void setMaskedCorners(const std::vector<Corner>& maskedCorners) = 0;
       virtual CornerCurve getCornerCurve() = 0;
       virtual void setCornerCurve(CornerCurve cornerCurve) = 0;
+      virtual Point3D getTranslation() = 0;
       virtual bool getIsUserInteractionEnabled() = 0;
       virtual void setIsUserInteractionEnabled(bool isUserInteractionEnabled) = 0;
 

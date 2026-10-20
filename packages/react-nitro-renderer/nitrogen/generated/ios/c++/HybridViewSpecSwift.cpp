@@ -122,6 +122,15 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setCornerCurve(cornerCurve);
   }
 
+  Point3D HybridViewSpecSwift::getTranslation() {
+    auto __result = getTranslation_Swift();
+    return SwiftConverter<margelo::nitro::renderer::Point3D, ReactNitroRenderer::Point3D>::fromSwift(__result);
+  }
+
+  ReactNitroRenderer::Point3D HybridViewSpecSwift::getTranslation_Swift() {
+    return _swiftPart.getTranslation();
+  }
+
   bool HybridViewSpecSwift::getIsUserInteractionEnabled() {
     auto __result = getIsUserInteractionEnabled_Swift();
     return SwiftConverter<bool, bool>::fromSwift(__result);
@@ -284,6 +293,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("maskedCorners", &HybridViewSpecSwift::setMaskedCorners_Swift);
       clazz.registerHybridGetter("cornerCurve", &HybridViewSpecSwift::getCornerCurve_Swift);
       clazz.registerHybridSetter("cornerCurve", &HybridViewSpecSwift::setCornerCurve_Swift);
+      clazz.registerHybridGetter("translation", &HybridViewSpecSwift::getTranslation_Swift);
       clazz.registerHybridGetter("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled_Swift);
       clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpecSwift::setIsUserInteractionEnabled_Swift);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);

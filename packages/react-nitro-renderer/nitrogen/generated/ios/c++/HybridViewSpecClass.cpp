@@ -11,6 +11,7 @@
 #include "Corner.hpp"
 #include <vector>
 #include "CornerCurve.hpp"
+#include "Point3D.hpp"
 #include "Frame.hpp"
 #include "HybridGestureRecognizerSpec.hpp"
 
@@ -33,6 +34,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("maskedCorners", &HybridViewSpec::setMaskedCorners);
       clazz.registerHybridGetter("cornerCurve", &HybridViewSpec::getCornerCurve);
       clazz.registerHybridSetter("cornerCurve", &HybridViewSpec::setCornerCurve);
+      clazz.registerHybridGetter("translation", &HybridViewSpec::getTranslation);
       clazz.registerHybridGetter("isUserInteractionEnabled", &HybridViewSpec::getIsUserInteractionEnabled);
       clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);

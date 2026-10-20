@@ -28,4 +28,6 @@ export declare class PanGestureRecognizer extends GestureRecognizer {
      * Interprets the velocity of the pan gesture in the coordinate system of the specified view.
      */
     velocity(inParent: View): Point;
+
+    onPan?: (recognizer: PanGestureRecognizer) => void
 }

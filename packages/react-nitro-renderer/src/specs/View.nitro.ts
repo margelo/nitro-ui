@@ -7,6 +7,12 @@ export * from '#nitro/View'
 
 export type CornerCurve = "circular" | "continuous"
 
+export type Point3D = {
+  x: number
+  y: number
+  z: number
+}
+
 @iOS({
   language: 'swift',
   allowMultipleImplementations: true,
@@ -56,6 +62,7 @@ export declare class View extends HybridObject {
   cornerCurve: CornerCurve
 
   setTranslation(x: number, y: number, z: number): void
+  readonly translation: Point3D
 
   getFrame(): Frame
   setFrame(frame: Frame): void

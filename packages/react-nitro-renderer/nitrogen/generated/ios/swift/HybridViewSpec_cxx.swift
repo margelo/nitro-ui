@@ -179,6 +179,11 @@ open class HybridViewSpec_cxx {
     __implementation.cornerCurve = cornerCurve
   }
 
+  public final func getTranslation() -> Point3D {
+    let value = __implementation.translation
+    return value
+  }
+
   public final func getIsUserInteractionEnabled() -> Bool {
     let value = __implementation.isUserInteractionEnabled
     return value

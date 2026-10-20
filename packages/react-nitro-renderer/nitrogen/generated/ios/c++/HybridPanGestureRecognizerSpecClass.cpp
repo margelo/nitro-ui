@@ -6,8 +6,11 @@
 ///
 
 #include "HybridPanGestureRecognizerSpec.hpp"
-#include "Point.hpp"
 #include <memory>
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
+#include <optional>
+#include "Point.hpp"
 #include "HybridViewSpec.hpp"
 
 
@@ -21,6 +24,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("maximumNumberOfTouches", &HybridPanGestureRecognizerSpec::setMaximumNumberOfTouches);
       clazz.registerHybridGetter("minimumNumberOfTouches", &HybridPanGestureRecognizerSpec::getMinimumNumberOfTouches);
       clazz.registerHybridSetter("minimumNumberOfTouches", &HybridPanGestureRecognizerSpec::setMinimumNumberOfTouches);
+      clazz.registerHybridGetter("onPan", &HybridPanGestureRecognizerSpec::getOnPan);
+      clazz.registerHybridSetter("onPan", &HybridPanGestureRecognizerSpec::setOnPan);
       clazz.registerHybridMethod("translation", &HybridPanGestureRecognizerSpec::translation);
       clazz.registerHybridMethod("velocity", &HybridPanGestureRecognizerSpec::velocity);
     });
