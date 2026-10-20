@@ -36,6 +36,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpec::setBorderColor);
+      clazz.registerHybridMethod("setTranslation", &HybridViewSpec::setTranslation);
       clazz.registerHybridMethod("getFrame", &HybridViewSpec::getFrame);
       clazz.registerHybridMethod("setFrame", &HybridViewSpec::setFrame);
       clazz.registerHybridMethod("appendChild", &HybridViewSpec::appendChild);

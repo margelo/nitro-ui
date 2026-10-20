@@ -4,8 +4,15 @@ import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
 
+export type TranslationStyleProps = {
+  translateX?: number;
+  translateY?: number;
+  translateZ?: number;
+};
+
 export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderColor"> &
-  Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners" | "cornerCurve">>;
+  Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners" | "cornerCurve">> &
+  TranslationStyleProps;
 
 export type ViewProps = PropsWithChildren<ViewPropsFromViewPropSetters>;
 

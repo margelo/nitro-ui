@@ -40,6 +40,9 @@ export function App() {
           cornerRadius: 10,
           maskedCorners: ["topLeft", "topRight"],
           cornerCurve: "continuous",
+          translateX: 20,
+          translateY: 10,
+          translateZ: 0,
         }}
       >
         <Text

@@ -1,13 +1,23 @@
-import type { ViewProps } from "./components/View";
+import type { StyleProps } from "./components/View";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
+import { groupPropSetter, type PropSetter } from "./PropSetter";
 
-type StyleProps = NonNullable<ViewProps["style"]>;
-type StylePropSetter = (view: View, props: StyleProps) => void;
+type StylePropSetter = PropSetter<View, StyleProps>;
 
 const StrictMap: StrictMap<keyof StyleProps, StylePropSetter> = Map;
 
 const emptyStyleProps: StyleProps = {};
+
+const translationPropSetter = groupPropSetter<View, StyleProps>(
+  ["translateX", "translateY", "translateZ"],
+  (view, props) => {
+    const translateX = props.translateX ?? 0;
+    const translateY = props.translateY ?? 0;
+    const translateZ = props.translateZ ?? 0;
+    view.setTranslation(translateX, translateY, translateZ);
+  },
+);
 
 export const DEFAULTS = {
   cornerRadius: 0,
@@ -55,6 +65,9 @@ export const stylePropSetters = new StrictMap([
       view.cornerCurve = props.cornerCurve ?? DEFAULTS.cornerCurve;
     },
   ],
+  ["translateX", translationPropSetter],
+  ["translateY", translationPropSetter],
+  ["translateZ", translationPropSetter],
 ]);
 
 export function applyStyleProps(
@@ -70,7 +83,7 @@ export function applyStyleProps(
     if (setter === undefined) {
       continue;
     }
-    setter(view, nextProps);
+    setter(view, nextProps, key, previousProps);
   }
 
   // Apply removed style prop values next:
@@ -87,6 +100,6 @@ export function applyStyleProps(
     }
     // we always pass the full style object
     // in this case the prop exists on the previousProps but not in nextProps, so the read here will be "undefined"
-    setter(view, nextProps);
+    setter(view, nextProps, key, previousProps);
   }
 }

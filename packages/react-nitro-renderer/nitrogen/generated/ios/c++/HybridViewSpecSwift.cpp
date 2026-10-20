@@ -154,6 +154,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::setTranslation(double x, double y, double z) {
+    setTranslation_Swift(SwiftConverter<double, double>::toSwift(x), SwiftConverter<double, double>::toSwift(y), SwiftConverter<double, double>::toSwift(z));
+  }
+
+  void HybridViewSpecSwift::setTranslation_Swift(double x, double y, double z) {
+    auto __result = _swiftPart.setTranslation(x, y, z);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   Frame HybridViewSpecSwift::getFrame() {
     auto __result = getFrame_Swift();
     return SwiftConverter<margelo::nitro::renderer::Frame, ReactNitroRenderer::Frame>::fromSwift(__result);
@@ -267,6 +278,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridSetter("isUserInteractionEnabled", &HybridViewSpecSwift::setIsUserInteractionEnabled_Swift);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor_Swift);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor_Swift);
+      clazz.registerHybridMethod("setTranslation", &HybridViewSpecSwift::setTranslation_Swift);
       clazz.registerHybridMethod("getFrame", &HybridViewSpecSwift::getFrame_Swift);
       clazz.registerHybridMethod("setFrame", &HybridViewSpecSwift::setFrame_Swift);
       clazz.registerHybridMethod("appendChild", &HybridViewSpecSwift::appendChild_Swift);

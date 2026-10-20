@@ -203,6 +203,15 @@ open class HybridViewSpec_cxx {
     }
   }
 
+  public final func setTranslation(x: Double, y: Double, z: Double) -> bridge.Result_void {
+    do {
+      try __implementation.setTranslation(x: x, y: y, z: z)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func getFrame(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getFrame()

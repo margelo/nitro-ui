@@ -49,6 +49,8 @@ export declare class View extends HybridObject {
   maskedCorners: Corner[]
   cornerCurve: CornerCurve
 
+  setTranslation(x: number, y: number, z: number): void
+
   getFrame(): Frame
   setFrame(frame: Frame): void
   

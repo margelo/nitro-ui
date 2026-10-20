@@ -116,6 +116,18 @@ public extension View {
     }
   }
 
+  func setTranslation(x: Double, y: Double, z: Double) throws {
+    guard x.isFinite && y.isFinite && z.isFinite else {
+      throw RuntimeError("Invalid translation (\(x), \(y), \(z)): expected finite numbers.")
+    }
+    let transform = CATransform3DMakeTranslation(x, y, z)
+    let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
+    if isUnchanged {
+      return
+    }
+    view.layer.transform = transform
+  }
+
   func getFrame() -> Frame {
     let size = view.bounds.size
     let center = view.center

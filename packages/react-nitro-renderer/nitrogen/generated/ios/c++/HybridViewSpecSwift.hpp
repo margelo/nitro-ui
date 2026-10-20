@@ -89,6 +89,8 @@ namespace margelo::nitro::renderer {
     void setBackgroundColor_Swift(double color);
     void setBorderColor(const std::optional<double>& color) override;
     void setBorderColor_Swift(const swift::Optional<double>& color);
+    void setTranslation(double x, double y, double z) override;
+    void setTranslation_Swift(double x, double y, double z);
     Frame getFrame() override;
     ReactNitroRenderer::Frame getFrame_Swift();
     void setFrame(const Frame& frame) override;

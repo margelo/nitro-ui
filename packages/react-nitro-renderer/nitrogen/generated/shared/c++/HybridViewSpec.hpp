@@ -71,6 +71,7 @@ namespace margelo::nitro::renderer {
       // Methods
       virtual void setBackgroundColor(double color) = 0;
       virtual void setBorderColor(const std::optional<double>& color) = 0;
+      virtual void setTranslation(double x, double y, double z) = 0;
       virtual Frame getFrame() = 0;
       virtual void setFrame(const Frame& frame) = 0;
       virtual void appendChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
