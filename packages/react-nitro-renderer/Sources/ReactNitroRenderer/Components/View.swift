@@ -161,9 +161,6 @@ public extension View where Self: HybridViewSpec {
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
     let beforeChildView = try getAllowedChildView(child: beforeChild)
-    guard beforeChild.parent === self else {
-      throw RuntimeError("Cannot insert child: beforeChild is not a child of this view.")
-    }
     if child === beforeChild {
       return
     }
@@ -173,9 +170,6 @@ public extension View where Self: HybridViewSpec {
   
   func removeChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
-    guard child.parent === self else {
-      throw RuntimeError("Cannot remove child: child is not a child of this view.")
-    }
     childView.removeFromSuperview()
     child.parentReference = nil
   }
