@@ -20,8 +20,8 @@ export declare class View extends HybridObject {
   public constructor()
 
   /**
-   * The logical parent set by appendChild or insertBefore.
-   * Returns the existing wrapper, or undefined for roots and detached views.
+   * The parent view set by appendChild or insertBefore.
+   * Returns the existing HybridView, or undefined for roots and detached views.
    */
   readonly parent?: View
 
