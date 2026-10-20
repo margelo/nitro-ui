@@ -49,6 +49,15 @@ public extension View {
     }
     view.backgroundColor = UIColor(rgba: rgba)
   }
+
+  var opacity: Double {
+    get {
+      return view.alpha
+    }
+    set {
+      view.alpha = newValue
+    }
+  }
   
   var borderWidth: Double? {
     get {

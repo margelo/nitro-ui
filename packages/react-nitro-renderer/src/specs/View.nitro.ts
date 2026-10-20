@@ -50,6 +50,12 @@ export declare class View extends HybridObject {
    */
   setBackgroundColor(color: number): void
 
+  /**
+   * The opacity of the view and its children, from 0 (transparent) to 1 (opaque).
+   * Defaults to 1.
+   */
+  opacity: number
+
   borderWidth?: number
   readonly borderColor?: number
   setBorderColor(color?: number): void

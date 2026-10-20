@@ -25,6 +25,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("parent", &HybridViewSpec::getParent);
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpec::getYogaNodePtr);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpec::getBackgroundColor);
+      clazz.registerHybridGetter("opacity", &HybridViewSpec::getOpacity);
+      clazz.registerHybridSetter("opacity", &HybridViewSpec::setOpacity);
       clazz.registerHybridGetter("borderWidth", &HybridViewSpec::getBorderWidth);
       clazz.registerHybridSetter("borderWidth", &HybridViewSpec::setBorderWidth);
       clazz.registerHybridGetter("borderColor", &HybridViewSpec::getBorderColor);

@@ -138,6 +138,15 @@ open class HybridViewSpec_cxx {
     return value
   }
 
+  public final func getOpacity() -> Double {
+    let value = __implementation.opacity
+    return value
+  }
+
+  public final func setOpacity(opacity: Double) -> Void {
+    __implementation.opacity = opacity
+  }
+
   public final func getBorderWidth() -> Double? {
     let value = __implementation.borderWidth
     return value

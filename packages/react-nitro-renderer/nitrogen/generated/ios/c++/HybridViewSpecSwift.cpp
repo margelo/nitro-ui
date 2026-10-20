@@ -45,6 +45,23 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getBackgroundColor();
   }
 
+  double HybridViewSpecSwift::getOpacity() {
+    auto __result = getOpacity_Swift();
+    return SwiftConverter<double, double>::fromSwift(__result);
+  }
+
+  double HybridViewSpecSwift::getOpacity_Swift() {
+    return _swiftPart.getOpacity();
+  }
+
+  void HybridViewSpecSwift::setOpacity(double opacity) {
+    setOpacity_Swift(SwiftConverter<double, double>::toSwift(opacity));
+  }
+
+  void HybridViewSpecSwift::setOpacity_Swift(double opacity) {
+    return _swiftPart.setOpacity(opacity);
+  }
+
   std::optional<double> HybridViewSpecSwift::getBorderWidth() {
     auto __result = getBorderWidth_Swift();
     return SwiftConverter<std::optional<double>, swift::Optional<double>>::fromSwift(__result);
@@ -304,6 +321,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridGetter("parent", &HybridViewSpecSwift::getParent_Swift);
       clazz.registerHybridGetter("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr_Swift);
       clazz.registerHybridGetter("backgroundColor", &HybridViewSpecSwift::getBackgroundColor_Swift);
+      clazz.registerHybridGetter("opacity", &HybridViewSpecSwift::getOpacity_Swift);
+      clazz.registerHybridSetter("opacity", &HybridViewSpecSwift::setOpacity_Swift);
       clazz.registerHybridGetter("borderWidth", &HybridViewSpecSwift::getBorderWidth_Swift);
       clazz.registerHybridSetter("borderWidth", &HybridViewSpecSwift::setBorderWidth_Swift);
       clazz.registerHybridGetter("borderColor", &HybridViewSpecSwift::getBorderColor_Swift);

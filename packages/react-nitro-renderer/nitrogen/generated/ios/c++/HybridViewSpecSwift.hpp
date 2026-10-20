@@ -64,6 +64,10 @@ namespace margelo::nitro::renderer {
     double getYogaNodePtr_Swift();
     std::optional<double> getBackgroundColor() override;
     swift::Optional<double> getBackgroundColor_Swift();
+    double getOpacity() override;
+    double getOpacity_Swift();
+    void setOpacity(double opacity) override;
+    void setOpacity_Swift(double opacity);
     std::optional<double> getBorderWidth() override;
     swift::Optional<double> getBorderWidth_Swift();
     void setBorderWidth(const std::optional<double>& borderWidth) override;

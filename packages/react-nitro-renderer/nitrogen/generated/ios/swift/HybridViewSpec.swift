@@ -13,6 +13,7 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   var parent: (any HybridViewSpec)? { get }
   var yogaNodePtr: Double { get }
   var backgroundColor: Double? { get }
+  var opacity: Double { get set }
   var borderWidth: Double? { get set }
   var borderColor: Double? { get }
   var cornerRadius: Double { get set }

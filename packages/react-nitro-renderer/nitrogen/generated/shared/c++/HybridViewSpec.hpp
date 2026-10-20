@@ -57,6 +57,8 @@ namespace margelo::nitro::renderer {
       virtual std::optional<std::shared_ptr<HybridViewSpec>> getParent() = 0;
       virtual double getYogaNodePtr() = 0;
       virtual std::optional<double> getBackgroundColor() = 0;
+      virtual double getOpacity() = 0;
+      virtual void setOpacity(double opacity) = 0;
       virtual std::optional<double> getBorderWidth() = 0;
       virtual void setBorderWidth(const std::optional<double>& borderWidth) = 0;
       virtual std::optional<double> getBorderColor() = 0;

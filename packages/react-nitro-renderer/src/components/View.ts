@@ -18,7 +18,7 @@ export type ScaleStyleProps = {
 };
 
 export type StyleProps = Pick<ViewSpec, "backgroundColor" | "borderColor"> &
-  Partial<Pick<ViewSpec, "cornerRadius" | "maskedCorners" | "cornerCurve">> &
+  Partial<Pick<ViewSpec, "opacity" | "cornerRadius" | "maskedCorners" | "cornerCurve">> &
   TranslationStyleProps &
   ScaleStyleProps;
 

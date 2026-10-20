@@ -32,6 +32,7 @@ const scalePropSetter = groupPropSetter<View, StyleProps>(
 );
 
 export const DEFAULTS = {
+  opacity: 1,
   cornerRadius: 0,
   cornerCurve: "circular",
 } as const;
@@ -46,6 +47,12 @@ export const stylePropSetters = new StrictMap([
         return;
       }
       view.setBackgroundColor(backgroundColor);
+    },
+  ],
+  [
+    "opacity",
+    (view, props) => {
+      view.opacity = props.opacity ?? DEFAULTS.opacity;
     },
   ],
   [
