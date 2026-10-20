@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TapGestureRecognizer,
   GestureRecognizerState,
   PanGestureRecognizer,
+  LongPressGestureRecognizer,
   type Point3D,
 } from "react-nitro-renderer";
 
@@ -14,6 +15,17 @@ const appData = new Array(50).fill("Example Text");
 
 export function App() {
   const [text, setText] = useState(1);
+  const [longPressCount, setLongPressCount] = useState(0);
+  const createLongPressGesture = useCallback(() => {
+    const longPress = new LongPressGestureRecognizer();
+    longPress.minimumPressDuration = 0.5;
+    longPress.onLongPress = (recognizer) => {
+      if (recognizer.state === GestureRecognizerState.Began) {
+        setLongPressCount((count) => count + 1);
+      }
+    };
+    return [longPress];
+  }, []);
 
   return (
     <View
@@ -105,6 +117,15 @@ export function App() {
         }}
       >
         Re-render
+      </Text>
+
+      <Text
+        layout={{
+          margin: 10,
+        }}
+        gestureRecognizers={createLongPressGesture}
+      >
+        Long press (0.5s): {longPressCount.toString()}
       </Text>
 
       <ScrollView>

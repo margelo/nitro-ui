@@ -20,11 +20,15 @@
 #include <NitroModulesSwiftBridge/SwiftResult.hpp>
 #include "HybridApplicationSpecSwift.hpp"
 #include "HybridGestureRecognizerSpecSwift.hpp"
+#include "HybridLongPressGestureRecognizerSpecSwift.hpp"
+#include "HybridLongPressGestureRecognizerSpec.hpp"
+#include <NitroModulesCxx/NitroDefines.hpp>
+#include "HybridGestureRecognizerSpec.hpp"
+#include "JSIConverter+HybridLongPressGestureRecognizerSpec_cxx.hpp"
+#include "SwiftConverter+HybridLongPressGestureRecognizerSpec_cxx.hpp"
 #include "HybridViewSpecSwift.hpp"
 #include "HybridPanGestureRecognizerSpecSwift.hpp"
 #include "HybridPanGestureRecognizerSpec.hpp"
-#include <NitroModulesCxx/NitroDefines.hpp>
-#include "HybridGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridPanGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridPanGestureRecognizerSpec_cxx.hpp"
 #include "HybridTapGestureRecognizerSpecSwift.hpp"
@@ -129,6 +133,46 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridGestureRecognizerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_HybridLongPressGestureRecognizerSpec_ create_std__shared_ptr_HybridLongPressGestureRecognizerSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridLongPressGestureRecognizerSpecSwift>(ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_HybridLongPressGestureRecognizerSpec_(const std__shared_ptr_HybridLongPressGestureRecognizerSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridLongPressGestureRecognizerSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridLongPressGestureRecognizerSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<HybridGestureRecognizerSpec> upcast_LongPressGestureRecognizer_to_GestureRecognizer(const std__shared_ptr_HybridLongPressGestureRecognizerSpec_& value) { return value; }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(const Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(const Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0));
+  }
+
+  void callAndForget_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(const Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModulesAppleSwift::copySwiftValue<ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx>(param0));
+  }
+
+  Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx create_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx::make([closure = std::move(closure)](const ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   std__shared_ptr_HybridViewSpec_ create_std__shared_ptr_HybridViewSpec_(void* NON_NULL pointer) {

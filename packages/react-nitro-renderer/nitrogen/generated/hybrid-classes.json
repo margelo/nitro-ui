@@ -29,6 +29,15 @@
         "language": "swift"
       }
     },
+    "LongPressGestureRecognizer": {
+      "ios": {
+        "allowInheritance": false,
+        "implementation": {
+          "className": "HybridLongPressGestureRecognizer"
+        },
+        "language": "swift"
+      }
+    },
     "PanGestureRecognizer": {
       "ios": {
         "allowInheritance": false,

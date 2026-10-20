@@ -12,6 +12,7 @@
 // instead. Must precede every -Swift.h include.
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
+#pragma redefine_extname $sSo7margeloO5nitroO00120Callback__cxxLRef__cxxConstReactNitroRendererHybridLongPressGestureRecognizerSpec_cxxVoid_kuJGBbaBHdaFogCJaybEHglakFxadgVMa _nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx
 #pragma redefine_extname $sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridPanGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa _nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx
 #pragma redefine_extname $sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridTapGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa _nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx
 #pragma clang diagnostic pop
@@ -52,6 +53,10 @@
 #include "HybridGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridGestureRecognizerSpec_cxx.hpp"
+#include "HybridLongPressGestureRecognizerSpec.hpp"
+#include "JSIConverter+HybridLongPressGestureRecognizerSpec_cxx.hpp"
+#include "SwiftConverter+HybridLongPressGestureRecognizerSpec_cxx.hpp"
+#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "JSIConverter+Point.hpp"
 #include "SwiftConverter+Point.hpp"
 #include "HybridViewSpec.hpp"
@@ -60,7 +65,6 @@
 #include "HybridPanGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridPanGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridPanGestureRecognizerSpec_cxx.hpp"
-#include <NitroModulesSwiftBridge/JSIConverter+SwiftOptional.hpp>
 #include "HybridTapGestureRecognizerSpec.hpp"
 #include "JSIConverter+HybridTapGestureRecognizerSpec_cxx.hpp"
 #include "SwiftConverter+HybridTapGestureRecognizerSpec_cxx.hpp"
