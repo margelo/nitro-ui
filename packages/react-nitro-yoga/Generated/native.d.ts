@@ -10,7 +10,9 @@ declare global {
     YGNodeRemoveChild: (_node: c_ptr, _child: c_ptr) => void;
     YGNodeGetChild: (_node: c_ptr, _index: number) => c_ptr;
     YGNodeStyleSetWidth: (_node: c_ptr, _width: number) => void;
+    YGNodeStyleSetWidthAuto: (_node: c_ptr) => void;
     YGNodeStyleSetHeight: (_node: c_ptr, _height: number) => void;
+    YGNodeStyleSetHeightAuto: (_node: c_ptr) => void;
     YGNodeStyleSetFlex: (_node: c_ptr, _flex: number) => void;
     YGNodeStyleSetFlexShrink: (_node: c_ptr, _flexShrink: number) => void;
     YGNodeStyleSetFlexGrow: (_node: c_ptr, _flexGrow: number) => void;

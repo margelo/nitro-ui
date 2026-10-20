@@ -22,7 +22,9 @@ export interface API {
   YGNodeRemoveChild(_node: YGNodeRef, _child: YGNodeRef): void;
   YGNodeGetChild(_node: YGNodeRef, _index: size_t): YGNodeRef;
   YGNodeStyleSetWidth(_node: YGNodeRef, _width: number): void;
+  YGNodeStyleSetWidthAuto(_node: YGNodeRef): void;
   YGNodeStyleSetHeight(_node: YGNodeRef, _height: number): void;
+  YGNodeStyleSetHeightAuto(_node: YGNodeRef): void;
   YGNodeStyleSetFlex(_node: YGNodeRef, _flex: number): void;
   YGNodeStyleSetFlexShrink(_node: YGNodeRef, _flexShrink: number): void;
   YGNodeStyleSetFlexGrow(_node: YGNodeRef, _flexGrow: number): void;
