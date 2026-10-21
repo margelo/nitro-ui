@@ -1,6 +1,15 @@
 {
   "version": 1,
   "classes": {
+    "Animator": {
+      "ios": {
+        "allowInheritance": false,
+        "implementation": {
+          "className": "HybridAnimator"
+        },
+        "language": "swift"
+      }
+    },
     "Application": {
       "ios": {
         "implementation": {

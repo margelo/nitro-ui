@@ -10,7 +10,7 @@ internal import NitroModulesAppleSwift
 internal import NitroModulesCxx
 
 extension View where Self: HybridViewSpec {
-  func animate(duration: Double, curve: AnimationCurve, animations: any NitroModulesAppleSwift.Callback<(), Void>) throws {
+  func animate(duration: Double, curve: AnimationCurve, animations: any NitroModulesAppleSwift.Callback<(), Void>) throws -> any HybridAnimatorSpec {
     let uiCurve = curve.toUIAnimationCurve()
     let animator = UIViewPropertyAnimator(duration: duration, curve: uiCurve) {
       do {
@@ -20,7 +20,7 @@ extension View where Self: HybridViewSpec {
         margelo.nitro.GlobalErrorHandler.reportError(.UICallback, cppError)
       }
     }
-    // TODO: return the animator as control object back to JS
-    animator.startAnimation()
+    
+    return HybridAnimator(animator: animator)
   }
 }

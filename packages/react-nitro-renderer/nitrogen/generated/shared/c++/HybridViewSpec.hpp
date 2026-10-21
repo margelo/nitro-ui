@@ -20,6 +20,8 @@ namespace margelo::nitro::renderer { class HybridViewSpec; }
 #include "Frame.hpp"
 // Forward declaration of `HybridGestureRecognizerSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridGestureRecognizerSpec; }
+// Forward declaration of `HybridAnimatorSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridAnimatorSpec; }
 #include "AnimationCurve.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
@@ -89,7 +91,7 @@ namespace margelo::nitro::renderer {
       virtual void removeChild(const std::shared_ptr<HybridViewSpec>& child) = 0;
       virtual void afterUpdate() = 0;
       virtual void setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridGestureRecognizerSpec>>>& gestureRecognizers) = 0;
-      virtual void animate(double duration, AnimationCurve curve, const Callback<void()>& animations) = 0;
+      virtual std::shared_ptr<HybridAnimatorSpec> animate(double duration, AnimationCurve curve, const Callback<void()>& animations) = 0;
 
     protected:
       // Hybrid Setup

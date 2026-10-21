@@ -5,6 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include "ReactNitroRenderer-Swift-Cxx-Umbrella.hpp"
+#include "HybridAnimatorSpecSwift.hpp"
 #include "HybridWindowSpecSwift.hpp"
 #include "HybridWindowSceneSpecSwift.hpp"
 
@@ -46,6 +47,16 @@
 #include "HybridViewControllerSpecSwift.hpp"
 
 namespace margelo::nitro::renderer::swift_bridge {
+  std__shared_ptr_HybridAnimatorSpec_ create_std__shared_ptr_HybridAnimatorSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridAnimatorSpecSwift>(ReactNitroRenderer::HybridAnimatorSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_HybridAnimatorSpec_(const std__shared_ptr_HybridAnimatorSpec_& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridAnimatorSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridAnimatorSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   std__shared_ptr_HybridWindowSpec_ create_std__shared_ptr_HybridWindowSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridWindowSpecSwift>(ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(pointer));
   }

@@ -301,15 +301,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridViewSpecSwift::animate(double duration, AnimationCurve curve, const Callback<void()>& animations) {
-    animate_Swift(SwiftConverter<double, double>::toSwift(duration), SwiftConverter<margelo::nitro::renderer::AnimationCurve, ReactNitroRenderer::AnimationCurve>::toSwift(curve), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(animations));
+  std::shared_ptr<HybridAnimatorSpec> HybridViewSpecSwift::animate(double duration, AnimationCurve curve, const Callback<void()>& animations) {
+    auto __result = animate_Swift(SwiftConverter<double, double>::toSwift(duration), SwiftConverter<margelo::nitro::renderer::AnimationCurve, ReactNitroRenderer::AnimationCurve>::toSwift(curve), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(animations));
+    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridAnimatorSpec>, ReactNitroRenderer::HybridAnimatorSpec_cxx>::fromSwift(__result);
   }
 
-  void HybridViewSpecSwift::animate_Swift(double duration, ReactNitroRenderer::AnimationCurve curve, const Callback<void()>& animations) {
+  ReactNitroRenderer::HybridAnimatorSpec_cxx HybridViewSpecSwift::animate_Swift(double duration, ReactNitroRenderer::AnimationCurve curve, const Callback<void()>& animations) {
     auto __result = _swiftPart.animate(duration, curve, animations);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
+    return ReactNitroRenderer::HybridAnimatorSpec_cxx::fromUnsafe(__result.value());
   }
 
   // Constructor

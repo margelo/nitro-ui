@@ -117,8 +117,8 @@ namespace margelo::nitro::renderer {
     void afterUpdate_Swift();
     void setGestureRecognizers(const std::optional<std::vector<std::shared_ptr<HybridGestureRecognizerSpec>>>& gestureRecognizers) override;
     void setGestureRecognizers_Swift(const swift::Optional<swift::Array<ReactNitroRenderer::HybridGestureRecognizerSpec_cxx>>& gestureRecognizers);
-    void animate(double duration, AnimationCurve curve, const Callback<void()>& animations) override;
-    void animate_Swift(double duration, ReactNitroRenderer::AnimationCurve curve, const Callback<void()>& animations);
+    std::shared_ptr<HybridAnimatorSpec> animate(double duration, AnimationCurve curve, const Callback<void()>& animations) override;
+    ReactNitroRenderer::HybridAnimatorSpec_cxx animate_Swift(double duration, ReactNitroRenderer::AnimationCurve curve, const Callback<void()>& animations);
     // Constructor
     static std::shared_ptr<HybridViewSpec> constructor();
     static ReactNitroRenderer::HybridViewSpec_cxx constructor_Swift();

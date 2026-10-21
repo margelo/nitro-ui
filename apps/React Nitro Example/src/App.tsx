@@ -38,9 +38,10 @@ export function App() {
               const view = ref.current;
               if (!view) return;
 
-              view.animate(0.4, AnimationCurve.EaseInOut, () => {
+              const animator = view.animate(0.4, AnimationCurve.EaseInOut, () => {
                 view.opacity = view.opacity === 1 ? 0 : 1;
               });
+              animator.startAnimation();
             }
           };
           return [gesture];

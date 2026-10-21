@@ -6,6 +6,12 @@
 ///
 #pragma once
 
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
+// Forward declaration of `HybridAnimatorSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridAnimatorSpec_cxx; }
+#include <NitroModulesAppleCxx/Result.hpp>
 // Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 // Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
@@ -13,16 +19,12 @@ namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
 #include <NitroModulesCxx/Callback.hpp>
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
-#include <NitroModulesAppleCxx/Result.hpp>
 // Forward declaration of `GestureRecognizerState` to properly resolve imports.
 namespace ReactNitroRenderer { class GestureRecognizerState; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridLongPressGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLongPressGestureRecognizerSpec_cxx; }
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Optional; }
-#endif
 // Forward declaration of `Point` to properly resolve imports.
 namespace ReactNitroRenderer { class Point; }
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
@@ -62,9 +64,11 @@ namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
 #include <memory>
+// Forward declaration of `HybridAnimatorSpec` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridAnimatorSpec; }
+#include <NitroModulesCxx/NitroDefines.hpp>
 // Forward declaration of `HybridWindowSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSpec; }
-#include <NitroModulesCxx/NitroDefines.hpp>
 // Forward declaration of `HybridWindowSceneSpec` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSceneSpec; }
 #include <NitroModulesCxx/Promise.hpp>
@@ -92,6 +96,14 @@ namespace margelo::nitro::renderer { class HybridScrollViewContentSpec; }
 namespace margelo::nitro::renderer { class HybridViewControllerSpec; }
 
 namespace margelo::nitro::renderer::swift_bridge {
+  using std__shared_ptr_HybridAnimatorSpec_ = std::shared_ptr<HybridAnimatorSpec>;
+  using std__weak_ptr_HybridAnimatorSpec_ = std::weak_ptr<HybridAnimatorSpec>;
+  inline std__weak_ptr_HybridAnimatorSpec_ weakify_std__shared_ptr_HybridAnimatorSpec_(const std__shared_ptr_HybridAnimatorSpec_& value) { return value; }
+  std__shared_ptr_HybridAnimatorSpec_ create_std__shared_ptr_HybridAnimatorSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_HybridAnimatorSpec_(const std__shared_ptr_HybridAnimatorSpec_& value);
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_void = Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_HybridWindowSpec_ = std::shared_ptr<HybridWindowSpec>;
   using std__weak_ptr_HybridWindowSpec_ = std::weak_ptr<HybridWindowSpec>;
   inline std__weak_ptr_HybridWindowSpec_ weakify_std__shared_ptr_HybridWindowSpec_(const std__shared_ptr_HybridWindowSpec_& value) { return value; }
@@ -108,9 +120,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   void listenRejected_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(const Promise_ReactNitroRenderer__HybridWindowSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
-  // Distinct specializations prevent duplicate Swift metadata across module headers.
-  struct ResultTag {};
-  using Result_void = Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx = Callback<ReactNitroRenderer::HybridWindowSpec_cxx(const ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept;
   Promise<ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback_ReactNitroRenderer__HybridWindowSpec_cxx_ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);

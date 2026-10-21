@@ -8,6 +8,7 @@
 #include "ReactNitroRendererAutolinking.hpp"
 #include <NitroModulesCxx/HybridClassRegistry.hpp>
 
+#include "HybridAnimatorSpecSwift.hpp"
 #include "HybridApplicationSpecSwift.hpp"
 #include "HybridGestureRecognizerSpecSwift.hpp"
 #include "HybridLongPressGestureRecognizerSpecSwift.hpp"
@@ -27,6 +28,7 @@ namespace margelo::nitro::renderer {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
+    HybridClassRegistry::registerHybridClass(HybridAnimatorSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridApplicationSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass(HybridLongPressGestureRecognizerSpecSwift::Class::get());

@@ -14,6 +14,7 @@
 #include "Point3D.hpp"
 #include "Frame.hpp"
 #include "HybridGestureRecognizerSpec.hpp"
+#include "HybridAnimatorSpec.hpp"
 #include "AnimationCurve.hpp"
 #include <NitroModulesCxx/Callback.hpp>
 #include <functional>
