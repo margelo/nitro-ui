@@ -14,6 +14,9 @@
 #include "Point3D.hpp"
 #include "Frame.hpp"
 #include "HybridGestureRecognizerSpec.hpp"
+#include "AnimationCurve.hpp"
+#include <NitroModulesCxx/Callback.hpp>
+#include <functional>
 
 
 namespace margelo::nitro::renderer {
@@ -51,6 +54,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("removeChild", &HybridViewSpec::removeChild);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpec::afterUpdate);
       clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpec::setGestureRecognizers);
+      clazz.registerHybridMethod("animate", &HybridViewSpec::animate);
     });
     return hybridClass;
   }

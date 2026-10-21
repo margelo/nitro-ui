@@ -79,6 +79,8 @@
 #include "SwiftConverter+Point3D.hpp"
 #include "JSIConverter+Frame.hpp"
 #include "SwiftConverter+Frame.hpp"
+#include "JSIConverter+AnimationCurve.hpp"
+#include "SwiftConverter+AnimationCurve.hpp"
 #include "HybridLabelSpec.hpp"
 #include "JSIConverter+HybridLabelSpec_cxx.hpp"
 #include "SwiftConverter+HybridLabelSpec_cxx.hpp"

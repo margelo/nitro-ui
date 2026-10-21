@@ -301,6 +301,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::animate(double duration, AnimationCurve curve, const Callback<void()>& animations) {
+    animate_Swift(SwiftConverter<double, double>::toSwift(duration), SwiftConverter<margelo::nitro::renderer::AnimationCurve, ReactNitroRenderer::AnimationCurve>::toSwift(curve), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(animations));
+  }
+
+  void HybridViewSpecSwift::animate_Swift(double duration, ReactNitroRenderer::AnimationCurve curve, const Callback<void()>& animations) {
+    auto __result = _swiftPart.animate(duration, curve, animations);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   std::shared_ptr<HybridViewSpec> HybridViewSpecSwift::constructor() {
@@ -347,6 +358,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("removeChild", &HybridViewSpecSwift::removeChild_Swift);
       clazz.registerHybridMethod("afterUpdate", &HybridViewSpecSwift::afterUpdate_Swift);
       clazz.registerHybridMethod("setGestureRecognizers", &HybridViewSpecSwift::setGestureRecognizers_Swift);
+      clazz.registerHybridMethod("animate", &HybridViewSpecSwift::animate_Swift);
       clazz.registerHybridConstructor(&HybridViewSpecSwift::constructor_Swift);
     });
     return hybridClass;

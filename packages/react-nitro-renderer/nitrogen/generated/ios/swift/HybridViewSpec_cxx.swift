@@ -309,6 +309,15 @@ open class HybridViewSpec_cxx {
     }
   }
 
+  public final func animate(duration: Double, curve: AnimationCurve, animations: margelo.nitro.renderer.swift_bridge.Callback_void) -> bridge.Result_void {
+    do {
+      try __implementation.animate(duration: duration, curve: curve, animations: animations)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

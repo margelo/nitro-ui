@@ -4,6 +4,8 @@ import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
 
+export { type ViewSpec }
+
 export type TranslationStyleProps = {
   translateX?: number;
   translateY?: number;

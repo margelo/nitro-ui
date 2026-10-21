@@ -2,6 +2,7 @@ import { iOS, type HybridObject } from 'nitro-modules'
 import type { Frame } from './Frame'
 import type { Corner } from './Corner'
 import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
+import type { AnimationCurve } from './Animations/AnimationCurve'
 
 export * from '#nitro/View'
 
@@ -87,4 +88,6 @@ export declare class View extends HybridObject {
 
   setGestureRecognizers(gestureRecognizers?: GestureRecognizer[]): void
   isUserInteractionEnabled: boolean
+
+  animate(duration: number, curve: AnimationCurve, animations: () => void): void
 }
