@@ -38,6 +38,7 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
 
 JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<ReactNitroDispatcher>(*_runtime)) {
   try {
+    _dispatcher->enableIdleGarbageCollection(*_runtime);
     _dispatcher->withJSEntry(*_runtime, [&] {
       nitro::yoga::installHermesBindings(*_runtime);
       nitro::install(*_runtime, _dispatcher);

@@ -1,5 +1,6 @@
 module Hermes {
     requires cplusplus
     header "hermes/hermes.h"
+    header "ReactNitroHermes/IdleGarbageCollector.hpp"
     export *
 }

@@ -76,6 +76,7 @@ let package = Package(
             ],
             path: ".",
             sources: [
+                "Sources/Hermes/IdleGarbageCollector.cpp",
                 "hermes/API/hermes/AsyncDebuggerAPI.cpp",
                 "hermes/API/hermes/DebuggerAPI.cpp",
                 "hermes/API/hermes/RuntimeTaskRunner.cpp",

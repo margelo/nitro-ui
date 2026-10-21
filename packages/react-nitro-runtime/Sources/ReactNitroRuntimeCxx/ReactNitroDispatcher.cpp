@@ -2,8 +2,11 @@
 #include <NitroModulesCxx/GlobalErrorHandler.hpp>
 #include <NitroModulesCxx/NitroDefines.hpp>
 #include <NitroModulesCxx/ThreadUtils.hpp>
+#include <ReactNitroHermes/IdleGarbageCollector.hpp>
 #include <cassert>
 #include <dispatch/dispatch.h>
+#include <hermes/hermes.h>
+#include <limits>
 #include <stdexcept>
 
 namespace margelo::nitro::runtime {
@@ -12,6 +15,55 @@ using namespace margelo;
 using namespace facebook;
 
 ReactNitroDispatcher::ReactNitroDispatcher(jsi::Runtime& runtime) : _runtime(&runtime) {}
+
+ReactNitroDispatcher::~ReactNitroDispatcher() {
+  stopIdleGarbageCollection();
+}
+
+void ReactNitroDispatcher::enableIdleGarbageCollection(facebook::hermes::HermesRuntime& runtime) {
+#ifdef NITRO_DEBUG
+  assert(isOnDispatcher() && "Configure idle GC on the runtime's thread!");
+  assert(_idleGCObserver == nullptr && "Idle GC is already configured!");
+  assert(&runtime == _runtime && "Idle GC belongs to another runtime!");
+#endif
+  _idleGC = std::make_unique<margelo::nitro::hermes::IdleGarbageCollector>(runtime);
+  auto weakDispatcher = weak_from_this();
+  _idleGCObserver = CFRunLoopObserverCreateWithHandler(kCFAllocatorDefault, kCFRunLoopBeforeWaiting, true,
+                                                       std::numeric_limits<CFIndex>::max(), ^(CFRunLoopObserverRef, CFRunLoopActivity) {
+                                                         if (auto dispatcher = weakDispatcher.lock()) {
+                                                           dispatcher->collectIdleGarbage();
+                                                         }
+                                                       });
+  if (_idleGCObserver == nullptr) {
+    throw std::bad_alloc();
+  }
+}
+
+void ReactNitroDispatcher::collectIdleGarbage() noexcept {
+  // A nested run loop can reach beforeWaiting while JavaScript is still on the stack.
+  if (_runtime == nullptr || _entryDepth != 0) {
+    return;
+  }
+  CFRunLoopRemoveObserver(CFRunLoopGetMain(), _idleGCObserver, kCFRunLoopDefaultMode);
+  _idleGCRequested = false;
+  _collectingIdleGC = true;
+  try {
+    withJSEntry(*_runtime, [&] { _idleGC->collectIfNeeded(); });
+  } catch (...) {
+    nitro::GlobalErrorHandler::reportError(nitro::ErrorSource::JSCallback, std::current_exception());
+  }
+  _collectingIdleGC = false;
+}
+
+void ReactNitroDispatcher::stopIdleGarbageCollection() noexcept {
+  if (_idleGCObserver != nullptr) {
+    CFRunLoopObserverInvalidate(_idleGCObserver);
+    CFRelease(_idleGCObserver);
+    _idleGCObserver = nullptr;
+  }
+  _idleGCRequested = false;
+  _idleGC.reset();
+}
 
 void ReactNitroDispatcher::runSync(std::function<void()>&& function) {
   if (isOnDispatcher()) {
@@ -85,6 +137,12 @@ void ReactNitroDispatcher::leaveJS(jsi::Runtime& runtime) noexcept {
     drainMicrotasks(runtime);
   }
   --_entryDepth;
+  if (_entryDepth == 0 && _idleGCObserver != nullptr && !_idleGCRequested && !_collectingIdleGC) {
+    _idleGCRequested = true;
+    // Default mode excludes touch tracking. beforeWaiting is an opportunity to
+    // collect, not a guarantee that animations have stopped or a frame has spare time.
+    CFRunLoopAddObserver(CFRunLoopGetMain(), _idleGCObserver, kCFRunLoopDefaultMode);
+  }
 }
 
 void ReactNitroDispatcher::invalidate() noexcept {
@@ -92,6 +150,7 @@ void ReactNitroDispatcher::invalidate() noexcept {
   assert(isOnDispatcher() && "Destroy a runtime on its thread!");
   assert(_entryDepth == 0 && "Cannot destroy a runtime while it is executing JS!");
 #endif
+  stopIdleGarbageCollection();
   _runtime = nullptr;
 }
 
