@@ -247,6 +247,10 @@ export class SwiftCallbackType extends CallbackType implements SwiftType {
     })
   }
   get needsAdapter(): boolean {
+    // Swift can omit std::function copy constructors when it instantiates the
+    // promise's JSI callbacks. Keep those instantiations in C++ until our
+    // minimum toolchain includes https://github.com/swiftlang/swift/pull/93329.
+    if (this.returnType.kind === 'promise') return true
     const adapterTypes = [
       this.adapterReturnType,
       ...this.adapterParameters.map((parameter) => parameter.type),
