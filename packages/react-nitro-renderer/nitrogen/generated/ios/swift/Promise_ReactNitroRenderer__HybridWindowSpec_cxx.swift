@@ -16,21 +16,21 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx {
   public typealias T = (any HybridWindowSpec)
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
-  public func resolve(result: (any HybridWindowSpec)) {
+  public func __nitroResolve(result: (any HybridWindowSpec)) {
     withUnsafePointer(to: result.getCxxWrapper()) { (pointer: UnsafePointer<HybridWindowSpec_cxx>) -> Void in
       bridge.resolve_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, pointer)
     }
   }
-  public func reject(error: any Error) {
+  public func __nitroReject(error: any Error) {
     bridge.reject_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, error.toCpp())
   }
 
-  public func addOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
+  public func __nitroAddOnResolvedListener(_ listener: @escaping @Sendable ((any HybridWindowSpec)) -> Void) {
     bridge.listen_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { (value: UnsafeRawPointer!) -> Void in
       listener(value.load(as: HybridWindowSpec_cxx.self).getHybridWindowSpec())
     })
   }
-  public func addOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
+  public func __nitroAddOnRejectedListener(_ listener: @escaping @Sendable (any Error) -> Void) {
     bridge.listenRejected_Promise_ReactNitroRenderer__HybridWindowSpec_cxx(self, .init { (exceptionPtr: std.exception_ptr) -> Void in
       listener(RuntimeError.from(cppError: exceptionPtr))
     })
