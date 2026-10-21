@@ -1,7 +1,7 @@
 import { NitroConfig } from '../../config/NitroConfig.js'
 import { getImportsCode } from '../../syntax/getImportCode.js'
 import { createFileMetadataString } from '../../syntax/helpers.js'
-import type { SourceFile } from '../../syntax/SourceFile.js'
+import type { SourceFile, SourceImport } from '../../syntax/SourceFile.js'
 import { getSwiftImports } from '../../syntax/swift/getSwiftImports.js'
 import {
   getQualifiedSwiftName,
@@ -35,6 +35,8 @@ interface ForeignTypeMetadata {
   accessor: string
   /** The exported Swift function that replaces it. */
   forwarder: string
+  /** The Clang module needed to refer to this record without a Swift typealias. */
+  directImportModule: string | undefined
 }
 
 /** The types that C++ stores in Swift generics. */
@@ -59,6 +61,7 @@ function getForeignTypeMetadata(types: SwiftType[]): ForeignTypeMetadata[] {
       name: getQualifiedSwiftName(record),
       accessor: accessor,
       forwarder: `nitro_${moduleName}_metadata_${record.identifier}`,
+      directImportModule: record.directImportModule,
     })
   }
   return [...metadata.values()].toSorted((a, b) =>
@@ -99,15 +102,30 @@ export function createSwiftForeignTypeMetadata(
   if (metadata.length === 0) return []
   const moduleName = NitroConfig.current.getIosModuleName()
   const filename = `${moduleName}+ForeignTypeMetadata.swift`
-  const imports = getImportsCode(
-    getSwiftImports(
+  const directImports = metadata.flatMap<SourceImport>(
+    ({ directImportModule }) => {
+      if (directImportModule == null) return []
+      return [{ language: 'swift', name: directImportModule, access: 'internal' }]
+    }
+  )
+  const imports = getImportsCode([
+    ...getSwiftImports(
       metadata.map(({ type }) => type),
       'internal'
-    )
-  )
-  const forwarders = metadata.map(({ type, name, accessor, forwarder }) => {
-    const swiftType = type.getCode('swift', { context: 'type-argument' })
-    return `
+    ),
+    ...directImports,
+  ])
+  const forwarders = metadata.map(
+    ({ type, name, accessor, forwarder, directImportModule }) => {
+      // Imported C++ metadata must use the Clang declaration. A re-exported Swift
+      // typealias can be unavailable in this file even when API signatures use it.
+      let swiftType: string
+      if (directImportModule == null) {
+        swiftType = type.getCode('swift', { context: 'type-argument' })
+      } else {
+        swiftType = name
+      }
+      return `
 /// Exported copy of \`${accessor}\`, the type metadata accessor of \`${name}\`.
 @_silgen_name("${forwarder}")
 public func __${forwarder}(_ request: UInt) -> (UnsafeRawPointer, UInt) {
@@ -115,7 +133,8 @@ public func __${forwarder}(_ request: UInt) -> (UnsafeRawPointer, UInt) {
   return (unsafeBitCast(${swiftType}.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }
 `.trim()
-  })
+    }
+  )
 
   const code = `
 ${createFileMetadataString(filename)}

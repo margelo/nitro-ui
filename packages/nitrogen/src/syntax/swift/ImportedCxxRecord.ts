@@ -13,6 +13,8 @@ export interface ImportedCxxRecord {
   readonly swiftName: string
   /** A C identifier that is unique to the record in its module, e.g. `Callback_void`. */
   readonly identifier: string
+  /** Import this module to name a non-template record directly instead of its Swift typealias. */
+  readonly directImportModule?: string
 }
 
 /** How Swift names a record in imported class template specializations, e.g. `margelo.nitro.ArrayBuffer`. */

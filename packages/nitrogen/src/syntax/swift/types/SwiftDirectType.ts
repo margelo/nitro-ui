@@ -16,11 +16,13 @@ const ARRAY_BUFFER_RECORD: ImportedCxxRecord = {
   namespaces: ['margelo', 'nitro'],
   swiftName: 'ArrayBuffer',
   identifier: 'ArrayBuffer',
+  directImportModule: 'NitroModulesAppleCxx',
 }
 const NULL_TYPE_RECORD: ImportedCxxRecord = {
   namespaces: ['margelo', 'nitro'],
   swiftName: 'NullType',
   identifier: 'NullType',
+  directImportModule: 'NitroModulesAppleCxx',
 }
 
 /**
