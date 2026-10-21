@@ -6,6 +6,7 @@
 //
 
 internal import NitroModulesAppleSwift
+internal import NitroModulesCxx
 internal import Foundation
 
 final class HybridResponse: HybridResponseSpec {
@@ -27,28 +28,43 @@ final class HybridResponse: HybridResponseSpec {
   var url: String { response.url?.absoluteString ?? "" }
   let redirected: Bool
   var type: ResponseType { .basic }
-  private(set) var bodyUsed = false
-  
-  private lazy var materializedData = Task<Data, Error> { [bytes, response] in
-    var data = Data()
+  private let bodyLock = NSLock()
+  private var hasUsedBody = false
+  var bodyUsed: Bool {
+    return bodyLock.withLock { hasUsedBody }
+  }
 
+  private func consumeBody() throws {
+    try bodyLock.withLock {
+      guard !hasUsedBody else {
+        throw RuntimeError("Response body has already been consumed.")
+      }
+      hasUsedBody = true
+    }
+  }
+
+  private func readBody() async throws -> ArrayBuffer {
     let expected = response.expectedContentLength
-    if expected > 0 {
-      // Cap initial reservation size at 8MB to not explode memory
-      let reservation = Int(min(expected, 8 * 1024 * 1024))
-      data.reserveCapacity(reservation)
+    // Cap initial reservation size at 8MB to not explode memory.
+    let cappedLength = min(expected, 8 * 1024 * 1024)
+    let reservation = max(0, cappedLength)
+    let capacity = Int(reservation)
+    guard let data = NSMutableData(capacity: capacity) else {
+      throw RuntimeError("Failed to allocate response body storage.")
     }
 
     for try await byte in bytes {
-      data.append(byte)
+      var byte = byte
+      data.append(&byte, length: 1)
     }
-    return data
-  }
-  private var data: Data {
-    get async throws {
-      bodyUsed = true
-      let data = try await materializedData.value
-      return data
+    let size = data.length
+    if size == 0 {
+      return ArrayBuffer.empty()
+    }
+    // All resizing is complete. Retain the allocation until the last buffer owner releases it.
+    let pointer = data.mutableBytes
+    return ArrayBuffer.wrap(dataWithoutCopy: pointer, size: size) { [data] in
+      withExtendedLifetime(data) {}
     }
   }
   
@@ -59,28 +75,43 @@ final class HybridResponse: HybridResponseSpec {
   }
   
   func arrayBuffer() -> any Promise<ArrayBuffer> {
-    return .async {
-      // TODO: Maybe we can figure out a way to avoid copying `Data` here and instead map the `ArrayBuffer` zero-copy?
-      let data = try await self.data
-      return try ArrayBuffer.copy(data: data)
+    do {
+      try consumeBody()
+      return .async {
+        return try await self.readBody()
+      }
+    } catch {
+      return .rejected(with: error)
     }
   }
   
   func json() -> any Promise<AnyJSON> {
-    return .async {
-      let data = try await self.data
-      // Like text(), skip a leading UTF-8 BOM.
-      let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
-      return AnyJSON(data: content)
+    do {
+      try consumeBody()
+      return .async {
+        let buffer = try await self.readBody()
+        let data = buffer.toData(copyIfNeeded: false)
+        // Like text(), skip a leading UTF-8 BOM.
+        let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
+        return AnyJSON(data: content)
+      }
+    } catch {
+      return .rejected(with: error)
     }
   }
   
   func text() -> any Promise<String> {
-    return .async {
-      let data = try await self.data
-      // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
-      let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
-      return String(decoding: content, as: UTF8.self)
+    do {
+      try consumeBody()
+      return .async {
+        let buffer = try await self.readBody()
+        let data = buffer.toData(copyIfNeeded: false)
+        // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
+        let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
+        return String(decoding: content, as: UTF8.self)
+      }
+    } catch {
+      return .rejected(with: error)
     }
   }
 }

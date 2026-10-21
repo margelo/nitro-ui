@@ -12,6 +12,9 @@ console.log(response instanceof Response) // true
 console.log(await response.text())
 ```
 
+Response bodies can be consumed once with `arrayBuffer()`, `text()`, or `json()`.
+The first call sets `bodyUsed`; later or concurrent body reads reject.
+
 ## WebSockets
 
 `new WebSocket(url)` starts connecting immediately. Each socket supports text and
