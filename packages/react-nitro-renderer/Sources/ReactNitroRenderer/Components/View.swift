@@ -165,10 +165,14 @@ public extension View {
     guard x.isFinite && y.isFinite && z.isFinite else {
       throw RuntimeError("Invalid scale (\(x), \(y), \(z)): expected finite numbers.")
     }
+    // TODO: Remove zero substitution once UIKit fixes zero-scale transform interpolation on all supported iOS versions.
+    // Reports: https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale
+    // https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view
+    let zeroScaleReplacement = 0.00001
     var transform = view.layer.transform
-    transform.m11 = CGFloat(x)
-    transform.m22 = CGFloat(y)
-    transform.m33 = CGFloat(z)
+    transform.m11 = CGFloat(x == 0 ? zeroScaleReplacement : x)
+    transform.m22 = CGFloat(y == 0 ? zeroScaleReplacement : y)
+    transform.m33 = CGFloat(z == 0 ? zeroScaleReplacement : z)
     let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
     if isUnchanged {
       return

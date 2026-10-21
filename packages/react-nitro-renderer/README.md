@@ -28,6 +28,15 @@ override their respective axes. Scaling preserves
 translation and does not change Yoga layout dimensions. Native view refs expose
 `setScale(x, y, z)` and a readonly `scale` value with `x`, `y`, and `z` fields.
 
+On iOS, exact zero scale values are applied as `0.00001` to avoid a UIKit/Core
+Animation bug that can make a view disappear immediately during an exit animation.
+This applies to all scale style props and `setScale`; the `scale` getter returns
+the applied values. Other finite scale values are preserved. Use `opacity: 0`
+when the view must be fully transparent.
+
+Public reports describe [zero-scale transform interpolation failures](https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale)
+and [immediate disappearance when animating to zero](https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view).
+
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the

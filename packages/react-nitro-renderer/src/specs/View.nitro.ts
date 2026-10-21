@@ -72,8 +72,15 @@ export declare class View extends HybridObject {
   setTranslation(x: number, y: number, z: number): void
   readonly translation: Point3D
 
-  /** Scales each axis around the view's center without changing its layout or translation. */
+  /**
+   * Scales each axis around the view's center without changing its layout or translation.
+   * On iOS, each exact zero is applied as `0.00001` to avoid broken UIKit transform animations.
+   * The `scale` getter returns these applied values. Use `opacity = 0` to fully hide the view.
+   * @see https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale
+   * @see https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view
+   */
   setScale(x: number, y: number, z: number): void
+  /** Applied scale factors, including the zero substitution described in `setScale`. */
   readonly scale: Point3D
 
   getFrame(): Frame
