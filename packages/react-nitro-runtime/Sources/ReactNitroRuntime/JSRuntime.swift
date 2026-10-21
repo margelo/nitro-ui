@@ -19,6 +19,11 @@ public final class JSRuntime {
   // Destroy the C++ runtime on the same thread as its dispatcher and JS entries.
   isolated deinit {}
 
+  /// Queues a full garbage collection on the main thread, blocking it during collection.
+  public func handleMemoryPressure() {
+    self.runtime.handleMemoryPressure()
+  }
+
   /// Prepares a bundle resource for later execution, throwing on loading or parsing errors.
   public func prepareJavaScript(fromFile path: String) throws -> PreparedJavaScript {
     let resolvedPath = resolveFilePath(path)

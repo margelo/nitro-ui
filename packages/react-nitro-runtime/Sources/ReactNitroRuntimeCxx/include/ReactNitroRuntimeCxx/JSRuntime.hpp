@@ -38,6 +38,9 @@ public:
   JSRuntime& operator=(JSRuntime&&) = delete;
   ~JSRuntime();
 
+  // Queues a full garbage collection, which blocks the runtime thread when run.
+  void handleMemoryPressure();
+
   nitro::Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
   nitro::Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
   nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath);

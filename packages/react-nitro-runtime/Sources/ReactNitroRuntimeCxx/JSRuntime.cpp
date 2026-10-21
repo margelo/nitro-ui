@@ -12,6 +12,7 @@
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
+#include <jsi/instrumentation.h>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
@@ -61,6 +62,13 @@ JSRuntime::~JSRuntime() {
   if (_dispatcher != nullptr) {
     _dispatcher->invalidate();
   }
+}
+
+void JSRuntime::handleMemoryPressure() {
+  // The dispatcher drops queued work after runtime teardown.
+  _dispatcher->runAsync([runtime = _runtime.get()] {
+    runtime->instrumentation().collectGarbage("memory-pressure");
+  });
 }
 
 nitro::Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std::string& filePath) {
