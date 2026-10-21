@@ -13,11 +13,11 @@
 
 import UIKit
 import yoga
-import NitroModulesAppleSwift
+import NitroModules
 
 protocol ScrollViewContent: View {}
 
-class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewContent {
+final class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewContent {
   typealias AllowedChildrenType = any View
 
   let view = UIView()

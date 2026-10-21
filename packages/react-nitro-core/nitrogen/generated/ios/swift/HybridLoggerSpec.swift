@@ -5,15 +5,27 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridLoggerSpec``
 public protocol HybridLoggerSpec_protocol: HybridObject {
+  // Constructor
+
+
   // Properties
 
 
   // Methods
 
+
+  // Static Properties
+
+
+  // Static Methods
+  static func debug(message: String) throws -> Void
+  static func info(message: String) throws -> Void
+  static func warn(message: String) throws -> Void
+  static func error(message: String) throws -> Void
 }
 
 public extension HybridLoggerSpec_protocol {
@@ -26,7 +38,8 @@ public extension HybridLoggerSpec_protocol {
 /// See ``HybridLoggerSpec``
 open class HybridLoggerSpec_base {
   private weak var cxxWrapper: HybridLoggerSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridLoggerSpec_cxx {
   #if DEBUG
     guard self is any HybridLoggerSpec else {

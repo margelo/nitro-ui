@@ -1,4 +1,4 @@
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import Foundation
 
 final class HybridNetworking: HybridNetworkingSpec {
@@ -11,7 +11,7 @@ final class HybridNetworking: HybridNetworkingSpec {
     return .async { [session] in
       let delegate = NetworkingTaskDelegate()
       let (bytes, response) = try await session.bytes(from: url, delegate: delegate)
-      return HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
+      return try HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
     }
   }
 }

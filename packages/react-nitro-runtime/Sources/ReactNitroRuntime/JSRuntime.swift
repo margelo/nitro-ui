@@ -1,6 +1,6 @@
 internal import CxxStdlib
 public import Foundation
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import ReactNitroRuntimeCxx
 
 /// A Hermes runtime with Nitro and the core and renderer HybridObjects installed.

@@ -5,14 +5,23 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridScrollViewSpec``
 public protocol HybridScrollViewSpec_protocol: HybridObject, HybridViewSpec_protocol {
+  // Constructor
+  init() throws
+
   // Properties
 
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -26,7 +35,9 @@ public extension HybridScrollViewSpec_protocol {
 /// See ``HybridScrollViewSpec``
 open class HybridScrollViewSpec_base: HybridViewSpec_base {
   private weak var cxxWrapper: HybridScrollViewSpec_cxx? = nil
-  public override init() { super.init() }
+  public override init() throws {
+    try super.init()
+  }
   public final override func getCxxWrapper() -> HybridScrollViewSpec_cxx {
   #if DEBUG
     guard self is any HybridScrollViewSpec else {

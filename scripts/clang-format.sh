@@ -3,8 +3,10 @@
 set -e
 
 CPP_DIRS=(
-  "packages/nitro-modules/Sources"
-  "packages/nitro-modules-swift-bridge/Sources"
+  "packages/react-nitro-core/Sources"
+  "packages/react-nitro-networking/Sources"
+  "packages/react-nitro-renderer/Sources"
+  "packages/react-nitro-runtime/Sources"
 )
 
 if which clang-format >/dev/null; then

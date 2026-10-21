@@ -40,29 +40,28 @@ and [immediate disappearance when animating to zero](https://stackoverflow.com/q
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
-local `../nitro-modules`, `../nitro-modules-swift-bridge`, and
-`../react-nitro-yoga` packages. Add Swift sources under
-`Sources/ReactNitroRenderer/` and use `import NitroModulesAppleSwift` to access
+local `../nitro-core` and `../react-nitro-yoga` packages. The core package builds
+native sources linked from the pinned `nitro-core` dependency installed by `bun install`.
+Add Swift sources under
+`Sources/ReactNitroRenderer/` and use `import NitroModules` to access
 Nitro's Swift types. C++ interoperability is enabled for Nitro's C++-backed types.
 
-`Package.swift` declares the package dependencies and calls `addNitrogenTargets`,
-which Nitrogen generates at the end of the file. The function adds these
-targets, in dependency order:
+`Package.swift` owns the standalone host targets. Nitrogen generates their
+bindings from specs configured with `"environment": "bare"`:
 
 - `ReactNitroRendererCxx`: `nitrogen/generated/shared/c++`.
-- `ReactNitroRendererAppleCxx`: the generated C++ bridge declarations and the public autolinking header.
+- `ReactNitroRendererAppleCxx`: the generated C++ bridge declarations.
 - `ReactNitroRenderer`: handwritten Swift and `nitrogen/generated/ios/swift`.
-- `ReactNitroRendererSwiftBridge`: `nitrogen/generated/ios/c++`, the generated bridge implementation, and `ReactNitroRendererAutolinking.cpp`.
+- `ReactNitroRendererSwiftBridge`: `nitrogen/generated/ios/c++`, the generated bridge implementation, and the public autolinking API.
 
 The `ReactNitroRenderer` product includes both the Swift module and its C++ wrappers.
-Generated Swift imports `ReactNitroRendererAppleCxx` explicitly. Keep changes to
-generated code, including the generated section of `Package.swift`, in
-Nitrogen's templates and regenerate with `bun run specs`.
+Generated Swift imports `ReactNitroRendererAppleCxx` explicitly. Regenerate
+bindings with `bun run specs` after changing specs or updating Nitrogen.
 
 Register the generated HybridObject classes before using their JavaScript classes:
 
 ```cpp
-#include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
+#include <ReactNitroRenderer/ReactNitroRendererAutolinking.hpp>
 
 margelo::nitro::renderer::registerHybridClasses();
 ```

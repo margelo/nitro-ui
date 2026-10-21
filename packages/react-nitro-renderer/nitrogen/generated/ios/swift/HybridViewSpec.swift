@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridViewSpec``
 public protocol HybridViewSpec_protocol: HybridObject, View {
+  // Constructor
+  init() throws
+
   // Properties
   var parent: (any HybridViewSpec)? { get }
   var yogaNodePtr: Double { get }
@@ -37,6 +40,12 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
   func setGestureRecognizers(gestureRecognizers: [(any HybridGestureRecognizerSpec)]?) throws -> Void
   func animate(duration: Double, curve: AnimationCurve, animations: any Callback<(), Void>) throws -> (any HybridAnimatorSpec)
   func animateSpring(duration: Double, dampingRatio: Double, animations: any Callback<(), Void>) throws -> (any HybridAnimatorSpec)
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridViewSpec_protocol {
@@ -49,7 +58,8 @@ public extension HybridViewSpec_protocol {
 /// See ``HybridViewSpec``
 open class HybridViewSpec_base {
   private weak var cxxWrapper: HybridViewSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   open func getCxxWrapper() -> HybridViewSpec_cxx {
   #if DEBUG
     guard self is any HybridViewSpec else {

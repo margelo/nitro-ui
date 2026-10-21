@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridAnimatorSpec``
 public protocol HybridAnimatorSpec_protocol: HybridObject {
+  // Constructor
+
+
   // Properties
 
 
@@ -16,6 +19,12 @@ public protocol HybridAnimatorSpec_protocol: HybridObject {
   func startAnimation(afterDelay: Double?) throws -> Void
   func pauseAnimation() throws -> Void
   func stopAnimation(withoutFinishing: Bool?) throws -> Void
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridAnimatorSpec_protocol {
@@ -28,7 +37,8 @@ public extension HybridAnimatorSpec_protocol {
 /// See ``HybridAnimatorSpec``
 open class HybridAnimatorSpec_base {
   private weak var cxxWrapper: HybridAnimatorSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridAnimatorSpec_cxx {
   #if DEBUG
     guard self is any HybridAnimatorSpec else {

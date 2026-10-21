@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridAnimatorSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -20,11 +20,7 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  void HybridAnimatorSpecSwift::startAnimation(const std::optional<double>& afterDelay) {
-    startAnimation_Swift(SwiftConverter<std::optional<double>, swift::Optional<double>>::toSwift(afterDelay));
-  }
-
-  void HybridAnimatorSpecSwift::startAnimation_Swift(const swift::Optional<double>& afterDelay) {
+  void HybridAnimatorSpecSwift::startAnimation(const swift::Optional<double>& afterDelay) {
     auto __result = _swiftPart.startAnimation(afterDelay);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -32,21 +28,13 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridAnimatorSpecSwift::pauseAnimation() {
-    pauseAnimation_Swift();
-  }
-
-  void HybridAnimatorSpecSwift::pauseAnimation_Swift() {
     auto __result = _swiftPart.pauseAnimation();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
   }
 
-  void HybridAnimatorSpecSwift::stopAnimation(const std::optional<bool>& withoutFinishing) {
-    stopAnimation_Swift(SwiftConverter<std::optional<bool>, swift::Optional<bool>>::toSwift(withoutFinishing));
-  }
-
-  void HybridAnimatorSpecSwift::stopAnimation_Swift(const swift::Optional<bool>& withoutFinishing) {
+  void HybridAnimatorSpecSwift::stopAnimation(const swift::Optional<bool>& withoutFinishing) {
     auto __result = _swiftPart.stopAnimation(withoutFinishing);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -55,9 +43,9 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridAnimatorSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("startAnimation", &HybridAnimatorSpecSwift::startAnimation_Swift);
-      clazz.registerHybridMethod("pauseAnimation", &HybridAnimatorSpecSwift::pauseAnimation_Swift);
-      clazz.registerHybridMethod("stopAnimation", &HybridAnimatorSpecSwift::stopAnimation_Swift);
+      clazz.registerHybridMethod("startAnimation", &HybridAnimatorSpecSwift::startAnimation);
+      clazz.registerHybridMethod("pauseAnimation", &HybridAnimatorSpecSwift::pauseAnimation);
+      clazz.registerHybridMethod("stopAnimation", &HybridAnimatorSpecSwift::stopAnimation);
     });
     return hybridClass;
   }

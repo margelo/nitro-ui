@@ -4,9 +4,9 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import CxxStdlib
-public import ReactNitroNetworkingAppleCxx
+internal import ReactNitroNetworkingAppleCxx
 
 /**
  * A class implementation that bridges HybridNetworkingSpec over to C++.
@@ -16,7 +16,7 @@ public import ReactNitroNetworkingAppleCxx
 public final class HybridNetworkingSpec_cxx {
   /**
    * The Swift <> C++ bridge's namespace (`margelo::nitro::networking::swift_bridge`)
-   * from `ReactNitroNetworking-Swift-Cxx-Bridge.hpp`.
+   * from `ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAppleCxx.h`.
    * This contains specialized C++ templates, and C++ helper functions that can be accessed from Swift.
    */
   public typealias bridge = margelo.nitro.networking.swift_bridge
@@ -29,7 +29,7 @@ public final class HybridNetworkingSpec_cxx {
   /**
    * Holds a weak pointer to the C++ class that wraps the Swift class.
    */
-  private var __cxxPart: bridge.std__weak_ptr_HybridNetworkingSpec_ = .init()
+  private var __cxxPart: bridge.std__weak_ptr_margelo__nitro__networking__HybridNetworkingSpec_ = .init()
 
   /**
    * Create a new `HybridNetworkingSpec_cxx` that wraps the given `HybridNetworkingSpec`.
@@ -69,24 +69,25 @@ public final class HybridNetworkingSpec_cxx {
 
   /**
    * Gets (or creates) the C++ part of this Hybrid Object.
-   * The C++ part is a `std::shared_ptr<HybridNetworkingSpec>`.
+   * This handle keeps the original native object alive.
    */
-  public func getCxxPart() -> bridge.std__shared_ptr_HybridNetworkingSpec_ {
+  public func getCxxPart() -> bridge.std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_ {
     let cached = __cxxPart.lock()
     if cached.use_count() > 0 {
       return cached
     }
-    let value = bridge.create_std__shared_ptr_HybridNetworkingSpec_(self.toUnsafe())
-    __cxxPart = bridge.weakify_std__shared_ptr_HybridNetworkingSpec_(value)
+    let value = bridge.create_std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_(self.toUnsafe())
+    __cxxPart = bridge.weakify_std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_(value)
     return value
   }
+
 
 
   // A static borrowing accessor lets C++ pass a const reference without copying it.
   // TODO: Remove this adapter and call the instance method directly once
   // https://github.com/swiftlang/swift/pull/92862 is merged and supported by our Swift toolchain.
   @_spi(NitroCxx)
-  public static func getCxxPart(_ value: borrowing HybridNetworkingSpec_cxx) -> bridge.std__shared_ptr_HybridNetworkingSpec_ {
+  public static func getCxxPart(_ value: borrowing HybridNetworkingSpec_cxx) -> bridge.std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_ {
     return value.getCxxPart()
   }
 
@@ -130,12 +131,12 @@ public final class HybridNetworkingSpec_cxx {
 
   // Static methods
 
-  public class func fetch(url: String) -> bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_ {
+  public class func fetch(url: String) -> bridge.Result_Promise___ReactNitroNetworking__HybridResponseSpec_cxx_ {
     do {
       let value = try HybridNetworking.fetch(url: url)
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())
+      return bridge.Result_Promise___ReactNitroNetworking__HybridResponseSpec_cxx_.withValue(value.toCpp())
     } catch {
-      return bridge.Result_Promise_ReactNitroNetworking__HybridResponseSpec_cxx_.withError(error.toCpp())
+      return bridge.Result_Promise___ReactNitroNetworking__HybridResponseSpec_cxx_.withError(error.toCpp())
     }
   }
 }

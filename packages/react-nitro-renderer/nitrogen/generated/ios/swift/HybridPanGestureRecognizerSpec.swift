@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridPanGestureRecognizerSpec``
 public protocol HybridPanGestureRecognizerSpec_protocol: HybridObject, HybridGestureRecognizerSpec_protocol {
+  // Constructor
+  init() throws
+
   // Properties
   var maximumNumberOfTouches: Double { get set }
   var minimumNumberOfTouches: Double { get set }
@@ -17,6 +20,12 @@ public protocol HybridPanGestureRecognizerSpec_protocol: HybridObject, HybridGes
   // Methods
   func translation(inParent: (any HybridViewSpec)) throws -> Point
   func velocity(inParent: (any HybridViewSpec)) throws -> Point
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridPanGestureRecognizerSpec_protocol {
@@ -29,7 +38,9 @@ public extension HybridPanGestureRecognizerSpec_protocol {
 /// See ``HybridPanGestureRecognizerSpec``
 open class HybridPanGestureRecognizerSpec_base: HybridGestureRecognizerSpec_base {
   private weak var cxxWrapper: HybridPanGestureRecognizerSpec_cxx? = nil
-  public override init() { super.init() }
+  public override init() throws {
+    try super.init()
+  }
   public final override func getCxxWrapper() -> HybridPanGestureRecognizerSpec_cxx {
   #if DEBUG
     guard self is any HybridPanGestureRecognizerSpec else {

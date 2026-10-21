@@ -10,10 +10,11 @@
     "build": "bun run --filter './packages/*' --if-present build",
     "typecheck": "bun run --filter './packages/*' --filter './apps/*' --if-present typecheck",
     "dev": "bun run packages/bundler/src/dev.ts \"apps/React Nitro Example/index.ts\"",
-    "specs": "bun run --filter './packages/nitrogen' build && bun run --filter './packages/*' --if-present specs"
+    "specs": "bun run --filter './packages/*' --if-present specs"
   },
   "devDependencies": {
     "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+    "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
     "typescript": "7.0.2"
   }
 }

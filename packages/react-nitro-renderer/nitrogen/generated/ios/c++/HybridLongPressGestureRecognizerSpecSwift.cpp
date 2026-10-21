@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridLongPressGestureRecognizerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -19,87 +19,42 @@ namespace margelo::nitro::renderer {
   // Properties
 
   double HybridLongPressGestureRecognizerSpecSwift::getMinimumPressDuration() {
-    auto __result = getMinimumPressDuration_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridLongPressGestureRecognizerSpecSwift::getMinimumPressDuration_Swift() {
     return _swiftPart.getMinimumPressDuration();
   }
 
   void HybridLongPressGestureRecognizerSpecSwift::setMinimumPressDuration(double minimumPressDuration) {
-    setMinimumPressDuration_Swift(SwiftConverter<double, double>::toSwift(minimumPressDuration));
-  }
-
-  void HybridLongPressGestureRecognizerSpecSwift::setMinimumPressDuration_Swift(double minimumPressDuration) {
     return _swiftPart.setMinimumPressDuration(minimumPressDuration);
   }
 
   double HybridLongPressGestureRecognizerSpecSwift::getAllowableMovement() {
-    auto __result = getAllowableMovement_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridLongPressGestureRecognizerSpecSwift::getAllowableMovement_Swift() {
     return _swiftPart.getAllowableMovement();
   }
 
   void HybridLongPressGestureRecognizerSpecSwift::setAllowableMovement(double allowableMovement) {
-    setAllowableMovement_Swift(SwiftConverter<double, double>::toSwift(allowableMovement));
-  }
-
-  void HybridLongPressGestureRecognizerSpecSwift::setAllowableMovement_Swift(double allowableMovement) {
     return _swiftPart.setAllowableMovement(allowableMovement);
   }
 
   double HybridLongPressGestureRecognizerSpecSwift::getNumberOfTapsRequired() {
-    auto __result = getNumberOfTapsRequired_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridLongPressGestureRecognizerSpecSwift::getNumberOfTapsRequired_Swift() {
     return _swiftPart.getNumberOfTapsRequired();
   }
 
   void HybridLongPressGestureRecognizerSpecSwift::setNumberOfTapsRequired(double numberOfTapsRequired) {
-    setNumberOfTapsRequired_Swift(SwiftConverter<double, double>::toSwift(numberOfTapsRequired));
-  }
-
-  void HybridLongPressGestureRecognizerSpecSwift::setNumberOfTapsRequired_Swift(double numberOfTapsRequired) {
     return _swiftPart.setNumberOfTapsRequired(numberOfTapsRequired);
   }
 
   double HybridLongPressGestureRecognizerSpecSwift::getNumberOfTouchesRequired() {
-    auto __result = getNumberOfTouchesRequired_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridLongPressGestureRecognizerSpecSwift::getNumberOfTouchesRequired_Swift() {
     return _swiftPart.getNumberOfTouchesRequired();
   }
 
   void HybridLongPressGestureRecognizerSpecSwift::setNumberOfTouchesRequired(double numberOfTouchesRequired) {
-    setNumberOfTouchesRequired_Swift(SwiftConverter<double, double>::toSwift(numberOfTouchesRequired));
-  }
-
-  void HybridLongPressGestureRecognizerSpecSwift::setNumberOfTouchesRequired_Swift(double numberOfTouchesRequired) {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
-  std::optional<Callback<void(const std::shared_ptr<HybridLongPressGestureRecognizerSpec>& /* recognizer */)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress() {
-    auto __result = getOnLongPress_Swift();
-    return SwiftConverter<std::optional<Callback<void(const std::shared_ptr<margelo::nitro::renderer::HybridLongPressGestureRecognizerSpec>& /* recognizer */)>>, swift::Optional<Callback<void(const ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>>>::fromSwift(__result);
-  }
-
-  swift::Optional<Callback<void(const ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress_Swift() {
+  swift::Optional<Callback<void(const ::ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress() {
     return _swiftPart.getOnLongPress();
   }
 
-  void HybridLongPressGestureRecognizerSpecSwift::setOnLongPress(const std::optional<Callback<void(const std::shared_ptr<HybridLongPressGestureRecognizerSpec>& /* recognizer */)>>& onLongPress) {
-    setOnLongPress_Swift(SwiftConverter<std::optional<Callback<void(const std::shared_ptr<margelo::nitro::renderer::HybridLongPressGestureRecognizerSpec>& /* recognizer */)>>, swift::Optional<Callback<void(const ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>>>::toSwift(onLongPress));
-  }
-
-  void HybridLongPressGestureRecognizerSpecSwift::setOnLongPress_Swift(const swift::Optional<Callback<void(const ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>>& onLongPress) {
+  void HybridLongPressGestureRecognizerSpecSwift::setOnLongPress(const swift::Optional<Callback<void(const ::ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>>& onLongPress) {
     return _swiftPart.setOnLongPress(onLongPress);
   }
 
@@ -107,32 +62,22 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  std::shared_ptr<HybridLongPressGestureRecognizerSpec> HybridLongPressGestureRecognizerSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLongPressGestureRecognizerSpec>, ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx HybridLongPressGestureRecognizerSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx::constructor();
+  ::ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx HybridLongPressGestureRecognizerSpecSwift::constructor() {
+    auto __result = ::ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroRenderer::HybridLongPressGestureRecognizerSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridLongPressGestureRecognizerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("minimumPressDuration", &HybridLongPressGestureRecognizerSpecSwift::getMinimumPressDuration_Swift);
-      clazz.registerHybridSetter("minimumPressDuration", &HybridLongPressGestureRecognizerSpecSwift::setMinimumPressDuration_Swift);
-      clazz.registerHybridGetter("allowableMovement", &HybridLongPressGestureRecognizerSpecSwift::getAllowableMovement_Swift);
-      clazz.registerHybridSetter("allowableMovement", &HybridLongPressGestureRecognizerSpecSwift::setAllowableMovement_Swift);
-      clazz.registerHybridGetter("numberOfTapsRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTapsRequired_Swift);
-      clazz.registerHybridSetter("numberOfTapsRequired", &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTapsRequired_Swift);
-      clazz.registerHybridGetter("numberOfTouchesRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTouchesRequired_Swift);
-      clazz.registerHybridSetter("numberOfTouchesRequired", &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTouchesRequired_Swift);
-      clazz.registerHybridGetter("onLongPress", &HybridLongPressGestureRecognizerSpecSwift::getOnLongPress_Swift);
-      clazz.registerHybridSetter("onLongPress", &HybridLongPressGestureRecognizerSpecSwift::setOnLongPress_Swift);
-      clazz.registerHybridConstructor(&HybridLongPressGestureRecognizerSpecSwift::constructor_Swift);
+      clazz.registerHybridProperty("minimumPressDuration", &HybridLongPressGestureRecognizerSpecSwift::getMinimumPressDuration, &HybridLongPressGestureRecognizerSpecSwift::setMinimumPressDuration);
+      clazz.registerHybridProperty("allowableMovement", &HybridLongPressGestureRecognizerSpecSwift::getAllowableMovement, &HybridLongPressGestureRecognizerSpecSwift::setAllowableMovement);
+      clazz.registerHybridProperty("numberOfTapsRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTapsRequired, &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTapsRequired);
+      clazz.registerHybridProperty("numberOfTouchesRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTouchesRequired, &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTouchesRequired);
+      clazz.registerHybridProperty("onLongPress", &HybridLongPressGestureRecognizerSpecSwift::getOnLongPress, &HybridLongPressGestureRecognizerSpecSwift::setOnLongPress);
+      clazz.registerHybridConstructor(&HybridLongPressGestureRecognizerSpecSwift::constructor);
     });
     return hybridClass;
   }

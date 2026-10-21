@@ -1,4 +1,4 @@
-import { iOS, type AnyJSON, type HybridObject } from 'nitro-modules'
+import { iOS, type AnyJSON, type HybridObject } from 'nitro-core'
 import type { ResponseType } from '../ResponseType'
 
 export * from '#nitro/Response'

@@ -1,6 +1,6 @@
 #pragma once
 
-#include <NitroModulesCxx/Dispatcher.hpp>
+#include <NitroModules/Dispatcher.hpp>
 #include <cstddef>
 #include <memory>
 

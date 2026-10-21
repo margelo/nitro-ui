@@ -5,16 +5,25 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridAnimationFrameSchedulerSpec``
 public protocol HybridAnimationFrameSchedulerSpec_protocol: HybridObject {
+  // Constructor
+  init() throws
+
   // Properties
 
 
   // Methods
   func requestAnimationFrame(callback: any Callback<(/* timestamp */ Double), Void>) throws -> Double
   func cancelAnimationFrame(id: Double) throws -> Void
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridAnimationFrameSchedulerSpec_protocol {
@@ -27,7 +36,8 @@ public extension HybridAnimationFrameSchedulerSpec_protocol {
 /// See ``HybridAnimationFrameSchedulerSpec``
 open class HybridAnimationFrameSchedulerSpec_base {
   private weak var cxxWrapper: HybridAnimationFrameSchedulerSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridAnimationFrameSchedulerSpec_cxx {
   #if DEBUG
     guard self is any HybridAnimationFrameSchedulerSpec else {

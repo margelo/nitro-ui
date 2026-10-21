@@ -7,16 +7,16 @@
 
 #include "MappedFileBuffer.hpp"
 #include "ReactNitroDispatcher.hpp"
-#include <NitroModulesCxx/InstallNitro.hpp>
+#include <NitroModules/InstallNitro.hpp>
 #include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
 
 // This needs to be automated/code-generated
-#include <ReactNitroCoreAppleCxx/ReactNitroCoreAutolinking.hpp>
-#include <ReactNitroNetworkingAppleCxx/ReactNitroNetworkingAutolinking.hpp>
-#include <ReactNitroRendererAppleCxx/ReactNitroRendererAutolinking.hpp>
+#include <ReactNitroCore/ReactNitroCoreAutolinking.hpp>
+#include <ReactNitroNetworking/ReactNitroNetworkingAutolinking.hpp>
+#include <ReactNitroRenderer/ReactNitroRendererAutolinking.hpp>
 
 namespace margelo::nitro::runtime {
 

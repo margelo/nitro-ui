@@ -1,4 +1,4 @@
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 internal import yoga
 
@@ -9,7 +9,7 @@ final class HybridLabel: HybridLabelSpec {
   let yogaNode: YGNode
   var parentReference: (any HybridViewSpec)?
 
-  override init() {
+  override init() throws {
     let label = LabelView()
     view = label
     
@@ -39,7 +39,7 @@ final class HybridLabel: HybridLabelSpec {
 
       return YGSize(width: measuredWidth, height: measuredHeight)
     })
-    super.init()
+    try super.init()
   }
 
   func setFrame(frame: Frame) throws {

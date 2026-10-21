@@ -1,5 +1,5 @@
 internal import Foundation
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import QuartzCore
 
 #if os(macOS)

@@ -4,14 +4,24 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-#include "ReactNitroCore-Swift-Cxx-Umbrella.hpp"
-#include <NitroModulesCxx/Callback.hpp>
-#include "HybridAnimationFrameSchedulerSpecSwift.hpp"
-#include "HybridLoggerSpecSwift.hpp"
-#include "HybridPerformanceSpecSwift.hpp"
-#include "HybridTimersSpecSwift.hpp"
+#include <ReactNitroCore/private/ReactNitroCore-Swift-Cxx-Umbrella.hpp>
+#include <ReactNitroCore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
+#include <NitroModules/Callback.hpp>
+#include <ReactNitroCore/private/HybridLoggerSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridPerformanceSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridTimersSpecSwift.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
+  std__shared_ptr_margelo__nitro__core__HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_margelo__nitro__core__HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridAnimationFrameSchedulerSpecSwift>(::ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridAnimationFrameSchedulerSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridAnimationFrameSchedulerSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridAnimationFrameSchedulerSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept {
     try {
       callback.callSync(param0);
@@ -30,33 +40,33 @@ namespace margelo::nitro::core::swift_bridge {
     });
   }
 
-  std__shared_ptr_HybridAnimationFrameSchedulerSpec_ create_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::core::HybridAnimationFrameSchedulerSpecSwift>(ReactNitroCore::HybridAnimationFrameSchedulerSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_ create_std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridLoggerSpecSwift>(::ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_HybridAnimationFrameSchedulerSpec_(const std__shared_ptr_HybridAnimationFrameSchedulerSpec_& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridAnimationFrameSchedulerSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridAnimationFrameSchedulerSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
-  }
-
-  std__shared_ptr_HybridLoggerSpec_ create_std__shared_ptr_HybridLoggerSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::core::HybridLoggerSpecSwift>(ReactNitroCore::HybridLoggerSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_HybridLoggerSpec_(const std__shared_ptr_HybridLoggerSpec_& value) {
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_(const std::shared_ptr<HybridObject>& value) {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridLoggerSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridLoggerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
-  std__shared_ptr_HybridPerformanceSpec_ create_std__shared_ptr_HybridPerformanceSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::core::HybridPerformanceSpecSwift>(ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_ create_std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridPerformanceSpecSwift>(::ReactNitroCore::HybridPerformanceSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_HybridPerformanceSpec_(const std__shared_ptr_HybridPerformanceSpec_& value) {
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_(const std::shared_ptr<HybridObject>& value) {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridPerformanceSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridPerformanceSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__core__HybridTimersSpec_ create_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridTimersSpecSwift>(::ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridTimersSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridTimersSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
@@ -76,15 +86,5 @@ namespace margelo::nitro::core::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
-  }
-
-  std__shared_ptr_HybridTimersSpec_ create_std__shared_ptr_HybridTimersSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::core::HybridTimersSpecSwift>(ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_HybridTimersSpec_(const std__shared_ptr_HybridTimersSpec_& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridTimersSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridTimersSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
   }
 } // namespace margelo::nitro::core::swift_bridge

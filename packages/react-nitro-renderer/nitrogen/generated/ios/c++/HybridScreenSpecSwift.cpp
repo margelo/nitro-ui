@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridScreenSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -18,30 +18,15 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
-  Size HybridScreenSpecSwift::getSize() {
-    auto __result = getSize_Swift();
-    return SwiftConverter<margelo::nitro::renderer::Size, ReactNitroRenderer::Size>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::Size HybridScreenSpecSwift::getSize_Swift() {
+  ::ReactNitroRenderer::Size HybridScreenSpecSwift::getSize() {
     return _swiftPart.getSize();
   }
 
   double HybridScreenSpecSwift::getDisplayScale() {
-    auto __result = getDisplayScale_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridScreenSpecSwift::getDisplayScale_Swift() {
     return _swiftPart.getDisplayScale();
   }
 
   double HybridScreenSpecSwift::getBrightness() {
-    auto __result = getBrightness_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridScreenSpecSwift::getBrightness_Swift() {
     return _swiftPart.getBrightness();
   }
 
@@ -49,9 +34,9 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridScreenSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("size", &HybridScreenSpecSwift::getSize_Swift);
-      clazz.registerHybridGetter("displayScale", &HybridScreenSpecSwift::getDisplayScale_Swift);
-      clazz.registerHybridGetter("brightness", &HybridScreenSpecSwift::getBrightness_Swift);
+      clazz.registerHybridProperty("size", &HybridScreenSpecSwift::getSize);
+      clazz.registerHybridProperty("displayScale", &HybridScreenSpecSwift::getDisplayScale);
+      clazz.registerHybridProperty("brightness", &HybridScreenSpecSwift::getBrightness);
     });
     return hybridClass;
   }

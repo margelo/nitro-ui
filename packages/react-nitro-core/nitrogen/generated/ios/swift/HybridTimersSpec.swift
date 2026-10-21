@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridTimersSpec``
 public protocol HybridTimersSpec_protocol: HybridObject {
+  // Constructor
+  init() throws
+
   // Properties
 
 
@@ -17,6 +20,12 @@ public protocol HybridTimersSpec_protocol: HybridObject {
   func clearTimeout(id: Double) throws -> Void
   func setInterval(callback: any Callback<(), Void>, ms: Double) throws -> Double
   func clearInterval(id: Double) throws -> Void
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridTimersSpec_protocol {
@@ -29,7 +38,8 @@ public extension HybridTimersSpec_protocol {
 /// See ``HybridTimersSpec``
 open class HybridTimersSpec_base {
   private weak var cxxWrapper: HybridTimersSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridTimersSpec_cxx {
   #if DEBUG
     guard self is any HybridTimersSpec else {

@@ -5,12 +5,12 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
-public import ReactNitroNetworkingAppleCxx
+public import NitroModules
+internal import ReactNitroNetworkingAppleCxx
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct ListenerSubscription {
+public struct ListenerSubscription: Sendable {
   public let remove: any Callback<(), Void>
 
   public init(remove: any Callback<(), Void>) {

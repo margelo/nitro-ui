@@ -1,4 +1,4 @@
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 
 final class HybridScreen: HybridScreenSpec {
@@ -16,5 +16,7 @@ final class HybridScreen: HybridScreenSpec {
   
   init(screen: UIScreen) {
     self.screen = screen
+    // The generated base initializer is empty. Wrapping this UIKit object cannot fail.
+    try! super.init()
   }
 }

@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridResponseSpec``
 public protocol HybridResponseSpec_protocol: HybridObject {
+  // Constructor
+
+
   // Properties
   var headers: Dictionary<String, String> { get }
   var status: Double { get }
@@ -23,6 +26,12 @@ public protocol HybridResponseSpec_protocol: HybridObject {
   func arrayBuffer() throws -> any Promise<ArrayBuffer>
   func json() throws -> any Promise<AnyJSON>
   func text() throws -> any Promise<String>
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridResponseSpec_protocol {
@@ -35,7 +44,8 @@ public extension HybridResponseSpec_protocol {
 /// See ``HybridResponseSpec``
 open class HybridResponseSpec_base {
   private weak var cxxWrapper: HybridResponseSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridResponseSpec_cxx {
   #if DEBUG
     guard self is any HybridResponseSpec else {

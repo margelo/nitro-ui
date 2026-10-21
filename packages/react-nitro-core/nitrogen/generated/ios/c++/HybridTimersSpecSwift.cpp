@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridTimersSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroCore/private/HybridTimersSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::core {
@@ -21,11 +21,6 @@ namespace margelo::nitro::core {
   // Methods
 
   double HybridTimersSpecSwift::setTimeout(const Callback<void()>& callback, double ms) {
-    auto __result = setTimeout_Swift(SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(callback), SwiftConverter<double, double>::toSwift(ms));
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridTimersSpecSwift::setTimeout_Swift(const Callback<void()>& callback, double ms) {
     auto __result = _swiftPart.setTimeout(callback, ms);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -34,10 +29,6 @@ namespace margelo::nitro::core {
   }
 
   void HybridTimersSpecSwift::clearTimeout(double id) {
-    clearTimeout_Swift(SwiftConverter<double, double>::toSwift(id));
-  }
-
-  void HybridTimersSpecSwift::clearTimeout_Swift(double id) {
     auto __result = _swiftPart.clearTimeout(id);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -45,11 +36,6 @@ namespace margelo::nitro::core {
   }
 
   double HybridTimersSpecSwift::setInterval(const Callback<void()>& callback, double ms) {
-    auto __result = setInterval_Swift(SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(callback), SwiftConverter<double, double>::toSwift(ms));
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridTimersSpecSwift::setInterval_Swift(const Callback<void()>& callback, double ms) {
     auto __result = _swiftPart.setInterval(callback, ms);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -58,10 +44,6 @@ namespace margelo::nitro::core {
   }
 
   void HybridTimersSpecSwift::clearInterval(double id) {
-    clearInterval_Swift(SwiftConverter<double, double>::toSwift(id));
-  }
-
-  void HybridTimersSpecSwift::clearInterval_Swift(double id) {
     auto __result = _swiftPart.clearInterval(id);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -70,26 +52,21 @@ namespace margelo::nitro::core {
 
   // Constructor
 
-  std::shared_ptr<HybridTimersSpec> HybridTimersSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::core::HybridTimersSpec>, ReactNitroCore::HybridTimersSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroCore::HybridTimersSpec_cxx HybridTimersSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroCore::HybridTimersSpec_cxx::constructor();
+  ::ReactNitroCore::HybridTimersSpec_cxx HybridTimersSpecSwift::constructor() {
+    auto __result = ::ReactNitroCore::HybridTimersSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroCore::HybridTimersSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridTimersSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout_Swift);
-      clazz.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout_Swift);
-      clazz.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval_Swift);
-      clazz.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval_Swift);
-      clazz.registerHybridConstructor(&HybridTimersSpecSwift::constructor_Swift);
+      clazz.registerHybridMethod("setTimeout", &HybridTimersSpecSwift::setTimeout);
+      clazz.registerHybridMethod("clearTimeout", &HybridTimersSpecSwift::clearTimeout);
+      clazz.registerHybridMethod("setInterval", &HybridTimersSpecSwift::setInterval);
+      clazz.registerHybridMethod("clearInterval", &HybridTimersSpecSwift::clearInterval);
+      clazz.registerHybridConstructor(&HybridTimersSpecSwift::constructor);
     });
     return hybridClass;
   }

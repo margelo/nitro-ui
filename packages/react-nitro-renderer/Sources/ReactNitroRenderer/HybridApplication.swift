@@ -1,4 +1,4 @@
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {

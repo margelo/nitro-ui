@@ -1,4 +1,4 @@
-import { iOS } from "nitro-modules";
+import { iOS } from "nitro-core";
 import type { GestureRecognizer } from "./GestureRecognizer.nitro";
 
 export * from "#nitro/LongPressGestureRecognizer";

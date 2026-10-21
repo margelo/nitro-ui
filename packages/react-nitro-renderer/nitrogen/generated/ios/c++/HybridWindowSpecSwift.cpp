@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridWindowSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridWindowSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -18,22 +18,13 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
-  std::shared_ptr<HybridScreenSpec> HybridWindowSpecSwift::getScreen() {
-    auto __result = getScreen_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridScreenSpec>, ReactNitroRenderer::HybridScreenSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen_Swift() {
+  ::ReactNitroRenderer::HybridScreenSpec_cxx HybridWindowSpecSwift::getScreen() {
     return _swiftPart.getScreen();
   }
 
   // Methods
 
   void HybridWindowSpecSwift::makeKeyAndVisible() {
-    makeKeyAndVisible_Swift();
-  }
-
-  void HybridWindowSpecSwift::makeKeyAndVisible_Swift() {
     auto __result = _swiftPart.makeKeyAndVisible();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -42,24 +33,19 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  std::shared_ptr<HybridWindowSpec> HybridWindowSpecSwift::constructor(const std::shared_ptr<HybridWindowSceneSpec>& scene, const std::shared_ptr<HybridViewControllerSpec>& rootViewController) {
-    auto __result = constructor_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpec>, ReactNitroRenderer::HybridWindowSceneSpec_cxx>::toSwift(scene), SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::toSwift(rootViewController));
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridWindowSpec>, ReactNitroRenderer::HybridWindowSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridWindowSpec_cxx HybridWindowSpecSwift::constructor_Swift(const ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ReactNitroRenderer::HybridViewControllerSpec_cxx& rootViewController) {
-    auto __result = ReactNitroRenderer::HybridWindowSpec_cxx::constructor(scene, rootViewController);
+  ::ReactNitroRenderer::HybridWindowSpec_cxx HybridWindowSpecSwift::constructor(const ::ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& rootViewController) {
+    auto __result = ::ReactNitroRenderer::HybridWindowSpec_cxx::constructor(scene, rootViewController);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroRenderer::HybridWindowSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridWindowSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("screen", &HybridWindowSpecSwift::getScreen_Swift);
-      clazz.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible_Swift);
-      clazz.registerHybridConstructor(&HybridWindowSpecSwift::constructor_Swift);
+      clazz.registerHybridProperty("screen", &HybridWindowSpecSwift::getScreen);
+      clazz.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible);
+      clazz.registerHybridConstructor(&HybridWindowSpecSwift::constructor);
     });
     return hybridClass;
   }

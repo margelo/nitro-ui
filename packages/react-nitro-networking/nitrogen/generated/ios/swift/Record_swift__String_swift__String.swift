@@ -5,7 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import CxxStdlib
 
 @_expose(Cxx)

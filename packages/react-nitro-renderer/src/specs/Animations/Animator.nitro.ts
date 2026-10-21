@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from "nitro-modules";
+import { iOS, type HybridObject } from "nitro-core";
 
 export * from "#nitro/Animator";
 

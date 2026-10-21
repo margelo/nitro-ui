@@ -6,7 +6,7 @@
 //
 
 public import UIKit
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import yoga
 
 public protocol View: AnyObject {

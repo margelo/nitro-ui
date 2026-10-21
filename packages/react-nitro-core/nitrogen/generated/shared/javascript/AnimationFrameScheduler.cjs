@@ -5,22 +5,15 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-const { NitroModules } = require('nitro-modules')
+const { NitroModules } = require('nitro-core')
 
-// Copies of this getter, e.g. from Babel's interop helpers, share the cached class.
 let hybridClass
 
 module.exports = {
   get AnimationFrameScheduler() {
     if (hybridClass === undefined) {
-      hybridClass = NitroModules.getHybridClass('AnimationFrameScheduler')
+      hybridClass = NitroModules.getHybridClass('core.AnimationFrameScheduler')
     }
-    Object.defineProperty(module.exports, 'AnimationFrameScheduler', {
-      value: hybridClass,
-      enumerable: true,
-      writable: false,
-      configurable: true,
-    })
     return hybridClass
   },
 }

@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
 import type { ListenerSubscription } from '../ListenerSubscription'
 
 export * from '#nitro/WebSocket'

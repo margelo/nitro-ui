@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridWebSocketSpec``
 public protocol HybridWebSocketSpec_protocol: HybridObject {
+  // Constructor
+  init(url: String) throws
+
   // Properties
 
 
@@ -19,6 +22,12 @@ public protocol HybridWebSocketSpec_protocol: HybridObject {
   func addOnMessageReceivedListener(listener: any Callback<(/* data */ Variant_ArrayBuffer_String), Void>) throws -> ListenerSubscription
   func addOnClosedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
   func addOnErrorListener(listener: any Callback<(/* error */ any Error), Void>) throws -> ListenerSubscription
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridWebSocketSpec_protocol {
@@ -31,7 +40,8 @@ public extension HybridWebSocketSpec_protocol {
 /// See ``HybridWebSocketSpec``
 open class HybridWebSocketSpec_base {
   private weak var cxxWrapper: HybridWebSocketSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridWebSocketSpec_cxx {
   #if DEBUG
     guard self is any HybridWebSocketSpec else {

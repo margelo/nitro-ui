@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
 import type { Screen } from './Screen.nitro'
 import type { ViewController } from './ViewController.nitro'
 import type { WindowScene } from './WindowScene.nitro'

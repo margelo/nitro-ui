@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridGestureRecognizerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -19,37 +19,18 @@ namespace margelo::nitro::renderer {
   // Properties
 
   double HybridGestureRecognizerSpecSwift::getNumberOfTouches() {
-    auto __result = getNumberOfTouches_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridGestureRecognizerSpecSwift::getNumberOfTouches_Swift() {
     return _swiftPart.getNumberOfTouches();
   }
 
   bool HybridGestureRecognizerSpecSwift::getIsEnabled() {
-    auto __result = getIsEnabled_Swift();
-    return SwiftConverter<bool, bool>::fromSwift(__result);
-  }
-
-  bool HybridGestureRecognizerSpecSwift::getIsEnabled_Swift() {
     return _swiftPart.getIsEnabled();
   }
 
   void HybridGestureRecognizerSpecSwift::setIsEnabled(bool isEnabled) {
-    setIsEnabled_Swift(SwiftConverter<bool, bool>::toSwift(isEnabled));
-  }
-
-  void HybridGestureRecognizerSpecSwift::setIsEnabled_Swift(bool isEnabled) {
     return _swiftPart.setIsEnabled(isEnabled);
   }
 
-  GestureRecognizerState HybridGestureRecognizerSpecSwift::getState() {
-    auto __result = getState_Swift();
-    return SwiftConverter<margelo::nitro::renderer::GestureRecognizerState, ReactNitroRenderer::GestureRecognizerState>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::GestureRecognizerState HybridGestureRecognizerSpecSwift::getState_Swift() {
+  ::ReactNitroRenderer::GestureRecognizerState HybridGestureRecognizerSpecSwift::getState() {
     return _swiftPart.getState();
   }
 
@@ -57,10 +38,9 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridGestureRecognizerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("numberOfTouches", &HybridGestureRecognizerSpecSwift::getNumberOfTouches_Swift);
-      clazz.registerHybridGetter("isEnabled", &HybridGestureRecognizerSpecSwift::getIsEnabled_Swift);
-      clazz.registerHybridSetter("isEnabled", &HybridGestureRecognizerSpecSwift::setIsEnabled_Swift);
-      clazz.registerHybridGetter("state", &HybridGestureRecognizerSpecSwift::getState_Swift);
+      clazz.registerHybridProperty("numberOfTouches", &HybridGestureRecognizerSpecSwift::getNumberOfTouches);
+      clazz.registerHybridProperty("isEnabled", &HybridGestureRecognizerSpecSwift::getIsEnabled, &HybridGestureRecognizerSpecSwift::setIsEnabled);
+      clazz.registerHybridProperty("state", &HybridGestureRecognizerSpecSwift::getState);
     });
     return hybridClass;
   }

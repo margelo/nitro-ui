@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridLabelSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -18,20 +18,11 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
-  std::optional<std::string> HybridLabelSpecSwift::getText() {
-    auto __result = getText_Swift();
-    return SwiftConverter<std::optional<std::string>, swift::Optional<swift::String>>::fromSwift(__result);
-  }
-
-  swift::Optional<swift::String> HybridLabelSpecSwift::getText_Swift() {
+  swift::Optional<swift::String> HybridLabelSpecSwift::getText() {
     return _swiftPart.getText();
   }
 
-  void HybridLabelSpecSwift::setText(const std::optional<std::string>& text) {
-    setText_Swift(SwiftConverter<std::optional<std::string>, swift::Optional<swift::String>>::toSwift(text));
-  }
-
-  void HybridLabelSpecSwift::setText_Swift(const swift::Optional<swift::String>& text) {
+  void HybridLabelSpecSwift::setText(const swift::Optional<swift::String>& text) {
     return _swiftPart.setText(text);
   }
 
@@ -39,24 +30,18 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  std::shared_ptr<HybridLabelSpec> HybridLabelSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridLabelSpec>, ReactNitroRenderer::HybridLabelSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridLabelSpec_cxx HybridLabelSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroRenderer::HybridLabelSpec_cxx::constructor();
+  ::ReactNitroRenderer::HybridLabelSpec_cxx HybridLabelSpecSwift::constructor() {
+    auto __result = ::ReactNitroRenderer::HybridLabelSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroRenderer::HybridLabelSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("text", &HybridLabelSpecSwift::getText_Swift);
-      clazz.registerHybridSetter("text", &HybridLabelSpecSwift::setText_Swift);
-      clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor_Swift);
+      clazz.registerHybridProperty("text", &HybridLabelSpecSwift::getText, &HybridLabelSpecSwift::setText);
+      clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;
   }

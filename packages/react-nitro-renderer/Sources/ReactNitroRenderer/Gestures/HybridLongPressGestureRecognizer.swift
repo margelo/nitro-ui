@@ -1,12 +1,12 @@
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 
-class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSpec, HybridGestureRecognizer {
+final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UILongPressGestureRecognizer = UILongPressGestureRecognizer()
   var onLongPress: any Callback<any HybridLongPressGestureRecognizerSpec, Void>?
 
-  override init() {
-    super.init()
+  override init() throws {
+    try super.init()
     let action = #selector(handleLongPress(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }

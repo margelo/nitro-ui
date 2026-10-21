@@ -5,42 +5,42 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "ReactNitroRendererAutolinking.hpp"
-#include <NitroModulesCxx/HybridClassRegistry.hpp>
+#include <ReactNitroRenderer/ReactNitroRendererAutolinking.hpp>
+#include <NitroModules/HybridClassRegistry.hpp>
 
-#include "HybridAnimatorSpecSwift.hpp"
-#include "HybridApplicationSpecSwift.hpp"
-#include "HybridGestureRecognizerSpecSwift.hpp"
-#include "HybridLongPressGestureRecognizerSpecSwift.hpp"
-#include "HybridPanGestureRecognizerSpecSwift.hpp"
-#include "HybridTapGestureRecognizerSpecSwift.hpp"
-#include "HybridLabelSpecSwift.hpp"
-#include "HybridScreenSpecSwift.hpp"
-#include "HybridScrollViewSpecSwift.hpp"
-#include "HybridScrollViewContentSpecSwift.hpp"
-#include "HybridViewSpecSwift.hpp"
-#include "HybridViewControllerSpecSwift.hpp"
-#include "HybridWindowSpecSwift.hpp"
-#include "HybridWindowSceneSpecSwift.hpp"
+#include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridApplicationSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridViewSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridViewControllerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridWindowSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridWindowSceneSpecSwift.hpp>
 
 namespace margelo::nitro::renderer {
   void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::renderer;
 
-    HybridClassRegistry::registerHybridClass(HybridAnimatorSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridApplicationSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridGestureRecognizerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridLongPressGestureRecognizerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridPanGestureRecognizerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridTapGestureRecognizerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridLabelSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridScreenSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridScrollViewSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridScrollViewContentSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridViewSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridViewControllerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridWindowSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridWindowSceneSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Animator", HybridAnimatorSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Application", HybridApplicationSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.GestureRecognizer", HybridGestureRecognizerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", HybridLongPressGestureRecognizerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", HybridPanGestureRecognizerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", HybridTapGestureRecognizerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Label", HybridLabelSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Screen", HybridScreenSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ScrollView", HybridScrollViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", HybridScrollViewContentSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.View", HybridViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ViewController", HybridViewControllerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Window", HybridWindowSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.WindowScene", HybridWindowSceneSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::renderer

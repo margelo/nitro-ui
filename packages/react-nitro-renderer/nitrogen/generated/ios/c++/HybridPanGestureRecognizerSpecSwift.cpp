@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridPanGestureRecognizerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -19,65 +19,33 @@ namespace margelo::nitro::renderer {
   // Properties
 
   double HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches() {
-    auto __result = getMaximumNumberOfTouches_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches_Swift() {
     return _swiftPart.getMaximumNumberOfTouches();
   }
 
   void HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches(double maximumNumberOfTouches) {
-    setMaximumNumberOfTouches_Swift(SwiftConverter<double, double>::toSwift(maximumNumberOfTouches));
-  }
-
-  void HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches_Swift(double maximumNumberOfTouches) {
     return _swiftPart.setMaximumNumberOfTouches(maximumNumberOfTouches);
   }
 
   double HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches() {
-    auto __result = getMinimumNumberOfTouches_Swift();
-    return SwiftConverter<double, double>::fromSwift(__result);
-  }
-
-  double HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches_Swift() {
     return _swiftPart.getMinimumNumberOfTouches();
   }
 
   void HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches(double minimumNumberOfTouches) {
-    setMinimumNumberOfTouches_Swift(SwiftConverter<double, double>::toSwift(minimumNumberOfTouches));
-  }
-
-  void HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches_Swift(double minimumNumberOfTouches) {
     return _swiftPart.setMinimumNumberOfTouches(minimumNumberOfTouches);
   }
 
-  std::optional<Callback<void(const std::shared_ptr<HybridPanGestureRecognizerSpec>& /* recognizer */)>> HybridPanGestureRecognizerSpecSwift::getOnPan() {
-    auto __result = getOnPan_Swift();
-    return SwiftConverter<std::optional<Callback<void(const std::shared_ptr<margelo::nitro::renderer::HybridPanGestureRecognizerSpec>& /* recognizer */)>>, swift::Optional<Callback<void(const ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>>>::fromSwift(__result);
-  }
-
-  swift::Optional<Callback<void(const ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>> HybridPanGestureRecognizerSpecSwift::getOnPan_Swift() {
+  swift::Optional<Callback<void(const ::ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>> HybridPanGestureRecognizerSpecSwift::getOnPan() {
     return _swiftPart.getOnPan();
   }
 
-  void HybridPanGestureRecognizerSpecSwift::setOnPan(const std::optional<Callback<void(const std::shared_ptr<HybridPanGestureRecognizerSpec>& /* recognizer */)>>& onPan) {
-    setOnPan_Swift(SwiftConverter<std::optional<Callback<void(const std::shared_ptr<margelo::nitro::renderer::HybridPanGestureRecognizerSpec>& /* recognizer */)>>, swift::Optional<Callback<void(const ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>>>::toSwift(onPan));
-  }
-
-  void HybridPanGestureRecognizerSpecSwift::setOnPan_Swift(const swift::Optional<Callback<void(const ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>>& onPan) {
+  void HybridPanGestureRecognizerSpecSwift::setOnPan(const swift::Optional<Callback<void(const ::ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx&)>>& onPan) {
     return _swiftPart.setOnPan(onPan);
   }
 
   // Methods
 
-  Point HybridPanGestureRecognizerSpecSwift::translation(const std::shared_ptr<HybridViewSpec>& inParent) {
-    auto __result = translation_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(inParent));
-    return SwiftConverter<margelo::nitro::renderer::Point, ReactNitroRenderer::Point>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::Point HybridPanGestureRecognizerSpecSwift::translation_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& inParent) {
-    auto __result = withSwiftResult<ReactNitroRenderer::Point>([&](void* __outResult) {
+  ::ReactNitroRenderer::Point HybridPanGestureRecognizerSpecSwift::translation(const ::ReactNitroRenderer::HybridViewSpec_cxx& inParent) {
+    auto __result = withSwiftResult<::ReactNitroRenderer::Point>([&](void* __outResult) {
       return _swiftPart.translation(inParent, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
@@ -86,13 +54,8 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
-  Point HybridPanGestureRecognizerSpecSwift::velocity(const std::shared_ptr<HybridViewSpec>& inParent) {
-    auto __result = velocity_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::toSwift(inParent));
-    return SwiftConverter<margelo::nitro::renderer::Point, ReactNitroRenderer::Point>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::Point HybridPanGestureRecognizerSpecSwift::velocity_Swift(const ReactNitroRenderer::HybridViewSpec_cxx& inParent) {
-    auto __result = withSwiftResult<ReactNitroRenderer::Point>([&](void* __outResult) {
+  ::ReactNitroRenderer::Point HybridPanGestureRecognizerSpecSwift::velocity(const ::ReactNitroRenderer::HybridViewSpec_cxx& inParent) {
+    auto __result = withSwiftResult<::ReactNitroRenderer::Point>([&](void* __outResult) {
       return _swiftPart.velocity(inParent, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
@@ -103,30 +66,22 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  std::shared_ptr<HybridPanGestureRecognizerSpec> HybridPanGestureRecognizerSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridPanGestureRecognizerSpec>, ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx HybridPanGestureRecognizerSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx::constructor();
+  ::ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx HybridPanGestureRecognizerSpecSwift::constructor() {
+    auto __result = ::ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroRenderer::HybridPanGestureRecognizerSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridPanGestureRecognizerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("maximumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches_Swift);
-      clazz.registerHybridSetter("maximumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches_Swift);
-      clazz.registerHybridGetter("minimumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches_Swift);
-      clazz.registerHybridSetter("minimumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches_Swift);
-      clazz.registerHybridGetter("onPan", &HybridPanGestureRecognizerSpecSwift::getOnPan_Swift);
-      clazz.registerHybridSetter("onPan", &HybridPanGestureRecognizerSpecSwift::setOnPan_Swift);
-      clazz.registerHybridMethod("translation", &HybridPanGestureRecognizerSpecSwift::translation_Swift);
-      clazz.registerHybridMethod("velocity", &HybridPanGestureRecognizerSpecSwift::velocity_Swift);
-      clazz.registerHybridConstructor(&HybridPanGestureRecognizerSpecSwift::constructor_Swift);
+      clazz.registerHybridProperty("maximumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches);
+      clazz.registerHybridProperty("minimumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches);
+      clazz.registerHybridProperty("onPan", &HybridPanGestureRecognizerSpecSwift::getOnPan, &HybridPanGestureRecognizerSpecSwift::setOnPan);
+      clazz.registerHybridMethod("translation", &HybridPanGestureRecognizerSpecSwift::translation);
+      clazz.registerHybridMethod("velocity", &HybridPanGestureRecognizerSpecSwift::velocity);
+      clazz.registerHybridConstructor(&HybridPanGestureRecognizerSpecSwift::constructor);
     });
     return hybridClass;
   }

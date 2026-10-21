@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
 import type { Window } from './Window.nitro'
 
 export * from '#nitro/WindowScene'

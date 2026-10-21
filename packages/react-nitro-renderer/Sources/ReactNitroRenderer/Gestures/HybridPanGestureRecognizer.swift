@@ -5,15 +5,15 @@
 //  Created by Hanno Gödecke on 20.10.2026.
 //
 
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 
-class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
+final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UIPanGestureRecognizer = UIPanGestureRecognizer()
   var onPan: any Callback<any HybridPanGestureRecognizerSpec, Void>?
   
-  override init() {
-    super.init()
+  override init() throws {
+    try super.init()
     let action = #selector(handlePan(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }

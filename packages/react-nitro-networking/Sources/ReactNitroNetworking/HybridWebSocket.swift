@@ -1,6 +1,6 @@
 internal import Darwin
 internal import Foundation
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import NitroModulesCxx
 
 final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
@@ -20,16 +20,16 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private var pendingByteCount = 0
 
   convenience init(url: String) throws {
-    self.init(session: HybridNetworking.session, url: try WebSocketURL.parse(url))
+    try self.init(session: HybridNetworking.session, url: try WebSocketURL.parse(url))
   }
 
-  init(session: URLSession, url: URL) {
+  init(session: URLSession, url: URL) throws {
     task = session.webSocketTask(with: url)
     openedListeners = WebSocketListeners(queue: queue)
     messageListeners = WebSocketListeners(queue: queue)
     closedListeners = WebSocketListeners(queue: queue)
     errorListeners = WebSocketListeners(queue: queue)
-    super.init()
+    try super.init()
     delegate.socket = self
     task.delegate = delegate
     task.resume()

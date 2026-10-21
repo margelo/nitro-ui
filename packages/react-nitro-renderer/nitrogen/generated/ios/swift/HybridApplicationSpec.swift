@@ -5,15 +5,25 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridApplicationSpec``
 public protocol HybridApplicationSpec_protocol: HybridObject {
+  // Constructor
+
+
   // Properties
 
 
   // Methods
 
+
+  // Static Properties
+
+
+  // Static Methods
+  static func registerRoot(onSceneCreated: any Callback<(/* scene */ (any HybridWindowSceneSpec)), (any HybridWindowSpec)>) throws -> Void
+  static func reloadRuntime() throws -> Void
 }
 
 public extension HybridApplicationSpec_protocol {
@@ -26,7 +36,8 @@ public extension HybridApplicationSpec_protocol {
 /// See ``HybridApplicationSpec``
 open class HybridApplicationSpec_base {
   private weak var cxxWrapper: HybridApplicationSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridApplicationSpec_cxx {
   #if DEBUG
     guard self is any HybridApplicationSpec else {

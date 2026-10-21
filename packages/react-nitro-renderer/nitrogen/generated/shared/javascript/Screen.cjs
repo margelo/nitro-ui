@@ -5,22 +5,15 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-const { NitroModules } = require('nitro-modules')
+const { NitroModules } = require('nitro-core')
 
-// Copies of this getter, e.g. from Babel's interop helpers, share the cached class.
 let hybridClass
 
 module.exports = {
   get Screen() {
     if (hybridClass === undefined) {
-      hybridClass = NitroModules.getHybridClass('Screen')
+      hybridClass = NitroModules.getHybridClass('renderer.Screen')
     }
-    Object.defineProperty(module.exports, 'Screen', {
-      value: hybridClass,
-      enumerable: true,
-      writable: false,
-      configurable: true,
-    })
     return hybridClass
   },
 }

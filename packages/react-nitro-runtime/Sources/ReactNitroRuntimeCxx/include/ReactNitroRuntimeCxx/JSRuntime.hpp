@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <NitroModulesAppleCxx/Result.hpp>
+#include <NitroModules/Result.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
 #include <memory>

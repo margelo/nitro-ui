@@ -5,7 +5,7 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-internal import NitroModulesAppleSwift
+internal import NitroModules
 public import UIKit
 
 // TODO: Do we want to put this into something like AppDelegate or SceneDelegate instead? Like "ReactHost" or whatever?

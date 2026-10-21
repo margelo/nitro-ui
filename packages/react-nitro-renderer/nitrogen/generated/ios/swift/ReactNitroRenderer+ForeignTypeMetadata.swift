@@ -13,22 +13,22 @@ internal import ReactNitroRendererAppleCxx
 // ReactNitroRenderer-Swift-Cxx-Umbrella.hpp renames those calls to these exported functions.
 
 /// Exported copy of `$sSo7margeloO5nitroO00120Callback__cxxLRef__cxxConstReactNitroRendererHybridLongPressGestureRecognizerSpec_cxxVoid_kuJGBbaBHdaFogCJaybEHglakFxadgVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<ReactNitroRenderer.HybridLongPressGestureRecognizerSpec_cxx>>) -> Void)>`.
-@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx")
-public func __nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx")
+public func __nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
   // Imported C++ records' metadata is always complete (MetadataState::Complete).
-  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void_ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }
 
 /// Exported copy of `$sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridPanGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<ReactNitroRenderer.HybridPanGestureRecognizerSpec_cxx>>) -> Void)>`.
-@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx")
-public func __nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx")
+public func __nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
   // Imported C++ records' metadata is always complete (MetadataState::Complete).
-  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void_ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__HybridPanGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }
 
 /// Exported copy of `$sSo7margeloO5nitroO00114Callback__cxxLRef__cxxConstReactNitroRendererHybridTapGestureRecognizerSpec_cxxVoid_jhJJIaaJCdaDngIGazbEBglakHvadgVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<ReactNitroRenderer.HybridTapGestureRecognizerSpec_cxx>>) -> Void)>`.
-@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx")
-public func __nitro_ReactNitroRenderer_metadata_Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx")
+public func __nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
   // Imported C++ records' metadata is always complete (MetadataState::Complete).
-  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void_ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }

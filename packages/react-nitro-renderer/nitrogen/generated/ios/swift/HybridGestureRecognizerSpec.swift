@@ -5,16 +5,25 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridGestureRecognizerSpec``
 public protocol HybridGestureRecognizerSpec_protocol: HybridObject, HybridGestureRecognizer {
+  // Constructor
+
+
   // Properties
   var numberOfTouches: Double { get }
   var isEnabled: Bool { get set }
   var state: GestureRecognizerState { get }
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -28,7 +37,8 @@ public extension HybridGestureRecognizerSpec_protocol {
 /// See ``HybridGestureRecognizerSpec``
 open class HybridGestureRecognizerSpec_base {
   private weak var cxxWrapper: HybridGestureRecognizerSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   open func getCxxWrapper() -> HybridGestureRecognizerSpec_cxx {
   #if DEBUG
     guard self is any HybridGestureRecognizerSpec else {

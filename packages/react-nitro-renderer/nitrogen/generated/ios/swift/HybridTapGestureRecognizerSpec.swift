@@ -5,16 +5,25 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridTapGestureRecognizerSpec``
 public protocol HybridTapGestureRecognizerSpec_protocol: HybridObject, HybridGestureRecognizerSpec_protocol {
+  // Constructor
+  init() throws
+
   // Properties
   var numberOfTapsRequired: Double { get set }
   var numberOfTouchesRequired: Double { get set }
   var onTap: (any Callback<(/* recognizer */ (any HybridTapGestureRecognizerSpec)), Void>)? { get set }
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -28,7 +37,9 @@ public extension HybridTapGestureRecognizerSpec_protocol {
 /// See ``HybridTapGestureRecognizerSpec``
 open class HybridTapGestureRecognizerSpec_base: HybridGestureRecognizerSpec_base {
   private weak var cxxWrapper: HybridTapGestureRecognizerSpec_cxx? = nil
-  public override init() { super.init() }
+  public override init() throws {
+    try super.init()
+  }
   public final override func getCxxWrapper() -> HybridTapGestureRecognizerSpec_cxx {
   #if DEBUG
     guard self is any HybridTapGestureRecognizerSpec else {

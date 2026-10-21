@@ -1,4 +1,4 @@
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 
 final class HybridWindow: HybridWindowSpec {
@@ -9,6 +9,8 @@ final class HybridWindow: HybridWindowSpec {
   
   init(window: UIWindow) {
     self.window = window
+    // The generated base initializer is empty. Wrapping this UIKit object cannot fail.
+    try! super.init()
   }
   
   convenience init(scene: any HybridWindowSceneSpec, rootViewController: any HybridViewControllerSpec) throws {

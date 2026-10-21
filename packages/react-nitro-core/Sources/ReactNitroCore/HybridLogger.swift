@@ -1,5 +1,5 @@
 internal import Foundation
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import OSLog
 
 final class HybridLogger: HybridLoggerSpec {

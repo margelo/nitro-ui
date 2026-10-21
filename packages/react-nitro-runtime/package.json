@@ -8,7 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "nitro-modules": "workspace:*",
+    "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
     "react-nitro-core": "workspace:*",
     "react-nitro-networking": "workspace:*"
   }

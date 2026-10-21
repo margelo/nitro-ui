@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 internal import CxxStdlib
 public import Dispatch
-public import ReactNitroRendererAppleCxx
+internal import ReactNitroRendererAppleCxx
 
 public typealias Promise_void = margelo.nitro.renderer.swift_bridge.Promise_void
 
@@ -55,7 +55,7 @@ extension Promise<Void> where Self == Promise_void {
 
   public static func `async`(
     _ priority: TaskPriority? = nil,
-    _ run: sending @escaping @isolated(any) () async throws -> Void
+    _ run: sending @escaping @isolated(any) () async throws -> sending Void
   ) -> Self {
     let promise = Promise_void.pending()
     Task(priority: priority) { () async -> Void in

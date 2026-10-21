@@ -11,7 +11,7 @@ let package = Package(
     dependencies: [
         .package(path: "../react-nitro-yoga"),
         .package(path: "../react-nitro-hermes"),
-        .package(path: "../nitro-modules"),
+        .package(path: "../nitro-core"),
         .package(path: "../react-nitro-core"),
         .package(path: "../react-nitro-networking"),
         .package(path: "../react-nitro-renderer"),
@@ -22,12 +22,13 @@ let package = Package(
             dependencies: [
                 .product(name: "ReactNitroYoga", package: "react-nitro-yoga"),
                 .product(name: "Hermes", package: "react-nitro-hermes"),
-                .product(name: "NitroModules", package: "nitro-modules"),
+                .product(name: "NitroModules", package: "nitro-core"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
             ],
             cxxSettings: [
+                .define("DEBUG", .when(configuration: .debug)),
                 .define("NDEBUG", .when(configuration: .release)),
                 .disableWarning("nullability-extension"),
             ]
@@ -36,9 +37,10 @@ let package = Package(
             name: "ReactNitroRuntime",
             dependencies: [
                 "ReactNitroRuntimeCxx",
-                .product(name: "NitroModules", package: "nitro-modules"),
+                .product(name: "NitroModules", package: "nitro-core"),
             ],
             cxxSettings: [
+                .define("DEBUG", .when(configuration: .debug)),
                 .define("NDEBUG", .when(configuration: .release)),
             ],
             swiftSettings: [

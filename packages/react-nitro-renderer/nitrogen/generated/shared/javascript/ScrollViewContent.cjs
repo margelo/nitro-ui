@@ -5,22 +5,15 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-const { NitroModules } = require('nitro-modules')
+const { NitroModules } = require('nitro-core')
 
-// Copies of this getter, e.g. from Babel's interop helpers, share the cached class.
 let hybridClass
 
 module.exports = {
   get ScrollViewContent() {
     if (hybridClass === undefined) {
-      hybridClass = NitroModules.getHybridClass('ScrollViewContent')
+      hybridClass = NitroModules.getHybridClass('renderer.ScrollViewContent')
     }
-    Object.defineProperty(module.exports, 'ScrollViewContent', {
-      value: hybridClass,
-      enumerable: true,
-      writable: false,
-      configurable: true,
-    })
     return hybridClass
   },
 }

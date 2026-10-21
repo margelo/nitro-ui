@@ -1,7 +1,7 @@
 #include "ReactNitroDispatcher.hpp"
-#include <NitroModulesCxx/GlobalErrorHandler.hpp>
-#include <NitroModulesCxx/NitroDefines.hpp>
-#include <NitroModulesCxx/ThreadUtils.hpp>
+#include <NitroModules/GlobalErrorHandler.hpp>
+#include <NitroModules/NitroDefines.hpp>
+#include <NitroModules/ThreadUtils.hpp>
 #include <cassert>
 #include <dispatch/dispatch.h>
 #include <stdexcept>

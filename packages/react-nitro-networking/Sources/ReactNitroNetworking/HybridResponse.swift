@@ -5,7 +5,7 @@
 //  Created by Marc Rousavy on 18.09.26.
 //
 
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import Foundation
 
 final class HybridResponse: HybridResponseSpec {
@@ -52,10 +52,11 @@ final class HybridResponse: HybridResponseSpec {
     }
   }
   
-  init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) {
+  init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) throws {
     self.bytes = bytes
     self.response = response
     self.redirected = redirected
+    try super.init()
   }
   
   func arrayBuffer() -> any Promise<ArrayBuffer> {

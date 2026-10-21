@@ -5,14 +5,23 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridWindowSceneSpec``
 public protocol HybridWindowSceneSpec_protocol: HybridObject, WindowScene {
+  // Constructor
+
+
   // Properties
   var windows: [(any HybridWindowSpec)] { get }
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -26,7 +35,8 @@ public extension HybridWindowSceneSpec_protocol {
 /// See ``HybridWindowSceneSpec``
 open class HybridWindowSceneSpec_base {
   private weak var cxxWrapper: HybridWindowSceneSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridWindowSceneSpec_cxx {
   #if DEBUG
     guard self is any HybridWindowSceneSpec else {

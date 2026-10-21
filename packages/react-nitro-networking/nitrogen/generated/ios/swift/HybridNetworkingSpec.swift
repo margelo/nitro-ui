@@ -5,15 +5,24 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridNetworkingSpec``
 public protocol HybridNetworkingSpec_protocol: HybridObject {
+  // Constructor
+
+
   // Properties
 
 
   // Methods
 
+
+  // Static Properties
+
+
+  // Static Methods
+  static func fetch(url: String) throws -> any Promise<(any HybridResponseSpec)>
 }
 
 public extension HybridNetworkingSpec_protocol {
@@ -26,7 +35,8 @@ public extension HybridNetworkingSpec_protocol {
 /// See ``HybridNetworkingSpec``
 open class HybridNetworkingSpec_base {
   private weak var cxxWrapper: HybridNetworkingSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridNetworkingSpec_cxx {
   #if DEBUG
     guard self is any HybridNetworkingSpec else {

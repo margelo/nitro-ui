@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridLongPressGestureRecognizerSpec``
 public protocol HybridLongPressGestureRecognizerSpec_protocol: HybridObject, HybridGestureRecognizerSpec_protocol {
+  // Constructor
+  init() throws
+
   // Properties
   var minimumPressDuration: Double { get set }
   var allowableMovement: Double { get set }
@@ -17,6 +20,12 @@ public protocol HybridLongPressGestureRecognizerSpec_protocol: HybridObject, Hyb
   var onLongPress: (any Callback<(/* recognizer */ (any HybridLongPressGestureRecognizerSpec)), Void>)? { get set }
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -30,7 +39,9 @@ public extension HybridLongPressGestureRecognizerSpec_protocol {
 /// See ``HybridLongPressGestureRecognizerSpec``
 open class HybridLongPressGestureRecognizerSpec_base: HybridGestureRecognizerSpec_base {
   private weak var cxxWrapper: HybridLongPressGestureRecognizerSpec_cxx? = nil
-  public override init() { super.init() }
+  public override init() throws {
+    try super.init()
+  }
   public final override func getCxxWrapper() -> HybridLongPressGestureRecognizerSpec_cxx {
   #if DEBUG
     guard self is any HybridLongPressGestureRecognizerSpec else {

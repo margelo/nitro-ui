@@ -5,10 +5,10 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 internal import CxxStdlib
 public import Dispatch
-public import ReactNitroNetworkingAppleCxx
+internal import ReactNitroNetworkingAppleCxx
 
 public typealias Promise_swift__String = margelo.nitro.networking.swift_bridge.Promise_swift__String
 
@@ -57,7 +57,7 @@ extension Promise<String> where Self == Promise_swift__String {
 
   public static func `async`(
     _ priority: TaskPriority? = nil,
-    _ run: sending @escaping @isolated(any) () async throws -> String
+    _ run: sending @escaping @isolated(any) () async throws -> sending String
   ) -> Self {
     let promise = Promise_swift__String.pending()
     Task(priority: priority) { () async -> Void in

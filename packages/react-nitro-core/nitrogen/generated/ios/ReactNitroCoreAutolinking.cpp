@@ -5,22 +5,22 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "ReactNitroCoreAutolinking.hpp"
-#include <NitroModulesCxx/HybridClassRegistry.hpp>
+#include <ReactNitroCore/ReactNitroCoreAutolinking.hpp>
+#include <NitroModules/HybridClassRegistry.hpp>
 
-#include "HybridAnimationFrameSchedulerSpecSwift.hpp"
-#include "HybridLoggerSpecSwift.hpp"
-#include "HybridPerformanceSpecSwift.hpp"
-#include "HybridTimersSpecSwift.hpp"
+#include <ReactNitroCore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridLoggerSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridPerformanceSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridTimersSpecSwift.hpp>
 
 namespace margelo::nitro::core {
   void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::core;
 
-    HybridClassRegistry::registerHybridClass(HybridAnimationFrameSchedulerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridLoggerSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridPerformanceSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass(HybridTimersSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("core.AnimationFrameScheduler", HybridAnimationFrameSchedulerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("core.Logger", HybridLoggerSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("core.Performance", HybridPerformanceSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("core.Timers", HybridTimersSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::core

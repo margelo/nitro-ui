@@ -5,15 +5,24 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridPerformanceSpec``
 public protocol HybridPerformanceSpec_protocol: HybridObject {
+  // Constructor
+  init() throws
+
   // Properties
   var timeOrigin: Double { get }
 
   // Methods
   func now() throws -> Double
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridPerformanceSpec_protocol {
@@ -26,7 +35,8 @@ public extension HybridPerformanceSpec_protocol {
 /// See ``HybridPerformanceSpec``
 open class HybridPerformanceSpec_base {
   private weak var cxxWrapper: HybridPerformanceSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridPerformanceSpec_cxx {
   #if DEBUG
     guard self is any HybridPerformanceSpec else {

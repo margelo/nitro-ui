@@ -5,15 +5,15 @@
 //  Created by Hanno Gödecke on 19.10.2026.
 //
 
-internal import NitroModulesAppleSwift
+internal import NitroModules
 internal import UIKit
 
-class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridGestureRecognizer {
+final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UITapGestureRecognizer = UITapGestureRecognizer()
   var onTap: any Callback<any HybridTapGestureRecognizerSpec, Void>?
   
-  override init() {
-    super.init()
+  override init() throws {
+    try super.init()
     let action = #selector(handleTap(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }

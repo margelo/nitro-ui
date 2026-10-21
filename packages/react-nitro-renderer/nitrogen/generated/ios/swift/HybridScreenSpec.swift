@@ -5,16 +5,25 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridScreenSpec``
 public protocol HybridScreenSpec_protocol: HybridObject {
+  // Constructor
+
+
   // Properties
   var size: Size { get }
   var displayScale: Double { get }
   var brightness: Double { get }
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -28,7 +37,8 @@ public extension HybridScreenSpec_protocol {
 /// See ``HybridScreenSpec``
 open class HybridScreenSpec_base {
   private weak var cxxWrapper: HybridScreenSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridScreenSpec_cxx {
   #if DEBUG
     guard self is any HybridScreenSpec else {

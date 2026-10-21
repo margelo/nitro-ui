@@ -5,9 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include "HybridViewControllerSpecSwift.hpp"
-#include <NitroModulesSwiftBridge/SwiftConverter.hpp>
-#include <NitroModulesSwiftBridge/SwiftResult.hpp>
+#include <ReactNitroRenderer/private/HybridViewControllerSpecSwift.hpp>
+#include <NitroModules/SwiftConverter.hpp>
+#include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
 namespace margelo::nitro::renderer {
@@ -18,22 +18,13 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
-  std::shared_ptr<HybridViewSpec> HybridViewControllerSpecSwift::getView() {
-    auto __result = getView_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewSpec>, ReactNitroRenderer::HybridViewSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridViewSpec_cxx HybridViewControllerSpecSwift::getView_Swift() {
+  ::ReactNitroRenderer::HybridViewSpec_cxx HybridViewControllerSpecSwift::getView() {
     return _swiftPart.getView();
   }
 
   // Methods
 
-  void HybridViewControllerSpecSwift::present(const std::shared_ptr<HybridViewControllerSpec>& other, bool animated, const Callback<void()>& completion) {
-    present_Swift(SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::toSwift(other), SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
-  }
-
-  void HybridViewControllerSpecSwift::present_Swift(const ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
+  void HybridViewControllerSpecSwift::present(const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
     auto __result = _swiftPart.present(other, animated, completion);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -41,23 +32,14 @@ namespace margelo::nitro::renderer {
   }
 
   void HybridViewControllerSpecSwift::dismiss(bool animated, const Callback<void()>& completion) {
-    dismiss_Swift(SwiftConverter<bool, bool>::toSwift(animated), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(completion));
-  }
-
-  void HybridViewControllerSpecSwift::dismiss_Swift(bool animated, const Callback<void()>& completion) {
     auto __result = _swiftPart.dismiss(animated, completion);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
   }
 
-  ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const std::string& key, const std::vector<ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    auto __result = addOnKeyPressedListener_Swift(SwiftConverter<std::string, swift::String>::toSwift(key), SwiftConverter<std::vector<margelo::nitro::renderer::ModifierKey>, swift::Array<ReactNitroRenderer::ModifierKey>>::toSwift(modifiers), SwiftConverter<Callback<void()>, Callback<void()>>::toSwift(onPress));
-    return SwiftConverter<margelo::nitro::renderer::ListenerSubscription, ReactNitroRenderer::ListenerSubscription>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift(const swift::String& key, const swift::Array<ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
-    auto __result = withSwiftResult<ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
+  ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const swift::String& key, const swift::Array<::ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
+    auto __result = withSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
       return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
@@ -68,26 +50,21 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  std::shared_ptr<HybridViewControllerSpec> HybridViewControllerSpecSwift::constructor() {
-    auto __result = constructor_Swift();
-    return SwiftConverter<std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpec>, ReactNitroRenderer::HybridViewControllerSpec_cxx>::fromSwift(__result);
-  }
-
-  ReactNitroRenderer::HybridViewControllerSpec_cxx HybridViewControllerSpecSwift::constructor_Swift() {
-    auto __result = ReactNitroRenderer::HybridViewControllerSpec_cxx::constructor();
+  ::ReactNitroRenderer::HybridViewControllerSpec_cxx HybridViewControllerSpecSwift::constructor() {
+    auto __result = ::ReactNitroRenderer::HybridViewControllerSpec_cxx::constructor();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroRenderer::HybridViewControllerSpec_cxx::fromUnsafe(__result.value());
   }
 
   const std::shared_ptr<const HybridClass>& HybridViewControllerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridGetter("view", &HybridViewControllerSpecSwift::getView_Swift);
-      clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present_Swift);
-      clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss_Swift);
-      clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener_Swift);
-      clazz.registerHybridConstructor(&HybridViewControllerSpecSwift::constructor_Swift);
+      clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
+      clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);
+      clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss);
+      clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener);
+      clazz.registerHybridConstructor(&HybridViewControllerSpecSwift::constructor);
     });
     return hybridClass;
   }

@@ -5,14 +5,23 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridLabelSpec``
 public protocol HybridLabelSpec_protocol: HybridObject, HybridViewSpec_protocol {
+  // Constructor
+  init() throws
+
   // Properties
   var text: String? { get set }
 
   // Methods
+
+
+  // Static Properties
+
+
+  // Static Methods
 
 }
 
@@ -26,7 +35,9 @@ public extension HybridLabelSpec_protocol {
 /// See ``HybridLabelSpec``
 open class HybridLabelSpec_base: HybridViewSpec_base {
   private weak var cxxWrapper: HybridLabelSpec_cxx? = nil
-  public override init() { super.init() }
+  public override init() throws {
+    try super.init()
+  }
   public final override func getCxxWrapper() -> HybridLabelSpec_cxx {
   #if DEBUG
     guard self is any HybridLabelSpec else {

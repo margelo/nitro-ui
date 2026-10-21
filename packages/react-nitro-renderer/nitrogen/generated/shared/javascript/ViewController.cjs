@@ -5,22 +5,15 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-const { NitroModules } = require('nitro-modules')
+const { NitroModules } = require('nitro-core')
 
-// Copies of this getter, e.g. from Babel's interop helpers, share the cached class.
 let hybridClass
 
 module.exports = {
   get ViewController() {
     if (hybridClass === undefined) {
-      hybridClass = NitroModules.getHybridClass('ViewController')
+      hybridClass = NitroModules.getHybridClass('renderer.ViewController')
     }
-    Object.defineProperty(module.exports, 'ViewController', {
-      value: hybridClass,
-      enumerable: true,
-      writable: false,
-      configurable: true,
-    })
     return hybridClass
   },
 }

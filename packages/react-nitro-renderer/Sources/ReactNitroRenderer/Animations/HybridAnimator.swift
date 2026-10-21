@@ -5,14 +5,15 @@
 //  Created by Hanno Gödecke on 21.10.2026.
 //
 
-internal import NitroModulesAppleSwift
+internal import NitroModules
 import UIKit
 
 class HybridAnimator : HybridAnimatorSpec {
   var animator: UIViewPropertyAnimator
   
-  init(animator: UIViewPropertyAnimator) {
+  init(animator: UIViewPropertyAnimator) throws {
     self.animator = animator
+    try super.init()
   }
   
   func startAnimation(afterDelay: Double?) throws {

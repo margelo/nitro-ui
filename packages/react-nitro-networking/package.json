@@ -8,10 +8,10 @@
     "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
   },
   "dependencies": {
-    "nitro-modules": "workspace:*"
+    "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f"
   },
   "devDependencies": {
-    "nitrogen": "workspace:*"
+    "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -5,10 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-public import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridViewControllerSpec``
 public protocol HybridViewControllerSpec_protocol: HybridObject, ViewController {
+  // Constructor
+  init() throws
+
   // Properties
   var view: (any HybridViewSpec) { get }
 
@@ -16,6 +19,12 @@ public protocol HybridViewControllerSpec_protocol: HybridObject, ViewController 
   func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) throws -> Void
   func dismiss(animated: Bool, completion: any Callback<(), Void>) throws -> Void
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription
+
+  // Static Properties
+
+
+  // Static Methods
+
 }
 
 public extension HybridViewControllerSpec_protocol {
@@ -28,7 +37,8 @@ public extension HybridViewControllerSpec_protocol {
 /// See ``HybridViewControllerSpec``
 open class HybridViewControllerSpec_base {
   private weak var cxxWrapper: HybridViewControllerSpec_cxx? = nil
-  public init() { }
+  public init() throws {
+  }
   public final func getCxxWrapper() -> HybridViewControllerSpec_cxx {
   #if DEBUG
     guard self is any HybridViewControllerSpec else {
