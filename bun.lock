@@ -5,6 +5,7 @@
     "": {
       "name": "react-nitro-monorepo",
       "devDependencies": {
+        "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
         "typescript": "7.0.2",
       },
     },
@@ -237,6 +238,8 @@
     "get-east-asian-width": ["get-east-asian-width@1.7.0", "", {}, "sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q=="],
 
     "minimatch": ["minimatch@10.2.6", "", { "dependencies": { "brace-expansion": "^5.0.8" } }, "sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A=="],
+
+    "nitro-core": ["nitro-core@1.0.0-alpha.nightly.83.ga257a54f4d6f", "", {}, "sha512-K06KNH2aQEdwWwjaCIj+wU2xUukQR7w3hAVLXk++rzBV/43UZEXl4Lvc386YacA4v9u86tFYm73R6ew+1sM97g=="],
 
     "nitro-modules": ["nitro-modules@workspace:packages/nitro-modules"],
 

@@ -13,6 +13,7 @@
     "specs": "bun run --filter './packages/nitrogen' build && bun run --filter './packages/*' --if-present specs"
   },
   "devDependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
     "typescript": "7.0.2"
   }
 }
