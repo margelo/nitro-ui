@@ -12,7 +12,7 @@ public import ReactNitroRendererAppleCxx
 
 public typealias Promise_void = margelo.nitro.renderer.swift_bridge.Promise_void
 
-extension Promise_void: Promise {
+extension Promise_void {
   public typealias T = Void
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
@@ -34,8 +34,6 @@ extension Promise_void: Promise {
     })
   }
 }
-
-extension Promise_void: @unchecked Sendable {}
 
 extension Promise<Void> where Self == Promise_void {
   public static func pending() -> Self {

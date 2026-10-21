@@ -11,7 +11,7 @@ public import ReactNitroNetworkingAppleCxx
 
 public typealias Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx = margelo.nitro.networking.swift_bridge.Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx
 
-extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx: Callback {
+extension Callback_void_ReactNitroNetworking__Variant_ArrayBuffer_String_cxx {
   public typealias Arguments = (Variant_ArrayBuffer_String)
   public typealias Return = Void
   public typealias AsyncResult = margelo.nitro.networking.swift_bridge.Promise_void

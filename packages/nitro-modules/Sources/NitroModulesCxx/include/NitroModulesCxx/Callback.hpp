@@ -43,7 +43,7 @@ class Callback;
  * controls microtask checkpoints through those hooks and its dispatched tasks.
  */
 template <typename R, typename... Args>
-class Callback<R(Args...)> final {
+class SWIFT_CONFORMS_TO_PROTOCOL(NitroModulesAppleSwift.CxxCallback) Callback<R(Args...)> final {
   friend JSIConverter<Callback>;
   template <typename, typename>
   friend struct SwiftCallbackConverter;

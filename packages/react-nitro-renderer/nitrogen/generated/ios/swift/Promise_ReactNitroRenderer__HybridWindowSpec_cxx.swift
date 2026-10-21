@@ -12,7 +12,7 @@ public import ReactNitroRendererAppleCxx
 
 public typealias Promise_ReactNitroRenderer__HybridWindowSpec_cxx = margelo.nitro.renderer.swift_bridge.Promise_ReactNitroRenderer__HybridWindowSpec_cxx
 
-extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
+extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx {
   public typealias T = (any HybridWindowSpec)
   private typealias bridge = margelo.nitro.renderer.swift_bridge
 
@@ -36,8 +36,6 @@ extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: Promise {
     })
   }
 }
-
-extension Promise_ReactNitroRenderer__HybridWindowSpec_cxx: @unchecked Sendable {}
 
 extension Promise<(any HybridWindowSpec)> where Self == Promise_ReactNitroRenderer__HybridWindowSpec_cxx {
   public static func pending() -> Self {

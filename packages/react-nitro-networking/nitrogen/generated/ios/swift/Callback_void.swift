@@ -11,7 +11,7 @@ public import ReactNitroNetworkingAppleCxx
 
 public typealias Callback_void = margelo.nitro.networking.swift_bridge.Callback_void
 
-extension Callback_void: Callback {
+extension Callback_void {
   public typealias Arguments = ()
   public typealias Return = Void
   public typealias AsyncResult = margelo.nitro.networking.swift_bridge.Promise_void

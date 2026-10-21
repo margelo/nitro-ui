@@ -25,6 +25,9 @@ public protocol Promise<T>: Sendable {
   func addOnRejectedListener(_: @escaping @Sendable (Error) -> Void)
 }
 
+/// Conformance imported from the C++ Promise declaration.
+public protocol CxxPromise<T>: Promise {}
+
 public extension Promise where T == Void {
   func resolve() {
     self.resolve(result: ())

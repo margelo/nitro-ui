@@ -11,7 +11,7 @@ public import ReactNitroCoreAppleCxx
 
 public typealias Callback_void_double = margelo.nitro.core.swift_bridge.Callback_void_double
 
-extension Callback_void_double: Callback {
+extension Callback_void_double {
   public typealias Arguments = (Double)
   public typealias Return = Void
   public typealias AsyncResult = margelo.nitro.core.swift_bridge.Promise_void
