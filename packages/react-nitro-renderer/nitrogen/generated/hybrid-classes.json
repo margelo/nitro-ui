@@ -51,6 +51,22 @@
         "language": "swift"
       }
     },
+    "ImageLoader": {
+      "apple": {
+        "implementation": {
+          "className": "HybridImageLoader"
+        },
+        "language": "swift"
+      }
+    },
+    "ImageView": {
+      "apple": {
+        "implementation": {
+          "className": "HybridImageView"
+        },
+        "language": "swift"
+      }
+    },
     "Label": {
       "apple": {
         "implementation": {

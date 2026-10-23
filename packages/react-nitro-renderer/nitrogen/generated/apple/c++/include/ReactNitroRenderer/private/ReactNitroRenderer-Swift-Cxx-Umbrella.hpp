@@ -56,6 +56,8 @@
 #include <ReactNitroRenderer/private/Color-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <ReactNitroRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 #include <ReactNitroRenderer/private/Corner-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
@@ -63,6 +65,8 @@
 #include <ReactNitroRenderer/private/Point3D-Swift.hpp>
 #include <ReactNitroRenderer/private/Frame-Swift.hpp>
 #include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
+#include <ReactNitroRenderer/private/Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_-Swift.hpp>
+#include <ReactNitroRenderer/private/ResizeMode-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/Size-Swift.hpp>

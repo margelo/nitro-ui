@@ -16,6 +16,8 @@
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridImageLoaderSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
@@ -38,6 +40,8 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", HybridTapGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Image", HybridImageSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", HybridImageFactorySpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageLoader", HybridImageLoaderSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageView", HybridImageViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", HybridLabelSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", HybridScreenSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", HybridScrollViewSpecSwift::Class::get());

@@ -26,3 +26,5 @@ export * from './specs/Gestures/LongPressGestureRecognizer.nitro'
 // Animations
 export { type Animator } from './specs/Animations/Animator.nitro'
 export { AnimationCurve } from './specs/Animations/AnimationCurve'
+
+export * from './components/Image/Image'

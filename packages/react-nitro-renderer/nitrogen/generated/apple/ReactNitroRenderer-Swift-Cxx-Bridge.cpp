@@ -26,6 +26,8 @@
 #include <ReactNitroRenderer/private/HybridImageSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageLoaderSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
@@ -304,6 +306,56 @@ namespace margelo::nitro::renderer::swift_bridge {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });
+    });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridImageLoaderSpecSwift>(::ReactNitroRenderer::HybridImageLoaderSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageLoaderSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridImageLoaderSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridImageViewSpecSwift>(::ReactNitroRenderer::HybridImageViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridImageViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value) {
+    return value;
+  }
+
+  Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) noexcept {
+    try {
+      return Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync());
+    } catch (...) {
+      return Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>> callAsync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) {
+    return callback.callAsync();
+  }
+
+  void callAndForget_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) {
+    callback.callAndForget();
+  }
+
+  Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ create_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(std::function<Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
+    return Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_::make([closure = std::move(closure)]() -> Promise<::ReactNitroRenderer::HybridImageSpec_cxx> {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
     });
   }
 

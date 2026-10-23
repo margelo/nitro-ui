@@ -6,6 +6,7 @@ import {
   ScrollViewContent,
   TapGestureRecognizer,
   Text,
+  Image,
   View,
   useSafeAreaInsets,
   type ViewSpec,
@@ -17,6 +18,16 @@ import {
   useNavigation,
   type StackNavigationProp,
 } from 'react-nitro-navigation';
+import { ImageFactory } from "../../../packages/react-nitro-renderer/src/specs/Image/ImageFactory.nitro";
+import { ImageLoader } from "../../../packages/react-nitro-renderer/src/specs/Image/ImageLoader.nitro";
+
+const imageLoader = new ImageLoader(
+  () => {
+    const image = ImageFactory.loadFromSymbol("star");
+    return Promise.resolve(image);
+  },
+  true,
+);
 
 type Routes = {
   Home: undefined
@@ -62,6 +73,11 @@ function SpringAnimationScreen() {
           // orange in 0xRRGGBBAA
           backgroundColor: 0xffa500ff,
         }}
+      />
+      <Image
+        image={imageLoader}
+        resizeMode="contain"
+        layout={{ width: 200, height: 200 }}
       />
       <Text
         gestureRecognizers={() => {
