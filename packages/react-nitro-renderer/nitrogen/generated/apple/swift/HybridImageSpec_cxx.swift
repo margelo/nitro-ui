@@ -189,6 +189,82 @@ public final class HybridImageSpec_cxx {
     }
   }
 
+  public final func resize(width: Double, height: Double) -> bridge.Result_void_ {
+    do {
+      let value = try __implementation.resize(width: width, height: height)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public final func resizeAsync(width: Double, height: Double, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.resizeAsync(width: width, height: height)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func rotate(degrees: Double, allowFastFlagRotation: Bool?) -> bridge.Result_void_ {
+    do {
+      let value = try __implementation.rotate(degrees: degrees, allowFastFlagRotation: allowFastFlagRotation)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public final func rotateAsync(degrees: Double, allowFastFlagRotation: Bool?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.rotateAsync(degrees: degrees, allowFastFlagRotation: allowFastFlagRotation)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func crop(startX: Double, startY: Double, endX: Double, endY: Double) -> bridge.Result_void_ {
+    do {
+      let value = try __implementation.crop(startX: startX, startY: startY, endX: endX, endY: endY)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public final func cropAsync(startX: Double, startY: Double, endX: Double, endY: Double, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.cropAsync(startX: startX, startY: startY, endX: endX, endY: endY)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func mirrorHorizontally() -> bridge.Result_void_ {
+    do {
+      let value = try __implementation.mirrorHorizontally()
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public final func mirrorHorizontallyAsync(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.mirrorHorizontallyAsync()
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func saveToFileAsync(path: String, format: ImageFormat, quality: Double?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.saveToFileAsync(path: path, format: format, quality: quality)
@@ -203,6 +279,25 @@ public final class HybridImageSpec_cxx {
     do {
       let value = try __implementation.saveToTemporaryFileAsync(format: format, quality: quality)
       __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func renderInto(image: HybridImageSpec_cxx, x: Double, y: Double, width: Double, height: Double) -> bridge.Result_void_ {
+    do {
+      let value = try __implementation.renderInto(image: image.getHybridImageSpec(), x: x, y: y, width: width, height: height)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public final func renderIntoAsync(image: HybridImageSpec_cxx, x: Double, y: Double, width: Double, height: Double, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.renderIntoAsync(image: image.getHybridImageSpec(), x: x, y: y, width: width, height: height)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

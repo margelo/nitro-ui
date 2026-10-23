@@ -78,6 +78,78 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageSpecSwift::resize(double width, double height) {
+    auto __result = _swiftPart.resize(width, height);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageSpecSwift::resizeAsync(double width, double height) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return _swiftPart.resizeAsync(width, height, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageSpecSwift::rotate(double degrees, const swift::Optional<bool>& allowFastFlagRotation) {
+    auto __result = _swiftPart.rotate(degrees, allowFastFlagRotation);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageSpecSwift::rotateAsync(double degrees, const swift::Optional<bool>& allowFastFlagRotation) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return _swiftPart.rotateAsync(degrees, allowFastFlagRotation, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageSpecSwift::crop(double startX, double startY, double endX, double endY) {
+    auto __result = _swiftPart.crop(startX, startY, endX, endY);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageSpecSwift::cropAsync(double startX, double startY, double endX, double endY) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return _swiftPart.cropAsync(startX, startY, endX, endY, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageSpecSwift::mirrorHorizontally() {
+    auto __result = _swiftPart.mirrorHorizontally();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageSpecSwift::mirrorHorizontallyAsync() {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return _swiftPart.mirrorHorizontallyAsync(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<void> HybridImageSpecSwift::saveToFileAsync(const swift::String& path, ::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
     auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
       return _swiftPart.saveToFileAsync(path, format, quality, __outResult);
@@ -98,6 +170,24 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageSpecSwift::renderInto(const ::ReactNitroRenderer::HybridImageSpec_cxx& image, double x, double y, double width, double height) {
+    auto __result = _swiftPart.renderInto(image, x, y, width, height);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageSpecSwift::renderIntoAsync(const ::ReactNitroRenderer::HybridImageSpec_cxx& image, double x, double y, double width, double height) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return _swiftPart.renderIntoAsync(image, x, y, width, height, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridImageSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("width", &HybridImageSpecSwift::getWidth);
@@ -107,8 +197,18 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("toEncodedImageData", &HybridImageSpecSwift::toEncodedImageData);
       clazz.registerHybridMethod("toEncodedImageDataAsync", &HybridImageSpecSwift::toEncodedImageDataAsync);
       clazz.registerHybridMethod("toBase64Async", &HybridImageSpecSwift::toBase64Async);
+      clazz.registerHybridMethod("resize", &HybridImageSpecSwift::resize);
+      clazz.registerHybridMethod("resizeAsync", &HybridImageSpecSwift::resizeAsync);
+      clazz.registerHybridMethod("rotate", &HybridImageSpecSwift::rotate);
+      clazz.registerHybridMethod("rotateAsync", &HybridImageSpecSwift::rotateAsync);
+      clazz.registerHybridMethod("crop", &HybridImageSpecSwift::crop);
+      clazz.registerHybridMethod("cropAsync", &HybridImageSpecSwift::cropAsync);
+      clazz.registerHybridMethod("mirrorHorizontally", &HybridImageSpecSwift::mirrorHorizontally);
+      clazz.registerHybridMethod("mirrorHorizontallyAsync", &HybridImageSpecSwift::mirrorHorizontallyAsync);
       clazz.registerHybridMethod("saveToFileAsync", &HybridImageSpecSwift::saveToFileAsync);
       clazz.registerHybridMethod("saveToTemporaryFileAsync", &HybridImageSpecSwift::saveToTemporaryFileAsync);
+      clazz.registerHybridMethod("renderInto", &HybridImageSpecSwift::renderInto);
+      clazz.registerHybridMethod("renderIntoAsync", &HybridImageSpecSwift::renderIntoAsync);
     });
     return hybridClass;
   }

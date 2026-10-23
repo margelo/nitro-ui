@@ -64,8 +64,18 @@ namespace margelo::nitro::renderer {
     ::ReactNitroRenderer::EncodedImageData toEncodedImageData(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
     Promise<::ReactNitroRenderer::EncodedImageData> toEncodedImageDataAsync(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
     Promise<swift::String> toBase64Async(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
+    ::ReactNitroRenderer::HybridImageSpec_cxx resize(double width, double height);
+    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> resizeAsync(double width, double height);
+    ::ReactNitroRenderer::HybridImageSpec_cxx rotate(double degrees, const swift::Optional<bool>& allowFastFlagRotation);
+    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> rotateAsync(double degrees, const swift::Optional<bool>& allowFastFlagRotation);
+    ::ReactNitroRenderer::HybridImageSpec_cxx crop(double startX, double startY, double endX, double endY);
+    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> cropAsync(double startX, double startY, double endX, double endY);
+    ::ReactNitroRenderer::HybridImageSpec_cxx mirrorHorizontally();
+    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> mirrorHorizontallyAsync();
     Promise<void> saveToFileAsync(const swift::String& path, ::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
     Promise<swift::String> saveToTemporaryFileAsync(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
+    ::ReactNitroRenderer::HybridImageSpec_cxx renderInto(const ::ReactNitroRenderer::HybridImageSpec_cxx& image, double x, double y, double width, double height);
+    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> renderIntoAsync(const ::ReactNitroRenderer::HybridImageSpec_cxx& image, double x, double y, double width, double height);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

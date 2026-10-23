@@ -8,6 +8,14 @@
 public import UIKit
 public import NitroModules
 
+private func ceilPixelDimension(_ value: CGFloat) -> CGFloat {
+  let rounded = value.rounded()
+  if abs(value - rounded) < 0.001 {
+    return rounded
+  }
+  return ceil(value)
+}
+
 /**
  * A protocol that represents a native image.
  * `HybridImageSpec` inherits this protocol so every image exposes its `UIImage`.
@@ -59,6 +67,113 @@ public extension NativeImage {
     }
   }
 
+  func rotate(degrees: Double, allowFastFlagRotation: Bool?) throws -> any HybridImageSpec {
+    if allowFastFlagRotation == true,
+       degrees.truncatingRemainder(dividingBy: 90) == 0,
+       let cgImage = uiImage.cgImage {
+      // Fast path: we can apply `orientation` instead
+      let steps = Int(degrees / 90.0) // can be negative
+      let newOrientation = uiImage.imageOrientation.rotated(byRightAngles: steps)
+      let rotated = UIImage(cgImage: cgImage, scale: uiImage.scale, orientation: newOrientation)
+      return try HybridImage(uiImage: rotated)
+    } else {
+      // Slow path: we actually rotate using UIGraphicsImageRenderer
+      let sourceSize = uiImage.size
+      let angleInRadians = CGFloat(degrees * .pi / 180)
+      let rotatedBounds = CGRect(origin: .zero, size: sourceSize)
+        .applying(CGAffineTransform(rotationAngle: angleInRadians))
+      let outputSize = CGSize(width: ceilPixelDimension(rotatedBounds.width),
+                              height: ceilPixelDimension(rotatedBounds.height))
+      let format = UIGraphicsImageRendererFormat()
+      format.scale = 1
+      let renderer = UIGraphicsImageRenderer(size: outputSize, format: format)
+      let rotatedImage = renderer.image { context in
+        // 1. Move to the center of the image so our origin is the center
+        context.cgContext.translateBy(x: outputSize.width / 2, y: outputSize.height / 2)
+        // 2. Rotate by the requested angle
+        context.cgContext.rotate(by: angleInRadians)
+        // 3. Draw the Image offset by half the frame so we counter our center origin from step 1.
+        let rect = CGRect(x: -(sourceSize.width / 2),
+                          y: -(sourceSize.height / 2),
+                          width: sourceSize.width,
+                          height: sourceSize.height)
+        uiImage.draw(in: rect)
+      }
+      return try HybridImage(uiImage: rotatedImage)
+    }
+  }
+  func rotateAsync(degrees: Double, allowFastFlagRotation: Bool?) -> any Promise<any HybridImageSpec> {
+    return .async {
+      return try self.rotate(degrees: degrees, allowFastFlagRotation: allowFastFlagRotation)
+    }
+  }
+
+  func resize(width: Double, height: Double) throws -> any HybridImageSpec {
+    guard width > 0 else {
+      throw RuntimeError("Width cannot be less than 0! (width: \(width))")
+    }
+    guard height > 0 else {
+      throw RuntimeError("Height cannot be less than 0! (height: \(height))")
+    }
+    let targetSize = CGSize(width: width, height: height)
+
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
+    let resizedImage = renderer.image { context in
+      let targetRect = CGRect(origin: .zero, size: targetSize)
+      uiImage.draw(in: targetRect)
+    }
+    return try HybridImage(uiImage: resizedImage)
+  }
+
+  func resizeAsync(width: Double, height: Double) -> any Promise<any HybridImageSpec> {
+    return .async {
+      return try self.resize(width: width, height: height)
+    }
+  }
+
+  func crop(startX: Double, startY: Double, endX: Double, endY: Double) throws -> any HybridImageSpec {
+    let targetWidth = endX - startX
+    let targetHeight = endY - startY
+    guard targetWidth > 0 else {
+      throw RuntimeError("Width cannot be less than 0! (startX: \(startX) - endX: \(endX) = \(targetWidth))")
+    }
+    guard targetHeight > 0 else {
+      throw RuntimeError("Height cannot be less than 0! (startY: \(startY) - endY: \(endY) = \(targetHeight))")
+    }
+    guard let cgImage = uiImage.cgImage else {
+      throw RuntimeError("This image does not have an underlying .cgImage!")
+    }
+
+    let targetRect = CGRect(x: startX,
+                            y: startY,
+                            width: targetWidth,
+                            height: targetHeight)
+    guard let croppedCgImage = cgImage.cropping(to: targetRect) else {
+      throw RuntimeError("Failed to crop CGImage to \(targetRect)!")
+    }
+    let croppedUiImage = UIImage(cgImage: croppedCgImage)
+    return try HybridImage(uiImage: croppedUiImage)
+  }
+
+  func cropAsync(startX: Double, startY: Double, endX: Double, endY: Double) -> any Promise<any HybridImageSpec> {
+    return .async {
+      return try self.crop(startX: startX, startY: startY, endX: endX, endY: endY)
+    }
+  }
+
+  func mirrorHorizontally() throws -> any HybridImageSpec {
+    let mirrored = uiImage.withHorizontallyFlippedOrientation()
+    return try HybridImage(uiImage: mirrored)
+  }
+
+  func mirrorHorizontallyAsync() -> any Promise<any HybridImageSpec> {
+    return .async {
+      return try mirrorHorizontally()
+    }
+  }
+
   private func saveImage(to path: String, format: ImageFormat, quality: Double) throws {
     let data = try uiImage.getData(in: format, quality: quality)
     let url = URL(fileURLWithPath: path.normalizedFilePath)
@@ -82,6 +197,29 @@ public extension NativeImage {
 
       try self.saveImage(to: path, format: format, quality: quality ?? 100.0)
       return path
+    }
+  }
+
+  func renderInto(image newImage: any HybridImageSpec, x: Double, y: Double, width: Double, height: Double) throws -> any HybridImageSpec {
+    // 1. Prepare a UIImage rendered
+    let format = UIGraphicsImageRendererFormat()
+    format.scale = 1
+    let renderer = UIGraphicsImageRenderer(size: uiImage.size, format: format)
+    let renderedImage = renderer.image { context in
+      // 2. Render our own image (copy)
+      self.uiImage.draw(at: .zero)
+
+      // 3. Render the new image into our copy
+      let rect = CGRect(x: x, y: y, width: width, height: height)
+      newImage.uiImage.draw(in: rect)
+    }
+    // 4. Wrap the resulting UIImage in a HybridImage
+    return try HybridImage(uiImage: renderedImage)
+  }
+
+  func renderIntoAsync(image newImage: any HybridImageSpec, x: Double, y: Double, width: Double, height: Double) -> Promise<any HybridImageSpec> {
+    return .async {
+      return try self.renderInto(image: newImage, x: x, y: y, width: width, height: height)
     }
   }
 }

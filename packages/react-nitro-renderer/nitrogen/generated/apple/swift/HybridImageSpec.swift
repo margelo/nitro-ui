@@ -22,8 +22,18 @@ public protocol HybridImageSpec_protocol: HybridImageSpec_base, HybridObject, Na
   func toEncodedImageData(format: ImageFormat, quality: Double?) throws -> EncodedImageData
   func toEncodedImageDataAsync(format: ImageFormat, quality: Double?) throws -> any Promise<EncodedImageData>
   func toBase64Async(format: ImageFormat, quality: Double?) throws -> any Promise<String>
+  func resize(width: Double, height: Double) throws -> (any HybridImageSpec)
+  func resizeAsync(width: Double, height: Double) throws -> any Promise<(any HybridImageSpec)>
+  func rotate(degrees: Double, allowFastFlagRotation: Bool?) throws -> (any HybridImageSpec)
+  func rotateAsync(degrees: Double, allowFastFlagRotation: Bool?) throws -> any Promise<(any HybridImageSpec)>
+  func crop(startX: Double, startY: Double, endX: Double, endY: Double) throws -> (any HybridImageSpec)
+  func cropAsync(startX: Double, startY: Double, endX: Double, endY: Double) throws -> any Promise<(any HybridImageSpec)>
+  func mirrorHorizontally() throws -> (any HybridImageSpec)
+  func mirrorHorizontallyAsync() throws -> any Promise<(any HybridImageSpec)>
   func saveToFileAsync(path: String, format: ImageFormat, quality: Double?) throws -> any Promise<Void>
   func saveToTemporaryFileAsync(format: ImageFormat, quality: Double?) throws -> any Promise<String>
+  func renderInto(image: (any HybridImageSpec), x: Double, y: Double, width: Double, height: Double) throws -> (any HybridImageSpec)
+  func renderIntoAsync(image: (any HybridImageSpec), x: Double, y: Double, width: Double, height: Double) throws -> any Promise<(any HybridImageSpec)>
 
   // Static Properties
 

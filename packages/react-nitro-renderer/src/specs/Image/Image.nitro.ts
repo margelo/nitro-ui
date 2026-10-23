@@ -137,6 +137,57 @@ export declare class Image extends HybridObject {
   toBase64Async(format: ImageFormat, quality?: number): Promise<string>
 
   /**
+   * Resizes this Image into a new image with the new given {@linkcode width} and {@linkcode height}.
+   * @example
+   * ```ts
+   * const smaller = image.resize(image.width / 2, image.height / 2)
+   * ```
+   */
+  resize(width: number, height: number): Image
+  resizeAsync(width: number, height: number): Promise<Image>
+
+  /**
+   * Rotates this Image by the given {@linkcode degrees} and returns
+   * the newly created {@linkcode Image}.
+   *
+   * @param degrees The degrees to rotate the Image. May be any arbitrary number, and can be negative.
+   * @param allowFastFlagRotation When {@linkcode allowFastFlagRotation} is set to `true`, the implementation may choose to only change the orientation flag on the underlying image instead of physically rotating the buffers. This may only work when {@linkcode degrees} is a multiple of `90`, and will only apply rotation when displaying the Image (via view transforms) or exporting it to a file (via EXIF flags). The actual buffer (e.g. obtained via {@linkcode toRawPixelData | toRawPixelData()}) may remain untouched.
+   * @example
+   * ```ts
+   * const upsideDown = image.rotate(180)
+   * ```
+   */
+  rotate(degrees: number, allowFastFlagRotation?: boolean): Image
+  rotateAsync(degrees: number, allowFastFlagRotation?: boolean): Promise<Image>
+
+  /**
+   * Crops this Image into a new image starting from the source image's {@linkcode startX} and {@linkcode startY} coordinates,
+   * up until the source image's {@linkcode endX} and {@linkcode endY} coordinates.
+   * @example
+   * ```ts
+   * const cropped = image.crop(
+   *     image.width * 0.1,
+   *     image.height * 0.1,
+   *     image.width * 0.8,
+   *     image.height * 0.8
+   * )
+   * ```
+   */
+  crop(startX: number, startY: number, endX: number, endY: number): Image
+  cropAsync(
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number,
+  ): Promise<Image>
+
+  /**
+   * Mirrors this Image horizontally. Left is now right, right is now left.
+   */
+  mirrorHorizontally(): Image
+  mirrorHorizontallyAsync(): Promise<Image>
+
+  /**
    * Saves this image in the given {@linkcode ImageFormat} to the given filesystem {@linkcode path}.
    *
    * @param path A filesystem path including filename and extension - for example: `/tmp/image.jpg`. This is not a URL, so omit the `file://` prefix. The file extension is not authoritative and does not affect encoding/file format, but typically it should match the {@linkcode ImageFormat} passed to the {@linkcode format} parameter.
@@ -177,4 +228,24 @@ export declare class Image extends HybridObject {
     format: ImageFormat,
     quality?: number,
   ): Promise<string>
+
+  /**
+   * Renders the given {@linkcode Image} into a copy of this {@linkcode Image},
+   * at the given {@linkcode x} and {@linkcode y} position, scaled to the
+   * given {@linkcode width} and {@linkcode height}.
+   */
+  renderInto(
+    image: Image,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): Image
+  renderIntoAsync(
+    image: Image,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): Promise<Image>
 }

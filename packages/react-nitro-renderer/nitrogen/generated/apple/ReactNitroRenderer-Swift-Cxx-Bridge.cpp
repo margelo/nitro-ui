@@ -31,8 +31,8 @@
 #include <ReactNitroRenderer/private/EncodedImageData-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
-#include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageLoaderSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
@@ -342,16 +342,6 @@ namespace margelo::nitro::renderer::swift_bridge {
     });
   }
 
-  std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::renderer::HybridImageFactorySpecSwift>(::ReactNitroRenderer::HybridImageFactorySpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageFactorySpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridImageFactorySpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
-  }
-
   Promise___ReactNitroRenderer__HybridImageSpec_cxx create_Promise___ReactNitroRenderer__HybridImageSpec_cxx() { return Promise___ReactNitroRenderer__HybridImageSpec_cxx::pending(); }
 
   void reject_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
@@ -368,6 +358,16 @@ namespace margelo::nitro::renderer::swift_bridge {
         listener(pointer);
       });
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridImageFactorySpecSwift>(::ReactNitroRenderer::HybridImageFactorySpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageFactorySpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridImageFactorySpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer) {

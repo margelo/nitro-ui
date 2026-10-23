@@ -252,6 +252,12 @@ namespace margelo::nitro::renderer::swift_bridge {
   void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___ReactNitroRenderer__HybridImageSpec_cxx = Promise<::ReactNitroRenderer::HybridImageSpec_cxx>;
+  Promise___ReactNitroRenderer__HybridImageSpec_cxx create_Promise___ReactNitroRenderer__HybridImageSpec_cxx();
+  void reject_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::exception_ptr error);
+  void listenRejected_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, const void* NON_NULL value);
+  void listen_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageFactorySpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageFactorySpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_& value) {
@@ -259,12 +265,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std::shared_ptr<HybridObject>& value);
-  using Promise___ReactNitroRenderer__HybridImageSpec_cxx = Promise<::ReactNitroRenderer::HybridImageSpec_cxx>;
-  Promise___ReactNitroRenderer__HybridImageSpec_cxx create_Promise___ReactNitroRenderer__HybridImageSpec_cxx();
-  void reject_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::exception_ptr error);
-  void listenRejected_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
-  void resolve_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, const void* NON_NULL value);
-  void listen_Promise___ReactNitroRenderer__HybridImageSpec_cxx(const Promise___ReactNitroRenderer__HybridImageSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_& value) {
