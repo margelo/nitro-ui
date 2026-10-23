@@ -84,6 +84,42 @@ namespace margelo::nitro::renderer {
     return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
   }
 
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromRawPixelData(const ::ReactNitroRenderer::RawPixelData& data, const swift::Optional<bool>& allowGpu) {
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromRawPixelData(data, allowGpu);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::loadFromRawPixelDataAsync(const ::ReactNitroRenderer::RawPixelData& data, const swift::Optional<bool>& allowGpu) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromRawPixelDataAsync(data, allowGpu, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromEncodedImageData(const ::ReactNitroRenderer::EncodedImageData& data) {
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromEncodedImageData(data);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::loadFromEncodedImageDataAsync(const ::ReactNitroRenderer::EncodedImageData& data) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
+      return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromEncodedImageDataAsync(data, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridImageFactorySpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("createBlankImage", &HybridImageFactorySpecSwift::createBlankImage);
@@ -93,6 +129,10 @@ namespace margelo::nitro::renderer {
       clazz.registerStaticHybridMethod("loadFromResources", &HybridImageFactorySpecSwift::loadFromResources);
       clazz.registerStaticHybridMethod("loadFromResourcesAsync", &HybridImageFactorySpecSwift::loadFromResourcesAsync);
       clazz.registerStaticHybridMethod("loadFromSymbol", &HybridImageFactorySpecSwift::loadFromSymbol);
+      clazz.registerStaticHybridMethod("loadFromRawPixelData", &HybridImageFactorySpecSwift::loadFromRawPixelData);
+      clazz.registerStaticHybridMethod("loadFromRawPixelDataAsync", &HybridImageFactorySpecSwift::loadFromRawPixelDataAsync);
+      clazz.registerStaticHybridMethod("loadFromEncodedImageData", &HybridImageFactorySpecSwift::loadFromEncodedImageData);
+      clazz.registerStaticHybridMethod("loadFromEncodedImageDataAsync", &HybridImageFactorySpecSwift::loadFromEncodedImageDataAsync);
     });
     return hybridClass;
   }

@@ -81,4 +81,44 @@ final class HybridImageFactory: HybridImageFactorySpec {
     }
     return try HybridImage(uiImage: uiImage)
   }
+
+  /**
+   * Load Image from the given raw ArrayBuffer data
+   */
+  static func loadFromRawPixelData(data: RawPixelData, allowGpu _ : Bool?) throws -> any HybridImageSpec {
+    let uiImage = try UIImage(fromRawPixelData: data)
+    return try HybridImage(uiImage: uiImage)
+  }
+
+  static func loadFromRawPixelDataAsync(data: RawPixelData, allowGpu: Bool?) throws -> any Promise<any HybridImageSpec> {
+    let maybeBufferCopy = data.buffer.asOwning()
+    let newData = RawPixelData(buffer: maybeBufferCopy,
+                               width: data.width,
+                               height: data.height,
+                               pixelFormat: data.pixelFormat)
+    return .async {
+      return try Self.loadFromRawPixelData(data: newData, allowGpu: allowGpu)
+    }
+  }
+
+  /**
+   * Load Image from the given encoded ArrayBuffer data
+   */
+  static func loadFromEncodedImageData(data: EncodedImageData) throws -> any HybridImageSpec {
+    let copiedData = data.buffer.toData(copyIfNeeded: false)
+    guard let uiImage = UIImage(data: copiedData) else {
+      throw RuntimeError("The given ArrayBuffer could not be converted to a UIImage!")
+    }
+    return try HybridImage(uiImage: uiImage)
+  }
+
+  static func loadFromEncodedImageDataAsync(data: EncodedImageData) throws -> any Promise<any HybridImageSpec> {
+    let copiedData = data.buffer.toData(copyIfNeeded: true)
+    return .async {
+      guard let uiImage = UIImage(data: copiedData) else {
+        throw RuntimeError("The given ArrayBuffer could not be converted to a UIImage!")
+      }
+      return try HybridImage(uiImage: uiImage)
+    }
+  }
 }

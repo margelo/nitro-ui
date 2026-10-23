@@ -36,12 +36,21 @@ namespace ReactNitroRenderer { class Point; }
 namespace ReactNitroRenderer { class HybridTapGestureRecognizerSpec_cxx; }
 // Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridImageSpec_cxx; }
+#include <NitroModules/ArrayBuffer.hpp>
+// Forward declaration of `PixelFormat` to properly resolve imports.
+namespace ReactNitroRenderer { class PixelFormat; }
+// Forward declaration of `RawPixelData` to properly resolve imports.
+namespace ReactNitroRenderer { class RawPixelData; }
+#include <NitroModules/Promise.hpp>
+// Forward declaration of `ImageFormat` to properly resolve imports.
+namespace ReactNitroRenderer { class ImageFormat; }
+// Forward declaration of `EncodedImageData` to properly resolve imports.
+namespace ReactNitroRenderer { class EncodedImageData; }
+namespace swift { class String; }
 // Forward declaration of `HybridImageFactorySpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridImageFactorySpec_cxx; }
-#include <NitroModules/Promise.hpp>
 // Forward declaration of `Color` to properly resolve imports.
 namespace ReactNitroRenderer { class Color; }
-namespace swift { class String; }
 // Forward declaration of `HybridImageLoaderSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridImageLoaderSpec_cxx; }
 // Forward declaration of `HybridImageViewSpec_cxx` to properly resolve imports.
@@ -225,6 +234,24 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise___ReactNitroRenderer__RawPixelData = Promise<::ReactNitroRenderer::RawPixelData>;
+  Promise___ReactNitroRenderer__RawPixelData create_Promise___ReactNitroRenderer__RawPixelData();
+  void reject_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, std::exception_ptr error);
+  void listenRejected_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, const void* NON_NULL value);
+  void listen_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___ReactNitroRenderer__EncodedImageData = Promise<::ReactNitroRenderer::EncodedImageData>;
+  Promise___ReactNitroRenderer__EncodedImageData create_Promise___ReactNitroRenderer__EncodedImageData();
+  void reject_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, std::exception_ptr error);
+  void listenRejected_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, const void* NON_NULL value);
+  void listen_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_swift__String = Promise<swift::String>;
+  Promise_swift__String create_Promise_swift__String();
+  void reject_Promise_swift__String(const Promise_swift__String& promise, std::exception_ptr error);
+  void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
+  void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageFactorySpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageFactorySpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_& value) {

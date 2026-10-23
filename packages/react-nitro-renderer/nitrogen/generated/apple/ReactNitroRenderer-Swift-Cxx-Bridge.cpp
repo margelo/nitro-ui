@@ -24,6 +24,13 @@
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpecSwift.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <ReactNitroRenderer/private/PixelFormat-Swift.hpp>
+#include <ReactNitroRenderer/private/RawPixelData-Swift.hpp>
+#include <ReactNitroRenderer/private/ImageFormat-Swift.hpp>
+#include <ReactNitroRenderer/private/EncodedImageData-Swift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridImageLoaderSpecSwift.hpp>
@@ -279,6 +286,60 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridImageSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise___ReactNitroRenderer__RawPixelData create_Promise___ReactNitroRenderer__RawPixelData() { return Promise___ReactNitroRenderer__RawPixelData::pending(); }
+
+  void reject_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::ReactNitroRenderer::RawPixelData>(value));
+  }
+
+  void listen_Promise___ReactNitroRenderer__RawPixelData(const Promise___ReactNitroRenderer__RawPixelData& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::ReactNitroRenderer::RawPixelData& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___ReactNitroRenderer__EncodedImageData create_Promise___ReactNitroRenderer__EncodedImageData() { return Promise___ReactNitroRenderer__EncodedImageData::pending(); }
+
+  void reject_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::ReactNitroRenderer::EncodedImageData>(value));
+  }
+
+  void listen_Promise___ReactNitroRenderer__EncodedImageData(const Promise___ReactNitroRenderer__EncodedImageData& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::ReactNitroRenderer::EncodedImageData& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise_swift__String create_Promise_swift__String() { return Promise_swift__String::pending(); }
+
+  void reject_Promise_swift__String(const Promise_swift__String& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<swift::String>(value));
+  }
+
+  void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::String& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(void* NON_NULL pointer) {

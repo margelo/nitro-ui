@@ -59,6 +59,13 @@ namespace margelo::nitro::renderer {
     double getWidth();
     double getHeight();
     // Methods
+    ::ReactNitroRenderer::RawPixelData toRawPixelData(const swift::Optional<bool>& allowGpu);
+    Promise<::ReactNitroRenderer::RawPixelData> toRawPixelDataAsync(const swift::Optional<bool>& allowGpu);
+    ::ReactNitroRenderer::EncodedImageData toEncodedImageData(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
+    Promise<::ReactNitroRenderer::EncodedImageData> toEncodedImageDataAsync(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
+    Promise<swift::String> toBase64Async(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
+    Promise<void> saveToFileAsync(const swift::String& path, ::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
+    Promise<swift::String> saveToTemporaryFileAsync(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -138,4 +138,74 @@ public final class HybridImageSpec_cxx {
   }
 
   // Methods
+
+  public final func toRawPixelData(allowGpu: Bool?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.toRawPixelData(allowGpu: allowGpu)
+      __outResult.assumingMemoryBound(to: RawPixelData.self).initialize(to: value)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func toRawPixelDataAsync(allowGpu: Bool?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.toRawPixelDataAsync(allowGpu: allowGpu)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__RawPixelData.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func toEncodedImageData(format: ImageFormat, quality: Double?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.toEncodedImageData(format: format, quality: quality)
+      __outResult.assumingMemoryBound(to: EncodedImageData.self).initialize(to: value)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func toEncodedImageDataAsync(format: ImageFormat, quality: Double?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.toEncodedImageDataAsync(format: format, quality: quality)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__EncodedImageData.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func toBase64Async(format: ImageFormat, quality: Double?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.toBase64Async(format: format, quality: quality)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func saveToFileAsync(path: String, format: ImageFormat, quality: Double?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.saveToFileAsync(path: path, format: format, quality: quality)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func saveToTemporaryFileAsync(format: ImageFormat, quality: Double?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.saveToTemporaryFileAsync(format: format, quality: quality)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

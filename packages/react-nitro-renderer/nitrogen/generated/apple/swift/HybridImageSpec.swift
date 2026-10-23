@@ -17,7 +17,13 @@ public protocol HybridImageSpec_protocol: HybridImageSpec_base, HybridObject, Na
   var height: Double { get }
 
   // Methods
-
+  func toRawPixelData(allowGpu: Bool?) throws -> RawPixelData
+  func toRawPixelDataAsync(allowGpu: Bool?) throws -> any Promise<RawPixelData>
+  func toEncodedImageData(format: ImageFormat, quality: Double?) throws -> EncodedImageData
+  func toEncodedImageDataAsync(format: ImageFormat, quality: Double?) throws -> any Promise<EncodedImageData>
+  func toBase64Async(format: ImageFormat, quality: Double?) throws -> any Promise<String>
+  func saveToFileAsync(path: String, format: ImageFormat, quality: Double?) throws -> any Promise<Void>
+  func saveToTemporaryFileAsync(format: ImageFormat, quality: Double?) throws -> any Promise<String>
 
   // Static Properties
 

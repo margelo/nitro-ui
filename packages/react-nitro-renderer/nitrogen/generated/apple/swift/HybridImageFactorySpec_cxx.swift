@@ -196,4 +196,42 @@ public final class HybridImageFactorySpec_cxx {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
+
+  public class func loadFromRawPixelData(data: RawPixelData, allowGpu: Bool?) -> bridge.Result_void_ {
+    do {
+      let value = try HybridImageFactory.loadFromRawPixelData(data: data, allowGpu: allowGpu)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public class func loadFromRawPixelDataAsync(data: RawPixelData, allowGpu: Bool?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridImageFactory.loadFromRawPixelDataAsync(data: data, allowGpu: allowGpu)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func loadFromEncodedImageData(data: EncodedImageData) -> bridge.Result_void_ {
+    do {
+      let value = try HybridImageFactory.loadFromEncodedImageData(data: data)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
+  public class func loadFromEncodedImageDataAsync(data: EncodedImageData, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridImageFactory.loadFromEncodedImageDataAsync(data: data)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

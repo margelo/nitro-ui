@@ -28,10 +28,87 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  ::ReactNitroRenderer::RawPixelData HybridImageSpecSwift::toRawPixelData(const swift::Optional<bool>& allowGpu) {
+    auto __result = withSwiftResult<::ReactNitroRenderer::RawPixelData>([&](void* __outResult) {
+      return _swiftPart.toRawPixelData(allowGpu, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::RawPixelData> HybridImageSpecSwift::toRawPixelDataAsync(const swift::Optional<bool>& allowGpu) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::RawPixelData>>([&](void* __outResult) {
+      return _swiftPart.toRawPixelDataAsync(allowGpu, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  ::ReactNitroRenderer::EncodedImageData HybridImageSpecSwift::toEncodedImageData(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
+    auto __result = withSwiftResult<::ReactNitroRenderer::EncodedImageData>([&](void* __outResult) {
+      return _swiftPart.toEncodedImageData(format, quality, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<::ReactNitroRenderer::EncodedImageData> HybridImageSpecSwift::toEncodedImageDataAsync(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
+    auto __result = withCxxResult<Promise<::ReactNitroRenderer::EncodedImageData>>([&](void* __outResult) {
+      return _swiftPart.toEncodedImageDataAsync(format, quality, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<swift::String> HybridImageSpecSwift::toBase64Async(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return _swiftPart.toBase64Async(format, quality, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridImageSpecSwift::saveToFileAsync(const swift::String& path, ::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return _swiftPart.saveToFileAsync(path, format, quality, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<swift::String> HybridImageSpecSwift::saveToTemporaryFileAsync(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return _swiftPart.saveToTemporaryFileAsync(format, quality, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridImageSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("width", &HybridImageSpecSwift::getWidth);
       clazz.registerHybridProperty("height", &HybridImageSpecSwift::getHeight);
+      clazz.registerHybridMethod("toRawPixelData", &HybridImageSpecSwift::toRawPixelData);
+      clazz.registerHybridMethod("toRawPixelDataAsync", &HybridImageSpecSwift::toRawPixelDataAsync);
+      clazz.registerHybridMethod("toEncodedImageData", &HybridImageSpecSwift::toEncodedImageData);
+      clazz.registerHybridMethod("toEncodedImageDataAsync", &HybridImageSpecSwift::toEncodedImageDataAsync);
+      clazz.registerHybridMethod("toBase64Async", &HybridImageSpecSwift::toBase64Async);
+      clazz.registerHybridMethod("saveToFileAsync", &HybridImageSpecSwift::saveToFileAsync);
+      clazz.registerHybridMethod("saveToTemporaryFileAsync", &HybridImageSpecSwift::saveToTemporaryFileAsync);
     });
     return hybridClass;
   }
