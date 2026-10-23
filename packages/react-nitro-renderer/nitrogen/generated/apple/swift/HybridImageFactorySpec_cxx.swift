@@ -4,7 +4,7 @@
 /// https://github.com/margelo/nitro
 /// Copyright © Marc Rousavy @ Margelo
 ///
-internal import NitroModules
+public import NitroModules
 internal import CxxStdlib
 internal import ReactNitroRendererAppleCxx
 
@@ -216,7 +216,7 @@ public final class HybridImageFactorySpec_cxx {
     }
   }
 
-  public class func loadFromEncodedImageData(data: EncodedImageData) -> bridge.Result_void_ {
+  public class func loadFromEncodedImageData(data: ArrayBuffer) -> bridge.Result_void_ {
     do {
       let value = try HybridImageFactory.loadFromEncodedImageData(data: data)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
@@ -225,7 +225,7 @@ public final class HybridImageFactorySpec_cxx {
     }
   }
 
-  public class func loadFromEncodedImageDataAsync(data: EncodedImageData, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public class func loadFromEncodedImageDataAsync(data: ArrayBuffer, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridImageFactory.loadFromEncodedImageDataAsync(data: data)
       __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)

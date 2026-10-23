@@ -18,16 +18,10 @@ import {
   useNavigation,
   type StackNavigationProp,
 } from 'react-nitro-navigation';
-import { ImageFactory } from "../../../packages/react-nitro-renderer/src/specs/Image/ImageFactory.nitro";
-import { ImageLoader } from "../../../packages/react-nitro-renderer/src/specs/Image/ImageLoader.nitro";
+import { createWebImageLoader } from "./createWebImageLoader";
 
-const imageLoader = new ImageLoader(
-  () => {
-    const image = ImageFactory.loadFromSymbol("star");
-    return Promise.resolve(image);
-  },
-  true,
-);
+const imageURL = "https://raw.githubusercontent.com/github/explore/main/topics/swift/swift.png";
+const imageLoader = createWebImageLoader(imageURL);
 
 type Routes = {
   Home: undefined

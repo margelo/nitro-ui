@@ -104,16 +104,16 @@ final class HybridImageFactory: HybridImageFactorySpec {
   /**
    * Load Image from the given encoded ArrayBuffer data
    */
-  static func loadFromEncodedImageData(data: EncodedImageData) throws -> any HybridImageSpec {
-    let copiedData = data.buffer.toData(copyIfNeeded: false)
+  static func loadFromEncodedImageData(data: ArrayBuffer) throws -> any HybridImageSpec {
+    let copiedData = data.toData(copyIfNeeded: false)
     guard let uiImage = UIImage(data: copiedData) else {
       throw RuntimeError("The given ArrayBuffer could not be converted to a UIImage!")
     }
     return try HybridImage(uiImage: uiImage)
   }
 
-  static func loadFromEncodedImageDataAsync(data: EncodedImageData) throws -> any Promise<any HybridImageSpec> {
-    let copiedData = data.buffer.toData(copyIfNeeded: true)
+  static func loadFromEncodedImageDataAsync(data: ArrayBuffer) throws -> any Promise<any HybridImageSpec> {
+    let copiedData = data.toData(copyIfNeeded: true)
     return .async {
       guard let uiImage = UIImage(data: copiedData) else {
         throw RuntimeError("The given ArrayBuffer could not be converted to a UIImage!")

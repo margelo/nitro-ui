@@ -1,5 +1,5 @@
 import { iOS, type HybridObject } from 'nitro-core'
-import type { EncodedImageData, Image, RawPixelData } from './Image.nitro'
+import type { Image, RawPixelData } from './Image.nitro'
 
 export * from '#nitro/ImageFactory'
 
@@ -114,16 +114,16 @@ export declare class ImageFactory extends HybridObject {
   ): Promise<Image>
 
   /**
-   * Synchronously loads an {@linkcode Image} from the given {@linkcode EncodedImageData}'s {@linkcode ArrayBuffer}.
+   * Synchronously loads an {@linkcode Image} from encoded bytes in an {@linkcode ArrayBuffer}.
    * @param data The ArrayBuffer carrying the encoded Image data in any supported image format (JPG, PNG, ...)
-   * @throws If the given {@linkcode EncodedImageData} is not a valid representation of an {@linkcode Image}.
+   * @throws If the given data is not a valid representation of an {@linkcode Image}.
    */
-  static loadFromEncodedImageData(data: EncodedImageData): Image
+  static loadFromEncodedImageData(data: ArrayBuffer): Image
   /**
-   * Asynchronously loads an {@linkcode Image} from the given {@linkcode EncodedImageData}'s {@linkcode ArrayBuffer}.
+   * Asynchronously loads an {@linkcode Image} from encoded bytes in an {@linkcode ArrayBuffer}.
    * @param data The ArrayBuffer carrying the encoded Image data in any supported image format (JPG, PNG, ...)
-   * @throws If the given {@linkcode EncodedImageData} is not a valid representation of an {@linkcode Image}.
+   * @throws If the given data is not a valid representation of an {@linkcode Image}.
    */
-  static loadFromEncodedImageDataAsync(data: EncodedImageData): Promise<Image>
+  static loadFromEncodedImageDataAsync(data: ArrayBuffer): Promise<Image>
 
 }

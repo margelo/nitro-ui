@@ -67,8 +67,8 @@ namespace margelo::nitro::renderer {
     static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromSymbol(const swift::String& symbolName);
     static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromRawPixelData(const ::ReactNitroRenderer::RawPixelData& data, const swift::Optional<bool>& allowGpu);
     static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromRawPixelDataAsync(const ::ReactNitroRenderer::RawPixelData& data, const swift::Optional<bool>& allowGpu);
-    static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromEncodedImageData(const ::ReactNitroRenderer::EncodedImageData& data);
-    static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromEncodedImageDataAsync(const ::ReactNitroRenderer::EncodedImageData& data);
+    static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromEncodedImageData(const ArrayBuffer& data);
+    static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromEncodedImageDataAsync(const ArrayBuffer& data);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -102,7 +102,7 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
-  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromEncodedImageData(const ::ReactNitroRenderer::EncodedImageData& data) {
+  ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromEncodedImageData(const ArrayBuffer& data) {
     auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromEncodedImageData(data);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -110,7 +110,7 @@ namespace margelo::nitro::renderer {
     return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
   }
 
-  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::loadFromEncodedImageDataAsync(const ::ReactNitroRenderer::EncodedImageData& data) {
+  Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::loadFromEncodedImageDataAsync(const ArrayBuffer& data) {
     auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
       return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromEncodedImageDataAsync(data, __outResult);
     });

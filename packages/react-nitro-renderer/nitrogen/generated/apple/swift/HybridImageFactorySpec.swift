@@ -31,8 +31,8 @@ public protocol HybridImageFactorySpec_protocol: HybridImageFactorySpec_base, Hy
   static func loadFromSymbol(symbolName: String) throws -> (any HybridImageSpec)
   static func loadFromRawPixelData(data: RawPixelData, allowGpu: Bool?) throws -> (any HybridImageSpec)
   static func loadFromRawPixelDataAsync(data: RawPixelData, allowGpu: Bool?) throws -> any Promise<(any HybridImageSpec)>
-  static func loadFromEncodedImageData(data: EncodedImageData) throws -> (any HybridImageSpec)
-  static func loadFromEncodedImageDataAsync(data: EncodedImageData) throws -> any Promise<(any HybridImageSpec)>
+  static func loadFromEncodedImageData(data: ArrayBuffer) throws -> (any HybridImageSpec)
+  static func loadFromEncodedImageDataAsync(data: ArrayBuffer) throws -> any Promise<(any HybridImageSpec)>
 }
 
 public extension HybridImageFactorySpec_protocol {
