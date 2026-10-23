@@ -50,6 +50,12 @@
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/Point-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageFactorySpec_cxx-Swift.hpp>
+#include <NitroModules/Promise.hpp>
+#include <ReactNitroRenderer/private/Color-Swift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 #include <ReactNitroRenderer/private/Corner-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
@@ -58,8 +64,6 @@
 #include <ReactNitroRenderer/private/Frame-Swift.hpp>
 #include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
-#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
-#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/Size-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
