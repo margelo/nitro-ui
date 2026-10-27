@@ -12,7 +12,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   var view: UIView { return viewController.viewController.view }
 
   override init() throws {
-    viewController = try createViewController()
+    viewController = try HybridViewController()
     try super.init()
     YGNodeStyleSetPositionType(yogaNode.ref, .absolute)
     YGNodeStyleSetPosition(yogaNode.ref, .all, 0)
