@@ -34,6 +34,8 @@ namespace ReactNitroRenderer { class Point; }
 namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 // Forward declaration of `HybridTapGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridTapGestureRecognizerSpec_cxx; }
+// Forward declaration of `EdgeInsets` to properly resolve imports.
+namespace ReactNitroRenderer { class EdgeInsets; }
 // Forward declaration of `Corner` to properly resolve imports.
 namespace ReactNitroRenderer { class Corner; }
 #ifndef SWIFT_SWIFT_H
@@ -60,8 +62,6 @@ namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
 namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
-// Forward declaration of `EdgeInsets` to properly resolve imports.
-namespace ReactNitroRenderer { class EdgeInsets; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `ModifierKey` to properly resolve imports.

@@ -20,6 +20,11 @@ public protocol View: AnyObject {
 }
 
 public extension View {
+  var safeAreaInsets: EdgeInsets {
+    let insets = view.safeAreaInsets
+    return EdgeInsets(insets)
+  }
+
   var parent: (any HybridViewSpec)? {
     return parentReference
   }

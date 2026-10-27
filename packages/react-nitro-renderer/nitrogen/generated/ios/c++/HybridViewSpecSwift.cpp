@@ -22,6 +22,10 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getParent();
   }
 
+  ::ReactNitroRenderer::EdgeInsets HybridViewSpecSwift::getSafeAreaInsets() {
+    return _swiftPart.getSafeAreaInsets();
+  }
+
   double HybridViewSpecSwift::getYogaNodePtr() {
     return _swiftPart.getYogaNodePtr();
   }
@@ -201,6 +205,7 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("parent", &HybridViewSpecSwift::getParent);
+      clazz.registerHybridProperty("safeAreaInsets", &HybridViewSpecSwift::getSafeAreaInsets);
       clazz.registerHybridProperty("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr);
       clazz.registerHybridProperty("backgroundColor", &HybridViewSpecSwift::getBackgroundColor);
       clazz.registerHybridProperty("opacity", &HybridViewSpecSwift::getOpacity, &HybridViewSpecSwift::setOpacity);

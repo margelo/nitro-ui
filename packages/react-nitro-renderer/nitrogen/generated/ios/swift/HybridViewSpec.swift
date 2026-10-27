@@ -14,6 +14,7 @@ public protocol HybridViewSpec_protocol: HybridObject, View {
 
   // Properties
   var parent: (any HybridViewSpec)? { get }
+  var safeAreaInsets: EdgeInsets { get }
   var yogaNodePtr: Double { get }
   var backgroundColor: Double? { get }
   var opacity: Double { get set }

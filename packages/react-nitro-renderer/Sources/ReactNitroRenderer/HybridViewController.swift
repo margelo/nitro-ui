@@ -14,11 +14,6 @@ final class HybridViewController: HybridViewControllerSpec {
     return rootView
   }
 
-  var safeAreaInsets: EdgeInsets {
-    let insets = viewController.view.safeAreaInsets
-    return EdgeInsets(insets)
-  }
-
   func addOnSafeAreaInsetsChangedListener(listener: any Callback<EdgeInsets, Void>) throws -> ListenerSubscription {
     return viewController.addOnSafeAreaInsetsChangedListener { insets in
       do {

@@ -129,6 +129,11 @@ open class HybridViewSpec_cxx {
     return value.map { $0.getCxxWrapper() }
   }
 
+  public final func getSafeAreaInsets() -> EdgeInsets {
+    let value = __implementation.safeAreaInsets
+    return value
+  }
+
   public final func getYogaNodePtr() -> Double {
     let value = __implementation.yogaNodePtr
     return value

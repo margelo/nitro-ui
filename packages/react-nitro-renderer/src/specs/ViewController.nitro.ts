@@ -18,10 +18,8 @@ export declare class ViewController extends HybridObject {
   public constructor()
 
   readonly view: View
-  /** The current safe area of this controller's root view, in points. */
-  readonly safeAreaInsets: EdgeInsets
   /**
-   * Observes changes to {@linkcode safeAreaInsets}.
+   * Observes changes to this controller's root {@linkcode View.safeAreaInsets}.
    * Remove the returned subscription when observation is no longer needed.
    */
   addOnSafeAreaInsetsChangedListener(listener: (insets: EdgeInsets) => void): ListenerSubscription

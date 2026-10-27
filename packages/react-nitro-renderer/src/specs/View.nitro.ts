@@ -4,6 +4,7 @@ import type { Corner } from './Corner'
 import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
 import type { AnimationCurve } from './Animations/AnimationCurve'
 import type { Animator } from './Animations/Animator.nitro'
+import type { EdgeInsets } from './EdgeInsets'
 
 export * from '#nitro/View'
 
@@ -32,6 +33,12 @@ export declare class View extends HybridObject {
    * Returns the existing HybridView, or undefined for roots and detached views.
    */
   readonly parent?: View
+
+  /**
+   * The safe area insets relative to this view's bounds, in points.
+   * Insets are zero while detached or when the view is entirely inside its parent's safe area.
+   */
+  readonly safeAreaInsets: EdgeInsets
 
   /**
    * We interact with yoga from typescript using static hermes ffi, which

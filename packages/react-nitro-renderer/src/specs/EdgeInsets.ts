@@ -1,6 +1,6 @@
-import type { ViewController } from './ViewController.nitro'
+import type { View } from './View.nitro'
 
-/** Insets in points from the edges of a {@linkcode ViewController}'s root view. */
+/** Insets in points from a {@linkcode View}'s edges. @see {@linkcode View.safeAreaInsets} */
 export interface EdgeInsets {
   /** Distance from the top edge, in points. */
   readonly top: number

@@ -14,7 +14,6 @@ public protocol HybridViewControllerSpec_protocol: HybridObject, ViewController 
 
   // Properties
   var view: (any HybridViewSpec) { get }
-  var safeAreaInsets: EdgeInsets { get }
 
   // Methods
   func addOnSafeAreaInsetsChangedListener(listener: any Callback<(/* insets */ EdgeInsets), Void>) throws -> ListenerSubscription

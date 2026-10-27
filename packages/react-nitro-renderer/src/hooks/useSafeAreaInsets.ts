@@ -3,17 +3,18 @@ import type { EdgeInsets } from '../specs/EdgeInsets'
 import { useRootContext } from './useRootContext'
 
 /**
- * Returns the current root view's safe area in points and subscribes to changes.
+ * Returns the closest view controller's root view safe area in points and subscribes to changes.
  * The returned {@linkcode EdgeInsets} retain their identity while values are unchanged.
  * @throws When called outside a root created by renderRoot().
  */
 export function useSafeAreaInsets(): EdgeInsets {
   const viewController = useRootContext()
   const store = useMemo(() => {
-    let snapshot = viewController.safeAreaInsets
+    const view = viewController.view
+    let snapshot = view.safeAreaInsets
     return {
       getSnapshot: () => {
-        const insets = viewController.safeAreaInsets
+        const insets = view.safeAreaInsets
         const isUnchanged = insets.top === snapshot.top &&
           insets.right === snapshot.right &&
           insets.bottom === snapshot.bottom &&

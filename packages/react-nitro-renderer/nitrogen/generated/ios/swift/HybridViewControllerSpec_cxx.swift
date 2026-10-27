@@ -132,11 +132,6 @@ public final class HybridViewControllerSpec_cxx {
     return value.getCxxWrapper()
   }
 
-  public final func getSafeAreaInsets() -> EdgeInsets {
-    let value = __implementation.safeAreaInsets
-    return value
-  }
-
   // Methods
 
   public final func addOnSafeAreaInsetsChangedListener(listener: margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__EdgeInsets, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
