@@ -45,5 +45,7 @@ export default {
     'YGNodeSetIsReferenceBaseline',
     'YGNodeIsReferenceBaseline',
     'YGNodeGetOwner',
+    'YGNodeStyleSetPositionType',
+    'YGNodeStyleSetPosition',
   ],
 } satisfies TargetConfig;

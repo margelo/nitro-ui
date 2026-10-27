@@ -35,6 +35,8 @@ declare global {
     YGNodeSetIsReferenceBaseline: (_node: c_ptr, _isReferenceBaseline: boolean) => void;
     YGNodeIsReferenceBaseline: (_node: c_ptr) => boolean;
     YGNodeGetOwner: (_node: c_ptr) => c_ptr;
+    YGNodeStyleSetPositionType: (_node: c_ptr, _positionType: number) => void;
+    YGNodeStyleSetPosition: (_node: c_ptr, _edge: number, _position: number) => void;
     YGOverflowVisible: number;
     YGOverflowHidden: number;
     YGOverflowScroll: number;
@@ -75,5 +77,8 @@ declare global {
     YGDirectionInherit: number;
     YGDirectionLTR: number;
     YGDirectionRTL: number;
+    YGPositionTypeStatic: number;
+    YGPositionTypeRelative: number;
+    YGPositionTypeAbsolute: number;
   };
 }

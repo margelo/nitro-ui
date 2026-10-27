@@ -1,4 +1,14 @@
 export interface YogaStyleProps {
+  /** Defaults to relative. Absolute positioning removes the view from flex flow. */
+  position?: "static" | "relative" | "absolute";
+  /** Top offset in points. Removing it clears the offset. */
+  top?: number;
+  /** Right offset in points. Removing it clears the offset. */
+  right?: number;
+  /** Bottom offset in points. Removing it clears the offset. */
+  bottom?: number;
+  /** Left offset in points. Removing it clears the offset. */
+  left?: number;
   flex?: number;
   flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
   flexShrink?: number;

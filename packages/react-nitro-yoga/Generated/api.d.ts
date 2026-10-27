@@ -13,6 +13,7 @@ export type YGJustify = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 export type YGAlign = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type YGFlexDirection = 0 | 1 | 2 | 3;
 export type YGDirection = 0 | 1 | 2;
+export type YGPositionType = 0 | 1 | 2;
 
 export interface API {
   YGNodeNew(): YGNodeRef;
@@ -47,6 +48,8 @@ export interface API {
   YGNodeSetIsReferenceBaseline(_node: YGNodeRef, _isReferenceBaseline: boolean): void;
   YGNodeIsReferenceBaseline(_node: YGNodeConstRef): boolean;
   YGNodeGetOwner(_node: YGNodeRef): YGNodeRef;
+  YGNodeStyleSetPositionType(_node: YGNodeRef, _positionType: YGPositionType): void;
+  YGNodeStyleSetPosition(_node: YGNodeRef, _edge: YGEdge, _position: number): void;
   readonly YGOverflowVisible: 0;
   readonly YGOverflowHidden: 1;
   readonly YGOverflowScroll: 2;
@@ -87,6 +90,9 @@ export interface API {
   readonly YGDirectionInherit: 0;
   readonly YGDirectionLTR: 1;
   readonly YGDirectionRTL: 2;
+  readonly YGPositionTypeStatic: 0;
+  readonly YGPositionTypeRelative: 1;
+  readonly YGPositionTypeAbsolute: 2;
 }
 
 declare global {

@@ -4,6 +4,7 @@ import type {
   YGJustify,
   YGNodeRef,
   YGOverflow,
+  YGPositionType,
 } from "react-nitro-yoga";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
@@ -11,6 +12,12 @@ import type { YogaStyleProps } from "./types/YogaStyleProps";
 import { getViewYogaNode } from "./getViewYogaNode";
 
 // Map lookups are faster than object/Record lookups in Hermes for these values.
+const positionMap = new Map<YogaStyleProps["position"], YGPositionType>([
+  ["static", yoga.YGPositionTypeStatic],
+  ["relative", yoga.YGPositionTypeRelative],
+  ["absolute", yoga.YGPositionTypeAbsolute],
+]);
+
 const flexDirectionMap = new Map<
   YogaStyleProps["flexDirection"],
   YGFlexDirection
@@ -61,6 +68,41 @@ const emptyYogaProps: YogaStyleProps = {};
 const yogaUndefined = Number.NaN;
 
 export const yogaPropSetters = new StrictMap([
+  [
+    "position",
+    (yogaNode, props) => {
+      const position = positionMap.get(props.position) ?? yoga.YGPositionTypeRelative;
+      yoga.YGNodeStyleSetPositionType(yogaNode, position);
+    },
+  ],
+  [
+    "top",
+    (yogaNode, props) => {
+      const top = props.top ?? yogaUndefined;
+      yoga.YGNodeStyleSetPosition(yogaNode, yoga.YGEdgeTop, top);
+    },
+  ],
+  [
+    "right",
+    (yogaNode, props) => {
+      const right = props.right ?? yogaUndefined;
+      yoga.YGNodeStyleSetPosition(yogaNode, yoga.YGEdgeRight, right);
+    },
+  ],
+  [
+    "bottom",
+    (yogaNode, props) => {
+      const bottom = props.bottom ?? yogaUndefined;
+      yoga.YGNodeStyleSetPosition(yogaNode, yoga.YGEdgeBottom, bottom);
+    },
+  ],
+  [
+    "left",
+    (yogaNode, props) => {
+      const left = props.left ?? yogaUndefined;
+      yoga.YGNodeStyleSetPosition(yogaNode, yoga.YGEdgeLeft, left);
+    },
+  ],
   [
     "flex",
     (yogaNode, props) => {
