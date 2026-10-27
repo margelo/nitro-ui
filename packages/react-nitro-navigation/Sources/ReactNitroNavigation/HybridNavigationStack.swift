@@ -1,0 +1,103 @@
+internal import Foundation
+internal import NitroModules
+internal import NitroModulesCxx
+internal import ReactNitroRenderer
+internal import UIKit
+
+final class HybridNavigationStack: HybridNavigationStackSpec {
+  typealias AllowedChildrenType = HybridNavigationScreen
+
+  let view = UIView()
+  let yogaNode = YGNode()
+  var parentReference: (any HybridViewSpec)?
+
+  private let navigationController = UINavigationController()
+  private let delegate = NavigationControllerDelegate()
+  private var screens: [HybridNavigationScreen] = []
+  private var expectedCount = 0
+  private var listeners: [UUID: any Callback<Double, Void>] = [:]
+
+  override init() throws {
+    try super.init()
+    navigationController.delegate = delegate
+    delegate.onDidShow = { [weak self] in self?.didShow() }
+  }
+
+  func attachTo(parent: any HybridViewControllerSpec) throws {
+    let parentController = parent.viewController
+    parentController.addChild(navigationController)
+    navigationController.view.frame = view.bounds
+    navigationController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    view.addSubview(navigationController.view)
+    navigationController.didMove(toParent: parentController)
+  }
+
+  func removeFromParent() throws {
+    navigationController.willMove(toParent: nil)
+    navigationController.view.removeFromSuperview()
+    navigationController.removeFromParent()
+  }
+
+  func appendChild(child: any HybridViewSpec) throws {
+    guard let screen = child as? HybridNavigationScreen else {
+      throw RuntimeError("A navigation stack only accepts navigation screens.")
+    }
+    screens.removeAll { $0 === screen }
+    screens.append(screen)
+    screen.parentReference = self
+    updateControllers()
+  }
+
+  func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
+    if child === beforeChild { return }
+    guard let screen = child as? HybridNavigationScreen else {
+      throw RuntimeError("A navigation stack only accepts navigation screens.")
+    }
+    screens.removeAll { $0 === screen }
+    guard let index = screens.firstIndex(where: { $0 === beforeChild }) else {
+      throw RuntimeError("The screen to insert before is not in this stack.")
+    }
+    screens.insert(screen, at: index)
+    screen.parentReference = self
+    updateControllers()
+  }
+
+  func removeChild(child: any HybridViewSpec) throws {
+    screens.removeAll { $0 === child }
+    child.parentReference = nil
+    updateControllers()
+  }
+
+  func addOnPopListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    listeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.listeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  private func updateControllers() {
+    let controllers = screens.map { $0.viewController.viewController }
+    expectedCount = controllers.count
+    let animated = navigationController.view.window != nil
+    navigationController.setViewControllers(controllers, animated: animated)
+  }
+
+  private func didShow() {
+    let count = navigationController.viewControllers.count
+    let removedCount = expectedCount - count
+    expectedCount = count
+    guard removedCount > 0 else { return }
+    let currentListeners = Array(listeners.values)
+    let removedCountValue = Double(removedCount)
+    for listener in currentListeners {
+      do {
+        try listener.callSync(removedCountValue)
+      } catch {
+        let nativeError = error.toCpp()
+        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, nativeError)
+      }
+    }
+  }
+}

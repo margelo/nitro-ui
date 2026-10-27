@@ -6,7 +6,7 @@ public struct YGNode: ~Copyable {
   public let ref: YGNodeRef
   private let measureContext: MeasureContext?
 
-  init() {
+  public init() {
     ref = YGNodeNew()
     measureContext = nil
   }

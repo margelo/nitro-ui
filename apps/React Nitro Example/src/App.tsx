@@ -11,8 +11,23 @@ import {
   type ViewSpec,
 } from "react-nitro-renderer";
 import { useCallback, useRef } from "react";
+import {
+  createStackNavigator,
+  NavigationContainer,
+  useNavigation,
+  type StackNavigationProp,
+} from 'react-nitro-navigation';
+
+type Routes = {
+  Home: undefined
+  Animations: undefined
+  Spring: undefined
+}
+
+const Stack = createStackNavigator<Routes>();
 
 function AnimationsScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
   return (
     <ScrollView
       layout={{
@@ -20,13 +35,14 @@ function AnimationsScreen() {
       }}
     >
       <ScrollViewContent>
-        <Item text="Spring Animation" />
+        <Item text="Spring Animation" onTap={() => navigation.push('Spring')} />
       </ScrollViewContent>
     </ScrollView>
   );
 }
 function SpringAnimationScreen() {
   const ref = useRef<ViewSpec>(null);
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
 
   return (
     <View
@@ -67,6 +83,7 @@ function SpringAnimationScreen() {
       >
         Animate!
       </Text>
+      <Item text="Go back" onTap={() => navigation.goBack()} />
     </View>
   );
 }
@@ -121,7 +138,8 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   );
 }
 
-export function App() {
+function HomeScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
   return (
     <View
@@ -139,9 +157,21 @@ export function App() {
             flex: 1,
           }}
         >
-          <Item text="Animations" onTap={() => {}} />
+          <Item text="Animations" onTap={() => navigation.push('Animations')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
+  );
+}
+
+export function App() {
+  return (
+    <NavigationContainer>
+      <Stack.Navigator initialRouteName="Home">
+        <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen name="Animations" component={AnimationsScreen} />
+        <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
+      </Stack.Navigator>
+    </NavigationContainer>
   );
 }

@@ -1,0 +1,27 @@
+{
+  "name": "react-nitro-navigation",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "dependencies": {
+    "@react-navigation/core": "7.24.0",
+    "@react-navigation/routers": "7.6.5",
+    "nitro-core": "catalog:",
+    "react": "^19.3.0",
+    "react-nitro-renderer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "nitrogen": "catalog:",
+    "react-nitro-runtime": "workspace:*"
+  }
+}

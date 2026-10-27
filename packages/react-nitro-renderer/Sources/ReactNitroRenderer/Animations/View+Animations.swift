@@ -6,10 +6,10 @@
 //
 
 import UIKit
-internal import NitroModules
+public import NitroModules
 internal import NitroModulesCxx
 
-extension View where Self: HybridViewSpec {
+public extension View where Self: HybridViewSpec {
   func animate(duration: Double, curve: AnimationCurve, animations: any NitroModules.Callback<(), Void>) throws -> any HybridAnimatorSpec {
     let uiCurve = curve.toUIAnimationCurve()
     let animator = UIViewPropertyAnimator(duration: duration, curve: uiCurve) {

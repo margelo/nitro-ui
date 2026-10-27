@@ -9,6 +9,12 @@ export * from './components/ScrollViewContent'
 export * from './getViewYogaNode'
 export * from './renderRoot'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
+export { useRootContext } from './hooks/useRootContext'
+export { RootContext as ViewControllerContext } from './contexts/RootContext'
+export { registerView } from './ViewRegistry'
+export { viewPropsSetters } from './ViewPropSetters'
+export type { ViewDefinitionMap } from './types/ViewPropsUpdater'
+export type { ListenerSubscription } from './specs/ListenerSubscription'
 export type { EdgeInsets } from './specs/EdgeInsets'
 
 // Gestures

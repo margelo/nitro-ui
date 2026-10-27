@@ -35,7 +35,7 @@ type HostComponent<Type extends ReconcilerElementType> = ComponentType<
 export function registerView<Type extends ReconcilerElementType>(
   type: Type,
   factory: ViewFactoryMap[NoInfer<Type>],
-  propSetters?: ViewPropSetterMap[NoInfer<Type>],
+  propSetters?: Partial<ViewPropSetterMap[NoInfer<Type>]>,
 ): HostComponent<Type> {
   viewRegistry.factories[type] = factory;
   if (propSetters != null) {

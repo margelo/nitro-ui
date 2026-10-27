@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "classes": {
+    "NavigationScreen": {
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationScreen"
+        },
+        "language": "swift"
+      }
+    },
+    "NavigationStack": {
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationStack"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}
