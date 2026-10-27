@@ -7,7 +7,11 @@ export function StackScreen({ children, title }: { children: ReactNode; title: s
   const [screen] = useState(() => new NavigationScreen())
   return (
     <ViewControllerContext.Provider value={screen.viewController}>
-      <NativeScreenHost screen={screen} title={title}>
+      <NativeScreenHost
+        screen={screen}
+        title={title}
+        layout={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 }}
+      >
         {children}
       </NativeScreenHost>
     </ViewControllerContext.Provider>

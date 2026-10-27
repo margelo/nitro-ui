@@ -1,7 +1,6 @@
 internal import NitroModules
 internal import ReactNitroRenderer
 internal import UIKit
-internal import yoga
 
 final class HybridNavigationScreen: HybridNavigationScreenSpec {
   typealias AllowedChildrenType = any View
@@ -14,8 +13,6 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   override init() throws {
     viewController = try HybridViewController()
     try super.init()
-    YGNodeStyleSetPositionType(yogaNode.ref, .absolute)
-    YGNodeStyleSetPosition(yogaNode.ref, .all, 0)
     view.backgroundColor = .systemBackground
   }
 
