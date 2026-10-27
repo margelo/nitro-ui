@@ -132,11 +132,6 @@ public final class HybridViewControllerSpec_cxx {
     return value.getCxxWrapper()
   }
 
-  public final func getWindow() -> HybridWindowSpec_cxx? {
-    let value = __implementation.window
-    return value.map { $0.getCxxWrapper() }
-  }
-
   public final func getSafeAreaInsets() -> EdgeInsets {
     let value = __implementation.safeAreaInsets
     return value

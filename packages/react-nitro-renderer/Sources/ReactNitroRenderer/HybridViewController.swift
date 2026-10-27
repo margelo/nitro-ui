@@ -14,11 +14,6 @@ final class HybridViewController: HybridViewControllerSpec {
     return rootView
   }
 
-  var window: (any HybridWindowSpec)? {
-    guard let window = viewController.viewIfLoaded?.window else { return nil }
-    return HybridWindow(window: window)
-  }
-
   var safeAreaInsets: EdgeInsets {
     let insets = viewController.view.safeAreaInsets
     return EdgeInsets(insets)

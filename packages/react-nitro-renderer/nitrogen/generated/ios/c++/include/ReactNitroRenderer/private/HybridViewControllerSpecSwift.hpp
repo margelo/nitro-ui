@@ -57,7 +57,6 @@ namespace margelo::nitro::renderer {
 
     // Properties
     ::ReactNitroRenderer::HybridViewSpec_cxx getView();
-    swift::Optional<::ReactNitroRenderer::HybridWindowSpec_cxx> getWindow();
     ::ReactNitroRenderer::EdgeInsets getSafeAreaInsets();
     // Methods
     ::ReactNitroRenderer::ListenerSubscription addOnSafeAreaInsetsChangedListener(const Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>& listener);

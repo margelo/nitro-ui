@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { RootContext } from '../contexts/RootContext'
 
-/** Reads the native objects provided by the current React Nitro root. */
+/** Reads the view controller hosting the current React Nitro root. */
 export function useRootContext() {
   const context = useContext(RootContext)
   if (context === undefined) {

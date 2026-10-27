@@ -8,7 +8,7 @@ import { useRootContext } from './useRootContext'
  * @throws When called outside a root created by renderRoot().
  */
 export function useSafeAreaInsets(): EdgeInsets {
-  const { viewController } = useRootContext()
+  const viewController = useRootContext()
   const store = useMemo(() => {
     let snapshot = viewController.safeAreaInsets
     return {

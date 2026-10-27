@@ -22,10 +22,6 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getView();
   }
 
-  swift::Optional<::ReactNitroRenderer::HybridWindowSpec_cxx> HybridViewControllerSpecSwift::getWindow() {
-    return _swiftPart.getWindow();
-  }
-
   ::ReactNitroRenderer::EdgeInsets HybridViewControllerSpecSwift::getSafeAreaInsets() {
     return _swiftPart.getSafeAreaInsets();
   }
@@ -79,7 +75,6 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridViewControllerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
-      clazz.registerHybridProperty("window", &HybridViewControllerSpecSwift::getWindow);
       clazz.registerHybridProperty("safeAreaInsets", &HybridViewControllerSpecSwift::getSafeAreaInsets);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);

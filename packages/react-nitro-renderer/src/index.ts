@@ -8,7 +8,6 @@ export * from './components/ScrollView'
 export * from './components/ScrollViewContent'
 export * from './getViewYogaNode'
 export * from './renderRoot'
-export { useWindow } from './hooks/useWindow'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
 export type { EdgeInsets } from './specs/EdgeInsets'
 

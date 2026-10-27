@@ -14,7 +14,6 @@ public protocol HybridViewControllerSpec_protocol: HybridObject, ViewController 
 
   // Properties
   var view: (any HybridViewSpec) { get }
-  var window: (any HybridWindowSpec)? { get }
   var safeAreaInsets: EdgeInsets { get }
 
   // Methods
