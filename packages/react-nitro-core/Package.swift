@@ -13,7 +13,7 @@ let cxxSettings: [CXXSetting] = [
   .define("NDEBUG", .when(configuration: .release)),
   .disableWarning("nullability-extension"),
 ]
-let swiftSources = ["Sources/ReactNitroCore", "\(generated)/ios/swift"]
+let swiftSources = ["Sources/ReactNitroCore", "\(generated)/apple/swift"]
 let bridgeSources = ["c++", "ReactNitroCore-Swift-Cxx-Bridge.cpp", "ReactNitroCoreAutolinking.cpp"]
 
 // Bare-host integration. Nitrogen generates the bindings; this manifest owns the targets.
@@ -38,7 +38,7 @@ let package = Package(
     .target(
       name: "\(name)AppleCxx",
       dependencies: [.target(name: "\(name)Cxx")] + nitroDependencies,
-      path: "\(generated)/ios/\(name)AppleCxx",
+      path: "\(generated)/apple/\(name)AppleCxx",
       cxxSettings: cxxSettings
     ),
     .target(
@@ -65,8 +65,8 @@ let package = Package(
     .target(
       name: "\(name)SwiftBridge",
       dependencies: [.target(name: name), .target(name: "\(name)AppleCxx")] + nitroDependencies,
-      path: "\(generated)/ios",
-      exclude: excludes(in: "\(generated)/ios", keeping: bridgeSources) + ["c++/include"],
+      path: "\(generated)/apple",
+      exclude: excludes(in: "\(generated)/apple", keeping: bridgeSources) + ["c++/include"],
       sources: bridgeSources,
       publicHeadersPath: "c++/include",
       cxxSettings: cxxSettings + [

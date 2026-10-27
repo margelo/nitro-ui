@@ -1,4 +1,4 @@
-import { View as NativeView } from "../hybrids";
+import { Application } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from "../ViewPropSetters";
 import type { PropsWithChildren } from "react";
@@ -28,6 +28,6 @@ export type ViewProps = PropsWithChildren<ViewPropsFromViewPropSetters>;
 
 export const View = registerView(
   "View",
-  () => new NativeView(),
+  () => Application.createView(),
   viewPropsSetters,
 );

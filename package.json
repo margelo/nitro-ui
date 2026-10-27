@@ -1,10 +1,16 @@
 {
   "name": "react-nitro-monorepo",
   "private": true,
-  "workspaces": [
-    "packages/*",
-    "apps/*"
-  ],
+  "workspaces": {
+    "packages": [
+      "packages/*",
+      "apps/*"
+    ],
+    "catalog": {
+      "nitro-core": "1.0.0-alpha.nightly.100.g107f6fc66597",
+      "nitrogen": "1.0.0-alpha.nightly.100.g107f6fc66597"
+    }
+  },
   "scripts": {
     "postinstall": "bun run build",
     "build": "bun run --filter './packages/*' --if-present build",
@@ -13,8 +19,8 @@
     "specs": "bun run --filter './packages/*' --if-present specs"
   },
   "devDependencies": {
-    "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
-    "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+    "nitro-core": "catalog:",
+    "nitrogen": "catalog:",
     "typescript": "7.0.2"
   }
 }

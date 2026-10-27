@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "classes": {
     "AnimationFrameScheduler": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridAnimationFrameScheduler"
         },
@@ -10,7 +10,7 @@
       }
     },
     "Logger": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridLogger"
         },
@@ -18,7 +18,7 @@
       }
     },
     "Performance": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridPerformance"
         },
@@ -26,7 +26,7 @@
       }
     },
     "Timers": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridTimers"
         },

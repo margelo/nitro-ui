@@ -5,8 +5,8 @@
     "": {
       "name": "react-nitro-monorepo",
       "devDependencies": {
-        "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
-        "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitro-core": "catalog:",
+        "nitrogen": "catalog:",
         "typescript": "7.0.2",
       },
     },
@@ -36,10 +36,10 @@
     "packages/react-nitro-core": {
       "name": "react-nitro-core",
       "dependencies": {
-        "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitro-core": "catalog:",
       },
       "devDependencies": {
-        "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitrogen": "catalog:",
       },
     },
     "packages/react-nitro-ffigen": {
@@ -61,16 +61,16 @@
     "packages/react-nitro-networking": {
       "name": "react-nitro-networking",
       "dependencies": {
-        "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitro-core": "catalog:",
       },
       "devDependencies": {
-        "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitrogen": "catalog:",
       },
     },
     "packages/react-nitro-renderer": {
       "name": "react-nitro-renderer",
       "dependencies": {
-        "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitro-core": "catalog:",
         "react": "^19.3.0",
         "react-nitro-yoga": "workspace:*",
         "react-reconciler": "^0.34.0",
@@ -78,14 +78,14 @@
       "devDependencies": {
         "@types/react": "^19.3.0",
         "@types/react-reconciler": "^0.33.0",
-        "nitrogen": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitrogen": "catalog:",
         "react-nitro-runtime": "workspace:*",
       },
     },
     "packages/react-nitro-runtime": {
       "name": "react-nitro-runtime",
       "dependencies": {
-        "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f",
+        "nitro-core": "catalog:",
         "react-nitro-core": "workspace:*",
         "react-nitro-networking": "workspace:*",
       },
@@ -98,6 +98,10 @@
         "react-nitro-hermes": "workspace:*",
       },
     },
+  },
+  "catalog": {
+    "nitro-core": "1.0.0-alpha.nightly.100.g107f6fc66597",
+    "nitrogen": "1.0.0-alpha.nightly.100.g107f6fc66597",
   },
   "packages": {
     "@oxc-project/types": ["@oxc-project/types@0.150.0", "", {}, "sha512-rDS5/31E9HfPl/CIzGrn0DOlvBbXFseQ5URJ9sYMfstbKLD/c6Gm9vmRzRGDdAXyOIL4zmO37lc9RIwYqVruZw=="],
@@ -216,9 +220,9 @@
 
     "minimatch": ["minimatch@10.2.6", "", { "dependencies": { "brace-expansion": "^5.0.8" } }, "sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A=="],
 
-    "nitro-core": ["nitro-core@1.0.0-alpha.nightly.83.ga257a54f4d6f", "", {}, "sha512-K06KNH2aQEdwWwjaCIj+wU2xUukQR7w3hAVLXk++rzBV/43UZEXl4Lvc386YacA4v9u86tFYm73R6ew+1sM97g=="],
+    "nitro-core": ["nitro-core@1.0.0-alpha.nightly.100.g107f6fc66597", "", {}, "sha512-of0bdyLBEL0qjz5xB+BqJhx9w4smvwEzUo4okAH/gO7Dc29PurnzW3LBKcRlZzRo54pW2z12c6E7hOKbAoavcw=="],
 
-    "nitrogen": ["nitrogen@1.0.0-alpha.nightly.83.ga257a54f4d6f", "", { "dependencies": { "chalk": "^5.3.0", "nitro-core": "1.0.0-alpha.nightly.83.ga257a54f4d6f", "ts-morph": "^28.0.0", "yargs": "^18.1.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "bin/nitrogen.js" } }, "sha512-7P1U0lISPF9Bhy2Y5fZRMXckpndyakLxNfElRUopArzVQ5SUY1r+JmhW7UvnJuA1GhewwcNewv544etfhp8URQ=="],
+    "nitrogen": ["nitrogen@1.0.0-alpha.nightly.100.g107f6fc66597", "", { "dependencies": { "chalk": "^5.3.0", "nitro-core": "1.0.0-alpha.nightly.100.g107f6fc66597", "ts-morph": "^28.0.0", "yargs": "^18.1.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "bin/nitrogen.js" } }, "sha512-ezcU+5w0zfWRORd8Osbzj6JUFVI8YlFSMVVf6byegK2djnwnoGmNr6nB8k1YlCp6+6i8uv9sNy0siCFd4RzUYQ=="],
 
     "path-browserify": ["path-browserify@1.0.1", "", {}, "sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g=="],
 

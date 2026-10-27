@@ -72,8 +72,8 @@ bindings from specs configured with `"environment": "bare"`:
 
 - `ReactNitroRendererCxx`: `nitrogen/generated/shared/c++`.
 - `ReactNitroRendererAppleCxx`: the generated C++ bridge declarations.
-- `ReactNitroRenderer`: handwritten Swift and `nitrogen/generated/ios/swift`.
-- `ReactNitroRendererSwiftBridge`: `nitrogen/generated/ios/c++`, the generated bridge implementation, and the public autolinking API.
+- `ReactNitroRenderer`: handwritten Swift and `nitrogen/generated/apple/swift`.
+- `ReactNitroRendererSwiftBridge`: `nitrogen/generated/apple/c++`, the generated bridge implementation, and the public autolinking API.
 
 The `ReactNitroRenderer` product includes both the Swift module and its C++ wrappers.
 Generated Swift imports `ReactNitroRendererAppleCxx` explicitly. Regenerate

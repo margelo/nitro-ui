@@ -23,6 +23,8 @@ Run `bun install` before opening the example app in Xcode. It installs the pinne
 relative symlink to the installed native sources; the local Swift package contains
 only the host build settings.
 
-Keep `nitro-core` and `nitrogen` on the same exact release. After upgrading them,
-run `bun install` and `bun run specs` to update the native dependency and bindings.
+The root `package.json` defines the shared `nitro-core` and `nitrogen` versions in
+`workspaces.catalog`. Packages use `catalog:` to reference those versions. Keep
+both catalog entries on the same exact release. After upgrading them, run
+`bun install` and `bun run specs` to update the native dependency and bindings.
 Use `bun run typecheck` to check all packages and the example app.

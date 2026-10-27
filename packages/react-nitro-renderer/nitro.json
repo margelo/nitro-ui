@@ -4,14 +4,14 @@
   "cxxNamespace": [
     "renderer"
   ],
-  "ios": {
-    "iosModuleName": "ReactNitroRenderer"
+  "apple": {
+    "moduleName": "ReactNitroRenderer"
   },
   "android": {
-    "androidNamespace": [
+    "namespace": [
       "renderer"
     ],
-    "androidCxxLibName": "ReactNitroRenderer"
+    "cxxLibName": "ReactNitroRenderer"
   },
   "ignorePaths": [
     "**/.build",

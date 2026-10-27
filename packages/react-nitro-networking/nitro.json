@@ -4,14 +4,14 @@
   "cxxNamespace": [
     "networking"
   ],
-  "ios": {
-    "iosModuleName": "ReactNitroNetworking"
+  "apple": {
+    "moduleName": "ReactNitroNetworking"
   },
   "android": {
-    "androidNamespace": [
+    "namespace": [
       "networking"
     ],
-    "androidCxxLibName": "ReactNitroNetworking"
+    "cxxLibName": "ReactNitroNetworking"
   },
   "ignorePaths": [
     "**/.build",

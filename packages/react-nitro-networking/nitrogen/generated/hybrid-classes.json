@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "classes": {
     "Networking": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridNetworking"
         },
@@ -10,7 +10,7 @@
       }
     },
     "Response": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridResponse"
         },
@@ -18,7 +18,7 @@
       }
     },
     "WebSocket": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridWebSocket"
         },

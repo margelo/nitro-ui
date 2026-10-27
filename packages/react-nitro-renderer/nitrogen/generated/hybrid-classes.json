@@ -1,8 +1,8 @@
 {
-  "version": 1,
+  "version": 2,
   "classes": {
     "Animator": {
-      "ios": {
+      "apple": {
         "allowInheritance": false,
         "implementation": {
           "className": "HybridAnimator"
@@ -11,7 +11,7 @@
       }
     },
     "Application": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridApplication"
         },
@@ -19,7 +19,7 @@
       }
     },
     "GestureRecognizer": {
-      "ios": {
+      "apple": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
         "language": "swift",
@@ -31,7 +31,7 @@
       }
     },
     "Label": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridLabel"
         },
@@ -39,7 +39,7 @@
       }
     },
     "LongPressGestureRecognizer": {
-      "ios": {
+      "apple": {
         "allowInheritance": false,
         "implementation": {
           "className": "HybridLongPressGestureRecognizer"
@@ -48,7 +48,7 @@
       }
     },
     "PanGestureRecognizer": {
-      "ios": {
+      "apple": {
         "allowInheritance": false,
         "implementation": {
           "className": "HybridPanGestureRecognizer"
@@ -57,7 +57,7 @@
       }
     },
     "Screen": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridScreen"
         },
@@ -65,7 +65,7 @@
       }
     },
     "ScrollView": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridScrollView"
         },
@@ -73,7 +73,7 @@
       }
     },
     "ScrollViewContent": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridScrollViewContent"
         },
@@ -81,7 +81,7 @@
       }
     },
     "TapGestureRecognizer": {
-      "ios": {
+      "apple": {
         "allowInheritance": false,
         "implementation": {
           "className": "HybridTapGestureRecognizer"
@@ -90,12 +90,9 @@
       }
     },
     "View": {
-      "ios": {
+      "apple": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
-        "implementation": {
-          "className": "HybridView"
-        },
         "language": "swift",
         "protocolConformances": [
           {
@@ -105,7 +102,7 @@
       }
     },
     "ViewController": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridViewController"
         },
@@ -118,7 +115,7 @@
       }
     },
     "Window": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridWindow"
         },
@@ -131,7 +128,7 @@
       }
     },
     "WindowScene": {
-      "ios": {
+      "apple": {
         "implementation": {
           "className": "HybridWindowScene"
         },

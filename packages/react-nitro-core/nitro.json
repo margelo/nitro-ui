@@ -4,14 +4,14 @@
   "cxxNamespace": [
     "core"
   ],
-  "ios": {
-    "iosModuleName": "ReactNitroCore"
+  "apple": {
+    "moduleName": "ReactNitroCore"
   },
   "android": {
-    "androidNamespace": [
+    "namespace": [
       "core"
     ],
-    "androidCxxLibName": "ReactNitroCore"
+    "cxxLibName": "ReactNitroCore"
   },
   "ignorePaths": [
     "**/.build",

@@ -21,12 +21,9 @@ export type Point3D = {
   allowMultipleImplementations: true,
   allowInheritance: true,
   protocolConformances: [{ protocol: 'View' }],
-  implementation: {
-    className: 'HybridView',
-  },
 })
 export declare class View extends HybridObject {
-  public constructor()
+  protected constructor()
 
   /**
    * The parent view set by appendChild or insertBefore.
