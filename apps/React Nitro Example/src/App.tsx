@@ -127,17 +127,13 @@ export function App() {
     <View
       layout={{
         flex: 1,
+        paddingTop: insets.top,
+        paddingRight: insets.right,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left,
       }}
     >
-      <ScrollView
-        layout={{
-          position: "absolute",
-          top: insets.top,
-          right: insets.right,
-          bottom: insets.bottom,
-          left: insets.left,
-        }}
-      >
+      <ScrollView layout={{ flex: 1 }}>
         <ScrollViewContent
           layout={{
             flex: 1,
