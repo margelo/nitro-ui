@@ -1,6 +1,8 @@
 import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
+import { createElement } from "react";
+import { RootProvider } from "./contexts/RootProvider";
 
 export function renderRoot(
   reactElement: React.ReactElement,
@@ -33,5 +35,10 @@ export function renderRoot(
     },
   );
 
-  ReactNitroRenderer.updateContainer(reactElement, reactContainer);
+  const rootElement = createElement(
+    RootProvider,
+    { viewController: rootViewController },
+    reactElement,
+  );
+  ReactNitroRenderer.updateContainer(rootElement, reactContainer);
 }

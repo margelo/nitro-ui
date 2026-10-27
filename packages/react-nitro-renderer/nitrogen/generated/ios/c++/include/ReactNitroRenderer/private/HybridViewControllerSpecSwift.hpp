@@ -57,7 +57,10 @@ namespace margelo::nitro::renderer {
 
     // Properties
     ::ReactNitroRenderer::HybridViewSpec_cxx getView();
+    swift::Optional<::ReactNitroRenderer::HybridWindowSpec_cxx> getWindow();
+    ::ReactNitroRenderer::EdgeInsets getSafeAreaInsets();
     // Methods
+    ::ReactNitroRenderer::ListenerSubscription addOnSafeAreaInsetsChangedListener(const Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>& listener);
     void present(const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion);
     void dismiss(bool animated, const Callback<void()>& completion);
     ::ReactNitroRenderer::ListenerSubscription addOnKeyPressedListener(const swift::String& key, const swift::Array<::ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress);

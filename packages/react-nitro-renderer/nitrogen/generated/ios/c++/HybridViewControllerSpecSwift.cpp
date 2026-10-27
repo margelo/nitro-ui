@@ -22,7 +22,25 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getView();
   }
 
+  swift::Optional<::ReactNitroRenderer::HybridWindowSpec_cxx> HybridViewControllerSpecSwift::getWindow() {
+    return _swiftPart.getWindow();
+  }
+
+  ::ReactNitroRenderer::EdgeInsets HybridViewControllerSpecSwift::getSafeAreaInsets() {
+    return _swiftPart.getSafeAreaInsets();
+  }
+
   // Methods
+
+  ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener(const Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>& listener) {
+    auto __result = withSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
+      return _swiftPart.addOnSafeAreaInsetsChangedListener(listener, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
 
   void HybridViewControllerSpecSwift::present(const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
     auto __result = _swiftPart.present(other, animated, completion);
@@ -61,6 +79,9 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridViewControllerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
+      clazz.registerHybridProperty("window", &HybridViewControllerSpecSwift::getWindow);
+      clazz.registerHybridProperty("safeAreaInsets", &HybridViewControllerSpecSwift::getSafeAreaInsets);
+      clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss);
       clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener);

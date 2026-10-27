@@ -17,6 +17,27 @@ Application.registerRoot((scene) => {
 });
 ```
 
+React roots provide `useWindow()` and `useSafeAreaInsets()`. The view controller
+must belong to a window when React begins rendering. `useWindow()` returns that
+window; reading its properties does not subscribe to changes. `useSafeAreaInsets()`
+subscribes to the controller's root view and returns its insets in points:
+
+```tsx
+function App() {
+  const insets = useSafeAreaInsets();
+  return (
+    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <Text>Inside the safe area</Text>
+    </View>
+  );
+}
+```
+
+Both hooks are exported from `react-nitro-renderer` and throw outside a React
+Nitro root. The imperative view controller API exposes `safeAreaInsets` and
+`addOnSafeAreaInsetsChangedListener(listener)`. Call `remove()` on the returned
+subscription when it is no longer needed.
+
 Scale and translation are flat style props:
 
 ```tsx

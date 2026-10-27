@@ -64,5 +64,6 @@
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 #include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
 #include <ReactNitroRenderer/private/ModifierKey-Swift.hpp>
