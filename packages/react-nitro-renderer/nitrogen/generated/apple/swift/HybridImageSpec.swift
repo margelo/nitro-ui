@@ -8,7 +8,7 @@
 public import NitroModules
 
 /// See ``HybridImageSpec``
-public protocol HybridImageSpec_protocol: HybridImageSpec_base, HybridObject {
+public protocol HybridImageSpec_protocol: HybridImageSpec_base, HybridObject, NativeImage {
   // Constructor
 
 

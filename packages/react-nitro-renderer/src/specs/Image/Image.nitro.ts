@@ -7,6 +7,7 @@ export * from '#nitro/Image'
  */
 @iOS({
   language: 'swift',
+  protocolConformances: [{ protocol: 'NativeImage' }],
   implementation: {
     className: 'HybridImage'
   },

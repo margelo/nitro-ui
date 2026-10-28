@@ -20,8 +20,10 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  // Static methods
+
   ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::createBlankImage(double width, double height, bool enableAlpha, const swift::Optional<::ReactNitroRenderer::Color>& fill) {
-    auto __result = _swiftPart.createBlankImage(width, height, enableAlpha, fill);
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::createBlankImage(width, height, enableAlpha, fill);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -30,7 +32,7 @@ namespace margelo::nitro::renderer {
 
   Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::createBlankImageAsync(double width, double height, bool enableAlpha, const swift::Optional<::ReactNitroRenderer::Color>& fill) {
     auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
-      return _swiftPart.createBlankImageAsync(width, height, enableAlpha, fill, __outResult);
+      return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::createBlankImageAsync(width, height, enableAlpha, fill, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -39,7 +41,7 @@ namespace margelo::nitro::renderer {
   }
 
   ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromFile(const swift::String& filePath) {
-    auto __result = _swiftPart.loadFromFile(filePath);
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromFile(filePath);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -48,7 +50,7 @@ namespace margelo::nitro::renderer {
 
   Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::loadFromFileAsync(const swift::String& filePath) {
     auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
-      return _swiftPart.loadFromFileAsync(filePath, __outResult);
+      return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromFileAsync(filePath, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -57,7 +59,7 @@ namespace margelo::nitro::renderer {
   }
 
   ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromResources(const swift::String& name) {
-    auto __result = _swiftPart.loadFromResources(name);
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromResources(name);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -66,7 +68,7 @@ namespace margelo::nitro::renderer {
 
   Promise<::ReactNitroRenderer::HybridImageSpec_cxx> HybridImageFactorySpecSwift::loadFromResourcesAsync(const swift::String& name) {
     auto __result = withCxxResult<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>([&](void* __outResult) {
-      return _swiftPart.loadFromResourcesAsync(name, __outResult);
+      return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromResourcesAsync(name, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -75,33 +77,22 @@ namespace margelo::nitro::renderer {
   }
 
   ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromSymbol(const swift::String& symbolName) {
-    auto __result = _swiftPart.loadFromSymbol(symbolName);
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromSymbol(symbolName);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
     return ::ReactNitroRenderer::HybridImageSpec_cxx::fromUnsafe(__result.value());
   }
 
-  // Constructor
-
-  ::ReactNitroRenderer::HybridImageFactorySpec_cxx HybridImageFactorySpecSwift::constructor() {
-    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::constructor();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ::ReactNitroRenderer::HybridImageFactorySpec_cxx::fromUnsafe(__result.value());
-  }
-
   const std::shared_ptr<const HybridClass>& HybridImageFactorySpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("createBlankImage", &HybridImageFactorySpecSwift::createBlankImage);
-      clazz.registerHybridMethod("createBlankImageAsync", &HybridImageFactorySpecSwift::createBlankImageAsync);
-      clazz.registerHybridMethod("loadFromFile", &HybridImageFactorySpecSwift::loadFromFile);
-      clazz.registerHybridMethod("loadFromFileAsync", &HybridImageFactorySpecSwift::loadFromFileAsync);
-      clazz.registerHybridMethod("loadFromResources", &HybridImageFactorySpecSwift::loadFromResources);
-      clazz.registerHybridMethod("loadFromResourcesAsync", &HybridImageFactorySpecSwift::loadFromResourcesAsync);
-      clazz.registerHybridMethod("loadFromSymbol", &HybridImageFactorySpecSwift::loadFromSymbol);
-      clazz.registerHybridConstructor(&HybridImageFactorySpecSwift::constructor);
+      clazz.registerStaticHybridMethod("createBlankImage", &HybridImageFactorySpecSwift::createBlankImage);
+      clazz.registerStaticHybridMethod("createBlankImageAsync", &HybridImageFactorySpecSwift::createBlankImageAsync);
+      clazz.registerStaticHybridMethod("loadFromFile", &HybridImageFactorySpecSwift::loadFromFile);
+      clazz.registerStaticHybridMethod("loadFromFileAsync", &HybridImageFactorySpecSwift::loadFromFileAsync);
+      clazz.registerStaticHybridMethod("loadFromResources", &HybridImageFactorySpecSwift::loadFromResources);
+      clazz.registerStaticHybridMethod("loadFromResourcesAsync", &HybridImageFactorySpecSwift::loadFromResourcesAsync);
+      clazz.registerStaticHybridMethod("loadFromSymbol", &HybridImageFactorySpecSwift::loadFromSymbol);
     });
     return hybridClass;
   }

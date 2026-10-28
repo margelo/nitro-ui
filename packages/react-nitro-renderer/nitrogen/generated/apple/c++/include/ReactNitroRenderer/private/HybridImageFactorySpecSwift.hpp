@@ -57,15 +57,14 @@ namespace margelo::nitro::renderer {
 
     // Properties
     // Methods
-    ::ReactNitroRenderer::HybridImageSpec_cxx createBlankImage(double width, double height, bool enableAlpha, const swift::Optional<::ReactNitroRenderer::Color>& fill);
-    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> createBlankImageAsync(double width, double height, bool enableAlpha, const swift::Optional<::ReactNitroRenderer::Color>& fill);
-    ::ReactNitroRenderer::HybridImageSpec_cxx loadFromFile(const swift::String& filePath);
-    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromFileAsync(const swift::String& filePath);
-    ::ReactNitroRenderer::HybridImageSpec_cxx loadFromResources(const swift::String& name);
-    Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromResourcesAsync(const swift::String& name);
-    ::ReactNitroRenderer::HybridImageSpec_cxx loadFromSymbol(const swift::String& symbolName);
-    // Constructor
-    static ::ReactNitroRenderer::HybridImageFactorySpec_cxx constructor();
+    // Static methods
+    static ::ReactNitroRenderer::HybridImageSpec_cxx createBlankImage(double width, double height, bool enableAlpha, const swift::Optional<::ReactNitroRenderer::Color>& fill);
+    static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> createBlankImageAsync(double width, double height, bool enableAlpha, const swift::Optional<::ReactNitroRenderer::Color>& fill);
+    static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromFile(const swift::String& filePath);
+    static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromFileAsync(const swift::String& filePath);
+    static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromResources(const swift::String& name);
+    static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromResourcesAsync(const swift::String& name);
+    static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromSymbol(const swift::String& symbolName);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

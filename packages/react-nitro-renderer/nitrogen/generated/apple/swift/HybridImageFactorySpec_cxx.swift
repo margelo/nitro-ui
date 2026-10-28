@@ -129,18 +129,20 @@ public final class HybridImageFactorySpec_cxx {
 
   // Methods
 
-  public final func createBlankImage(width: Double, height: Double, enableAlpha: Bool, fill: Color?) -> bridge.Result_void_ {
+  // Static methods
+
+  public class func createBlankImage(width: Double, height: Double, enableAlpha: Bool, fill: Color?) -> bridge.Result_void_ {
     do {
-      let value = try __implementation.createBlankImage(width: width, height: height, enableAlpha: enableAlpha, fill: fill)
+      let value = try HybridImageFactory.createBlankImage(width: width, height: height, enableAlpha: enableAlpha, fill: fill)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func createBlankImageAsync(width: Double, height: Double, enableAlpha: Bool, fill: Color?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public class func createBlankImageAsync(width: Double, height: Double, enableAlpha: Bool, fill: Color?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let value = try __implementation.createBlankImageAsync(width: width, height: height, enableAlpha: enableAlpha, fill: fill)
+      let value = try HybridImageFactory.createBlankImageAsync(width: width, height: height, enableAlpha: enableAlpha, fill: fill)
       __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {
@@ -148,18 +150,18 @@ public final class HybridImageFactorySpec_cxx {
     }
   }
 
-  public final func loadFromFile(filePath: String) -> bridge.Result_void_ {
+  public class func loadFromFile(filePath: String) -> bridge.Result_void_ {
     do {
-      let value = try __implementation.loadFromFile(filePath: filePath)
+      let value = try HybridImageFactory.loadFromFile(filePath: filePath)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func loadFromFileAsync(filePath: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public class func loadFromFileAsync(filePath: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let value = try __implementation.loadFromFileAsync(filePath: filePath)
+      let value = try HybridImageFactory.loadFromFileAsync(filePath: filePath)
       __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {
@@ -167,18 +169,18 @@ public final class HybridImageFactorySpec_cxx {
     }
   }
 
-  public final func loadFromResources(name: String) -> bridge.Result_void_ {
+  public class func loadFromResources(name: String) -> bridge.Result_void_ {
     do {
-      let value = try __implementation.loadFromResources(name: name)
+      let value = try HybridImageFactory.loadFromResources(name: name)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())
     }
   }
 
-  public final func loadFromResourcesAsync(name: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public class func loadFromResourcesAsync(name: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let value = try __implementation.loadFromResourcesAsync(name: name)
+      let value = try HybridImageFactory.loadFromResourcesAsync(name: name)
       __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise___ReactNitroRenderer__HybridImageSpec_cxx.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {
@@ -186,20 +188,9 @@ public final class HybridImageFactorySpec_cxx {
     }
   }
 
-  public final func loadFromSymbol(symbolName: String) -> bridge.Result_void_ {
+  public class func loadFromSymbol(symbolName: String) -> bridge.Result_void_ {
     do {
-      let value = try __implementation.loadFromSymbol(symbolName: symbolName)
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
-
-  // Constructor
-
-  public class func constructor() -> bridge.Result_void_ {
-    do {
-      let value = try HybridImageFactory()
+      let value = try HybridImageFactory.loadFromSymbol(symbolName: symbolName)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

@@ -9,7 +9,7 @@ import Foundation
 import UIKit
 internal import NitroModules
 
-class HybridImage: HybridImageSpec, NativeImage {
+class HybridImage: HybridImageSpec {
   let uiImage: UIImage
 
   init(uiImage: UIImage) throws {

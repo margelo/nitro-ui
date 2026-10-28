@@ -25,8 +25,6 @@ export interface Color {
   },
 })
 export declare class ImageFactory extends HybridObject {
-  public constructor()
-
   /**
    * Synchronously creates a new blank {@linkcode Image} of the given size.
    * @param width The width of the new Image
@@ -34,7 +32,7 @@ export declare class ImageFactory extends HybridObject {
    * @param enableAlpha Whether to add an alpha channel for transparency
    * @param fill If set, fill the whole image with the given color
    */
-  createBlankImage(
+  static createBlankImage(
     width: number,
     height: number,
     enableAlpha: boolean,
@@ -47,7 +45,7 @@ export declare class ImageFactory extends HybridObject {
    * @param enableAlpha Whether to add an alpha channel for transparency
    * @param fill If set, fill the whole image with the given color
    */
-  createBlankImageAsync(
+  static createBlankImageAsync(
     width: number,
     height: number,
     enableAlpha: boolean,
@@ -60,14 +58,14 @@ export declare class ImageFactory extends HybridObject {
    * @throws If the {@linkcode filePath} is invalid.
    * @throws If the data at the given {@linkcode filePath} cannot be parsed as an {@linkcode Image}.
    */
-  loadFromFile(filePath: string): Image
+  static loadFromFile(filePath: string): Image
   /**
    * Asynchronously loads an {@linkcode Image} from the given {@linkcode filePath}.
    * @param filePath The filesystem path of the {@linkcode Image}, including its file extension. This is not a URL, so don't pass a `file://` prefix.
    * @throws If the {@linkcode filePath} is invalid.
    * @throws If the data at the given {@linkcode filePath} cannot be parsed as an {@linkcode Image}.
    */
-  loadFromFileAsync(filePath: string): Promise<Image>
+  static loadFromFileAsync(filePath: string): Promise<Image>
 
   /**
    * Synchronously loads an {@linkcode Image} from the given resource-/system-name.
@@ -75,14 +73,14 @@ export declare class ImageFactory extends HybridObject {
    * @throws If no {@linkcode Image} exists under the given {@linkcode name}.
    * @throws If the file under the given {@linkcode name} cannot be parsed as an {@linkcode Image}.
    */
-  loadFromResources(name: string): Image
+  static loadFromResources(name: string): Image
   /**
    * Asynchronously loads an {@linkcode Image} from the given resource-/system-name.
    * @param name The resource-/system-name of the image to load.
    * @throws If no {@linkcode Image} exists under the given {@linkcode name}.
    * @throws If the file under the given {@linkcode name} cannot be parsed as an {@linkcode Image}.
    */
-  loadFromResourcesAsync(name: string): Promise<Image>
+  static loadFromResourcesAsync(name: string): Promise<Image>
 
   /**
    * Synchronously loads an {@linkcode Image} from the given symbol name.
@@ -91,5 +89,5 @@ export declare class ImageFactory extends HybridObject {
    * @throws If no {@linkcode Image} symbol exists under the given {@linkcode symbolName}.
    * @platform iOS 13
    */
-  loadFromSymbol(symbolName: string): Image
+  static loadFromSymbol(symbolName: string): Image
 }

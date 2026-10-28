@@ -10,25 +10,25 @@ public import NitroModules
 /// See ``HybridImageFactorySpec``
 public protocol HybridImageFactorySpec_protocol: HybridImageFactorySpec_base, HybridObject {
   // Constructor
-  init() throws
+
 
   // Properties
 
 
   // Methods
-  func createBlankImage(width: Double, height: Double, enableAlpha: Bool, fill: Color?) throws -> (any HybridImageSpec)
-  func createBlankImageAsync(width: Double, height: Double, enableAlpha: Bool, fill: Color?) throws -> any Promise<(any HybridImageSpec)>
-  func loadFromFile(filePath: String) throws -> (any HybridImageSpec)
-  func loadFromFileAsync(filePath: String) throws -> any Promise<(any HybridImageSpec)>
-  func loadFromResources(name: String) throws -> (any HybridImageSpec)
-  func loadFromResourcesAsync(name: String) throws -> any Promise<(any HybridImageSpec)>
-  func loadFromSymbol(symbolName: String) throws -> (any HybridImageSpec)
+
 
   // Static Properties
 
 
   // Static Methods
-
+  static func createBlankImage(width: Double, height: Double, enableAlpha: Bool, fill: Color?) throws -> (any HybridImageSpec)
+  static func createBlankImageAsync(width: Double, height: Double, enableAlpha: Bool, fill: Color?) throws -> any Promise<(any HybridImageSpec)>
+  static func loadFromFile(filePath: String) throws -> (any HybridImageSpec)
+  static func loadFromFileAsync(filePath: String) throws -> any Promise<(any HybridImageSpec)>
+  static func loadFromResources(name: String) throws -> (any HybridImageSpec)
+  static func loadFromResourcesAsync(name: String) throws -> any Promise<(any HybridImageSpec)>
+  static func loadFromSymbol(symbolName: String) throws -> (any HybridImageSpec)
 }
 
 public extension HybridImageFactorySpec_protocol {

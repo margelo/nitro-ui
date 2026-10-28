@@ -35,7 +35,12 @@
         "implementation": {
           "className": "HybridImage"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "NativeImage"
+          }
+        ]
       }
     },
     "ImageFactory": {
