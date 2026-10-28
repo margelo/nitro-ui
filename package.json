@@ -22,8 +22,5 @@
     "nitro-core": "catalog:",
     "nitrogen": "catalog:",
     "typescript": "7.0.2"
-  },
-  "patchedDependencies": {
-    "nitrogen@1.0.0-alpha.nightly.100.g107f6fc66597": "patches/nitrogen@1.0.0-alpha.nightly.100.g107f6fc66597.patch"
   }
 }

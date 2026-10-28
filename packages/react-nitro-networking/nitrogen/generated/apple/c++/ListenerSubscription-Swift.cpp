@@ -8,22 +8,17 @@
 #include <ReactNitroNetworking/private/ListenerSubscription-Swift.hpp>
 #include <ReactNitroNetworking/private/ReactNitroNetworking-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/PropNameIDCache.hpp>
-#include <NitroModules/SwiftResult.hpp>
-#include <memory>
 
 namespace margelo::nitro {
 
   ::ReactNitroNetworking::ListenerSubscription JSIConverter<::ReactNitroNetworking::ListenerSubscription>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    auto __remove = JSIConverter<Callback<void()>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "remove")));
-    return ::ReactNitroNetworking::ListenerSubscription::init_cxx(std::addressof(__remove));
+    return ::ReactNitroNetworking::ListenerSubscription::init_cxx(JSIConverter<Callback<void()>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "remove"))));
   }
 
   jsi::Value JSIConverter<::ReactNitroNetworking::ListenerSubscription>::toJSI(jsi::Runtime& runtime, const ::ReactNitroNetworking::ListenerSubscription& value) {
     jsi::Object object(runtime);
-    object.setProperty(runtime, PropNameIDCache::get(runtime, "remove"), JSIConverter<Callback<void()>>::toJSI(runtime, makeCxxValue<Callback<void()>>([&](void* __outResult) {
-      value.getRemove_cxx(__outResult);
-    })));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "remove"), JSIConverter<Callback<void()>>::toJSI(runtime, value.getRemove_cxx()));
     return object;
   }
 

@@ -18,12 +18,12 @@ public struct ListenerSubscription: Sendable {
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ remove: UnsafeRawPointer) -> Self {
-    return Self(remove: remove.load(as: margelo.nitro.networking.swift_bridge.Callback_void.self))
+  public static func init_cxx(_ remove: margelo.nitro.networking.swift_bridge.Callback_void) -> Self {
+    return Self(remove: remove)
   }
 
   @_spi(NitroCxx)
-  public borrowing func getRemove_cxx(_ __outResult: UnsafeMutableRawPointer) -> Void {
-    __outResult.initializeMemory(as: margelo.nitro.networking.swift_bridge.Callback_void.self, repeating: self.remove.toCpp(), count: 1)
+  public borrowing func getRemove_cxx() -> margelo.nitro.networking.swift_bridge.Callback_void {
+    return self.remove.toCpp()
   }
 }
