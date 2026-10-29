@@ -1,6 +1,5 @@
 internal import Foundation
 public import NitroModules
-internal import NitroModulesCxx
 public import UIKit
 
 public final class HybridViewController: HybridViewControllerSpec {
@@ -27,7 +26,7 @@ public final class HybridViewController: HybridViewControllerSpec {
       do {
         try listener.callSync(insets)
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
+        UIErrorHandler.report(error)
       }
     }
   }
@@ -38,7 +37,7 @@ public final class HybridViewController: HybridViewControllerSpec {
       do {
         try completion.callSync()
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
+        UIErrorHandler.report(error)
       }
     }
   }
@@ -48,7 +47,7 @@ public final class HybridViewController: HybridViewControllerSpec {
       do {
         try completion.callSync()
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
+        UIErrorHandler.report(error)
       }
     }
   }
@@ -59,7 +58,7 @@ public final class HybridViewController: HybridViewControllerSpec {
       do {
         try onPress.callSync()
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, error.toCpp())
+        UIErrorHandler.report(error)
       }
     }
   }

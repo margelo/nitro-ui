@@ -7,7 +7,6 @@
 
 import UIKit
 public import NitroModules
-internal import NitroModulesCxx
 
 public extension View where Self: HybridViewSpec {
   func animate(duration: Double, curve: AnimationCurve, animations: any NitroModules.Callback<(), Void>) throws -> any HybridAnimatorSpec {
@@ -16,8 +15,7 @@ public extension View where Self: HybridViewSpec {
       do {
         try animations.callSync()
       } catch {
-        let cppError = error.toCpp()
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, cppError)
+        UIErrorHandler.report(error)
       }
     }
     
@@ -29,8 +27,7 @@ public extension View where Self: HybridViewSpec {
       do {
         try animations.callSync()
       } catch {
-        let cppError = error.toCpp()
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, cppError)
+        UIErrorHandler.report(error)
       }
     }
     

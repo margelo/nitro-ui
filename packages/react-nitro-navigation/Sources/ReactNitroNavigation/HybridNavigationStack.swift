@@ -1,6 +1,5 @@
 internal import Foundation
 internal import NitroModules
-internal import NitroModulesCxx
 internal import ReactNitroRenderer
 internal import UIKit
 
@@ -95,8 +94,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       do {
         try listener.callSync(removedCountValue)
       } catch {
-        let nativeError = error.toCpp()
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, nativeError)
+        UIErrorHandler.report(error)
       }
     }
   }
