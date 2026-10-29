@@ -23,8 +23,8 @@ export declare class ImageLoader extends HybridObject {
 
   /**
    * Called by an Image View when it becomes visible.
-   * The native implementation must set the `image` on the `imageView` by downcasting it to a concrete type.
-   * @param forView The native view type (e.g. `HybridImageView`)
+   * Sets the loaded image on the given image view.
+   * @param forView The image view receiving the loaded image.
    */
   requestImage(forView: ImageView): void
   /**

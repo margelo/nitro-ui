@@ -8,7 +8,7 @@
 public import NitroModules
 
 /// See ``HybridImageViewSpec``
-public protocol HybridImageViewSpec_protocol: HybridImageViewSpec_base, HybridObject, HybridViewSpec_protocol {
+public protocol HybridImageViewSpec_protocol: HybridImageViewSpec_base, HybridObject, HybridViewSpec_protocol, NativeImageView {
   // Constructor
   init() throws
 

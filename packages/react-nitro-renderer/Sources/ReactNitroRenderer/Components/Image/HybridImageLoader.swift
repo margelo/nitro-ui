@@ -8,7 +8,6 @@
 import Foundation
 import UIKit
 internal import NitroModules
-internal import NitroModulesCxx
 
 final class HybridImageLoader: HybridImageLoaderSpec {
   typealias LoadFunc = any Callback<(), any Promise<any HybridImageSpec>>
@@ -45,9 +44,6 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   }
 
   func requestImage(forView view: any HybridImageViewSpec) throws {
-    guard let view = view as? NativeImageView else {
-      throw RuntimeError("The image view does not conform to NativeImageView!")
-    }
     let imageView = view.view
     let request = ImageRequestToken()
     requestToken = request
@@ -62,16 +58,12 @@ final class HybridImageLoader: HybridImageLoaderSpec {
       } catch {
         guard let self, self.requestToken === request else { return }
         guard imageView != nil else { return }
-        let cppError = error.toCpp()
-        margelo.nitro.GlobalErrorHandler.reportError(.UICallback, cppError)
+        UIErrorHandler.report(error)
       }
     }
   }
 
   func dropImage(forView view: any HybridImageViewSpec) throws {
-    guard let view = view as? NativeImageView else {
-      throw RuntimeError("The image view does not conform to NativeImageView!")
-    }
     let imageView = view.view
     requestToken = ImageRequestToken()
     imageView.image = nil

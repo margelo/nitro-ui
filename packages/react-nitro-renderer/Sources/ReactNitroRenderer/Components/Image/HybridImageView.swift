@@ -6,10 +6,9 @@
 //
 
 internal import NitroModules
-internal import NitroModulesCxx
 internal import UIKit
 
-final class HybridImageView: HybridImageViewSpec, NativeImageView, ViewLifecycleDelegate {
+final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   typealias AllowedChildrenType = Never
 
   let yogaNode = YGNode()
@@ -29,16 +28,20 @@ final class HybridImageView: HybridImageViewSpec, NativeImageView, ViewLifecycle
 
   var image: Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_? {
     didSet {
-      switch (oldValue, image) {
-      case (.first(let previous), .first(let current)) where previous === current:
+      if case .first(let previousImage) = oldValue,
+         case .first(let currentImage) = image,
+         previousImage === currentImage {
         return
-      case (.second(let previous), .second(let current)) where previous === current:
-        return
-      case (nil, nil):
-        return
-      default:
-        needsImageUpdate = true
       }
+      if case .second(let previousLoader) = oldValue,
+         case .second(let currentLoader) = image,
+         previousLoader === currentLoader {
+        return
+      }
+      if oldValue == nil && image == nil {
+        return
+      }
+      needsImageUpdate = true
     }
   }
 
@@ -58,8 +61,7 @@ final class HybridImageView: HybridImageViewSpec, NativeImageView, ViewLifecycle
   }
 
   func afterUpdate() throws {
-    let baseView: any View = self
-    baseView.afterUpdate()
+    defaultAfterUpdate()
     guard needsImageUpdate else { return }
     needsImageUpdate = false
     try updateImage()
@@ -88,26 +90,20 @@ final class HybridImageView: HybridImageViewSpec, NativeImageView, ViewLifecycle
     }
   }
 
-  func willShow() {
-    do {
-      try imageLoader?.requestImage(forView: self)
-    } catch {
-      let cppError = error.toCpp()
-      margelo.nitro.GlobalErrorHandler.reportError(.UICallback, cppError)
-    }
+  func willShow() throws {
+    try imageLoader?.requestImage(forView: self)
   }
 
-  func willHide() {
-    do {
-      try imageLoader?.dropImage(forView: self)
-    } catch {
-      let cppError = error.toCpp()
-      margelo.nitro.GlobalErrorHandler.reportError(.UICallback, cppError)
-    }
+  func willHide() throws {
+    try imageLoader?.dropImage(forView: self)
   }
 
   func dispose() {
-    willHide()
+    do {
+      try willHide()
+    } catch {
+      UIErrorHandler.report(error)
+    }
     imageLoader = nil
     image = nil
     needsImageUpdate = false

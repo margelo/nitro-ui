@@ -64,7 +64,12 @@
         "implementation": {
           "className": "HybridImageView"
         },
-        "language": "swift"
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "NativeImageView"
+          }
+        ]
       }
     },
     "Label": {

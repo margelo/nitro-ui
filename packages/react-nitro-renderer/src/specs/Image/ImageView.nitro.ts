@@ -16,6 +16,7 @@ export type ResizeMode = 'cover' | 'contain' | 'center' | 'stretch'
 
 @iOS({
   language: 'swift',
+  protocolConformances: [{ protocol: 'NativeImageView' }],
   implementation: {
     className: 'HybridImageView'
   },

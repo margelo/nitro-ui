@@ -1,10 +1,5 @@
 internal import UIKit
 
-protocol ViewLifecycleDelegate: AnyObject {
-  func willShow()
-  func willHide()
-}
-
 final class CustomImageView: UIImageView {
   weak var delegate: (any ViewLifecycleDelegate)?
 
@@ -18,10 +13,14 @@ final class CustomImageView: UIImageView {
 
   override func willMove(toWindow newWindow: UIWindow?) {
     super.willMove(toWindow: newWindow)
-    if newWindow != nil {
-      delegate?.willShow()
-    } else {
-      delegate?.willHide()
+    do {
+      if newWindow != nil {
+        try delegate?.willShow()
+      } else {
+        try delegate?.willHide()
+      }
+    } catch {
+      UIErrorHandler.report(error)
     }
   }
 }

@@ -201,6 +201,11 @@ public extension View {
   }
 
   func afterUpdate() {
+    defaultAfterUpdate()
+  }
+
+  /// Applies the shared view updates before component-specific updates.
+  func defaultAfterUpdate() {
     updateClipping()
   }
 
