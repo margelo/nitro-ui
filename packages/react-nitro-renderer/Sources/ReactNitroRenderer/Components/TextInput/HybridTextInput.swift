@@ -7,7 +7,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   typealias AllowedChildrenType = Never
 
   let view: InputView
-  let yogaNode = YGNode()
+  let yogaNode: YGNode
   var parentReference: (any HybridViewSpec)?
   let multiline: Bool
 
@@ -18,10 +18,12 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   private var lastText = ""
   private var lastIsComposing = false
   private var listeners: [UUID: any Callback<TextInputChange, Void>] = [:]
+  private var layoutListeners: [UUID: any Callback<(), Void>] = [:]
 
   init(view: InputView, multiline: Bool) throws {
     self.view = view
     self.multiline = multiline
+    yogaNode = view.makeMeasuredYogaNode()
     try super.init()
     view.font = .systemFont(ofSize: 17)
     view.backgroundColor = .clear
@@ -37,7 +39,11 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
 
   var placeholder: String? {
     get { return view.placeholder }
-    set { view.placeholder = newValue }
+    set {
+      guard view.placeholder != newValue else { return }
+      view.placeholder = newValue
+      invalidateLayout()
+    }
   }
 
   var isFocused: Bool {
@@ -58,6 +64,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     replaceText(text: text)
     lastText = text
     lastIsComposing = false
+    invalidateLayout()
   }
 
   func setOnBeforeTextChange(callback: (any Callback<TextInputEdit, String>)?) throws {
@@ -163,6 +170,27 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     return ListenerSubscription(remove: remove)
   }
 
+  func addOnLayoutInvalidatedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    layoutListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.layoutListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  private func invalidateLayout() {
+    YGNodeMarkDirty(yogaNode.ref)
+    let currentListeners = Array(layoutListeners.values)
+    for listener in currentListeners {
+      do {
+        try listener.callSync()
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
   private func didChangeText() {
     guard isApplyingText == false else { return }
     finishCompositionIfNeeded(previousText: lastText)
@@ -170,6 +198,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     let isComposing = view.markedTextRange != nil
     let text = self.text
     guard text != lastText || isComposing != lastIsComposing else { return }
+    let textChanged = text != lastText
     lastText = text
     lastIsComposing = isComposing
     let change = TextInputChange(text: text, isComposing: isComposing)
@@ -180,6 +209,9 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       } catch {
         UIErrorHandler.report(error)
       }
+    }
+    if textChanged {
+      invalidateLayout()
     }
     if view.markedTextRange == nil, let pendingText {
       do {

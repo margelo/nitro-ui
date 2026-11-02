@@ -133,8 +133,18 @@ Equal text updates preserve the native selection and composition.
 
 Inputs default to 44 points high, or 120 for multiline. Override their dimensions
 with `layout`. Overflow defaults to `hidden` to keep text inside the input's
-viewport. Yoga padding is applied to the text area. This initial API uses
-explicit dimensions rather than automatically growing with content.
+viewport. Yoga padding is applied to the text area. Unconstrained dimensions
+use the native input's fitting size. To hug the text in a row, omit `width` and
+allow shrinking to the row's available space:
+
+```tsx
+<View layout={{ flexDirection: "row" }}>
+  <TextInput defaultValue="Hello" layout={{ flexShrink: 1, padding: 10 }} />
+</View>;
+```
+
+Native text and placeholder changes request a batched layout pass, including
+programmatic updates. Resizing does not require React state updates.
 
 A ref exposes `TextInputRef`, with `text`, `isFocused`, `setText(text)`, `focus()`
 and `blur()`. Focus methods return whether the requested state was reached;

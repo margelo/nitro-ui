@@ -24,6 +24,7 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
   func focus() throws -> Bool
   func blur() throws -> Bool
   func addOnTextChangedListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
+  func addOnLayoutInvalidatedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
 
   // Static Properties
 

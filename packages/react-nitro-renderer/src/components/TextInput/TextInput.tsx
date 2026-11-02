@@ -1,4 +1,5 @@
-import { useCallback, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { useCallback, useContext, useImperativeHandle, useLayoutEffect, useRef } from 'react'
+import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { TextInput as NativeTextInput } from '../../specs/TextInput/TextInput.nitro'
 import { TextInputHost } from './TextInputHost'
 import type { TextInputProps } from './TextInputProps'
@@ -6,12 +7,17 @@ import type { TextInputProps } from './TextInputProps'
 /**
  * An editable input with an optional multiline mode.
  * Defaults to a height of 44 points, or 120 for multiline; layout props override it.
+ * Unconstrained dimensions use the native content size.
  * Content is clipped by default; multiline inputs scroll within their bounds.
  * The ref exposes {@linkcode NativeTextInput}.
  * @see {@linkcode TextInputProps}
  */
 export function TextInput(props: TextInputProps) {
   const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, ref, layout, ...viewProps } = props
+  const requestLayout = useContext(RootLayoutContext)
+  if (requestLayout === undefined) {
+    throw new Error('TextInput must be used inside a React Nitro root created by renderRoot().')
+  }
   const inputRef = useRef<NativeTextInput | null>(null)
   const initialText = useRef(defaultValue ?? '')
   const initialMultiline = useRef(multiline)
@@ -26,14 +32,16 @@ export function TextInput(props: TextInputProps) {
     if (input === null) {
       return
     }
+    const layoutSubscription = input.addOnLayoutInvalidatedListener(requestLayout)
     const subscription = input.addOnTextChangedListener((change) => {
       committedProps.current.onTextChanged?.(change)
     })
     return () => {
       subscription.remove()
+      layoutSubscription.remove()
       inputRef.current = null
     }
-  }, [])
+  }, [requestLayout])
 
   useLayoutEffect(() => {
     committedProps.current = props

@@ -82,6 +82,18 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::ReactNitroRenderer::ListenerSubscription HybridTextInputSpecSwift::addOnLayoutInvalidatedListener(const Callback<void()>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnLayoutInvalidatedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridTextInputSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("multiline", &HybridTextInputSpecSwift::getMultiline);
@@ -93,6 +105,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("focus", &HybridTextInputSpecSwift::focus);
       clazz.registerHybridMethod("blur", &HybridTextInputSpecSwift::blur);
       clazz.registerHybridMethod("addOnTextChangedListener", &HybridTextInputSpecSwift::addOnTextChangedListener);
+      clazz.registerHybridMethod("addOnLayoutInvalidatedListener", &HybridTextInputSpecSwift::addOnLayoutInvalidatedListener);
     });
     return hybridClass;
   }

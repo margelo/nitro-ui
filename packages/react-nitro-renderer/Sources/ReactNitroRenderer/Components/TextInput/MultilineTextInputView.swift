@@ -27,6 +27,7 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
     onTextChanged = listener
     delegate = self
     textContainer.lineFragmentPadding = 0
+    placeholderLabel.font = font
     placeholderLabel.textColor = .placeholderText
     placeholderLabel.isUserInteractionEnabled = false
     placeholderLabel.isAccessibilityElement = false
@@ -36,6 +37,18 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
 
   func updatePlaceholder() {
     placeholderLabel.isHidden = hasText
+  }
+
+  override func sizeThatFits(_ size: CGSize) -> CGSize {
+    let textSize = super.sizeThatFits(size)
+    guard hasText == false else { return textSize }
+    let horizontalInsets = contentInsets.left + contentInsets.right
+    let verticalInsets = contentInsets.top + contentInsets.bottom
+    let availableSize = CGSize(width: size.width - horizontalInsets, height: size.height - verticalInsets)
+    let placeholderSize = placeholderLabel.sizeThatFits(availableSize)
+    let width = max(textSize.width, placeholderSize.width + horizontalInsets)
+    let height = max(textSize.height, placeholderSize.height + verticalInsets)
+    return CGSize(width: width, height: height)
   }
 
   override func layoutSubviews() {

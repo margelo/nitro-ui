@@ -39,4 +39,10 @@ export declare class TextInput extends View {
   blur(): boolean
   /** Observes native edits. Remove the subscription when observation ends. */
   addOnTextChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription
+  /**
+   * Requests a renderer layout pass when text or placeholder measurement changes.
+   * Includes programmatic updates. Remove the subscription when observation ends.
+   * @internal
+   */
+  addOnLayoutInvalidatedListener(listener: () => void): ListenerSubscription
 }

@@ -67,6 +67,7 @@ namespace margelo::nitro::renderer {
     bool focus();
     bool blur();
     ::ReactNitroRenderer::ListenerSubscription addOnTextChangedListener(const Callback<void(const ::ReactNitroRenderer::TextInputChange&)>& listener);
+    ::ReactNitroRenderer::ListenerSubscription addOnLayoutInvalidatedListener(const Callback<void()>& listener);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

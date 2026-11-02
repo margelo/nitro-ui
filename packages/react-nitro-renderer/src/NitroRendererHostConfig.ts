@@ -156,25 +156,8 @@ export function createNitroRenderer(rootView: View) {
     prepareForCommit() {
       return null;
     },
-    resetAfterCommit(container) {
-      // called right after React has performed the tree mutations, but before layout effects
-
-      // Calculate the layout
-      const start = performance.now();
-      const rootView = container.rootView;
-      const rootViewNode = getViewYogaNode(rootView);
-      const { width, height } = rootView.getFrame();
-      globalThis.yoga.YGNodeCalculateLayout(
-        rootViewNode,
-        width,
-        height,
-        yoga.YGDirectionLTR,
-      );
-      // Iterate over all dirty nodes and update the corresponding views with the calculated layout.
-      const end = performance.now();
-      console.log(`Layout calculation took ${end - start} ms`);
-      applyLayout(rootViewNode);
-      console.log(`Layout application took ${performance.now() - end} ms`);
+    resetAfterCommit() {
+      performLayout();
     },
     commitUpdate(instance, type, prevProps, nextProps) {
       updatePropsOnView(instance, type, nextProps, prevProps);
@@ -267,6 +250,38 @@ export function createNitroRenderer(rootView: View) {
     //#endregion
   };
 
+  let isLayoutPending = false;
+
+  function requestLayout() {
+    if (isLayoutPending) {
+      return;
+    }
+    isLayoutPending = true;
+    queueMicrotask(() => {
+      if (isLayoutPending) {
+        performLayout();
+      }
+    });
+  }
+
+  function performLayout() {
+    isLayoutPending = false;
+    const start = performance.now();
+    const rootViewNode = getViewYogaNode(rootView);
+    const { width, height } = rootView.getFrame();
+    globalThis.yoga.YGNodeCalculateLayout(
+      rootViewNode,
+      width,
+      height,
+      yoga.YGDirectionLTR,
+    );
+    const end = performance.now();
+    console.log(`Layout calculation took ${end - start} ms`);
+    applyLayout(rootViewNode);
+    const applicationEnd = performance.now();
+    console.log(`Layout application took ${applicationEnd - end} ms`);
+  }
+
   function applyLayout(node: YGNodeRef): void {
     const hasNewLayout = yoga.YGNodeGetHasNewLayout(node);
     if (hasNewLayout === false) {
@@ -292,7 +307,8 @@ export function createNitroRenderer(rootView: View) {
     }
   }
 
-  return createReconciler(HostConfig);
+  const reconciler = createReconciler(HostConfig);
+  return { reconciler: reconciler, requestLayout: requestLayout };
 }
 
 function appendChild(parent: View, child: View): void {

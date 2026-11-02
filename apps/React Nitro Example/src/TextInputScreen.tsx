@@ -5,10 +5,8 @@ export function TextInputScreen() {
   const insets = useSafeAreaInsets()
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState('First line\nSecond line')
-  const [growingText, setGrowingText] = useState('')
   const [status, setStatus] = useState('Ready')
   const messageRef = useRef<TextInputRef>(null)
-  const growingWidth = 80 + growingText.length * 10
 
   return (
     <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
@@ -59,14 +57,11 @@ export function TextInputScreen() {
             style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Name: ${name}`}</Text>
-          <Text layout={{ marginTop: 16 }}>Width grows with text length</Text>
+          <Text layout={{ marginTop: 16 }}>Input wraps its content</Text>
           <View layout={{ flexDirection: 'row', marginTop: 8, marginBottom: 8 }}>
             <TextInput
-              placeholder="Type..."
-              onTextChanged={(change) => {
-                setGrowingText(change.text)
-              }}
-              layout={{ width: growingWidth, flexShrink: 1, padding: 10 }}
+              defaultValue="Hello"
+              layout={{ flexShrink: 1, padding: 10 }}
               style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
             />
           </View>
