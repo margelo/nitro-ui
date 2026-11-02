@@ -2,12 +2,16 @@
   "name": "@react-nitro/bundler",
   "private": true,
   "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
   "dependencies": {
     "react-nitro-hermes": "workspace:*",
     "rolldown": "1.2.9"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",
-    "@types/node": "^22.20.3"
+    "@types/node": "^22.20.3",
+    "react-nitro-renderer": "workspace:*"
   }
 }
