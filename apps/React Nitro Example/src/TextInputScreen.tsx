@@ -1,0 +1,87 @@
+import { useRef, useState } from 'react'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, View, useSafeAreaInsets, type TextInputRef } from 'react-nitro-renderer'
+
+export function TextInputScreen() {
+  const insets = useSafeAreaInsets()
+  const [name, setName] = useState('Hanno')
+  const [message, setMessage] = useState('First line\nSecond line')
+  const [growingText, setGrowingText] = useState('')
+  const [status, setStatus] = useState('Ready')
+  const messageRef = useRef<TextInputRef>(null)
+  const growingWidth = 80 + growingText.length * 10
+
+  return (
+    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <ScrollView>
+        <ScrollViewContent layout={{ padding: 16 }}>
+          <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
+            <Text
+              layout={{ padding: 10, marginRight: 12 }}
+              gestureRecognizers={() => {
+                const gesture = new TapGestureRecognizer()
+                gesture.onTap = () => {
+                  const input = messageRef.current
+                  if (input !== null) {
+                    const focused = input.focus()
+                    setStatus(focused ? 'Message focused' : 'Focus unavailable')
+                  }
+                }
+                return [gesture]
+              }}
+            >Focus message</Text>
+            <Text
+              layout={{ padding: 10 }}
+              gestureRecognizers={() => {
+                const gesture = new TapGestureRecognizer()
+                gesture.onTap = () => {
+                  const input = messageRef.current
+                  if (input !== null) {
+                    const blurred = input.blur()
+                    setStatus(blurred ? 'Message blurred' : 'Blur unavailable')
+                  }
+                }
+                return [gesture]
+              }}
+            >Dismiss keyboard</Text>
+          </View>
+          <Text>{status}</Text>
+          <Text layout={{ marginTop: 12 }}>Single-line input</Text>
+          <TextInput
+            defaultValue="Hanno"
+            onTextChanged={(change) => {
+              setName(change.text)
+            }}
+            placeholder="Name"
+            layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}
+            style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
+          <Text>{`Name: ${name}`}</Text>
+          <Text layout={{ marginTop: 16 }}>Width grows with text length</Text>
+          <View layout={{ flexDirection: 'row', marginTop: 8, marginBottom: 8 }}>
+            <TextInput
+              placeholder="Type..."
+              onTextChanged={(change) => {
+                setGrowingText(change.text)
+              }}
+              layout={{ width: growingWidth, flexShrink: 1, padding: 10 }}
+              style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+            />
+          </View>
+          <Text layout={{ marginTop: 16 }}>Multiline input</Text>
+          <TextInput
+            ref={messageRef}
+            multiline
+            defaultValue={"First line\nSecond line"}
+            placeholder="Message"
+            onTextChanged={(change) => {
+              setMessage(change.text)
+            }}
+            layout={{ height: 100, padding: 10, marginTop: 8, marginBottom: 8 }}
+            style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
+          <Text>{`Message: ${message}`}</Text>
+        </ScrollViewContent>
+      </ScrollView>
+    </View>
+  )
+}

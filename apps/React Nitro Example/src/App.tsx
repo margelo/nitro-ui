@@ -20,6 +20,7 @@ import {
 } from 'react-nitro-navigation';
 import { createWebImageLoader } from "./createWebImageLoader";
 import nitroIcon from "./assets/nitro.svg";
+import { TextInputScreen } from "./TextInputScreen";
 
 const imageURL = "https://raw.githubusercontent.com/github/explore/main/topics/swift/swift.png";
 const imageLoader = createWebImageLoader(imageURL);
@@ -28,6 +29,7 @@ type Routes = {
   Home: undefined
   Animations: undefined
   Spring: undefined
+  TextInput: undefined
 }
 
 const Stack = createStackNavigator<Routes>();
@@ -172,6 +174,7 @@ function HomeScreen() {
             <Image image={nitroIcon} resizeMode="contain" layout={{ width: 64, height: 64 }} />
           </View>
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
+          <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -184,6 +187,7 @@ export function App() {
       <Stack.Navigator initialRouteName="Home">
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Animations" component={AnimationsScreen} />
+        <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
         <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
       </Stack.Navigator>
     </NavigationContainer>

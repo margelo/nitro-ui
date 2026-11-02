@@ -82,6 +82,46 @@ and Resources build phases and declare the catalog as its output. The example ap
 includes this setup for both Debug and Release builds. Rebuild the app after
 changing SVGs; Xcode validates and compiles them with the app's other image assets.
 
+## Text input
+
+`TextInput` uses a native single-line field by default. Set `multiline` to use a
+wrapping editor that scrolls vertically within its bounds:
+
+```tsx
+const [name, setName] = useState("");
+
+<TextInput
+  defaultValue=""
+  onTextChanged={(change) => {
+    setName(change.text);
+  }}
+  placeholder="Name"
+/>;
+
+<TextInput multiline defaultValue={"First line\nSecond line"} placeholder="Message" />;
+```
+
+`defaultValue` sets the initial text; later changes are ignored. Native editing
+owns the text, and `onTextChanged` observes edits. Use `ref.setText(text)` for
+programmatic changes, which do not emit edit events.
+
+`onTextChanged` receives `{ text, isComposing }`. Provisional keyboard text is
+reported during composition; replacements are deferred until composition ends.
+Equal text updates preserve the native selection and composition.
+
+Inputs default to 44 points high, or 120 for multiline. Override their dimensions
+with `layout`. Overflow defaults to `hidden` to keep text inside the input's
+viewport. Yoga padding is applied to the text area. This initial API uses
+explicit dimensions rather than automatically growing with content.
+
+A ref exposes `TextInputRef`, with `text`, `isFocused`, `setText(text)`, `focus()`
+and `blur()`. Focus methods return whether the requested state was reached;
+focus requires an active window. `addOnTextChangedListener` returns a subscription
+whose `remove()` method ends observation.
+
+`multiline` selects the UIKit backing view at construction. Use a new React `key`
+to change it; this creates a new native input and resets its editing state.
+
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
