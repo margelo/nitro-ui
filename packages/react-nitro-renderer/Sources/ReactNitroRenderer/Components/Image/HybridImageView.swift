@@ -16,6 +16,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   let view: UIImageView
 
   private var imageLoader: (any HybridImageLoaderSpec)?
+  private var imageTask: Task<Void, Never>?
   private var needsImageUpdate = false
   private var resetImageBeforeLoad = false
 
@@ -24,6 +25,10 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     view = imageView
     try super.init()
     imageView.delegate = self
+  }
+
+  deinit {
+    imageTask?.cancel()
   }
 
   var image: Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_? {
@@ -68,10 +73,8 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   private func updateImage() throws {
-    if let previousLoader = imageLoader {
-      imageLoader = nil
-      try previousLoader.dropImage(forView: self)
-    }
+    willHide()
+    imageLoader = nil
     if resetImageBeforeLoad {
       view.image = nil
       resetImageBeforeLoad = false
@@ -83,7 +86,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     case .second(let loader):
       imageLoader = loader
       if view.window != nil {
-        try loader.requestImage(forView: self)
+        try willShow()
       }
     case nil:
       view.image = nil
@@ -91,19 +94,32 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func willShow() throws {
-    try imageLoader?.requestImage(forView: self)
+    imageTask?.cancel()
+    guard let imageLoader else { return }
+    let promise = try imageLoader.loadImage()
+    let imageView = view
+    imageTask = Task { @MainActor [weak imageView] in
+      do {
+        let image = try await promise.await()
+        guard Task.isCancelled == false else { return }
+        imageView?.image = image.uiImage
+      } catch {
+        guard Task.isCancelled == false, imageView != nil else { return }
+        UIErrorHandler.report(error)
+      }
+    }
   }
 
-  func willHide() throws {
-    try imageLoader?.dropImage(forView: self)
+  func willHide() {
+    imageTask?.cancel()
+    imageTask = nil
+    if imageLoader != nil {
+      view.image = nil
+    }
   }
 
   func dispose() {
-    do {
-      try willHide()
-    } catch {
-      UIErrorHandler.report(error)
-    }
+    willHide()
     imageLoader = nil
     image = nil
     needsImageUpdate = false

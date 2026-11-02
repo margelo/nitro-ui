@@ -8,6 +8,7 @@ export * from '#nitro/ImageLoader'
  * Loads an image for one or more {@linkcode ImageView} instances.
  * Concurrent requests share the same in-flight load. When caching is enabled,
  * later requests reuse the loaded image. Hiding one view does not cancel other views' requests.
+ * Disposing the loader releases its cache; already-returned requests can still complete.
  */
 @iOS({
   language: 'swift',
@@ -27,17 +28,4 @@ export declare class ImageLoader extends HybridObject {
    * Failed loads are not cached; a later call can start a new load.
    */
   loadImage(): Promise<Image>
-
-  /**
-   * Called by an Image View when it becomes visible.
-   * Sets the loaded image on the given image view.
-   * @param forView The image view receiving the loaded image.
-   */
-  requestImage(forView: ImageView): void
-  /**
-   * Called by an Image View when it becomes invisible.
-   * The native implementation can remove the `image` on the `imageView` if needed to save memory.
-   * @param forView The native view type (e.g. `HybridImageView`)
-   */
-  dropImage(forView: ImageView): void
 }

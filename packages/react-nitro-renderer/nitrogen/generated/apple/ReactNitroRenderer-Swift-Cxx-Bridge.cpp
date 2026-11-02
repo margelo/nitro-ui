@@ -380,20 +380,6 @@ namespace margelo::nitro::renderer::swift_bridge {
     return wrapper->getSwiftPart().toUnsafe();
   }
 
-  std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::renderer::HybridImageViewSpecSwift>(::ReactNitroRenderer::HybridImageViewSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageViewSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridImageViewSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
-  }
-
-  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value) {
-    return value;
-  }
-
   Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) noexcept {
     try {
       return Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync());
@@ -436,6 +422,20 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridImageViewSpecSwift>(::ReactNitroRenderer::HybridImageViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridImageViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value) {
+    return value;
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(void* NON_NULL pointer) {

@@ -53,8 +53,6 @@ namespace ReactNitroRenderer { class HybridImageFactorySpec_cxx; }
 namespace ReactNitroRenderer { class Color; }
 // Forward declaration of `HybridImageLoaderSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridImageLoaderSpec_cxx; }
-// Forward declaration of `HybridImageViewSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridImageViewSpec_cxx; }
 // Forward declaration of `EdgeInsets` to properly resolve imports.
 namespace ReactNitroRenderer { class EdgeInsets; }
 // Forward declaration of `Corner` to properly resolve imports.
@@ -70,6 +68,8 @@ namespace ReactNitroRenderer { class Point3D; }
 namespace ReactNitroRenderer { class Frame; }
 // Forward declaration of `AnimationCurve` to properly resolve imports.
 namespace ReactNitroRenderer { class AnimationCurve; }
+// Forward declaration of `HybridImageViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridImageViewSpec_cxx; }
 // Forward declaration of `Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx; }
 // Forward declaration of `ResizeMode` to properly resolve imports.
@@ -272,14 +272,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std::shared_ptr<HybridObject>& value);
-  using std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageViewSpecSwift>;
-  using std__weak_ptr_margelo__nitro__renderer__HybridImageViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageViewSpecSwift>;
-  inline std__weak_ptr_margelo__nitro__renderer__HybridImageViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value) {
-    return value;
-  }
-  std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer);
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value);
-  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value);
   using Promise_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Promise<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>;
   using Result_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>;
@@ -290,6 +282,14 @@ namespace margelo::nitro::renderer::swift_bridge {
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
+  using std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageViewSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridImageViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageViewSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridImageViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridLabelSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridLabelSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridLabelSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridLabelSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_& value) {

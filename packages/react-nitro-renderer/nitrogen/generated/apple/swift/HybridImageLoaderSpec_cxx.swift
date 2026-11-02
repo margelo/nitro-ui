@@ -139,24 +139,6 @@ public final class HybridImageLoaderSpec_cxx {
     }
   }
 
-  public final func requestImage(forView: HybridImageViewSpec_cxx) -> bridge.Result_void {
-    do {
-      try __implementation.requestImage(forView: forView.getHybridImageViewSpec())
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  public final func dropImage(forView: HybridImageViewSpec_cxx) -> bridge.Result_void {
-    do {
-      try __implementation.dropImage(forView: forView.getHybridImageViewSpec())
-      return bridge.Result_void.withValue()
-    } catch {
-      return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
   // Constructor
 
   public class func constructor(loadFunc: UnsafeRawPointer, allowCaching: Bool) -> bridge.Result_void_ {
