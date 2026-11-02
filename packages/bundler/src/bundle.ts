@@ -1,10 +1,22 @@
 import { build } from 'rolldown'
+import { svgAssets } from './svgAssets'
 
 export type BundleMode = 'development' | 'production'
 
-export function bundle(entry: string, file?: string, mode: BundleMode = 'development') {
+/** Controls a {@linkcode bundle} build and its generated native image resources. */
+export interface BundleOptions {
+  /** Selects React's build. Defaults to development. */
+  mode?: BundleMode
+  /** Output directory for the generated .xcassets catalog. Replaced on each build. */
+  assetCatalog?: string
+}
+
+export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
+  const mode = options.mode ?? 'development'
+  const assets = svgAssets(options.assetCatalog)
   return build({
     input: entry,
+    plugins: [assets],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

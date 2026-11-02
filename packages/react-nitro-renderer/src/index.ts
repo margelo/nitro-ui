@@ -1,3 +1,5 @@
+/// <reference path="./assets.d.ts" />
+
 export * from './types/ReactNitroReconcilerHostConfig'
 export { Application, ViewController, Window, WindowScene } from './hybrids'
 export * from './components/View'
@@ -28,3 +30,4 @@ export { type Animator } from './specs/Animations/Animator.nitro'
 export { AnimationCurve } from './specs/Animations/AnimationCurve'
 
 export * from './components/Image/Image'
+export type { ImageAsset } from './components/Image/ImageAsset'

@@ -58,6 +58,27 @@ when the view must be fully transparent.
 Public reports describe [zero-scale transform interpolation failures](https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale)
 and [immediate disappearance when animating to zero](https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view).
 
+## Bundled SVG images
+
+Import an SVG from JavaScript and pass it to `Image`:
+
+```tsx
+import { Image } from "react-nitro-renderer";
+import icon from "./assets/icon.svg";
+
+<Image image={icon} resizeMode="contain" layout={{ width: 24, height: 24 }} />;
+```
+
+The import is an `ImageAsset` reference. Each image view loads it through its own
+loader when it becomes visible. The bundler generates a native asset catalog from
+the SVG imports retained in the bundle, preserving their vector data.
+
+Pass `--asset-catalog <output.xcassets>` to the bundler and add that generated
+catalog to the app target's resources. Run the bundling script before the Sources
+and Resources build phases and declare the catalog as its output. The example app
+includes this setup for both Debug and Release builds. Rebuild the app after
+changing SVGs; Xcode validates and compiles them with the app's other image assets.
+
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the

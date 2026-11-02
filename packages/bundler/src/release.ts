@@ -10,7 +10,7 @@ import { bundle } from './bundle'
  * compiler built from the pinned Hermes sources. `file` is only replaced
  * once compilation succeeds.
  */
-export async function bundleRelease(entry: string, file: string) {
+export async function bundleRelease(entry: string, file: string, assetCatalog?: string) {
   if (!existsSync(hermescPath)) {
     throw new Error(`${hermescPath} does not exist. Run: bun run --cwd packages/react-nitro-hermes build`)
   }
@@ -21,7 +21,7 @@ export async function bundleRelease(entry: string, file: string) {
   try {
     const source = join(directory, 'main.js')
     const bytecode = join(directory, 'main.hbc')
-    await bundle(entry, source, 'production')
+    await bundle(entry, source, { mode: 'production', assetCatalog: assetCatalog })
 
     // Match the language features JSRuntime enables for source.
     const hermesc = spawn(

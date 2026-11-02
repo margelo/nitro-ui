@@ -7,12 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B8A55E013070000000000001 /* ReactNitroImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B8A55E023070000000000001 /* ReactNitroImages.xcassets */; };
 		B8439CA6305C47AC00534242 /* ReactNitroRenderer in Frameworks */ = {isa = PBXBuildFile; productRef = B8439CA5305C47AC00534242 /* ReactNitroRenderer */; };
 		B85AAA02305B23CA002C8DF6 /* ReactNitroRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* ReactNitroRuntime */; };
 		B8655EB9305D6D7D00F54F82 /* ReactNitroNetworking in Frameworks */ = {isa = PBXBuildFile; productRef = B8655EB8305D6D7D00F54F82 /* ReactNitroNetworking */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B8A55E023070000000000001 /* ReactNitroImages.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = ReactNitroImages.xcassets; sourceTree = DERIVED_FILE_DIR; };
 		B85AA9E8305B1D50002C8DF6 /* React Nitro Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "React Nitro Example.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -52,6 +54,7 @@
 		B85AA9DF305B1D50002C8DF6 = {
 			isa = PBXGroup;
 			children = (
+				B8A55E023070000000000001 /* ReactNitroImages.xcassets */,
 				B85AA9EA305B1D50002C8DF6 /* React Nitro Example */,
 				B85AA9E9305B1D50002C8DF6 /* Products */,
 			);
@@ -72,10 +75,10 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = B85AA9FB305B1D52002C8DF6 /* Build configuration list for PBXNativeTarget "React Nitro Example" */;
 			buildPhases = (
+				B8F1E2D3307A1B2C00C4D5E6 /* Bundle JavaScript */,
 				B85AA9E4305B1D50002C8DF6 /* Sources */,
 				B85AA9E5305B1D50002C8DF6 /* Frameworks */,
 				B85AA9E6305B1D50002C8DF6 /* Resources */,
-				B8F1E2D3307A1B2C00C4D5E6 /* Bundle JavaScript */,
 			);
 			buildRules = (
 			);
@@ -135,6 +138,7 @@
 		B85AA9E6305B1D50002C8DF6 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			files = (
+				B8A55E013070000000000001 /* ReactNitroImages.xcassets in Resources */,
 			);
 		};
 /* End PBXResourcesBuildPhase section */
@@ -154,6 +158,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(DERIVED_FILE_DIR)/ReactNitroImages.xcassets",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
