@@ -72,12 +72,9 @@ function Icon() {
 ```
 
 The generated module exports an `ImageLoader` for the existing `image` prop on
-`ImageView`. Imports with identical SVG contents share one loader, its in-flight
-load, and its cached image. Each view requests the image when it becomes visible;
-hiding one view does not affect the others. The bundler generates a native asset
-catalog from the SVG imports retained in the bundle, preserving their vector data.
-The shared loader retains its cached image for the JavaScript module's lifetime;
-views release their own displayed image independently.
+`ImageView`. Imports with identical SVG contents share one loader. The bundler
+generates a native asset catalog from the SVG imports retained in the bundle,
+preserving their vector data.
 
 Pass `--asset-catalog <output.xcassets>` to the bundler and add that generated
 catalog to the app target's resources. Run the bundling script before the Sources

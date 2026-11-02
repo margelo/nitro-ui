@@ -58,6 +58,8 @@ namespace margelo::nitro::renderer {
     // Properties
     // Methods
     Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadImage();
+    void requestImage(const ::ReactNitroRenderer::HybridImageViewSpec_cxx& forView);
+    void dropImage(const ::ReactNitroRenderer::HybridImageViewSpec_cxx& forView);
     // Constructor
     static ::ReactNitroRenderer::HybridImageLoaderSpec_cxx constructor(const Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>& loadFunc, bool allowCaching);
 

@@ -30,6 +30,20 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  void HybridImageLoaderSpecSwift::requestImage(const ::ReactNitroRenderer::HybridImageViewSpec_cxx& forView) {
+    auto __result = _swiftPart.requestImage(forView);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridImageLoaderSpecSwift::dropImage(const ::ReactNitroRenderer::HybridImageViewSpec_cxx& forView) {
+    auto __result = _swiftPart.dropImage(forView);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridImageLoaderSpec_cxx HybridImageLoaderSpecSwift::constructor(const Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>& loadFunc, bool allowCaching) {
@@ -45,6 +59,8 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridImageLoaderSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("loadImage", &HybridImageLoaderSpecSwift::loadImage);
+      clazz.registerHybridMethod("requestImage", &HybridImageLoaderSpecSwift::requestImage);
+      clazz.registerHybridMethod("dropImage", &HybridImageLoaderSpecSwift::dropImage);
       clazz.registerHybridConstructor(&HybridImageLoaderSpecSwift::constructor);
     });
     return hybridClass;

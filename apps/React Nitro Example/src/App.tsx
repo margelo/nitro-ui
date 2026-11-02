@@ -168,9 +168,8 @@ function HomeScreen() {
             flex: 1,
           }}
         >
-          <View layout={{ flexDirection: "row", alignItems: "center", margin: 10 }}>
+          <View layout={{ margin: 10 }}>
             <Image image={nitroIcon} resizeMode="contain" layout={{ width: 64, height: 64 }} />
-            <Image image={nitroIcon} resizeMode="contain" layout={{ width: 32, height: 32, marginLeft: 12 }} />
           </View>
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
         </ScrollViewContent>
