@@ -1,6 +1,6 @@
 # React Nitro Hermes
 
-An Apple Swift package that builds **Hermes `static_h` at `1d2fc48c02`** and its matching
+An Apple Swift package that builds **Hermes `static_h` at `26fbb82fad`** and its matching
 JSI implementation directly from the `hermes/` Git submodule. This pins the upstream
 development branch, whose package version is `260318099.0.0`. Requires Swift 6.4
 (Xcode 27), and supports iOS 16+ and macOS 12+ on 64-bit Apple architectures.
