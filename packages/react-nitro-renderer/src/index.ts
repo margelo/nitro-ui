@@ -23,6 +23,7 @@ export { viewPropsSetters } from './ViewPropSetters'
 export type { ViewDefinitionMap } from './types/ViewPropsUpdater'
 export type { ListenerSubscription } from './specs/ListenerSubscription'
 export type { EdgeInsets } from './specs/EdgeInsets'
+export type { TextRange } from './specs/TextRange'
 
 // Gestures
 export { GestureRecognizerState } from './specs/Gestures/GestureRecognizer.nitro'

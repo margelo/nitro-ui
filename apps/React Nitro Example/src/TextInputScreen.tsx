@@ -1,12 +1,20 @@
 import { useRef, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, View, useSafeAreaInsets, type TextInputRef } from 'react-nitro-renderer'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, View, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
 
 export function TextInputScreen() {
   const insets = useSafeAreaInsets()
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState('First line\nSecond line')
   const [status, setStatus] = useState('Ready')
+  const [selection, setSelection] = useState<TextRange | undefined>()
   const messageRef = useRef<TextInputRef>(null)
+
+  let selectionText: string
+  if (selection === undefined) {
+    selectionText = 'Selection unavailable'
+  } else {
+    selectionText = `Selection: ${selection.start}-${selection.end}`
+  }
 
   return (
     <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
@@ -74,10 +82,14 @@ export function TextInputScreen() {
             onTextChanged={(change) => {
               setMessage(change.text)
             }}
+            onSelectionChanged={(change) => {
+              setSelection(change.selectedTextRange)
+            }}
             layout={{ height: 100, padding: 10, marginTop: 8, marginBottom: 8 }}
             style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Message: ${message}`}</Text>
+          <Text>{selectionText}</Text>
           <Text layout={{ marginTop: 16 }}>Input that rejects edits</Text>
           <TextInput
             defaultValue="locked"

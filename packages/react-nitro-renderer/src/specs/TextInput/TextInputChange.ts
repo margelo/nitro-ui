@@ -1,9 +1,15 @@
 import type { TextInput } from './TextInput.nitro'
+import type { TextRange } from '../TextRange'
 
-/** A native edit reported by {@linkcode TextInput.addOnTextChangedListener}. */
+/**
+ * A snapshot reported by {@linkcode TextInput.addOnTextChangedListener}
+ * and {@linkcode TextInput.addOnSelectionChangedListener}.
+ */
 export interface TextInputChange {
   /** The entire current text, including any provisional input. */
   text: string
-  /** Whether the keyboard is still composing text that the user has not confirmed. */
-  isComposing: boolean
+  /** The selected text or caret position. Undefined when there is no selection. */
+  selectedTextRange?: TextRange
+  /** Provisional keyboard text awaiting confirmation. Undefined when no composition is active. */
+  markedTextRange?: TextRange
 }

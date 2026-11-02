@@ -4,6 +4,7 @@ import type { ListenerSubscription } from '../ListenerSubscription'
 import type { View } from '../View.nitro'
 import type { TextInputChange } from './TextInputChange'
 import type { TextInputEdit } from './TextInputEdit'
+import type { TextRange } from '../TextRange'
 
 export * from '#nitro/TextInput'
 
@@ -14,6 +15,10 @@ export declare class TextInput extends View {
   readonly multiline: boolean
   /** The current text, including provisional keyboard input. */
   readonly text: string
+  /** The selected text or caret position. Undefined when there is no selection. */
+  readonly selectedTextRange?: TextRange
+  /** Provisional keyboard text awaiting confirmation. Undefined when no composition is active. */
+  readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
   /** Whether this input is the first responder. */
@@ -37,8 +42,10 @@ export declare class TextInput extends View {
   focus(): boolean
   /** Ends editing. Returns whether the input is no longer first responder. */
   blur(): boolean
-  /** Observes native edits. Remove the subscription when observation ends. */
+  /** Observes native text or marked-text changes. Remove the subscription when observation ends. */
   addOnTextChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription
+  /** Observes native selection or marked-text changes, including changes without a text edit. */
+  addOnSelectionChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription
   /**
    * Requests a renderer layout pass when text or placeholder measurement changes.
    * Includes programmatic updates. Remove the subscription when observation ends.

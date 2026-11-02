@@ -11,16 +11,18 @@ internal import CxxStdlib
 @_expose(Cxx)
 public struct TextInputChange: Equatable, Hashable, Sendable {
   public let text: String
-  public let isComposing: Bool
+  public let selectedTextRange: TextRange?
+  public let markedTextRange: TextRange?
 
-  public init(text: String, isComposing: Bool) {
+  public init(text: String, selectedTextRange: TextRange?, markedTextRange: TextRange?) {
     self.text = text
-    self.isComposing = isComposing
+    self.selectedTextRange = selectedTextRange
+    self.markedTextRange = markedTextRange
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ text: String, _ isComposing: Bool) -> Self {
-    return Self(text: text, isComposing: isComposing)
+  public static func init_cxx(_ text: String, _ selectedTextRange: TextRange?, _ markedTextRange: TextRange?) -> Self {
+    return Self(text: text, selectedTextRange: selectedTextRange, markedTextRange: markedTextRange)
   }
 
   @_spi(NitroCxx)
@@ -29,7 +31,12 @@ public struct TextInputChange: Equatable, Hashable, Sendable {
   }
 
   @_spi(NitroCxx)
-  public borrowing func getIsComposing_cxx() -> Bool {
-    return self.isComposing
+  public borrowing func getSelectedTextRange_cxx() -> TextRange? {
+    return self.selectedTextRange
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getMarkedTextRange_cxx() -> TextRange? {
+    return self.markedTextRange
   }
 }

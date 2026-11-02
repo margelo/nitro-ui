@@ -15,26 +15,35 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   private var compositionStartText: String?
   private var beforeTextChange: (any Callback<TextInputEdit, String>)?
   private var isApplyingText = false
-  private var lastText = ""
-  private var lastIsComposing = false
+  private var lastChange: TextInputChange
   private var listeners: [UUID: any Callback<TextInputChange, Void>] = [:]
   private var layoutListeners: [UUID: any Callback<(), Void>] = [:]
+  private var selectionListeners: [UUID: any Callback<TextInputChange, Void>] = [:]
 
   init(view: InputView, multiline: Bool) throws {
     self.view = view
     self.multiline = multiline
     yogaNode = view.makeMeasuredYogaNode()
+    lastChange = Self.getChange(for: view)
     try super.init()
     view.font = .systemFont(ofSize: 17)
     view.backgroundColor = .clear
     view.onBeforeTextChange = { [weak self] range, replacement in
       return self?.shouldChangeText(in: range, replacement: replacement) ?? true
     }
-    view.observeTextChanges { [weak self] in self?.didChangeText() }
+    view.observeChanges { [weak self] in self?.didChange() }
   }
 
   var text: String {
     return view.inputText
+  }
+
+  var selectedTextRange: TextRange? {
+    return view.textRangeOffsets(view.selectedTextRange)
+  }
+
+  var markedTextRange: TextRange? {
+    return view.textRangeOffsets(view.markedTextRange)
   }
 
   var placeholder: String? {
@@ -62,8 +71,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     pendingText = nil
     compositionStartText = nil
     replaceText(text: text)
-    lastText = text
-    lastIsComposing = false
+    lastChange = Self.getChange(for: view)
     invalidateLayout()
   }
 
@@ -115,7 +123,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     let editEnd = range.location + replacement.utf16.count
     let caretOffset = max(0, editEnd + lengthChange)
     replaceText(text: acceptedText, caretOffset: caretOffset)
-    didChangeText()
+    didChange()
     return false
   }
 
@@ -191,31 +199,53 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
-  private func didChangeText() {
-    guard isApplyingText == false else { return }
-    finishCompositionIfNeeded(previousText: lastText)
-    view.updatePlaceholder()
-    let isComposing = view.markedTextRange != nil
-    let text = self.text
-    guard text != lastText || isComposing != lastIsComposing else { return }
-    let textChanged = text != lastText
-    lastText = text
-    lastIsComposing = isComposing
-    let change = TextInputChange(text: text, isComposing: isComposing)
-    let currentListeners = Array(listeners.values)
-    for listener in currentListeners {
-      do {
-        try listener.callSync(change)
-      } catch {
-        UIErrorHandler.report(error)
-      }
+  func addOnSelectionChangedListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    selectionListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.selectionListeners.removeValue(forKey: id)
     }
-    if textChanged {
+    return ListenerSubscription(remove: remove)
+  }
+
+  private static func getChange(for view: InputView) -> TextInputChange {
+    let selectedTextRange = view.textRangeOffsets(view.selectedTextRange)
+    let markedTextRange = view.textRangeOffsets(view.markedTextRange)
+    return TextInputChange(text: view.inputText, selectedTextRange: selectedTextRange, markedTextRange: markedTextRange)
+  }
+
+  private func didChange() {
+    guard isApplyingText == false else { return }
+    finishCompositionIfNeeded(previousText: lastChange.text)
+    view.updatePlaceholder()
+    let change = Self.getChange(for: view)
+    let previousChange = lastChange
+    guard change != previousChange else { return }
+    lastChange = change
+    let markedTextChanged = change.markedTextRange != previousChange.markedTextRange
+    if change.text != previousChange.text || markedTextChanged {
+      emit(change, to: listeners)
+    }
+    if change.selectedTextRange != previousChange.selectedTextRange || markedTextChanged {
+      emit(change, to: selectionListeners)
+    }
+    if change.text != previousChange.text {
       invalidateLayout()
     }
     if view.markedTextRange == nil, let pendingText {
       do {
         try setText(text: pendingText)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
+  private func emit(_ change: TextInputChange, to listeners: [UUID: any Callback<TextInputChange, Void>]) {
+    let currentListeners = Array(listeners.values)
+    for listener in currentListeners {
+      do {
+        try listener.callSync(change)
       } catch {
         UIErrorHandler.report(error)
       }

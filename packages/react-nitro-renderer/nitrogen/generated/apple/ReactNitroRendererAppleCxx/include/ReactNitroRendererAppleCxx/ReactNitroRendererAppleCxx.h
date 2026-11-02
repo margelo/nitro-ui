@@ -86,6 +86,8 @@ namespace ReactNitroRenderer { class Size; }
 namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
+// Forward declaration of `TextRange` to properly resolve imports.
+namespace ReactNitroRenderer { class TextRange; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `TextInputEdit` to properly resolve imports.

@@ -26,6 +26,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getText();
   }
 
+  swift::Optional<::ReactNitroRenderer::TextRange> HybridTextInputSpecSwift::getSelectedTextRange() {
+    return _swiftPart.getSelectedTextRange();
+  }
+
+  swift::Optional<::ReactNitroRenderer::TextRange> HybridTextInputSpecSwift::getMarkedTextRange() {
+    return _swiftPart.getMarkedTextRange();
+  }
+
   swift::Optional<swift::String> HybridTextInputSpecSwift::getPlaceholder() {
     return _swiftPart.getPlaceholder();
   }
@@ -82,6 +90,18 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::ReactNitroRenderer::ListenerSubscription HybridTextInputSpecSwift::addOnSelectionChangedListener(const Callback<void(const ::ReactNitroRenderer::TextInputChange&)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnSelectionChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   ::ReactNitroRenderer::ListenerSubscription HybridTextInputSpecSwift::addOnLayoutInvalidatedListener(const Callback<void()>& listener) {
     auto __result = ([&](const void* listener) {
       return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
@@ -98,6 +118,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("multiline", &HybridTextInputSpecSwift::getMultiline);
       clazz.registerHybridProperty("text", &HybridTextInputSpecSwift::getText);
+      clazz.registerHybridProperty("selectedTextRange", &HybridTextInputSpecSwift::getSelectedTextRange);
+      clazz.registerHybridProperty("markedTextRange", &HybridTextInputSpecSwift::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &HybridTextInputSpecSwift::getPlaceholder, &HybridTextInputSpecSwift::setPlaceholder);
       clazz.registerHybridProperty("isFocused", &HybridTextInputSpecSwift::getIsFocused);
       clazz.registerHybridMethod("setText", &HybridTextInputSpecSwift::setText);
@@ -105,6 +127,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("focus", &HybridTextInputSpecSwift::focus);
       clazz.registerHybridMethod("blur", &HybridTextInputSpecSwift::blur);
       clazz.registerHybridMethod("addOnTextChangedListener", &HybridTextInputSpecSwift::addOnTextChangedListener);
+      clazz.registerHybridMethod("addOnSelectionChangedListener", &HybridTextInputSpecSwift::addOnSelectionChangedListener);
       clazz.registerHybridMethod("addOnLayoutInvalidatedListener", &HybridTextInputSpecSwift::addOnLayoutInvalidatedListener);
     });
     return hybridClass;

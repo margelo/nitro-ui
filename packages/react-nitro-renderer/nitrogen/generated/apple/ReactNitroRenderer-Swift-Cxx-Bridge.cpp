@@ -41,6 +41,8 @@
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
 #include <ReactNitroRenderer/private/TextInputEdit-Swift.hpp>
+#include <ReactNitroRenderer/private/TextRange-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>

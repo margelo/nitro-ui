@@ -8,6 +8,6 @@ protocol NativeTextInput: UITextInput {
   var contentInsets: UIEdgeInsets { get set }
   var onBeforeTextChange: ((NSRange, String) -> Bool)? { get set }
 
-  func observeTextChanges(_ listener: @escaping () -> Void)
+  func observeChanges(_ listener: @escaping () -> Void)
   func updatePlaceholder()
 }

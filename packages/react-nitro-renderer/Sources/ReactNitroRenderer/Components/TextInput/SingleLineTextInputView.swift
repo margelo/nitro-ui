@@ -3,17 +3,17 @@ internal import UIKit
 final class SingleLineTextInputView: UITextField, NativeTextInput, UITextFieldDelegate {
   var contentInsets: UIEdgeInsets = .zero
   var onBeforeTextChange: ((NSRange, String) -> Bool)?
-  private var onTextChanged: (() -> Void)?
+  private var onChange: (() -> Void)?
 
   var inputText: String {
     get { return text ?? "" }
     set { text = newValue }
   }
 
-  func observeTextChanges(_ listener: @escaping () -> Void) {
-    onTextChanged = listener
+  func observeChanges(_ listener: @escaping () -> Void) {
+    onChange = listener
     delegate = self
-    let action = UIAction { [weak self] _ in self?.onTextChanged?() }
+    let action = UIAction { [weak self] _ in self?.onChange?() }
     addAction(action, for: .editingChanged)
   }
 
@@ -24,7 +24,7 @@ final class SingleLineTextInputView: UITextField, NativeTextInput, UITextFieldDe
   }
 
   func textFieldDidChangeSelection(_ textField: UITextField) {
-    onTextChanged?()
+    onChange?()
   }
 
   override func textRect(forBounds bounds: CGRect) -> CGRect {

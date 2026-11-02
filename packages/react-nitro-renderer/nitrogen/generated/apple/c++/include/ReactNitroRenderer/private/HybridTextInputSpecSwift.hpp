@@ -58,6 +58,8 @@ namespace margelo::nitro::renderer {
     // Properties
     bool getMultiline();
     swift::String getText();
+    swift::Optional<::ReactNitroRenderer::TextRange> getSelectedTextRange();
+    swift::Optional<::ReactNitroRenderer::TextRange> getMarkedTextRange();
     swift::Optional<swift::String> getPlaceholder();
     void setPlaceholder(const swift::Optional<swift::String>& placeholder);
     bool getIsFocused();
@@ -67,6 +69,7 @@ namespace margelo::nitro::renderer {
     bool focus();
     bool blur();
     ::ReactNitroRenderer::ListenerSubscription addOnTextChangedListener(const Callback<void(const ::ReactNitroRenderer::TextInputChange&)>& listener);
+    ::ReactNitroRenderer::ListenerSubscription addOnSelectionChangedListener(const Callback<void(const ::ReactNitroRenderer::TextInputChange&)>& listener);
     ::ReactNitroRenderer::ListenerSubscription addOnLayoutInvalidatedListener(const Callback<void()>& listener);
 
   protected:

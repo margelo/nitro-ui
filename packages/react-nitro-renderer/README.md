@@ -127,9 +127,17 @@ Provisional keyboard composition stays untouched. When composition is confirmed,
 the decision callback receives the text from before composition in `edit.text`
 and the completed text in `edit.proposedText`.
 
-`onTextChanged` receives `{ text, isComposing }`. Provisional keyboard text is
-reported during composition; replacements are deferred until composition ends.
-Equal text updates preserve the native selection and composition.
+`onTextChanged` receives `{ text, selectedTextRange, markedTextRange }`. Both ranges
+use UTF-16 offsets with an inclusive `start` and exclusive `end`. A zero-length
+selected range represents the caret; `undefined` means no selection. A marked
+range identifies provisional keyboard text awaiting confirmation, so JS can
+derive composition with `change.markedTextRange !== undefined`.
+
+`onSelectionChanged` receives the same snapshot when the selection or marked
+range changes, including caret movement without a text edit. `onTextChanged`
+reports text or marked-range changes. Programmatic `setText` calls do not emit
+these native edit events. Replacements are deferred until composition ends;
+equal text updates preserve the native selection and composition.
 
 Inputs default to 44 points high, or 120 for multiline. Override their dimensions
 with `layout`. Overflow defaults to `hidden` to keep text inside the input's
@@ -146,9 +154,10 @@ allow shrinking to the row's available space:
 Native text and placeholder changes request a batched layout pass, including
 programmatic updates. Resizing does not require React state updates.
 
-A ref exposes `TextInputRef`, with `text`, `isFocused`, `setText(text)`, `focus()`
-and `blur()`. Focus methods return whether the requested state was reached;
-focus requires an active window. `addOnTextChangedListener` returns a subscription
+A ref exposes `TextInputRef`, with `text`, `selectedTextRange`, `markedTextRange`,
+`isFocused`, `setText(text)`, `focus()` and `blur()`. Focus methods return whether
+the requested state was reached; focus requires an active window.
+`addOnTextChangedListener` and `addOnSelectionChangedListener` return subscriptions
 whose `remove()` method ends observation. `setOnBeforeTextChange(callback)`
 replaces the single edit decision callback; passing `undefined` removes it.
 

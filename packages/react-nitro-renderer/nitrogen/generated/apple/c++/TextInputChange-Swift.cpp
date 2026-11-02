@@ -13,13 +13,14 @@ namespace margelo::nitro {
 
   ::ReactNitroRenderer::TextInputChange JSIConverter<::ReactNitroRenderer::TextInputChange>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::ReactNitroRenderer::TextInputChange::init_cxx(JSIConverter<swift::String>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "text"))), JSIConverter<bool>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isComposing"))));
+    return ::ReactNitroRenderer::TextInputChange::init_cxx(JSIConverter<swift::String>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "text"))), JSIConverter<swift::Optional<::ReactNitroRenderer::TextRange>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedTextRange"))), JSIConverter<swift::Optional<::ReactNitroRenderer::TextRange>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "markedTextRange"))));
   }
 
   jsi::Value JSIConverter<::ReactNitroRenderer::TextInputChange>::toJSI(jsi::Runtime& runtime, const ::ReactNitroRenderer::TextInputChange& value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "text"), JSIConverter<swift::String>::toJSI(runtime, value.getText_cxx()));
-    object.setProperty(runtime, PropNameIDCache::get(runtime, "isComposing"), JSIConverter<bool>::toJSI(runtime, value.getIsComposing_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "selectedTextRange"), JSIConverter<swift::Optional<::ReactNitroRenderer::TextRange>>::toJSI(runtime, value.getSelectedTextRange_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "markedTextRange"), JSIConverter<swift::Optional<::ReactNitroRenderer::TextRange>>::toJSI(runtime, value.getMarkedTextRange_cxx()));
     return object;
   }
 
@@ -27,7 +28,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::String>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "text"))) && JSIConverter<bool>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isComposing")));
+    return JSIConverter<swift::String>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "text"))) && JSIConverter<swift::Optional<::ReactNitroRenderer::TextRange>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedTextRange"))) && JSIConverter<swift::Optional<::ReactNitroRenderer::TextRange>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "markedTextRange")));
   }
 
 } // namespace margelo::nitro

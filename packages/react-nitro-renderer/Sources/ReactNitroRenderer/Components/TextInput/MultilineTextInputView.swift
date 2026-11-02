@@ -3,7 +3,7 @@ internal import UIKit
 final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate {
   var onBeforeTextChange: ((NSRange, String) -> Bool)?
   private let placeholderLabel = UILabel()
-  private var onTextChanged: (() -> Void)?
+  private var onChange: (() -> Void)?
 
   var inputText: String {
     get { return text ?? "" }
@@ -23,8 +23,8 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
     set { textContainerInset = newValue }
   }
 
-  func observeTextChanges(_ listener: @escaping () -> Void) {
-    onTextChanged = listener
+  func observeChanges(_ listener: @escaping () -> Void) {
+    onChange = listener
     delegate = self
     textContainer.lineFragmentPadding = 0
     placeholderLabel.font = font
@@ -61,7 +61,7 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   }
 
   func textViewDidChange(_ textView: UITextView) {
-    onTextChanged?()
+    onChange?()
   }
 
   func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
@@ -69,6 +69,6 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
   }
 
   func textViewDidChangeSelection(_ textView: UITextView) {
-    onTextChanged?()
+    onChange?()
   }
 }

@@ -15,6 +15,8 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
   // Properties
   var multiline: Bool { get }
   var text: String { get }
+  var selectedTextRange: TextRange? { get }
+  var markedTextRange: TextRange? { get }
   var placeholder: String? { get set }
   var isFocused: Bool { get }
 
@@ -24,6 +26,7 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
   func focus() throws -> Bool
   func blur() throws -> Bool
   func addOnTextChangedListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
+  func addOnSelectionChangedListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
   func addOnLayoutInvalidatedListener(listener: any Callback<(), Void>) throws -> ListenerSubscription
 
   // Static Properties

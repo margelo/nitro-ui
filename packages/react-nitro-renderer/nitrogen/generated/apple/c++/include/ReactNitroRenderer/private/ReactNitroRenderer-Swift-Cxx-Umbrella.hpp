@@ -79,6 +79,7 @@
 #include <ReactNitroRenderer/private/Size-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/TextRange-Swift.hpp>
 #include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
 #include <ReactNitroRenderer/private/TextInputEdit-Swift.hpp>
 #include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>

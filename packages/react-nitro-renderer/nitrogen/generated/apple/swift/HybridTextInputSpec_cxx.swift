@@ -141,6 +141,16 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     return value
   }
 
+  public final func getSelectedTextRange() -> TextRange? {
+    let value = __implementation.selectedTextRange
+    return value
+  }
+
+  public final func getMarkedTextRange() -> TextRange? {
+    let value = __implementation.markedTextRange
+    return value
+  }
+
   public final func getPlaceholder() -> String? {
     let value = __implementation.placeholder
     return value
@@ -196,6 +206,18 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
   public final func addOnTextChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnTextChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__TextInputChange.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnSelectionChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnSelectionChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__TextInputChange.self))
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }

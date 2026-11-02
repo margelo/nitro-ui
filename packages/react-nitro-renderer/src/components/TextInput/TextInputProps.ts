@@ -10,8 +10,10 @@ export type TextInputProps = Omit<ViewProps, 'children'> & RefAttributes<TextInp
   multiline?: boolean
   /** The text displayed while empty. */
   placeholder?: string
-  /** Reports native edits, including provisional keyboard input. */
+  /** Reports native text or marked-text changes, including provisional keyboard input. */
   onTextChanged?: (change: TextInputChange) => void
+  /** Reports native selection or marked-text changes, including changes without a text edit. */
+  onSelectionChanged?: (change: TextInputChange) => void
   /** The initial text. Later changes are ignored. @default '' */
   defaultValue?: string
   /**

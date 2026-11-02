@@ -13,11 +13,12 @@ import type { TextInputProps } from './TextInputProps'
  * @see {@linkcode TextInputProps}
  */
 export function TextInput(props: TextInputProps) {
-  const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, ref, layout, ...viewProps } = props
+  const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, onSelectionChanged, ref, layout, ...viewProps } = props
   const requestLayout = useContext(RootLayoutContext)
   if (requestLayout === undefined) {
     throw new Error('TextInput must be used inside a React Nitro root created by renderRoot().')
   }
+  const observesSelection = onSelectionChanged !== undefined
   const inputRef = useRef<NativeTextInput | null>(null)
   const initialText = useRef(defaultValue ?? '')
   const initialMultiline = useRef(multiline)
@@ -55,6 +56,20 @@ export function TextInput(props: TextInputProps) {
     input.setOnBeforeTextChange(onBeforeTextChange)
     return () => input.setOnBeforeTextChange(undefined)
   }, [onBeforeTextChange])
+
+  useLayoutEffect(() => {
+    if (observesSelection === false) {
+      return
+    }
+    const input = inputRef.current
+    if (input === null) {
+      return
+    }
+    const subscription = input.addOnSelectionChangedListener((change) => {
+      committedProps.current.onSelectionChanged?.(change)
+    })
+    return subscription.remove
+  }, [observesSelection])
 
   useImperativeHandle(ref, () => {
     const input = inputRef.current
