@@ -59,6 +59,7 @@ namespace margelo::nitro::renderer {
     // Methods
     // Static methods
     static ::ReactNitroRenderer::HybridViewSpec_cxx createView();
+    static ::ReactNitroRenderer::HybridTextInputSpec_cxx createTextInput(bool multiline);
     static void registerRoot(const Callback<::ReactNitroRenderer::HybridWindowSpec_cxx(const ::ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     static void reloadRuntime();
 

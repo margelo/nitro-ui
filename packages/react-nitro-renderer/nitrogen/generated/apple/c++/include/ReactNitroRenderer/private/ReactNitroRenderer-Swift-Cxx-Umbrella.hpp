@@ -41,6 +41,7 @@
 #include <NitroModules/Result.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridTextInputSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
 #include <NitroModules/Callback.hpp>
@@ -77,6 +78,7 @@
 #include <ReactNitroRenderer/private/Size-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpec_cxx-Swift.hpp>
-#include <ReactNitroRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
+#include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/ModifierKey-Swift.hpp>

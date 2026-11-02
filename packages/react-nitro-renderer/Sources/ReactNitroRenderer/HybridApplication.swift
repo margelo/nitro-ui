@@ -6,6 +6,15 @@ final class HybridApplication: HybridApplicationSpec {
     return try HybridView()
   }
 
+  static func createTextInput(multiline: Bool) throws -> any HybridTextInputSpec {
+    if multiline {
+      let view = MultilineTextInputView()
+      return try HybridTextInput(view: view, multiline: true)
+    }
+    let view = SingleLineTextInputView()
+    return try HybridTextInput(view: view, multiline: false)
+  }
+
   static func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {
     try RegisterRootCallback.registerRoot(onSceneCreated: onSceneCreated)
   }

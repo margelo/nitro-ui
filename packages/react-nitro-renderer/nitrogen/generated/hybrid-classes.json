@@ -131,6 +131,12 @@
         "language": "swift"
       }
     },
+    "TextInput": {
+      "apple": {
+        "allowMultipleImplementations": true,
+        "language": "swift"
+      }
+    },
     "View": {
       "apple": {
         "allowInheritance": true,

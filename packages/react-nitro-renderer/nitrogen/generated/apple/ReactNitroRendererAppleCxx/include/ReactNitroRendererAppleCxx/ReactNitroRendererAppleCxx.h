@@ -17,6 +17,8 @@ namespace swift { template <class T> class Optional; }
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
+// Forward declaration of `HybridTextInputSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridTextInputSpec_cxx; }
 // Forward declaration of `HybridWindowSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 // Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
@@ -84,10 +86,12 @@ namespace ReactNitroRenderer { class Size; }
 namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
-// Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
-namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
+// Forward declaration of `TextInputChange` to properly resolve imports.
+namespace ReactNitroRenderer { class TextInputChange; }
+// Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `ModifierKey` to properly resolve imports.
 namespace ReactNitroRenderer { class ModifierKey; }
 #include <NitroModules/HybridObject.hpp>
@@ -98,6 +102,8 @@ namespace margelo::nitro::renderer { class HybridAnimatorSpecSwift; }
 namespace margelo::nitro::renderer { class HybridApplicationSpecSwift; }
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
+// Forward declaration of `HybridTextInputSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridTextInputSpecSwift; }
 // Forward declaration of `HybridWindowSceneSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridWindowSceneSpecSwift; }
 // Forward declaration of `HybridWindowSpecSwift` to properly resolve imports.
@@ -154,6 +160,14 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridTextInputSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridTextInputSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridTextInputSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridTextInputSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_TextInput_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridWindowSceneSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridWindowSceneSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_& value) {
@@ -321,6 +335,12 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value);
+  using Callback_void___ReactNitroRenderer__TextInputChange = Callback<void(const ::ReactNitroRenderer::TextInputChange&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0);
+  Callback_void___ReactNitroRenderer__TextInputChange create_Callback_void___ReactNitroRenderer__TextInputChange(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Result_bool = Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridViewControllerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_& value) {

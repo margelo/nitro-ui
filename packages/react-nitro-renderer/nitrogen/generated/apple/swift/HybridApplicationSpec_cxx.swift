@@ -140,6 +140,15 @@ public final class HybridApplicationSpec_cxx {
     }
   }
 
+  public class func createTextInput(multiline: Bool) -> bridge.Result_void_ {
+    do {
+      let value = try HybridApplication.createTextInput(multiline: multiline)
+      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
+    } catch {
+      return bridge.Result_void_.withError(error.toCpp())
+    }
+  }
+
   public class func registerRoot(onSceneCreated: UnsafeRawPointer) -> bridge.Result_void {
     do {
       try HybridApplication.registerRoot(onSceneCreated: onSceneCreated.load(as: margelo.nitro.renderer.swift_bridge.Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx.self))

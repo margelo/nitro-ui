@@ -30,6 +30,14 @@ namespace margelo::nitro::renderer {
     return ::ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
   }
 
+  ::ReactNitroRenderer::HybridTextInputSpec_cxx HybridApplicationSpecSwift::createTextInput(bool multiline) {
+    auto __result = ::ReactNitroRenderer::HybridApplicationSpec_cxx::createTextInput(multiline);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridTextInputSpec_cxx::fromUnsafe(__result.value());
+  }
+
   void HybridApplicationSpecSwift::registerRoot(const Callback<::ReactNitroRenderer::HybridWindowSpec_cxx(const ::ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated) {
     auto __result = ([&](const void* onSceneCreated) {
       return ::ReactNitroRenderer::HybridApplicationSpec_cxx::registerRoot(onSceneCreated);
@@ -49,6 +57,7 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridApplicationSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("createView", &HybridApplicationSpecSwift::createView);
+      clazz.registerStaticHybridMethod("createTextInput", &HybridApplicationSpecSwift::createTextInput);
       clazz.registerStaticHybridMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot);
       clazz.registerStaticHybridMethod("reloadRuntime", &HybridApplicationSpecSwift::reloadRuntime);
     });

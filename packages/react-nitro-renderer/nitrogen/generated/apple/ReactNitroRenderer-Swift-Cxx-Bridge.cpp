@@ -8,6 +8,7 @@
 #include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridTextInputSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSpecSwift.hpp>
 
@@ -39,6 +40,7 @@
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
+#include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 
@@ -71,6 +73,20 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridViewSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridTextInputSpecSwift>(::ReactNitroRenderer::HybridTextInputSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridTextInputSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridTextInputSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_TextInput_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_& value) {
+    return value;
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridWindowSceneSpec_(void* NON_NULL pointer) {
@@ -488,6 +504,34 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value) {
     return value;
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::ReactNitroRenderer::TextInputChange>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::ReactNitroRenderer::TextInputChange>(param0));
+  }
+
+  void callAndForget_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::ReactNitroRenderer::TextInputChange>(param0));
+  }
+
+  Callback_void___ReactNitroRenderer__TextInputChange create_Callback_void___ReactNitroRenderer__TextInputChange(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___ReactNitroRenderer__TextInputChange::make([closure = std::move(closure)](const ::ReactNitroRenderer::TextInputChange& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(void* NON_NULL pointer) {

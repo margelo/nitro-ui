@@ -1,0 +1,56 @@
+internal import UIKit
+
+final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate {
+  private let placeholderLabel = UILabel()
+  private var onTextChanged: (() -> Void)?
+
+  var inputText: String {
+    get { return text ?? "" }
+    set { text = newValue }
+  }
+
+  var placeholder: String? {
+    get { return placeholderLabel.text }
+    set {
+      placeholderLabel.text = newValue
+      accessibilityLabel = newValue
+    }
+  }
+
+  var contentInsets: UIEdgeInsets {
+    get { return textContainerInset }
+    set { textContainerInset = newValue }
+  }
+
+  func observeTextChanges(_ listener: @escaping () -> Void) {
+    onTextChanged = listener
+    delegate = self
+    textContainer.lineFragmentPadding = 0
+    placeholderLabel.textColor = .placeholderText
+    placeholderLabel.isUserInteractionEnabled = false
+    placeholderLabel.isAccessibilityElement = false
+    addSubview(placeholderLabel)
+    updatePlaceholder()
+  }
+
+  func updatePlaceholder() {
+    placeholderLabel.isHidden = hasText
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    placeholderLabel.font = font
+    let width = bounds.width - contentInsets.left - contentInsets.right
+    let height = font?.lineHeight ?? 0
+    placeholderLabel.frame = CGRect(x: contentInsets.left, y: contentInsets.top,
+                                    width: width, height: height)
+  }
+
+  func textViewDidChange(_ textView: UITextView) {
+    onTextChanged?()
+  }
+
+  func textViewDidChangeSelection(_ textView: UITextView) {
+    onTextChanged?()
+  }
+}
