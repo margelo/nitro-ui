@@ -166,6 +166,15 @@ public final class HybridTextInputSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func setOnBeforeTextChange(callback: (margelo.nitro.renderer.swift_bridge.Callback_swift__String___ReactNitroRenderer__TextInputEdit)?) -> bridge.Result_void {
+    do {
+      try __implementation.setOnBeforeTextChange(callback: callback.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func focus() -> bridge.Result_bool {
     do {
       let value = try __implementation.focus()

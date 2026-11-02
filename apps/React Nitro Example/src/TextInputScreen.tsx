@@ -3,7 +3,7 @@ import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, V
 
 export function TextInputScreen() {
   const insets = useSafeAreaInsets()
-  const [name, setName] = useState('Hanno')
+  const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState('First line\nSecond line')
   const [growingText, setGrowingText] = useState('')
   const [status, setStatus] = useState('Ready')
@@ -45,9 +45,12 @@ export function TextInputScreen() {
             >Dismiss keyboard</Text>
           </View>
           <Text>{status}</Text>
-          <Text layout={{ marginTop: 12 }}>Single-line input</Text>
+          <Text layout={{ marginTop: 12 }}>Single-line input with uppercase transform</Text>
           <TextInput
-            defaultValue="Hanno"
+            defaultValue="HANNO"
+            onBeforeTextChange={(edit) => {
+              return edit.proposedText.toUpperCase()
+            }}
             onTextChanged={(change) => {
               setName(change.text)
             }}
@@ -80,6 +83,15 @@ export function TextInputScreen() {
             style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Message: ${message}`}</Text>
+          <Text layout={{ marginTop: 16 }}>Input that rejects edits</Text>
+          <TextInput
+            defaultValue="locked"
+            onBeforeTextChange={(edit) => {
+              return edit.text
+            }}
+            layout={{ padding: 10, marginTop: 8 }}
+            style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
         </ScrollViewContent>
       </ScrollView>
     </View>

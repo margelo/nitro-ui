@@ -3,6 +3,7 @@ import type { Application } from '../Application.nitro'
 import type { ListenerSubscription } from '../ListenerSubscription'
 import type { View } from '../View.nitro'
 import type { TextInputChange } from './TextInputChange'
+import type { TextInputEdit } from './TextInputEdit'
 
 export * from '#nitro/TextInput'
 
@@ -24,6 +25,14 @@ export declare class TextInput extends View {
    * until keyboard composition finishes.
    */
   setText(text: string): void
+  /**
+   * Replaces the edit decision callback. Undefined removes it and accepts native edits.
+   * Return proposedText to accept, text to reject, or another string to transform.
+   * Composition is evaluated when confirmed, leaving provisional text untouched.
+   * Programmatic setText calls bypass this callback. Keep it synchronous and do not mutate the input inside it.
+   * A thrown error rejects the edit and is reported through the UI error handler.
+   */
+  setOnBeforeTextChange(callback: ((edit: TextInputEdit) => string) | undefined): void
   /** Requests focus. Returns false when the input cannot become first responder. */
   focus(): boolean
   /** Ends editing. Returns whether the input is no longer first responder. */

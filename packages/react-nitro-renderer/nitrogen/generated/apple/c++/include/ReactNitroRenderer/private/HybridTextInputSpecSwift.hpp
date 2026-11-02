@@ -63,6 +63,7 @@ namespace margelo::nitro::renderer {
     bool getIsFocused();
     // Methods
     void setText(const swift::String& text);
+    void setOnBeforeTextChange(const swift::Optional<Callback<swift::String(const ::ReactNitroRenderer::TextInputEdit&)>>& callback);
     bool focus();
     bool blur();
     ::ReactNitroRenderer::ListenerSubscription addOnTextChangedListener(const Callback<void(const ::ReactNitroRenderer::TextInputChange&)>& listener);

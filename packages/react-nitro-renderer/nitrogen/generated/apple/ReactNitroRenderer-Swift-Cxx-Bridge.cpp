@@ -40,6 +40,7 @@
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
+#include <ReactNitroRenderer/private/TextInputEdit-Swift.hpp>
 #include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
@@ -504,6 +505,37 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value) {
     return value;
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_swift__String___ReactNitroRenderer__TextInputEdit(const Callback_swift__String___ReactNitroRenderer__TextInputEdit& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept {
+    try {
+      NitroModules::initializeSwiftValue(__outResult, callback.callSync(NitroModules::copySwiftValue<::ReactNitroRenderer::TextInputEdit>(param0)));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<swift::String> callAsync_Callback_swift__String___ReactNitroRenderer__TextInputEdit(const Callback_swift__String___ReactNitroRenderer__TextInputEdit& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::ReactNitroRenderer::TextInputEdit>(param0));
+  }
+
+  void callAndForget_Callback_swift__String___ReactNitroRenderer__TextInputEdit(const Callback_swift__String___ReactNitroRenderer__TextInputEdit& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::ReactNitroRenderer::TextInputEdit>(param0));
+  }
+
+  Callback_swift__String___ReactNitroRenderer__TextInputEdit create_Callback_swift__String___ReactNitroRenderer__TextInputEdit(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure) {
+    return Callback_swift__String___ReactNitroRenderer__TextInputEdit::make([closure = std::move(closure)](const ::ReactNitroRenderer::TextInputEdit& param0) -> swift::String {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return withSwiftResult<swift::String>([&](void* __outResult) {
+          return closure(param0, __outResult);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
   }
 
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0) noexcept {

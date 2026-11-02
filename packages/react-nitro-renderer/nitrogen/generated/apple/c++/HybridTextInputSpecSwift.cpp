@@ -47,6 +47,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridTextInputSpecSwift::setOnBeforeTextChange(const swift::Optional<Callback<swift::String(const ::ReactNitroRenderer::TextInputEdit&)>>& callback) {
+    auto __result = _swiftPart.setOnBeforeTextChange(callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   bool HybridTextInputSpecSwift::focus() {
     auto __result = _swiftPart.focus();
     if (__result.hasError()) [[unlikely]] {
@@ -82,6 +89,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("placeholder", &HybridTextInputSpecSwift::getPlaceholder, &HybridTextInputSpecSwift::setPlaceholder);
       clazz.registerHybridProperty("isFocused", &HybridTextInputSpecSwift::getIsFocused);
       clazz.registerHybridMethod("setText", &HybridTextInputSpecSwift::setText);
+      clazz.registerHybridMethod("setOnBeforeTextChange", &HybridTextInputSpecSwift::setOnBeforeTextChange);
       clazz.registerHybridMethod("focus", &HybridTextInputSpecSwift::focus);
       clazz.registerHybridMethod("blur", &HybridTextInputSpecSwift::blur);
       clazz.registerHybridMethod("addOnTextChangedListener", &HybridTextInputSpecSwift::addOnTextChangedListener);

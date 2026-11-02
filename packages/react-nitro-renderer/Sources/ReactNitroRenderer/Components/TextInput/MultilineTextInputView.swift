@@ -1,6 +1,7 @@
 internal import UIKit
 
 final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDelegate {
+  var onBeforeTextChange: ((NSRange, String) -> Bool)?
   private let placeholderLabel = UILabel()
   private var onTextChanged: (() -> Void)?
 
@@ -48,6 +49,10 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
 
   func textViewDidChange(_ textView: UITextView) {
     onTextChanged?()
+  }
+
+  func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+    return onBeforeTextChange?(range, text) ?? true
   }
 
   func textViewDidChangeSelection(_ textView: UITextView) {

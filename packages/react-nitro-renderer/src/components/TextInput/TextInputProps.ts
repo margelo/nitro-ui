@@ -1,6 +1,7 @@
 import type { RefAttributes } from 'react'
 import type { TextInput } from '../../specs/TextInput/TextInput.nitro'
 import type { TextInputChange } from '../../specs/TextInput/TextInputChange'
+import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
 import type { ViewProps } from '../View'
 
 /** Props for the TextInput component. The ref exposes the native {@linkcode TextInput}. */
@@ -13,4 +14,11 @@ export type TextInputProps = Omit<ViewProps, 'children'> & RefAttributes<TextInp
   onTextChanged?: (change: TextInputChange) => void
   /** The initial text. Later changes are ignored. @default '' */
   defaultValue?: string
+  /**
+   * Returns the accepted text synchronously: proposedText accepts, text rejects,
+   * and another string transforms. Omission accepts native edits.
+   * Provisional composition is left untouched; the completed text is evaluated on confirmation.
+   * Programmatic setText calls bypass this callback. Do not mutate the input inside it.
+   */
+  onBeforeTextChange?: (edit: TextInputEdit) => string
 }

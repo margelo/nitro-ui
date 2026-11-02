@@ -88,6 +88,8 @@ namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
 namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
+// Forward declaration of `TextInputEdit` to properly resolve imports.
+namespace ReactNitroRenderer { class TextInputEdit; }
 // Forward declaration of `TextInputChange` to properly resolve imports.
 namespace ReactNitroRenderer { class TextInputChange; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
@@ -335,6 +337,11 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value);
+  using Callback_swift__String___ReactNitroRenderer__TextInputEdit = Callback<swift::String(const ::ReactNitroRenderer::TextInputEdit&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_swift__String___ReactNitroRenderer__TextInputEdit(const Callback_swift__String___ReactNitroRenderer__TextInputEdit& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept;
+  Promise<swift::String> callAsync_Callback_swift__String___ReactNitroRenderer__TextInputEdit(const Callback_swift__String___ReactNitroRenderer__TextInputEdit& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_swift__String___ReactNitroRenderer__TextInputEdit(const Callback_swift__String___ReactNitroRenderer__TextInputEdit& callback, const void* NON_NULL param0);
+  Callback_swift__String___ReactNitroRenderer__TextInputEdit create_Callback_swift__String___ReactNitroRenderer__TextInputEdit(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
   using Callback_void___ReactNitroRenderer__TextInputChange = Callback<void(const ::ReactNitroRenderer::TextInputChange&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0);

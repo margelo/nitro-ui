@@ -6,6 +6,7 @@ protocol NativeTextInput: UITextInput {
   var placeholder: String? { get set }
   var font: UIFont? { get set }
   var contentInsets: UIEdgeInsets { get set }
+  var onBeforeTextChange: ((NSRange, String) -> Bool)? { get set }
 
   func observeTextChanges(_ listener: @escaping () -> Void)
   func updatePlaceholder()

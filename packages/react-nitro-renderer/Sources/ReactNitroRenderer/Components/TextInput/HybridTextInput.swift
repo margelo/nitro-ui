@@ -12,6 +12,8 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   let multiline: Bool
 
   private var pendingText: String?
+  private var compositionStartText: String?
+  private var beforeTextChange: (any Callback<TextInputEdit, String>)?
   private var isApplyingText = false
   private var lastText = ""
   private var lastIsComposing = false
@@ -23,6 +25,9 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     try super.init()
     view.font = .systemFont(ofSize: 17)
     view.backgroundColor = .clear
+    view.onBeforeTextChange = { [weak self] range, replacement in
+      return self?.shouldChangeText(in: range, replacement: replacement) ?? true
+    }
     view.observeTextChanges { [weak self] in self?.didChangeText() }
   }
 
@@ -49,13 +54,23 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       return
     }
     pendingText = nil
+    compositionStartText = nil
+    replaceText(text: text)
+    lastText = text
+    lastIsComposing = false
+  }
 
+  func setOnBeforeTextChange(callback: (any Callback<TextInputEdit, String>)?) throws {
+    beforeTextChange = callback
+  }
+
+  private func replaceText(text: String, caretOffset: Int? = nil) {
     isApplyingText = true
     defer { isApplyingText = false }
 
     let selection = view.selectedTextRange
-    let startOffset = selection.map { view.offset(from: view.beginningOfDocument, to: $0.start) }
-    let endOffset = selection.map { view.offset(from: view.beginningOfDocument, to: $0.end) }
+    let startOffset = caretOffset ?? selection.map { view.offset(from: view.beginningOfDocument, to: $0.start) }
+    let endOffset = caretOffset ?? selection.map { view.offset(from: view.beginningOfDocument, to: $0.end) }
     view.inputText = text
     if let startOffset, let endOffset {
       let length = text.utf16.count
@@ -67,8 +82,51 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
       }
     }
     view.updatePlaceholder()
-    lastText = text
-    lastIsComposing = false
+  }
+
+  private func acceptedText(text: String, proposedText: String) -> String {
+    guard let beforeTextChange else { return proposedText }
+    let edit = TextInputEdit(text: text, proposedText: proposedText)
+    do {
+      return try beforeTextChange.callSync(edit)
+    } catch {
+      UIErrorHandler.report(error)
+      return text
+    }
+  }
+
+  private func shouldChangeText(in range: NSRange, replacement: String) -> Bool {
+    guard isApplyingText == false, view.markedTextRange == nil, beforeTextChange != nil else { return true }
+    let currentText = text
+    let nativeText = currentText as NSString
+    let proposedText = nativeText.replacingCharacters(in: range, with: replacement)
+    let acceptedText = acceptedText(text: currentText, proposedText: proposedText)
+    if acceptedText == proposedText { return true }
+    if acceptedText == currentText { return false }
+
+    let lengthChange = acceptedText.utf16.count - proposedText.utf16.count
+    let editEnd = range.location + replacement.utf16.count
+    let caretOffset = max(0, editEnd + lengthChange)
+    replaceText(text: acceptedText, caretOffset: caretOffset)
+    didChangeText()
+    return false
+  }
+
+  private func finishCompositionIfNeeded(previousText: String) {
+    if view.markedTextRange != nil {
+      if compositionStartText == nil {
+        compositionStartText = previousText
+      }
+      return
+    }
+    guard let compositionStartText else { return }
+    self.compositionStartText = nil
+    let proposedText = text
+    guard proposedText != compositionStartText else { return }
+    let acceptedText = acceptedText(text: compositionStartText, proposedText: proposedText)
+    if acceptedText != proposedText {
+      replaceText(text: acceptedText)
+    }
   }
 
   func focus() throws -> Bool {
@@ -107,6 +165,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
 
   private func didChangeText() {
     guard isApplyingText == false else { return }
+    finishCompositionIfNeeded(previousText: lastText)
     view.updatePlaceholder()
     let isComposing = view.markedTextRange != nil
     let text = self.text

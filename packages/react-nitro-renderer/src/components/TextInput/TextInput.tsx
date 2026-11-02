@@ -11,7 +11,7 @@ import type { TextInputProps } from './TextInputProps'
  * @see {@linkcode TextInputProps}
  */
 export function TextInput(props: TextInputProps) {
-  const { defaultValue, multiline = false, placeholder, onTextChanged, ref, layout, ...viewProps } = props
+  const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, ref, layout, ...viewProps } = props
   const inputRef = useRef<NativeTextInput | null>(null)
   const initialText = useRef(defaultValue ?? '')
   const initialMultiline = useRef(multiline)
@@ -38,6 +38,15 @@ export function TextInput(props: TextInputProps) {
   useLayoutEffect(() => {
     committedProps.current = props
   })
+
+  useLayoutEffect(() => {
+    const input = inputRef.current
+    if (input === null) {
+      return
+    }
+    input.setOnBeforeTextChange(onBeforeTextChange)
+    return () => input.setOnBeforeTextChange(undefined)
+  }, [onBeforeTextChange])
 
   useImperativeHandle(ref, () => {
     const input = inputRef.current

@@ -92,6 +92,9 @@ const [name, setName] = useState("");
 
 <TextInput
   defaultValue=""
+  onBeforeTextChange={(edit) => {
+    return edit.proposedText.toUpperCase();
+  }}
   onTextChanged={(change) => {
     setName(change.text);
   }}
@@ -101,9 +104,28 @@ const [name, setName] = useState("");
 <TextInput multiline defaultValue={"First line\nSecond line"} placeholder="Message" />;
 ```
 
-`defaultValue` sets the initial text; later changes are ignored. Native editing
-owns the text, and `onTextChanged` observes edits. Use `ref.setText(text)` for
-programmatic changes, which do not emit edit events.
+`onBeforeTextChange` returns the accepted full text synchronously. Return
+`edit.proposedText` to accept an edit, `edit.text` to reject it, or another string
+to transform it. Omitting the callback accepts native edits. `onTextChanged`
+observes the actual result; calling `setState` there does not decide the edit.
+
+```tsx
+<TextInput
+  defaultValue="locked"
+  onBeforeTextChange={(edit) => {
+    return edit.text;
+  }}
+/>;
+```
+
+`defaultValue` sets the initial text; later changes are ignored. Use
+`ref.setText(text)` for programmatic changes. These calls bypass the decision
+callback and do not emit edit events. Keep decision callbacks synchronous and do
+not mutate the input inside them. A thrown error rejects the edit.
+
+Provisional keyboard composition stays untouched. When composition is confirmed,
+the decision callback receives the text from before composition in `edit.text`
+and the completed text in `edit.proposedText`.
 
 `onTextChanged` receives `{ text, isComposing }`. Provisional keyboard text is
 reported during composition; replacements are deferred until composition ends.
@@ -117,7 +139,9 @@ explicit dimensions rather than automatically growing with content.
 A ref exposes `TextInputRef`, with `text`, `isFocused`, `setText(text)`, `focus()`
 and `blur()`. Focus methods return whether the requested state was reached;
 focus requires an active window. `addOnTextChangedListener` returns a subscription
-whose `remove()` method ends observation.
+whose `remove()` method ends observation. `setOnBeforeTextChange(callback)`
+replaces the single edit decision callback; passing `undefined` removes it.
+
 
 `multiline` selects the UIKit backing view at construction. Use a new React `key`
 to change it; this creates a new native input and resets its editing state.

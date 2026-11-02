@@ -12,6 +12,13 @@ internal import ReactNitroRendererAppleCxx
 // of imported C++ types from their metadata accessors, which Swift emits as hidden.
 // ReactNitroRenderer-Swift-Cxx-Umbrella.hpp renames those calls to these exported functions.
 
+/// Exported copy of `$sSo7margeloO5nitroO00102Callback__cxxLRef__cxxConstReactNitroRendererTextInputEditswiftString_xlIGCaaIDcaIjnFAaHbwaHFhlakAradoVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<ReactNitroRenderer.TextInputEdit>>) -> swift.String)>`.
+@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_swift__String___ReactNitroRenderer__TextInputEdit")
+public func __nitro_ReactNitroRenderer_metadata_Callback_swift__String___ReactNitroRenderer__TextInputEdit(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+  // Imported C++ records' metadata is always complete (MetadataState::Complete).
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_swift__String___ReactNitroRenderer__TextInputEdit.self as Any.Type, to: UnsafeRawPointer.self), 0)
+}
+
 /// Exported copy of `$sSo7margeloO5nitroO00120Callback__cxxLRef__cxxConstReactNitroRendererHybridLongPressGestureRecognizerSpec_cxxVoid_kuJGBbaBHdaFogCJaybEHglakFxadgVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<ReactNitroRenderer.HybridLongPressGestureRecognizerSpec_cxx>>) -> Void)>`.
 @_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx")
 public func __nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRenderer__HybridLongPressGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {

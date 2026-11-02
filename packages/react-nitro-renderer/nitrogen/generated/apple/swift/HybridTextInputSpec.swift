@@ -20,6 +20,7 @@ public protocol HybridTextInputSpec_protocol: HybridTextInputSpec_base, HybridOb
 
   // Methods
   func setText(text: String) throws -> Void
+  func setOnBeforeTextChange(callback: (any Callback<(/* edit */ TextInputEdit), String>)?) throws -> Void
   func focus() throws -> Bool
   func blur() throws -> Bool
   func addOnTextChangedListener(listener: any Callback<(/* change */ TextInputChange), Void>) throws -> ListenerSubscription
