@@ -1,7 +1,7 @@
-import type { Image } from './Image'
+import type { useImage } from '../../hooks/useImage'
 
 /**
- * A bundled image imported from a file and displayed by {@linkcode Image}.
+ * A bundled image imported from a file and resolved by {@linkcode useImage}.
  * SVG imports produce these references without loading a native image until a view needs it.
  */
 export interface ImageAsset {

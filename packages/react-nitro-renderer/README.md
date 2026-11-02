@@ -60,18 +60,23 @@ and [immediate disappearance when animating to zero](https://stackoverflow.com/q
 
 ## Bundled SVG images
 
-Import an SVG from JavaScript and pass it to `Image`:
+Import an SVG from JavaScript and resolve it with `useImage`:
 
 ```tsx
-import { Image } from "react-nitro-renderer";
+import { Image, useImage } from "react-nitro-renderer";
 import icon from "./assets/icon.svg";
 
-<Image image={icon} resizeMode="contain" layout={{ width: 24, height: 24 }} />;
+function Icon() {
+  const image = useImage(icon);
+  return <Image image={image} resizeMode="contain" layout={{ width: 24, height: 24 }} />;
+}
 ```
 
-The import is an `ImageAsset` reference. Each image view loads it through its own
-loader when it becomes visible. The bundler generates a native asset catalog from
-the SVG imports retained in the bundle, preserving their vector data.
+The import is an `ImageAsset` reference. `useImage` returns a stable `ImageLoader`
+for the existing `image` prop on `ImageView`. Use one hook call per image view;
+each view requests its image when it becomes visible. The bundler generates a
+native asset catalog from the SVG imports retained in the bundle, preserving
+their vector data.
 
 Pass `--asset-catalog <output.xcassets>` to the bundler and add that generated
 catalog to the app target's resources. Run the bundling script before the Sources

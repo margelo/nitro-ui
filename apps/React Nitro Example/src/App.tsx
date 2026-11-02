@@ -8,6 +8,7 @@ import {
   Text,
   Image,
   View,
+  useImage,
   useSafeAreaInsets,
   type ViewSpec,
 } from "react-nitro-renderer";
@@ -152,6 +153,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
 function HomeScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
+  const image = useImage(nitroIcon);
   return (
     <View
       layout={{
@@ -168,7 +170,7 @@ function HomeScreen() {
             flex: 1,
           }}
         >
-          <Image image={nitroIcon} resizeMode="contain" layout={{ width: 64, height: 64, margin: 10 }} />
+          <Image image={image} resizeMode="contain" layout={{ width: 64, height: 64, margin: 10 }} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
         </ScrollViewContent>
       </ScrollView>
