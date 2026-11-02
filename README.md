@@ -14,7 +14,7 @@ Here's the tech stack:
 - Hermes is used as a JS engine and exposes APIs via JSI
 - Layout Engine is not yet confirmed (perhaps Yoga? C++ or JS?)
 - JS bundler should be fast, support hot-module-reloading, emit a single JS file (because Hermes/JSI does not support modules)
-- All core libraries (nitro-camera, nitro-video, nitro-image, ...) should be opinioated high-quality enterprise-grade libraries built and maintained by us
+- All core libraries (nitro-camera, nitro-video, nitro-image, ...) should be opinionated high-quality enterprise-grade libraries built and maintained by us
 
 ## Development
 
