@@ -1,6 +1,6 @@
 declare module '*.svg' {
-  import type { ImageAsset } from 'react-nitro-renderer'
+  import type { ImageLoader } from 'react-nitro-renderer/hybrids'
 
-  const asset: ImageAsset
-  export default asset
+  const image: ImageLoader
+  export default image
 }

@@ -13,7 +13,7 @@ export interface BundleOptions {
 
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
   const mode = options.mode ?? 'development'
-  const assets = svgAssets(options.assetCatalog)
+  const assets = svgAssets(entry, options.assetCatalog)
   return build({
     input: entry,
     plugins: [assets],

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import type { Plugin } from 'rolldown'
 
 interface SvgAsset {
@@ -8,13 +8,35 @@ interface SvgAsset {
   data: Buffer
 }
 
-/** Turns SVG imports into image references and writes their generated asset catalog. */
-export function svgAssets(assetCatalog?: string): Plugin {
+/** Turns SVG imports into shared image loaders and writes their generated asset catalog. */
+export function svgAssets(entry: string, assetCatalog?: string): Plugin {
   const assets = new Map<string, SvgAsset>()
+  const prefix = '\0nitro-svg:'
+  const runtimeModule = 'react-nitro-renderer/hybrids'
+  const entryPath = resolve(entry)
 
   return {
     name: 'svg-assets',
+    resolveId(source, importer) {
+      if (source.startsWith(prefix)) return source
+      if (source === runtimeModule && importer?.startsWith(prefix)) {
+        return this.resolve(source, entryPath)
+      }
+      return null
+    },
     async load(id) {
+      const asset = assets.get(id)
+      if (asset !== undefined) {
+        const serializedName = JSON.stringify(asset.name)
+        const code = `
+import { ImageFactory, ImageLoader } from 'react-nitro-renderer/hybrids';
+
+const load = () => ImageFactory.loadFromResourcesAsync(${serializedName});
+const image = new ImageLoader(load, true);
+export default image;
+`.trim()
+        return { code: code, moduleSideEffects: false }
+      }
       if (id.endsWith('.svg') === false) return null
 
       const data = await readFile(id)
@@ -22,11 +44,12 @@ export function svgAssets(assetCatalog?: string): Plugin {
       hash.update(data)
       const digest = hash.digest('hex')
       const name = `nitro_svg_${digest}`
-      assets.set(id, { name: name, data: data })
+      const moduleId = `${prefix}${name}`
+      assets.set(moduleId, { name: name, data: data })
 
-      const serializedName = JSON.stringify(name)
+      const serializedModuleId = JSON.stringify(moduleId)
       const code = `
-export default { assetName: ${serializedName} };
+export { default } from ${serializedModuleId};
 `.trim()
       return { code: code, moduleSideEffects: false }
     },
