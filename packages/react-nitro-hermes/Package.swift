@@ -185,6 +185,9 @@ let package = Package(
         .target(
             name: "HermesJSI",
             path: ".",
+            // TODO: Remove this source-discovery exclusion after SwiftPM releases
+            // a fix for https://github.com/swiftlang/swift-package-manager/issues/10767.
+            exclude: ["Modules/HermesJSI"],
             sources: [
                 "hermes/API/jsi/jsi/jsi.cpp",
             ],
@@ -294,6 +297,9 @@ let package = Package(
         .target(
             name: "HermesRuntimeTypeInfo",
             path: ".",
+            // TODO: Remove this source-discovery exclusion after SwiftPM releases
+            // a fix for https://github.com/swiftlang/swift-package-manager/issues/10767.
+            exclude: ["Modules/Hermes"],
             sources: [
                 "hermes/lib/VM/DecoratedObject.cpp",
                 "hermes/lib/VM/HostModel.cpp",
