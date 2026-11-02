@@ -29,8 +29,8 @@ namespace margelo::nitro::renderer {
   // Methods
 
   ::ReactNitroRenderer::RawPixelData HybridImageSpecSwift::toRawPixelData(const swift::Optional<bool>& allowGpu) {
-    auto __result = withSwiftResult<::ReactNitroRenderer::RawPixelData>([&](void* __outResult) {
-      return _swiftPart.toRawPixelData(allowGpu, __outResult);
+    auto __result = receiveSwiftResult<::ReactNitroRenderer::RawPixelData>([&](const void* __onResult) {
+      return _swiftPart.toRawPixelData(allowGpu, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -49,8 +49,8 @@ namespace margelo::nitro::renderer {
   }
 
   ::ReactNitroRenderer::EncodedImageData HybridImageSpecSwift::toEncodedImageData(::ReactNitroRenderer::ImageFormat format, const swift::Optional<double>& quality) {
-    auto __result = withSwiftResult<::ReactNitroRenderer::EncodedImageData>([&](void* __outResult) {
-      return _swiftPart.toEncodedImageData(format, quality, __outResult);
+    auto __result = receiveSwiftResult<::ReactNitroRenderer::EncodedImageData>([&](const void* __onResult) {
+      return _swiftPart.toEncodedImageData(format, quality, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

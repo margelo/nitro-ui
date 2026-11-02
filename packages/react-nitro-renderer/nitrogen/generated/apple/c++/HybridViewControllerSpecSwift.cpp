@@ -26,8 +26,8 @@ namespace margelo::nitro::renderer {
 
   ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener(const Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>& listener) {
     auto __result = ([&](const void* listener) {
-      return withSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
-        return _swiftPart.addOnSafeAreaInsetsChangedListener(listener, __outResult);
+      return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnSafeAreaInsetsChangedListener(listener, __onResult);
       });
     })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {
@@ -56,8 +56,8 @@ namespace margelo::nitro::renderer {
 
   ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyPressedListener(const swift::String& key, const swift::Array<::ReactNitroRenderer::ModifierKey>& modifiers, const Callback<void()>& onPress) {
     auto __result = ([&](const void* onPress) {
-      return withSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](void* __outResult) {
-        return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __outResult);
+      return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnKeyPressedListener(key, modifiers, onPress, __onResult);
       });
     })(std::addressof(onPress));
     if (__result.hasError()) [[unlikely]] {

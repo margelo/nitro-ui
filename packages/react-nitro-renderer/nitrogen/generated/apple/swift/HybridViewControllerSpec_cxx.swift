@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import ReactNitroRendererAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridViewControllerSpec over to C++.
@@ -134,10 +135,12 @@ public final class HybridViewControllerSpec_cxx {
 
   // Methods
 
-  public final func addOnSafeAreaInsetsChangedListener(listener: UnsafeRawPointer, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnSafeAreaInsetsChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnSafeAreaInsetsChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__EdgeInsets.self))
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
@@ -162,10 +165,12 @@ public final class HybridViewControllerSpec_cxx {
     }
   }
 
-  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: UnsafeRawPointer, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnKeyPressedListener(key: key, modifiers: modifiers, onPress: onPress.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self))
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

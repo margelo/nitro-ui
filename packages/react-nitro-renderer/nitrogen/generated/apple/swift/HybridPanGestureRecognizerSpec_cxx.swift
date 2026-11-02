@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import ReactNitroRendererAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridPanGestureRecognizerSpec over to C++.
@@ -162,20 +163,24 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
 
   // Methods
 
-  public final func translation(inParent: HybridViewSpec_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func translation(inParent: HybridViewSpec_cxx, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.translation(inParent: inParent.getHybridViewSpec())
-      __outResult.assumingMemoryBound(to: Point.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
 
-  public final func velocity(inParent: HybridViewSpec_cxx, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func velocity(inParent: HybridViewSpec_cxx, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.velocity(inParent: inParent.getHybridViewSpec())
-      __outResult.assumingMemoryBound(to: Point.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

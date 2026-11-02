@@ -36,8 +36,8 @@ namespace margelo::nitro::navigation {
 
   ::ReactNitroNavigation::ListenerSubscription HybridNavigationStackSpecSwift::addOnPopListener(const Callback<void(double)>& listener) {
     auto __result = ([&](const void* listener) {
-      return withSwiftResult<::ReactNitroNavigation::ListenerSubscription>([&](void* __outResult) {
-        return _swiftPart.addOnPopListener(listener, __outResult);
+      return receiveSwiftResult<::ReactNitroNavigation::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnPopListener(listener, __onResult);
       });
     })(std::addressof(listener));
     if (__result.hasError()) [[unlikely]] {

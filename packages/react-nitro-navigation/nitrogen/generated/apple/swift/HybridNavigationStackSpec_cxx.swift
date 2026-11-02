@@ -8,6 +8,7 @@ internal import NitroModules
 internal import CxxStdlib
 internal import ReactNitroNavigationAppleCxx
 public import ReactNitroRenderer
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridNavigationStackSpec over to C++.
@@ -154,10 +155,12 @@ public final class HybridNavigationStackSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
-  public final func addOnPopListener(listener: UnsafeRawPointer, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func addOnPopListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnPopListener(listener: listener.load(as: margelo.nitro.navigation.swift_bridge.Callback_void_double.self))
-      __outResult.assumingMemoryBound(to: ListenerSubscription.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

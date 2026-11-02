@@ -116,8 +116,8 @@
     },
   },
   "catalog": {
-    "nitro-core": "1.0.0-alpha.nightly.105.g69d365fc9b18",
-    "nitrogen": "1.0.0-alpha.nightly.105.g69d365fc9b18",
+    "nitro-core": "1.0.0-alpha.nightly.115.gcdaf72e60229",
+    "nitrogen": "1.0.0-alpha.nightly.115.gcdaf72e60229",
   },
   "packages": {
     "@oxc-project/types": ["@oxc-project/types@0.150.0", "", {}, "sha512-rDS5/31E9HfPl/CIzGrn0DOlvBbXFseQ5URJ9sYMfstbKLD/c6Gm9vmRzRGDdAXyOIL4zmO37lc9RIwYqVruZw=="],
@@ -246,9 +246,9 @@
 
     "nanoid": ["nanoid@3.3.20", "", { "bin": { "nanoid": "bin/nanoid.cjs" } }, "sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ=="],
 
-    "nitro-core": ["nitro-core@1.0.0-alpha.nightly.105.g69d365fc9b18", "", {}, "sha512-+3gvXKKLgp5FofLE3JBHFmr10qZYWcElJjZVGNfpBZnDFrucnA6Mc5U0ptW8opUq1vZa6DqoRMK7K9eb4v6GHQ=="],
+    "nitro-core": ["nitro-core@1.0.0-alpha.nightly.115.gcdaf72e60229", "", {}, "sha512-lpfa8XfKJLbpoq7Bx8CwegbdZ1798cuqS0wD7cxzNEah7ENUSFfrVz3EkohldwKq5ZZ84IEGvxyGHZRsQfBRWg=="],
 
-    "nitrogen": ["nitrogen@1.0.0-alpha.nightly.105.g69d365fc9b18", "", { "dependencies": { "chalk": "^5.3.0", "nitro-core": "1.0.0-alpha.nightly.105.g69d365fc9b18", "ts-morph": "^28.0.0", "yargs": "^18.1.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "bin/nitrogen.js" } }, "sha512-/9w37XiwnHG0zC6jwSlYLu5lTarmrxpMIFm3PIFeIPY0l7HMaqzFeDLRM4EywCnupM2D/L350UEpljvulXE0VA=="],
+    "nitrogen": ["nitrogen@1.0.0-alpha.nightly.115.gcdaf72e60229", "", { "dependencies": { "chalk": "^5.3.0", "nitro-core": "1.0.0-alpha.nightly.115.gcdaf72e60229", "ts-morph": "^28.0.0", "yargs": "^18.1.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "bin/nitrogen.js" } }, "sha512-RAMfQXme9xUqa21r8ZC4bwG25wwH+gBHSJNn82Jqh5qonoSmPuZ4055+bP5jzgvuECpZtH+dGYKnqqeJ5CLluQ=="],
 
     "path-browserify": ["path-browserify@1.0.1", "", {}, "sha512-b7uo2UCUOYZcnF/3ID0lulOJi/bafxa1xPe7ZPsammBSpjSWQkjNxlt635YGS2MiR9GjvuXCtz2emr3jbsz98g=="],
 

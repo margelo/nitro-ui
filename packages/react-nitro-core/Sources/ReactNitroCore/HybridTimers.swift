@@ -35,7 +35,7 @@ final class HybridTimers: HybridTimersSpec {
       do {
         try callback.callSync()
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.Timer, error.toCpp())
+        margelo.nitro.GlobalErrorHandler.reportError(.timer, error.toCpp())
       }
     }
     if repeats {

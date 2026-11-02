@@ -7,8 +7,8 @@
       "apps/*"
     ],
     "catalog": {
-      "nitro-core": "1.0.0-alpha.nightly.105.g69d365fc9b18",
-      "nitrogen": "1.0.0-alpha.nightly.105.g69d365fc9b18"
+      "nitro-core": "1.0.0-alpha.nightly.115.gcdaf72e60229",
+      "nitrogen": "1.0.0-alpha.nightly.115.gcdaf72e60229"
     }
   },
   "scripts": {

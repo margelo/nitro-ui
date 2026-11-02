@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import ReactNitroRendererAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridViewSpec over to C++.
@@ -251,10 +252,12 @@ open class HybridViewSpec_cxx {
     }
   }
 
-  public final func getFrame(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  public final func getFrame(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.getFrame()
-      __outResult.assumingMemoryBound(to: Frame.self).initialize(to: value)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

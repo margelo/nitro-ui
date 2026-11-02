@@ -125,8 +125,8 @@ namespace margelo::nitro::renderer {
   }
 
   ::ReactNitroRenderer::Frame HybridViewSpecSwift::getFrame() {
-    auto __result = withSwiftResult<::ReactNitroRenderer::Frame>([&](void* __outResult) {
-      return _swiftPart.getFrame(__outResult);
+    auto __result = receiveSwiftResult<::ReactNitroRenderer::Frame>([&](const void* __onResult) {
+      return _swiftPart.getFrame(__onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

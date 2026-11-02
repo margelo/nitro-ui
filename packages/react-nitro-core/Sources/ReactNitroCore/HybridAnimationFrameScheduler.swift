@@ -53,7 +53,7 @@ final class HybridAnimationFrameScheduler: HybridAnimationFrameSchedulerSpec {
       do {
         try callback?.callSync(timestampMs)
       } catch {
-        margelo.nitro.GlobalErrorHandler.reportError(.AnimationFrame, error.toCpp())
+        margelo.nitro.GlobalErrorHandler.reportError(.animationFrame, error.toCpp())
       }
     }
 

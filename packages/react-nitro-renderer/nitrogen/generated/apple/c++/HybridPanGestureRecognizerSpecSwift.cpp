@@ -45,8 +45,8 @@ namespace margelo::nitro::renderer {
   // Methods
 
   ::ReactNitroRenderer::Point HybridPanGestureRecognizerSpecSwift::translation(const ::ReactNitroRenderer::HybridViewSpec_cxx& inParent) {
-    auto __result = withSwiftResult<::ReactNitroRenderer::Point>([&](void* __outResult) {
-      return _swiftPart.translation(inParent, __outResult);
+    auto __result = receiveSwiftResult<::ReactNitroRenderer::Point>([&](const void* __onResult) {
+      return _swiftPart.translation(inParent, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -55,8 +55,8 @@ namespace margelo::nitro::renderer {
   }
 
   ::ReactNitroRenderer::Point HybridPanGestureRecognizerSpecSwift::velocity(const ::ReactNitroRenderer::HybridViewSpec_cxx& inParent) {
-    auto __result = withSwiftResult<::ReactNitroRenderer::Point>([&](void* __outResult) {
-      return _swiftPart.velocity(inParent, __outResult);
+    auto __result = receiveSwiftResult<::ReactNitroRenderer::Point>([&](const void* __onResult) {
+      return _swiftPart.velocity(inParent, __onResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
