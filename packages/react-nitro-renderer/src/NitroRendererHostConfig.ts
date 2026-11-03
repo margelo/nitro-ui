@@ -115,6 +115,8 @@ export function createNitroRenderer(rootView: View) {
     },
 
     detachDeletedInstance(instance) {
+      // Break native gesture callback cycles, including callbacks that capture this view.
+      instance.setGestureRecognizers(undefined);
       const yogaNode = getViewYogaNode(instance);
       yogaNodeToViewMap.delete(yogaNode);
       // TODO: eagerly "gc", figure out if this is a good idea performance wise

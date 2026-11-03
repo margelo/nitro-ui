@@ -220,12 +220,7 @@ public extension View {
   //MARK: Gestures
 
   func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
-    view.gestureRecognizers?.forEach { prevGestureRecognizer in
-      view.removeGestureRecognizer(prevGestureRecognizer)
-    }
-    gestureRecognizers?.forEach { newGestureRecognizer in
-      view.addGestureRecognizer(newGestureRecognizer.gestureRecognizer)
-    }
+    view.setHybridGestureRecognizers(gestureRecognizers)
   }
 
   var isUserInteractionEnabled: Bool {
