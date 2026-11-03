@@ -14,7 +14,7 @@ class HybridApplication : HybridApplicationSpec() {
     }
 
     override fun createTextInput(multiline: Boolean): HybridTextInputSpec =
-      throw UnsupportedOperationException("Android TextInput is added in the next feature PR.")
+      HybridTextInput.create(multiline)
 
     override fun registerRoot(
       onSceneCreated: Callback<(HybridWindowSceneSpec) -> HybridWindowSpec>

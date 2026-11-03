@@ -233,3 +233,9 @@ density to round point dimensions to physical pixels.
 Android currently supports one application window per Activity. Uniform scale
 applies to X/Y; independent Z scale is rejected. Both corner-curve preferences
 use circular corners. Native springs treat duration as a settling-time hint.
+
+Android TextInput uses native EditText for single-line and multiline editing.
+Text, UTF-16 selection, keyboard composition, focus, and synchronous edit decisions
+use the existing JS API. A custom Editable applies whole-text transformations;
+composition is evaluated only after confirmation. Native measurement includes text
+and placeholders and invalidates Yoga when they change.
