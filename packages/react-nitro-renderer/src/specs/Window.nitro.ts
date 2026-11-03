@@ -1,10 +1,14 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Screen } from './Screen.nitro'
 import type { ViewController } from './ViewController.nitro'
 import type { WindowScene } from './WindowScene.nitro'
 
 export * from '#nitro/Window'
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridWindow' },
+})
 @iOS({
   language: 'swift',
   implementation: {

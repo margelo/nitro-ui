@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Frame } from './Frame'
 import type { Corner } from './Corner'
 import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
@@ -16,6 +16,11 @@ export type Point3D = {
   z: number
 }
 
+@Android({
+  language: 'kotlin',
+  allowMultipleImplementations: true,
+  allowInheritance: true,
+})
 @iOS({
   language: 'swift',
   allowMultipleImplementations: true,

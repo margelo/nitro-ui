@@ -1,8 +1,12 @@
-import { iOS } from 'nitro-core'
+import { Android, iOS } from 'nitro-core'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ScrollView'
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridScrollView' },
+})
 @iOS({
   language: 'swift',
   implementation: {

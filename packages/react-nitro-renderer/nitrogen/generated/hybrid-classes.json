@@ -2,6 +2,12 @@
   "version": 2,
   "classes": {
     "Animator": {
+      "android": {
+        "implementation": {
+          "className": "HybridAnimator"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "allowInheritance": false,
         "implementation": {
@@ -11,6 +17,12 @@
       }
     },
     "Application": {
+      "android": {
+        "implementation": {
+          "className": "HybridApplication"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridApplication"
@@ -19,6 +31,11 @@
       }
     },
     "GestureRecognizer": {
+      "android": {
+        "allowInheritance": true,
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
       "apple": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
@@ -73,6 +90,12 @@
       }
     },
     "Label": {
+      "android": {
+        "implementation": {
+          "className": "HybridLabel"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridLabel"
@@ -81,6 +104,12 @@
       }
     },
     "LongPressGestureRecognizer": {
+      "android": {
+        "implementation": {
+          "className": "HybridLongPressGestureRecognizer"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "allowInheritance": false,
         "implementation": {
@@ -90,6 +119,12 @@
       }
     },
     "PanGestureRecognizer": {
+      "android": {
+        "implementation": {
+          "className": "HybridPanGestureRecognizer"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "allowInheritance": false,
         "implementation": {
@@ -99,6 +134,12 @@
       }
     },
     "Screen": {
+      "android": {
+        "implementation": {
+          "className": "HybridScreen"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridScreen"
@@ -107,6 +148,12 @@
       }
     },
     "ScrollView": {
+      "android": {
+        "implementation": {
+          "className": "HybridScrollView"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridScrollView"
@@ -115,6 +162,12 @@
       }
     },
     "ScrollViewContent": {
+      "android": {
+        "implementation": {
+          "className": "HybridScrollViewContent"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridScrollViewContent"
@@ -123,6 +176,12 @@
       }
     },
     "TapGestureRecognizer": {
+      "android": {
+        "implementation": {
+          "className": "HybridTapGestureRecognizer"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "allowInheritance": false,
         "implementation": {
@@ -132,12 +191,21 @@
       }
     },
     "TextInput": {
+      "android": {
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
       "apple": {
         "allowMultipleImplementations": true,
         "language": "swift"
       }
     },
     "View": {
+      "android": {
+        "allowInheritance": true,
+        "allowMultipleImplementations": true,
+        "language": "kotlin"
+      },
       "apple": {
         "allowInheritance": true,
         "allowMultipleImplementations": true,
@@ -150,6 +218,12 @@
       }
     },
     "ViewController": {
+      "android": {
+        "implementation": {
+          "className": "HybridViewController"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridViewController"
@@ -163,6 +237,12 @@
       }
     },
     "Window": {
+      "android": {
+        "implementation": {
+          "className": "HybridWindow"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridWindow"
@@ -176,6 +256,12 @@
       }
     },
     "WindowScene": {
+      "android": {
+        "implementation": {
+          "className": "HybridWindowScene"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridWindowScene"

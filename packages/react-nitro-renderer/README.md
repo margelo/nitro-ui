@@ -222,3 +222,14 @@ Use Swift 6.4's default Swift Build backend (or Xcode). The C++ wrappers use its
 it references; importing that header as an isolated Clang module loses those types.
 
 Generate native bindings from the TypeScript specs with `bun run specs`.
+
+## Android renderer
+
+Android uses native view groups, TextView, ScrollView, and Fragment-backed view
+controllers. Kotlin owns the views; operations cross JNI individually. Native
+animation runs without per-frame JavaScript callbacks. Yoga uses the display
+density to round point dimensions to physical pixels.
+
+Android currently supports one application window per Activity. Uniform scale
+applies to X/Y; independent Z scale is rejected. Both corner-curve preferences
+use circular corners. Native springs treat duration as a settling-time hint.

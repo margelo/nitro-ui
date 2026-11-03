@@ -3,6 +3,7 @@
 #include <NitroOnLoad.hpp>
 #include <ReactNitroCore/private/ReactNitroCoreOnLoad.hpp>
 #include <ReactNitroNetworking/private/ReactNitroNetworkingOnLoad.hpp>
+#include <ReactNitroRenderer/private/ReactNitroRendererOnLoad.hpp>
 #include <fbjni/fbjni.h>
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
@@ -10,6 +11,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     margelo::nitro::registerNatives();
     margelo::nitro::core::registerAllNatives();
     margelo::nitro::networking::registerAllNatives();
+    margelo::nitro::renderer::registerAllNatives();
     margelo::nitro::renderer::YogaNode::registerNatives();
     margelo::nitro::runtime::AndroidRuntime::registerNatives();
   });

@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from "nitro-core";
+import { Android, iOS, type HybridObject } from "nitro-core";
 import type { View } from "../View.nitro";
 
 export * from "#nitro/GestureRecognizer";
@@ -31,6 +31,11 @@ export enum GestureRecognizerState {
  *
  * @see {@linkcode View.setGestureRecognizers}
  */
+@Android({
+  language: 'kotlin',
+  allowMultipleImplementations: true,
+  allowInheritance: true,
+})
 @iOS({
     language: "swift",
     allowInheritance: true,

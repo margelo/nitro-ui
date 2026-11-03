@@ -41,6 +41,11 @@ class JSRuntime(context: Context) : AutoCloseable {
     }
   }
 
+  internal fun handleMemoryPressure() {
+    checkMainThread()
+    if (mHybridData.isValid) handleMemoryPressureNative()
+  }
+
   override fun close() {
     checkMainThread()
     if (!mHybridData.isValid) return
@@ -57,6 +62,8 @@ class JSRuntime(context: Context) : AutoCloseable {
   private external fun setDisplayScaleNative(scale: Double)
 
   private external fun setActiveNative(active: Boolean)
+
+  private external fun handleMemoryPressureNative()
 
   private external fun initHybrid(): HybridData
 

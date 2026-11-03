@@ -22,6 +22,7 @@ val packages =
   listOf(
     "react-nitro-core",
     "react-nitro-networking",
+    "react-nitro-renderer",
   )
 val abiList = providers.gradleProperty("reactNitroAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")
@@ -59,7 +60,6 @@ android {
   sourceSets["main"].java.apply {
     srcDir(repository.resolve("node_modules/nitro-core/native/android/src/main/java"))
     srcDir(repository.resolve("packages/react-nitro-hermes/hermes/lib/Platform/Intl/java"))
-    srcDir(repository.resolve("packages/react-nitro-renderer/android/src/main/java"))
     for (name in packages) {
       srcDir(repository.resolve("packages/$name/android/src/main/java"))
       srcDir(repository.resolve("packages/$name/nitrogen/generated/android/kotlin"))

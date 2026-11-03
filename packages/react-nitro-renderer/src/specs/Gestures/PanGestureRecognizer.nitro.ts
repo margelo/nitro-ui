@@ -1,4 +1,4 @@
-import { iOS } from "nitro-core";
+import { Android, iOS } from "nitro-core";
 import type { GestureRecognizer } from "./GestureRecognizer.nitro";
 import type { View } from "../View.nitro";
 
@@ -6,6 +6,10 @@ export * from "#nitro/PanGestureRecognizer";
 
 export type Point = { x: number; y: number };
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridPanGestureRecognizer' },
+})
 @iOS({
     language: "swift",
     implementation: {

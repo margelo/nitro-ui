@@ -66,3 +66,10 @@ Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun. From
 The default ABIs are `arm64-v8a` and `x86_64`. Use
 `-PreactNitroAbis=arm64-v8a` to build only that architecture. `JSRuntime` evaluates
 a JavaScript file and must be accessed and closed on the main Looper.
+
+Subclass `com.margelo.reactnitro.runtime.NitroActivity` to host the application.
+Its `bundleAsset` defaults to `main.js`; use `Application.registerRoot` in the JS
+entry point. A retained session preserves Hermes, React state, views, and scroll
+positions across Activity recreation and rebuilds their Fragment hosts. Process
+death starts a new session. Work destined for JavaScript waits while the host is
+detached. Reloading or ending the session closes its native resources.

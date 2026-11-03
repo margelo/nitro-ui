@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { View } from './View.nitro'
 import type { ListenerSubscription } from './ListenerSubscription'
 import type { EdgeInsets } from './EdgeInsets'
@@ -8,6 +8,10 @@ export * from '#nitro/ViewController'
 
 export type ModifierKey = 'command' | 'alternate' | 'control' | 'shift'
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridViewController' },
+})
 @iOS({
   language: 'swift',
   implementation: {

@@ -1,0 +1,304 @@
+package com.margelo.nitro.renderer
+
+import android.graphics.drawable.GradientDrawable
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.margelo.nitro.core.Callback
+import kotlin.math.roundToInt
+
+class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
+  ViewOperations, ActivityAttachment {
+  private lateinit var owner: HybridViewSpec
+  var parentReference: HybridViewSpec? = null
+  var density = view.resources.displayMetrics.density
+    private set
+
+  private val background = GradientDrawable()
+  private val layout = FloatArray(5)
+  var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+  private var gestures: GestureDispatcher? = null
+
+  fun bind(owner: HybridViewSpec) {
+    AndroidHost.register(this)
+    this.owner = owner
+    view.tag = this
+    view.background = background
+  }
+
+  override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
+    val nextDensity = view.resources.displayMetrics.density
+    if (nextDensity == density) return
+    val ratio = nextDensity / density
+    density = nextDensity
+    view.translationX *= ratio
+    view.translationY *= ratio
+    view.translationZ *= ratio
+    updateBorder()
+    updateCorners()
+    setFrame(layoutFrame)
+  }
+
+  override fun onActivityDetached() {}
+
+  override val parent
+    get() = parentReference
+
+  override val yogaNodePtr
+    get() = yogaNode.pointer
+
+  override val safeAreaInsets: EdgeInsets
+    get() {
+      val windowInsets =
+        ViewCompat.getRootWindowInsets(view) ?: return EdgeInsets(0.0, 0.0, 0.0, 0.0)
+      val bars = WindowInsetsCompat.Type.systemBars()
+      val cutouts = WindowInsetsCompat.Type.displayCutout()
+      val types = bars or cutouts
+      val insets = windowInsets.getInsets(types)
+      if (!view.isAttachedToWindow) return EdgeInsets(0.0, 0.0, 0.0, 0.0)
+      val location = IntArray(2)
+      view.getLocationInWindow(location)
+      val root = view.rootView
+      val x = location[0]
+      val y = location[1]
+      val top = maxOf(0, insets.top - y)
+      val left = maxOf(0, insets.left - x)
+      val bottom = maxOf(0, y + view.height - root.height + insets.bottom)
+      val right = maxOf(0, x + view.width - root.width + insets.right)
+      val scale = density.toDouble()
+      return EdgeInsets(top / scale, right / scale, bottom / scale, left / scale)
+    }
+
+  private var backgroundColorValue: Double? = null
+  override val backgroundColor
+    get() = backgroundColorValue
+
+  override fun setBackgroundColor(color: Double) {
+    HybridAnimator.record(this)
+    val argb = colorToArgb(color)
+    backgroundColorValue = color
+    background.setColor(argb)
+  }
+
+  override var opacity: Double
+    get() = view.alpha.toDouble()
+    set(value) {
+      HybridAnimator.record(this)
+      view.alpha = value.toFloat()
+    }
+
+  override var borderWidth: Double? = null
+    set(value) {
+      HybridAnimator.record(this)
+      field = value
+      updateBorder()
+    }
+
+  private var borderColorValue: Double? = null
+  override val borderColor
+    get() = borderColorValue
+
+  override fun setBorderColor(color: Double?) {
+    HybridAnimator.record(this)
+    if (color != null) colorToArgb(color)
+    borderColorValue = color
+    updateBorder()
+  }
+
+  private fun updateBorder() {
+    val width = ((borderWidth ?: 0.0) * density).roundToInt()
+    val color = borderColor?.let(::colorToArgb) ?: 0
+    background.setStroke(width, color)
+  }
+
+  override var cornerRadius = 0.0
+    set(value) {
+      HybridAnimator.record(this)
+      field = value
+      updateCorners()
+    }
+
+  override var maskedCorners = Corner.entries.toTypedArray()
+    set(value) {
+      HybridAnimator.record(this)
+      field = value
+      updateCorners()
+    }
+
+  // Android exposes circular corners. Continuous is a best-effort shape preference.
+  override var cornerCurve = CornerCurve.CIRCULAR
+
+  private fun updateCorners(radius: Double = cornerRadius) {
+    val radii = FloatArray(8)
+    val corners = arrayOf(Corner.TOPLEFT, Corner.TOPRIGHT, Corner.BOTTOMRIGHT, Corner.BOTTOMLEFT)
+    for ((index, corner) in corners.withIndex()) {
+      val pixelRadius = if (corner in maskedCorners) (radius * density).toFloat() else 0f
+      radii[index * 2] = pixelRadius
+      radii[index * 2 + 1] = pixelRadius
+    }
+    background.cornerRadii = radii
+    view.invalidateOutline()
+  }
+
+  override val translation: Point3D
+    get() {
+      val scale = density.toDouble()
+      return Point3D(
+        view.translationX / scale,
+        view.translationY / scale,
+        view.translationZ / scale,
+      )
+    }
+
+  override fun setTranslation(x: Double, y: Double, z: Double) {
+    HybridAnimator.record(this)
+    val validX = x.isFinite()
+    val validY = y.isFinite()
+    val validZ = z.isFinite()
+    require(validX && validY && validZ) { "Translation must contain finite numbers." }
+    view.translationX = (x * density).toFloat()
+    view.translationY = (y * density).toFloat()
+    view.translationZ = (z * density).toFloat()
+  }
+
+  override val scale: Point3D
+    get() {
+      val x = view.scaleX.toDouble()
+      val y = view.scaleY.toDouble()
+      return Point3D(x, y, 1.0)
+    }
+
+  override fun setScale(x: Double, y: Double, z: Double) {
+    HybridAnimator.record(this)
+    val validX = x.isFinite()
+    val validY = y.isFinite()
+    val validZ = z.isFinite()
+    require(validX && validY && validZ) { "Scale must contain finite numbers." }
+    require(z == 1.0 || z == x && x == y) {
+      "Android views support X/Y scale; independent Z scale is unavailable."
+    }
+    view.scaleX = x.toFloat()
+    view.scaleY = y.toFloat()
+  }
+
+  override fun getFrame(): Frame {
+    val scale = density.toDouble()
+    return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
+  }
+
+  override fun setFrame(frame: Frame) {
+    HybridAnimator.record(this)
+    this.layoutFrame = frame
+    val left = (frame.x * density).roundToInt()
+    val top = (frame.y * density).roundToInt()
+    val pixelWidth = (frame.width * density).roundToInt()
+    val pixelHeight = (frame.height * density).roundToInt()
+    val width = pixelWidth.coerceAtLeast(0)
+    val height = pixelHeight.coerceAtLeast(0)
+    val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
+    val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+    view.measure(widthSpec, heightSpec)
+    view.layout(left, top, left + width, top + height)
+    if (view is android.widget.TextView) {
+      yogaNode.readLayout(layout)
+      val insetLeft = (layout[3] * density).roundToInt()
+      val insetTop = (layout[0] * density).roundToInt()
+      val insetRight = (layout[1] * density).roundToInt()
+      val insetBottom = (layout[2] * density).roundToInt()
+      view.setPadding(insetLeft, insetTop, insetRight, insetBottom)
+    }
+    view.requestLayout()
+  }
+
+  override fun appendChild(child: HybridViewSpec) {
+    val group = view as? ViewGroup ?: error("This view does not support children.")
+    val state = of(child)
+    val previous = state.view.parent as? ViewGroup
+    previous?.removeView(state.view)
+    group.addView(state.view)
+    state.parentReference = owner
+  }
+
+  override fun insertBefore(child: HybridViewSpec, beforeChild: HybridViewSpec) {
+    if (child === beforeChild) return
+    val group = view as? ViewGroup ?: error("This view does not support children.")
+    val state = of(child)
+    val before = of(beforeChild)
+    require(before.view.parent === group) { "beforeChild is not a child of this view." }
+    val previous = state.view.parent as? ViewGroup
+    previous?.removeView(state.view)
+    val index = group.indexOfChild(before.view)
+    group.addView(state.view, index)
+    state.parentReference = owner
+  }
+
+  override fun removeChild(child: HybridViewSpec) {
+    val state = of(child)
+    require(state.parentReference === owner) { "Cannot remove a view from another parent." }
+    val group = view as? ViewGroup ?: error("This view does not support children.")
+    group.removeView(state.view)
+    state.parentReference = null
+  }
+
+  override fun afterUpdate() {
+    yogaNode.readLayout(layout)
+    val clips = layout[4] == 1f
+    view.clipToOutline = clips && cornerRadius > 0
+    if (view is ViewGroup) view.clipChildren = clips
+  }
+
+  override var isUserInteractionEnabled = true
+    set(value) {
+      field = value
+      view.isEnabled = value
+    }
+
+  override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
+    gestures?.detach()
+    gestures = gestureRecognizers?.let { GestureDispatcher(view, it) }
+  }
+
+  override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =
+    HybridAnimator.capture(duration, curve, null, animations)
+
+  override fun animateSpring(
+    duration: Double,
+    dampingRatio: Double,
+    animations: Callback<() -> Unit>,
+  ) = HybridAnimator.capture(duration, AnimationCurve.LINEAR, dampingRatio, animations)
+
+  internal fun applyAnimatedBackground(color: Int) {
+    background.setColor(color)
+  }
+
+  internal fun applyAnimatedBorder(color: Int, width: Double) {
+    val pixels = (width * density).roundToInt()
+    background.setStroke(pixels, color)
+  }
+
+  internal fun applyAnimatedRadius(radius: Double) {
+    updateCorners(radius)
+  }
+
+  companion object {
+    fun of(view: HybridViewSpec): ViewState =
+      when (view) {
+        is NativeView -> view.nativeState
+        else -> error("View does not expose an Android native view.")
+      }
+
+    fun colorToArgb(color: Double): Int {
+      val finite = color.isFinite()
+      require(finite && color >= 0 && color <= 0xffffffffL && color % 1 == 0.0) {
+        "Expected a 0xRRGGBBAA color between 0 and 0xffffffff."
+      }
+      val rgba = color.toLong()
+      return ((rgba ushr 8) or ((rgba and 255) shl 24)).toInt()
+    }
+  }
+}
+
+interface NativeView {
+  val nativeState: ViewState
+}

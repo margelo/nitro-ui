@@ -1,7 +1,11 @@
-import { iOS, type HybridObject } from "nitro-core";
+import { Android, iOS, type HybridObject } from "nitro-core";
 
 export * from "#nitro/Animator";
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridAnimator' },
+})
 @iOS({
     language: 'swift',
     implementation: {

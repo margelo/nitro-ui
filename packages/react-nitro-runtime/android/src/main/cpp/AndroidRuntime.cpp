@@ -4,6 +4,7 @@
 #include <NitroModules/InstallNitro.hpp>
 #include <ReactNitroYoga/InstallHermesBindings.hpp>
 #include <ReactNitroNetworking/WebSocketRuntime.hpp>
+#include <jsi/instrumentation.h>
 
 namespace margelo::nitro::runtime {
 using namespace facebook::jni;
@@ -49,10 +50,14 @@ void AndroidRuntime::setDisplayScaleNative(double scale) {
 void AndroidRuntime::setActiveNative(bool active) {
   _dispatcher->setActive(active);
 }
+void AndroidRuntime::handleMemoryPressureNative() {
+  _dispatcher->runAsync([runtime = _runtime.get()] { runtime->instrumentation().collectGarbage("memory-pressure"); });
+}
 void AndroidRuntime::registerNatives() {
   registerHybrid({makeNativeMethod("initHybrid", AndroidRuntime::initHybrid),
                   makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
                   makeNativeMethod("setActiveNative", AndroidRuntime::setActiveNative),
+                  makeNativeMethod("handleMemoryPressureNative", AndroidRuntime::handleMemoryPressureNative),
                   makeNativeMethod("setDisplayScaleNative", AndroidRuntime::setDisplayScaleNative)});
 }
 } // namespace margelo::nitro::runtime

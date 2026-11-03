@@ -1,4 +1,4 @@
-import { iOS } from 'nitro-core'
+import { Android, iOS } from 'nitro-core'
 import type { Application } from '../Application.nitro'
 import type { ListenerSubscription } from '../ListenerSubscription'
 import type { View } from '../View.nitro'
@@ -9,6 +9,7 @@ import type { TextRange } from '../TextRange'
 export * from '#nitro/TextInput'
 
 /** An editable view created by {@linkcode Application.createTextInput}. */
+@Android({ language: 'kotlin', allowMultipleImplementations: true })
 @iOS({ language: 'swift', allowMultipleImplementations: true })
 export declare class TextInput extends View {
   /** Whether this input accepts multiple lines. Fixed at construction. */

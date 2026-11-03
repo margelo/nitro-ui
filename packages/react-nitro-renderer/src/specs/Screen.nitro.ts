@@ -1,8 +1,12 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Size } from './Size'
 
 export * from '#nitro/Screen'
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridScreen' },
+})
 @iOS({
   language: 'swift',
   implementation: {

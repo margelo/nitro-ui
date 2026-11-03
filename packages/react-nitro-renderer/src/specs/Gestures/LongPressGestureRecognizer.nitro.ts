@@ -1,8 +1,12 @@
-import { iOS } from "nitro-core";
+import { Android, iOS } from "nitro-core";
 import type { GestureRecognizer } from "./GestureRecognizer.nitro";
 
 export * from "#nitro/LongPressGestureRecognizer";
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridLongPressGestureRecognizer' },
+})
 @iOS({
     language: "swift",
     implementation: {
