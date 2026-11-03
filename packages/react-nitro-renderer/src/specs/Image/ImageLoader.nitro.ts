@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Image } from './Image.nitro'
 import type { ImageView } from './ImageView.nitro'
 
@@ -7,6 +7,7 @@ export * from '#nitro/ImageLoader'
 /**
  * Loads an image for a single {@linkcode ImageView} instance.
  */
+@Android({ language: 'kotlin', implementation: { className: 'HybridImageLoader' } })
 @iOS({
   language: 'swift',
   implementation: {

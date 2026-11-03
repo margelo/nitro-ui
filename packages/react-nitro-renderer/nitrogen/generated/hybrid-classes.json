@@ -48,6 +48,12 @@
       }
     },
     "Image": {
+      "android": {
+        "implementation": {
+          "className": "HybridImage"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridImage"
@@ -61,6 +67,12 @@
       }
     },
     "ImageFactory": {
+      "android": {
+        "implementation": {
+          "className": "HybridImageFactory"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridImageFactory"
@@ -69,6 +81,12 @@
       }
     },
     "ImageLoader": {
+      "android": {
+        "implementation": {
+          "className": "HybridImageLoader"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridImageLoader"
@@ -77,6 +95,12 @@
       }
     },
     "ImageView": {
+      "android": {
+        "implementation": {
+          "className": "HybridImageView"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridImageView"

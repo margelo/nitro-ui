@@ -16,6 +16,7 @@ try {
       output: { type: 'string' },
       entry: { type: 'string' },
       'asset-catalog': { type: 'string' },
+      'android-assets-dir': { type: 'string' },
       device: { type: 'string' },
       release: { type: 'boolean', default: false },
       clean: { type: 'boolean', default: false },
@@ -31,7 +32,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete]\nreact-nitro bundle --output <file> [--release]')
+    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete]\nreact-nitro bundle --output <file> [--release] [--asset-catalog <directory> | --android-assets-dir <directory>]')
   } else {
     switch (command) {
       case 'prepare':
@@ -41,7 +42,15 @@ try {
         await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'] })
         break
       case 'bundle':
-        await bundleApp({ root: root, release: values.release, output: values.output, entry: values.entry, assetCatalog: values['asset-catalog'], xcode: values.xcode })
+        await bundleApp({
+          root: root,
+          release: values.release,
+          output: values.output,
+          entry: values.entry,
+          assetCatalog: values['asset-catalog'],
+          androidAssetsDirectory: values['android-assets-dir'],
+          xcode: values.xcode,
+        })
         break
       case 'module':
         if (name === undefined) throw new Error('Specify a module name, for example: react-nitro module Greeter')

@@ -1,0 +1,60 @@
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import type { ImageAsset, ImageScale } from './ImageAsset'
+
+const densities: Record<ImageScale, string> = { 1: 'mdpi', 2: 'xhdpi', 3: 'xxhdpi' }
+
+export async function writeAndroidImageAssets(directory: string, assets: Iterable<ImageAsset>): Promise<void> {
+  await rm(directory, { recursive: true, force: true })
+  await mkdir(directory, { recursive: true })
+  for (const asset of assets) {
+    if (asset.kind === 'vector') {
+      const vectors = join(directory, 'svg')
+      await mkdir(vectors, { recursive: true })
+      const path = join(vectors, `${asset.name}.svg`)
+      await writeFile(path, asset.data)
+    } else {
+      for (const variant of asset.variants) {
+        const density = densities[variant.scale]
+        const drawables = join(directory, `drawable-${density}`)
+        await mkdir(drawables, { recursive: true })
+        const path = join(drawables, `${asset.name}.${asset.format}`)
+        await writeFile(path, variant.data)
+      }
+    }
+  }
+}
+
+export async function writeImageCatalog(directory: string, assets: Iterable<ImageAsset>): Promise<void> {
+  await rm(directory, { recursive: true, force: true })
+  await mkdir(directory, { recursive: true })
+  const info = { author: 'xcode', version: 1 }
+  const catalog = JSON.stringify({ info: info })
+  const catalogPath = join(directory, 'Contents.json')
+  await writeFile(catalogPath, catalog)
+  for (const asset of assets) {
+    const imageset = join(directory, `${asset.name}.imageset`)
+    await mkdir(imageset)
+    let contents: string
+    if (asset.kind === 'vector') {
+      const path = join(imageset, 'image.svg')
+      await writeFile(path, asset.data)
+      contents = JSON.stringify({
+        images: [{ filename: 'image.svg', idiom: 'universal' }],
+        info: info,
+        properties: { 'preserves-vector-representation': true },
+      })
+    } else {
+      const images: { filename: string; idiom: string; scale: string }[] = []
+      for (const variant of asset.variants) {
+        const filename = `image@${variant.scale}x.${asset.format}`
+        const path = join(imageset, filename)
+        await writeFile(path, variant.data)
+        images.push({ filename: filename, idiom: 'universal', scale: `${variant.scale}x` })
+      }
+      contents = JSON.stringify({ images: images, info: info })
+    }
+    const contentsPath = join(imageset, 'Contents.json')
+    await writeFile(contentsPath, contents)
+  }
+}

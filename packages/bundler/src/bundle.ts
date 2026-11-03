@@ -1,5 +1,5 @@
 import { build } from 'rolldown'
-import { svgAssets } from './svgAssets'
+import { imageAssets } from './imageAssets'
 
 export type BundleMode = 'development' | 'production'
 
@@ -9,11 +9,13 @@ export interface BundleOptions {
   mode?: BundleMode
   /** Output directory for the generated .xcassets catalog. Replaced on each build. */
   assetCatalog?: string
+  /** Generated Android image inputs for native resource packaging. Replaced on each build. */
+  androidAssetsDirectory?: string
 }
 
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
   const mode = options.mode ?? 'development'
-  const assets = svgAssets(entry, options.assetCatalog)
+  const assets = imageAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   return build({
     input: entry,
     plugins: [assets],

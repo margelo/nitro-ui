@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Image, RawPixelData } from './Image.nitro'
 
 export * from '#nitro/ImageFactory'
@@ -18,6 +18,7 @@ export interface Color {
   a?: number
 }
 
+@Android({ language: 'kotlin', implementation: { className: 'HybridImageFactory' } })
 @iOS({
   language: 'swift',
   implementation: {

@@ -70,9 +70,9 @@ when the view must be fully transparent.
 Public reports describe [zero-scale transform interpolation failures](https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale)
 and [immediate disappearance when animating to zero](https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view).
 
-## Bundled SVG images
+## Bundled images
 
-Import an SVG from JavaScript and pass it directly to `Image`:
+Import an SVG, PNG, JPG, or JPEG from JavaScript and pass it directly to `Image`:
 
 ```tsx
 import { Image } from "react-nitro-renderer";
@@ -84,15 +84,26 @@ function Icon() {
 ```
 
 The generated module exports an `ImageLoader` for the existing `image` prop on
-`ImageView`. Imports with identical SVG contents share one loader. The bundler
-generates a native asset catalog from the SVG imports retained in the bundle,
-preserving their vector data.
+`ImageView`. Imports with identical image contents and density variants share one
+loader. Only images retained in the bundle are packaged. SVGs keep their vector
+data; bitmap files keep their original encoding.
+
+Place `icon.png`, `icon@2x.png`, and `icon@3x.png` together to supply density
+variants. Import `icon.png`; the bundler collects the matching variants into one
+native image resource. A file without a suffix is 1x. An explicit `@1x` file is
+also supported, but cannot coexist with an unsuffixed file for the same image.
+If only higher-density files exist, import one of those files directly.
 
 Pass `--asset-catalog <output.xcassets>` to the bundler and add that generated
 catalog to the app target's resources. Run the bundling script before the Sources
 and Resources build phases and declare the catalog as its output. The example app
 includes this setup for both Debug and Release builds. Rebuild the app after
-changing SVGs; Xcode validates and compiles them with the app's other image assets.
+changing images; Xcode validates and compiles them with the app's other image assets.
+
+On Android, pass `--android-assets-dir <directory>`. The Gradle resource task
+copies bitmap variants into `drawable-mdpi`, `drawable-xhdpi`, and
+`drawable-xxhdpi`, and converts SVGs into native VectorDrawable XML. The generated
+resource directory is registered with Android's build system.
 
 ## Text input
 
@@ -239,3 +250,17 @@ Text, UTF-16 selection, keyboard composition, focus, and synchronous edit decisi
 use the existing JS API. A custom Editable applies whole-text transformations;
 composition is evaluated only after confirmation. Native measurement includes text
 and placeholders and invalidates Yoga when they change.
+
+Android images use Bitmap for pixel data and native drawables for resources.
+Vector resources stay vector-backed in ImageView; exporting pixels or transforming
+them materializes a bitmap. Async decoding, encoding, transforms, and file access
+run on worker threads. Raw channel conversion runs in one C++ operation.
+
+JPEG and PNG encoding are supported. HEIC encoding and SF Symbols throw explicit
+unsupported-operation errors on Android. Android rotations materialize their
+pixels, and raw pixel export returns CPU-backed RGBA or RGBX data.
+
+Imported images are packaged through the bundler's `--android-assets-dir` output.
+PNG and JPEG variants become native bitmap resources. SVGs use the Android SDK's
+VectorDrawable converter; features it cannot represent fail the Android build.
+No runtime SVG parser is needed.

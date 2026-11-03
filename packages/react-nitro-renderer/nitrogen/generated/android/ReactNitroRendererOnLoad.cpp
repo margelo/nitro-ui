@@ -21,6 +21,11 @@
 #include <ReactNitroRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_.hpp>
 #include <ReactNitroRenderer/private/JHybridTapGestureRecognizerSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_.hpp>
+#include <ReactNitroRenderer/private/JHybridImageSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridImageFactorySpec.hpp>
+#include <ReactNitroRenderer/private/JHybridImageLoaderSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridImageViewSpec.hpp>
+#include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridScreenSpec.hpp>
@@ -48,6 +53,11 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::registerNatives();
     margelo::nitro::renderer::JHybridTapGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::registerNatives();
+    margelo::nitro::renderer::JHybridImageSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridImageFactorySpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridImageLoaderSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridImageViewSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::registerNatives();
     margelo::nitro::renderer::JCallback_void::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScreenSpec::CxxPart::registerNatives();
@@ -65,6 +75,10 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", JHybridLongPressGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", JHybridPanGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", JHybridTapGestureRecognizerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Image", JHybridImageSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageFactory", JHybridImageFactorySpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageLoader", JHybridImageLoaderSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageView", JHybridImageViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", JHybridLabelSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", JHybridScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", JHybridScrollViewSpec::Class::get());

@@ -9,9 +9,10 @@ export async function bundleApp(options: {
   output: string | undefined
   entry: string | undefined
   assetCatalog: string | undefined
+  androidAssetsDirectory: string | undefined
   xcode: boolean
 }): Promise<void> {
-  const { root, release, output, entry, assetCatalog, xcode } = options
+  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, xcode } = options
   let entryPath: string
   if (entry === undefined) {
     const config = await readAppConfig(root)
@@ -40,9 +41,15 @@ export async function bundleApp(options: {
       assetCatalogPath = resolve(root, assetCatalog)
     }
   }
-  if (production) {
-    await bundleRelease(entryPath, destination, assetCatalogPath)
+  let androidAssetsPath: string | undefined
+  if (androidAssetsDirectory === undefined) {
+    androidAssetsPath = undefined
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath })
+    androidAssetsPath = resolve(root, androidAssetsDirectory)
+  }
+  if (production) {
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath)
+  } else {
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath })
   }
 }

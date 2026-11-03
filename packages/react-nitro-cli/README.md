@@ -89,6 +89,6 @@ bun run react-nitro prepare --clean
 
 Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. App builds need no CMake, Ninja or framework FFI generation. Local module bindings use the Nitrogen dependency included with the CLI.
 
-`prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for SVG imports. For manual bundles, pass `--asset-catalog <directory>`.
+`prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for image imports. For manual bundles, pass `--asset-catalog <directory>` for iOS or `--android-assets-dir <directory>` for Android image resource packaging.
 
 This alpha loads bundled JavaScript. It does not provide Fast Refresh or Android app generation yet. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.

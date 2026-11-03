@@ -66,3 +66,7 @@ add_library(ReactNitroRuntime SHARED
 )
 target_include_directories(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx" "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx/include" "${PACKAGES}/react-nitro-yoga/yoga")
 target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+
+target_sources(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-renderer/android/src/main/cpp/ImagePixels.cpp")
+target_include_directories(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-renderer/android/src/main/cpp")
+target_link_libraries(ReactNitroRuntime PRIVATE jnigraphics)

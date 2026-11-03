@@ -1,27 +1,28 @@
-import { createHash } from 'node:crypto'
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'rolldown'
+import type { ImageAsset } from './ImageAsset'
+import { isImageAsset, readImageAsset } from './readImageAsset'
+import { writeAndroidImageAssets, writeImageCatalog } from './writeImageAssets'
 
-interface SvgAsset {
-  name: string
-  data: Buffer
-}
-
-/** Turns SVG imports into shared image loaders and writes their generated asset catalog. */
-export function svgAssets(entry: string, assetCatalog?: string): Plugin {
-  const assets = new Map<string, SvgAsset>()
-  const prefix = '\0nitro-svg:'
-  const namePrefix = '\0nitro-svg-name:'
+/** Turns image imports into shared native resource loaders. */
+export function imageAssets(entry: string, options: { assetCatalog?: string; androidAssetsDirectory?: string }): Plugin {
+  const { assetCatalog, androidAssetsDirectory } = options
+  if (assetCatalog !== undefined && androidAssetsDirectory !== undefined) {
+    throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
+  }
+  const assets = new Map<string, ImageAsset>()
+  const prefix = '\0nitro-image:'
+  const namePrefix = '\0nitro-image-name:'
   const nameModule = 'nitro:asset-name'
-  const templateUrl = new URL('./runtime/svgAsset.ts', import.meta.url)
+  const templateUrl = new URL('./runtime/imageAsset.ts', import.meta.url)
   const templatePath = fileURLToPath(templateUrl)
   const entryPath = resolve(entry)
   let template: Promise<string> | undefined
 
   return {
-    name: 'svg-assets',
+    name: 'image-assets',
     resolveId(source, importer) {
       if (source.startsWith(prefix) || source.startsWith(namePrefix)) return source
       if (importer !== undefined && assets.has(importer)) {
@@ -49,15 +50,11 @@ export default ${serializedName};
         const code = await template
         return { code: code, moduleType: 'ts', moduleSideEffects: false }
       }
-      if (id.endsWith('.svg') === false) return null
+      if (isImageAsset(id) === false) return null
 
-      const data = await readFile(id)
-      const hash = createHash('sha256')
-      hash.update(data)
-      const digest = hash.digest('hex')
-      const name = `nitro_svg_${digest}`
-      const moduleId = `${prefix}${name}`
-      assets.set(moduleId, { name: name, data: data })
+      const asset = await readImageAsset(id, path => this.addWatchFile(path))
+      const moduleId = `${prefix}${asset.name}`
+      assets.set(moduleId, asset)
 
       const serializedModuleId = JSON.stringify(moduleId)
       const code = `
@@ -66,7 +63,7 @@ export { default } from ${serializedModuleId};
       return { code: code, moduleSideEffects: false }
     },
     async generateBundle(_options, bundle) {
-      const includedAssets = new Map<string, SvgAsset>()
+      const includedAssets = new Map<string, ImageAsset>()
       const outputs = Object.values(bundle)
       for (const output of outputs) {
         if (output.type !== 'chunk') continue
@@ -78,32 +75,21 @@ export { default } from ${serializedModuleId};
         }
       }
 
+      if (androidAssetsDirectory !== undefined) {
+        const images = includedAssets.values()
+        await writeAndroidImageAssets(androidAssetsDirectory, images)
+        return
+      }
+
       if (assetCatalog === undefined) {
         if (includedAssets.size > 0) {
-          this.error('SVG imports require --asset-catalog <directory>. Rebuild the app to package its image assets.')
+          this.error('Image imports require --asset-catalog or --android-assets-dir. Rebuild the app to package its image assets.')
         }
         return
       }
 
-      await rm(assetCatalog, { recursive: true, force: true })
-      await mkdir(assetCatalog, { recursive: true })
-      const catalogInfo = JSON.stringify({ info: { author: 'xcode', version: 1 } })
-      const catalogInfoPath = join(assetCatalog, 'Contents.json')
-      await writeFile(catalogInfoPath, catalogInfo)
-
-      for (const asset of includedAssets.values()) {
-        const directory = join(assetCatalog, `${asset.name}.imageset`)
-        await mkdir(directory)
-        const imagePath = join(directory, 'image.svg')
-        await writeFile(imagePath, asset.data)
-        const imageInfo = JSON.stringify({
-          images: [{ filename: 'image.svg', idiom: 'universal' }],
-          info: { author: 'xcode', version: 1 },
-          properties: { 'preserves-vector-representation': true },
-        })
-        const imageInfoPath = join(directory, 'Contents.json')
-        await writeFile(imageInfoPath, imageInfo)
-      }
+      const images = includedAssets.values()
+      await writeImageCatalog(assetCatalog, images)
     },
   }
 }

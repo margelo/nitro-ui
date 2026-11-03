@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/Image'
 
@@ -65,6 +65,7 @@ export interface EncodedImageData {
 /**
  * A native Image instance.
  */
+@Android({ language: 'kotlin', implementation: { className: 'HybridImage' } })
 @iOS({
   language: 'swift',
   protocolConformances: [{ protocol: 'NativeImage' }],
