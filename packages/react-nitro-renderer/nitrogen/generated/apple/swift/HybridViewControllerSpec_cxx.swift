@@ -147,6 +147,18 @@ public final class HybridViewControllerSpec_cxx {
     }
   }
 
+  public final func addOnSizeChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnSizeChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__Size.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func present(other: HybridViewControllerSpec_cxx, animated: Bool, completion: UnsafeRawPointer) -> bridge.Result_void {
     do {
       try __implementation.present(other: other.getHybridViewControllerSpec(), animated: animated, completion: completion.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self))

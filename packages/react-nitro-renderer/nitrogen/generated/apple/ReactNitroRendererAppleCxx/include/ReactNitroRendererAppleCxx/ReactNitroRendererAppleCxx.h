@@ -362,4 +362,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void___ReactNitroRenderer__EdgeInsets(const Callback_void___ReactNitroRenderer__EdgeInsets& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___ReactNitroRenderer__EdgeInsets(const Callback_void___ReactNitroRenderer__EdgeInsets& callback, const void* NON_NULL param0);
   Callback_void___ReactNitroRenderer__EdgeInsets create_Callback_void___ReactNitroRenderer__EdgeInsets(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Callback_void___ReactNitroRenderer__Size = Callback<void(const ::ReactNitroRenderer::Size&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__Size(const Callback_void___ReactNitroRenderer__Size& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__Size(const Callback_void___ReactNitroRenderer__Size& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___ReactNitroRenderer__Size(const Callback_void___ReactNitroRenderer__Size& callback, const void* NON_NULL param0);
+  Callback_void___ReactNitroRenderer__Size create_Callback_void___ReactNitroRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
 } // namespace margelo::nitro::renderer::swift_bridge

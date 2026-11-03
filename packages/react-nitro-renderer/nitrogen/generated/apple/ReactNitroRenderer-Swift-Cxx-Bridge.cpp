@@ -46,6 +46,7 @@
 #include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
+#include <ReactNitroRenderer/private/Size-Swift.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(void* NON_NULL pointer) {
@@ -597,6 +598,34 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   Callback_void___ReactNitroRenderer__EdgeInsets create_Callback_void___ReactNitroRenderer__EdgeInsets(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
     return Callback_void___ReactNitroRenderer__EdgeInsets::make([closure = std::move(closure)](const ::ReactNitroRenderer::EdgeInsets& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__Size(const Callback_void___ReactNitroRenderer__Size& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<::ReactNitroRenderer::Size>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__Size(const Callback_void___ReactNitroRenderer__Size& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::ReactNitroRenderer::Size>(param0));
+  }
+
+  void callAndForget_Callback_void___ReactNitroRenderer__Size(const Callback_void___ReactNitroRenderer__Size& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::ReactNitroRenderer::Size>(param0));
+  }
+
+  Callback_void___ReactNitroRenderer__Size create_Callback_void___ReactNitroRenderer__Size(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void___ReactNitroRenderer__Size::make([closure = std::move(closure)](const ::ReactNitroRenderer::Size& param0) -> void {
       auto __result = borrowSwiftValue(param0, [&](const void* param0) {
         return closure(param0);
       });

@@ -4,6 +4,23 @@ internal import UIKit
 final class CustomViewController: UIViewController {
   private var onKeyPressedListeners: [UIKeyCommand: () -> Void] = [:]
   private let safeAreaInsetsListeners = SafeAreaInsetsListeners()
+  private let sizeListeners = SizeListeners()
+  private var previousSize: CGSize?
+
+  override func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    let nativeSize = view.bounds.size
+    guard previousSize != nativeSize else { return }
+    previousSize = nativeSize
+    let width = Double(nativeSize.width)
+    let height = Double(nativeSize.height)
+    let size = Size(width: width, height: height)
+    sizeListeners.emit(size)
+  }
+
+  func addOnSizeChangedListener(_ listener: @escaping (Size) -> Void) -> ListenerSubscription {
+    return sizeListeners.add(listener)
+  }
 
   override func viewSafeAreaInsetsDidChange() {
     super.viewSafeAreaInsetsDidChange()

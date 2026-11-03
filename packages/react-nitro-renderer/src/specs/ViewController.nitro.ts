@@ -2,6 +2,7 @@ import { iOS, type HybridObject } from 'nitro-core'
 import type { View } from './View.nitro'
 import type { ListenerSubscription } from './ListenerSubscription'
 import type { EdgeInsets } from './EdgeInsets'
+import type { Size } from './Size'
 
 export * from '#nitro/ViewController'
 
@@ -23,6 +24,12 @@ export declare class ViewController extends HybridObject {
    * Remove the returned subscription when observation is no longer needed.
    */
   addOnSafeAreaInsetsChangedListener(listener: (insets: EdgeInsets) => void): ListenerSubscription
+  /**
+   * Observes changes to this controller's root view size, in points.
+   * Remove the returned subscription when observation is no longer needed.
+   * Read the initial size through {@linkcode View.getFrame}.
+   */
+  addOnSizeChangedListener(listener: (size: Size) => void): ListenerSubscription
   present(other: ViewController, animated: boolean, completion: () => void): void
   dismiss(animated: boolean, completion: () => void): void
   addOnKeyPressedListener(key: string, modifiers: ModifierKey[], onPress: () => void): ListenerSubscription

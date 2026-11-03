@@ -14,6 +14,7 @@ export function renderRoot(
   };
   const renderer = createNitroRenderer(reactRootView.rootView);
   const ReactNitroRenderer = renderer.reconciler;
+  rootViewController.addOnSizeChangedListener(renderer.requestLayout);
   const reactContainer = ReactNitroRenderer.createContainer(
     reactRootView,
     1, // tag

@@ -17,6 +17,7 @@ public protocol HybridViewControllerSpec_protocol: HybridViewControllerSpec_base
 
   // Methods
   func addOnSafeAreaInsetsChangedListener(listener: any Callback<(/* insets */ EdgeInsets), Void>) throws -> ListenerSubscription
+  func addOnSizeChangedListener(listener: any Callback<(/* size */ Size), Void>) throws -> ListenerSubscription
   func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) throws -> Void
   func dismiss(animated: Bool, completion: any Callback<(), Void>) throws -> Void
   func addOnKeyPressedListener(key: String, modifiers: [ModifierKey], onPress: any Callback<(), Void>) throws -> ListenerSubscription

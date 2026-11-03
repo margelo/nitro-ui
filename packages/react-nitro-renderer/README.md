@@ -165,6 +165,11 @@ replaces the single edit decision callback; passing `undefined` removes it.
 `multiline` selects the UIKit backing view at construction. Use a new React `key`
 to change it; this creates a new native input and resets its editing state.
 
+`ViewController.addOnSizeChangedListener(listener)` observes native content-size
+changes in points. Read the initial dimensions with `view.getFrame()`; remove the
+returned subscription when finished. React roots and navigation screens use this
+listener to update their Yoga dimensions after resizing.
+
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the

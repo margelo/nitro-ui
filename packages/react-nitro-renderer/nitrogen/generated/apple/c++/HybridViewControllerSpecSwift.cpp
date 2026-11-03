@@ -36,6 +36,18 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnSizeChangedListener(const Callback<void(const ::ReactNitroRenderer::Size&)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnSizeChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   void HybridViewControllerSpecSwift::present(const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion) {
     auto __result = ([&](const void* completion) {
       return _swiftPart.present(other, animated, completion);
@@ -80,6 +92,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener);
+      clazz.registerHybridMethod("addOnSizeChangedListener", &HybridViewControllerSpecSwift::addOnSizeChangedListener);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);
       clazz.registerHybridMethod("dismiss", &HybridViewControllerSpecSwift::dismiss);
       clazz.registerHybridMethod("addOnKeyPressedListener", &HybridViewControllerSpecSwift::addOnKeyPressedListener);
