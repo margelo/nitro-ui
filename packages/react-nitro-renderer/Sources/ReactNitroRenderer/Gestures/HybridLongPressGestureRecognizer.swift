@@ -3,6 +3,7 @@ internal import UIKit
 
 final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UILongPressGestureRecognizer = UILongPressGestureRecognizer()
+  weak var owner: (any View)?
   var onLongPress: any Callback<any HybridLongPressGestureRecognizerSpec, Void>?
 
   override init() throws {

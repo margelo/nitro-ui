@@ -10,6 +10,7 @@ internal import UIKit
 
 final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UITapGestureRecognizer = UITapGestureRecognizer()
+  weak var owner: (any View)?
   var onTap: any Callback<any HybridTapGestureRecognizerSpec, Void>?
   
   override init() throws {

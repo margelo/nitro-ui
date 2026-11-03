@@ -23,6 +23,7 @@ final class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewCont
   let view = UIView()
   let yogaNode = YGNode()
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
   func setFrame(frame: Frame) throws {
     guard let parent, let scrollView = parent.view as? UIScrollView else {

@@ -15,6 +15,7 @@ public protocol View: AnyObject {
   var view: ViewType { get }
   var yogaNode: YGNode { get }
   var parentReference: (any HybridViewSpec)? { get set }
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] { get set }
   var yogaNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
@@ -220,7 +221,21 @@ public extension View {
   //MARK: Gestures
 
   func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
-    view.setHybridGestureRecognizers(gestureRecognizers)
+    let nextGestureRecognizers = gestureRecognizers ?? []
+    for gesture in self.gestureRecognizers {
+      let recognizer = gesture.gestureRecognizer
+      view.removeGestureRecognizer(recognizer)
+      gesture.owner = nil
+    }
+    for gesture in nextGestureRecognizers {
+      if let previousOwner = gesture.owner {
+        previousOwner.gestureRecognizers.removeAll { $0 === gesture }
+      }
+      let recognizer = gesture.gestureRecognizer
+      view.addGestureRecognizer(recognizer)
+      gesture.owner = self
+    }
+    self.gestureRecognizers = nextGestureRecognizers
   }
 
   var isUserInteractionEnabled: Bool {

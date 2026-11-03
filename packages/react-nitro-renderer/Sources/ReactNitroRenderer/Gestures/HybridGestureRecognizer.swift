@@ -10,6 +10,7 @@ public import UIKit
 public protocol HybridGestureRecognizer: AnyObject {
   associatedtype Recognizer: UIGestureRecognizer
   var gestureRecognizer: Recognizer { get }
+  var owner: (any View)? { get set }
   
   var numberOfTouches: Double { get }
   var isEnabled: Bool { get set }

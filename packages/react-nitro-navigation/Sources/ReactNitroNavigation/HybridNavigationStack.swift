@@ -9,6 +9,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   let view = UIView()
   let yogaNode = YGNode()
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
   private let navigationController = UINavigationController()
   private let delegate = NavigationControllerDelegate()

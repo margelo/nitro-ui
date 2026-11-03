@@ -8,6 +8,7 @@ final class HybridLabel: HybridLabelSpec {
   let view: LabelView
   let yogaNode: YGNode
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
   override init() throws {
     let label = LabelView()

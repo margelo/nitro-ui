@@ -18,4 +18,5 @@ final class HybridScrollView: HybridScrollViewSpec {
 
   let yogaNode: YGNode = YGNode()
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 }

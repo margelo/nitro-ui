@@ -2,8 +2,11 @@ internal import UIKit
 
 extension HybridGestureRecognizer {
   func disposeGestureRecognizer() {
-    gestureRecognizer.removeTarget(self, action: nil)
-    let view = gestureRecognizer.view
-    view?.removeHybridGestureRecognizer(gestureRecognizer)
+    let recognizer = gestureRecognizer
+    recognizer.removeTarget(self, action: nil)
+    let view = recognizer.view
+    view?.removeGestureRecognizer(recognizer)
+    owner?.gestureRecognizers.removeAll { $0.gestureRecognizer === recognizer }
+    owner = nil
   }
 }
