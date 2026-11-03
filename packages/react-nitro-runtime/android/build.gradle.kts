@@ -23,6 +23,7 @@ val packages =
     "react-nitro-core",
     "react-nitro-networking",
     "react-nitro-renderer",
+    "react-nitro-navigation",
   )
 val abiList = providers.gradleProperty("reactNitroAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")

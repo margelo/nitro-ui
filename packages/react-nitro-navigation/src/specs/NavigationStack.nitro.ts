@@ -1,10 +1,14 @@
-import { iOS } from 'nitro-core'
+import { Android, iOS } from 'nitro-core'
 import type { View, ViewController } from 'react-nitro-renderer/hybrids'
 import type { ListenerSubscription } from 'react-nitro-renderer'
 
 export * from '#nitro/NavigationStack'
 
 /** Native host for the screens rendered by the stack navigator. */
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridNavigationStack' },
+})
 @iOS({
   language: 'swift',
   implementation: { className: 'HybridNavigationStack' },

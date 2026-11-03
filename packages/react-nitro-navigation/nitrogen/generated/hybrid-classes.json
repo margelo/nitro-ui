@@ -2,6 +2,12 @@
   "version": 2,
   "classes": {
     "NavigationScreen": {
+      "android": {
+        "implementation": {
+          "className": "HybridNavigationScreen"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridNavigationScreen"
@@ -10,6 +16,12 @@
       }
     },
     "NavigationStack": {
+      "android": {
+        "implementation": {
+          "className": "HybridNavigationStack"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridNavigationStack"
