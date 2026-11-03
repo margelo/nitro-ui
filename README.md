@@ -1,9 +1,9 @@
 # React Nitro
 
-React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. Android support is planned.
+React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. An Android example is available in this repository.
 
 - Nitro Core provides JavaScript and native interoperability.
-- React renders native UIKit views.
+- React renders native UIKit and Android views.
 - Hermes runs JavaScript and release bytecode.
 - Yoga calculates layout.
 - Rolldown bundles application JavaScript.
@@ -15,6 +15,20 @@ Run `git submodule update --init --recursive` and `bun install` before opening t
 `packages/nitro-core/native` is a source-directory link to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
 
 The root `package.json` defines matching `nitro-core` and `nitrogen` versions in `workspaces.catalog`. Keep both entries on the same exact upstream release. After upgrading, run `bun install` and `bun run specs`. Use `bun run typecheck` to check the libraries and example.
+
+### Android example
+
+Open `apps/React Nitro Example/android` in Android Studio, or build it with:
+
+```sh
+cd 'apps/React Nitro Example/android'
+./gradlew :app:assembleDebug
+```
+
+The host requires JDK 17, SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun.
+It builds the pinned Hermes and Yoga sources and uses Android's native view
+system. Release builds compile production JavaScript to Hermes bytecode.
+See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
 
 ## Standalone apps
 

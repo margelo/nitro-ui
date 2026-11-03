@@ -6,7 +6,6 @@ import {
   ScrollViewContent,
   TapGestureRecognizer,
   Text,
-  Image,
   View,
   useSafeAreaInsets,
   type ViewSpec,
@@ -18,18 +17,15 @@ import {
   useNavigation,
   type StackNavigationProp,
 } from 'react-nitro-navigation';
-import { createWebImageLoader } from "./createWebImageLoader";
-import nitroIcon from "./assets/nitro.svg";
+import { ImagesScreen } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
-
-const imageURL = "https://raw.githubusercontent.com/github/explore/main/topics/swift/swift.png";
-const imageLoader = createWebImageLoader(imageURL);
 
 type Routes = {
   Home: undefined
   Animations: undefined
   Spring: undefined
   TextInput: undefined
+  Images: undefined
 }
 
 const Stack = createStackNavigator<Routes>();
@@ -70,11 +66,6 @@ function SpringAnimationScreen() {
           // orange in 0xRRGGBBAA
           backgroundColor: 0xffa500ff,
         }}
-      />
-      <Image
-        image={imageLoader}
-        resizeMode="contain"
-        layout={{ width: 200, height: 200 }}
       />
       <Text
         gestureRecognizers={() => {
@@ -170,9 +161,7 @@ function HomeScreen() {
             flex: 1,
           }}
         >
-          <View layout={{ margin: 10 }}>
-            <Image image={nitroIcon} resizeMode="contain" layout={{ width: 64, height: 64 }} />
-          </View>
+          <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
         </ScrollViewContent>
@@ -187,6 +176,7 @@ export function App() {
       <Stack.Navigator initialRouteName="Home">
         <Stack.Screen name="Home" component={HomeScreen} />
         <Stack.Screen name="Animations" component={AnimationsScreen} />
+        <Stack.Screen name="Images" component={ImagesScreen} />
         <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
         <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
       </Stack.Navigator>

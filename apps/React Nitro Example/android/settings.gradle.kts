@@ -16,6 +16,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "ReactNitroExample"
 
-include(":runtime")
+include(":app", ":runtime")
 
 project(":runtime").projectDir = file("../../../packages/react-nitro-runtime/android")

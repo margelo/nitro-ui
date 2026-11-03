@@ -73,3 +73,9 @@ entry point. A retained session preserves Hermes, React state, views, and scroll
 positions across Activity recreation and rebuilds their Fragment hosts. Process
 death starts a new session. Work destined for JavaScript waits while the host is
 detached. Reloading or ending the session closes its native resources.
+
+The example application bundles its JavaScript and image assets through Gradle.
+`./gradlew :app:assembleRelease` uses production React and the matching Hermes
+bytecode compiler. Imported PNG and JPEG variants become native bitmap resources;
+SVGs are converted to native VectorDrawable resources at build time. The same JS
+entry point runs on iOS and Android.
