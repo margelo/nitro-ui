@@ -9,6 +9,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   let view: InputView
   let yogaNode: YGNode
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let multiline: Bool
 
   private var pendingText: String?

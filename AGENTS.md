@@ -14,3 +14,4 @@ Use the relevant skill:
 - [TypeScript](.agents/skills/react-nitro-typescript/SKILL.md) for all TypeScript and TSX changes, including Nitrogen and generated TypeScript.
 - [Nitrogen](.agents/skills/react-nitro-nitrogen/SKILL.md) for generator changes.
 - [Swift/C++](.agents/skills/react-nitro-swift-cxx/SKILL.md) for converters and bridge changes.
+- [Renderer ownership](.agents/skills/react-nitro-renderer-ownership/SKILL.md) for renderer or navigation view, gesture, callback, and mount/unmount lifecycle changes.

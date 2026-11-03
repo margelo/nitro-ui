@@ -13,6 +13,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
 
   let yogaNode = YGNode()
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let view: UIImageView
 
   private var imageLoader: (any HybridImageLoaderSpec)?

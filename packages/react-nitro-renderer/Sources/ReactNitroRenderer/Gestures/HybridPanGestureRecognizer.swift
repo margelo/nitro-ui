@@ -10,6 +10,7 @@ internal import UIKit
 
 final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UIPanGestureRecognizer = UIPanGestureRecognizer()
+  weak var owner: (any View)?
   var onPan: any Callback<any HybridPanGestureRecognizerSpec, Void>?
   
   override init() throws {

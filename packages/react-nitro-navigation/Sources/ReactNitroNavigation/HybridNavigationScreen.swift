@@ -7,6 +7,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   let yogaNode = YGNode()
   var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let viewController: any HybridViewControllerSpec
   var view: UIView { return viewController.viewController.view }
 
