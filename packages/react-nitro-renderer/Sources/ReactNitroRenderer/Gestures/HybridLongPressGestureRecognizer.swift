@@ -11,6 +11,11 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
     self.gestureRecognizer.addTarget(self, action: action)
   }
 
+  func dispose() {
+    onLongPress = nil
+    disposeGestureRecognizer()
+  }
+
   var minimumPressDuration: Double {
     get {
       return gestureRecognizer.minimumPressDuration

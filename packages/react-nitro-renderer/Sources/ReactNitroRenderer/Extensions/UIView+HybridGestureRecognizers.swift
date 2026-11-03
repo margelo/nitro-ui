@@ -32,4 +32,9 @@ extension UIView {
     }
     hybridGestureRecognizers = gestureRecognizers
   }
+
+  func removeHybridGestureRecognizer(_ gestureRecognizer: UIGestureRecognizer) {
+    removeGestureRecognizer(gestureRecognizer)
+    hybridGestureRecognizers?.removeAll { $0.gestureRecognizer === gestureRecognizer }
+  }
 }

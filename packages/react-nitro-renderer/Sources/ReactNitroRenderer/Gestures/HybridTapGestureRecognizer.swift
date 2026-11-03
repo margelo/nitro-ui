@@ -17,6 +17,11 @@ final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridG
     let action = #selector(handleTap(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }
+
+  func dispose() {
+    onTap = nil
+    disposeGestureRecognizer()
+  }
   
   var numberOfTapsRequired: Double {
     get {

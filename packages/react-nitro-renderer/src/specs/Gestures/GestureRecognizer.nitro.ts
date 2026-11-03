@@ -1,4 +1,5 @@
 import { iOS, type HybridObject } from "nitro-core";
+import type { View } from "../View.nitro";
 
 export * from "#nitro/GestureRecognizer";
 
@@ -12,6 +13,24 @@ export enum GestureRecognizerState {
     Failed,
 }
 
+/**
+ * A gesture that can be attached to a {@linkcode View}.
+ *
+ * Detaching preserves its callback so the gesture can be reattached. Call the
+ * inherited `dispose()` when permanently finished with a gesture to detach it
+ * and release its callback. Disposed gestures cannot be used again.
+ *
+ * @example
+ * ```ts
+ * const gesture = new TapGestureRecognizer();
+ * gesture.onTap = onTap;
+ * view.setGestureRecognizers([gesture]);
+ * // Once this gesture is permanently finished:
+ * gesture.dispose();
+ * ```
+ *
+ * @see {@linkcode View.setGestureRecognizers}
+ */
 @iOS({
     language: "swift",
     allowInheritance: true,
