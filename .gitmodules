@@ -4,3 +4,9 @@
 [submodule "packages/react-nitro-yoga/yoga"]
 	path = packages/react-nitro-yoga/yoga
 	url = https://github.com/react/yoga.git
+[submodule "packages/react-nitro-networking/third-party/mbedtls"]
+	path = packages/react-nitro-networking/third-party/mbedtls
+	url = https://github.com/Mbed-TLS/mbedtls.git
+[submodule "packages/react-nitro-networking/third-party/libwebsockets"]
+	path = packages/react-nitro-networking/third-party/libwebsockets
+	url = https://github.com/warmcat/libwebsockets.git
