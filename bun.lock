@@ -23,11 +23,12 @@
       },
       "devDependencies": {
         "@types/react": "^19.3.0",
+        "react-nitro-cli": "workspace:*",
       },
     },
     "packages/bundler": {
       "name": "react-nitro-bundler",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "react-nitro-hermes": "workspace:*",
         "rolldown": "1.2.9",
@@ -40,7 +41,7 @@
     },
     "packages/create-react-nitro": {
       "name": "create-react-nitro",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "bin": {
         "create-react-nitro": "./src/cli.ts",
       },
@@ -54,7 +55,7 @@
     },
     "packages/react-nitro-cli": {
       "name": "react-nitro-cli",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "bin": {
         "react-nitro": "./src/cli.ts",
       },
@@ -77,7 +78,7 @@
     },
     "packages/react-nitro-core": {
       "name": "react-nitro-core",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -87,7 +88,7 @@
     },
     "packages/react-nitro-ffigen": {
       "name": "react-nitro-ffigen",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "react-nitro-hermes": "workspace:*",
         "typescript": "7.0.2",
@@ -98,14 +99,14 @@
     },
     "packages/react-nitro-hermes": {
       "name": "react-nitro-hermes",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "devDependencies": {
         "@types/bun": "^1.4.2",
       },
     },
     "packages/react-nitro-navigation": {
       "name": "react-nitro-navigation",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "@react-navigation/core": "7.24.0",
         "@react-navigation/routers": "7.6.5",
@@ -121,7 +122,7 @@
     },
     "packages/react-nitro-networking": {
       "name": "react-nitro-networking",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -131,7 +132,7 @@
     },
     "packages/react-nitro-renderer": {
       "name": "react-nitro-renderer",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "@types/react-reconciler": "0.33.0",
         "nitro-core": "catalog:",
@@ -147,7 +148,7 @@
     },
     "packages/react-nitro-runtime": {
       "name": "react-nitro-runtime",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "dependencies": {
         "nitro-core": "catalog:",
         "react-nitro-core": "workspace:*",
@@ -156,7 +157,7 @@
     },
     "packages/react-nitro-yoga": {
       "name": "react-nitro-yoga",
-      "version": "0.0.1-alpha.8",
+      "version": "0.0.1-alpha.9",
       "devDependencies": {
         "@types/bun": "^1.4.2",
         "react-nitro-ffigen": "workspace:*",
