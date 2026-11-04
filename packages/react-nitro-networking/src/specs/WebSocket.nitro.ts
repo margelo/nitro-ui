@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { ListenerSubscription } from '../ListenerSubscription'
 
 export * from '#nitro/WebSocket'
@@ -8,6 +8,13 @@ export * from '#nitro/WebSocket'
  * Connecting starts automatically. Call {@linkcode WebSocket.close} when finished.
  * A closed socket cannot be reopened; create another socket to reconnect.
  */
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridWebSocket',
+    include: '<ReactNitroNetworking/HybridWebSocket.hpp>',
+  },
+})
 @iOS({
   language: 'swift',
   implementation: {
@@ -26,6 +33,7 @@ export declare class WebSocket extends HybridObject {
    * Resolves when the message is sent, not when the peer acknowledges it.
    * Await each send when message order matters. Rejects if sending fails or the socket is closed.
    * Binary data is copied at the call boundary so subsequent mutations do not affect the message.
+   * On Android, resolution means the native send queue accepted the message.
    */
   send(data: string | ArrayBuffer): Promise<void>
 

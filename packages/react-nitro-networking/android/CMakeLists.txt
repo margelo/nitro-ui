@@ -45,11 +45,14 @@ extern const unsigned int kCacertPemLen = sizeof(kCacertPemData) - 1;
 }
 ")
 target_sources(ReactNitroNetworking PRIVATE
+  "${CMAKE_CURRENT_LIST_DIR}/src/main/cpp/HybridWebSocket.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/src/main/cpp/WebSocketState.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/src/main/cpp/WebSocketRuntime.cpp"
   "${NITRO_FETCH}/WebSocketConnection.cpp"
   "${NITRO_FETCH}/LwsContext.cpp"
   "${CMAKE_CURRENT_BINARY_DIR}/cacert_pem.cpp"
 )
-target_include_directories(ReactNitroNetworking PRIVATE
+target_include_directories(ReactNitroNetworking PUBLIC "${CMAKE_CURRENT_LIST_DIR}/src/main/cpp/include" PRIVATE
   "${NITRO_FETCH}"
   "${TRANSPORT}/libwebsockets/include"
   "${CMAKE_CURRENT_BINARY_DIR}/libwebsockets"

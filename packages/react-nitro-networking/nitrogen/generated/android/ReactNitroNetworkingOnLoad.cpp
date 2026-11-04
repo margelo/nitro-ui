@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <ReactNitroNetworking/private/JHybridNetworkingSpec.hpp>
 #include <ReactNitroNetworking/private/JHybridResponseSpec.hpp>
+#include <ReactNitroNetworking/HybridWebSocketSpec.hpp>
 
 namespace margelo::nitro::networking {
   void registerAllNatives() {
@@ -17,5 +18,6 @@ namespace margelo::nitro::networking {
 
     HybridClassRegistry::registerHybridClass("networking.Networking", JHybridNetworkingSpec::Class::get());
     HybridClassRegistry::registerHybridClass("networking.Response", JHybridResponseSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("networking.WebSocket", HybridWebSocketSpec::Class::get());
   }
 }

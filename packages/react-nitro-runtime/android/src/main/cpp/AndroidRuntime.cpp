@@ -3,6 +3,7 @@
 #include "YogaNode.hpp"
 #include <NitroModules/InstallNitro.hpp>
 #include <ReactNitroYoga/InstallHermesBindings.hpp>
+#include <ReactNitroNetworking/WebSocketRuntime.hpp>
 
 namespace margelo::nitro::runtime {
 using namespace facebook::jni;
@@ -21,6 +22,7 @@ AndroidRuntime::AndroidRuntime() {
     _dispatcher->withJSEntry(*_runtime, [&] {
       yoga::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
+      networking::WebSocketRuntime::install(_dispatcher);
     });
   } catch (...) {
     _dispatcher->invalidate();
@@ -28,6 +30,7 @@ AndroidRuntime::AndroidRuntime() {
   }
 }
 AndroidRuntime::~AndroidRuntime() {
+  networking::WebSocketRuntime::close();
   _dispatcher->invalidate();
 }
 local_ref<AndroidRuntime::jhybriddata> AndroidRuntime::initHybrid(alias_ref<jhybridobject>) {

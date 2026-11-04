@@ -30,6 +30,13 @@
       }
     },
     "WebSocket": {
+      "android": {
+        "implementation": {
+          "className": "HybridWebSocket",
+          "include": "<ReactNitroNetworking/HybridWebSocket.hpp>"
+        },
+        "language": "c++"
+      },
       "apple": {
         "implementation": {
           "className": "HybridWebSocket"

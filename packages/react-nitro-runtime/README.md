@@ -51,9 +51,8 @@ Our Swift targets use `-Xfrontend -clang-header-expose-decls=has-expose-attr-or-
 
 The standalone Android library builds the pinned Hermes, Yoga, Nitro Core, and
 generated bindings without React Native. It includes the native clock, logging,
-timers, animation frames, and microtask checkpoints. JavaScript runs on the main
-Looper; the clock, logging, and Yoga bindings stay in C++. HTTP uses embedded Cronet;
-WebSockets are added in the following Android PRs.
+timers, animation frames, microtasks, fetch, and WebSockets. JavaScript runs on the
+main Looper; the clock, logging, and Yoga bindings stay in C++.
 
 Install JavaScript dependencies, initialize the Git submodules with
 `git submodule update --init --recursive`, and use JDK 17,

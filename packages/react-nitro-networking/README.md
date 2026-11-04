@@ -56,7 +56,11 @@ Receiving starts immediately. Until the first message listener is registered, up
 or 1 MiB are buffered. Exceeding either limit closes the connection with an error. After the first
 subscription, messages without listeners are discarded. Closing also discards buffered messages.
 
-The current implementation supports Apple platforms through `URLSessionWebSocketTask`.
+Apple platforms use `URLSessionWebSocketTask`; Android uses Nitro Fetch's native
+libwebsockets/mbedTLS transport, with no Java payload bridge. On Android,
+`send()` resolves when the native send queue accepts the message. Use an application
+acknowledgement when delivery needs to be confirmed. The Android host closes its
+network operations when the runtime ends.
 
 ## Android HTTP
 

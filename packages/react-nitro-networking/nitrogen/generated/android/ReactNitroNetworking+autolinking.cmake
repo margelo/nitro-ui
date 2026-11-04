@@ -13,10 +13,12 @@ target_include_directories(ReactNitroNetworking PRIVATE
 )
 target_sources(ReactNitroNetworking PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/ReactNitroNetworkingOnLoad.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/HybridWebSocketSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/HybridWebSocketSpecClass.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNetworkingSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridResponseSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JResponseType.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/ReactNitroNetworkingCxxModule.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/ListenerSubscription.cpp"
 )
 
 find_package(fbjni REQUIRED CONFIG)
