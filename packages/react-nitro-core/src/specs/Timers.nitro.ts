@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/Timers'
 
@@ -7,6 +7,10 @@ export * from '#nitro/Timers'
  * Pending work is cancelled when this object is disposed.
  * @see {@link Timers.setTimeout}
  */
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridTimers' },
+})
 @iOS({
   language: 'swift',
   implementation: {

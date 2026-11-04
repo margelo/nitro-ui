@@ -2,6 +2,12 @@
   "version": 2,
   "classes": {
     "AnimationFrameScheduler": {
+      "android": {
+        "implementation": {
+          "className": "HybridAnimationFrameScheduler"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridAnimationFrameScheduler"
@@ -40,6 +46,12 @@
       }
     },
     "Timers": {
+      "android": {
+        "implementation": {
+          "className": "HybridTimers"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridTimers"

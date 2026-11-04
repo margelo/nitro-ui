@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/AnimationFrameScheduler'
 
@@ -7,6 +7,10 @@ export * from '#nitro/AnimationFrameScheduler'
  * Pending requests are cancelled when this object is disposed.
  * @see {@link AnimationFrameScheduler.requestAnimationFrame}
  */
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridAnimationFrameScheduler' },
+})
 @iOS({
   language: 'swift',
   implementation: {
