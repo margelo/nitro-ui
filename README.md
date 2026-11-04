@@ -19,7 +19,7 @@ The root `package.json` defines matching `nitro-core` and `nitrogen` versions in
 ## Standalone apps
 
 ```sh
-bunx create-react-nitro MyApp
+bunx create-react-nitro@latest MyApp
 cd MyApp
 bun run ios --device <simulator-UDID>
 ```
@@ -29,6 +29,8 @@ The starter imports components and `registerApp` from `react-nitro-renderer`. Th
 ## Alpha releases
 
 All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
+
+When an SDK change requires edits to an existing app's native project, increment `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
 After building and verifying the source changes, pack the release:
 
