@@ -1,0 +1,55 @@
+#include "AndroidRuntime.hpp"
+#include "MappedFileBuffer.hpp"
+#include "YogaNode.hpp"
+#include <NitroModules/InstallNitro.hpp>
+#include <ReactNitroYoga/InstallHermesBindings.hpp>
+
+namespace margelo::nitro::runtime {
+using namespace facebook::jni;
+AndroidRuntime::AndroidRuntime() {
+  auto config = ::hermes::vm::RuntimeConfig::Builder()
+                    .withES6BlockScoping(true)
+                    .withES6Proxy(true)
+                    .withEnableGenerator(true)
+                    .withEnableAsyncGenerators(true)
+                    .withIntl(true)
+                    .withMicrotaskQueue(true)
+                    .build();
+  _runtime = facebook::hermes::makeHermesRuntime(config);
+  _dispatcher = std::make_shared<AndroidDispatcher>(*_runtime);
+  try {
+    _dispatcher->withJSEntry(*_runtime, [&] {
+      yoga::installHermesBindings(*_runtime);
+      install(*_runtime, _dispatcher);
+    });
+  } catch (...) {
+    _dispatcher->invalidate();
+    throw;
+  }
+}
+AndroidRuntime::~AndroidRuntime() {
+  _dispatcher->invalidate();
+}
+local_ref<AndroidRuntime::jhybriddata> AndroidRuntime::initHybrid(alias_ref<jhybridobject>) {
+  return makeCxxInstance();
+}
+std::string AndroidRuntime::evaluateFileNative(const std::string& path) {
+  auto source = std::make_shared<MappedFileBuffer>(path);
+  return _dispatcher->withJSEntry(*_runtime, [&] {
+    auto result = _runtime->evaluateJavaScript(source, path);
+    return result.toString(*_runtime).utf8(*_runtime);
+  });
+}
+void AndroidRuntime::setDisplayScaleNative(double scale) {
+  renderer::YogaNode::setPointScaleFactor(scale);
+}
+void AndroidRuntime::setActiveNative(bool active) {
+  _dispatcher->setActive(active);
+}
+void AndroidRuntime::registerNatives() {
+  registerHybrid({makeNativeMethod("initHybrid", AndroidRuntime::initHybrid),
+                  makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
+                  makeNativeMethod("setActiveNative", AndroidRuntime::setActiveNative),
+                  makeNativeMethod("setDisplayScaleNative", AndroidRuntime::setDisplayScaleNative)});
+}
+} // namespace margelo::nitro::runtime

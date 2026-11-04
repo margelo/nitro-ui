@@ -46,3 +46,24 @@ For separate preparation and execution, use `try runtime.prepareJavaScript(fromF
 The app no longer needs a bridging header. Consuming Swift targets still need C++ interoperability enabled (`SWIFT_OBJC_INTEROP_MODE = objcxx` in Xcode or `.interoperabilityMode(.Cxx)` in SwiftPM), as required by [Swift's mixed-language package setup](https://www.swift.org/documentation/cxx-interop/project-build-setup/). Apps using `RegisterRootCallback` in their scene delegate should also link `ReactNitroRenderer`.
 
 Our Swift targets use `-Xfrontend -clang-header-expose-decls=has-expose-attr-or-stdlib` to export declarations to C++ only when annotated with `@_expose(Cxx)`, while preserving standard-library wrappers such as `swift::String`. Annotating a type also exports its public members. Nitrogen annotates the generated bridge wrappers and helpers for constructors and static methods; Swift application APIs can stay public without being exported. This uses a hidden compiler flag and an underscored attribute.
+
+## Android runtime
+
+The standalone Android library builds the pinned Hermes, Yoga, Nitro Core, and
+generated bindings without React Native. It includes the native clock, logging,
+and microtask checkpoints. JavaScript runs on the main Looper; the clock, logging,
+and Yoga bindings stay in C++. Timers, animation frames, and networking are added
+in the following Android PRs.
+
+Install JavaScript dependencies, initialize the Git submodules with
+`git submodule update --init --recursive`, and use JDK 17,
+Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun. From
+`apps/React Nitro Example/android`, build the library with:
+
+```sh
+./gradlew :runtime:assembleDebug
+```
+
+The default ABIs are `arm64-v8a` and `x86_64`. Use
+`-PreactNitroAbis=arm64-v8a` to build only that architecture. `JSRuntime` evaluates
+a JavaScript file and must be accessed and closed on the main Looper.

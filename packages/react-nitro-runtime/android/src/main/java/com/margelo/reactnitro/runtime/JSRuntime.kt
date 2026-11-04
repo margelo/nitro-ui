@@ -1,0 +1,70 @@
+package com.margelo.reactnitro.runtime
+
+import android.content.Context
+import android.os.Looper
+import com.facebook.jni.HybridData
+import com.facebook.soloader.nativeloader.NativeLoader
+import com.facebook.soloader.nativeloader.SystemDelegate
+import com.margelo.nitro.core.RuntimeResources
+
+/** A Hermes runtime confined to Android's main Looper. Close it when its session ends. */
+class JSRuntime(context: Context) : AutoCloseable {
+  private val mHybridData: HybridData
+
+  init {
+    checkMainThread()
+    mHybridData = initHybrid()
+    updateDisplayScale(context)
+    RuntimeResources.setActive(true)
+  }
+
+  fun evaluateFile(path: String): String {
+    checkMainThread()
+    check(mHybridData.isValid) { "The JavaScript runtime is closed." }
+    return evaluateFileNative(path)
+  }
+
+  internal fun updateDisplayScale(context: Context) {
+    checkMainThread()
+    val metrics = context.resources.displayMetrics
+    val scale = metrics.density.toDouble()
+    setDisplayScaleNative(scale)
+  }
+
+  internal fun setActive(active: Boolean) {
+    checkMainThread()
+    if (mHybridData.isValid) {
+      setActiveNative(active)
+      RuntimeResources.setActive(active)
+    }
+  }
+
+  override fun close() {
+    checkMainThread()
+    if (!mHybridData.isValid) return
+    RuntimeResources.close()
+    mHybridData.resetNative()
+  }
+
+  private fun checkMainThread() {
+    val current = Looper.myLooper()
+    val main = Looper.getMainLooper()
+    check(current === main) { "Access JSRuntime on the main Looper." }
+  }
+
+  private external fun setDisplayScaleNative(scale: Double)
+
+  private external fun setActiveNative(active: Boolean)
+
+  private external fun initHybrid(): HybridData
+
+  private external fun evaluateFileNative(path: String): String
+
+  companion object {
+    init {
+      val delegate = SystemDelegate()
+      NativeLoader.initIfUninitialized(delegate)
+      System.loadLibrary("ReactNitroRuntime")
+    }
+  }
+}

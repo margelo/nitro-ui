@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/Logger'
 
@@ -8,6 +8,13 @@ export * from '#nitro/Logger'
  * Format objects, errors, and multiple arguments into a string before calling.
  * @see {@link Logger.info}
  */
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridLogger',
+    include: '<ReactNitroCore/HybridLogger.hpp>',
+  },
+})
 @iOS({
   language: 'swift',
   implementation: {

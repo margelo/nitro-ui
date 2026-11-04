@@ -1,0 +1,23 @@
+#pragma once
+#include "AndroidDispatcher.hpp"
+#include <fbjni/fbjni.h>
+#include <hermes/hermes.h>
+
+namespace margelo::nitro::runtime {
+class AndroidRuntime final : public facebook::jni::HybridClass<AndroidRuntime> {
+public:
+  static constexpr auto kJavaDescriptor = "Lcom/margelo/reactnitro/runtime/JSRuntime;";
+  static void registerNatives();
+  ~AndroidRuntime();
+
+private:
+  friend HybridBase;
+  AndroidRuntime();
+  static facebook::jni::local_ref<jhybriddata> initHybrid(facebook::jni::alias_ref<jhybridobject>);
+  void setDisplayScaleNative(double scale);
+  void setActiveNative(bool active);
+  std::string evaluateFileNative(const std::string& path);
+  std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
+  std::shared_ptr<AndroidDispatcher> _dispatcher;
+};
+} // namespace margelo::nitro::runtime

@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/Performance'
 
@@ -6,6 +6,13 @@ export * from '#nitro/Performance'
  * Measures elapsed time using a monotonic clock.
  * @see {@link Performance.now}
  */
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridPerformance',
+    include: '<ReactNitroCore/HybridPerformance.hpp>',
+  },
+})
 @iOS({
   language: 'swift',
   implementation: {

@@ -10,6 +10,13 @@
       }
     },
     "Logger": {
+      "android": {
+        "implementation": {
+          "className": "HybridLogger",
+          "include": "<ReactNitroCore/HybridLogger.hpp>"
+        },
+        "language": "c++"
+      },
       "apple": {
         "implementation": {
           "className": "HybridLogger"
@@ -18,6 +25,13 @@
       }
     },
     "Performance": {
+      "android": {
+        "implementation": {
+          "className": "HybridPerformance",
+          "include": "<ReactNitroCore/HybridPerformance.hpp>"
+        },
+        "language": "c++"
+      },
       "apple": {
         "implementation": {
           "className": "HybridPerformance"
