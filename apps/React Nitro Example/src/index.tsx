@@ -1,4 +1,3 @@
-import "react-nitro-runtime";
 import {
   Application,
   renderRoot,

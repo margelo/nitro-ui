@@ -1,13 +1,32 @@
 {
   "name": "react-nitro-hermes",
-  "private": true,
-  "type": "module",
-  "exports": "./src/index.ts",
+  "version": "0.0.1-alpha.7",
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  },
   "scripts": {
     "build": "bun scripts/build-shermes.ts",
     "typecheck": "tsc --project tsconfig.json"
   },
-  "devDependencies": {
-    "@types/bun": "^1.4.2"
-  }
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-hermes"
+  },
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ]
 }

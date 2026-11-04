@@ -1,10 +1,6 @@
 {
-  "name": "@react-nitro/bundler",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
+  "name": "react-nitro-bundler",
+  "version": "0.0.1-alpha.7",
   "dependencies": {
     "react-nitro-hermes": "workspace:*",
     "rolldown": "1.2.9"
@@ -13,5 +9,24 @@
     "@types/bun": "^1.4.2",
     "@types/node": "^22.20.3",
     "react-nitro-renderer": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/bundler"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    ".": "./src/bundle.ts",
+    "./release": "./src/release.ts"
   }
 }

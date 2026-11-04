@@ -1,0 +1,49 @@
+#!/usr/bin/env bun
+import { resolve } from 'node:path'
+import { parseArgs } from 'node:util'
+import { buildIOS } from './buildIOS'
+import { bundleApp } from './bundleApp'
+import { prepare } from './prepare'
+
+try {
+  const { values, positionals } = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: {
+      root: { type: 'string' },
+      output: { type: 'string' },
+      entry: { type: 'string' },
+      'asset-catalog': { type: 'string' },
+      device: { type: 'string' },
+      release: { type: 'boolean', default: false },
+      clean: { type: 'boolean', default: false },
+      xcode: { type: 'boolean', default: false },
+      'build-only': { type: 'boolean', default: false },
+      help: { type: 'boolean', default: false },
+    },
+  })
+  const workingDirectory = process.cwd()
+  const root = resolve(values.root ?? workingDirectory)
+  const [command] = positionals
+  if (values.help || command === undefined) {
+    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro bundle --output <file> [--release]')
+  } else {
+    switch (command) {
+      case 'prepare':
+        await prepare(root, values.clean)
+        break
+      case 'ios':
+        await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'] })
+        break
+      case 'bundle':
+        await bundleApp({ root: root, release: values.release, output: values.output, entry: values.entry, assetCatalog: values['asset-catalog'], xcode: values.xcode })
+        break
+      default:
+        throw new Error(`Unknown command: ${command}`)
+    }
+  }
+} catch (error) {
+  const message = error instanceof Error ? error.message : String(error)
+  console.error(message)
+  process.exitCode = 1
+}

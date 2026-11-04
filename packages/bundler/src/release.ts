@@ -12,7 +12,7 @@ import { bundle } from './bundle'
  */
 export async function bundleRelease(entry: string, file: string, assetCatalog?: string) {
   if (!existsSync(hermescPath)) {
-    throw new Error(`${hermescPath} does not exist. Run: bun run --cwd packages/react-nitro-hermes build`)
+    throw new Error(`${hermescPath} does not exist. Reinstall react-nitro-hermes to restore the matching compiler`)
   }
 
   await mkdir(dirname(file), { recursive: true })

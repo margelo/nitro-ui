@@ -1,8 +1,28 @@
 {
   "name": "react-nitro-renderer",
+  "version": "0.0.1-alpha.7",
+  "dependencies": {
+    "nitro-core": "catalog:",
+    "react": "19.3.0",
+    "react-nitro-yoga": "workspace:*",
+    "react-nitro-runtime": "workspace:*",
+    "react-reconciler": "0.34.0",
+    "@types/react-reconciler": "0.33.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitrogen": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
   "module": "src/index.ts",
   "type": "module",
-  "private": true,
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -11,25 +31,16 @@
     "./hybrids": {
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "imports": {
     "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
   },
-  "devDependencies": {
-    "@types/react": "^19.3.0",
-    "@types/react-reconciler": "^0.33.0",
-    "nitrogen": "catalog:",
-    "react-nitro-runtime": "workspace:*"
-  },
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "specs": "bun run --bun nitrogen"
-  },
-  "dependencies": {
-    "nitro-core": "catalog:",
-    "react": "^19.3.0",
-    "react-nitro-yoga": "workspace:*",
-    "react-reconciler": "^0.34.0"
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-renderer"
   }
 }

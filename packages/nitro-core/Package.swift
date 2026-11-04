@@ -2,7 +2,7 @@
 
 import PackageDescription
 
-// `native` links to the pinned nitro-core npm package installed by `bun install`.
+// `native` is prepared from the pinned nitro-core npm dependency by `bun install`.
 let cxxSettings: [CXXSetting] = [
   .define("DEBUG", .when(configuration: .debug)),
   .define("NDEBUG", .when(configuration: .release)),

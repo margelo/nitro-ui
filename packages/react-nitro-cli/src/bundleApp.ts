@@ -1,0 +1,48 @@
+import { join, resolve } from 'node:path'
+import { bundle } from 'react-nitro-bundler'
+import { bundleRelease } from 'react-nitro-bundler/release'
+import { readAppConfig } from './appConfig'
+
+export async function bundleApp(options: {
+  root: string
+  release: boolean
+  output: string | undefined
+  entry: string | undefined
+  assetCatalog: string | undefined
+  xcode: boolean
+}): Promise<void> {
+  const { root, release, output, entry, assetCatalog, xcode } = options
+  let entryPath: string
+  if (entry === undefined) {
+    const config = await readAppConfig(root)
+    entryPath = resolve(root, config.entry)
+  } else {
+    entryPath = resolve(root, entry)
+  }
+  let destination: string
+  let assetCatalogPath: string | undefined
+  let production = release
+  if (xcode) {
+    const directory = process.env.TARGET_BUILD_DIR
+    const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
+    const derivedFiles = process.env.DERIVED_FILE_DIR
+    if (directory === undefined || resources === undefined || derivedFiles === undefined) throw new Error('The --xcode option requires an Xcode build environment.')
+    production = process.env.CONFIGURATION !== 'Debug'
+    const filename = production ? 'main.hbc' : 'main.js'
+    destination = join(directory, resources, filename)
+    assetCatalogPath = join(derivedFiles, 'ReactNitroImages.xcassets')
+  } else {
+    if (output === undefined) throw new Error('Specify --output or --xcode.')
+    destination = resolve(root, output)
+    if (assetCatalog === undefined) {
+      assetCatalogPath = undefined
+    } else {
+      assetCatalogPath = resolve(root, assetCatalog)
+    }
+  }
+  if (production) {
+    await bundleRelease(entryPath, destination, assetCatalogPath)
+  } else {
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath })
+  }
+}

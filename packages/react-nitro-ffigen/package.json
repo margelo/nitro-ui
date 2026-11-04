@@ -1,23 +1,34 @@
 {
   "name": "react-nitro-ffigen",
-  "private": true,
-  "type": "module",
-  "exports": {
-    ".": "./src/generate.ts",
-    "./hermes": {
-      "types": "./src/hermes.d.ts"
-    },
-    "./build": "./src/build.ts"
-  },
-  "scripts": {
-    "typecheck": "tsc --project tsconfig.json",
-    "test": "bun test ./test"
-  },
+  "version": "0.0.1-alpha.7",
   "dependencies": {
     "react-nitro-hermes": "workspace:*",
     "typescript": "7.0.2"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "bun test ./test"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/generate.ts",
+    "./hermes": {
+      "types": "./src/hermes.d.ts"
+    },
+    "./build": "./src/build.ts",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-ffigen"
   }
 }

@@ -1,5 +1,7 @@
 /// <reference path="./assets.d.ts" />
 
+// Initialize runtime globals before renderer modules evaluate.
+export { registerApp } from './registerApp'
 export * from './types/ReactNitroReconcilerHostConfig'
 export { Application, ViewController, Window, WindowScene } from './hybrids'
 export * from './components/View'

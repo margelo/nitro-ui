@@ -1,15 +1,32 @@
 {
   "name": "react-nitro-runtime",
-  "private": true,
-  "type": "module",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
-  "scripts": {
-    "typecheck": "tsc --noEmit"
-  },
+  "version": "0.0.1-alpha.7",
   "dependencies": {
     "nitro-core": "catalog:",
     "react-nitro-core": "workspace:*",
     "react-nitro-networking": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "module": "./src/index.ts",
+  "types": "./src/globals.d.ts",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-runtime"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/globals.d.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
   }
 }

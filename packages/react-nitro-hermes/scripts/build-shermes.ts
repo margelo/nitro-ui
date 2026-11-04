@@ -1,3 +1,5 @@
+import { cp, mkdir } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { join } from 'node:path';
 import {
   hermesSourceDirectory as source,
@@ -30,3 +32,11 @@ await run([
 // Build shermes for generated FFI bindings and hermesc for release bytecode.
 await run(['cmake', '--build', directory, '--target', 'shermes', 'hermesc', '--parallel', '8']);
 console.log(`Built Static Hermes ${version} in ${directory}`);
+
+const binaries = resolve(import.meta.dir, '../bin');
+await mkdir(binaries, { recursive: true });
+for (const name of ['shermes', 'hermesc']) {
+  const sourcePath = join(directory, 'bin', name);
+  const destination = join(binaries, name);
+  await cp(sourcePath, destination);
+}

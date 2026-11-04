@@ -2,12 +2,24 @@
 
 Install JavaScript dependencies from the repository root with `bun install`.
 
-The JavaScript package exports `Application`, `ViewController`, `Window` and
-`WindowScene`. Register the app's root callback with `Application.registerRoot`,
-then create the view controller and window with their constructors:
+The JavaScript package exports React components such as `View` and `Text`, rendering
+functions, and `registerApp`. For a standard app, register the root component:
 
 ```tsx
-import "react-nitro-runtime";
+import { registerApp } from 'react-nitro-renderer'
+import { App } from './App'
+
+registerApp(App)
+```
+
+The renderer initializes runtime globals before loading its rendering dependencies.
+`registerApp` creates a native window and renders the component for each scene.
+
+For custom window setup, use `Application`, `ViewController`, `Window` and
+`WindowScene`. Register the root callback with `Application.registerRoot`, then
+create the view controller and window:
+
+```tsx
 import { Application, renderRoot, ViewController, Window } from "react-nitro-renderer";
 
 Application.registerRoot((scene) => {
@@ -169,7 +181,7 @@ to change it; this creates a new native input and resets its editing state.
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
 local `../nitro-core` and `../react-nitro-yoga` packages. The core package builds
-native sources linked from the pinned `nitro-core` dependency installed by `bun install`.
+native sources copied from the pinned `nitro-core` dependency installed by `bun install`.
 Add Swift sources under
 `Sources/ReactNitroRenderer/` and use `import NitroModules` to access
 Nitro's Swift types. C++ interoperability is enabled for Nitro's C++-backed types.

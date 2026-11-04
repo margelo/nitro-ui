@@ -12,15 +12,19 @@
     }
   },
   "scripts": {
-    "postinstall": "bun run build",
+    "postinstall": "bun run prepare-native && bun run build",
     "build": "bun run --filter './packages/*' --if-present build",
-    "typecheck": "bun run --filter './packages/*' --filter './apps/*' --if-present typecheck",
-    "dev": "bun run packages/bundler/src/dev.ts \"apps/React Nitro Example/index.ts\"",
-    "specs": "bun run --filter './packages/*' --if-present specs"
+    "typecheck": "bun run --filter './packages/*' --filter './apps/*' --if-present typecheck && tsc --project scripts/tsconfig.json",
+    "dev": "bun run packages/bundler/src/dev.ts \"apps/React Nitro Example/src/index.tsx\"",
+    "specs": "bun run --filter './packages/*' --if-present specs",
+    "prepare-native": "bun scripts/prepare-native.ts",
+    "release": "bun scripts/release.ts"
   },
   "devDependencies": {
     "nitro-core": "catalog:",
     "nitrogen": "catalog:",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "zod": "4.6.7",
+    "@types/bun": "^1.4.2"
   }
 }

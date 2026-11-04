@@ -1,5 +1,6 @@
 # Repository preferences
 
+- Publish this project's npm packages without personal account scopes.
 - Include a real caller with a new API when practical. A narrow throwing stub is fine when another part is not implemented yet; keep prerequisite PRs buildable.
 - Apply review feedback to equivalent code throughout the affected PR stack.
 - Workarounds for upstream bugs must have an upstream issue report, ideally also a PR fixing the issue. Add a nearby `// TODO:` comment linking the issue and any fix PR, and stating when to remove the workaround after the fix is released. For Swift compiler or Swift/C++ interop bugs, use `swiftlang/swift`.

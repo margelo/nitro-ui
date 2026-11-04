@@ -1,30 +1,47 @@
-# besen.js
+# React Nitro
 
-darf ich?
+React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. Android support is planned.
 
-didjer?
-
-## Vision
-
-React Nitro is a framework to build native mobile apps (iOS + Android) using JS and React.
-Here's the tech stack:
-
-- [Nitro Core](https://github.com/margelo/nitro/tree/main/packages/nitro-core) bridges JS and native (C++, Swift, Kotlin)
-- React/JSX is used for rendering
-- Hermes is used as a JS engine and exposes APIs via JSI
-- Layout Engine is not yet confirmed (perhaps Yoga? C++ or JS?)
-- JS bundler should be fast, support hot-module-reloading, emit a single JS file (because Hermes/JSI does not support modules)
-- All core libraries (nitro-camera, nitro-video, nitro-image, ...) should be opinionated high-quality enterprise-grade libraries built and maintained by us
+- Nitro Core provides JavaScript and native interoperability.
+- React renders native UIKit views.
+- Hermes runs JavaScript and release bytecode.
+- Yoga calculates layout.
+- Rolldown bundles application JavaScript.
 
 ## Development
 
-Run `bun install` before opening the example app in Xcode. It installs the pinned
-`nitro-core` package and builds Hermes and Yoga. `packages/nitro-core/native` is a
-relative symlink to the installed native sources; the local Swift package contains
-only the host build settings.
+Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and Yoga bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
 
-The root `package.json` defines the shared `nitro-core` and `nitrogen` versions in
-`workspaces.catalog`. Packages use `catalog:` to reference those versions. Keep
-both catalog entries on the same exact release. After upgrading them, run
-`bun install` and `bun run specs` to update the native dependency and bindings.
-Use `bun run typecheck` to check all packages and the example app.
+`packages/nitro-core/native` is generated from the installed dependency. It is ignored by Git and contains regular files, rather than a symlink. The local `Package.swift` supplies this host's build settings.
+
+The root `package.json` defines matching `nitro-core` and `nitrogen` versions in `workspaces.catalog`. Keep both entries on the same exact upstream release. After upgrading, run `bun install` and `bun run specs`. Use `bun run typecheck` to check the libraries and example.
+
+## Standalone apps
+
+```sh
+bunx create-react-nitro MyApp
+cd MyApp
+bun run ios --device <simulator-UDID>
+```
+
+The starter imports components and `registerApp` from `react-nitro-renderer`. The `react-nitro-cli` package owns the native host, build scripts, and Xcode project, generated under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
+
+## Alpha releases
+
+All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
+
+After building and verifying the source changes, pack the release:
+
+```sh
+bun run release
+```
+
+The command creates `.release/*.tgz`, materializes header symlinks, includes native sources and the matching host compilers, and resolves workspace/catalog dependencies to exact published versions. Test these artifacts in a separate app before publishing.
+
+```sh
+bun run release --version <next-alpha-version> --publish
+```
+
+Publishing requires an npm login as `hannojg`. Packages use the `latest` dist-tag so normal installs and the create command select the current alpha. Already-published versions are immutable; use a new alpha version for changes. Hermes compiler binaries in these releases target macOS on Apple Silicon.
+
+The release command verifies the public registry's package checksums after uploading. npm can accept uploads before making them installable. If a version is still processing, run `bun run release --verify` later to check availability without uploading it again.
