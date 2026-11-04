@@ -71,7 +71,7 @@ for (const item of packages) {
   if (native !== undefined) files.push(...native.files)
   switch (manifest.name) {
     case 'react-nitro-cli':
-      files.push('ios', 'native', 'tsconfig.json')
+      files.push('ios', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'tsconfig.json')
       break
     case 'create-react-nitro':
       files.push('template')

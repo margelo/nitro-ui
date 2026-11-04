@@ -1,3 +1,4 @@
+import ReactNitroApp
 import ReactNitroRenderer
 import ReactNitroRuntime
 import UIKit
@@ -38,6 +39,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
   }
 
   private func runJavaScript() {
+    reactNitroRegisterAppModules()
     #if DEBUG
     let file = "main.js"
     #else

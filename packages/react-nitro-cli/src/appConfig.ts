@@ -3,12 +3,13 @@ import { z } from 'zod'
 
 export const appConfigSchema = z.object({
   name: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/),
-  displayName: z.string().min(1).optional(),
-  bundleIdentifier: z.string().regex(/^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/),
   entry: z.string().min(1).default('src/index.tsx'),
-  version: z.string().regex(/^\d+\.\d+\.\d+$/).default('1.0.0'),
-  buildNumber: z.string().regex(/^\d+$/).default('1'),
-  developmentTeam: z.string().regex(/^[A-Z0-9]{10}$/).optional(),
+  modules: z.array(z.string().min(1)).default(['Modules/*']),
+  ios: z.object({
+    project: z.string().min(1).default('ios/ReactNitro.xcodeproj'),
+    scheme: z.string().min(1).default('ReactNitro'),
+    target: z.string().min(1).optional(),
+  }).prefault({}),
 })
 
 export type AppConfig = z.infer<typeof appConfigSchema>

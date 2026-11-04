@@ -3,7 +3,9 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { buildIOS } from './buildIOS'
 import { bundleApp } from './bundleApp'
+import { createModule } from './createModule'
 import { prepare } from './prepare'
+import { upgrade } from './upgrade'
 
 try {
   const { values, positionals } = parseArgs({
@@ -19,14 +21,17 @@ try {
       clean: { type: 'boolean', default: false },
       xcode: { type: 'boolean', default: false },
       'build-only': { type: 'boolean', default: false },
+      'no-install': { type: 'boolean', default: false },
+      json: { type: 'boolean', default: false },
+      complete: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
   })
   const workingDirectory = process.cwd()
   const root = resolve(values.root ?? workingDirectory)
-  const [command] = positionals
+  const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro bundle --output <file> [--release]')
+    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete]\nreact-nitro bundle --output <file> [--release]')
   } else {
     switch (command) {
       case 'prepare':
@@ -37,6 +42,13 @@ try {
         break
       case 'bundle':
         await bundleApp({ root: root, release: values.release, output: values.output, entry: values.entry, assetCatalog: values['asset-catalog'], xcode: values.xcode })
+        break
+      case 'module':
+        if (name === undefined) throw new Error('Specify a module name, for example: react-nitro module Greeter')
+        await createModule(root, name, values['no-install'] === false)
+        break
+      case 'upgrade':
+        await upgrade(root, values.complete, values.json)
         break
       default:
         throw new Error(`Unknown command: ${command}`)

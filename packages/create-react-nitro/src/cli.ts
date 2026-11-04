@@ -3,6 +3,7 @@ import { cp, mkdir, readdir, unlink, writeFile } from 'node:fs/promises'
 import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
+import { initializeIOS } from 'react-nitro-cli/init-ios'
 import manifest from '../package.json'
 
 try {
@@ -37,6 +38,7 @@ try {
       name: packageName,
       private: true,
       type: 'module',
+      workspaces: ['Modules/*'],
       scripts: {
         postinstall: 'react-nitro prepare',
         ios: 'react-nitro ios',
@@ -48,7 +50,7 @@ try {
     const packagePath = join(directory, 'package.json')
     const packageContents = JSON.stringify(appManifest, undefined, 2)
     await writeFile(packagePath, `${packageContents}\n`)
-    const config = { name: name, bundleIdentifier: `com.example.${packageName}` }
+    const config = { name: name }
     const configContents = JSON.stringify(config, undefined, 2)
     const configPath = join(directory, 'app.json')
     await writeFile(configPath, `${configContents}\n`)
@@ -57,12 +59,13 @@ try {
     const destinationIgnore = join(directory, '.gitignore')
     await writeFile(destinationIgnore, ignoreContents)
     await unlink(ignorePath)
+    await initializeIOS({ root: directory, bundleIdentifier: `com.example.${packageName}`, displayName: name })
     if (values['no-install'] === false) {
       const child = Bun.spawn(['bun', 'install'], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
       const status = await child.exited
       if (status !== 0) throw new Error(`Dependency installation exited with status ${status}.`)
     }
-    console.log(`Created ${name}.\n\ncd ${destination}\nbun run ios --device <simulator UDID>\n\nOpen .nitro/ios/ReactNitro.xcodeproj to build in Xcode.`)
+    console.log(`Created ${name}.\n\ncd ${destination}\nbun run ios --device <simulator UDID>\n\nOpen ios/ReactNitro.xcodeproj to build in Xcode. Your native code and project settings live in ios/.`)
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)

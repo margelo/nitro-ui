@@ -1,47 +1,92 @@
 # React Nitro CLI
 
-Prepare, build, and run React Nitro apps. This package owns the native host and build integration. Application components and `registerApp` come from `react-nitro-renderer`. This alpha requires an Apple Silicon Mac, Bun 1.4.2 or newer, and Xcode 27. Apps target iOS 16 or newer.
+Prepare, build, and run React Nitro apps. Application components and `registerApp` come from `react-nitro-renderer`. This alpha requires an Apple Silicon Mac, Bun 1.4.2 or newer, and Xcode 27. Apps target iOS 16 or newer.
 
 ```sh
-bunx create-react-nitro MyApp
+bunx create-react-nitro@latest MyApp
 cd MyApp
 bun run ios --device <simulator-UDID>
 ```
 
-Use `xcrun simctl list devices booted` to find a running simulator. You can also open `.nitro/ios/ReactNitro.xcodeproj` in Xcode, select a simulator, and run the app.
+Use `xcrun simctl list devices booted` to find a running simulator. You can also open `ios/ReactNitro.xcodeproj` in Xcode, select a simulator, and run the app after installing dependencies.
 
 ## App files
 
-- `src/App.tsx` contains your UI.
-- `src/index.tsx` imports `registerApp` from the renderer and calls `registerApp(App)`. The renderer owns runtime and window setup.
-- `app.json` defines the app name and bundle identifier. Optional fields are `displayName`, `entry`, `version`, `buildNumber`, and `developmentTeam`.
+- `src/App.tsx` contains your UI. `src/index.tsx` calls `registerApp(App)`.
+- `ios/` is your permanent Xcode project. Check it into Git. Edit delegates, signing, capabilities, bundle identifiers, versions and targets here. Ordinary app-native Swift code can live alongside `AppDelegate.swift`.
+- `Modules/` contains local Nitro modules with TypeScript specs and Swift implementations.
+- `app.json` selects the JavaScript entry and optional module locations or native build target.
 - `tsconfig.json` extends this package's application configuration.
 
-The native host, Swift packages, Xcode settings, and bundle build phase are generated under `.nitro/`. That directory is disposable and should stay out of version control. Configure the app through `app.json`; changes made inside `.nitro/` are overwritten.
+The CLI creates the initial iOS project once through the starter. Preparation never rewrites `ios/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
+
+Node package resolution locates the framework's exact npm dependencies, including the pinned upstream `nitro-core`. Each wrapper links its source directories to the installed package and supplies a regular `Package.swift` so SwiftPM can resolve sibling dependencies. There are no mirrored native source trees. Unchanged links and manifests stay in place across preparation, including while Xcode is open.
+
+## Local native modules
+
+```sh
+bun run react-nitro module Greeter
+```
+
+This creates a private workspace package in `Modules/Greeter` and installs it as an app dependency:
+
+- `src/Greeter.nitro.ts` declares the JavaScript API and Swift implementation.
+- `ios/HybridGreeter.swift` implements it.
+- `Package.swift` owns its native targets and dependencies.
+- `nitro.json` configures Nitrogen. The scaffold uses only an iOS implementation; Android fields are required metadata in the upstream config schema.
+
+Use it from your app:
+
+```ts
+import { Greeter } from 'app-greeter'
+
+const greeter = new Greeter()
+const message = greeter.getMessage()
+```
+
+`bun install` and `bun run ios` prepare the app. After changing specs or module configuration, run `bun run react-nitro prepare` before building directly in Xcode. The CLI runs the pinned Nitrogen generator when inputs change, links the module's source directories, and generates startup registration. Swift edits compile directly from the module folder. Generated bindings stay in the module's ignored `nitrogen/generated/` directory.
+
+Module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. To use a different location, such as `ios/Modules/Greeter`, move the package, update the app's workspace pattern, and set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
+
+```json
+{
+  "name": "MyApp",
+  "entry": "src/index.tsx",
+  "modules": ["ios/Modules/*"],
+  "ios": {
+    "project": "ios/MyApp.xcodeproj",
+    "scheme": "MyApp",
+    "target": "MyApp"
+  }
+}
+```
+
+All fields except `name` are optional. The defaults are `src/index.tsx`, `Modules/*`, `ios/ReactNitro.xcodeproj` and scheme `ReactNitro`. Set `ios.target` when the scheme builds multiple apps. Launching uses the native target's actual product path and bundle identifier.
 
 ## Upgrade
 
 ```sh
 bun add react-nitro-cli@latest react-nitro-renderer@latest
+bun run react-nitro upgrade
 ```
 
-Update the CLI and renderer together. The app's `postinstall` runs `react-nitro prepare`, which refreshes the generated native integration while preserving your app files. All framework packages use matching exact versions, including the pinned upstream `nitro-core` dependency used for both JavaScript and native code. There are no source symlinks to maintain.
+Update the CLI and renderer together. Postinstall refreshes the package graph and reports pending native migrations. It never replaces the native project. The committed `ios/react-nitro.json` records the adopted native revision; a package version change needs native edits only when that revision changes.
 
-After editing `app.json`, run `bun run react-nitro prepare`, or run `bun run ios` to prepare and build together. To recreate native sources from scratch, use `bun run react-nitro prepare --clean`.
+The starter includes project instructions and a `react-nitro-upgrade` agent skill. Agents that read them check `react-nitro upgrade --json` and follow versioned guides shipped with the installed SDK. This check happens when the agent works on the project, not as a background notification. Apply the native changes, validate the app, then run `bun run react-nitro upgrade --complete` and commit the updated revision record. You can follow the same guides manually.
+
+Apps created before alpha.8 need the [permanent iOS project migration](upgrades/1-permanent-ios.md).
 
 ## Builds
 
 ```sh
 bun run ios --build-only
-bun run ios --build-only --release
 bun run ios --device <simulator-UDID> --release
 bun run typecheck
+bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. Release builds compile it to bytecode with the matching, included Hermes compiler. Building an app does not require CMake, Ninja, Nitrogen, or FFI generation. Xcode compiles the shipped native sources, and SwiftPM resolves the SimdUTF dependency.
+Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. App builds need no CMake, Ninja or framework FFI generation. Local module bindings use the Nitrogen dependency included with the CLI.
 
-Xcode builds generate a native asset catalog for SVG imports. For manual bundles, pass `--asset-catalog <directory>`.
+`prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for SVG imports. For manual bundles, pass `--asset-catalog <directory>`.
 
-This alpha loads the bundled JavaScript file. It does not provide Fast Refresh or Android support yet.
-
-Import components, rendering functions, and `registerApp` from `react-nitro-renderer`. Import navigation from `react-nitro-navigation`. The CLI has no application API exports.
+This alpha loads bundled JavaScript. It does not provide Fast Refresh or Android app generation yet. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.

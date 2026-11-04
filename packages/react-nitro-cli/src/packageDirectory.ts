@@ -1,9 +1,9 @@
 import { createRequire } from 'node:module'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
 
-const require = createRequire(import.meta.url)
-
-export function packageDirectory(name: string): string {
+export function packageDirectory(name: string, from: string): string {
+  const anchor = join(from, 'package.json')
+  const require = createRequire(anchor)
   const manifest = require.resolve(`${name}/package.json`)
   return dirname(manifest)
 }

@@ -1,12 +1,19 @@
-import { cp, mkdir, rm } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { packageDirectory } from './packageDirectory'
+import { linkDirectory, writeChanged } from './files'
 
-export async function prepareNitroCore(directory: string): Promise<void> {
-  const source = packageDirectory('nitro-core')
+export async function prepareNitroCore(options: {
+  directory: string
+  source: string
+  manifest: string | undefined
+}): Promise<void> {
+  const { directory, source, manifest } = options
   const nativeSource = join(source, 'native')
   const destination = join(directory, 'native')
-  await mkdir(directory, { recursive: true })
-  await rm(destination, { recursive: true, force: true })
-  await cp(nativeSource, destination, { recursive: true, dereference: true })
+  await linkDirectory(destination, nativeSource)
+  if (manifest !== undefined) {
+    const contents = await readFile(manifest, 'utf8')
+    const path = join(directory, 'Package.swift')
+    await writeChanged(path, contents)
+  }
 }

@@ -1,6 +1,6 @@
 # Create React Nitro
 
-Create a React Nitro app with a small application template and package-owned native infrastructure.
+Create a React Nitro app with a small application template, a permanent iOS project, and upgradable build tools.
 
 ```sh
 bunx create-react-nitro MyApp

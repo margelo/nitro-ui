@@ -1,6 +1,6 @@
 {
   "name": "react-nitro-bundler",
-  "version": "0.0.1-alpha.7",
+  "version": "0.0.1-alpha.8",
   "dependencies": {
     "react-nitro-hermes": "workspace:*",
     "rolldown": "1.2.9"

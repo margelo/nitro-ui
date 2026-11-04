@@ -12,7 +12,7 @@ React Nitro builds native apps with React. The current alpha supports iOS 16 or 
 
 Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and Yoga bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
 
-`packages/nitro-core/native` is generated from the installed dependency. It is ignored by Git and contains regular files, rather than a symlink. The local `Package.swift` supplies this host's build settings.
+`packages/nitro-core/native` is a source-directory link to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
 
 The root `package.json` defines matching `nitro-core` and `nitrogen` versions in `workspaces.catalog`. Keep both entries on the same exact upstream release. After upgrading, run `bun install` and `bun run specs`. Use `bun run typecheck` to check the libraries and example.
 
@@ -24,7 +24,7 @@ cd MyApp
 bun run ios --device <simulator-UDID>
 ```
 
-The starter imports components and `registerApp` from `react-nitro-renderer`. The `react-nitro-cli` package owns the native host, build scripts, and Xcode project, generated under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
+The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` project. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
 
 ## Alpha releases
 
