@@ -24,6 +24,8 @@ Node package resolution locates the framework's exact npm dependencies, includin
 
 ## Local native modules
 
+Generated apps include a `react-nitro-native-code` agent skill for adding native capabilities and custom views. It routes agents to the [instructions shipped with the CLI](skills/react-nitro-native-code/SKILL.md), including how to adapt a module scaffold into a renderer-native view.
+
 ```sh
 bun run react-nitro module Greeter
 ```
