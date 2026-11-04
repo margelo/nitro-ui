@@ -12,6 +12,7 @@ const moduleSchema = z.object({
   environment: z.literal('bare'),
   cxxNamespace: z.array(identifier).min(1),
   apple: z.object({ moduleName: identifier }),
+  android: z.object({ cxxLibName: identifier }),
 })
 
 export interface NativeModule {
@@ -19,6 +20,7 @@ export interface NativeModule {
   name: string
   wrapper: string
   namespace: string
+  androidLibrary: string
 }
 
 export async function discoverModules(root: string, patterns: string[]): Promise<NativeModule[]> {
@@ -32,6 +34,7 @@ export async function discoverModules(root: string, patterns: string[]): Promise
   sortedPaths.sort()
   const names = new Set<string>()
   const namespaces = new Set<string>()
+  const androidLibraries = new Set<string>()
   const modules: NativeModule[] = []
   for (const path of sortedPaths) {
     const contents: unknown = await Bun.file(path).json()
@@ -45,14 +48,15 @@ export async function discoverModules(root: string, patterns: string[]): Promise
     names.add(wrapper)
     namespaces.add(namespace)
     const directory = resolve(path, '..')
-    const manifest = join(directory, 'Package.swift')
-    if (await Bun.file(manifest).exists() === false) throw new Error(`Missing ${manifest}. Local modules need an iOS Swift package manifest.`)
-    modules.push({ directory: directory, name: name, wrapper: wrapper, namespace: namespace })
+    const androidLibrary = config.android.cxxLibName
+    if (androidLibrary.startsWith('ReactNitro') || androidLibrary === 'NitroModules' || androidLibraries.has(androidLibrary)) throw new Error(`Reserved or duplicate Android library name: ${androidLibrary}`)
+    androidLibraries.add(androidLibrary)
+    modules.push({ directory: directory, name: name, wrapper: wrapper, namespace: namespace, androidLibrary: androidLibrary })
   }
   return modules
 }
 
-export async function prepareModules(options: {
+export async function generateModules(options: {
   root: string
   frameworkDirectory: string
   modules: NativeModule[]
@@ -62,6 +66,8 @@ export async function prepareModules(options: {
   const nitrogen = packageDirectory('nitrogen', frameworkDirectory)
   const nitrogenManifest = join(nitrogen, 'package.json')
   const nitrogenVersion = await readFile(nitrogenManifest, 'utf8')
+  const frameworkManifestPath = join(frameworkDirectory, 'package.json')
+  const frameworkManifest = await readFile(frameworkManifestPath, 'utf8')
   const generator = join(nitrogen, 'bin/nitrogen.js')
   const nitroCore = packageDirectory('nitro-core', frameworkDirectory)
   const coreManifestPath = join(nitroCore, 'package.json')
@@ -77,6 +83,7 @@ export async function prepareModules(options: {
     }
     const hash = createHash('sha256')
     hash.update(nitrogenVersion)
+    hash.update(frameworkManifest)
     const glob = new Bun.Glob('**/*.nitro.ts')
     const specs: string[] = []
     for await (const path of glob.scan({ cwd: module.directory })) {
@@ -100,12 +107,17 @@ export async function prepareModules(options: {
       if (isMissingFile(error) === false) throw error
     }
     const generated = join(module.directory, 'nitrogen/generated')
-    const header = join(generated, 'apple/c++/include', module.name, `${module.name}Autolinking.hpp`)
-    const hasGenerated = await Bun.file(header).exists()
+    const generatedManifest = join(generated, 'hybrid-classes.json')
+    const hasGenerated = await Bun.file(generatedManifest).exists()
     if (clean || previous !== fingerprint || hasGenerated === false) {
       await run([process.execPath, generator, '.', '--out', generated], module.directory)
       await writeChanged(marker, fingerprint)
     }
+  }
+}
+
+export async function linkIOSModules(root: string, modules: NativeModule[]): Promise<void> {
+  for (const module of modules) {
     const wrapper = join(root, '.nitro/native', module.wrapper)
     const manifestPath = join(module.directory, 'Package.swift')
     const manifest = await readFile(manifestPath, 'utf8')

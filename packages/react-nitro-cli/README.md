@@ -1,26 +1,28 @@
 # React Nitro CLI
 
-Prepare, build, and run React Nitro apps. Application components and `registerApp` come from `react-nitro-renderer`. This alpha requires an Apple Silicon Mac, Bun 1.4.2 or newer, and Xcode 27. Apps target iOS 16 or newer.
+Prepare, build, and run React Nitro apps. Application components and `registerApp` come from `react-nitro-renderer`. Package releases currently require an Apple Silicon Mac and Bun. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
 
 ```sh
 bunx create-react-nitro@latest MyApp
 cd MyApp
 bun run ios --device <simulator-UDID>
+bun run android --device <adb-serial>
 ```
 
-Use `xcrun simctl list devices booted` to find a running simulator. You can also open `ios/ReactNitro.xcodeproj` in Xcode, select a simulator, and run the app after installing dependencies.
+Use `xcrun simctl list devices booted` to find a running simulator. You can also open `ios/ReactNitro.xcodeproj` in Xcode, select a simulator, and run the app after installing dependencies. For Android, use `adb devices` to find a connected device or running emulator, or open `android/` in Android Studio.
 
 ## App files
 
 - `src/App.tsx` contains your UI. `src/index.tsx` calls `registerApp(App)`.
 - `ios/` is your permanent Xcode project. Check it into Git. Edit delegates, signing, capabilities, bundle identifiers, versions and targets here. Ordinary app-native Swift code can live alongside `AppDelegate.swift`.
-- `Modules/` contains local Nitro modules with TypeScript specs and Swift implementations.
+- `android/` is your permanent Gradle project. Its Activity, manifest, application ID, signing, variants and dependencies belong to the app. It applies the SDK-owned `com.margelo.reactnitro` Gradle plugin.
+- `Modules/` contains local Nitro modules with TypeScript specs, Swift implementations and Kotlin implementations.
 - `app.json` selects the JavaScript entry and optional module locations or native build target.
 - `tsconfig.json` extends this package's application configuration.
 
-The CLI creates the initial iOS project once through the starter. Preparation never rewrites `ios/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
+The CLI creates the initial native projects once through the starter. Preparation never rewrites `ios/`, `android/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
 
-Node package resolution locates the framework's exact npm dependencies, including the pinned upstream `nitro-core`. Each wrapper links its source directories to the installed package and supplies a regular `Package.swift` so SwiftPM can resolve sibling dependencies. There are no mirrored native source trees. Unchanged links and manifests stay in place across preparation, including while Xcode is open.
+Node package resolution locates the framework's exact npm dependencies, including the pinned upstream `nitro-core`. Each wrapper links its source directories to the installed package and supplies a regular `Package.swift` so SwiftPM can resolve sibling dependencies. There are no mirrored native source trees. Unchanged links and manifests stay in place across preparation, including while Xcode is open. Android Gradle and CMake consume the resolved package paths directly; their generated configuration, registration glue and runtime build output live in `.nitro/android/`. Native source trees are not copied.
 
 ## Local native modules
 
@@ -32,10 +34,10 @@ bun run react-nitro module Greeter
 
 This creates a private workspace package in `Modules/Greeter` and installs it as an app dependency:
 
-- `src/Greeter.nitro.ts` declares the JavaScript API and Swift implementation.
-- `ios/HybridGreeter.swift` implements it.
+- `src/Greeter.nitro.ts` declares the JavaScript API and its platform implementations.
+- `ios/HybridGreeter.swift` and `android/src/main/java/…/HybridGreeter.kt` implement it.
 - `Package.swift` owns its native targets and dependencies.
-- `nitro.json` configures Nitrogen. The scaffold uses only an iOS implementation; Android fields are required metadata in the upstream config schema.
+- `nitro.json` configures Nitrogen. The scaffold includes iOS and Android implementations.
 
 Use it from your app:
 
@@ -46,9 +48,11 @@ const greeter = new Greeter()
 const message = greeter.getMessage()
 ```
 
-`bun install` and `bun run ios` prepare the app. After changing specs or module configuration, run `bun run react-nitro prepare` before building directly in Xcode. The CLI runs the pinned Nitrogen generator when inputs change, links the module's source directories, and generates startup registration. Swift edits compile directly from the module folder. Generated bindings stay in the module's ignored `nitrogen/generated/` directory.
+`bun install`, `bun run ios` and `bun run android` prepare the app. After changing specs or module configuration, run `bun run react-nitro prepare` before building directly in Xcode or Android Studio. The CLI runs the pinned Nitrogen generator when inputs change, links the module's source directories, and generates startup registration. Swift and Kotlin edits compile directly from the module folder. Generated bindings stay in the module's ignored `nitrogen/generated/` directory.
 
-Module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. To use a different location, such as `ios/Modules/Greeter`, move the package, update the app's workspace pattern, and set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
+For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `android/src/main/cpp/` are compiled into the generated module target.
+
+Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. To use a different location, such as `ios/Modules/Greeter`, move the package, update the app's workspace pattern, and set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
 ```json
 {
@@ -72,9 +76,11 @@ bun add react-nitro-cli@latest react-nitro-renderer@latest
 bun run react-nitro upgrade
 ```
 
-Update the CLI and renderer together. Postinstall refreshes the package graph and reports pending native migrations. It never replaces the native project. The committed `ios/react-nitro.json` records the adopted native revision; a package version change needs native edits only when that revision changes.
+Update the CLI and renderer together. Postinstall refreshes the package graph and reports pending native migrations. It never replaces the native project. Committed `ios/react-nitro.json` and `android/react-nitro.json` files record each platform's adopted native revision; a package version change needs native edits only when that revision changes.
 
-The starter includes project instructions and a `react-nitro-upgrade` agent skill. Agents that read them check `react-nitro upgrade --json` and follow versioned guides shipped with the installed SDK. This check happens when the agent works on the project, not as a background notification. Apply the native changes, validate the app, then run `bun run react-nitro upgrade --complete` and commit the updated revision record. You can follow the same guides manually.
+The starter includes project instructions and a `react-nitro-upgrade` agent skill. Agents that read them check `react-nitro upgrade --json` and follow versioned guides shipped with the installed SDK. This check happens when the agent works on the project, not as a background notification. Apply the native changes, validate the app, then run `bun run react-nitro upgrade --complete --platform <ios|android>` and commit the updated revision record. You can follow the same guides manually.
+
+To add Android to an existing app, run `bun run react-nitro init android`, then add `"android": "react-nitro android"` to its scripts. Existing Android projects can follow the [Android integration guide](upgrades/1-permanent-android.md). Each native platform tracks revisions independently; an absent platform does not block upgrades.
 
 Apps created before alpha.8 need the [permanent iOS project migration](upgrades/1-permanent-ios.md).
 
@@ -82,13 +88,18 @@ Apps created before alpha.8 need the [permanent iOS project migration](upgrades/
 
 ```sh
 bun run ios --build-only
+bun run android --build-only --abi arm64-v8a
+bun run android --device <adb-serial>
+bun run android --build-only --release
 bun run ios --device <simulator-UDID> --release
 bun run typecheck
 bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. App builds need no CMake, Ninja or framework FFI generation. Local module bindings use the Nitrogen dependency included with the CLI.
+Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
 
 `prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for image imports. For manual bundles, pass `--asset-catalog <directory>` for iOS or `--android-assets-dir <directory>` for Android image resource packaging.
 
-This alpha loads bundled JavaScript. It does not provide Fast Refresh or Android app generation yet. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.
+This alpha loads bundled JavaScript. It does not provide Fast Refresh yet. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.
+
+Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.

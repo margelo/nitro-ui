@@ -1,8 +1,18 @@
-import { lstat, mkdir, readFile, readlink, rm, symlink, writeFile } from 'node:fs/promises'
+import { lstat, mkdir, readFile, readlink, rm, stat, symlink, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 
 export function isMissingFile(error: unknown): boolean {
   return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+}
+
+export async function directoryExists(path: string): Promise<boolean> {
+  try {
+    const information = await stat(path)
+    return information.isDirectory()
+  } catch (error) {
+    if (isMissingFile(error)) return false
+    throw error
+  }
 }
 
 export async function writeChanged(path: string, contents: string): Promise<void> {

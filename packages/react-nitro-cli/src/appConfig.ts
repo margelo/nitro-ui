@@ -10,6 +10,12 @@ export const appConfigSchema = z.object({
     scheme: z.string().min(1).default('ReactNitro'),
     target: z.string().min(1).optional(),
   }).prefault({}),
+  android: z.object({
+    project: z.string().min(1).default('android'),
+    module: z.string().regex(/^[A-Za-z][A-Za-z0-9_:]*$/).default('app'),
+    debugVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('debug'),
+    releaseVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('release'),
+  }).prefault({}),
 })
 
 export type AppConfig = z.infer<typeof appConfigSchema>

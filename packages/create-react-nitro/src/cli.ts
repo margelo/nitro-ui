@@ -4,6 +4,7 @@ import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { initializeIOS } from 'react-nitro-cli/init-ios'
+import { initializeAndroid } from 'react-nitro-cli/init-android'
 import manifest from '../package.json'
 
 try {
@@ -42,6 +43,7 @@ try {
       scripts: {
         postinstall: 'react-nitro prepare',
         ios: 'react-nitro ios',
+        android: 'react-nitro android',
         typecheck: 'tsc --noEmit',
       },
       dependencies: dependencies,
@@ -60,12 +62,13 @@ try {
     await writeFile(destinationIgnore, ignoreContents)
     await unlink(ignorePath)
     await initializeIOS({ root: directory, bundleIdentifier: `com.example.${packageName}`, displayName: name })
+    await initializeAndroid({ root: directory, applicationId: `com.example.${packageName}`, name: name })
     if (values['no-install'] === false) {
       const child = Bun.spawn(['bun', 'install'], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
       const status = await child.exited
       if (status !== 0) throw new Error(`Dependency installation exited with status ${status}.`)
     }
-    console.log(`Created ${name}.\n\ncd ${destination}\nbun run ios --device <simulator UDID>\n\nOpen ios/ReactNitro.xcodeproj to build in Xcode. Your native code and project settings live in ios/.`)
+    console.log(`Created ${name}.\n\ncd ${destination}\nbun run ios --device <simulator UDID>\n\nOpen ios/ReactNitro.xcodeproj to build in Xcode. Open android/ in Android Studio or run bun run android --device <adb serial>. Your native code and project settings live in ios/ and android/.`)
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)

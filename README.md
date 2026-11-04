@@ -1,6 +1,6 @@
 # React Nitro
 
-React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. An Android example is available in this repository.
+React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. The starter includes permanent iOS and Android projects.
 
 - Nitro Core provides JavaScript and native interoperability.
 - React renders native UIKit and Android views.
@@ -38,13 +38,13 @@ cd MyApp
 bun run ios --device <simulator-UDID>
 ```
 
-The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` project. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
+The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
 
 ## Alpha releases
 
 All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
 
-When an SDK change requires edits to an existing app's native project, increment `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
+When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
 After building and verifying the source changes, pack the release:
 

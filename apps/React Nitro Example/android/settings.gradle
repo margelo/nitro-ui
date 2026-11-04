@@ -1,0 +1,19 @@
+pluginManagement {
+  def nitro = new Properties()
+  file('../.nitro/android/paths.properties').withReader('UTF-8') { nitro.load(it) }
+  includeBuild(new File(nitro.getProperty('cliDirectory'), 'android/gradle-plugin'))
+  repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+  repositories { google(); mavenCentral() }
+}
+rootProject.name = 'ReactNitroExample'
+
+def nitro = new Properties()
+file('../.nitro/android/paths.properties').withReader('UTF-8') { nitro.load(it) }
+include ':app', ':runtime'
+project(':runtime').projectDir = file(nitro.getProperty('runtimeDirectory'))
+gradle.beforeProject { target ->
+  target.ext.reactNitroConfigDirectory = nitro.getProperty('configDirectory')
+}

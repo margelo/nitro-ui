@@ -5,28 +5,47 @@ plugins {
   id("org.jetbrains.kotlin.android")
 }
 
-val repository = projectDir.resolve("../../..")
-val nitroManifest = repository.resolve("node_modules/nitro-core/package.json")
-
-fun readNitroVersion(manifest: File): String {
+val configDirectory = file(extra["reactNitroConfigDirectory"])
+val configurationFile = configDirectory.resolve("packages.json")
+fun readConfiguration(): Map<*, *> {
   val parser = JsonSlurper()
-  val metadata = parser.parse(manifest)
-  check(metadata is Map<*, *>) { "Nitro Core's package manifest must be an object." }
-  val version = metadata["version"]
-  check(version is String) { "Nitro Core's package manifest must contain a version." }
+  val value = parser.parse(configurationFile)
+  check(value is Map<*, *>) { "Run react-nitro prepare to configure Android dependencies." }
+  return value
+}
+val configuration = readConfiguration()
+
+fun packageDirectory(name: String): File {
+  val packages = configuration["packages"]
+  check(packages is Map<*, *>)
+  val path = packages[name]
+  check(path is String) { "Missing native package $name. Run react-nitro prepare." }
+  return file(path)
+}
+
+fun nitroVersion(): String {
+  val version = configuration["nitroVersion"]
+  check(version is String)
   return version
 }
 
-val nitroVersion = readNitroVersion(nitroManifest)
-val packages =
-  listOf(
-    "react-nitro-core",
-    "react-nitro-networking",
-    "react-nitro-renderer",
-    "react-nitro-navigation",
-  )
+fun readModuleDirectories(): List<File> {
+  val modules = configuration["modules"]
+  check(modules is List<*>)
+  return modules.map { module ->
+    check(module is Map<*, *>)
+    val directory = module["directory"]
+    check(directory is String)
+    file(directory)
+  }
+}
+val moduleDirectories = readModuleDirectories()
+val nitroVersion = nitroVersion()
+val hybridPackages = listOf("react-nitro-core", "react-nitro-networking", "react-nitro-renderer", "react-nitro-navigation")
 val abiList = providers.gradleProperty("reactNitroAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")
+val buildDirectory = configDirectory.resolve("runtime-build")
+layout.buildDirectory.set(buildDirectory)
 
 android {
   namespace = "com.margelo.reactnitro.runtime"
@@ -38,7 +57,11 @@ android {
     consumerProguardFiles("consumer-rules.pro")
     externalNativeBuild {
       cmake {
-        arguments += listOf("-DANDROID_STL=c++_shared", "-DREACT_NITRO_CORE_VERSION=$nitroVersion")
+        arguments += listOf(
+          "-DANDROID_STL=c++_shared",
+          "-DREACT_NITRO_CORE_VERSION=$nitroVersion",
+          "-DREACT_NITRO_CONFIG_DIRECTORY=${configDirectory.absolutePath}",
+        )
         targets += "ReactNitroRuntime"
         cppFlags += listOf("-std=c++20")
       }
@@ -52,6 +75,7 @@ android {
     cmake {
       path = file("CMakeLists.txt")
       version = "3.22.1"
+      buildStagingDirectory = configDirectory.resolve("cxx")
     }
   }
   compileOptions {
@@ -59,22 +83,32 @@ android {
     targetCompatibility = JavaVersion.VERSION_17
   }
   sourceSets["main"].java.apply {
-    srcDir(repository.resolve("node_modules/nitro-core/native/android/src/main/java"))
-    srcDir(repository.resolve("packages/react-nitro-hermes/hermes/lib/Platform/Intl/java"))
-    for (name in packages) {
-      srcDir(repository.resolve("packages/$name/android/src/main/java"))
-      srcDir(repository.resolve("packages/$name/nitrogen/generated/android/kotlin"))
+    val nitroCore = packageDirectory("nitro-core")
+    val nitroSources = nitroCore.resolve("native/android/src/main/java")
+    srcDir(nitroSources)
+    val hermes = packageDirectory("react-nitro-hermes")
+    val intlSources = hermes.resolve("hermes/lib/Platform/Intl/java")
+    srcDir(intlSources)
+    for (name in hybridPackages) {
+      val directory = packageDirectory(name)
+      val handwritten = directory.resolve("android/src/main/java")
+      val generated = directory.resolve("nitrogen/generated/android/kotlin")
+      srcDir(handwritten)
+      srcDir(generated)
+    }
+    for (directory in moduleDirectories) {
+      val handwritten = directory.resolve("android/src/main/java")
+      val generated = directory.resolve("nitrogen/generated/android/kotlin")
+      srcDir(handwritten)
+      srcDir(generated)
     }
   }
 }
 
-val buildHermesCompiler by
-  tasks.registering(Exec::class) {
-    workingDir(repository)
-    commandLine("bun", "run", "--cwd", "packages/react-nitro-hermes", "build")
-  }
-
-tasks.configureEach { if (name.startsWith("configureCMake")) dependsOn(buildHermesCompiler) }
+for (directory in moduleDirectories) {
+  val script = directory.resolve("android/build.gradle")
+  if (script.isFile) apply(from = script)
+}
 
 dependencies {
   api("androidx.fragment:fragment-ktx:1.8.9")

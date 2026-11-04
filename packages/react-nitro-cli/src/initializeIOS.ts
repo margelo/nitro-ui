@@ -33,7 +33,7 @@ export async function initializeIOS(options: {
   const plist = await readFile(plistPath, 'utf8')
   const configuredPlist = plist.replace('__DISPLAY_NAME__', escapedName)
   await writeFile(plistPath, configuredPlist)
-  const baseline = { version: nativeProject.version, sdkVersion: manifest.version }
+  const baseline = { version: nativeProject.ios.version, sdkVersion: manifest.version }
   const contents = JSON.stringify(baseline, undefined, 2)
   const baselinePath = join(directory, 'react-nitro.json')
   await writeFile(baselinePath, `${contents}\n`)

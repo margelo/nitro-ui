@@ -46,11 +46,12 @@ export async function createModule(root: string, name: string, install: boolean)
     ignorePaths: ['**/node_modules', '**/.build', '**/.swiftpm'],
   }
   const spec = `
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/${name}'
 
 @iOS({ language: 'swift', implementation: { className: 'Hybrid${name}' } })
+@Android({ language: 'kotlin', implementation: { className: 'Hybrid${name}' } })
 export declare class ${name} extends HybridObject {
   public constructor()
   getMessage(): string
@@ -66,6 +67,17 @@ final class Hybrid${name}: Hybrid${name}Spec {
 }
 `.trim()
   const templatePath = join(frameworkDirectory, 'templates/module/Package.swift')
+  const kotlin = `
+package com.margelo.nitro.app.${lowercaseName}
+
+class Hybrid${name} : Hybrid${name}Spec() {
+  override fun getMessage(): String = "Hello from ${name}"
+
+  companion object : Hybrid${name}Spec.Companion {
+    override fun constructor() = Hybrid${name}()
+  }
+}
+`.trim()
   const template = await readFile(templatePath, 'utf8')
   const swiftManifest = template.replaceAll('__NAME__', name)
   const manifestContents = JSON.stringify(manifest, undefined, 2)
@@ -77,6 +89,7 @@ final class Hybrid${name}: Hybrid${name}Spec {
     { path: `src/${name}.nitro.ts`, contents: spec },
     { path: 'src/index.ts', contents: `export { ${name} } from './${name}.nitro'` },
     { path: `ios/Hybrid${name}.swift`, contents: swift },
+    { path: `android/src/main/java/com/margelo/nitro/app/${lowercaseName}/Hybrid${name}.kt`, contents: kotlin },
     { path: '.gitignore', contents: 'nitrogen/generated/\n.build/\n.swiftpm/' },
   ]
   const sourceDirectory = join(directory, 'src')
@@ -85,6 +98,8 @@ final class Hybrid${name}: Hybrid${name}Spec {
   await mkdir(iosDirectory)
   for (const file of files) {
     const path = join(directory, file.path)
+    const parent = resolve(path, '..')
+    await mkdir(parent, { recursive: true })
     await writeFile(path, `${file.contents}\n`)
   }
   if (appManifest.workspaces.includes('Modules/*') === false) appManifest.workspaces.push('Modules/*')

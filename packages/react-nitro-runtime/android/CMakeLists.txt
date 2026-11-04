@@ -2,11 +2,12 @@ cmake_minimum_required(VERSION 3.22.1)
 project(ReactNitroAndroid LANGUAGES C CXX ASM)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-get_filename_component(REPOSITORY "${CMAKE_CURRENT_SOURCE_DIR}/../../.." ABSOLUTE)
-set(PACKAGES "${REPOSITORY}/packages")
-set(NITRO "${REPOSITORY}/node_modules/nitro-core/native")
+include("${REACT_NITRO_CONFIG_DIRECTORY}/config.cmake")
+set(NITRO "${NITRO_CORE}/native")
 find_package(fbjni REQUIRED CONFIG)
 
+set(HERMES_ENABLE_NAPI OFF CACHE BOOL "" FORCE)
+set(HERMES_ENABLE_TOOLS OFF CACHE BOOL "" FORCE)
 set(HERMES_ENABLE_TEST_SUITE OFF CACHE BOOL "" FORCE)
 set(HERMES_ENABLE_INTL ON CACHE BOOL "" FORCE)
 set(HERMES_ENABLE_DEBUGGER OFF CACHE BOOL "" FORCE)
@@ -15,9 +16,9 @@ set(HERMESVM_ALLOW_JIT 0 CACHE STRING "" FORCE)
 set(HERMES_BUILD_SHARED_JSI ON CACHE BOOL "" FORCE)
 set(HERMES_IS_ANDROID ON CACHE BOOL "" FORCE)
 set(HERMES_SLOW_DEBUG OFF CACHE BOOL "" FORCE)
-set(IMPORT_HOST_COMPILERS "${PACKAGES}/react-nitro-hermes/.build/hermes-cmake/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
-add_subdirectory("${PACKAGES}/react-nitro-hermes/hermes" hermes EXCLUDE_FROM_ALL)
-add_subdirectory("${PACKAGES}/react-nitro-yoga/yoga/yoga" yoga EXCLUDE_FROM_ALL)
+set(IMPORT_HOST_COMPILERS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
+add_subdirectory("${REACT_NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
+add_subdirectory("${REACT_NITRO_YOGA}/yoga/yoga" yoga EXCLUDE_FROM_ALL)
 
 file(GLOB NITRO_SHARED CONFIGURE_DEPENDS "${NITRO}/cpp/src/*.cpp")
 file(GLOB NITRO_ANDROID CONFIGURE_DEPENDS "${NITRO}/android/src/main/cpp/src/*.cpp")
@@ -33,26 +34,26 @@ target_compile_definitions(NitroModules PUBLIC NITRO_JSI_HAS_FAST_UTF16=true)
 target_compile_definitions(NitroModules PUBLIC REACT_NITRO_CORE_VERSION="${REACT_NITRO_CORE_VERSION}")
 target_include_directories(NitroModules PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/include" "${NITRO}/cpp/include" "${NITRO}/android/src/main/cpp" "${NITRO}/android/src/main/cpp/core" "${NITRO}/android/src/main/cpp/utils" "${NITRO}/android/src/main/cpp/threading")
 target_link_libraries(NitroModules PUBLIC jsi fbjni::fbjni android log)
-set(nitro-core_DIR "${PACKAGES}/nitro-core/android")
+set(nitro-core_DIR "${CMAKE_CURRENT_SOURCE_DIR}/cmake/nitro-core")
 
 foreach(MODULE IN ITEMS Core Networking Renderer Navigation)
-  string(TOLOWER "${MODULE}" PACKAGE_SUFFIX)
-  set(GENERATED "${PACKAGES}/react-nitro-${PACKAGE_SUFFIX}/nitrogen/generated")
+  string(TOUPPER "${MODULE}" PACKAGE_NAME)
+  set(GENERATED "${REACT_NITRO_${PACKAGE_NAME}}/nitrogen/generated")
   add_library(ReactNitro${MODULE} STATIC)
   include("${GENERATED}/android/ReactNitro${MODULE}+autolinking.cmake")
   target_include_directories(ReactNitro${MODULE} PUBLIC "${GENERATED}/shared/c++/include" "${GENERATED}/android/c++/include" "${GENERATED}/android/include")
 endforeach()
-include("${PACKAGES}/react-nitro-networking/android/CMakeLists.txt")
+include("${REACT_NITRO_NETWORKING}/android/CMakeLists.txt")
 target_link_libraries(ReactNitroNavigation ReactNitroRenderer)
 
 target_sources(ReactNitroCore PRIVATE
-  "${PACKAGES}/react-nitro-core/android/src/main/cpp/HybridPerformance.cpp"
-  "${PACKAGES}/react-nitro-core/android/src/main/cpp/HybridLogger.cpp"
+  "${REACT_NITRO_CORE}/android/src/main/cpp/HybridPerformance.cpp"
+  "${REACT_NITRO_CORE}/android/src/main/cpp/HybridLogger.cpp"
 )
-target_include_directories(ReactNitroCore PUBLIC "${PACKAGES}/react-nitro-core/android/src/main/cpp/include")
+target_include_directories(ReactNitroCore PUBLIC "${REACT_NITRO_CORE}/android/src/main/cpp/include")
 
-add_library(ReactNitroYoga STATIC "${PACKAGES}/react-nitro-yoga/Generated/yoga.c" "${PACKAGES}/react-nitro-yoga/Sources/ReactNitroYoga/InstallHermesBindings.cpp")
-target_include_directories(ReactNitroYoga PUBLIC "${PACKAGES}/react-nitro-yoga/include" PRIVATE "${PACKAGES}/react-nitro-yoga/Generated" "${PACKAGES}/react-nitro-hermes/hermes/include" "${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config")
+add_library(ReactNitroYoga STATIC "${REACT_NITRO_YOGA}/Generated/yoga.c" "${REACT_NITRO_YOGA}/Sources/ReactNitroYoga/InstallHermesBindings.cpp")
+target_include_directories(ReactNitroYoga PUBLIC "${REACT_NITRO_YOGA}/include" PRIVATE "${REACT_NITRO_YOGA}/Generated" "${REACT_NITRO_HERMES}/hermes/include" "${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config")
 target_compile_definitions(ReactNitroYoga PRIVATE STATIC_HERMES)
 target_compile_options(ReactNitroYoga PRIVATE -fno-strict-aliasing -fno-strict-overflow)
 target_link_libraries(ReactNitroYoga PUBLIC yogacore hermesvm)
@@ -62,11 +63,15 @@ add_library(ReactNitroRuntime SHARED
   src/main/cpp/AndroidRuntime.cpp
   src/main/cpp/AndroidDispatcher.cpp
   src/main/cpp/YogaNode.cpp
-  "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx/MappedFileBuffer.cpp"
+  "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/MappedFileBuffer.cpp"
 )
-target_include_directories(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx" "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx/include" "${PACKAGES}/react-nitro-yoga/yoga")
+target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx" "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/include" "${REACT_NITRO_YOGA}/yoga")
 target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
 
-target_sources(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-renderer/android/src/main/cpp/ImagePixels.cpp")
-target_include_directories(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-renderer/android/src/main/cpp")
+target_sources(ReactNitroRuntime PRIVATE "${REACT_NITRO_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
+target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RENDERER}/android/src/main/cpp")
 target_link_libraries(ReactNitroRuntime PRIVATE jnigraphics)
+
+include("${REACT_NITRO_CONFIG_DIRECTORY}/modules.cmake")
+target_sources(ReactNitroRuntime PRIVATE "${REACT_NITRO_CONFIG_DIRECTORY}/ReactNitroAppOnLoad.cpp")
+target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_CONFIG_DIRECTORY}")

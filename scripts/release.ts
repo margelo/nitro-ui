@@ -17,8 +17,9 @@ const manifestSchema = z.object({
 }).passthrough()
 const rootSchema = z.object({ workspaces: z.object({ catalog: z.record(z.string(), z.string()) }) })
 const root = resolve(import.meta.dir, '..')
-const hermesDirectories = new Set(['API', 'external', 'include', 'lib', 'public'])
-const hermesExternals = new Set(['dragonbox', 'dtoa', 'fast_float', 'llvh', 'zip'])
+const hermesDirectories = new Set(['API', 'external', 'include', 'lib', 'public', 'cmake', 'utils', 'android', 'doc'])
+const hermesExternals = new Set(['CMakeLists.txt', 'dragonbox', 'dtoa', 'fast_float', 'llvh', 'zip'])
+const webSocketDirectories = new Set(['lib', 'include', 'cmake', 'contrib', 'plugins', 'scripts', 'lwsws', 'win32port'])
 const { values } = parseArgs({
   args: process.argv.slice(2),
   options: {
@@ -71,7 +72,7 @@ for (const item of packages) {
   if (native !== undefined) files.push(...native.files)
   switch (manifest.name) {
     case 'react-nitro-cli':
-      files.push('ios', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'tsconfig.json')
+      files.push('ios', 'android', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'tsconfig.json')
       break
     case 'create-react-nitro':
       files.push('template')
@@ -94,13 +95,22 @@ for (const item of packages) {
       dereference: true,
       filter(path) {
         const name = basename(path)
-        if (name === '.git' || name === '.build' || name === 'node_modules' || name === '.swiftpm') return false
+        if (name === '.git' || name === '.build' || name === 'node_modules' || name === '.swiftpm' || name === '.gradle' || name === '.cxx' || name === '.kotlin' || name === 'build') return false
+        if (manifest.name === 'react-nitro-networking' && file === 'third-party') {
+          const relativePath = relative(sourcePath, path)
+          const [dependency, entry] = relativePath.split(sep)
+          if (dependency === 'libwebsockets' && entry !== undefined) {
+            const directory = webSocketDirectories.has(entry)
+            const topLevelFile = entry.includes('.')
+            return directory || topLevelFile || entry === 'LICENSE'
+          }
+        }
         if (manifest.name === 'react-nitro-hermes' && file === 'hermes') {
           const relativePath = relative(sourcePath, path)
           if (relativePath === '') return true
           const [directory, external] = relativePath.split(sep)
           if (directory === undefined) return false
-          if (directory === 'LICENSE' || directory === 'PATENTS') return true
+          if (relativePath === 'CMakeLists.txt' || directory === 'LICENSE' || directory === 'PATENTS') return true
           if (hermesDirectories.has(directory) === false) return false
           if (directory === 'external' && external !== undefined) return hermesExternals.has(external)
         }
