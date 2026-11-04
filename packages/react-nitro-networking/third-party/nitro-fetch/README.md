@@ -1,5 +1,7 @@
-HTTP response buffers are adapted from [react-native-nitro-fetch](https://github.com/margelo/react-native-nitro-fetch/tree/ab4fdd395c182fa5914c33af5cb3746d430877b0), under its MIT license in this directory.
+Native transport code adapted from [react-native-nitro-fetch](https://github.com/margelo/react-native-nitro-fetch/tree/ab4fdd395c182fa5914c33af5cb3746d430877b0), under its MIT license in this directory.
 
-`ResponseBytes.kt` retains upstream's direct Cronet read buffers. The framework preserves header-first responses, lazy body reading, UTF-8 decoding, and independent copies for repeated `arrayBuffer()` calls.
+The Android WebSocket backend uses the same pinned libwebsockets and mbedTLS revisions as upstream. Optional certificate pinning is omitted because this framework exposes no pinning API. Normal TLS certificate and hostname verification remains enabled against the included Mozilla CA bundle. `validateUrl` exposes the parser for synchronous constructor validation. IPv6 is enabled and bracketed IPv6 authorities are parsed and validated to preserve the previous Android API behavior.
 
-The WebSocket prerequisites pin libwebsockets and mbedTLS to the same revisions used by upstream. `cacert.pem` is its unmodified Mozilla CA bundle; native transport code is added in the next PR.
+The HTTP `ResponseBytes.kt` reader is adapted from upstream's `HybridNitroFetchClient.kt`. HTTP uses embedded Cronet 143.7445.0, including its direct callback executor and direct response buffers. The framework retains its header-first response, lazy body reading, UTF-8 decoding, and independent copies for repeated `arrayBuffer()` calls.
+
+The local IPv6 adaptation is tracked upstream in [nitro-fetch#359](https://github.com/margelo/react-native-nitro-fetch/issues/359). Refresh the vendored parser when that fix is released.

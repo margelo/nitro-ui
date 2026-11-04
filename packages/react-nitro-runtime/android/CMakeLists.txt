@@ -42,6 +42,8 @@ foreach(MODULE IN ITEMS Core Networking)
   include("${GENERATED}/android/ReactNitro${MODULE}+autolinking.cmake")
   target_include_directories(ReactNitro${MODULE} PUBLIC "${GENERATED}/shared/c++/include" "${GENERATED}/android/c++/include" "${GENERATED}/android/include")
 endforeach()
+include("${PACKAGES}/react-nitro-networking/android/CMakeLists.txt")
+
 target_sources(ReactNitroCore PRIVATE
   "${PACKAGES}/react-nitro-core/android/src/main/cpp/HybridPerformance.cpp"
   "${PACKAGES}/react-nitro-core/android/src/main/cpp/HybridLogger.cpp"
