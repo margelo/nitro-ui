@@ -1,8 +1,12 @@
-import { iOS, type AnyJSON, type HybridObject } from 'nitro-core'
+import { Android, iOS, type AnyJSON, type HybridObject } from 'nitro-core'
 import type { ResponseType } from '../ResponseType'
 
 export * from '#nitro/Response'
 
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridResponse' },
+})
 @iOS({
   language: 'swift',
   implementation: {
@@ -16,11 +20,11 @@ export declare class Response extends HybridObject {
   readonly status: number
   /** Whether the HTTP status is in the 200–299 range. */
   readonly ok: boolean
-  /** Empty because URLSession does not expose the HTTP reason phrase. */
+  /** Currently empty on both platforms. */
   readonly statusText: string
   /** The final response URL. */
   readonly url: string
-  /** Whether URLSession followed an HTTP redirect. */
+  /** Whether the native client followed an HTTP redirect. */
   readonly redirected: boolean
   /** Native requests currently produce basic responses without browser CORS filtering. */
   readonly type: ResponseType

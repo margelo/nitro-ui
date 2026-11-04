@@ -2,6 +2,12 @@
   "version": 2,
   "classes": {
     "Networking": {
+      "android": {
+        "implementation": {
+          "className": "HybridNetworking"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridNetworking"
@@ -10,6 +16,12 @@
       }
     },
     "Response": {
+      "android": {
+        "implementation": {
+          "className": "HybridResponse"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridResponse"

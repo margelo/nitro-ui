@@ -35,7 +35,7 @@ target_include_directories(NitroModules PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/incl
 target_link_libraries(NitroModules PUBLIC jsi fbjni::fbjni android log)
 set(nitro-core_DIR "${PACKAGES}/nitro-core/android")
 
-foreach(MODULE IN ITEMS Core)
+foreach(MODULE IN ITEMS Core Networking)
   string(TOLOWER "${MODULE}" PACKAGE_SUFFIX)
   set(GENERATED "${PACKAGES}/react-nitro-${PACKAGE_SUFFIX}/nitrogen/generated")
   add_library(ReactNitro${MODULE} STATIC)
@@ -62,4 +62,4 @@ add_library(ReactNitroRuntime SHARED
   "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx/MappedFileBuffer.cpp"
 )
 target_include_directories(ReactNitroRuntime PRIVATE "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx" "${PACKAGES}/react-nitro-runtime/Sources/ReactNitroRuntimeCxx/include" "${PACKAGES}/react-nitro-yoga/yoga")
-target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore NitroModules)
+target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking NitroModules)

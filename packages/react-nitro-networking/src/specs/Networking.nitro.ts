@@ -1,4 +1,4 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Response } from './Response.nitro'
 
 export * from '#nitro/Networking'
@@ -7,6 +7,10 @@ export * from '#nitro/Networking'
  * Provides native networking operations.
  * @see {@link Networking.fetch}
  */
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridNetworking' },
+})
 @iOS({
   language: 'swift',
   implementation: {

@@ -2,12 +2,14 @@
 #include "YogaNode.hpp"
 #include <NitroOnLoad.hpp>
 #include <ReactNitroCore/private/ReactNitroCoreOnLoad.hpp>
+#include <ReactNitroNetworking/private/ReactNitroNetworkingOnLoad.hpp>
 #include <fbjni/fbjni.h>
 
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
   return facebook::jni::initialize(vm, [] {
     margelo::nitro::registerNatives();
     margelo::nitro::core::registerAllNatives();
+    margelo::nitro::networking::registerAllNatives();
     margelo::nitro::renderer::YogaNode::registerNatives();
     margelo::nitro::runtime::AndroidRuntime::registerNatives();
   });

@@ -6,6 +6,7 @@ import com.facebook.jni.HybridData
 import com.facebook.soloader.nativeloader.NativeLoader
 import com.facebook.soloader.nativeloader.SystemDelegate
 import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.networking.HybridNetworking
 
 /** A Hermes runtime confined to Android's main Looper. Close it when its session ends. */
 class JSRuntime(context: Context) : AutoCloseable {
@@ -13,6 +14,7 @@ class JSRuntime(context: Context) : AutoCloseable {
 
   init {
     checkMainThread()
+    HybridNetworking.initialize(context)
     mHybridData = initHybrid()
     updateDisplayScale(context)
     RuntimeResources.setActive(true)

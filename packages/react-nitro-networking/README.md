@@ -57,3 +57,11 @@ or 1 MiB are buffered. Exceeding either limit closes the connection with an erro
 subscription, messages without listeners are discarded. Closing also discards buffered messages.
 
 The current implementation supports Apple platforms through `URLSessionWebSocketTask`.
+
+## Android HTTP
+
+HTTP uses the embedded Cronet engine from [react-native-nitro-fetch](https://github.com/margelo/react-native-nitro-fetch), with HTTP/2, QUIC, Brotli, and a shared 50 MiB disk cache. It does not require Google Play Services. The runtime prewarms the engine with the application context.
+
+Fetch resolves when response headers arrive. Body methods start reading on demand, with Cronet writing into direct buffers. Repeated body reads remain supported; `arrayBuffer()` returns an independent copy each time.
+
+Native transport sources, pinned revisions, and license attribution are documented in [third-party/nitro-fetch](third-party/nitro-fetch/README.md).

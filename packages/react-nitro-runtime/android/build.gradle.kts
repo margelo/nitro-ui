@@ -21,6 +21,7 @@ val nitroVersion = readNitroVersion(nitroManifest)
 val packages =
   listOf(
     "react-nitro-core",
+    "react-nitro-networking",
   )
 val abiList = providers.gradleProperty("reactNitroAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")
@@ -83,6 +84,7 @@ dependencies {
   implementation("com.facebook.yoga:proguard-annotations:1.19.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
   compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+  implementation("org.chromium.net:cronet-embedded:143.7445.0")
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
