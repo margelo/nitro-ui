@@ -25,8 +25,8 @@ export async function initializeAndroid(options: {
   }
   await cp(source, directory, { recursive: true, force: false, errorOnExist: true })
   const files = [
-    'settings.gradle',
-    'app/build.gradle',
+    'settings.gradle.kts',
+    'app/build.gradle.kts',
     'app/src/main/res/values/strings.xml',
     'app/src/main/java/__PACKAGE_PATH__/MainActivity.kt',
   ]
