@@ -11,12 +11,6 @@
   },
   "android": {
     "version": 1,
-    "migrations": [
-      {
-        "version": 1,
-        "file": "upgrades/1-permanent-android.md",
-        "summary": "Use a permanent Android project with SDK Gradle integration and local modules."
-      }
-    ]
+    "migrations": []
   }
 }

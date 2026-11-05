@@ -3,7 +3,7 @@ name: react-nitro-upgrade
 description: Apply pending React Nitro native project migrations after upgrading the framework packages in an app repository.
 ---
 
-Run `bun run react-nitro upgrade --json` from the app root. This is read-only. It reports the installed SDK, the adopted native revisions for each platform, and absolute paths to pending migration guides in `platforms[].migrations`. Absent platforms have no pending migrations. Add Android to an existing app with `bun run react-nitro init android`.
+Run `bun run react-nitro upgrade --json` from the app root. This is read-only. It reports the installed SDK, the adopted native revisions for each platform, and absolute paths to pending migration guides in `platforms[].migrations`. Absent platforms have no pending migrations.
 
 When the status is `pending`, read the returned guides in revision order and apply their changes to the existing native project. `ios/`, `android/` and `Modules/` belong to the app. Preserve custom delegates, Activities, signing, capabilities, targets and native implementations. Use the installed CLI's `ios/` and `android/project/` templates as a reference for targeted changes; never replace an existing native project with the template.
 

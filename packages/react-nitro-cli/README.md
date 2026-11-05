@@ -80,7 +80,7 @@ Update the CLI and renderer together. Postinstall refreshes the package graph an
 
 The starter includes project instructions and a `react-nitro-upgrade` agent skill. Agents that read them check `react-nitro upgrade --json` and follow versioned guides shipped with the installed SDK. This check happens when the agent works on the project, not as a background notification. Apply the native changes, validate the app, then run `bun run react-nitro upgrade --complete --platform <ios|android>` and commit the updated revision record. You can follow the same guides manually.
 
-To add Android to an existing app, run `bun run react-nitro init android`, then add `"android": "react-nitro android"` to its scripts. Existing Android projects can follow the [Android integration guide](upgrades/1-permanent-android.md). Each native platform tracks revisions independently; an absent platform does not block upgrades.
+Each native platform tracks revisions independently; an absent platform does not block upgrades.
 
 Apps created before alpha.8 need the [permanent iOS project migration](upgrades/1-permanent-ios.md).
 
