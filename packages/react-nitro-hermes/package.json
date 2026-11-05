@@ -1,6 +1,6 @@
 {
   "name": "react-nitro-hermes",
-  "version": "0.0.1-alpha.9",
+  "version": "0.0.1-alpha.10",
   "devDependencies": {
     "@types/bun": "^1.4.2"
   },

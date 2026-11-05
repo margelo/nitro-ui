@@ -1,6 +1,6 @@
 {
   "name": "react-nitro-cli",
-  "version": "0.0.1-alpha.9",
+  "version": "0.0.1-alpha.10",
   "dependencies": {
     "react-nitro-bundler": "workspace:*",
     "react-nitro-core": "workspace:*",
