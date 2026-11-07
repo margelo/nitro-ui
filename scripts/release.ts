@@ -85,6 +85,9 @@ for (const item of packages) {
       files.splice(0, 1)
       break
   }
+  const nitroConfig = join(source, 'nitro.json')
+  const hasNitroConfig = await Bun.file(nitroConfig).exists()
+  if (hasNitroConfig) files.push('nitro.json')
   for (const file of files) {
     const sourcePath = join(source, file)
     const destinationPath = join(destination, file)
