@@ -32,10 +32,9 @@ export declare class ImageView extends View {
    * be in-memory.
    * - {@linkcode ImageLoader}: Asynchronously loads an image from the
    * given {@linkcode ImageLoader} into the view when it becomes visible
-   * ({@linkcode ImageLoader.requestImage | requestImage(…)}),
-   * and drops it again when the view becomes invisible
-   * ({@linkcode ImageLoader.dropImage | dropImage(…)}). This is
-   * more efficient and works better for Lists.
+   * using {@linkcode ImageLoader.loadImage | loadImage()}, and clears
+   * the displayed image when the view becomes invisible. Other views
+   * using the same loader are unaffected. This is more efficient for Lists.
    * - `undefined`: Shows no image.
    * @default undefined
    */

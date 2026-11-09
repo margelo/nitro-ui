@@ -5,8 +5,6 @@
 //  Created by Marc Rousavy on 25.07.25.
 //
 
-import Foundation
-import UIKit
 internal import NitroModules
 
 final class HybridImageLoader: HybridImageLoaderSpec {
@@ -14,8 +12,10 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   private let load: LoadFunc
   private let allowCaching: Bool
-  private var cachedResult: (any HybridImageSpec)? = nil
-  private var requestToken = ImageRequestToken()
+  private var cachedPromise: (any Promise<any HybridImageSpec>)?
+  // dispose() advances this so an older load's completion cannot clear
+  // the cached promise of a load started afterward.
+  private var cacheGeneration = 0
 
   init(loadFunc: LoadFunc, allowCaching: Bool = true) throws {
     self.load = loadFunc
@@ -24,50 +24,32 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   }
 
   func dispose() {
-    requestToken = ImageRequestToken()
-    self.cachedResult = nil
+    cachedPromise = nil
+    cacheGeneration += 1
   }
 
   func loadImage() throws -> any Promise<any HybridImageSpec> {
-    if allowCaching, let cachedResult {
-      return .resolved(with: cachedResult)
+    if let cachedPromise {
+      return cachedPromise
     }
-    let token = requestToken
-    let promise = try load.callSync()
-    guard allowCaching else { return promise }
-    return .async { @MainActor [weak self] in
-      let image = try await promise.await()
-      guard let self, self.requestToken === token else { return image }
-      self.cachedResult = image
-      return image
-    }
-  }
 
-  func requestImage(forView view: any HybridImageViewSpec) throws {
-    let imageView = view.view
-    let request = ImageRequestToken()
-    requestToken = request
-    let promise = try loadImage()
-
-    Task { @MainActor [weak self, weak imageView] in
+    let source = try load.callSync()
+    let generation = cacheGeneration
+    let promise: any Promise<any HybridImageSpec> = .async { @MainActor [weak self] in
       do {
-        let image = try await promise.await()
-        guard let self, self.requestToken === request else { return }
-        guard let imageView else { return }
-        imageView.image = image.uiImage
+        let image = try await source.await()
+        if let self, self.cacheGeneration == generation, self.allowCaching == false {
+          self.cachedPromise = nil
+        }
+        return image
       } catch {
-        guard let self, self.requestToken === request else { return }
-        guard imageView != nil else { return }
-        UIErrorHandler.report(error)
+        if let self, self.cacheGeneration == generation {
+          self.cachedPromise = nil
+        }
+        throw error
       }
     }
-  }
-
-  func dropImage(forView view: any HybridImageViewSpec) throws {
-    let imageView = view.view
-    requestToken = ImageRequestToken()
-    imageView.image = nil
+    cachedPromise = promise
+    return promise
   }
 }
-
-private final class ImageRequestToken {}

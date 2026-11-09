@@ -17,8 +17,6 @@ public protocol HybridImageLoaderSpec_protocol: HybridImageLoaderSpec_base, Hybr
 
   // Methods
   func loadImage() throws -> any Promise<(any HybridImageSpec)>
-  func requestImage(forView: (any HybridImageViewSpec)) throws -> Void
-  func dropImage(forView: (any HybridImageViewSpec)) throws -> Void
 
   // Static Properties
 
