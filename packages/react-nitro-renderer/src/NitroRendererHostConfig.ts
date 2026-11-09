@@ -1,4 +1,9 @@
 import createReconciler from "react-reconciler";
+import {
+  unstable_cancelCallback as cancelCallback,
+  unstable_NormalPriority as NormalPriority,
+  unstable_scheduleCallback as scheduleCallback,
+} from "scheduler";
 import type {
   YGNodeRef,
 } from "react-nitro-yoga";
@@ -248,22 +253,23 @@ export function createNitroRenderer(rootView: View) {
     //#endregion
   };
 
-  let isLayoutPending = false;
+  let layoutTask: ReturnType<typeof scheduleCallback> | undefined;
 
   function requestLayout() {
-    if (isLayoutPending) {
+    if (layoutTask !== undefined) {
       return;
     }
-    isLayoutPending = true;
-    queueMicrotask(() => {
-      if (isLayoutPending) {
-        performLayout();
-      }
+    layoutTask = scheduleCallback(NormalPriority, () => {
+      layoutTask = undefined;
+      performLayout();
     });
   }
 
   function performLayout() {
-    isLayoutPending = false;
+    if (layoutTask !== undefined) {
+      cancelCallback(layoutTask);
+      layoutTask = undefined;
+    }
     const start = performance.now();
     const rootViewNode = getViewYogaNode(rootView);
     const { width, height } = rootView.getFrame();
