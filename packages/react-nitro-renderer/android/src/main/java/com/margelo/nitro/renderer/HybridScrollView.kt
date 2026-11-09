@@ -6,6 +6,14 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
     nativeState.bind(this)
   }
 
+  override var followBottom: Boolean
+    get() = false
+    set(value) {
+      if (value) {
+        throw UnsupportedOperationException("followBottom is currently supported on iOS only.")
+      }
+    }
+
   override fun appendChild(child: HybridViewSpec) {
     require(child is HybridScrollViewContent) { "ScrollView only accepts ScrollViewContent." }
     nativeState.appendChild(child)

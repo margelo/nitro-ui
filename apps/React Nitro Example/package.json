@@ -9,6 +9,7 @@
   "dependencies": {
     "react": "^19.3.0",
     "react-nitro-core": "workspace:*",
+    "react-nitro-markdown": "workspace:*",
     "react-nitro-navigation": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "react-nitro-runtime": "workspace:*"

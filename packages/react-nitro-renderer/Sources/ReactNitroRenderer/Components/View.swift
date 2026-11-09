@@ -49,11 +49,9 @@ public extension View {
     return Double(rgba)
   }
 
-  func setBackgroundColor(color: Double) throws {
-    guard let rgba = UInt32(exactly: color) else {
-      throw RuntimeError("Invalid background color \(color): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
-    }
-    view.backgroundColor = UIColor(rgba: rgba)
+  func setBackgroundColor(color: BackgroundColor) throws {
+    let nativeColor = try color.toUIColor()
+    view.backgroundColor = nativeColor
   }
 
   var opacity: Double {

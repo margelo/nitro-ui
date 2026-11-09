@@ -216,9 +216,9 @@ open class HybridViewSpec_cxx {
 
   // Methods
 
-  public final func setBackgroundColor(color: Double) -> bridge.Result_void {
+  public final func setBackgroundColor(color: BackgroundColor_cxx) -> bridge.Result_void {
     do {
-      try __implementation.setBackgroundColor(color: color)
+      try __implementation.setBackgroundColor(color: color.value)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

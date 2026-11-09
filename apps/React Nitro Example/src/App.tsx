@@ -19,6 +19,7 @@ import {
 } from 'react-nitro-navigation';
 import { ImagesScreen } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
+import { MarkdownDemoScreen } from './markdown/MarkdownDemoScreen';
 
 type Routes = {
   Home: undefined
@@ -26,6 +27,7 @@ type Routes = {
   Spring: undefined
   TextInput: undefined
   Images: undefined
+  Markdown: undefined
 }
 
 const Stack = createStackNavigator<Routes>();
@@ -164,6 +166,7 @@ function HomeScreen() {
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
+          <Item text="Streaming Markdown" onTap={() => navigation.push('Markdown')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -179,6 +182,7 @@ export function App() {
         <Stack.Screen name="Images" component={ImagesScreen} />
         <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
         <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
+        <Stack.Screen name="Markdown" component={MarkdownDemoScreen} options={{ title: 'Streaming Markdown' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );

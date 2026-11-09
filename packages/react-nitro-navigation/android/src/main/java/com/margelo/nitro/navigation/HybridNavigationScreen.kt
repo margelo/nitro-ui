@@ -21,7 +21,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   init {
     nativeState.bind(this)
     val backgroundColor = 0xffffffff.toDouble()
-    nativeState.setBackgroundColor(backgroundColor)
+    val color = BackgroundColor.First(backgroundColor)
+    nativeState.setBackgroundColor(color)
   }
 
   override fun setFrame(frame: Frame) {

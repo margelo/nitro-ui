@@ -26,12 +26,12 @@ final class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewCont
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
   func setFrame(frame: Frame) throws {
-    guard let parent, let scrollView = parent.view as? UIScrollView else {
+    guard let parent, let scrollView = parent.view as? NativeScrollView else {
       throw RuntimeError("<ScrollViewContent> must be the direct and only child of <ScrollView>!")
     }
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
     view.center = CGPoint(x: frame.x + frame.width / 2,
                           y: frame.y + frame.height / 2)
-    scrollView.contentSize = view.bounds.size
+    scrollView.updateContentSize(view.bounds.size)
   }
 }

@@ -71,6 +71,8 @@
 #include <ReactNitroRenderer/private/CornerCurve-Swift.hpp>
 #include <ReactNitroRenderer/private/Point3D-Swift.hpp>
 #include <ReactNitroRenderer/private/Frame-Swift.hpp>
+#include <ReactNitroRenderer/private/DynamicColor-Swift.hpp>
+#include <ReactNitroRenderer/private/BackgroundColor-Swift.hpp>
 #include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
 #include <ReactNitroRenderer/private/Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_-Swift.hpp>
 #include <ReactNitroRenderer/private/ResizeMode-Swift.hpp>

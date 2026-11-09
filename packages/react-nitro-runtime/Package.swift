@@ -16,6 +16,7 @@ let package = Package(
         .package(path: "../react-nitro-networking"),
         .package(path: "../react-nitro-renderer"),
         .package(path: "../react-nitro-navigation"),
+        .package(path: "../react-nitro-markdown"),
     ],
     targets: [
         .target(
@@ -28,6 +29,7 @@ let package = Package(
                 .product(name: "ReactNitroNetworking", package: "react-nitro-networking"),
                 .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
                 .product(name: "ReactNitroNavigation", package: "react-nitro-navigation"),
+                .product(name: "ReactNitroMarkdown", package: "react-nitro-markdown"),
             ],
             cxxSettings: [
                 .define("DEBUG", .when(configuration: .debug)),

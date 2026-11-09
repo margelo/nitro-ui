@@ -20,6 +20,8 @@
 #include <ReactNitroRenderer/private/JPoint3D.hpp>
 #include <ReactNitroRenderer/private/JFrame.hpp>
 #include <ReactNitroRenderer/private/JHybridAnimatorSpec.hpp>
+#include <ReactNitroRenderer/private/JBackgroundColor.hpp>
+#include <ReactNitroRenderer/private/JDynamicColor.hpp>
 #include <ReactNitroRenderer/private/JHybridGestureRecognizerSpec.hpp>
 #include <ReactNitroRenderer/private/JAnimationCurve.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
@@ -186,8 +188,8 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
-  void JHybridViewSpec::setBackgroundColor(jdouble color) {
-    static const auto __method = CxxPart::getClass()->getMethod<void(jdouble /* color */)>("setBackgroundColor");
+  void JHybridViewSpec::setBackgroundColor(const jni::local_ref<JBackgroundColor>& color) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JBackgroundColor> /* color */)>("setBackgroundColor");
     __method(_javaPart, color);
   }
   void JHybridViewSpec::setBorderColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {

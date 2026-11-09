@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "classes": {
+    "MarkdownProcessor": {
+      "apple": {
+        "implementation": {
+          "className": "HybridMarkdownProcessor",
+          "include": "<ReactNitroMarkdown/HybridMarkdownProcessor.hpp>"
+        },
+        "language": "c++"
+      }
+    },
+    "MarkdownView": {
+      "apple": {
+        "implementation": {
+          "className": "HybridMarkdownView"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

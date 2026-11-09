@@ -74,10 +74,14 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
   override val backgroundColor
     get() = backgroundColorValue
 
-  override fun setBackgroundColor(color: Double) {
+  override fun setBackgroundColor(color: BackgroundColor) {
+    val value = when (color) {
+      is BackgroundColor.First -> color.value
+      is BackgroundColor.Second -> throw UnsupportedOperationException("Dynamic background colors are currently supported on iOS only.")
+    }
     HybridAnimator.record(this)
-    val argb = colorToArgb(color)
-    backgroundColorValue = color
+    val argb = colorToArgb(value)
+    backgroundColorValue = value
     background.setColor(argb)
   }
 

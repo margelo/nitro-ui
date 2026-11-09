@@ -4,12 +4,26 @@ import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { ViewProps } from "./View";
 
-export interface ScrollViewProps extends ViewProps {}
+/** Props for {@linkcode ScrollView}. */
+export interface ScrollViewProps extends ViewProps {
+  /**
+   * Smoothly follows the bottom as content grows or the viewport changes size.
+   * Dragging pauses following. Releasing within 44 points of the bottom resumes it.
+   * Enabling this scrolls to the bottom. Respects Reduce Motion.
+   * @default false
+   */
+  followBottom?: boolean;
+}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",
   () => new ScrollViewHybrid(),
-  { ...viewPropsSetters },
+  {
+    ...viewPropsSetters,
+    followBottom: (view, value) => {
+      view.followBottom = value ?? false;
+    },
+  },
 );
 
 const defaultLayout: YogaStyleProps = {

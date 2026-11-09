@@ -19,6 +19,7 @@
 #include <ReactNitroNetworking/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRenderer/ReactNitroRendererAutolinking.hpp>
 #include <ReactNitroNavigation/ReactNitroNavigationAutolinking.hpp>
+#include <ReactNitroMarkdown/ReactNitroMarkdownAutolinking.hpp>
 
 namespace margelo::nitro::runtime {
 
@@ -51,6 +52,7 @@ JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_
       nitro::networking::registerHybridClasses();
       nitro::renderer::registerHybridClasses();
       nitro::navigation::registerHybridClasses();
+      nitro::markdown::registerHybridClasses();
     });
   } catch (...) {
     _dispatcher->invalidate();

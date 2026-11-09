@@ -70,6 +70,10 @@ namespace ReactNitroRenderer { class CornerCurve; }
 namespace ReactNitroRenderer { class Point3D; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace ReactNitroRenderer { class Frame; }
+// Forward declaration of `DynamicColor` to properly resolve imports.
+namespace ReactNitroRenderer { class DynamicColor; }
+// Forward declaration of `BackgroundColor_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class BackgroundColor_cxx; }
 // Forward declaration of `AnimationCurve` to properly resolve imports.
 namespace ReactNitroRenderer { class AnimationCurve; }
 // Forward declaration of `Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx` to properly resolve imports.

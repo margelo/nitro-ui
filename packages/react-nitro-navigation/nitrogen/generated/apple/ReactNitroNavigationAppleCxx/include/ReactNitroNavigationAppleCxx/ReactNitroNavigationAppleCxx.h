@@ -30,6 +30,10 @@ namespace ReactNitroRenderer { class Point3D; }
 namespace ReactNitroRenderer { class Frame; }
 // Forward declaration of `HybridAnimatorSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridAnimatorSpec_cxx; }
+// Forward declaration of `DynamicColor` to properly resolve imports.
+namespace ReactNitroRenderer { class DynamicColor; }
+// Forward declaration of `BackgroundColor_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class BackgroundColor_cxx; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridGestureRecognizerSpec_cxx; }
 // Forward declaration of `AnimationCurve` to properly resolve imports.

@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    bool getFollowBottom();
+    void setFollowBottom(bool followBottom);
     // Methods
     // Constructor
     static ::ReactNitroRenderer::HybridScrollViewSpec_cxx constructor();

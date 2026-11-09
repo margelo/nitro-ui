@@ -5,6 +5,7 @@ import type { GestureRecognizer } from './Gestures/GestureRecognizer.nitro'
 import type { AnimationCurve } from './Animations/AnimationCurve'
 import type { Animator } from './Animations/Animator.nitro'
 import type { EdgeInsets } from './EdgeInsets'
+import type { BackgroundColor } from './BackgroundColor'
 
 export * from '#nitro/View'
 
@@ -50,16 +51,17 @@ export declare class View extends HybridObject {
   readonly yogaNodePtr: number
 
   /**
-   * The background color as an unsigned 32-bit `0xRRGGBBAA` sRGB number.
-   * Returns `0x00000000` when unset or the native color cannot be represented as RGB.
+   * The background resolved for this view's current appearance as a `0xRRGGBBAA` sRGB number.
+   * Returns undefined when unset or the native color cannot be represented as RGB.
    */
   readonly backgroundColor?: number
-   /**
-   * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).
-   * For example, `0xff0000ff` is opaque red and `0x00000000` is transparent.
-   * @throws If color is not a finite integer between `0` and `0xffffffff`.
+  /**
+   * Sets a fixed color or a light/dark pair that updates natively with the view's appearance.
+   * Each color is an unsigned 32-bit `0xRRGGBBAA` sRGB value, with alpha last.
+   * @throws If any color is not a finite integer between `0` and `0xffffffff`.
+   * @see {@linkcode BackgroundColor}
    */
-  setBackgroundColor(color: number): void
+  setBackgroundColor(color: BackgroundColor): void
 
   /**
    * The opacity of the view and its children, from 0 (transparent) to 1 (opaque).

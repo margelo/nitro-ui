@@ -1,0 +1,27 @@
+{
+  "name": "react-nitro-markdown",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "scripts": {
+    "build": "bun scripts/build-worker.ts",
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "dependencies": {
+    "marked": "18.0.11",
+    "nitro-core": "catalog:",
+    "react": "^19.3.0",
+    "react-nitro-renderer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "nitrogen": "catalog:",
+    "react-nitro-runtime": "workspace:*"
+  }
+}

@@ -36,6 +36,8 @@
 #include <ReactNitroRenderer/private/Point3D-Swift.hpp>
 #include <ReactNitroRenderer/private/Frame-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/DynamicColor-Swift.hpp>
+#include <ReactNitroRenderer/private/BackgroundColor-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
 #include <NitroModules/Callback.hpp>

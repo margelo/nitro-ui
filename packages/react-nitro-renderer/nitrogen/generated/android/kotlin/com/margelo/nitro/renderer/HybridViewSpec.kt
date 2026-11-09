@@ -94,7 +94,7 @@ abstract class HybridViewSpec: HybridObject() {
   // Methods
   @DoNotStrip
   @Keep
-  abstract fun setBackgroundColor(color: Double): Unit
+  abstract fun setBackgroundColor(color: BackgroundColor): Unit
 
   @DoNotStrip
   @Keep

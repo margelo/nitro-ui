@@ -133,6 +133,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getFollowBottom() -> Bool {
+    let value = __implementation.followBottom
+    return value
+  }
+
+  public final func setFollowBottom(followBottom: Bool) -> Void {
+    __implementation.followBottom = followBottom
+  }
+
   // Methods
 
   // Constructor

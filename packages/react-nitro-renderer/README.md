@@ -70,6 +70,38 @@ when the view must be fully transparent.
 Public reports describe [zero-scale transform interpolation failures](https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale)
 and [immediate disappearance when animating to zero](https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view).
 
+## Appearance-specific backgrounds
+
+Use a fixed `0xRRGGBBAA` color or a light/dark pair for `style.backgroundColor`:
+
+```tsx
+<View style={{ backgroundColor: { light: 0xffffffff, dark: 0x1c1e24ff } }} />
+```
+
+The native view selects the color for its current appearance and updates it when
+the appearance changes. No JavaScript subscription is needed. Native view refs
+accept the same values through `setBackgroundColor`; `backgroundColor` returns
+the currently resolved color. Light/dark pairs are currently supported on iOS;
+fixed colors are supported on both platforms. Both values in a pair must be
+valid unsigned 32-bit integers. The streaming Markdown demo uses these pairs for its surfaces,
+with system-adaptive text and navigation colors.
+
+## Following new content
+
+Use `followBottom` for a chat or log that grows over time:
+
+```tsx
+<ScrollView followBottom>
+  <ScrollViewContent>{messages}</ScrollViewContent>
+</ScrollView>
+```
+
+The view scrolls smoothly as content grows. Dragging pauses following so earlier
+content stays readable. Releasing within 44 points of the bottom resumes it.
+Enabling the prop scrolls to the bottom; omitting it leaves scrolling manual.
+Reduce Motion disables the scroll animation.
+This behavior is currently supported on iOS.
+
 ## Bundled images
 
 Import an SVG, PNG, JPG, or JPEG from JavaScript and pass it directly to `Image`:

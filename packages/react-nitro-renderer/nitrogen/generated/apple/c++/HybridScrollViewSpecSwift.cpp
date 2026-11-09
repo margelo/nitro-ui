@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  bool HybridScrollViewSpecSwift::getFollowBottom() {
+    return _swiftPart.getFollowBottom();
+  }
+
+  void HybridScrollViewSpecSwift::setFollowBottom(bool followBottom) {
+    return _swiftPart.setFollowBottom(followBottom);
+  }
+
   // Methods
 
   // Constructor
@@ -32,6 +40,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("followBottom", &HybridScrollViewSpecSwift::getFollowBottom, &HybridScrollViewSpecSwift::setFollowBottom);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });
     return hybridClass;
