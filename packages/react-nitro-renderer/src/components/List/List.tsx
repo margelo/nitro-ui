@@ -1,0 +1,186 @@
+import { useCallback, useContext, useState, type ReactNode } from 'react'
+import { RendererContext } from '../../contexts/RendererContext'
+import { RootLayoutContext } from '../../contexts/RootLayoutContext'
+import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
+import type { ReactRoot } from '../../types/ReactRoot'
+import type { ViewProps } from '../View'
+import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
+import { ListHost } from './ListHost'
+
+type CellSlot<Types> = {
+  id: number
+  entry: ListDataSourceEntry<Types>
+  index: number
+  container: ReactRoot
+  requestLayout: () => void
+}
+
+/** Renderers for {@linkcode List}. Component state belongs to the recycled cell. */
+export type ListRenderers<Types> = {
+  [Type in keyof Types & string]: (info: { item: ListItem<Types, Type>; index: number }) => ReactNode
+}
+
+/** Props for a vertical, self-sizing native {@linkcode List}. */
+export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
+  /**
+   * Borrowed by the list. Unmounting unsubscribes without releasing the source.
+   * Changing its identity resets the scroll position and cell state.
+   */
+  dataSource: ListDataSource<Types>
+  /** Renders each item type using its corresponding payload type. */
+  renderers: ListRenderers<Types>
+}
+
+function renderItem<Types, Type extends keyof Types & string>(
+  renderers: ListRenderers<Types>,
+  item: ListItem<Types, Type>,
+  index: number,
+) {
+  const render = renderers[item.type]
+  return render({ item: item, index: index })
+}
+
+/** A recycling native list driven by stable, typed data-source snapshots. */
+export function List<Types>(props: ListProps<Types>) {
+  const [instance, setInstance] = useState(() => ({ dataSource: props.dataSource, key: 0 }))
+  if (instance.dataSource !== props.dataSource) {
+    setInstance({ dataSource: props.dataSource, key: instance.key + 1 })
+  }
+  return <ListInstance {...props} key={instance.key} />
+}
+
+function ListInstance<Types>(props: ListProps<Types>) {
+  const { dataSource, renderers, layout, ...viewProps } = props
+  const contextRenderer = useContext(RendererContext)
+  if (contextRenderer === undefined) {
+    throw new Error('List must be used inside a React Nitro root.')
+  }
+  const renderer = contextRenderer
+  const [slots] = useState(() => {
+    return new Map<number, CellSlot<Types>>()
+  })
+  const [, setRevision] = useState(0)
+
+  const attachList = useCallback((view: ListView | null) => {
+    if (view === null) {
+      return
+    }
+    const list = view
+    let connected = true
+    let applying = false
+    let appliedEntries: readonly ListDataSourceEntry<Types>[] = []
+    let pending: ListDataSourceSnapshot<Types> | undefined
+
+    function apply(snapshot: ListDataSourceSnapshot<Types>) {
+      if (applying) {
+        pending = snapshot
+        return
+      }
+      applying = true
+      // UIKit can ask for outgoing cells while an animated snapshot is applying.
+      const entries = new Map<string, ListDataSourceEntry<Types>>()
+      for (const entry of appliedEntries) {
+        entries.set(entry.id, entry)
+      }
+      const descriptors: ListItemDescriptor[] = []
+      for (const entry of snapshot.entries) {
+        entries.set(entry.id, entry)
+        descriptors.push({
+          id: entry.id,
+          type: entry.item.type,
+          version: entry.version,
+          width: entry.item.width,
+          height: entry.item.height,
+        })
+      }
+      list.applySnapshot(descriptors, snapshot.animated, (cellId, content, itemId, index) => {
+        if (connected === false) {
+          return
+        }
+        const entry = entries.get(itemId)
+        if (entry === undefined) {
+          throw new Error(`Native List requested an item outside its snapshot: ${itemId}`)
+        }
+        renderer.flushSync(() => {
+          const existing = slots.get(cellId)
+          if (existing === undefined) {
+            const container: ReactRoot = { rootView: content }
+            const slot: CellSlot<Types> = {
+              id: cellId,
+              entry: entry,
+              index: index,
+              container: container,
+              requestLayout: () => renderer.requestPortalLayout(container),
+            }
+            slots.set(cellId, slot)
+          } else {
+            existing.entry = entry
+            existing.index = index
+          }
+          setRevision((revision) => revision + 1)
+        })
+      }, () => {
+        if (connected === false) {
+          return
+        }
+        appliedEntries = snapshot.entries
+        const retainedIds = new Set<string>()
+        for (const entry of appliedEntries) {
+          retainedIds.add(entry.id)
+        }
+        for (const id of entries.keys()) {
+          if (retainedIds.has(id) === false) {
+            entries.delete(id)
+          }
+        }
+        for (const [cellId, slot] of slots) {
+          if (retainedIds.has(slot.entry.id) === false) {
+            slots.delete(cellId)
+          }
+        }
+        setRevision((revision) => revision + 1)
+        applying = false
+        const next = pending
+        pending = undefined
+        if (next !== undefined) {
+          apply(next)
+        }
+      })
+    }
+
+    const unsubscribe = dataSource.subscribe(apply)
+    const snapshot = dataSource.getSnapshot()
+    apply(snapshot)
+    return () => {
+      connected = false
+      unsubscribe()
+      pending = undefined
+      list.clearDataSource()
+      slots.clear()
+    }
+  }, [dataSource, renderer, slots])
+
+  const portals = []
+  for (const slot of slots.values()) {
+    const element = renderItem(renderers, slot.entry.item, slot.index)
+    const content = (
+      <RootLayoutContext.Provider value={slot.requestLayout}>
+        {element}
+      </RootLayoutContext.Provider>
+    )
+    const key = slot.id.toString()
+    const portal = renderer.createPortal(content, slot.container, key)
+    portals.push(portal)
+  }
+
+  return (
+    <>
+      <ListHost
+        {...viewProps}
+        ref={attachList}
+        layout={{ flex: 1, overflow: 'hidden', ...layout }}
+      />
+      {portals}
+    </>
+  )
+}

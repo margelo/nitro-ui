@@ -19,12 +19,14 @@ import {
 } from 'react-nitro-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
+import { ListScreen } from './ListScreen';
 
 type Routes = {
   Home: undefined
   Animations: undefined
   Spring: undefined
   TextInput: undefined
+  List: undefined
 } & ImageRoutes
 
 const Stack = createStackNavigator<Routes>();
@@ -163,6 +165,7 @@ function HomeScreen() {
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
+          <Item text="Native List" onTap={() => navigation.push('List')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -184,6 +187,7 @@ export function App() {
           />
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
+          <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
         </Stack.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>

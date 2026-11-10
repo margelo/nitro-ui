@@ -115,6 +115,7 @@ dependencies {
   implementation("androidx.annotation:annotation:1.9.1")
   implementation("androidx.dynamicanimation:dynamicanimation:1.1.0")
   implementation("androidx.exifinterface:exifinterface:1.4.2")
+  implementation("androidx.recyclerview:recyclerview:1.4.0")
   implementation("androidx.transition:transition:1.7.0")
   implementation("com.facebook.fbjni:fbjni:0.7.0")
   implementation("com.facebook.soloader:nativeloader:0.10.5")

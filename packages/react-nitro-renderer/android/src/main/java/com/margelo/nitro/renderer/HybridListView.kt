@@ -1,0 +1,299 @@
+package com.margelo.nitro.renderer
+
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import androidx.recyclerview.widget.DefaultItemAnimator
+import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.callSync
+import com.margelo.nitro.core.createMainHandler
+import kotlin.math.roundToInt
+
+class HybridListView private constructor(
+  private val shell: ListViewShell,
+  override val nativeState: ViewState,
+) : HybridListViewSpec(), NativeView, ViewOperations by nativeState, AutoCloseable {
+  private val recyclerView = RecyclerView(shell.context)
+  private val adapter = CellAdapter()
+  private val itemAnimator = DefaultItemAnimator()
+  private val handler = createMainHandler()
+  private var cellRenderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>? = null
+  private var items = emptyList<CellItem>()
+  private var pendingSnapshot: PendingSnapshot? = null
+  private var snapshotCompletion: Callback<() -> Unit>? = null
+  private var snapshotGeneration = 0L
+  private var appliedFrame: Frame? = null
+  private var appliedWidth = 0
+  private var isApplyScheduled = false
+  private var isApplying = false
+  private var needsClearDataSource = false
+  private var isClosed = false
+  private var nextCellId = 0
+  private var nextItemId = 0L
+  private val viewTypes = mutableMapOf<String, Int>()
+  private val applyUpdate = Runnable { applyPendingUpdates() }
+
+  init {
+    nativeState.bind(this)
+    RuntimeResources.register(this)
+    recyclerView.layoutManager = LinearLayoutManager(shell.context)
+    itemAnimator.supportsChangeAnimations = false
+    recyclerView.itemAnimator = null
+    adapter.setHasStableIds(true)
+    recyclerView.adapter = adapter
+    shell.addView(recyclerView)
+    shell.onLayoutRequested = {
+      if (isApplying == false) scheduleApply()
+    }
+  }
+
+  override fun applySnapshot(
+    items: Array<ListItemDescriptor>,
+    animated: Boolean,
+    renderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>,
+    onApplied: Callback<() -> Unit>,
+  ) {
+    check(pendingSnapshot == null && snapshotCompletion == null) {
+      "List snapshots must be applied serially."
+    }
+    pendingSnapshot = PendingSnapshot(items, animated, renderer, onApplied)
+    scheduleApply()
+  }
+
+  override fun clearDataSource() {
+    snapshotGeneration += 1
+    pendingSnapshot = null
+    snapshotCompletion = null
+    cellRenderer = null
+    needsClearDataSource = true
+    scheduleApply()
+  }
+
+  override fun getFrame(): Frame = nativeState.layoutFrame
+
+  override fun setFrame(frame: Frame) {
+    if (nativeState.layoutFrame == frame) return
+    nativeState.layoutFrame = frame
+    scheduleApply()
+  }
+
+  private fun scheduleApply() {
+    if (isApplyScheduled) return
+    isApplyScheduled = true
+    handler.post(applyUpdate)
+  }
+
+  private fun applyPendingUpdates() {
+    isApplyScheduled = false
+    isApplying = true
+    try {
+      if (needsClearDataSource) clearNativeDataSource()
+      if (isClosed) return
+      val frame = nativeState.layoutFrame
+      if (appliedFrame != frame) {
+        appliedFrame = frame
+        nativeState.setFrame(frame)
+      }
+      val width = shell.width
+      val widthChanged = appliedWidth != width
+      appliedWidth = width
+      val snapshot = pendingSnapshot
+      pendingSnapshot = null
+      if (snapshot != null) applySnapshotUpdate(snapshot)
+      val generation = snapshotGeneration
+      if (widthChanged) adapter.notifyItemRangeChanged(0, items.size)
+      val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
+      val heightSpec = View.MeasureSpec.makeMeasureSpec(shell.height, View.MeasureSpec.EXACTLY)
+      recyclerView.measure(widthSpec, heightSpec)
+      recyclerView.layout(0, 0, width, shell.height)
+      if (snapshot != null) {
+        val animator = recyclerView.itemAnimator
+        if (animator == null) {
+          completeSnapshot(generation)
+        } else {
+          animator.isRunning { completeSnapshot(generation) }
+        }
+      }
+    } finally {
+      isApplying = false
+    }
+  }
+
+  private fun clearNativeDataSource() {
+    needsClearDataSource = false
+    recyclerView.stopScroll()
+    recyclerView.itemAnimator?.endAnimations()
+    val previousCount = items.size
+    items = emptyList()
+    if (isClosed) {
+      recyclerView.adapter = null
+    } else {
+      adapter.notifyItemRangeRemoved(0, previousCount)
+    }
+  }
+
+  private fun applySnapshotUpdate(snapshot: PendingSnapshot) {
+    snapshotGeneration += 1
+    val previous = items
+    val previousById = previous.associateBy { it.descriptor.id }
+    val next = snapshot.items.map { descriptor ->
+      val previousItem = previousById[descriptor.id]
+      val stableId = previousItem?.stableId ?: nextItemId++
+      val viewType = viewTypes.getOrPut(descriptor.type) { viewTypes.size }
+      CellItem(descriptor, stableId, viewType)
+    }
+    val difference = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+      override fun getOldListSize(): Int = previous.size
+      override fun getNewListSize(): Int = next.size
+
+      override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+        return previous[oldItemPosition].descriptor.id == next[newItemPosition].descriptor.id
+      }
+
+      override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+        val oldItem = previous[oldItemPosition].descriptor
+        val newItem = next[newItemPosition].descriptor
+        return oldItem.version == newItem.version && oldItemPosition == newItemPosition
+      }
+    })
+    recyclerView.itemAnimator?.endAnimations()
+    if (snapshot.animated) {
+      recyclerView.itemAnimator = itemAnimator
+    } else {
+      recyclerView.itemAnimator = null
+    }
+    items = next
+    cellRenderer = snapshot.renderer
+    snapshotCompletion = snapshot.onApplied
+    difference.dispatchUpdatesTo(adapter)
+  }
+
+  private fun completeSnapshot(generation: Long) {
+    if (snapshotGeneration != generation) return
+    val completion = snapshotCompletion
+    snapshotCompletion = null
+    completion?.callSync()
+  }
+
+  override fun close() {
+    if (isClosed) return
+    isClosed = true
+    shell.onLayoutRequested = null
+    clearDataSource()
+    RuntimeResources.unregister(this)
+  }
+
+  override fun dispose() {
+    close()
+    super.dispose()
+  }
+
+  private inner class CellAdapter : RecyclerView.Adapter<CellHolder>() {
+    override fun getItemCount(): Int = items.size
+
+    override fun getItemId(position: Int): Long = items[position].stableId
+
+    override fun getItemViewType(position: Int): Int = items[position].viewType
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CellHolder {
+      val content = NitroViewGroup(parent.context)
+      val state = ViewState(content)
+      val container = HybridView(state)
+      val view = CellView(parent.context, state)
+      val parameters =
+        RecyclerView.LayoutParams(
+          ViewGroup.LayoutParams.MATCH_PARENT,
+          ViewGroup.LayoutParams.WRAP_CONTENT,
+        )
+      view.layoutParams = parameters
+      val cellId = nextCellId++
+      return CellHolder(view, container, cellId)
+    }
+
+    override fun onBindViewHolder(holder: CellHolder, position: Int) {
+      val renderer = cellRenderer ?: return
+      val descriptor = items[position].descriptor
+      val cellId = holder.cellId.toDouble()
+      val index = position.toDouble()
+      val width = descriptor.width ?: appliedWidth / nativeState.density.toDouble()
+      val content = holder.container.nativeState
+      val yogaWidth = width.toFloat()
+      val yogaHeight = descriptor.height?.toFloat() ?: Float.NaN
+      content.yogaNode.setLayoutConstraints(yogaWidth, yogaHeight)
+      val height = descriptor.height ?: content.layoutFrame.height
+      val frame = Frame(0.0, 0.0, width, height)
+      content.setFrame(frame)
+      renderer.callSync(cellId, holder.container, descriptor.id, index)
+    }
+  }
+
+  private data class CellItem(
+    val descriptor: ListItemDescriptor,
+    val stableId: Long,
+    val viewType: Int,
+  )
+
+  private data class PendingSnapshot(
+    val items: Array<ListItemDescriptor>,
+    val animated: Boolean,
+    val renderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>,
+    val onApplied: Callback<() -> Unit>,
+  )
+
+  private class CellHolder(
+    view: CellView,
+    val container: HybridView,
+    val cellId: Int,
+  ) : RecyclerView.ViewHolder(view)
+
+  private class CellView(context: Context, private val content: ViewState) : ViewGroup(context) {
+    init {
+      addView(content.view)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+      val width = MeasureSpec.getSize(widthMeasureSpec)
+      val pixelHeight = content.layoutFrame.height * content.density
+      val naturalHeight = pixelHeight.roundToInt()
+      val height = naturalHeight.coerceAtLeast(0)
+      val measuredHeight = resolveSize(height, heightMeasureSpec)
+      setMeasuredDimension(width, measuredHeight)
+      val pixelContentWidth = content.layoutFrame.width * content.density
+      val contentWidth = pixelContentWidth.roundToInt()
+      val contentWidthSpec = MeasureSpec.makeMeasureSpec(contentWidth, MeasureSpec.EXACTLY)
+      val contentHeightSpec = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+      content.view.measure(contentWidthSpec, contentHeightSpec)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+      content.view.layout(0, 0, content.view.measuredWidth, content.view.measuredHeight)
+    }
+  }
+
+  private class ListViewShell(context: Context) : NitroViewGroup(context) {
+    var onLayoutRequested: (() -> Unit)? = null
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+      val width = MeasureSpec.getSize(widthMeasureSpec)
+      val height = MeasureSpec.getSize(heightMeasureSpec)
+      setMeasuredDimension(width, height)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+      // Ancestor layout can run during React's commit; only the posted update drives cells.
+      onLayoutRequested?.invoke()
+    }
+  }
+
+  companion object : HybridListViewSpec.Companion {
+    override fun constructor(): HybridListView {
+      val shell = ListViewShell(AndroidHost.context)
+      val state = ViewState(shell)
+      return HybridListView(shell, state)
+    }
+  }
+}

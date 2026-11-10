@@ -28,6 +28,8 @@
 #include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
 #include <ReactNitroRenderer/private/JHybridScreenSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridScrollViewContentSpec.hpp>
@@ -60,6 +62,8 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::registerNatives();
     margelo::nitro::renderer::JCallback_void::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::registerNatives();
     margelo::nitro::renderer::JHybridScreenSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScrollViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScrollViewContentSpec::CxxPart::registerNatives();
@@ -80,6 +84,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", JHybridImageLoaderSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageView", JHybridImageViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", JHybridLabelSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ListView", JHybridListViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", JHybridScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", JHybridScrollViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", JHybridScrollViewContentSpec::Class::get());

@@ -1,0 +1,72 @@
+internal import Dispatch
+internal import NitroModules
+internal import UIKit
+
+final class HybridListView: HybridListViewSpec {
+  typealias AllowedChildrenType = Never
+
+  let view = NativeListView()
+  let yogaNode = YGNode()
+  var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+
+  private var pendingUpdate: NativeListUpdate?
+  private var pendingFrame: Frame?
+  private var isApplyScheduled = false
+
+  override init() throws {
+    try super.init()
+    view.onLayoutNeeded = { [weak self] in
+      self?.scheduleApply()
+    }
+  }
+
+  func applySnapshot(
+    items: [ListItemDescriptor],
+    animated: Bool,
+    renderer: any Callback<(Double, any HybridViewSpec, String, Double), Void>,
+    onApplied: any Callback<(), Void>
+  ) throws {
+    let snapshot = try NativeListSnapshot(items: items)
+    pendingUpdate = .snapshot(snapshot, animated: animated, renderer: renderer, onApplied: onApplied)
+    scheduleApply()
+  }
+
+  func clearDataSource() throws {
+    view.collectionView.disconnectRenderer()
+    pendingUpdate = .clear
+    scheduleApply()
+  }
+
+  func setFrame(frame: Frame) throws {
+    pendingFrame = frame
+    scheduleApply()
+  }
+
+  private func scheduleApply() {
+    guard isApplyScheduled == false else { return }
+    isApplyScheduled = true
+    // Collection layout can request React cells, so it must run after the current commit returns.
+    DispatchQueue.main.async { [weak self] in
+      self?.applyPendingUpdates()
+    }
+  }
+
+  private func applyPendingUpdates() {
+    isApplyScheduled = false
+    if let frame = pendingFrame {
+      pendingFrame = nil
+      view.bounds.size = CGSize(width: frame.width, height: frame.height)
+      view.center = CGPoint(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2)
+    }
+
+    let collectionView = view.collectionView
+    let widthChanged = collectionView.updateFrame(view.bounds)
+    if let update = pendingUpdate {
+      pendingUpdate = nil
+      collectionView.apply(update, widthChanged: widthChanged)
+    } else {
+      collectionView.updateContentLayout(widthChanged: widthChanged)
+    }
+  }
+}

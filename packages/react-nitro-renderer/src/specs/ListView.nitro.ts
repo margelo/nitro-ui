@@ -1,0 +1,36 @@
+import { Android, iOS } from 'nitro-core'
+import type { View } from './View.nitro'
+
+export * from '#nitro/ListView'
+
+/** Metadata for {@linkcode ListView.applySnapshot}. Item payloads stay in JavaScript. */
+export interface ListItemDescriptor {
+  id: string
+  type: string
+  version: number
+  width?: number
+  height?: number
+}
+
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridListView' },
+})
+@iOS({
+  language: 'swift',
+  implementation: { className: 'HybridListView' },
+})
+export declare class ListView extends View {
+  public constructor()
+
+  /** Applies an ordered snapshot after the current React commit has finished. */
+  applySnapshot(
+    items: ListItemDescriptor[],
+    animated: boolean,
+    renderer: (cellId: number, container: View, itemId: string, index: number) => void,
+    onApplied: () => void,
+  ): void
+
+  /** Disconnects the borrowed data source and releases its renderer callbacks. */
+  clearDataSource(): void
+}

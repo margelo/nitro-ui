@@ -127,6 +127,20 @@
         "language": "swift"
       }
     },
+    "ListView": {
+      "android": {
+        "implementation": {
+          "className": "HybridListView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridListView"
+        },
+        "language": "swift"
+      }
+    },
     "LongPressGestureRecognizer": {
       "android": {
         "implementation": {

@@ -15,6 +15,7 @@ export type { TextInputChange } from './specs/TextInput/TextInputChange'
 export type { TextInputEdit } from './specs/TextInput/TextInputEdit'
 export * from './components/ScrollView'
 export * from './components/ScrollViewContent'
+export { List, type ListProps, type ListRenderers } from './components/List/List'
 export {
   createListDataSource,
   ListDataSource,

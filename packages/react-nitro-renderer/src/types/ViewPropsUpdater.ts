@@ -10,6 +10,8 @@ import type { ImageProps } from "../components/Image/Image";
 import type { ImageView } from "../specs/Image/ImageView.nitro";
 import type { TextInput } from "../specs/TextInput/TextInput.nitro";
 import type { TextInputHostProps } from "../components/TextInput/TextInputHost";
+import type { ListView } from "../specs/ListView.nitro";
+import type { ListHostProps } from "../components/List/ListHost";
 
 /** Each host name determines its native view and _public_ props. */
 export interface ViewDefinitionMap {
@@ -19,6 +21,7 @@ export interface ViewDefinitionMap {
   ScrollViewContent: { view: ScrollViewContent; props: ScrollViewContentProps };
   Image: { view: ImageView; props: ImageProps };
   TextInput: { view: TextInput; props: TextInputHostProps };
+  ListView: { view: ListView; props: ListHostProps };
 }
 
 export type ViewPropsMap = {
