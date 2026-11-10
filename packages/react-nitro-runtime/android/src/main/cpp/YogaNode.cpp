@@ -39,6 +39,18 @@ double YogaNode::pointerNative() {
 void YogaNode::markDirtyNative() {
   YGNodeMarkDirty(_node);
 }
+void YogaNode::setLayoutConstraintsNative(float width, float height) {
+  if (std::isnan(width)) {
+    YGNodeStyleSetWidthAuto(_node);
+  } else {
+    YGNodeStyleSetWidth(_node, width);
+  }
+  if (std::isnan(height)) {
+    YGNodeStyleSetHeightAuto(_node);
+  } else {
+    YGNodeStyleSetHeight(_node, height);
+  }
+}
 void YogaNode::readLayoutNative(alias_ref<JArrayFloat> values) {
   if (values->size() != 5)
     throw std::invalid_argument("Expected five layout values.");
@@ -63,6 +75,7 @@ YGSize YogaNode::measure(YGNodeConstRef node, float width, YGMeasureMode widthMo
 void YogaNode::registerNatives() {
   registerHybrid({makeNativeMethod("initHybrid", YogaNode::initHybrid), makeNativeMethod("pointerNative", YogaNode::pointerNative),
                   makeNativeMethod("markDirtyNative", YogaNode::markDirtyNative),
+                  makeNativeMethod("setLayoutConstraintsNative", YogaNode::setLayoutConstraintsNative),
                   makeNativeMethod("readLayoutNative", YogaNode::readLayoutNative)});
 }
 } // namespace margelo::nitro::renderer

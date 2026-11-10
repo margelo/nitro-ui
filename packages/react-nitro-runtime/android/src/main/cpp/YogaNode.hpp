@@ -20,6 +20,7 @@ private:
                                                           facebook::jni::alias_ref<Measure> measure);
   double pointerNative();
   void markDirtyNative();
+  void setLayoutConstraintsNative(float width, float height);
   void readLayoutNative(facebook::jni::alias_ref<facebook::jni::JArrayFloat> values);
   static YGSize measure(YGNodeConstRef node, float width, YGMeasureMode widthMode, float height, YGMeasureMode heightMode);
   YGNodeRef _node;

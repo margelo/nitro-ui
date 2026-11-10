@@ -13,6 +13,8 @@ import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { getViewYogaNode } from "./getViewYogaNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
+import type { ReactNode } from "react";
+import type { ReactRoot } from "./types/ReactRoot";
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.
@@ -34,6 +36,7 @@ export function createNitroRenderer(rootView: View) {
   const yogaNodeToViewMap = new Map<YGNodeRef, View>();
   const yogaRootNode = getViewYogaNode(rootView);
   yogaNodeToViewMap.set(yogaRootNode, rootView);
+  const portalRoots = new Set<ReactRoot>();
 
   const HostConfig: ReactNitroReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -88,12 +91,18 @@ export function createNitroRenderer(rootView: View) {
 
     appendChildToContainer(container, child) {
       appendChild(container.rootView, child);
+      if (container.rootView !== rootView) {
+        portalRoots.add(container);
+      }
     },
 
     insertBefore,
 
     insertInContainerBefore(container, child, beforeChild) {
       insertBefore(container.rootView, child, beforeChild);
+      if (container.rootView !== rootView) {
+        portalRoots.add(container);
+      }
     },
 
     removeChild(parentInstance, child) {
@@ -108,6 +117,13 @@ export function createNitroRenderer(rootView: View) {
       const parentYogaNode = getViewYogaNode(container.rootView);
       const childYogaNode = getViewYogaNode(child);
       globalThis.yoga.YGNodeRemoveChild(parentYogaNode, childYogaNode);
+      const childCount = yoga.YGNodeGetChildCount(parentYogaNode);
+      if (childCount === 0) {
+        if (container.rootView !== rootView) {
+          performPortalLayout(container);
+        }
+        portalRoots.delete(container);
+      }
     },
 
     detachDeletedInstance(instance) {
@@ -121,6 +137,7 @@ export function createNitroRenderer(rootView: View) {
     },
 
     clearContainer(container) {
+      portalRoots.delete(container);
       const rootYogaNode = getViewYogaNode(container.rootView);
       const childCount = globalThis.yoga.YGNodeGetChildCount(rootYogaNode);
       for (let index = childCount - 1; index >= 0; index--) {
@@ -131,6 +148,9 @@ export function createNitroRenderer(rootView: View) {
         }
         container.rootView.removeChild(child);
         globalThis.yoga.YGNodeRemoveChild(rootYogaNode, childYogaNode);
+      }
+      if (container.rootView !== rootView) {
+        performPortalLayout(container);
       }
     },
 
@@ -156,14 +176,15 @@ export function createNitroRenderer(rootView: View) {
     },
     resetAfterCommit() {
       performLayout();
+      for (const container of portalRoots) {
+        performPortalLayout(container);
+      }
     },
     commitUpdate(instance, type, prevProps, nextProps) {
       updatePropsOnView(instance, type, nextProps, prevProps);
     },
 
-    preparePortalMount() {
-      // not used in ReactNitro yet
-    },
+    preparePortalMount() {},
 
     scheduleTimeout(fn, delay) {
       return setTimeout(fn, delay ?? 0);
@@ -258,8 +279,28 @@ export function createNitroRenderer(rootView: View) {
     queueMicrotask(() => {
       if (isLayoutPending) {
         performLayout();
+        for (const container of portalRoots) {
+          performPortalLayout(container);
+        }
       }
     });
+  }
+
+  function performPortalLayout(container: ReactRoot) {
+    const node = getViewYogaNode(container.rootView);
+    yoga.YGNodeCalculateLayout(node, Number.NaN, Number.NaN, yoga.YGDirectionLTR);
+    const hasNewLayout = yoga.YGNodeGetHasNewLayout(node);
+    if (hasNewLayout) {
+      const width = yoga.YGNodeLayoutGetWidth(node);
+      const height = yoga.YGNodeLayoutGetHeight(node);
+      container.rootView.setFrame({ x: 0, y: 0, width: width, height: height });
+      yoga.YGNodeSetHasNewLayout(node, false);
+    }
+    const childCount = yoga.YGNodeGetChildCount(node);
+    for (let index = 0; index < childCount; index++) {
+      const child = yoga.YGNodeGetChild(node, index);
+      applyLayout(child);
+    }
   }
 
   function performLayout() {
@@ -308,7 +349,33 @@ export function createNitroRenderer(rootView: View) {
   }
 
   const reconciler = createReconciler(HostConfig);
-  return { reconciler: reconciler, requestLayout: requestLayout };
+
+  function createPortal(children: ReactNode, container: ReactRoot, key: string) {
+    return reconciler.createPortal(children, container, null, key);
+  }
+
+  function flushSync(update: () => void) {
+    if (reconciler.isAlreadyRendering()) {
+      throw new Error("Cannot flush React updates during a render or commit.");
+    }
+    reconciler.flushSyncFromReconciler(update);
+  }
+
+  function requestPortalLayout(container: ReactRoot) {
+    queueMicrotask(() => {
+      if (portalRoots.has(container)) {
+        performPortalLayout(container);
+      }
+    });
+  }
+
+  return {
+    reconciler: reconciler,
+    requestLayout: requestLayout,
+    createPortal: createPortal,
+    flushSync: flushSync,
+    requestPortalLayout: requestPortalLayout,
+  };
 }
 
 function appendChild(parent: View, child: View): void {

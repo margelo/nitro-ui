@@ -16,6 +16,9 @@ class YogaNode(private val measure: Measure? = null) {
 
   fun markDirty() = markDirtyNative()
 
+  /** Sets root dimensions in points; Float.NaN leaves an axis content-sized. */
+  fun setLayoutConstraints(width: Float, height: Float) = setLayoutConstraintsNative(width, height)
+
   /** top, right, bottom, left (border + padding), overflow hidden. */
   fun readLayout(values: FloatArray) = readLayoutNative(values)
 
@@ -24,6 +27,8 @@ class YogaNode(private val measure: Measure? = null) {
   private external fun pointerNative(): Double
 
   private external fun markDirtyNative()
+
+  private external fun setLayoutConstraintsNative(width: Float, height: Float)
 
   private external fun readLayoutNative(values: FloatArray)
 }

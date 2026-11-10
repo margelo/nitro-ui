@@ -4,6 +4,7 @@ import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
 import { RootContext } from "./contexts/RootContext";
 import { RootLayoutContext } from "./contexts/RootLayoutContext";
+import { RendererContext } from "./contexts/RendererContext";
 
 export function renderRoot(
   reactElement: React.ReactElement,
@@ -43,10 +44,15 @@ export function renderRoot(
     { value: renderer.requestLayout },
     reactElement,
   );
-  const rootElement = createElement(
+  const contextElement = createElement(
     RootContext.Provider,
     { value: rootViewController },
     layoutElement,
+  );
+  const rootElement = createElement(
+    RendererContext.Provider,
+    { value: renderer },
+    contextElement,
   );
   ReactNitroRenderer.updateContainer(rootElement, reactContainer);
 }
