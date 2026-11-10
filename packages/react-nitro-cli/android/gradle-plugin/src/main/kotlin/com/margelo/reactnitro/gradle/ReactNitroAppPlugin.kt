@@ -31,7 +31,7 @@ class ReactNitroAppPlugin : Plugin<Project> {
     val abis = abiList.split(',')
     val android = project.extensions.getByType(ApplicationExtension::class.java)
     android.defaultConfig.ndk.abiFilters.addAll(abis)
-    val sharedLibraries = listOf("**/libc++_shared.so", "**/libfbjni.so")
+    val sharedLibraries = listOf("**/libc++_shared.so", "**/libfbjni.so", "**/libfastjni.so")
     android.packaging.jniLibs.pickFirsts.addAll(sharedLibraries)
     android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
     android.compileOptions.targetCompatibility = JavaVersion.VERSION_17

@@ -116,6 +116,7 @@ dependencies {
   implementation("androidx.dynamicanimation:dynamicanimation:1.1.0")
   implementation("androidx.exifinterface:exifinterface:1.4.2")
   implementation("com.facebook.fbjni:fbjni:0.7.0")
+  implementation("com.margelo:fast-jni:0.1.0-SNAPSHOT")
   implementation("com.facebook.soloader:nativeloader:0.10.5")
   implementation("com.facebook.yoga:proguard-annotations:1.19.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")

@@ -1,28 +1,38 @@
 #pragma once
-#include <fbjni/fbjni.h>
+#include <fastjni/fastjni.hpp>
 #include <yoga/Yoga.h>
 
 namespace margelo::nitro::renderer {
-class YogaNode final : public facebook::jni::HybridClass<YogaNode> {
+namespace fj = margelo::fastjni;
+using YogaNodePeer = fj::JavaClass<"Lcom/margelo/nitro/renderer/YogaNode$State;", fj::NativePeerClass>;
+using YogaMeasure = fj::JavaClass<"Lcom/margelo/nitro/renderer/YogaNode$Measure;">;
+
+class YogaNode final {
+  class ConstructionKey {
+    friend class YogaNode;
+    explicit ConstructionKey() noexcept = default;
+  };
+
 public:
-  static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/YogaNode;";
-  static void registerNatives();
+  static void registerNatives(fj::Env& env);
   static void setPointScaleFactor(double scale);
+  YogaNode(ConstructionKey, fj::Env& env, fj::BorrowedRef<YogaMeasure::Native> measure);
   ~YogaNode();
 
 private:
-  friend HybridBase;
-  struct Measure : facebook::jni::JavaClass<Measure> {
-    static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/YogaNode$Measure;";
-  };
-  explicit YogaNode(facebook::jni::alias_ref<Measure> measure);
-  static facebook::jni::local_ref<jhybriddata> initHybrid(facebook::jni::alias_ref<jhybridobject>,
-                                                          facebook::jni::alias_ref<Measure> measure);
-  double pointerNative();
-  void markDirtyNative();
-  void readLayoutNative(facebook::jni::alias_ref<facebook::jni::JArrayFloat> values);
+  static fj::LocalRef<YogaNodePeer::Native> create(fj::Env& env, fj::ClassRef<YogaNodePeer> clazz,
+                                                fj::BorrowedRef<YogaMeasure::Native> measure);
+  static jdouble pointerNative(fj::Env& env, fj::BorrowedRef<YogaNodePeer::Native> owner, jlong handle);
+  static void markDirtyNative(fj::Env& env, fj::BorrowedRef<YogaNodePeer::Native> owner, jlong handle);
+  static void readLayoutNative(fj::Env& env, fj::BorrowedRef<YogaNodePeer::Native> owner, jlong handle,
+                               fj::BorrowedRef<jfloatArray> values);
   static YGSize measure(YGNodeConstRef node, float width, YGMeasureMode widthMode, float height, YGMeasureMode heightMode);
   YGNodeRef _node;
-  facebook::jni::weak_ref<Measure> _measure;
+  fj::WeakGlobalRef<YogaMeasure::Native> _measure;
+  fj::Method<jlong(jfloat, jint, jfloat, jint), YogaMeasure> _measureMethod;
 };
 } // namespace margelo::nitro::renderer
+
+template <> struct margelo::fastjni::PeerTraits<margelo::nitro::renderer::YogaNodePeer> {
+  using State = margelo::nitro::renderer::YogaNode;
+};

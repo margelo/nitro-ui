@@ -65,7 +65,29 @@ Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun. From
 
 The default ABIs are `arm64-v8a` and `x86_64`. Use
 `-PreactNitroAbis=arm64-v8a` to build only that architecture. `JSRuntime` evaluates
-a JavaScript file and must be accessed and closed on the main Looper.
+a JavaScript file and must be accessed and closed on the main Looper. Results
+preserve JavaScript's UTF-16 code units, including embedded NULs and unpaired
+surrogates.
+
+Handwritten runtime and Yoga JNI entries use fast-jni with explicit environments
+and typed peer leases. Private `NativePeer` owners retain the C++ state.
+`JSRuntime.close()` closes its owner; active native leases may finish before the
+C++ state is destroyed. Yoga state is released after its Java owner becomes
+unreachable, so keep the `YogaNode` alive while using its
+native pointer. `YogaNode` retains its measurement callback in Java and C++ holds
+a weak reference to that callback. Generated Nitro bindings continue to use fbjni.
+Registration and runtime-call bridges preserve the original Java throwable.
+
+The dispatcher binds the JNI environment once for each outer JavaScript entry and
+keeps it bound through nested calls and the microtask checkpoint. Yoga's C callbacks
+borrow that environment on the already attached main thread. The remaining JNI
+work receives an explicit `Env&`.
+
+Gradle resolves fast-jni snapshots from the scoped Central snapshots repository.
+To use a local fast-jni checkout, run
+`./gradlew :fastjni:publishAllPublicationsToLocalBuildRepository` there, then add
+`-PfastJniRepository=file:///absolute/path/to/fast-jni/build/maven-repository` and
+`--refresh-dependencies` to the React Nitro Gradle command.
 
 Subclass `com.margelo.reactnitro.runtime.NitroActivity` to host the application.
 Its `bundleAsset` defaults to `main.js`; use `Application.registerRoot` in the JS

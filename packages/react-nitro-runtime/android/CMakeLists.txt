@@ -5,6 +5,7 @@ set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 include("${REACT_NITRO_CONFIG_DIRECTORY}/config.cmake")
 set(NITRO "${NITRO_CORE}/native")
 find_package(fbjni REQUIRED CONFIG)
+find_package(fastjni REQUIRED CONFIG)
 
 set(HERMES_ENABLE_NAPI OFF CACHE BOOL "" FORCE)
 set(HERMES_ENABLE_TOOLS OFF CACHE BOOL "" FORCE)
@@ -66,7 +67,7 @@ add_library(ReactNitroRuntime SHARED
   "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/MappedFileBuffer.cpp"
 )
 target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx" "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/include" "${REACT_NITRO_YOGA}/yoga")
-target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules fastjni::fastjni)
 
 target_sources(ReactNitroRuntime PRIVATE "${REACT_NITRO_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
 target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RENDERER}/android/src/main/cpp")

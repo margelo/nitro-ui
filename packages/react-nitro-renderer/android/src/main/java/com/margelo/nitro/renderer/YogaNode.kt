@@ -1,12 +1,12 @@
 package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
-import com.facebook.jni.HybridData
+import com.margelo.fastjni.NativePeer
 
 @Keep
 class YogaNode(private val measure: Measure? = null) {
-  private val mHybridData = initHybrid(measure)
-  val pointer: Double = pointerNative()
+  private val state = State.create(measure)
+  val pointer: Double = state.pointer()
 
   @Keep
   fun interface Measure {
@@ -14,16 +14,27 @@ class YogaNode(private val measure: Measure? = null) {
     fun measure(width: Float, widthMode: Int, height: Float, heightMode: Int): Long
   }
 
-  fun markDirty() = markDirtyNative()
+  fun markDirty() = state.markDirty()
 
   /** top, right, bottom, left (border + padding), overflow hidden. */
-  fun readLayout(values: FloatArray) = readLayoutNative(values)
+  fun readLayout(values: FloatArray) = state.readLayout(values)
 
-  private external fun initHybrid(measure: Measure?): HybridData
+  @Keep
+  private class State private constructor(handle: Long) : NativePeer(handle) {
+    fun pointer(): Double = pointerNative(nativeHandle())
 
-  private external fun pointerNative(): Double
+    fun markDirty() = markDirtyNative(nativeHandle())
 
-  private external fun markDirtyNative()
+    fun readLayout(values: FloatArray) = readLayoutNative(nativeHandle(), values)
 
-  private external fun readLayoutNative(values: FloatArray)
+    private external fun pointerNative(handle: Long): Double
+
+    private external fun markDirtyNative(handle: Long)
+
+    private external fun readLayoutNative(handle: Long, values: FloatArray)
+
+    companion object {
+      @JvmStatic external fun create(measure: Measure?): State
+    }
+  }
 }

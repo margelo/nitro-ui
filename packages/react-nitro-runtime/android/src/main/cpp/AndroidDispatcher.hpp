@@ -1,8 +1,10 @@
 #pragma once
 
 #include <NitroModules/Dispatcher.hpp>
+#include <fastjni/env.hpp>
 #include <cstddef>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace margelo::nitro::runtime {
@@ -35,6 +37,8 @@ private:
   // borrow before teardown; retaining a Dispatcher never keeps the VM alive.
   jsi::Runtime* _runtime;
   size_t _entryDepth = 0;
+  // Yoga's C callbacks borrow this binding for the duration of a JS entry.
+  std::optional<margelo::fastjni::ThreadAttachment> _jniAttachment;
   bool _active = true;
   std::vector<std::function<void()>> _pending;
 };

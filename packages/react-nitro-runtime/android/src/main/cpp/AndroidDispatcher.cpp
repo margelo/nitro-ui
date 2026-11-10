@@ -71,6 +71,8 @@ void AndroidDispatcher::enterJS(jsi::Runtime& runtime) {
 #ifdef NITRO_DEBUG
   assert(isOnDispatcher() && &runtime == _runtime);
 #endif
+  if (_entryDepth == 0)
+    _jniAttachment.emplace();
   ++_entryDepth;
 }
 
@@ -81,6 +83,8 @@ void AndroidDispatcher::leaveJS(jsi::Runtime& runtime) noexcept {
   if (_entryDepth == 1)
     drainMicrotasks(runtime);
   --_entryDepth;
+  if (_entryDepth == 0)
+    _jniAttachment.reset();
 }
 
 void AndroidDispatcher::invalidate() noexcept {

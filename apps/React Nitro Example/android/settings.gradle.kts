@@ -10,7 +10,20 @@ pluginManagement {
 }
 dependencyResolutionManagement {
   repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-  repositories { google(); mavenCentral() }
+  repositories {
+    google()
+    mavenCentral()
+    providers.gradleProperty("fastJniRepository").orNull?.let { repository ->
+      maven {
+        url = uri(repository)
+        content { includeModule("com.margelo", "fast-jni") }
+      }
+    }
+    maven {
+      url = uri("https://central.sonatype.com/repository/maven-snapshots/")
+      content { includeModule("com.margelo", "fast-jni") }
+    }
+  }
 }
 rootProject.name = "ReactNitroExample"
 
