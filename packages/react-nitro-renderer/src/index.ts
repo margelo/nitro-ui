@@ -15,6 +15,12 @@ export type { TextInputChange } from './specs/TextInput/TextInputChange'
 export type { TextInputEdit } from './specs/TextInput/TextInputEdit'
 export * from './components/ScrollView'
 export * from './components/ScrollViewContent'
+export {
+  createListDataSource,
+  ListDataSource,
+  type ListDataSourceConfig,
+  type ListItem,
+} from './components/List/ListDataSource'
 export * from './getViewYogaNode'
 export * from './renderRoot'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
