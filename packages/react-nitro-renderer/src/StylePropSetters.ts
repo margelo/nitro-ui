@@ -32,6 +32,7 @@ const scalePropSetter = groupPropSetter<View, StyleProps>(
 );
 
 export const DEFAULTS = {
+  backgroundColor: 0x00000000,
   opacity: 1,
   cornerRadius: 0,
   cornerCurve: "circular",
@@ -41,11 +42,7 @@ export const stylePropSetters = new StrictMap([
   [
     "backgroundColor",
     (view, props) => {
-      const backgroundColor = props.backgroundColor;
-      if (backgroundColor == null) {
-        // TODO: Allow clearing backgroundColor when the prop is removed.
-        return;
-      }
+      const backgroundColor = props.backgroundColor ?? DEFAULTS.backgroundColor;
       view.setBackgroundColor(backgroundColor);
     },
   ],
