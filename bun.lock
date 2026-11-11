@@ -31,6 +31,9 @@
       "version": "0.0.1-alpha.10",
       "dependencies": {
         "react-nitro-hermes": "workspace:*",
+        "react-nitro-networking": "workspace:*",
+        "react-nitro-renderer": "workspace:*",
+        "react-nitro-runtime": "workspace:*",
         "rolldown": "1.2.9",
       },
       "devDependencies": {

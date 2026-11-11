@@ -44,7 +44,7 @@ public:
   nitro::Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
   nitro::Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
   nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath);
-  Result<std::string> runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL);
+  nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL);
 
 private:
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);

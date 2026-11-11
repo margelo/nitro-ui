@@ -3,10 +3,10 @@
   "version": "0.0.1-alpha.10",
   "dependencies": {
     "react-nitro-hermes": "workspace:*",
-    "rolldown": "1.2.9",
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
-    "react-nitro-runtime": "workspace:*"
+    "react-nitro-runtime": "workspace:*",
+    "rolldown": "1.2.9"
   },
   "devDependencies": {
     "@types/bun": "^1.4.2",

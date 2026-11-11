@@ -1,6 +1,7 @@
+import 'react-nitro-runtime'
 import { DevRuntime } from 'rolldown/experimental/runtime'
-import { Networking } from 'react-nitro-networking'
-import { Application } from 'react-nitro-renderer/application'
+import { WebSocket } from 'react-nitro-networking'
+import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, FullReload } from '../protocol'
 
 declare global {
@@ -8,7 +9,7 @@ declare global {
 }
 
 globalThis.__rolldown_runtime__ = new DevRuntime('pending')
-const socket = Networking.createWebSocket('ws://localhost:8081/hmr')
+const socket = new WebSocket('ws://localhost:8081/hmr')
 let reloading = false
 
 socket.addOnMessageReceivedListener((data) => {

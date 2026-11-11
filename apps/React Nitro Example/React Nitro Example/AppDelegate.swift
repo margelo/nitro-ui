@@ -18,7 +18,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
   private var loadTask: Task<Void, Never>?
   private var loadGeneration = 0
   #endif
-  
+
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     #if DEBUG
     loadDebugBundle()
@@ -55,14 +55,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
       self.runtime = JSRuntime()
       // Run JS again so a new root can be registered
       self.runJS()
+      self.mountRoots()
       #endif
-      // Re-run the UIWindowScene activation so registerRoot hooks can pick it up
-      for scene in UIApplication.shared.connectedScenes {
-        guard let delegate = scene.delegate as? SceneDelegate else {
-          continue
-        }
-        delegate.mountRoot(in: scene)
+    }
+  }
+
+  // Re-run the UIWindowScene activation so registerRoot hooks can pick it up
+  private func mountRoots() {
+    for scene in UIApplication.shared.connectedScenes {
+      guard let delegate = scene.delegate as? SceneDelegate else {
+        continue
       }
+      delegate.mountRoot(in: scene)
     }
   }
 
@@ -88,10 +92,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
 
         let next = JSRuntime()
         _ = try next.runJavaScript(fromFileURL: client, sourceURL: devServerURL.appendingPathComponent("client.js"))
-        rootFactory = nil
         runtime = next
         if let app {
           _ = try next.runJavaScript(fromFileURL: app, sourceURL: devServerURL.appendingPathComponent("app.js"))
+          mountRoots()
         }
       } catch {
         guard Task.isCancelled == false, generation == loadGeneration else { return }

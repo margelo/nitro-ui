@@ -94,16 +94,17 @@ nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript p
   }
 }
 
-Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
+nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
   return runJavaScriptFromFile(filePath, filePath);
 }
 
-Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL) {
+nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL) {
   try {
     auto buffer = loadFile(filePath);
-    auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
-    _runtime->drainMicrotasks();
-    return Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+    return _dispatcher->withJSEntry(*_runtime, [&] {
+      auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
+      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+    });
   } catch (...) {
     return nitro::Result<std::string>::withError(std::current_exception());
   }

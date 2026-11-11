@@ -1,6 +1,7 @@
 import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
-import { bundleDevClient, inputOptions } from './bundle'
+import { bundleDevClient } from './bundle'
+import { nativeAssets } from './nativeAssets'
 import type { Connected, FullReload } from './protocol'
 
 type Client = { id: string; ready: boolean; pendingReload: boolean }
@@ -20,8 +21,16 @@ function reload() {
 }
 
 const engine = await dev({
-  ...inputOptions,
   input: entry,
+  plugins: [nativeAssets(entry, {})],
+  platform: 'neutral',
+  resolve: {
+    mainFields: ['module', 'main'],
+  },
+  onLog(level, log, handler) {
+    // Rolldown would otherwise turn it into a missing global at runtime.
+    handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
+  },
   transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
   preserveEntrySignatures: false,
   experimental: {
