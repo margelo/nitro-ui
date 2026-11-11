@@ -1,0 +1,7 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["bun", "react-nitro-runtime"]
+  },
+  "include": ["test"]
+}
