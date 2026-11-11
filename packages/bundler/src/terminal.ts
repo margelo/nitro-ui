@@ -2,8 +2,7 @@ import { stdin } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
 import { buildIOS, lastIOSBuild } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
-
-const devServerURL = 'http://localhost:8081'
+import { devServerURL } from './config'
 
 export function startTerminal(entry: string, reload: () => void, close: () => Promise<void>) {
   const controller = new AbortController()

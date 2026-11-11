@@ -7,6 +7,9 @@
 
 import UIKit
 import ReactNitroRenderer
+#if DEBUG
+import ReactNitroDev
+#endif
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   var window: UIWindow?
@@ -27,7 +30,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   }
 
   func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
-    mountRoot(in: scene)
+    guard let windowScene = scene as? UIWindowScene else { return }
+    #if DEBUG
+    DevLauncher.bind(to: windowScene)
+    #endif
+    mountRoot(in: windowScene)
   }
 
   func sceneDidDisconnect(_ scene: UIScene) {
@@ -35,11 +42,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     // This occurs shortly after the scene enters the background, or when its session is discarded.
     // Release any resources associated with this scene that can be re-created the next time the scene connects.
     // The scene may re-connect later, as its session was not necessarily discarded (see `application:didDiscardSceneSessions` instead).
+    #if DEBUG
+    if let windowScene = scene as? UIWindowScene { DevLauncher.unbind(from: windowScene) }
+    #endif
   }
 
   func sceneDidBecomeActive(_ scene: UIScene) {
     // Called when the scene has moved from an inactive state to an active state.
     // Use this method to restart any tasks that were paused (or not yet started) when the scene was inactive.
+    #if DEBUG
+    if let windowScene = scene as? UIWindowScene { DevLauncher.bind(to: windowScene) }
+    #endif
   }
 
   func sceneWillResignActive(_ scene: UIScene) {

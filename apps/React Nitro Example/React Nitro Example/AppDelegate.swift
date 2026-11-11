@@ -7,21 +7,21 @@
 
 import ReactNitroRuntime
 import ReactNitroRenderer
-import Foundation
+#if DEBUG
+import ReactNitroDev
+#endif
 import UIKit
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDelegate {
+  #if !DEBUG
   private var runtime = JSRuntime()
-  #if DEBUG
-  private let devServerURL = URL(string: "http://localhost:8081")!
-  private var loadTask: Task<Void, Never>?
-  private var loadGeneration = 0
   #endif
 
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     #if DEBUG
-    loadDebugBundle()
+    DevLauncher.registerHybridObjects()
+    DevSession.shared.showLauncher { [weak self] in self?.rootFactory = nil }
     #else
     runJS()
     #endif
@@ -49,7 +49,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
   func reloadRuntime() {
     DispatchQueue.main.async {
       #if DEBUG
-      self.loadDebugBundle()
+      DevSession.shared.showLauncher { [weak self] in self?.rootFactory = nil }
       #else
       // Re-create JS Runtime
       self.runtime = JSRuntime()
@@ -70,53 +70,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
     }
   }
 
-  #if DEBUG
-  private func loadDebugBundle() {
-    loadTask?.cancel()
-    loadGeneration += 1
-    let generation = loadGeneration
-    loadTask = Task { [weak self] in
-      guard let self else { return }
-      do {
-        let client = try await download("client.js", timeout: 8)
-        defer { try? FileManager.default.removeItem(at: client) }
-        let app: URL?
-        do {
-          app = try await download("app.js", timeout: 60)
-        } catch {
-          print("Could not load Debug app bundle:", error)
-          app = nil
-        }
-        defer { if let app { try? FileManager.default.removeItem(at: app) } }
-        guard Task.isCancelled == false, generation == loadGeneration else { return }
-
-        let next = JSRuntime()
-        _ = try next.runJavaScript(fromFileURL: client, sourceURL: devServerURL.appendingPathComponent("client.js"))
-        runtime = next
-        if let app {
-          _ = try next.runJavaScript(fromFileURL: app, sourceURL: devServerURL.appendingPathComponent("app.js"))
-          mountRoots()
-        }
-      } catch {
-        guard Task.isCancelled == false, generation == loadGeneration else { return }
-        print("Could not start Debug JavaScript:", error)
-      }
-    }
-  }
-
-  private func download(_ name: String, timeout: TimeInterval) async throws -> URL {
-    var request = URLRequest(url: devServerURL.appendingPathComponent(name))
-    request.timeoutInterval = timeout
-    let (temporary, response) = try await URLSession.shared.download(for: request)
-    try Task.checkCancellation()
-    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-    let file = FileManager.default.temporaryDirectory
-      .appendingPathComponent(UUID().uuidString).appendingPathExtension("js")
-    try FileManager.default.moveItem(at: temporary, to: file)
-    return file
-  }
-  #endif
-  
+  #if !DEBUG
   private func runJS() {
     do {
       #if DEBUG
@@ -131,4 +85,5 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
       print("❌ JS threw an error:", error)
     }
   }
+  #endif
 }

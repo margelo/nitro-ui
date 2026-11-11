@@ -2,6 +2,8 @@ import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
 import { bundleDevClient } from './bundle'
 import { nativeAssets } from './nativeAssets'
+import { devServerPort } from './config'
+import { basename, dirname, resolve } from 'node:path'
 import { refreshPlugin } from './refreshPlugin'
 import type { Connected, Update } from './protocol'
 import { startTerminal } from './terminal'
@@ -10,6 +12,7 @@ type Client = { id: string; ready: boolean; updates: Update[] }
 
 const entry = process.argv[2]
 if (!entry) throw new Error('Expected an app entry.')
+const project = dirname(dirname(resolve(entry)))
 const clients = new Map<string, ServerWebSocket<Client>>()
 let code: string | undefined
 const fullReload: Update = { type: 'FullReload' }
@@ -86,7 +89,7 @@ const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
 
 const server = serve<Client>({
-  port: 8081,
+  port: devServerPort,
   async fetch(request, server) {
     const url = new URL(request.url)
     if (url.pathname === '/hmr') {
@@ -104,7 +107,7 @@ const server = serve<Client>({
     if (url.pathname === '/app.js') {
       // Generate the latest full bundle if HMR left the last output stale.
       await engine.ensureLatestBuildOutput()
-      if (code == null) return new Response('Bundle build failed', { status: 500 })
+      if (code == null) return Response.json({ type: 'BuildError', title: 'Build Error', message: 'Bundle build failed' }, { status: 500 })
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
       })
@@ -120,8 +123,8 @@ const server = serve<Client>({
       socket.send(payload)
     },
     async message(socket, message) {
-      if (message === 'ready:app') {
-        if (code != null) await engine.notifyPayloadDelivered('app.js')
+      if (message === 'ready:app' || message === 'ready:empty') {
+        if (message === 'ready:app' && typeof code === 'string') await engine.notifyPayloadDelivered('app.js')
         socket.data.ready = true
         for (const update of socket.data.updates) {
           const payload = JSON.stringify(update)
@@ -138,7 +141,15 @@ const server = serve<Client>({
     },
   },
 })
+const advertisement = process.platform === 'darwin'
+  ? Bun.spawn(['dns-sd', '-R', basename(project), '_reactnitro._tcp', 'local.', String(devServerPort)], {
+    stdout: 'ignore', stderr: 'ignore',
+  })
+  : undefined
+process.on('exit', () => advertisement?.kill())
+
 startTerminal(entry, reload, async () => {
+  advertisement?.kill()
   await server.stop(true)
   await engine.close()
 })

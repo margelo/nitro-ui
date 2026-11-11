@@ -13,6 +13,7 @@
 #include <exception>
 #include <hermes/hermes.h>
 #include <jsi/instrumentation.h>
+#include <mutex>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCore/ReactNitroCoreAutolinking.hpp>

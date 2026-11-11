@@ -1,0 +1,17 @@
+{
+  "name": "react-nitro-dev",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "nitro-modules": "workspace:*"
+  },
+  "devDependencies": {
+    "nitrogen": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun ../nitrogen/src/index.ts"
+  }
+}
