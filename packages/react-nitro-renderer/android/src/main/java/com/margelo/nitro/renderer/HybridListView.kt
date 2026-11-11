@@ -18,6 +18,8 @@ class HybridListView private constructor(
   override val nativeState: ViewState,
 ) : HybridListViewSpec(), NativeView, ViewOperations by nativeState, AutoCloseable {
   private val recyclerView = RecyclerView(shell.context)
+  private val layoutManager = LinearLayoutManager(shell.context)
+  private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
   private val adapter = CellAdapter()
   private val itemAnimator = DefaultItemAnimator()
   private val handler = createMainHandler()
@@ -27,7 +29,7 @@ class HybridListView private constructor(
   private var snapshotCompletion: Callback<() -> Unit>? = null
   private var snapshotGeneration = 0L
   private var appliedFrame: Frame? = null
-  private var appliedWidth = 0
+  private var appliedCrossAxisSize = 0.0
   private var isApplyScheduled = false
   private var isApplying = false
   private var needsClearDataSource = false
@@ -40,7 +42,7 @@ class HybridListView private constructor(
   init {
     nativeState.bind(this)
     RuntimeResources.register(this)
-    recyclerView.layoutManager = LinearLayoutManager(shell.context)
+    recyclerView.layoutManager = layoutManager
     itemAnimator.supportsChangeAnimations = false
     recyclerView.itemAnimator = null
     adapter.setHasStableIds(true)
@@ -49,6 +51,11 @@ class HybridListView private constructor(
     shell.onLayoutRequested = {
       if (isApplying == false) scheduleApply()
     }
+  }
+
+  override fun setHorizontal(horizontal: Boolean) {
+    val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
+    layoutManager.orientation = orientation
   }
 
   override fun applySnapshot(
@@ -99,17 +106,20 @@ class HybridListView private constructor(
         nativeState.setFrame(frame)
       }
       val width = shell.width
-      val widthChanged = appliedWidth != width
-      appliedWidth = width
+      val height = shell.height
+      val crossAxisPixels = if (horizontal) height else width
+      val crossAxisSize = crossAxisPixels / nativeState.density.toDouble()
+      val crossAxisChanged = appliedCrossAxisSize != crossAxisSize
+      appliedCrossAxisSize = crossAxisSize
       val snapshot = pendingSnapshot
       pendingSnapshot = null
       if (snapshot != null) applySnapshotUpdate(snapshot)
       val generation = snapshotGeneration
-      if (widthChanged) adapter.notifyItemRangeChanged(0, items.size)
+      if (crossAxisChanged) adapter.notifyItemRangeChanged(0, items.size)
       val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
-      val heightSpec = View.MeasureSpec.makeMeasureSpec(shell.height, View.MeasureSpec.EXACTLY)
+      val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
       recyclerView.measure(widthSpec, heightSpec)
-      recyclerView.layout(0, 0, width, shell.height)
+      recyclerView.layout(0, 0, width, height)
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
@@ -204,11 +214,11 @@ class HybridListView private constructor(
       val state = ViewState(content)
       val container = HybridView(state)
       val view = CellView(parent.context, state)
-      val parameters =
-        RecyclerView.LayoutParams(
-          ViewGroup.LayoutParams.MATCH_PARENT,
-          ViewGroup.LayoutParams.WRAP_CONTENT,
-        )
+      val width =
+        if (horizontal) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
+      val height =
+        if (horizontal) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+      val parameters = RecyclerView.LayoutParams(width, height)
       view.layoutParams = parameters
       val cellId = nextCellId++
       return CellHolder(view, container, cellId)
@@ -219,13 +229,17 @@ class HybridListView private constructor(
       val descriptor = items[position].descriptor
       val cellId = holder.cellId.toDouble()
       val index = position.toDouble()
-      val width = descriptor.width ?: appliedWidth / nativeState.density.toDouble()
       val content = holder.container.nativeState
-      val yogaWidth = width.toFloat()
-      val yogaHeight = descriptor.height?.toFloat() ?: Float.NaN
+      val availableWidth = if (horizontal) null else appliedCrossAxisSize
+      val availableHeight = if (horizontal) appliedCrossAxisSize else null
+      val width = descriptor.width ?: availableWidth
+      val height = descriptor.height ?: availableHeight
+      val yogaWidth = width?.toFloat() ?: Float.NaN
+      val yogaHeight = height?.toFloat() ?: Float.NaN
       content.yogaNode.setLayoutConstraints(yogaWidth, yogaHeight)
-      val height = descriptor.height ?: content.layoutFrame.height
-      val frame = Frame(0.0, 0.0, width, height)
+      val frameWidth = width ?: content.layoutFrame.width
+      val frameHeight = height ?: content.layoutFrame.height
+      val frame = Frame(0.0, 0.0, frameWidth, frameHeight)
       content.setFrame(frame)
       renderer.callSync(cellId, holder.container, descriptor.id, index)
     }
@@ -256,15 +270,16 @@ class HybridListView private constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-      val width = MeasureSpec.getSize(widthMeasureSpec)
+      val pixelWidth = content.layoutFrame.width * content.density
       val pixelHeight = content.layoutFrame.height * content.density
+      val naturalWidth = pixelWidth.roundToInt()
       val naturalHeight = pixelHeight.roundToInt()
+      val width = naturalWidth.coerceAtLeast(0)
       val height = naturalHeight.coerceAtLeast(0)
+      val measuredWidth = resolveSize(width, widthMeasureSpec)
       val measuredHeight = resolveSize(height, heightMeasureSpec)
-      setMeasuredDimension(width, measuredHeight)
-      val pixelContentWidth = content.layoutFrame.width * content.density
-      val contentWidth = pixelContentWidth.roundToInt()
-      val contentWidthSpec = MeasureSpec.makeMeasureSpec(contentWidth, MeasureSpec.EXACTLY)
+      setMeasuredDimension(measuredWidth, measuredHeight)
+      val contentWidthSpec = MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY)
       val contentHeightSpec = MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
       content.view.measure(contentWidthSpec, contentHeightSpec)
     }

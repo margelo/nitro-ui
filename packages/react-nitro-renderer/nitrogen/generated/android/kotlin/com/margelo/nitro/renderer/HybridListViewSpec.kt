@@ -33,6 +33,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
   // Methods
   @DoNotStrip
   @Keep
+  abstract fun setHorizontal(horizontal: Boolean): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun applySnapshot(items: Array<ListItemDescriptor>, animated: Boolean, renderer: Callback<(cellId: Double, container: HybridViewSpec, itemId: String, index: Double) -> Unit>, onApplied: Callback<() -> Unit>): Unit
 
   @DoNotStrip

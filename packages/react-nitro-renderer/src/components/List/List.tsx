@@ -20,7 +20,7 @@ export type ListRenderers<Types> = {
   [Type in keyof Types & string]: (info: { item: ListItem<Types, Type>; index: number }) => ReactNode
 }
 
-/** Props for a vertical, self-sizing native {@linkcode List}. */
+/** Props for a self-sizing native {@linkcode List}. */
 export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
   /**
    * Borrowed by the list. Unmounting unsubscribes without releasing the source.
@@ -29,6 +29,13 @@ export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
   dataSource: ListDataSource<Types>
   /** Renders each item type using its corresponding payload type. */
   renderers: ListRenderers<Types>
+  /**
+   * Scrolls horizontally when true and vertically by default. Cells fill the
+   * viewport on the cross axis and size to their content on the scroll axis.
+   * Set an item's width or height to override that dimension. Changing the axis
+   * resets the scroll position and cell state.
+   */
+  horizontal?: boolean
 }
 
 function renderItem<Types, Type extends keyof Types & string>(
@@ -46,11 +53,12 @@ export function List<Types>(props: ListProps<Types>) {
   if (instance.dataSource !== props.dataSource) {
     setInstance({ dataSource: props.dataSource, key: instance.key + 1 })
   }
-  return <ListInstance {...props} key={instance.key} />
+  const axis = props.horizontal === true ? 'horizontal' : 'vertical'
+  return <ListInstance {...props} key={`${instance.key}-${axis}`} />
 }
 
 function ListInstance<Types>(props: ListProps<Types>) {
-  const { dataSource, renderers, layout, ...viewProps } = props
+  const { dataSource, renderers, horizontal = false, layout, ...viewProps } = props
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a React Nitro root.')
@@ -178,6 +186,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
       <ListHost
         {...viewProps}
         ref={attachList}
+        horizontal={horizontal}
         layout={{ flex: 1, overflow: 'hidden', ...layout }}
       />
       {portals}

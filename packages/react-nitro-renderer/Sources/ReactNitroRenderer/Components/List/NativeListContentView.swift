@@ -5,8 +5,8 @@ final class NativeListContentView: UIView {
 
   override var bounds: CGRect {
     didSet {
-      guard bounds.height != oldValue.height else { return }
-      cell?.contentHeightChanged()
+      guard bounds.size != oldValue.size else { return }
+      cell?.contentSizeChanged(from: oldValue.size, to: bounds.size)
     }
   }
 }

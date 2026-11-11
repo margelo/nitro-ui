@@ -77,6 +77,7 @@ export function ListScreen() {
   const [blueRows, setBlueRows] = useState(true)
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
+  const [horizontal, setHorizontal] = useState(false)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
   const resetSource = useCallback(() => {
     const source = createExampleDataSource()
@@ -107,6 +108,12 @@ export function ListScreen() {
   }, [dataSource])
   const rowCountLabel = showFewerItems ? 'Show 1,000 rows' : 'Show 100 rows'
   const expansionLabel = expandedRows ? 'Collapse rows' : 'Expand rows'
+  const axisLabel = horizontal ? 'Scroll vertically' : 'Scroll horizontally'
+  const sizeLabel = horizontal ? 'automatic item widths' : 'automatic row heights'
+
+  const toggleAxis = useCallback(() => {
+    setHorizontal(value => value === false)
+  }, [])
 
   const toggleRowColor = useCallback(() => {
     const gesture = new TapGestureRecognizer()
@@ -147,7 +154,7 @@ export function ListScreen() {
           }}
         >
           <View layout={{ padding: 16 }}>
-            <Text>{`${snapshot.entries.length} rows · automatic row heights`}</Text>
+            <Text>{`${snapshot.entries.length} rows · ${sizeLabel}`}</Text>
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}
@@ -164,13 +171,16 @@ export function ListScreen() {
                 {rowCountLabel}
               </Text>
             </View>
-            <Text
-              layout={{ padding: 12, marginTop: 8, alignSelf: 'flex-start' }}
-              style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
-              gestureRecognizers={toggleExpandedRows}
-            >
-              {expansionLabel}
-            </Text>
+            <View layout={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
+              <Text
+                layout={{ padding: 12 }}
+                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                gestureRecognizers={toggleExpandedRows}
+              >
+                {expansionLabel}
+              </Text>
+              <MutationButton title={axisLabel} onPress={toggleAxis} />
+            </View>
             <View layout={{ flexDirection: 'row', marginTop: 4 }}>
               <MutationButton title="Insert" onPress={insertRow} />
               <MutationButton title="Update" onPress={updateRow} />
@@ -179,7 +189,12 @@ export function ListScreen() {
               <MutationButton title="Reset" onPress={resetSource} />
             </View>
           </View>
-          <List dataSource={dataSource} renderers={renderers} layout={{ flex: 1 }} />
+          <List
+            dataSource={dataSource}
+            renderers={renderers}
+            horizontal={horizontal}
+            layout={{ flex: horizontal ? 0 : 1, height: horizontal ? 160 : undefined }}
+          />
         </View>
       </ExpandedRowsContext.Provider>
     </RowColorContext.Provider>

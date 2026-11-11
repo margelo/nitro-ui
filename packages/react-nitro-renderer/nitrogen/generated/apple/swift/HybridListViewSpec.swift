@@ -16,6 +16,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
 
 
   // Methods
+  func setHorizontal(horizontal: Bool) throws -> Void
   func applySnapshot(items: [ListItemDescriptor], animated: Bool, renderer: any Callback<(/* cellId */ Double, /* container */ (any HybridViewSpec), /* itemId */ String, /* index */ Double), Void>, onApplied: any Callback<(), Void>) throws -> Void
   func clearDataSource() throws -> Void
 

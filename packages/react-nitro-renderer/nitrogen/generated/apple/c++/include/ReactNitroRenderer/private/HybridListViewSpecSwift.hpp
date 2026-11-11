@@ -57,6 +57,7 @@ namespace margelo::nitro::renderer {
 
     // Properties
     // Methods
+    void setHorizontal(bool horizontal);
     void applySnapshot(const swift::Array<::ReactNitroRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied);
     void clearDataSource();
     // Constructor

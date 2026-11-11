@@ -23,6 +23,9 @@ export interface ListItemDescriptor {
 export declare class ListView extends View {
   public constructor()
 
+  /** Sets the scrolling axis before the first snapshot is applied. */
+  setHorizontal(horizontal: boolean): void
+
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(
     items: ListItemDescriptor[],

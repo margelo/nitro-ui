@@ -21,6 +21,10 @@ final class HybridListView: HybridListViewSpec {
     }
   }
 
+  func setHorizontal(horizontal: Bool) throws {
+    view.collectionView.setHorizontal(horizontal)
+  }
+
   func applySnapshot(
     items: [ListItemDescriptor],
     animated: Bool,
@@ -61,12 +65,12 @@ final class HybridListView: HybridListViewSpec {
     }
 
     let collectionView = view.collectionView
-    let widthChanged = collectionView.updateFrame(view.bounds)
+    let crossAxisChanged = collectionView.updateFrame(view.bounds)
     if let update = pendingUpdate {
       pendingUpdate = nil
-      collectionView.apply(update, widthChanged: widthChanged)
+      collectionView.apply(update, crossAxisChanged: crossAxisChanged)
     } else {
-      collectionView.updateContentLayout(widthChanged: widthChanged)
+      collectionView.updateContentLayout(crossAxisChanged: crossAxisChanged)
     }
   }
 }

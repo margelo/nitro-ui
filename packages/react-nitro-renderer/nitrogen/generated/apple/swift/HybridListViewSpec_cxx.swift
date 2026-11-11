@@ -135,6 +135,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
 
   // Methods
 
+  public final func setHorizontal(horizontal: Bool) -> bridge.Result_void {
+    do {
+      try __implementation.setHorizontal(horizontal: horizontal)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func applySnapshot(items: [ListItemDescriptor], animated: Bool, renderer: UnsafeRawPointer, onApplied: UnsafeRawPointer) -> bridge.Result_void {
     do {
       try __implementation.applySnapshot(items: items, animated: animated, renderer: renderer.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double.self), onApplied: onApplied.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self))

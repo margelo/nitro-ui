@@ -6,11 +6,11 @@
 ///
 
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
@@ -33,6 +33,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridListViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &JHybridListViewSpec::clearDataSource);
       clazz.registerHybridConstructor(&JHybridListViewSpec::constructor);
@@ -77,6 +78,10 @@ namespace margelo::nitro::renderer {
 
 
   // Methods
+  void JHybridListViewSpec::setHorizontal(jboolean horizontal) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* horizontal */)>("setHorizontal");
+    __method(_javaPart, CxxPart::getClass(), horizontal);
+  }
   void JHybridListViewSpec::applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JListItemDescriptor>> /* items */, jboolean /* animated */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>> /* renderer */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onApplied */)>("applySnapshot");
     __method(_javaPart, CxxPart::getClass(), items, animated, renderer, onApplied);

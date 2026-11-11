@@ -10,9 +10,9 @@ export type ListItem<
     readonly type: Type
     /** Immutable payload passed to the row renderer. */
     readonly data: Types[Type]
-    /** Fixed width in points. Omit to use the list's available width. */
+    /** Fixed width in points. Defaults to the viewport width in a vertical list and content width in a horizontal list. */
     readonly width?: number
-    /** Fixed height in points. Omit to measure the row's content. */
+    /** Fixed height in points. Defaults to the content height in a vertical list and viewport height in a horizontal list. */
     readonly height?: number
   }
 }[Key]

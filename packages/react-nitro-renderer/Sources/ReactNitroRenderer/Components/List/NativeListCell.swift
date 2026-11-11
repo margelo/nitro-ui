@@ -19,28 +19,39 @@ final class NativeListCell: UICollectionViewCell {
     fatalError("init(coder:) has not been implemented")
   }
 
-  func setLayoutConstraints(width: CGFloat, height: Double?) {
+  func setLayoutConstraints(width: Double?, height: Double?) {
     let node = container.yogaNode.ref
-    let yogaWidth = Float(width)
-    YGNodeStyleSetWidth(node, yogaWidth)
+    var size = container.view.bounds.size
+    if let width {
+      let yogaWidth = Float(width)
+      YGNodeStyleSetWidth(node, yogaWidth)
+      size.width = width
+    } else {
+      YGNodeStyleSetWidthAuto(node)
+    }
     if let height {
       let yogaHeight = Float(height)
       YGNodeStyleSetHeight(node, yogaHeight)
+      size.height = height
     } else {
       YGNodeStyleSetHeightAuto(node)
     }
-    let previousHeight = container.view.bounds.height
-    let frame = CGRect(x: 0, y: 0, width: width, height: previousHeight)
+    let frame = CGRect(origin: .zero, size: size)
     container.view.frame = frame
   }
 
   override func preferredLayoutAttributesFitting(_ layoutAttributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
     let attributes = layoutAttributes.copy() as! UICollectionViewLayoutAttributes
-    attributes.size = container.view.bounds.size
+    var size = container.view.bounds.size
+    if let collectionView, collectionView.isHorizontal {
+      // Reserve a full-height slot so shorter content still occupies a separate column.
+      size.height = collectionView.bounds.height
+    }
+    attributes.size = size
     return attributes
   }
 
-  func contentHeightChanged() {
-    collectionView?.contentHeightChanged(in: self)
+  func contentSizeChanged(from previousSize: CGSize, to size: CGSize) {
+    collectionView?.contentSizeChanged(in: self, from: previousSize, to: size)
   }
 }
