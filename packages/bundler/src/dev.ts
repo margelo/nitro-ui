@@ -2,6 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
 import { bundleDevClient } from './bundle'
 import { nativeAssets } from './nativeAssets'
+import { refreshPlugin } from './refreshPlugin'
 import type { Connected, Update } from './protocol'
 
 type Client = { id: string; ready: boolean; updates: Update[] }
@@ -25,7 +26,7 @@ function reload() {
 
 const engine = await dev({
   input: entry,
-  plugins: [nativeAssets(entry, {})],
+  plugins: [nativeAssets(entry, {}), refreshPlugin],
   platform: 'neutral',
   resolve: {
     mainFields: ['module', 'main'],

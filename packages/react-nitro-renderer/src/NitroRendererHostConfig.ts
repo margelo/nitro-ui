@@ -353,6 +353,10 @@ export function createNitroRenderer(rootView: View) {
   }
 
   const reconciler = createReconciler(HostConfig);
+  if (__DEV__ === true) {
+    // @ts-expect-error Reconciler 0.34 takes no arguments; its types still target 0.33.
+    reconciler.injectIntoDevTools();
+  }
 
   function createPortal(children: ReactNode, container: ReactRoot, key: string) {
     return reconciler.createPortal(children, container, null, key);

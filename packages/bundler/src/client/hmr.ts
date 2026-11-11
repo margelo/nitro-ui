@@ -1,6 +1,7 @@
 import { DevRuntime } from 'rolldown/experimental/runtime'
 import type { Patch } from '../protocol'
 import type { AcceptCallback, Hot } from './globals'
+import { refreshBoundary, performReactRefresh, type RefreshBoundary } from './refresh'
 
 class HotContext implements Hot {
   callbacks = new Map<string, AcceptCallback[]>()
@@ -39,6 +40,7 @@ export function createHMR(clientId: string) {
   return function applyUpdate(update: Patch) {
     const affected = new Set<string>()
     const accepted: { id: string; handlers: AcceptCallback[] }[] = []
+    const boundaries = new Map<string, RefreshBoundary>()
 
     function accept(id: string, importer = id) {
       const handlers = contexts.get(importer)?.callbacks.get(id)
@@ -47,6 +49,7 @@ export function createHMR(clientId: string) {
       return true
     }
 
+    // Follow importers until an HMR handler or React boundary accepts the change.
     function visit(id: string, ancestors: string[] = []): boolean {
       if (runtime.isExecuted(id) === false) return true
       if (ancestors.includes(id) === true) return false
@@ -54,6 +57,11 @@ export function createHMR(clientId: string) {
       affected.add(id)
 
       if (accept(id) === true) return true
+      const boundary = refreshBoundary(id, runtime.loadExports(id))
+      if (boundary != null) {
+        boundaries.set(id, boundary)
+        return true
+      }
       const importers = runtime.getImporters(id)
       return importers.length > 0 && importers.every((importer) =>
         accept(id, importer) || visit(importer, [...ancestors, id]),
@@ -65,13 +73,23 @@ export function createHMR(clientId: string) {
     for (const id of affected) {
       if (runtime.hasFactory(id) === false) return false
     }
+    // Dispose and clear all affected modules before running any of them again.
     for (const id of affected) contexts.get(id)?.disposers.forEach((dispose) => dispose())
     for (const id of affected) runtime.removeModuleCache(id)
     for (const id of affected) runtime.initModule(id)
+    // A changed export name or component family requires a full reload.
+    for (const [id, previous] of boundaries) {
+      const next = refreshBoundary(id, runtime.loadExports(id))
+      if (next == null || next.size !== previous.size) return false
+      for (const [name, family] of previous) {
+        if (next.has(name) === false || next.get(name) !== family) return false
+      }
+    }
     for (const { id, handlers } of accepted) {
       const exports = runtime.loadExports(id)
       for (const handler of handlers) handler(exports)
     }
+    performReactRefresh()
     return true
   }
 }
