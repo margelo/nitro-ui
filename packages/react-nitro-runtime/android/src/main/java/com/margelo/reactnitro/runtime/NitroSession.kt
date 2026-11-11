@@ -2,11 +2,11 @@ package com.margelo.reactnitro.runtime
 
 import androidx.lifecycle.ViewModel
 import com.margelo.nitro.renderer.AndroidHost
-import com.margelo.nitro.renderer.HybridWindowSpec
+import com.margelo.nitro.renderer.HybridWindow
 
 internal class NitroSession : ViewModel() {
   var runtime: JSRuntime? = null
-  var window: HybridWindowSpec? = null
+  var window: HybridWindow? = null
 
   fun close() {
     runtime?.setActive(false)

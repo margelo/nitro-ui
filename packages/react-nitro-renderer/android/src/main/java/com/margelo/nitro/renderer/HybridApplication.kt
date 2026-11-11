@@ -28,11 +28,13 @@ class HybridApplication : HybridApplicationSpec() {
       AndroidHost.activity.window.decorView.post(reload)
     }
 
-    fun createWindow(): HybridWindowSpec {
+    fun createWindow(): HybridWindow {
       val callback =
         checkNotNull(root) { "Call Application.registerRoot before creating the Android window." }
       val scene = HybridWindowScene()
-      return callback.callSync(scene)
+      val window = callback.callSync(scene)
+      check(window is HybridWindow) { "Expected an Android window." }
+      return window
     }
 
     fun clearRoot() {

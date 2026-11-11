@@ -93,6 +93,7 @@ class HybridListView private constructor(
   private fun scheduleApply() {
     if (isApplyScheduled) return
     isApplyScheduled = true
+    shell.hasPendingLayout = true
     handler.post(applyUpdate)
   }
 
@@ -132,6 +133,7 @@ class HybridListView private constructor(
       }
     } finally {
       isApplying = false
+      shell.hasPendingLayout = isApplyScheduled
     }
   }
 
@@ -292,6 +294,7 @@ class HybridListView private constructor(
   }
 
   private class ListViewShell(context: Context) : NitroViewGroup(context) {
+    override var hasPendingLayout = false
     var onLayoutRequested: (() -> Unit)? = null
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

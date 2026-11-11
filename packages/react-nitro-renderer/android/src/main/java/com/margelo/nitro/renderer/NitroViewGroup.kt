@@ -6,6 +6,9 @@ import android.view.ViewGroup
 import kotlin.math.roundToInt
 
 open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
+  // Lists can defer their cell layout beyond the normal View layout pass.
+  internal open val hasPendingLayout: Boolean get() = false
+
   override var observeTouch: ((MotionEvent) -> Unit)? = null
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {

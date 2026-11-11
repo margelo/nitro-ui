@@ -3,6 +3,7 @@ package com.margelo.reactnitro.runtime
 import android.content.ComponentCallbacks2
 import android.os.Bundle
 import android.view.View
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
@@ -16,10 +17,15 @@ open class NitroActivity : FragmentActivity() {
   protected open val bundleAsset = "main.js"
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    val splashScreen = installSplashScreen()
     // The retained JS session owns controllers and rebuilds their Fragment hosts.
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
     session = ViewModelProvider(this)[NitroSession::class.java]
+    splashScreen.setKeepOnScreenCondition {
+      val window = session.window
+      window == null || window.shouldKeepSplashScreen()
+    }
     val container = FragmentContainerView(this)
     container.id = View.generateViewId()
     setContentView(container)

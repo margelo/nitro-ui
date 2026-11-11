@@ -113,6 +113,7 @@ for (directory in moduleDirectories) {
 dependencies {
   api("androidx.fragment:fragment-ktx:1.8.9")
   implementation("androidx.annotation:annotation:1.9.1")
+  implementation("androidx.core:core-splashscreen:1.2.0")
   implementation("androidx.dynamicanimation:dynamicanimation:1.1.0")
   implementation("androidx.exifinterface:exifinterface:1.4.2")
   implementation("androidx.recyclerview:recyclerview:1.4.0")

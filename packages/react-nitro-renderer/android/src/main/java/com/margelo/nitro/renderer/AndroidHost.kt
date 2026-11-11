@@ -35,10 +35,6 @@ object AndroidHost {
     attachments[attachment] = Unit
   }
 
-  fun unregister(attachment: ActivityAttachment) {
-    attachments.remove(attachment)
-  }
-
   fun attach(activity: FragmentActivity, reload: () -> Unit) {
     check(currentActivity == null || currentActivity === activity) {
       "React Nitro currently supports one Activity per process."

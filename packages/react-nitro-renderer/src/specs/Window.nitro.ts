@@ -23,22 +23,23 @@ export declare class Window extends HybridObject {
   makeKeyAndVisible(): void
 
   /**
-   * Covers this window with a bundled native splash screen until
-   * {@linkcode hideSplashScreen} is called. Call before rendering the app.
+   * Keeps the native launch screen visible during initial content setup.
+   * Call before rendering the app, then call {@linkcode hideSplashScreen} when ready.
    *
-   * Use the same resource name on both platforms: an iOS storyboard with an
-   * initial view controller and an Android layout resource, without extensions.
-   * Configure the operating system's launch screen separately with matching art.
-   * Showing the same resource again is idempotent; another resource replaces it.
-   * @throws If the native resource is missing or invalid.
+   * iOS overlays the bundled storyboard named by resourceName, without an extension.
+   * Android holds the system starting window configured by the Activity's launch
+   * theme. resourceName is ignored on Android; no second overlay is created.
+   * Android only supports this during initial startup, before the first content draw.
+   * @throws On iOS, if the storyboard is missing or has no initial view controller.
    */
   showSplashScreen(resourceName: string): void
 
   /**
-   * Reveals the app without a delay or fade animation.
-   * Call from a layout effect once the content you want to reveal is ready.
-   * Does not flush pending List updates or wait for asynchronous content.
-   * Does nothing when no splash screen is visible.
+   * Releases the launch screen once the content you want to reveal is ready.
+   * Android also waits for native layout, including queued List cell updates.
+   * iOS lays out the committed hierarchy; signal from a mounted row if needed.
+   * Neither platform waits for future React commits or remote images.
+   * There is no minimum duration or added fade; Android controls its system transition.
    * @see {@linkcode showSplashScreen}
    */
   hideSplashScreen(): void
