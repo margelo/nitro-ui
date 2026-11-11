@@ -78,6 +78,8 @@ namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridIm
 namespace ReactNitroRenderer { class ResizeMode; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
+// Forward declaration of `HybridLinearGradientSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridLinearGradientSpec_cxx; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridListViewSpec_cxx; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.
@@ -134,6 +136,8 @@ namespace margelo::nitro::renderer { class HybridImageLoaderSpecSwift; }
 namespace margelo::nitro::renderer { class HybridImageViewSpecSwift; }
 // Forward declaration of `HybridLabelSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpecSwift; }
+// Forward declaration of `HybridLinearGradientSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridLinearGradientSpecSwift; }
 // Forward declaration of `HybridListViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridListViewSpecSwift; }
 // Forward declaration of `HybridScreenSpecSwift` to properly resolve imports.
@@ -322,6 +326,14 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_Label_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridLinearGradientSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridLinearGradientSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_LinearGradient_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridListViewSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridListViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridListViewSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridListViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_& value) {

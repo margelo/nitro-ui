@@ -37,6 +37,7 @@
 #include <ReactNitroRenderer/private/HybridImageLoaderSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridLinearGradientSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
@@ -471,6 +472,20 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_Label_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_& value) {
+    return value;
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridLinearGradientSpecSwift>(::ReactNitroRenderer::HybridLinearGradientSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridLinearGradientSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridLinearGradientSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_LinearGradient_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridLinearGradientSpec_& value) {
     return value;
   }
 

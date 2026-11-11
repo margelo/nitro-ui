@@ -127,6 +127,20 @@
         "language": "swift"
       }
     },
+    "LinearGradient": {
+      "android": {
+        "implementation": {
+          "className": "HybridLinearGradient"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridLinearGradient"
+        },
+        "language": "swift"
+      }
+    },
     "ListView": {
       "android": {
         "implementation": {

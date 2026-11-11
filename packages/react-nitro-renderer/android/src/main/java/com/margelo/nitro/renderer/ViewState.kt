@@ -1,6 +1,9 @@
 package com.margelo.nitro.renderer
 
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RoundRectShape
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
@@ -8,7 +11,11 @@ import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
 import kotlin.math.roundToInt
 
-class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
+class ViewState(
+  val view: View,
+  val yogaNode: YogaNode = YogaNode(),
+  private val backgroundContent: ShapeDrawable? = null,
+) :
   ViewOperations, ActivityAttachment {
   private lateinit var owner: HybridViewSpec
   var parentReference: HybridViewSpec? = null
@@ -16,6 +23,7 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
     private set
 
   private val background = GradientDrawable()
+  private val border = if (backgroundContent == null) background else GradientDrawable()
   private val layout = FloatArray(5)
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
   private var gestures: GestureDispatcher? = null
@@ -24,7 +32,12 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
     AndroidHost.register(this)
     this.owner = owner
     view.tag = this
-    view.background = background
+    view.background = if (backgroundContent == null) {
+      background
+    } else {
+      val layers = arrayOf(background, backgroundContent, border)
+      LayerDrawable(layers)
+    }
   }
 
   override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
@@ -114,7 +127,7 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
   private fun updateBorder() {
     val width = ((borderWidth ?: 0.0) * density).roundToInt()
     val color = borderColor?.let(::colorToArgb) ?: 0
-    background.setStroke(width, color)
+    border.setStroke(width, color)
   }
 
   override var cornerRadius = 0.0
@@ -143,6 +156,10 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
       radii[index * 2 + 1] = pixelRadius
     }
     background.cornerRadii = radii
+    if (backgroundContent != null) {
+      border.cornerRadii = radii
+      backgroundContent.shape = RoundRectShape(radii, null, null)
+    }
     view.invalidateOutline()
   }
 
@@ -280,7 +297,7 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
 
   internal fun applyAnimatedBorder(color: Int, width: Double) {
     val pixels = (width * density).roundToInt()
-    background.setStroke(pixels, color)
+    border.setStroke(pixels, color)
   }
 
   internal fun applyAnimatedRadius(radius: Double) {
