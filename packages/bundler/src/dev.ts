@@ -2,22 +2,25 @@ import { serve, type ServerWebSocket } from 'bun'
 import { dev } from 'rolldown/experimental'
 import { bundleDevClient } from './bundle'
 import { nativeAssets } from './nativeAssets'
-import type { Connected, FullReload } from './protocol'
+import type { Connected, Update } from './protocol'
 
-type Client = { id: string; ready: boolean; pendingReload: boolean }
+type Client = { id: string; ready: boolean; updates: Update[] }
 
 const entry = process.argv[2]
 if (!entry) throw new Error('Expected an app entry.')
 const clients = new Map<string, ServerWebSocket<Client>>()
 let code: string | undefined
-const fullReload: FullReload = { type: 'FullReload' }
-const fullReloadPayload = JSON.stringify(fullReload)
+const fullReload: Update = { type: 'FullReload' }
+
+function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
+  if (socket.data.ready === true) {
+    const payload = JSON.stringify(update)
+    socket.send(payload)
+  } else socket.data.updates.push(update)
+}
 
 function reload() {
-  for (const socket of clients.values()) {
-    if (socket.data.ready === true) socket.send(fullReloadPayload)
-    else socket.data.pendingReload = true
-  }
+  for (const socket of clients.values()) sendUpdate(socket, fullReload)
 }
 
 const engine = await dev({
@@ -51,13 +54,26 @@ const engine = await dev({
 }, {
   watch: { skipWrite: true },
   onOutput(result) {
-    if (result instanceof Error) return console.error(result)
+    if (result instanceof Error) {
+      code = undefined
+      return console.error(result)
+    }
+    const recovering = code === undefined
     code = result.output[0].code
-    reload()
+    if (recovering === true) reload()
   },
   onHmrUpdates(result) {
     if (result instanceof Error) return console.error(result)
-    if (result.updates.some(({ update }) => update.type !== 'Noop')) reload()
+    for (const { clientId, update } of result.updates) {
+      const socket = clients.get(clientId)
+      if (socket == null || update.type === 'Noop') continue
+      if (update.type === 'Patch') {
+        const { sourcemap, sourcemapFilename, ...patch } = update
+        sendUpdate(socket, patch)
+      } else {
+        sendUpdate(socket, update)
+      }
+    }
   },
 })
 // Rolldown's run() starts the engine and returns while watching continues.
@@ -73,7 +89,7 @@ serve<Client>({
     if (url.pathname === '/hmr') {
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, ready: false, pendingReload: false } })) return
+      if (server.upgrade(request, { data: { id, ready: false, updates: [] } })) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
@@ -104,8 +120,11 @@ serve<Client>({
       if (message === 'ready:app') {
         if (code != null) await engine.notifyPayloadDelivered('app.js')
         socket.data.ready = true
-        if (socket.data.pendingReload === true) socket.send(fullReloadPayload)
-        socket.data.pendingReload = false
+        for (const update of socket.data.updates) {
+          const payload = JSON.stringify(update)
+          socket.send(payload)
+        }
+        socket.data.updates = []
       } else {
         await engine.notifyPayloadDelivered(message.toString())
       }
