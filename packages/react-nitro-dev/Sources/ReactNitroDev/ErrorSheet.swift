@@ -66,7 +66,8 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
 
   func updateNotification() {
     let counts = content.notificationCounts
-    guard Launcher.shared.isVisible == false, sheetRequested == false, window == nil, content.hasBuildError == false,
+    guard Launcher.shared.isVisible == false, DevMenu.shared.isVisible == false,
+          sheetRequested == false, window == nil, content.hasBuildError == false,
           counts.errors + counts.warnings > 0 else {
       ErrorNotification.shared.hide()
       return

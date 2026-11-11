@@ -5,7 +5,7 @@ import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
 import { nativeAssets } from './nativeAssets'
 import { devServerPort } from './config'
-import type { BuildError, Connected, Update } from './protocol'
+import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { basename, dirname, resolve } from 'node:path'
@@ -206,8 +206,17 @@ function reload() {
   broadcast(fullReload)
 }
 
-startTerminal(entry, reload, async () => {
-  advertisement?.kill()
-  await server.stop(true)
-  await engine.close()
+startTerminal(entry, {
+  reload,
+  toggleDevMenu() {
+    const command: DevMenuCommand = { type: 'ToggleDevMenu' }
+    const payload = JSON.stringify(command)
+    // Menu commands do not wait for the first app bundle or advance HMR.
+    for (const socket of clients.values()) socket.send(payload)
+  },
+  async close() {
+    advertisement?.kill()
+    await server.stop(true)
+    await engine.close()
+  },
 })

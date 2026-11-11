@@ -39,6 +39,12 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
     onOpen: undefined as ((url: string, saved: boolean) => void) | undefined,
     onClose: undefined as (() => void) | undefined,
     reloads: 0,
+    menuOpen: false,
+    menuConnected: false,
+    onSwitchServer: undefined as (() => void) | undefined,
+    onReload: undefined as (() => void) | undefined,
+    buildError: undefined as { title: string; message: string } | undefined,
+    patchSequences: [] as number[],
     pendingServer: undefined as { url: string; saved: boolean } | undefined,
   }
   const toast = {
@@ -70,7 +76,18 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
     DevToast: toast,
     DevBundles: bundles,
     DevLoadingView: { showRefresh() {}, showReload() {}, hide() {} },
-    DevErrors: { setOnReload() {}, showBuildError() {}, hideBuildError() {} },
+    DevErrors: {
+      setOnReload(onReload?: () => void) { ui.onReload = onReload },
+      showBuildError(title: string, message: string) { ui.buildError = { title, message } },
+      hideBuildError() { ui.buildError = undefined },
+      hide() { ui.buildError = undefined },
+    },
+    DevMenu: {
+      setOnSwitchServer(onSwitchServer?: () => void) { ui.onSwitchServer = onSwitchServer },
+      setConnected(connected: boolean) { ui.menuConnected = connected },
+      toggle() { ui.menuOpen = !ui.menuOpen },
+      hide() { ui.menuOpen = false },
+    },
   }
   runInNewContext(client, {
     clientTest: {
@@ -78,7 +95,7 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
       WebSocket: function () { const socket = createSocket(); sockets.push(socket); return socket },
       Application: { reloadRuntime() { ui.reloads++ } },
       installErrors: () => () => {},
-      createHMR: () => () => true,
+      createHMR: () => (update: { seq: number }) => { ui.patchSequences.push(update.seq); return true },
     },
     __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot() {} },
     __rolldown_runtime__: { clientId: '' },
@@ -118,7 +135,8 @@ function createSocket() {
       return { remove() { closed.delete(listener) } }
     },
     fail() { [...closed].forEach((listener) => listener()) },
-    connect() { messages.forEach((listener) => listener(JSON.stringify({ type: 'Connected', clientId: 'test' }))) },
+    receive(message: object) { messages.forEach((listener) => listener(JSON.stringify(message))) },
+    connect() { this.receive({ type: 'Connected', clientId: 'test' }) },
   }
 }
 
@@ -197,4 +215,64 @@ test('shows only the dev menu when no bundle is available', () => {
   expect(app.ui.launcherOpen).toBe(true)
   expect(app.ui.onClose).toBeUndefined()
   expect(app.ui.toast).toBeUndefined()
+})
+
+test('opens the server list from the menu and clears actions before restarting', () => {
+  const app = launch()
+  const socket = app.sockets[0]!
+  socket.connect()
+  socket.receive({ type: 'BuildError', title: 'Build Error', message: 'Failed to build' })
+  socket.receive({ type: 'ToggleDevMenu' })
+  app.ui.onSwitchServer!()
+
+  expect(app.ui.launcherOpen).toBe(true)
+  expect(app.ui.menuOpen).toBe(false)
+  expect(app.ui.buildError).toBeUndefined()
+  app.open('http://localhost:8082', false)
+  expect(app.ui.reloads).toBe(1)
+  expect(app.ui.onSwitchServer).toBeUndefined()
+  expect(app.ui.onReload).toBeUndefined()
+  expect(app.ui.menuConnected).toBe(false)
+})
+
+test('updates the open menu on disconnect and closes it before a reconnect reload', () => {
+  const app = launch()
+  app.sockets[0]!.connect()
+  app.sockets[0]!.receive({ type: 'ToggleDevMenu' })
+  expect(app.ui.menuConnected).toBe(true)
+  app.sockets[0]!.fail()
+  expect(app.ui.menuOpen).toBe(true)
+  expect(app.ui.menuConnected).toBe(false)
+
+  app.retry()
+  app.sockets[1]!.connect()
+  expect(app.ui.reloads).toBe(1)
+  expect(app.ui.menuOpen).toBe(false)
+  expect(app.ui.onSwitchServer).toBeUndefined()
+})
+
+test('toggles the menu over a build error without clearing it or reloading', () => {
+  const app = launch({ hasAppBundle: false })
+  const socket = app.sockets[0]!
+  socket.connect()
+  socket.receive({ type: 'BuildError', title: 'Syntax Error', message: 'Unexpected token' })
+
+  socket.receive({ type: 'ToggleDevMenu' })
+  expect(app.ui.menuOpen).toBe(true)
+  socket.receive({ type: 'ToggleDevMenu' })
+  expect(app.ui.menuOpen).toBe(false)
+  expect(app.ui.buildError).toEqual({ title: 'Syntax Error', message: 'Unexpected token' })
+  expect(app.ui.reloads).toBe(0)
+})
+
+test('keeps HMR sequence numbers across a menu command', () => {
+  const app = launch()
+  const socket = app.sockets[0]!
+  socket.connect()
+  socket.receive({ type: 'Patch', seq: 1, filename: 'first.js', code: '' })
+  socket.receive({ type: 'ToggleDevMenu' })
+  socket.receive({ type: 'Patch', seq: 2, filename: 'second.js', code: '' })
+
+  expect(app.ui.patchSequences).toEqual([1, 2])
+  expect(app.ui.reloads).toBe(0)
 })

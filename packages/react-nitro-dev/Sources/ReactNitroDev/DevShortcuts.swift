@@ -2,10 +2,17 @@
 import UIKit
 
 @MainActor
-final class ReloadShortcut: NSObject {
-  static let shared = ReloadShortcut()
+final class DevShortcuts: NSObject {
+  static let shared = DevShortcuts()
 
-  private let command = UIKeyCommand(input: "r", modifierFlags: .command, action: #selector(UIViewController.reactNitroDevReload))
+  private let commands: [UIKeyCommand] = {
+    let menu = UIKeyCommand(input: "m", modifierFlags: .command, action: #selector(UIViewController.reactNitroDevMenu))
+    menu.wantsPriorityOverSystemBehavior = true
+    return [
+      UIKeyCommand(input: "r", modifierFlags: .command, action: #selector(UIViewController.reactNitroDevReload)),
+      menu,
+    ]
+  }()
 
   private override init() {
     super.init()
@@ -24,8 +31,9 @@ final class ReloadShortcut: NSObject {
 
   private func add(to window: UIWindow) {
     guard window.windowLevel == .normal, let root = window.rootViewController else { return }
-    if root.keyCommands?.contains(command) == true { return }
-    root.addKeyCommand(command)
+    for command in commands where root.keyCommands?.contains(command) != true {
+      root.addKeyCommand(command)
+    }
   }
 }
 

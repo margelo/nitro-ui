@@ -7,7 +7,7 @@ final class HybridDevErrors: HybridDevErrorsSpec {
     MainActor.assumeIsolated {
       #if DEBUG
       DevErrors.onReload = onReload.map { callback in { callback.callAndForget(()) } }
-      if onReload != nil { ReloadShortcut.shared.install() }
+      if onReload != nil { DevShortcuts.shared.install() }
       #endif
     }
   }

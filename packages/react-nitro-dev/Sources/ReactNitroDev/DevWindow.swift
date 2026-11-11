@@ -5,11 +5,20 @@ final class DevWindow: UIWindow {
   override var canBecomeFirstResponder: Bool { true }
 
   override var keyCommands: [UIKeyCommand]? {
-    [UIKeyCommand(input: "r", modifierFlags: .command, action: #selector(reload))]
+    let menu = UIKeyCommand(input: "m", modifierFlags: .command, action: #selector(toggleDevMenu))
+    menu.wantsPriorityOverSystemBehavior = true
+    return [
+      UIKeyCommand(input: "r", modifierFlags: .command, action: #selector(reload)),
+      menu,
+    ]
   }
 
   @objc private func reload() {
     DevErrors.onReload?()
+  }
+
+  @objc private func toggleDevMenu() {
+    DevMenu.shared.toggle()
   }
 }
 #endif

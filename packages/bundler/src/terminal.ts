@@ -4,7 +4,7 @@ import { buildIOS, lastIOSBuild } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
 import { devServerURL } from './config'
 
-export function startTerminal(entry: string, reload: () => void, close: () => Promise<void>) {
+export function startTerminal(entry: string, actions: { reload(): void; toggleDevMenu(): void; close(): Promise<void> }) {
   const controller = new AbortController()
   let building = false
 
@@ -21,6 +21,7 @@ export function startTerminal(entry: string, reload: () => void, close: () => Pr
   i        Build and open iOS
   shift+i  Open iOS without building
   r        Reload apps
+  m        Toggle dev menu
   c        Clear terminal
   ?        Show help
   q        Quit (or Ctrl+C)
@@ -34,7 +35,7 @@ export function startTerminal(entry: string, reload: () => void, close: () => Pr
     stdin.off('keypress', onKey)
     if (stdin.isTTY === true) stdin.setRawMode(false)
     stdin.pause()
-    await close()
+    await actions.close()
     process.exit(0)
   }
 
@@ -43,9 +44,10 @@ export function startTerminal(entry: string, reload: () => void, close: () => Pr
     if (text === 'c') console.clear()
     if (text === '?' || text === 'c') return help()
     if (text === 'r') {
-      reload()
+      actions.reload()
       console.log('Reload requested.')
     }
+    if (text === 'm' || text === 'M') return actions.toggleDevMenu()
     if (['i', 'I'].includes(text) === false || building === true) return
     building = true
     try {

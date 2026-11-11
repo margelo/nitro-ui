@@ -10,7 +10,10 @@ public enum DevLauncher {
   }
 
   public static func unbind(from scene: UIWindowScene) {
-    if DevTools.scene === scene { DevTools.scene = nil }
+    if DevTools.scene === scene {
+      DevMenu.shared.hide()
+      DevTools.scene = nil
+    }
   }
 
   public static func show(onOpen: @escaping (String, Bool) -> Void) {
