@@ -4,6 +4,7 @@ import { bundleDevClient } from './bundle'
 import { nativeAssets } from './nativeAssets'
 import { refreshPlugin } from './refreshPlugin'
 import type { Connected, Update } from './protocol'
+import { startTerminal } from './terminal'
 
 type Client = { id: string; ready: boolean; updates: Update[] }
 
@@ -84,7 +85,7 @@ const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
 
-serve<Client>({
+const server = serve<Client>({
   port: 8081,
   async fetch(request, server) {
     const url = new URL(request.url)
@@ -137,4 +138,7 @@ serve<Client>({
     },
   },
 })
-console.log('React Nitro dev server listening on http://localhost:8081')
+startTerminal(entry, reload, async () => {
+  await server.stop(true)
+  await engine.close()
+})
