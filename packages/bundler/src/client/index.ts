@@ -1,12 +1,11 @@
 import 'react-nitro-runtime'
-import { NitroModules } from 'nitro-modules'
-import type { DevBundles } from 'react-nitro-dev'
+import { DevBundles } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, Update } from '../protocol'
 import { createHMR } from './hmr'
 
-const bundles = NitroModules.createHybridObject<DevBundles>('DevBundles')
+const bundles = DevBundles
 const serverURL = bundles.getServerURL()
 const applyUpdate = createHMR('pending')
 let sequence = 0
@@ -36,7 +35,7 @@ function open(url: string, useSavedBundle: boolean) {
 
 function connect(reconnecting = false) {
   reconnectTimer = undefined
-  const socket = Networking.createWebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr`)
+  const socket = new WebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr`)
   let active = true
   disconnectServer = disconnect
   const listeners = [

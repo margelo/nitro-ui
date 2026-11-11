@@ -5,20 +5,29 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-import NitroModulesAppleSwift
+public import NitroModules
 
 /// See ``HybridDevBundlesSpec``
-public protocol HybridDevBundlesSpec_protocol: HybridObject {
+public protocol HybridDevBundlesSpec_protocol: HybridDevBundlesSpec_base, HybridObject {
+  // Constructor
+
+
   // Properties
 
 
   // Methods
-  func getServerURL() throws -> String
-  func isSavedBundle() throws -> Bool
-  func hasAppBundle() throws -> Bool
-  func showLauncher(onOpen: any Callback<(/* serverURL */ String, /* useSavedBundle */ Bool), Void>, onClose: (any Callback<(), Void>)?) throws -> Void
-  func openAfterRestart(serverURL: String, useSavedBundle: Bool) throws -> Void
-  func hideLauncher() throws -> Void
+
+
+  // Static Properties
+
+
+  // Static Methods
+  static func getServerURL() throws -> String
+  static func isSavedBundle() throws -> Bool
+  static func hasAppBundle() throws -> Bool
+  static func showLauncher(onOpen: any Callback<(/* serverURL */ String, /* useSavedBundle */ Bool), Void>, onClose: (any Callback<(), Void>)?) throws -> Void
+  static func openAfterRestart(serverURL: String, useSavedBundle: Bool) throws -> Void
+  static func hideLauncher() throws -> Void
 }
 
 public extension HybridDevBundlesSpec_protocol {
@@ -31,8 +40,9 @@ public extension HybridDevBundlesSpec_protocol {
 /// See ``HybridDevBundlesSpec``
 open class HybridDevBundlesSpec_base {
   private weak var cxxWrapper: HybridDevBundlesSpec_cxx? = nil
-  public init() { }
-  public func getCxxWrapper() -> HybridDevBundlesSpec_cxx {
+  public init() throws {
+  }
+  public final func getCxxWrapper() -> HybridDevBundlesSpec_cxx {
   #if DEBUG
     guard self is any HybridDevBundlesSpec else {
       fatalError("`self` is not a `HybridDevBundlesSpec`! Did you accidentally inherit from `HybridDevBundlesSpec_base` instead of `HybridDevBundlesSpec`?")

@@ -5,13 +5,16 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "nitro-modules": "workspace:*"
+    "nitro-core": "catalog:"
   },
   "devDependencies": {
-    "nitrogen": "workspace:*"
+    "nitrogen": "catalog:"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "specs": "bun ../nitrogen/src/index.ts"
+    "specs": "bun run --bun nitrogen"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
   }
 }

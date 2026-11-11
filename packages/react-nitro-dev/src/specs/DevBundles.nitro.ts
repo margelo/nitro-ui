@@ -1,20 +1,28 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
+
+export * from '#nitro/DevBundles'
 
 /** Controls the native Debug launcher and reports the bundle it opened. */
-export interface DevBundles extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    className: 'HybridDevBundles',
+  },
+})
+export declare class DevBundles extends HybridObject {
   /** Returns the server selected by the native launcher. */
-  getServerURL(): string
+  static getServerURL(): string
   /** Whether native startup loaded the saved scripts for this server. */
-  isSavedBundle(): boolean
+  static isSavedBundle(): boolean
   /** Whether native startup has run the app bundle. */
-  hasAppBundle(): boolean
+  static hasAppBundle(): boolean
   /**
    * Lists available servers and saved bundles, then calls {@linkcode onOpen} with the chosen URL and whether to open its saved bundle first.
    * Shows a close button when {@linkcode onClose} is set.
    */
-  showLauncher(onOpen: (serverURL: string, useSavedBundle: boolean) => void, onClose?: () => void): void
+  static showLauncher(onOpen: (serverURL: string, useSavedBundle: boolean) => void, onClose?: () => void): void
   /** Makes the next {@linkcode showLauncher} call select this server, even in a new runtime. */
-  openAfterRestart(serverURL: string, useSavedBundle: boolean): void
+  static openAfterRestart(serverURL: string, useSavedBundle: boolean): void
   /** Closes the saved bundle list. */
-  hideLauncher(): void
+  static hideLauncher(): void
 }

@@ -1,6 +1,5 @@
 #if DEBUG
 import Foundation
-import ReactNitroDevAppleCxx
 import UIKit
 
 /// Lets an app select a Debug server before it starts JavaScript.
@@ -12,10 +11,6 @@ public enum DevLauncher {
 
   public static func unbind(from scene: UIWindowScene) {
     if DevTools.scene === scene { DevTools.scene = nil }
-  }
-
-  public static func registerHybridObjects() {
-    margelo.nitro.dev.registerHybridObjectConstructors()
   }
 
   public static func show(onOpen: @escaping (String, Bool) -> Void) {

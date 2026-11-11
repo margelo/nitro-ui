@@ -20,8 +20,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
 
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
     #if DEBUG
-    DevLauncher.registerHybridObjects()
-    DevSession.shared.showLauncher { [weak self] in self?.rootFactory = nil }
+    DevSession.shared.showLauncher { [weak self] in self?.mountRoots() }
     #else
     runJS()
     #endif
@@ -29,7 +28,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
   }
 
   func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+    #if DEBUG
+    DevSession.shared.handleMemoryPressure()
+    #else
     runtime.handleMemoryPressure()
+    #endif
   }
 
   // MARK: UISceneSession Lifecycle
@@ -49,7 +52,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
   func reloadRuntime() {
     DispatchQueue.main.async {
       #if DEBUG
-      DevSession.shared.showLauncher { [weak self] in self?.rootFactory = nil }
+      DevSession.shared.showLauncher { [weak self] in self?.mountRoots() }
       #else
       // Re-create JS Runtime
       self.runtime = JSRuntime()

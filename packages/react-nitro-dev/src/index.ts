@@ -1,1 +1,1 @@
-export type { DevBundles } from './specs/DevBundles.nitro'
+export { DevBundles } from './specs/DevBundles.nitro'

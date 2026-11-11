@@ -31,6 +31,7 @@
       "name": "react-nitro-bundler",
       "version": "0.0.1-alpha.10",
       "dependencies": {
+        "react-nitro-dev": "workspace:*",
         "react-nitro-hermes": "workspace:*",
         "react-nitro-networking": "workspace:*",
         "react-nitro-renderer": "workspace:*",
@@ -87,6 +88,15 @@
     "packages/react-nitro-core": {
       "name": "react-nitro-core",
       "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "nitro-core": "catalog:",
+      },
+      "devDependencies": {
+        "nitrogen": "catalog:",
+      },
+    },
+    "packages/react-nitro-dev": {
+      "name": "react-nitro-dev",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -349,6 +359,8 @@
     "react-nitro-cli": ["react-nitro-cli@workspace:packages/react-nitro-cli"],
 
     "react-nitro-core": ["react-nitro-core@workspace:packages/react-nitro-core"],
+
+    "react-nitro-dev": ["react-nitro-dev@workspace:packages/react-nitro-dev"],
 
     "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
 

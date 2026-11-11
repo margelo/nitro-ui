@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "classes": {
+    "DevBundles": {
+      "apple": {
+        "implementation": {
+          "className": "HybridDevBundles"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

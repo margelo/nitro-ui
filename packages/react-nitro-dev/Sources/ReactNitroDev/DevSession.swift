@@ -10,14 +10,18 @@ public final class DevSession {
   private var runtime = JSRuntime()
   private var loadTask: Task<Void, Never>?
   private var loadGeneration = 0
-  private var onRuntimeSwap: (() -> Void)?
+  private var onAppLoaded: (() -> Void)?
   var pendingServer: (url: String, useSavedBundle: Bool)?
   var session: (serverURL: String, fromCache: Bool, appLoaded: Bool)?
 
   private init() {}
 
-  public func showLauncher(onRuntimeSwap: @escaping () -> Void) {
-    self.onRuntimeSwap = onRuntimeSwap
+  public func handleMemoryPressure() {
+    runtime.handleMemoryPressure()
+  }
+
+  public func showLauncher(onAppLoaded: @escaping () -> Void) {
+    self.onAppLoaded = onAppLoaded
     loadTask?.cancel()
     loadGeneration += 1
     DevLauncher.show { [weak self] url, useSavedBundle in
@@ -56,20 +60,20 @@ public final class DevSession {
         } catch {
           DevBundleLoader.discard(load)
           print("Could not start Debug client:", error)
-          showLauncher(onRuntimeSwap: onRuntimeSwap ?? {})
+          showLauncher(onAppLoaded: onAppLoaded ?? {})
           return
         }
         guard Task.isCancelled == false, generation == loadGeneration else {
           DevBundleLoader.discard(load)
           return
         }
-        onRuntimeSwap?()
         runtime = next
         switch load {
         case .ready(_, let app, _):
           do {
             _ = try next.runJavaScript(fromFileURL: app, sourceURL: base.appendingPathComponent("app.js"))
             DevLauncher.markAppLoaded()
+            onAppLoaded?()
           } catch {
             DevBundleLoader.discard(load)
             print("Could not run Debug app bundle:", error)
@@ -87,7 +91,7 @@ public final class DevSession {
       } catch {
         guard Task.isCancelled == false, generation == self.loadGeneration else { return }
         print("Could not load Debug bundle:", error)
-        showLauncher(onRuntimeSwap: onRuntimeSwap ?? {})
+        showLauncher(onAppLoaded: onAppLoaded ?? {})
       }
     }
   }

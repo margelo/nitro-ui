@@ -1,24 +1,17 @@
 {
   "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
   "cxxNamespace": [
     "dev"
   ],
-  "ios": {
-    "iosModuleName": "ReactNitroDev"
+  "apple": {
+    "moduleName": "ReactNitroDev"
   },
   "android": {
-    "androidNamespace": [
+    "namespace": [
       "dev"
     ],
-    "androidCxxLibName": "ReactNitroDev"
-  },
-  "autolinking": {
-    "DevBundles": {
-      "ios": {
-        "implementationClassName": "HybridDevBundles",
-        "language": "swift"
-      }
-    }
+    "cxxLibName": "ReactNitroDev"
   },
   "ignorePaths": [
     "**/node_modules",
