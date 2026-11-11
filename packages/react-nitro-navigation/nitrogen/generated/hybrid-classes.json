@@ -15,6 +15,20 @@
         "language": "swift"
       }
     },
+    "NavigationSharedElement": {
+      "android": {
+        "implementation": {
+          "className": "HybridNavigationSharedElement"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationSharedElement"
+        },
+        "language": "swift"
+      }
+    },
     "NavigationStack": {
       "android": {
         "implementation": {

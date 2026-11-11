@@ -148,6 +148,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.title = title
   }
 
+  public final func getSharedElementId() -> String? {
+    let value = __implementation.sharedElementId
+    return value
+  }
+
+  public final func setSharedElementId(sharedElementId: String?) -> Void {
+    __implementation.sharedElementId = sharedElementId
+  }
+
   // Methods
 
   // Constructor

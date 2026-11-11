@@ -72,6 +72,8 @@ namespace margelo::nitro::navigation {
     jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart> getViewController();
     jni::local_ref<JOptional<jni::JString>> getTitle();
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
+    jni::local_ref<JOptional<jni::JString>> getSharedElementId();
+    void setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId);
 
   public:
     // Methods

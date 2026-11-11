@@ -59,6 +59,8 @@ namespace margelo::nitro::navigation {
     ::ReactNitroRenderer::HybridViewControllerSpec_cxx getViewController();
     swift::Optional<swift::String> getTitle();
     void setTitle(const swift::Optional<swift::String>& title);
+    swift::Optional<swift::String> getSharedElementId();
+    void setSharedElementId(const swift::Optional<swift::String>& sharedElementId);
     // Methods
     // Constructor
     static ::ReactNitroNavigation::HybridNavigationScreenSpec_cxx constructor();

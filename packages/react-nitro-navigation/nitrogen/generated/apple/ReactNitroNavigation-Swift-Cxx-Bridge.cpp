@@ -7,6 +7,7 @@
 #include <ReactNitroNavigation/private/ReactNitroNavigation-Swift-Cxx-Umbrella.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
 #include <ReactNitroNavigation/private/HybridNavigationScreenSpecSwift.hpp>
+#include <ReactNitroNavigation/private/HybridNavigationSharedElementSpecSwift.hpp>
 #include <ReactNitroNavigation/private/HybridNavigationStackSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
 
@@ -55,6 +56,20 @@ namespace margelo::nitro::navigation::swift_bridge {
 
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std::shared_ptr<HybridObject>& value) {
     return margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(value);
+  }
+
+  std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>(::ReactNitroNavigation::HybridNavigationSharedElementSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridNavigationSharedElementSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationSharedElement_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_& value) {
+    return value;
   }
 
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(void* NON_NULL pointer) {

@@ -4,7 +4,11 @@ import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import { NavigationScreen } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title }: { children: ReactNode; title: string }) {
+export function StackScreen({ children, title, sharedElementId }: {
+  children: ReactNode
+  title: string
+  sharedElementId: string | undefined
+}) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
   return (
@@ -12,6 +16,7 @@ export function StackScreen({ children, title }: { children: ReactNode; title: s
       <NativeScreenHost
         screen={screen}
         title={title}
+        sharedElementId={sharedElementId}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}

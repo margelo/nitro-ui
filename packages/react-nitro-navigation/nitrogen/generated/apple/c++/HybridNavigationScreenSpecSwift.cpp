@@ -30,6 +30,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTitle(title);
   }
 
+  swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getSharedElementId() {
+    return _swiftPart.getSharedElementId();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSharedElementId(const swift::Optional<swift::String>& sharedElementId) {
+    return _swiftPart.setSharedElementId(sharedElementId);
+  }
+
   // Methods
 
   // Constructor
@@ -46,6 +54,7 @@ namespace margelo::nitro::navigation {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
+      clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
     });
     return hybridClass;

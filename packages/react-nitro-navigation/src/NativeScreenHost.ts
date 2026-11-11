@@ -4,6 +4,7 @@ import type { NavigationScreen } from './specs/NavigationScreen.nitro'
 interface NativeScreenHostProps extends ViewProps {
   screen: NavigationScreen
   title: string
+  sharedElementId: string | undefined
 }
 
 declare module 'react-nitro-renderer' {
@@ -15,4 +16,5 @@ declare module 'react-nitro-renderer' {
 export const NativeScreenHost = registerView('NavigationScreen', (props) => props.screen, {
   ...viewPropsSetters,
   title: (screen, title) => { screen.title = title },
+  sharedElementId: (screen, id) => { screen.sharedElementId = id },
 })

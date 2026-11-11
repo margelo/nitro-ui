@@ -44,5 +44,6 @@
 #include <ReactNitroRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <ReactNitroNavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
 #include <ReactNitroNavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
 #include <ReactNitroNavigation/private/ListenerSubscription-Swift.hpp>

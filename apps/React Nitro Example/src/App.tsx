@@ -17,7 +17,7 @@ import {
   useNavigation,
   type StackNavigationProp,
 } from 'react-nitro-navigation';
-import { ImagesScreen } from "./ImagesScreen";
+import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
 
 type Routes = {
@@ -25,8 +25,7 @@ type Routes = {
   Animations: undefined
   Spring: undefined
   TextInput: undefined
-  Images: undefined
-}
+} & ImageRoutes
 
 const Stack = createStackNavigator<Routes>();
 
@@ -172,14 +171,21 @@ function HomeScreen() {
 
 export function App() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
-        <Stack.Screen name="Home" component={HomeScreen} />
-        <Stack.Screen name="Animations" component={AnimationsScreen} />
-        <Stack.Screen name="Images" component={ImagesScreen} />
-        <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
-        <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <BundledImagesProvider>
+      <NavigationContainer>
+        <Stack.Navigator initialRouteName="Home">
+          <Stack.Screen name="Home" component={HomeScreen} />
+          <Stack.Screen name="Animations" component={AnimationsScreen} />
+          <Stack.Screen name="Images" component={ImagesScreen} />
+          <Stack.Screen
+            name="ImageDetail"
+            component={ImageDetailScreen}
+            options={({ route }) => ({ title: 'Image', sharedElementId: route.params.imageId })}
+          />
+          <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
+          <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </BundledImagesProvider>
   );
 }

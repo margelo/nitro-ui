@@ -2,12 +2,18 @@ package com.margelo.nitro.navigation
 
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toolbar
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.FragmentContainerView
+import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.transition.ChangeBounds
+import androidx.transition.ChangeImageTransform
+import androidx.transition.ChangeTransform
+import androidx.transition.TransitionSet
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
@@ -22,6 +28,7 @@ private constructor(
   private var boundFragment: NitroFragment? = null
   private var parentController: HybridViewController? = null
   private val screens = mutableListOf<HybridNavigationScreen>()
+  private var displayedScreen: HybridNavigationScreen? = null
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private val back =
     object : OnBackPressedCallback(false) {
@@ -79,6 +86,7 @@ private constructor(
   override fun onActivityDetached() {
     boundFragment?.lifecycle?.removeObserver(lifecycle)
     boundFragment = null
+    displayedScreen = null
     back.remove()
   }
 
@@ -89,14 +97,15 @@ private constructor(
       check(!manager.isStateSaved) { "Detach navigation while the Activity is active." }
       val transaction = manager.beginTransaction()
       for (screen in screens) {
-        val controller = screen.viewController as HybridViewController
-        if (controller.fragment.isAdded) transaction.remove(controller.fragment)
+        val fragment = screen.fragment
+        if (fragment.isAdded) transaction.remove(fragment)
       }
       transaction.commitNow()
     }
     parent.fragment.lifecycle.removeObserver(lifecycle)
     back.remove()
     parentController = null
+    displayedScreen = null
   }
 
   override fun appendChild(child: HybridViewSpec) {
@@ -128,10 +137,10 @@ private constructor(
     // Native back can already have removed this screen before React reconciles it.
     if (child !is HybridNavigationScreen)
       error("NavigationStack only accepts NavigationScreen children.")
-    screens.remove(child)
+    val removed = screens.remove(child)
     child.nativeState.parentReference = null
     child.onTitleChanged = null
-    updateScreens()
+    if (removed) updateScreens()
   }
 
   private fun updateTitle() {
@@ -149,10 +158,18 @@ private constructor(
     if (!parent.fragment.isAdded) return
     val manager = parent.fragment.childFragmentManager
     if (manager.isStateSaved) return
-    val expected = screens.map { (it.viewController as HybridViewController).fragment }
-    val active = expected.lastOrNull()
+    val expected = screens.map { it.fragment }
+    val next = screens.lastOrNull()
+    val active = next?.fragment
+    val previous = displayedScreen
     val transaction = manager.beginTransaction()
     transaction.setReorderingAllowed(true)
+    val sharedTransition =
+      if (previous != null && next != null && previous !== next && content.isLaidOut) {
+        sharedElementTransition(transaction, previous, next)
+      } else {
+        null
+      }
     if (content.isAttachedToWindow)
       transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
     for (fragment in manager.fragments) {
@@ -169,7 +186,38 @@ private constructor(
       }
     }
     transaction.setPrimaryNavigationFragment(active)
-    transaction.commitNow()
+    active?.sharedElementEnterTransition = sharedTransition
+    try {
+      transaction.commitNow()
+      displayedScreen = next
+    } finally {
+      active?.sharedElementEnterTransition = null
+    }
+  }
+
+  private fun sharedElementTransition(
+    transaction: FragmentTransaction,
+    previous: HybridNavigationScreen,
+    next: HybridNavigationScreen,
+  ): TransitionSet? {
+    // React owns the back stack, so FragmentManager sees both directions as forward transactions.
+    val id = if (previous in screens) next.sharedElementId else previous.sharedElementId
+    if (id == null) return null
+    val source = previous.findSharedElement(id) ?: return null
+    if (source.transitionName == null) return null
+    val destination = next.findSharedElement(id) ?: return null
+    val destinationName = destination.transitionName ?: return null
+    transaction.addSharedElement(source, destinationName)
+    val transition = TransitionSet()
+    val bounds = ChangeBounds()
+    val transform = ChangeTransform()
+    transition.addTransition(bounds)
+    transition.addTransition(transform)
+    if (source is ImageView && destination is ImageView) {
+      val imageTransform = ChangeImageTransform()
+      transition.addTransition(imageTransform)
+    }
+    return transition
   }
 
   override fun addOnPopListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {

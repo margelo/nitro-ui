@@ -46,7 +46,7 @@ function StackNavigator(props: NavigatorProps) {
     }
     const title = descriptor.options.title ?? route.name
     const element = descriptor.render()
-    return <StackScreen key={route.key} title={title}>{element}</StackScreen>
+    return <StackScreen key={route.key} title={title} sharedElementId={descriptor.options.sharedElementId}>{element}</StackScreen>
   })
   const content = <NativeStackHost stack={stack} layout={{ flex: 1 }}>{screens}</NativeStackHost>
   return render(content)
@@ -62,6 +62,6 @@ type StackTypeBag<ParamList extends ParamListBase> = {
   Navigator: typeof StackNavigator
 }
 
-/** Creates a minimal UIKit stack navigator backed by React Navigation's router. */
+/** Creates a native stack navigator backed by React Navigation's router. */
 export const createStackNavigator: <ParamList extends ParamListBase>() => TypedNavigator<StackTypeBag<ParamList>> =
   createNavigatorFactory(StackNavigator)

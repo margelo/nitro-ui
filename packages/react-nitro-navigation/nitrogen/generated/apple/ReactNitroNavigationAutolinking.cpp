@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <ReactNitroNavigation/private/HybridNavigationScreenSpecSwift.hpp>
+#include <ReactNitroNavigation/private/HybridNavigationSharedElementSpecSwift.hpp>
 #include <ReactNitroNavigation/private/HybridNavigationStackSpecSwift.hpp>
 
 namespace margelo::nitro::navigation {
@@ -17,6 +18,7 @@ namespace margelo::nitro::navigation {
     using namespace margelo::nitro::navigation;
 
     HybridClassRegistry::registerHybridClass("navigation.NavigationScreen", HybridNavigationScreenSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("navigation.NavigationSharedElement", HybridNavigationSharedElementSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationStack", HybridNavigationStackSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::navigation

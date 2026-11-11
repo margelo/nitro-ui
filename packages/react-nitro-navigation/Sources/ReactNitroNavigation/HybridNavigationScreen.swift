@@ -22,6 +22,34 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set { viewController.viewController.title = newValue }
   }
 
+  var sharedElementId: String? {
+    didSet {
+      if #available(iOS 18, *), sharedElementId != oldValue {
+        updatePreferredTransition()
+      }
+    }
+  }
+
+  @available(iOS 18, *)
+  private func updatePreferredTransition() {
+    let controller = viewController.viewController
+    guard let id = sharedElementId else {
+      controller.preferredTransition = nil
+      return
+    }
+
+    let options = UIViewController.Transition.ZoomOptions()
+    options.alignmentRectProvider = { context in
+      guard let root = context.zoomedViewController.viewIfLoaded else { return nil }
+      guard let target = NavigationSharedElementView.findElement(in: root, id: id) else { return nil }
+      return target.convert(target.bounds, to: root)
+    }
+    controller.preferredTransition = .zoom(options: options) { context in
+      guard let root = context.sourceViewController.viewIfLoaded else { return nil }
+      return NavigationSharedElementView.findElement(in: root, id: id)
+    }
+  }
+
   func setFrame(frame: Frame) throws {
     // UIKit positions the screen root during transitions; Yoga only positions its children.
   }

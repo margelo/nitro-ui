@@ -8,6 +8,7 @@
 #include <ReactNitroNavigation/private/ReactNitroNavigationOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationScreenSpec.hpp>
+#include <ReactNitroNavigation/private/JHybridNavigationSharedElementSpec.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationStackSpec.hpp>
 #include <ReactNitroNavigation/private/JCallback_void.hpp>
 #include <ReactNitroNavigation/private/JCallback_void_double.hpp>
@@ -15,11 +16,13 @@
 namespace margelo::nitro::navigation {
   void registerAllNatives() {
     margelo::nitro::navigation::JHybridNavigationScreenSpec::CxxPart::registerNatives();
+    margelo::nitro::navigation::JHybridNavigationSharedElementSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JHybridNavigationStackSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JCallback_void::registerNatives();
     margelo::nitro::navigation::JCallback_void_double::registerNatives();
 
     HybridClassRegistry::registerHybridClass("navigation.NavigationScreen", JHybridNavigationScreenSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("navigation.NavigationSharedElement", JHybridNavigationSharedElementSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationStack", JHybridNavigationStackSpec::Class::get());
   }
 }

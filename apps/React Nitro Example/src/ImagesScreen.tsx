@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react'
+import { SharedElement, useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
 import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, View, useSafeAreaInsets, type ImageProps } from 'react-nitro-renderer'
 import type { ImageLoader } from 'react-nitro-renderer/hybrids'
 import nitroIcon from './assets/nitro.svg'
@@ -9,12 +10,50 @@ import { createWebImageLoader } from './createWebImageLoader'
 
 const remoteImage = createWebImageLoader('https://raw.githubusercontent.com/github/explore/main/topics/swift/swift.png')
 
-const bundledImages: { title: string; description: string; image: ImageLoader }[] = [
-  { title: 'SVG', description: 'Vector image', image: nitroIcon },
-  { title: 'PNG', description: 'Transparency and 1x / 2x / 3x variants', image: landscape },
-  { title: 'JPEG (.jpg)', description: 'Bundled landscape', image: landscapeJpg },
-  { title: 'JPEG (.jpeg)', description: 'Bundled portrait', image: portraitJpeg },
-]
+const bundledImages = [
+  { id: 'nitro-icon', title: 'SVG', description: 'Vector image', image: nitroIcon },
+  { id: 'landscape-png', title: 'PNG', description: 'Transparency and 1x / 2x / 3x variants', image: landscape },
+  { id: 'landscape-jpg', title: 'JPEG (.jpg)', description: 'Bundled landscape', image: landscapeJpg },
+  { id: 'portrait-jpeg', title: 'JPEG (.jpeg)', description: 'Bundled portrait', image: portraitJpeg },
+] as const satisfies readonly { id: string; title: string; description: string; image: ImageLoader }[]
+
+type BundledImageId = (typeof bundledImages)[number]['id']
+type LoadedImage = Awaited<ReturnType<ImageLoader['loadImage']>>
+type BundledImage = {
+  id: BundledImageId
+  title: string
+  description: string
+  image: LoadedImage
+}
+type GalleryLoadResult = { images: readonly BundledImage[] } | { error: unknown }
+
+const BundledImagesContext = createContext<readonly BundledImage[] | undefined>(undefined)
+
+export function BundledImagesProvider({ children }: PropsWithChildren) {
+  const [result, setResult] = useState<GalleryLoadResult>()
+  useEffect(() => {
+    let active = true
+    const requests = bundledImages.map(async (item): Promise<BundledImage> => {
+      const image = await item.image.loadImage()
+      return { ...item, image: image }
+    })
+    const loaded = Promise.all(requests)
+    void loaded.then(
+      images => { if (active) setResult({ images: images }) },
+      (error: unknown) => { if (active) setResult({ error: error }) },
+    )
+    return () => { active = false }
+  }, [])
+  if (result && 'error' in result) {
+    throw result.error
+  }
+  return <BundledImagesContext.Provider value={result?.images}>{children}</BundledImagesContext.Provider>
+}
+
+export type ImageRoutes = {
+  Images: undefined
+  ImageDetail: { imageId: BundledImageId }
+}
 
 const resizeModes: { mode: NonNullable<ImageProps['resizeMode']>; description: string }[] = [
   { mode: 'contain', description: 'Fits the whole image' },
@@ -23,27 +62,63 @@ const resizeModes: { mode: NonNullable<ImageProps['resizeMode']>; description: s
   { mode: 'center', description: 'Centers the image at its native size' },
 ]
 
-function ImageExample({ title, description, image, resizeMode = 'contain' }: {
+function ImageExample({ title, description, image, resizeMode = 'contain', imageId, onTap }: {
   title: string
   description: string
-  image: ImageLoader
+  image: LoadedImage | ImageLoader
   resizeMode?: ImageProps['resizeMode']
+  imageId?: BundledImageId
+  onTap?: () => void
 }) {
+  const makeGesture = useCallback(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = onTap
+    return [gesture]
+  }, [onTap])
+  const thumbnail = (
+    <Image
+      image={image}
+      resizeMode={resizeMode}
+      layout={{ width: 128, height: 128, overflow: 'hidden' }}
+      style={{ backgroundColor: 0xe3e6efff, cornerRadius: 4 }}
+    />
+  )
+
   return (
     <View
       layout={{ flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 }}
       style={{ backgroundColor: 0xf3f4f8ff, cornerRadius: 8 }}
+      gestureRecognizers={onTap ? makeGesture : undefined}
     >
-      <Image
-        image={image}
-        resizeMode={resizeMode}
-        layout={{ width: 128, height: 128, overflow: 'hidden' }}
-        style={{ backgroundColor: 0xe3e6efff, cornerRadius: 4 }}
-      />
+      {imageId ? <SharedElement id={imageId}>{thumbnail}</SharedElement> : thumbnail}
       <View layout={{ flex: 1, marginLeft: 12 }}>
         <Text>{title}</Text>
         <Text layout={{ marginTop: 4 }}>{description}</Text>
       </View>
+    </View>
+  )
+}
+
+export function ImageDetailScreen({ route }: { route: { params: ImageRoutes['ImageDetail'] } }) {
+  const insets = useSafeAreaInsets()
+  const images = useContext(BundledImagesContext)
+  const { imageId } = route.params
+  const item = images?.find(image => image.id === imageId)
+  if (item === undefined) {
+    throw new Error(`Unknown bundled image: ${imageId}`)
+  }
+  return (
+    <View layout={{ flex: 1, paddingTop: insets.top + 16, paddingHorizontal: 16 }}>
+      <SharedElement id={item.id}>
+        <Image
+          image={item.image}
+          resizeMode="contain"
+          layout={{ height: 320, overflow: 'hidden' }}
+          style={{ backgroundColor: 0xe3e6efff, cornerRadius: 4 }}
+        />
+      </SharedElement>
+      <Text layout={{ marginTop: 16 }}>{item.title}</Text>
+      <Text layout={{ marginTop: 4 }}>{item.description}</Text>
     </View>
   )
 }
@@ -61,7 +136,9 @@ function SharedImagePreviews({ visible }: { visible: boolean }) {
 }
 
 export function ImagesScreen() {
+  const navigation = useNavigation<StackNavigationProp<ImageRoutes, 'Images'>>()
   const insets = useSafeAreaInsets()
+  const images = useContext(BundledImagesContext)
   const [showPreviews, setShowPreviews] = useState(true)
   const togglePreviews = useCallback(() => {
     const gesture = new TapGestureRecognizer()
@@ -77,7 +154,16 @@ export function ImagesScreen() {
       <ScrollView layout={{ flex: 1 }}>
         <ScrollViewContent layout={{ padding: 16 }}>
           <Text layout={{ marginBottom: 12 }}>Bundled images</Text>
-          {bundledImages.map(item => <ImageExample key={item.title} title={item.title} description={item.description} image={item.image} />)}
+          {images?.map(item => (
+            <ImageExample
+              key={item.id}
+              imageId={item.id}
+              title={item.title}
+              description={item.description}
+              image={item.image}
+              onTap={() => navigation.push('ImageDetail', { imageId: item.id })}
+            />
+          ))}
 
           <Text layout={{ marginTop: 12, marginBottom: 12 }}>Resize modes</Text>
           {resizeModes.map(item => <ImageExample key={item.mode} title={item.mode} description={item.description} image={landscape} resizeMode={item.mode} />)}

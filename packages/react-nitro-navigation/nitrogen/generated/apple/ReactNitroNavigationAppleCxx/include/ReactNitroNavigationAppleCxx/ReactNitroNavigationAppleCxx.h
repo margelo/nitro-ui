@@ -41,6 +41,8 @@ namespace ReactNitroNavigation { class HybridNavigationScreenSpec_cxx; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 namespace swift { class String; }
+// Forward declaration of `HybridNavigationSharedElementSpec_cxx` to properly resolve imports.
+namespace ReactNitroNavigation { class HybridNavigationSharedElementSpec_cxx; }
 // Forward declaration of `HybridNavigationStackSpec_cxx` to properly resolve imports.
 namespace ReactNitroNavigation { class HybridNavigationStackSpec_cxx; }
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
@@ -57,6 +59,8 @@ namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 namespace margelo::nitro::navigation { class HybridNavigationScreenSpecSwift; }
 // Forward declaration of `HybridViewControllerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpecSwift; }
+// Forward declaration of `HybridNavigationSharedElementSpecSwift` to properly resolve imports.
+namespace margelo::nitro::navigation { class HybridNavigationSharedElementSpecSwift; }
 // Forward declaration of `HybridNavigationStackSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationStackSpecSwift; }
 #include <NitroModules/Promise.hpp>
@@ -101,6 +105,14 @@ namespace margelo::nitro::navigation::swift_bridge {
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
   using Result_void_ = Result<void*, margelo::nitro::navigation::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>;
+  using std__weak_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ weakify_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationSharedElement_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_& value);
   using std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationStackSpecSwift>;
   using std__weak_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationStackSpecSwift>;
   inline std__weak_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ weakify_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_& value) {
