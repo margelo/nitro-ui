@@ -35,8 +35,9 @@ export declare class Window extends HybridObject {
   showSplashScreen(resourceName: string): void
 
   /**
-   * Reveals the app after native layout, without a delay or fade animation.
-   * Call from a layout effect once the initial content is ready.
+   * Reveals the app without a delay or fade animation.
+   * Call from a layout effect once the content you want to reveal is ready.
+   * Does not flush pending List updates or wait for asynchronous content.
    * Does nothing when no splash screen is visible.
    * @see {@linkcode showSplashScreen}
    */

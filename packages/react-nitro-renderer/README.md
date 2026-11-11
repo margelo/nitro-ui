@@ -79,9 +79,12 @@ Application.registerRoot((scene) => {
 
 If startup waits for data, call `hideSplashScreen()` when the ready or error UI
 has committed instead. Hiding is idempotent and has no timer, minimum duration, or
-fade. Android removes the overlay at the next native pre-draw, after layout. iOS
-finishes pending window layout before removing it. This does not wait for remote
-images or infer application readiness.
+fade. Android removes the overlay at the next native pre-draw, after that frame's
+layout. iOS runs UIKit layout for the currently committed view hierarchy before
+removing it. Neither operation drains queued List updates or waits for future
+React commits, remote images, or other asynchronous content. The caller decides
+readiness; if initial list rows must be visible, signal readiness from a mounted
+row instead of assuming the parent component's layout effect includes them.
 
 Use the exact same resource name on both platforms, without an extension:
 
