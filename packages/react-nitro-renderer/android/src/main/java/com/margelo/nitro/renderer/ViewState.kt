@@ -159,12 +159,19 @@ class ViewState(
   private fun updateCorners(radius: Double = cornerRadius) {
     val radii = FloatArray(8)
     val corners = arrayOf(Corner.TOPLEFT, Corner.TOPRIGHT, Corner.BOTTOMRIGHT, Corner.BOTTOMLEFT)
+    val pixelRadius = (radius * density).toFloat()
     for ((index, corner) in corners.withIndex()) {
-      val pixelRadius = if (corner in maskedCorners) (radius * density).toFloat() else 0f
-      radii[index * 2] = pixelRadius
-      radii[index * 2 + 1] = pixelRadius
+      val cornerRadius = if (corner in maskedCorners) pixelRadius else 0f
+      radii[index * 2] = cornerRadius
+      radii[index * 2 + 1] = cornerRadius
     }
-    background.cornerRadii = radii
+    val firstRadius = radii[0]
+    if (radii.all { it == firstRadius }) {
+      // Android versions before 13 require a round-rect outline to clip rounded corners.
+      background.cornerRadius = firstRadius
+    } else {
+      background.cornerRadii = radii
+    }
     gradientBackground?.setCorners(radii)
     view.invalidateOutline()
   }
