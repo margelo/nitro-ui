@@ -32,6 +32,7 @@ export function bundle(entry: string, file?: string, options: BundleOptions = {}
     transform: {
       // Selects React's development or production build.
       define: {
+        __DEV__: mode === 'development' ? 'true' : 'false',
         'process.env.NODE_ENV': JSON.stringify(mode),
       },
     },
