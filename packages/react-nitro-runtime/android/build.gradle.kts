@@ -89,6 +89,8 @@ android {
     val hermes = packageDirectory("react-nitro-hermes")
     val intlSources = hermes.resolve("hermes/lib/Platform/Intl/java")
     srcDir(intlSources)
+    val unicodeSources = hermes.resolve("hermes/lib/Platform/Unicode/java")
+    srcDir(unicodeSources)
     for (name in hybridPackages) {
       val directory = packageDirectory(name)
       val handwritten = directory.resolve("android/src/main/java")
