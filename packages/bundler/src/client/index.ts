@@ -66,6 +66,7 @@ function connect(reconnecting = false) {
       socket.send(bundles.hasAppBundle() ? 'ready:app' : 'ready:empty').catch(console.error)
       return
     }
+    if (update.type === 'BuildError') return console.error(`${update.title}: ${update.message}`)
     if (bundles.hasAppBundle() === false || update.type === 'FullReload' || update.seq !== sequence + 1) {
       return reload()
     }

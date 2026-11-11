@@ -1,22 +1,27 @@
 import { serve, type ServerWebSocket } from 'bun'
+import type { BundleError } from 'rolldown'
 import { dev } from 'rolldown/experimental'
+import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
 import { nativeAssets } from './nativeAssets'
 import { devServerPort } from './config'
-import { basename, dirname, resolve } from 'node:path'
-import { refreshPlugin } from './refreshPlugin'
-import type { Connected, Update } from './protocol'
+import type { BuildError, Connected, Update } from './protocol'
 import { startTerminal } from './terminal'
+import { refreshPlugin } from './refreshPlugin'
+import { basename, dirname, resolve } from 'node:path'
+import { SourceMaps } from './sourceMaps'
 
 type Client = { id: string; ready: boolean; updates: Update[] }
 
 const entry = process.argv[2]
 if (!entry) throw new Error('Expected an app entry.')
 const project = dirname(dirname(resolve(entry)))
+const sourceMaps = new SourceMaps(project)
+let code: string | BuildError = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
-let code: string | undefined
 const fullReload: Update = { type: 'FullReload' }
 
+// Queue patches until the client has finished loading its first bundle.
 function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
   if (socket.data.ready === true) {
     const payload = JSON.stringify(update)
@@ -24,8 +29,8 @@ function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
   } else socket.data.updates.push(update)
 }
 
-function reload() {
-  for (const socket of clients.values()) sendUpdate(socket, fullReload)
+function broadcast(update: Update) {
+  for (const socket of clients.values()) sendUpdate(socket, update)
 }
 
 const engine = await dev({
@@ -53,31 +58,40 @@ const engine = await dev({
   },
 }, {
   file: 'app.js',
+  sourcemap: 'hidden',
   // Hermes evaluates this file as one script, with no module loader.
   // Rolldown only adds the module graph that HMR walks to ESM bundles.
   format: 'esm',
   codeSplitting: false,
 }, {
   watch: { skipWrite: true },
-  onOutput(result) {
+  async onOutput(result) {
     if (result instanceof Error) {
-      code = undefined
+      code = await buildFailure(result)
+      broadcast(code)
       return console.error(result)
     }
-    const recovering = code === undefined
-    code = result.output[0].code
+    const recovering = typeof code !== 'string'
+    const chunk = result.output[0]
+    if (chunk?.map == null) throw new Error('App bundle has no source map.')
+    code = sourceMaps.add(chunk.code, chunk.map)
+    // A failed first build needs a full bundle before HMR can work.
     if (recovering === true) reload()
   },
-  onHmrUpdates(result) {
-    if (result instanceof Error) return console.error(result)
+  async onHmrUpdates(result) {
+    if (result instanceof Error) {
+      broadcast(await buildFailure(result))
+      return console.error(result)
+    }
+    if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
     for (const { clientId, update } of result.updates) {
       const socket = clients.get(clientId)
-      if (socket == null || update.type === 'Noop') continue
-      if (update.type === 'Patch') {
-        const { sourcemap, sourcemapFilename, ...patch } = update
-        sendUpdate(socket, patch)
-      } else {
-        sendUpdate(socket, update)
+      if (socket != null && update.type !== 'Noop') {
+        if (update.type === 'Patch') {
+          const { sourcemap, sourcemapFilename, ...patch } = update
+          if (sourcemap == null) throw new Error('HMR patch has no source map.')
+          sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap) })
+        } else sendUpdate(socket, update)
       }
     }
   },
@@ -92,10 +106,25 @@ const server = serve<Client>({
   port: devServerPort,
   async fetch(request, server) {
     const url = new URL(request.url)
+
+    if (url.pathname === '/symbolicate' && request.method === 'POST') {
+      return Response.json(await sourceMaps.symbolicate(await request.text()))
+    }
+
+    if (url.pathname === '/open-in-editor' && request.method === 'POST') {
+      if (request.headers.get('content-type') !== 'application/json') return new Response('Expected JSON', { status: 415 })
+      const body = await request.json()
+      const location = body instanceof Object && 'location' in body ? body.location : undefined
+      const file = typeof location === 'string' ? sourceMaps.editorFile(location) : undefined
+      if (file == null) return new Response('Unknown source location', { status: 404 })
+      launchEditor(file)
+      return new Response(null, { status: 204 })
+    }
+
     if (url.pathname === '/hmr') {
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, ready: false, updates: [] } })) return
+      if (server.upgrade(request, { data: { id, ready: false, updates: [] } }) === true) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
@@ -107,11 +136,12 @@ const server = serve<Client>({
     if (url.pathname === '/app.js') {
       // Generate the latest full bundle if HMR left the last output stale.
       await engine.ensureLatestBuildOutput()
-      if (code == null) return Response.json({ type: 'BuildError', title: 'Build Error', message: 'Bundle build failed' }, { status: 500 })
+      if (typeof code !== 'string') return Response.json(code, { status: 500 })
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
       })
     }
+
     return new Response('Not found', { status: 404 })
   },
   websocket: {
@@ -141,12 +171,24 @@ const server = serve<Client>({
     },
   },
 })
+
 const advertisement = process.platform === 'darwin'
   ? Bun.spawn(['dns-sd', '-R', basename(project), '_reactnitro._tcp', 'local.', String(devServerPort)], {
     stdout: 'ignore', stderr: 'ignore',
   })
   : undefined
 process.on('exit', () => advertisement?.kill())
+
+// React Native calls parse failures syntax errors. The refresh plugin reports them as plugin errors.
+async function buildFailure(error: BundleError): Promise<BuildError> {
+  const syntax = error.errors?.some(({ code, pluginCode }) => code === 'PARSE_ERROR' || pluginCode === 'PARSE_ERROR')
+  const title = syntax === true ? 'Syntax Error' : 'Build Error'
+  return { type: 'BuildError', title, message: await sourceMaps.buildError(error) }
+}
+
+function reload() {
+  broadcast(fullReload)
+}
 
 startTerminal(entry, reload, async () => {
   advertisement?.kill()

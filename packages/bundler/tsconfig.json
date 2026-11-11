@@ -11,7 +11,8 @@
   },
   "include": [
     "src",
-    "test"
+    "test",
+    "tests/*.ts"
   ],
   "exclude": ["src/client"]
 }
