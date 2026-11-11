@@ -3,13 +3,23 @@ import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'rolldown'
+import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
 import { isImageAsset, readImageAsset } from './readImageAsset'
 import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
 
-/** Packages the images and fonts retained in the JavaScript bundle. */
-export function nativeAssets(entry: string, options: { assetCatalog?: string; androidAssetsDirectory?: string }): Plugin {
-  const { assetCatalog, androidAssetsDirectory } = options
+/** Assets the dev server sends to the app instead of packaging them. */
+export interface DevServerAssets {
+  /** Filled with every imported PNG and JPEG, keyed by name, for the dev server's `/assets/<name>`. */
+  images: Map<string, Extract<ImageAsset, { kind: 'bitmap' }>>
+}
+
+/** Packages the images and fonts retained in the JavaScript bundle, or sends them from a dev server. */
+export function nativeAssets(
+  entry: string,
+  options: { assetCatalog?: string; androidAssetsDirectory?: string; devServer?: DevServerAssets },
+): Plugin {
+  const { assetCatalog, androidAssetsDirectory, devServer } = options
   if (assetCatalog !== undefined && androidAssetsDirectory !== undefined) {
     throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
   }
@@ -19,8 +29,10 @@ export function nativeAssets(entry: string, options: { assetCatalog?: string; an
   const nameModule = 'nitro:asset-name'
   const templateUrl = new URL('./runtime/imageAsset.ts', import.meta.url)
   const templatePath = fileURLToPath(templateUrl)
+  const devTemplateUrl = new URL('./runtime/devImageAsset.ts', import.meta.url)
+  const devTemplatePath = fileURLToPath(devTemplateUrl)
   const entryPath = resolve(entry)
-  let template: Promise<string> | undefined
+  const templates = new Map<string, Promise<string>>()
 
   return {
     name: 'native-assets',
@@ -31,7 +43,8 @@ export function nativeAssets(entry: string, options: { assetCatalog?: string; an
           const name = importer.slice(prefix.length)
           return `${namePrefix}${name}`
         }
-        const importerPath = source.startsWith('.') ? templatePath : entryPath
+        // Apps depend on the renderer, but only the bundler depends on react-nitro-dev.
+        const importerPath = source.startsWith('.') || source === 'react-nitro-dev' ? templatePath : entryPath
         return this.resolve(source, importerPath)
       }
       return null
@@ -43,9 +56,22 @@ export function nativeAssets(entry: string, options: { assetCatalog?: string; an
       }
       const importedAsset = assets.get(id)
       if (importedAsset !== undefined) {
-        if (importedAsset.kind === 'font') return assetNameModule(importedAsset.name)
-        this.addWatchFile(templatePath)
-        if (template === undefined) template = readFile(templatePath, 'utf8')
+        if (importedAsset.kind === 'font') {
+          if (devServer === undefined) return assetNameModule(importedAsset.name)
+          return devFontModule(importedAsset.name, importedAsset.data)
+        }
+        let path = templatePath
+        // Debug apps still load SVGs from the native resources the app build packages.
+        if (devServer !== undefined && importedAsset.kind === 'bitmap') {
+          devServer.images.set(importedAsset.name, importedAsset)
+          path = devTemplatePath
+        }
+        this.addWatchFile(path)
+        let template = templates.get(path)
+        if (template === undefined) {
+          template = readFile(path, 'utf8')
+          templates.set(path, template)
+        }
         const code = await template
         return { code: code, moduleType: 'ts', moduleSideEffects: false }
       }
@@ -77,6 +103,8 @@ export { default } from ${serializedModuleId};
       return { code: code, moduleSideEffects: false }
     },
     async generateBundle(_options, bundle) {
+      // The dev server sends the assets, so there is nothing to package.
+      if (devServer !== undefined) return
       const includedAssets = new Set<NativeAsset>()
       const outputs = Object.values(bundle)
       for (const output of outputs) {
@@ -104,6 +132,18 @@ export { default } from ${serializedModuleId};
       await writeAssetCatalog(assetCatalog, includedAssets)
     },
   }
+}
+
+// Registers the font when the module runs, so `Text` can use it right away.
+function devFontModule(name: string, data: Buffer) {
+  const serializedName = JSON.stringify(name)
+  const bytes = Array.from(data).join(',')
+  const code = `
+import { Fonts } from 'react-nitro-renderer/hybrids';
+Fonts.registerFont(${serializedName}, new Uint8Array([${bytes}]).buffer);
+export default ${serializedName};
+`.trim()
+  return { code: code }
 }
 
 function assetNameModule(name: string) {

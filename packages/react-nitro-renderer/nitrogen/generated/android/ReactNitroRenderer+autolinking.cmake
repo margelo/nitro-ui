@@ -37,6 +37,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAnimatorSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridApplicationSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridContainerViewSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridFontsSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridGestureRecognizerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridImageFactorySpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridImageLoaderSpec.cpp"

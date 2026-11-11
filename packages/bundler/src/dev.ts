@@ -3,7 +3,7 @@ import type { BundleError, Plugin } from 'rolldown'
 import { dev } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
-import { nativeAssets } from './nativeAssets'
+import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
@@ -17,6 +17,7 @@ const entry = process.argv[2]
 if (!entry) throw new Error('Expected an app entry.')
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
+const assets: DevServerAssets = { images: new Map() }
 let code: string | Promise<BuildError> = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
 const fullReload: Update = { type: 'FullReload' }
@@ -46,7 +47,7 @@ const clientRuntime: Plugin = {
 
 const engine = await dev({
   input: entry,
-  plugins: [clientRuntime, nativeAssets(entry, {}), refreshPlugin],
+  plugins: [clientRuntime, nativeAssets(entry, { devServer: assets }), refreshPlugin],
   platform: 'neutral',
   resolve: {
     mainFields: ['module', 'main'],
@@ -141,6 +142,17 @@ const server = serve<Client>({
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
+    if (url.pathname.startsWith('/assets/')) {
+      const name = url.pathname.slice('/assets/'.length)
+      const image = assets.images.get(name)
+      if (image === undefined) return new Response(`No image named ${name}`, { status: 404 })
+      // The app loads it at scale 1, so the smallest file shows at the right size.
+      const variant = image.variants[0]
+      if (variant === undefined) throw new Error(`Image ${name} has no files.`)
+      const contentType = image.format === 'png' ? 'image/png' : 'image/jpeg'
+      return new Response(variant.data, { headers: { 'Content-Type': contentType } })
+    }
+
     if (url.pathname === '/client.js') {
       return new Response(clientCode, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },

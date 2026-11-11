@@ -44,6 +44,20 @@
         "language": "swift"
       }
     },
+    "Fonts": {
+      "android": {
+        "implementation": {
+          "className": "HybridFonts"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridFonts"
+        },
+        "language": "swift"
+      }
+    },
     "GestureRecognizer": {
       "android": {
         "allowInheritance": true,

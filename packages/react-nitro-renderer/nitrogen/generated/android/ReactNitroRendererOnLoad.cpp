@@ -17,6 +17,7 @@
 #include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridGestureRecognizerSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
+#include <ReactNitroRenderer/private/JHybridFontsSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridLongPressGestureRecognizerSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_.hpp>
 #include <ReactNitroRenderer/private/JHybridPanGestureRecognizerSpec.hpp>
@@ -53,6 +54,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void::registerNatives();
+    margelo::nitro::renderer::JHybridFontsSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridLongPressGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_::registerNatives();
     margelo::nitro::renderer::JHybridPanGestureRecognizerSpec::CxxPart::registerNatives();
@@ -80,6 +82,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.Animator", JHybridAnimatorSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Application", JHybridApplicationSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ContainerView", JHybridContainerViewSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Fonts", JHybridFontsSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.GestureRecognizer", JHybridGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", JHybridLongPressGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", JHybridPanGestureRecognizerSpec::Class::get());
