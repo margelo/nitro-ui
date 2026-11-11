@@ -1,5 +1,6 @@
 export { Application } from './specs/Application.nitro'
 export { Label } from './specs/Label.nitro'
+export { LinearGradient } from './specs/LinearGradient.nitro'
 export { TextInput } from './specs/TextInput/TextInput.nitro'
 export { Screen } from './specs/Screen.nitro'
 export { ScrollView } from './specs/ScrollView.nitro'
