@@ -5,7 +5,7 @@ import { viewPropsSetters } from "../../ViewPropSetters";
 import { registerView } from "../../ViewRegistry";
 import type { ViewProps } from "../View";
 
-export type ImageProps = Omit<ViewProps, "children"> &
+export type ImageProps = Omit<ViewProps<number>, "children"> &
   PropertiesOf<ImageView, NativeView>;
 
 export const Image = registerView("Image", () => new ImageView(), {

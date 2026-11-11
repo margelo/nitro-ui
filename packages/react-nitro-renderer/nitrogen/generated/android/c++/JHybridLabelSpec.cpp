@@ -10,6 +10,10 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JFontWeight.hpp>
+#include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -26,6 +30,13 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridLabelSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("text", &JHybridLabelSpec::getText, &JHybridLabelSpec::setText);
+      clazz.registerHybridProperty("color", &JHybridLabelSpec::getColor, &JHybridLabelSpec::setColor);
+      clazz.registerHybridProperty("fontSize", &JHybridLabelSpec::getFontSize, &JHybridLabelSpec::setFontSize);
+      clazz.registerHybridProperty("fontWeight", &JHybridLabelSpec::getFontWeight, &JHybridLabelSpec::setFontWeight);
+      clazz.registerHybridProperty("font", &JHybridLabelSpec::getFont, &JHybridLabelSpec::setFont);
+      clazz.registerHybridProperty("lineHeight", &JHybridLabelSpec::getLineHeight, &JHybridLabelSpec::setLineHeight);
+      clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
+      clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
       clazz.registerHybridConstructor(&JHybridLabelSpec::constructor);
     });
     return hybridClass;
@@ -73,6 +84,69 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setText(const jni::local_ref<JOptional<jni::JString>>& text) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* text */)>("setText");
     __method(_javaPart, CxxPart::getClass(), text);
+  }
+  jdouble JHybridLabelSpec::getColor() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getColor");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setColor(jdouble color) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* color */)>("setColor");
+    __method(_javaPart, CxxPart::getClass(), color);
+  }
+  jdouble JHybridLabelSpec::getFontSize() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getFontSize");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setFontSize(jdouble fontSize) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* fontSize */)>("setFontSize");
+    __method(_javaPart, CxxPart::getClass(), fontSize);
+  }
+  jni::local_ref<JFontWeight> JHybridLabelSpec::getFontWeight() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JFontWeight>()>("getFontWeight");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setFontWeight(const jni::local_ref<JFontWeight>& fontWeight) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JFontWeight> /* fontWeight */)>("setFontWeight");
+    __method(_javaPart, CxxPart::getClass(), fontWeight);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridLabelSpec::getFont() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getFont");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setFont(const jni::local_ref<JOptional<jni::JString>>& font) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* font */)>("setFont");
+    __method(_javaPart, CxxPart::getClass(), font);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridLabelSpec::getLineHeight() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getLineHeight");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* lineHeight */)>("setLineHeight");
+    __method(_javaPart, CxxPart::getClass(), lineHeight);
+  }
+  jdouble JHybridLabelSpec::getNumberOfLines() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getNumberOfLines");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setNumberOfLines(jdouble numberOfLines) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* numberOfLines */)>("setNumberOfLines");
+    __method(_javaPart, CxxPart::getClass(), numberOfLines);
+  }
+  jni::local_ref<JEllipsizeMode> JHybridLabelSpec::getEllipsizeMode() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JEllipsizeMode>()>("getEllipsizeMode");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setEllipsizeMode(const jni::local_ref<JEllipsizeMode>& ellipsizeMode) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEllipsizeMode> /* ellipsizeMode */)>("setEllipsizeMode");
+    __method(_javaPart, CxxPart::getClass(), ellipsizeMode);
   }
 
   // Methods

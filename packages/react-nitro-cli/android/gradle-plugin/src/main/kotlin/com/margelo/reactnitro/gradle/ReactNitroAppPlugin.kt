@@ -8,6 +8,8 @@ import java.io.File
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.file.FileTreeElement
+import org.gradle.api.specs.Spec
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 class ReactNitroAppPlugin : Plugin<Project> {
@@ -43,6 +45,10 @@ class ReactNitroAppPlugin : Plugin<Project> {
     val cliFile = File(config.cliDirectory, "src/cli.ts")
     val sourceDirectories = config.packages.values.toMutableList()
     for (module in config.modules) sourceDirectories.add(module.directory)
+    val fontSource = Spec<FileTreeElement> { entry ->
+      val extension = entry.file.extension.lowercase()
+      extension == "ttf" || extension == "otf"
+    }
 
     components.onVariants(variants) { variant ->
       val capitalized = variant.name.replaceFirstChar { it.uppercase() }
@@ -61,12 +67,14 @@ class ReactNitroAppPlugin : Plugin<Project> {
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
         val appSources = project.fileTree(applicationRoot) { tree ->
           tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg", "bun.lock")
+          tree.include(fontSource)
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
         task.inputs.files(appSources)
         for (directory in sourceDirectories) {
           val sources = project.fileTree(directory) { tree ->
             tree.include("src/**", "Generated/*.ts", "nitrogen/generated/shared/javascript/**", "package.json")
+            tree.include(fontSource)
           }
           task.inputs.files(sources)
         }

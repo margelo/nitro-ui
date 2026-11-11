@@ -30,7 +30,7 @@ function ListRow({ item, index }: ListRowProps) {
   return (
     <View
       layout={{ paddingHorizontal: 16, paddingVertical: 8, marginBottom: 1 }}
-      style={{ backgroundColor: backgroundColor }}
+      style={{ background: backgroundColor }}
     >
       <Text>{item}</Text>
       <Text>{`Index ${index} · ${colorName} context`}</Text>
@@ -42,7 +42,7 @@ function ListRow({ item, index }: ListRowProps) {
 const renderers: ListRenderers<RowTypes> = {
   row: ({ item, index }) => <ListRow item={item.data.title} index={index} />,
   header: ({ item }) => (
-    <Text layout={{ padding: 16 }} style={{ backgroundColor: 0xd7e9d0ff }}>
+    <Text layout={{ padding: 16 }} style={{ background: 0xd7e9d0ff }}>
       {item.data.title}
     </Text>
   ),
@@ -78,6 +78,7 @@ export function ListScreen() {
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
   const [horizontal, setHorizontal] = useState(false)
+  const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
   const resetSource = useCallback(() => {
     const source = createExampleDataSource()
@@ -110,6 +111,11 @@ export function ListScreen() {
   const expansionLabel = expandedRows ? 'Collapse rows' : 'Expand rows'
   const axisLabel = horizontal ? 'Scroll vertically' : 'Scroll horizontally'
   const sizeLabel = horizontal ? 'automatic item widths' : 'automatic row heights'
+  const indicatorLabel = showIndicators === false ? 'Show indicators' : 'Hide indicators'
+
+  const toggleIndicators = useCallback(() => {
+    setShowIndicators(value => value === false ? undefined : false)
+  }, [])
 
   const toggleAxis = useCallback(() => {
     setHorizontal(value => value === false)
@@ -158,14 +164,14 @@ export function ListScreen() {
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}
-                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
                 gestureRecognizers={toggleRowColor}
               >
                 Change row color
               </Text>
               <Text
                 layout={{ padding: 12 }}
-                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
                 gestureRecognizers={toggleRowCount}
               >
                 {rowCountLabel}
@@ -174,13 +180,14 @@ export function ListScreen() {
             <View layout={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
               <Text
                 layout={{ padding: 12 }}
-                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
                 gestureRecognizers={toggleExpandedRows}
               >
                 {expansionLabel}
               </Text>
               <MutationButton title={axisLabel} onPress={toggleAxis} />
             </View>
+            <MutationButton title={indicatorLabel} onPress={toggleIndicators} />
             <View layout={{ flexDirection: 'row', marginTop: 4 }}>
               <MutationButton title="Insert" onPress={insertRow} />
               <MutationButton title="Update" onPress={updateRow} />
@@ -193,6 +200,8 @@ export function ListScreen() {
             dataSource={dataSource}
             renderers={renderers}
             horizontal={horizontal}
+            showsVerticalScrollIndicator={showIndicators}
+            showsHorizontalScrollIndicator={showIndicators}
             estimatedItemSize={horizontal ? 200 : undefined}
             layout={{ flex: horizontal ? 0 : 1, height: horizontal ? 160 : undefined }}
           />

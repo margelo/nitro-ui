@@ -142,6 +142,69 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.text = text
   }
 
+  public final func getColor() -> Double {
+    let value = __implementation.color
+    return value
+  }
+
+  public final func setColor(color: Double) -> Void {
+    __implementation.color = color
+  }
+
+  public final func getFontSize() -> Double {
+    let value = __implementation.fontSize
+    return value
+  }
+
+  public final func setFontSize(fontSize: Double) -> Void {
+    __implementation.fontSize = fontSize
+  }
+
+  public final func getFontWeight() -> FontWeight {
+    let value = __implementation.fontWeight
+    return value
+  }
+
+  public final func setFontWeight(fontWeight: FontWeight) -> Void {
+    __implementation.fontWeight = fontWeight
+  }
+
+  public final func getFont() -> String? {
+    let value = __implementation.font
+    return value
+  }
+
+  public final func setFont(font: String?) -> Void {
+    __implementation.font = font
+  }
+
+  public final func getLineHeight() -> Double? {
+    let value = __implementation.lineHeight
+    return value
+  }
+
+  public final func setLineHeight(lineHeight: Double?) -> Void {
+    __implementation.lineHeight = lineHeight
+  }
+
+  public final func getNumberOfLines() -> Double {
+    let value = __implementation.numberOfLines
+    return value
+  }
+
+  public final func setNumberOfLines(numberOfLines: Double) -> Void {
+    __implementation.numberOfLines = numberOfLines
+  }
+
+  public final func getEllipsizeMode() -> EllipsizeMode {
+    let value = __implementation.ellipsizeMode
+    return value
+  }
+
+  public final func setEllipsizeMode(ellipsizeMode: EllipsizeMode) -> Void {
+    __implementation.ellipsizeMode = ellipsizeMode
+  }
+
   // Methods
 
   // Constructor

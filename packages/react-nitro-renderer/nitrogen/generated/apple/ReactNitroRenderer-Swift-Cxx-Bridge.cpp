@@ -8,6 +8,7 @@
 #include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridContainerViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridTextInputSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSpecSwift.hpp>
@@ -80,6 +81,20 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridViewSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridContainerViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridContainerViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridContainerViewSpecSwift>(::ReactNitroRenderer::HybridContainerViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridContainerViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridContainerViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridContainerViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ContainerView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridContainerViewSpec_& value) {
+    return value;
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridTextInputSpec_(void* NON_NULL pointer) {
@@ -173,6 +188,24 @@ namespace margelo::nitro::renderer::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridGestureRecognizerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
+    try {
+      callback.callSync();
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
+    return Callback_void::make([closure = std::move(closure)]() -> void {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridLongPressGestureRecognizerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLongPressGestureRecognizerSpec_(void* NON_NULL pointer) {
@@ -440,24 +473,6 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
       return std::move(__result.value());
-    });
-  }
-
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
-    try {
-      callback.callSync();
-      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
-    } catch (...) {
-      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
-    }
-  }
-
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
-    return Callback_void::make([closure = std::move(closure)]() -> void {
-      auto __result = closure();
-      if (__result.hasError()) [[unlikely]] {
-        std::rethrow_exception(__result.error());
-      }
     });
   }
 

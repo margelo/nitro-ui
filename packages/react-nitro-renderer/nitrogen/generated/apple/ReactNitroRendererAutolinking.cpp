@@ -10,6 +10,7 @@
 
 #include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridContainerViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
@@ -37,6 +38,7 @@ namespace margelo::nitro::renderer {
 
     HybridClassRegistry::registerHybridClass("renderer.Animator", HybridAnimatorSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Application", HybridApplicationSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ContainerView", HybridContainerViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.GestureRecognizer", HybridGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", HybridLongPressGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", HybridPanGestureRecognizerSpecSwift::Class::get());

@@ -18,8 +18,19 @@ abstract class ReactNitroImages : DefaultTask() {
     val output = outputDirectory.get().asFile
     project.delete(output)
     project.copy { copy ->
-      copy.from(input) { source -> source.include("drawable-*/**") }
+      copy.from(input) { source -> source.include("drawable-*/**", "font/**") }
       copy.into(output)
+    }
+    val fonts = File(output, "font")
+    if (fonts.isDirectory) {
+      val raw = File(output, "raw")
+      raw.mkdirs()
+      val keepFile = File(raw, "com_margelo_reactnitro_fonts.xml")
+      keepFile.writeText(
+        """
+        <resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@font/nitro_font_*" />
+        """.trimIndent(),
+      )
     }
     val drawables = File(output, "drawable")
     drawables.mkdirs()

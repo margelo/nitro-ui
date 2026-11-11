@@ -6,7 +6,7 @@
 ///
 
 #include <ReactNitroRenderer/private/JHybridApplicationSpec.hpp>
-#include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridContainerViewSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <ReactNitroRenderer/private/JHybridTextInputSpec.hpp>
@@ -21,8 +21,8 @@ namespace margelo::nitro::renderer {
 
   JHybridApplicationSpec::~JHybridApplicationSpec() = default;
 
-  jni::local_ref<JHybridViewSpecJavaPart> JHybridApplicationSpec::createView() {
-    static const auto __method = JHybridApplicationSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridViewSpecJavaPart>()>("createView_cxx");
+  jni::local_ref<JHybridContainerViewSpecJavaPart> JHybridApplicationSpec::createView() {
+    static const auto __method = JHybridApplicationSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridContainerViewSpecJavaPart>()>("createView_cxx");
     auto __result = __method(JHybridApplicationSpec::JavaPart::javaClassStatic());
     return __result;
   }

@@ -1,4 +1,4 @@
-import type { View as NativeView } from "../specs/View.nitro";
+import type { ContainerView } from "../specs/ContainerView.nitro";
 import type { Label } from "../specs/Label.nitro";
 import type { ViewProps } from "../components/View";
 import type { TextProps } from "../components/Text";
@@ -12,13 +12,12 @@ import type { TextInput } from "../specs/TextInput/TextInput.nitro";
 import type { TextInputHostProps } from "../components/TextInput/TextInputHost";
 import type { ListView } from "../specs/ListView.nitro";
 import type { ListHostProps } from "../components/List/ListHost";
-
 import type { MaskedView } from "../specs/MaskedView.nitro";
 
 /** Each host name determines its native view and _public_ props. */
 export interface ViewDefinitionMap {
-  View: { view: NativeView; props: ViewProps };
-  MaskedView: { view: MaskedView; props: ViewProps };
+  View: { view: ContainerView; props: ViewProps };
+  MaskedView: { view: MaskedView; props: ViewProps<number> };
   Text: { view: Label; props: TextProps };
   ScrollView: { view: ScrollView; props: ScrollViewProps };
   ScrollViewContent: { view: ScrollViewContent; props: ScrollViewContentProps };

@@ -8,6 +8,7 @@ import {
   Text,
   View,
   useSafeAreaInsets,
+  type ViewRef,
   type ViewSpec,
 } from "react-nitro-renderer";
 import { useCallback, useRef } from "react";
@@ -20,6 +21,8 @@ import {
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
 import { ListScreen } from './ListScreen';
+import { TypographyScreen } from './TypographyScreen';
+import { LinearGradientScreen } from './LinearGradientScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 
 type Routes = {
@@ -27,7 +30,9 @@ type Routes = {
   Animations: undefined
   Spring: undefined
   TextInput: undefined
+  Typography: undefined
   List: undefined
+  LinearGradient: undefined
   MaskedView: undefined
 } & ImageRoutes
 
@@ -48,7 +53,7 @@ function AnimationsScreen() {
   );
 }
 function SpringAnimationScreen() {
-  const ref = useRef<ViewSpec>(null);
+  const ref = useRef<ViewRef>(null);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
 
   return (
@@ -67,7 +72,7 @@ function SpringAnimationScreen() {
         }}
         style={{
           // orange in 0xRRGGBBAA
-          backgroundColor: 0xffa500ff,
+          background: 0xffa500ff,
         }}
       />
       <Text
@@ -134,7 +139,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
       }}
       style={{
         // light grey, 8%
-        backgroundColor: 0x33333314,
+        background: 0x33333314,
         cornerRadius: 4,
         cornerCurve: 'continuous',
       }}
@@ -166,7 +171,9 @@ function HomeScreen() {
         >
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
+          <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
+          <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
         </ScrollViewContent>
@@ -188,8 +195,10 @@ export function App() {
             component={ImageDetailScreen}
             options={({ route }) => ({ title: 'Image', sharedElementId: route.params.imageId })}
           />
+          <Stack.Screen name="Typography" component={TypographyScreen} />
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
+          <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
         </Stack.Navigator>

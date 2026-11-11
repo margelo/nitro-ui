@@ -62,7 +62,7 @@ export function TextInputScreen() {
             }}
             placeholder="Name"
             layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}
-            style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Name: ${name}`}</Text>
           <Text layout={{ marginTop: 16 }}>Input wraps its content</Text>
@@ -70,7 +70,7 @@ export function TextInputScreen() {
             <TextInput
               defaultValue="Hello"
               layout={{ flexShrink: 1, padding: 10 }}
-              style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+              style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
             />
           </View>
           <Text layout={{ marginTop: 16 }}>Multiline input</Text>
@@ -86,7 +86,7 @@ export function TextInputScreen() {
               setSelection(change.selectedTextRange)
             }}
             layout={{ height: 100, padding: 10, marginTop: 8, marginBottom: 8 }}
-            style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
           <Text>{`Message: ${message}`}</Text>
           <Text>{selectionText}</Text>
@@ -97,7 +97,7 @@ export function TextInputScreen() {
               return edit.text
             }}
             layout={{ padding: 10, marginTop: 8 }}
-            style={{ backgroundColor: 0xf0f0f0ff, cornerRadius: 6 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
           />
         </ScrollViewContent>
       </ScrollView>

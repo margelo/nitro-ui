@@ -1,13 +1,13 @@
 import { applyYogaProps } from "./YogaPropSetters";
-import { applyStyleProps } from "./StylePropSetters";
+import { applyStyleProps, stylePropSetters } from "./StylePropSetters";
 import type { StyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
 import type { View } from "./specs/View.nitro";
 
-export type ViewProps = {
+export type ViewProps<Background = number> = {
   layout?: YogaStyleProps;
-  style?: StyleProps;
+  style?: StyleProps<Background>;
 
   // Gestures:
   gestureRecognizers?: (view: View) => GestureRecognizer[];
@@ -22,7 +22,9 @@ export const viewPropsSetters: {
   ) => void
 } = {
   layout: applyYogaProps,
-  style: applyStyleProps,
+  style: (view, style, previousStyle) => {
+    applyStyleProps(view, style, previousStyle, stylePropSetters);
+  },
   gestureRecognizers: (view, value) => {
     const gestureRecognizers = value?.(view)
     view.setGestureRecognizers(gestureRecognizers)

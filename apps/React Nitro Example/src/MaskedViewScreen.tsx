@@ -20,7 +20,7 @@ export function MaskedViewScreen() {
         gestureRecognizers={toggleMask}
         maskElement={
           <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-            <View layout={{ width: 160, height: 160 }} style={{ backgroundColor: 0x000000ff, cornerRadius: radius }} />
+            <View layout={{ width: 160, height: 160 }} style={{ background: 0x000000ff, cornerRadius: radius }} />
           </View>
         }
       >
@@ -35,8 +35,8 @@ export function MaskedViewScreen() {
           </View>
         }
       >
-        <View layout={{ flex: 1 }} style={{ backgroundColor: 0x9360f0ff }} />
-        <View layout={{ flex: 1 }} style={{ backgroundColor: 0xff6b6bff }} />
+        <View layout={{ flex: 1 }} style={{ background: 0x9360f0ff }} />
+        <View layout={{ flex: 1 }} style={{ background: 0xff6b6bff }} />
       </MaskedView>
     </View>
   )

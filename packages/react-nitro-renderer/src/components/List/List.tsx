@@ -21,7 +21,7 @@ export type ListRenderers<Types> = {
 }
 
 /** Props for a self-sizing native {@linkcode List}. */
-export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
+export interface ListProps<Types> extends Omit<ViewProps<number>, 'children'> {
   /**
    * Borrowed by the list. Unmounting unsubscribes without releasing the source.
    * Changing its identity resets the scroll position and cell state.
@@ -42,6 +42,10 @@ export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
    * This hint is used by iOS Flow Layout.
    */
   estimatedItemSize?: number
+  /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
+  showsVerticalScrollIndicator?: boolean
+  /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
+  showsHorizontalScrollIndicator?: boolean
 }
 
 function renderItem<Types, Type extends keyof Types & string>(

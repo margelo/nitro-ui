@@ -30,6 +30,20 @@
         "language": "swift"
       }
     },
+    "ContainerView": {
+      "android": {
+        "implementation": {
+          "className": "HybridView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridContainerView"
+        },
+        "language": "swift"
+      }
+    },
     "GestureRecognizer": {
       "android": {
         "allowInheritance": true,

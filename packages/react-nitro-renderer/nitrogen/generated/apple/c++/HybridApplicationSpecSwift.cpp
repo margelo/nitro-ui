@@ -22,12 +22,12 @@ namespace margelo::nitro::renderer {
 
   // Static methods
 
-  ::ReactNitroRenderer::HybridViewSpec_cxx HybridApplicationSpecSwift::createView() {
+  ::ReactNitroRenderer::HybridContainerViewSpec_cxx HybridApplicationSpecSwift::createView() {
     auto __result = ::ReactNitroRenderer::HybridApplicationSpec_cxx::createView();
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
-    return ::ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(__result.value());
+    return ::ReactNitroRenderer::HybridContainerViewSpec_cxx::fromUnsafe(__result.value());
   }
 
   ::ReactNitroRenderer::HybridTextInputSpec_cxx HybridApplicationSpecSwift::createTextInput(bool multiline) {

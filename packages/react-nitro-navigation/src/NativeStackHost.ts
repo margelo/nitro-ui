@@ -1,7 +1,7 @@
 import { registerView, viewPropsSetters, type ViewProps } from 'react-nitro-renderer'
 import type { NavigationStack } from './specs/NavigationStack.nitro'
 
-interface NativeStackHostProps extends ViewProps {
+interface NativeStackHostProps extends ViewProps<number> {
   stack: NavigationStack
 }
 

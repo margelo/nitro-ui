@@ -35,6 +35,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridListViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridListViewSpec::getShowsVerticalScrollIndicator, &JHybridListViewSpec::setShowsVerticalScrollIndicator);
+      clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
       clazz.registerHybridMethod("setEstimatedItemSize", &JHybridListViewSpec::setEstimatedItemSize);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
@@ -78,7 +80,24 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
-
+  jboolean JHybridListViewSpec::getShowsVerticalScrollIndicator() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsVerticalScrollIndicator");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridListViewSpec::setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showsVerticalScrollIndicator */)>("setShowsVerticalScrollIndicator");
+    __method(_javaPart, CxxPart::getClass(), showsVerticalScrollIndicator);
+  }
+  jboolean JHybridListViewSpec::getShowsHorizontalScrollIndicator() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsHorizontalScrollIndicator");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridListViewSpec::setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showsHorizontalScrollIndicator */)>("setShowsHorizontalScrollIndicator");
+    __method(_javaPart, CxxPart::getClass(), showsHorizontalScrollIndicator);
+  }
 
   // Methods
   void JHybridListViewSpec::setHorizontal(jboolean horizontal) {

@@ -10,11 +10,6 @@ final class HybridView: HybridViewSpec {
   
   let view: UIView
   
-  override convenience init() throws {
-    let view = UIView()
-    self.init(view: view)
-  }
-  
   init(view: UIView) {
     self.view = view
     // The generated base initializer is empty. Wrapping this UIKit object cannot fail.

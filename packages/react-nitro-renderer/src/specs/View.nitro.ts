@@ -57,7 +57,7 @@ export declare class View extends HybridObject {
    /**
    * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).
    * For example, `0xff0000ff` is opaque red and `0x00000000` is transparent.
-   * Pass `undefined` to remove the background color.
+   * Replaces the current background. Pass `undefined` to remove it.
    * @throws If color is not a finite integer between `0` and `0xffffffff`.
    */
   setBackgroundColor(color?: number): void

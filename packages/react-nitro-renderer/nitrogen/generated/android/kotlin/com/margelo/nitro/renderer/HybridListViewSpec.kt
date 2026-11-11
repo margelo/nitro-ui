@@ -28,7 +28,17 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridListViewSpec: HybridViewSpec() {
   // Properties
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var showsVerticalScrollIndicator: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var showsHorizontalScrollIndicator: Boolean
 
   // Methods
   @DoNotStrip

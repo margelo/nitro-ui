@@ -16,6 +16,16 @@ final class HybridListView: HybridListViewSpec {
   private var pendingFrame: Frame?
   private var isApplyScheduled = false
 
+  var showsVerticalScrollIndicator: Bool {
+    get { view.collectionView.showsVerticalScrollIndicator }
+    set { view.collectionView.showsVerticalScrollIndicator = newValue }
+  }
+
+  var showsHorizontalScrollIndicator: Bool {
+    get { view.collectionView.showsHorizontalScrollIndicator }
+    set { view.collectionView.showsHorizontalScrollIndicator = newValue }
+  }
+
   override init() throws {
     try super.init()
     view.onLayoutNeeded = { [weak self] in

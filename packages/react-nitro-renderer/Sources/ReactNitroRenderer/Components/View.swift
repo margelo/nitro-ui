@@ -107,6 +107,7 @@ public extension View {
     }
     set {
       view.layer.cornerRadius = newValue
+      (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
 
@@ -126,6 +127,7 @@ public extension View {
         mask.formUnion(cornerMask)
       }
       view.layer.maskedCorners = mask
+      (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
 
@@ -137,6 +139,7 @@ public extension View {
     set {
       let curve = newValue.toUICornerCurve()
       view.layer.cornerCurve = curve
+      (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
 
