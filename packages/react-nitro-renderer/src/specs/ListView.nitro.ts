@@ -26,6 +26,8 @@ export declare class ListView extends View {
   /** Sets the scrolling axis before the first snapshot is applied. */
   setHorizontal(horizontal: boolean): void
 
+  setEstimatedItemSize(size: number | undefined): void
+
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(
     items: ListItemDescriptor[],

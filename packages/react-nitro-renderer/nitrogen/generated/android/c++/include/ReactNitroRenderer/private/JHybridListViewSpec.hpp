@@ -14,6 +14,8 @@
 #include <ReactNitroRenderer/private/JHybridListViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <ReactNitroRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
@@ -80,6 +82,7 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void setHorizontal(jboolean horizontal);
+    void setEstimatedItemSize(const jni::local_ref<JOptional<jni::JDouble>>& size);
     void applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied);
     void clearDataSource();
 

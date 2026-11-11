@@ -27,6 +27,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::setEstimatedItemSize(const swift::Optional<double>& size) {
+    auto __result = _swiftPart.setEstimatedItemSize(size);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::applySnapshot(const swift::Array<::ReactNitroRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied) {
     auto __result = ([&](const void* renderer) {
       return ([&](const void* onApplied) {
@@ -58,6 +65,7 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridListViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("setHorizontal", &HybridListViewSpecSwift::setHorizontal);
+      clazz.registerHybridMethod("setEstimatedItemSize", &HybridListViewSpecSwift::setEstimatedItemSize);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &HybridListViewSpecSwift::clearDataSource);
       clazz.registerHybridConstructor(&HybridListViewSpecSwift::constructor);

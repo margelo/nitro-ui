@@ -58,6 +58,8 @@ class HybridListView private constructor(
     layoutManager.orientation = orientation
   }
 
+  override fun setEstimatedItemSize(size: Double?) = Unit
+
   override fun applySnapshot(
     items: Array<ListItemDescriptor>,
     animated: Boolean,

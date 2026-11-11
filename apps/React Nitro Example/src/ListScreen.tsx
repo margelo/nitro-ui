@@ -193,6 +193,7 @@ export function ListScreen() {
             dataSource={dataSource}
             renderers={renderers}
             horizontal={horizontal}
+            estimatedItemSize={horizontal ? 200 : undefined}
             layout={{ flex: horizontal ? 0 : 1, height: horizontal ? 160 : undefined }}
           />
         </View>

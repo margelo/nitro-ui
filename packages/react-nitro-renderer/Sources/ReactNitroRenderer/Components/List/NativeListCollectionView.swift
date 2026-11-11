@@ -51,12 +51,16 @@ final class NativeListCollectionView: UICollectionView {
     renderableIds.removeAll()
   }
 
-  func updateFrame(_ frame: CGRect) -> Bool {
+  func updateFrame(_ frame: CGRect, estimatedItemSize: Double) -> Bool {
     let crossAxisChanged = isHorizontal ? bounds.height != frame.height : bounds.width != frame.width
-    if crossAxisChanged {
-      flowLayout.estimatedItemSize = isHorizontal
-        ? CGSize(width: 44, height: frame.height)
-        : CGSize(width: frame.width, height: 44)
+    let previousEstimate = flowLayout.estimatedItemSize
+    if crossAxisChanged || previousEstimate != .zero {
+      let estimate = isHorizontal
+        ? CGSize(width: estimatedItemSize, height: frame.height)
+        : CGSize(width: frame.width, height: estimatedItemSize)
+      if estimate != previousEstimate {
+        flowLayout.estimatedItemSize = estimate
+      }
     }
     self.frame = frame
     return crossAxisChanged

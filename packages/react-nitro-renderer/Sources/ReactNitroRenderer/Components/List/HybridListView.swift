@@ -10,6 +10,8 @@ final class HybridListView: HybridListViewSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
+  private static let defaultEstimatedItemSize = 44.0
+  private var estimatedItemSize = defaultEstimatedItemSize
   private var pendingUpdate: NativeListUpdate?
   private var pendingFrame: Frame?
   private var isApplyScheduled = false
@@ -23,6 +25,13 @@ final class HybridListView: HybridListViewSpec {
 
   func setHorizontal(horizontal: Bool) throws {
     view.collectionView.setHorizontal(horizontal)
+  }
+
+  func setEstimatedItemSize(size: Double?) throws {
+    let estimate = size ?? Self.defaultEstimatedItemSize
+    guard estimatedItemSize != estimate else { return }
+    estimatedItemSize = estimate
+    scheduleApply()
   }
 
   func applySnapshot(
@@ -65,7 +74,7 @@ final class HybridListView: HybridListViewSpec {
     }
 
     let collectionView = view.collectionView
-    let crossAxisChanged = collectionView.updateFrame(view.bounds)
+    let crossAxisChanged = collectionView.updateFrame(view.bounds, estimatedItemSize: estimatedItemSize)
     if let update = pendingUpdate {
       pendingUpdate = nil
       collectionView.apply(update, crossAxisChanged: crossAxisChanged)

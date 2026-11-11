@@ -5,6 +5,7 @@ import type { ViewProps } from '../View'
 
 export type ListHostProps = Omit<ViewProps, 'children'> & {
   horizontal: boolean
+  estimatedItemSize?: number
 }
 
 export const ListHost = registerView('ListView', (props) => {
@@ -13,4 +14,7 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  estimatedItemSize(list, value) {
+    list.setEstimatedItemSize(value)
+  },
 })

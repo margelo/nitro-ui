@@ -36,6 +36,12 @@ export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
    * resets the scroll position and cell state.
    */
   horizontal?: boolean
+  /**
+   * Initial size of an unmeasured item along the scroll axis, in points.
+   * Supply a positive, finite number. iOS defaults to 44 points.
+   * This hint is used by iOS Flow Layout.
+   */
+  estimatedItemSize?: number
 }
 
 function renderItem<Types, Type extends keyof Types & string>(
@@ -49,6 +55,10 @@ function renderItem<Types, Type extends keyof Types & string>(
 
 /** A recycling native list driven by stable, typed data-source snapshots. */
 export function List<Types>(props: ListProps<Types>) {
+  const estimate = props.estimatedItemSize
+  if (estimate !== undefined && (Number.isFinite(estimate) === false || estimate <= 0)) {
+    throw new RangeError('List estimatedItemSize must be a positive, finite number.')
+  }
   const [instance, setInstance] = useState(() => ({ dataSource: props.dataSource, key: 0 }))
   if (instance.dataSource !== props.dataSource) {
     setInstance({ dataSource: props.dataSource, key: instance.key + 1 })
