@@ -39,6 +39,7 @@
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridMaskedViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpecSwift.hpp>
@@ -516,6 +517,20 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridMaskedViewSpecSwift>(::ReactNitroRenderer::HybridMaskedViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridMaskedViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMaskedViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_MaskedView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_& value) {
+    return value;
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_(void* NON_NULL pointer) {

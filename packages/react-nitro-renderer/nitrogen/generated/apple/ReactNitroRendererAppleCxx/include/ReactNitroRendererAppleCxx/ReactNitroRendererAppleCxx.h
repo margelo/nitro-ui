@@ -82,6 +82,8 @@ namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 namespace ReactNitroRenderer { class HybridListViewSpec_cxx; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.
 namespace ReactNitroRenderer { class ListItemDescriptor; }
+// Forward declaration of `HybridMaskedViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridMaskedViewSpec_cxx; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `Size` to properly resolve imports.
@@ -136,6 +138,8 @@ namespace margelo::nitro::renderer { class HybridImageViewSpecSwift; }
 namespace margelo::nitro::renderer { class HybridLabelSpecSwift; }
 // Forward declaration of `HybridListViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridListViewSpecSwift; }
+// Forward declaration of `HybridMaskedViewSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridMaskedViewSpecSwift; }
 // Forward declaration of `HybridScreenSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpecSwift; }
 // Forward declaration of `HybridScrollViewSpecSwift` to properly resolve imports.
@@ -335,6 +339,14 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
   void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
   Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure);
+  using std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridMaskedViewSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridMaskedViewSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_MaskedView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridScreenSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridScreenSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridScreenSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridScreenSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_& value) {

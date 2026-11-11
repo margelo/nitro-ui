@@ -42,6 +42,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridLabelSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridListViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridLongPressGestureRecognizerSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMaskedViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridPanGestureRecognizerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridScreenSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridScrollViewContentSpec.cpp"

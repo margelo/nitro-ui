@@ -156,6 +156,20 @@
         "language": "swift"
       }
     },
+    "MaskedView": {
+      "android": {
+        "implementation": {
+          "className": "HybridMaskedView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridMaskedView"
+        },
+        "language": "swift"
+      }
+    },
     "PanGestureRecognizer": {
       "android": {
         "implementation": {
