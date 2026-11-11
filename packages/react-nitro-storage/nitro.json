@@ -1,0 +1,21 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": [
+    "storage"
+  ],
+  "apple": {
+    "moduleName": "NitroStorage"
+  },
+  "android": {
+    "namespace": [
+      "storage"
+    ],
+    "cxxLibName": "NitroStorage"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

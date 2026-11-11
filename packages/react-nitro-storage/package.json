@@ -1,0 +1,37 @@
+{
+  "name": "react-nitro-storage",
+  "version": "0.0.1-alpha.10",
+  "dependencies": {
+    "nitro-core": "catalog:"
+  },
+  "devDependencies": {
+    "nitrogen": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "type": "module",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-storage"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  }
+}

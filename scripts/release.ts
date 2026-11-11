@@ -80,6 +80,9 @@ for (const item of packages) {
     case 'react-nitro-hermes':
       files.push('bin')
       break
+    case 'react-nitro-storage':
+      files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
+      break
     case 'react-nitro-yoga':
       // This package exposes generated declarations rather than a JavaScript entry.
       files.splice(0, 1)

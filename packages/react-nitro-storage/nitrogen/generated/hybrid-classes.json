@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "classes": {
+    "KeyValueStore": {
+      "android": {
+        "implementation": {
+          "className": "HybridKeyValueStore"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridKeyValueStore"
+        },
+        "language": "swift"
+      }
+    },
+    "Storage": {
+      "android": {
+        "implementation": {
+          "className": "HybridStorage"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridStorage"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

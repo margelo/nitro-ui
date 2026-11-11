@@ -155,6 +155,16 @@
         "react-nitro-networking": "workspace:*",
       },
     },
+    "packages/react-nitro-storage": {
+      "name": "react-nitro-storage",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "nitro-core": "catalog:",
+      },
+      "devDependencies": {
+        "nitrogen": "catalog:",
+      },
+    },
     "packages/react-nitro-yoga": {
       "name": "react-nitro-yoga",
       "version": "0.0.1-alpha.10",
@@ -327,6 +337,8 @@
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
+
+    "react-nitro-storage": ["react-nitro-storage@workspace:packages/react-nitro-storage"],
 
     "react-nitro-yoga": ["react-nitro-yoga@workspace:packages/react-nitro-yoga"],
 
