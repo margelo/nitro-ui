@@ -107,26 +107,31 @@ resource directory is registered with Android's build system.
 
 ## Text typography
 
-`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, `fontWeight`,
-`lineHeight`, `numberOfLines`, and `ellipsizeMode`.
+`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, `fontWeight`, `fontFamily`,
+`lineHeight`, `numberOfLines`, and `ellipsizeMode`:
 
 ```tsx
 <Text fontSize={22} lineHeight={30} color={0x25315aff} numberOfLines={2} ellipsizeMode="tail">
   A longer description that wraps onto a second line.
 </Text>
+<Text fontFamily="Abel-Regular" fontSize={28}>A bundled custom face</Text>
 ```
 
 Text defaults to a 17-point system font on iOS, 17sp on Android, regular weight,
 opaque black, and unlimited lines. `numberOfLines={0}` removes the line limit.
 `ellipsizeMode="clip"` clips text instead of adding a trailing ellipsis.
-`lineHeight` uses the same units as `fontSize`. Removing it restores the font's
+`lineHeight` uses the same units as `fontSize`; removing it restores the font's
 natural line spacing. Changes invalidate native text measurement and Yoga layout.
 
-`fontWeight` accepts `regular`, `medium`, `semibold`, or `bold`. Non-regular
-system weights require Android 9 or later.
+`fontFamily` selects an exact face. On iOS, bundle the font, register its filename
+in `UIAppFonts`, and use its PostScript name. On Android, place the same face at
+`assets/fonts/<name>.ttf`. Missing custom fonts throw. Removing `fontFamily`
+selects the system font again. A custom face determines its own weight;
+`fontWeight` applies only to system fonts (`regular`, `medium`, `semibold`, or
+`bold`). Non-regular system weights require Android 9 or later.
 
-The example app's Typography screen compares clipping with tail truncation
-and lets you toggle a two-line limit.
+The example app's Typography screen includes the OFL-licensed Abel font and both
+platforms' packaging setup.
 
 ## Text input
 

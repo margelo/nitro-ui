@@ -64,6 +64,8 @@ namespace margelo::nitro::renderer {
     void setFontSize(double fontSize);
     ::ReactNitroRenderer::FontWeight getFontWeight();
     void setFontWeight(::ReactNitroRenderer::FontWeight fontWeight);
+    swift::Optional<swift::String> getFontFamily();
+    void setFontFamily(const swift::Optional<swift::String>& fontFamily);
     swift::Optional<double> getLineHeight();
     void setLineHeight(const swift::Optional<double>& lineHeight);
     double getNumberOfLines();

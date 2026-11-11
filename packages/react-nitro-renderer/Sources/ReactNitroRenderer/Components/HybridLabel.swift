@@ -77,6 +77,7 @@ final class HybridLabel: HybridLabelSpec {
   var color: Double = 0x000000ff { didSet { needsTextUpdate = true } }
   var fontSize: Double = 17 { didSet { needsTextUpdate = true } }
   var fontWeight: FontWeight = .regular { didSet { needsTextUpdate = true } }
+  var fontFamily: String? { didSet { needsTextUpdate = true } }
   var lineHeight: Double? { didSet { needsTextUpdate = true } }
   var numberOfLines: Double = 0 { didSet { needsTextUpdate = true } }
   var ellipsizeMode: EllipsizeMode = .tail { didSet { needsTextUpdate = true } }
@@ -99,8 +100,16 @@ final class HybridLabel: HybridLabelSpec {
       }
     }
 
-    let weight = fontWeight.toUIFontWeight()
-    let font = UIFont.systemFont(ofSize: fontSize, weight: weight)
+    let font: UIFont
+    if let fontFamily {
+      guard let customFont = UIFont(name: fontFamily, size: fontSize) else {
+        throw RuntimeError("Font \(fontFamily) is not registered. Bundle its font file and register it in UIAppFonts.")
+      }
+      font = customFont
+    } else {
+      let weight = fontWeight.toUIFontWeight()
+      font = UIFont.systemFont(ofSize: fontSize, weight: weight)
+    }
     let textColor = UIColor(rgba: rgba)
     let paragraph = NSMutableParagraphStyle()
     paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping

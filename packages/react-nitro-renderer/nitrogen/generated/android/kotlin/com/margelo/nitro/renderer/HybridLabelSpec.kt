@@ -55,6 +55,12 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var fontFamily: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var lineHeight: Double?
 
   @get:DoNotStrip

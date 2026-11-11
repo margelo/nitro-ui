@@ -28,6 +28,12 @@ export declare class Label extends View {
   fontSize: number
   /** System font weight. Non-regular weights require Android 9+. Defaults to regular. */
   fontWeight: FontWeight
+  /**
+   * Exact registered PostScript name on iOS; loads `assets/fonts/<name>.ttf` on Android.
+   * The selected custom face determines its weight; fontWeight only affects system fonts.
+   * An unknown face throws. Removing this property selects the system font.
+   */
+  fontFamily?: string
   /** Positive line spacing in the same units as fontSize. Undefined uses the font's metrics. */
   lineHeight?: number
   /** Maximum number of lines. Zero allows unlimited lines. Defaults to zero. */

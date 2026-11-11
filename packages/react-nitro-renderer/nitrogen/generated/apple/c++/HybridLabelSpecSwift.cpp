@@ -50,6 +50,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setFontWeight(fontWeight);
   }
 
+  swift::Optional<swift::String> HybridLabelSpecSwift::getFontFamily() {
+    return _swiftPart.getFontFamily();
+  }
+
+  void HybridLabelSpecSwift::setFontFamily(const swift::Optional<swift::String>& fontFamily) {
+    return _swiftPart.setFontFamily(fontFamily);
+  }
+
   swift::Optional<double> HybridLabelSpecSwift::getLineHeight() {
     return _swiftPart.getLineHeight();
   }
@@ -92,6 +100,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("color", &HybridLabelSpecSwift::getColor, &HybridLabelSpecSwift::setColor);
       clazz.registerHybridProperty("fontSize", &HybridLabelSpecSwift::getFontSize, &HybridLabelSpecSwift::setFontSize);
       clazz.registerHybridProperty("fontWeight", &HybridLabelSpecSwift::getFontWeight, &HybridLabelSpecSwift::setFontWeight);
+      clazz.registerHybridProperty("fontFamily", &HybridLabelSpecSwift::getFontFamily, &HybridLabelSpecSwift::setFontFamily);
       clazz.registerHybridProperty("lineHeight", &HybridLabelSpecSwift::getLineHeight, &HybridLabelSpecSwift::setLineHeight);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);

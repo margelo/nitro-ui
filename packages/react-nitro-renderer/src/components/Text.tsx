@@ -6,7 +6,7 @@ import type { ViewProps } from "./View";
 /** Content and typography options for {@linkcode Text}. */
 export type TextProps = Omit<ViewProps, "children"> &
   Partial<Pick<Label,
-    "text" | "color" | "fontSize" | "fontWeight" |
+    "text" | "color" | "fontSize" | "fontWeight" | "fontFamily" |
     "lineHeight" | "numberOfLines" | "ellipsizeMode"
   >> & {
     children?: string | string[];
@@ -30,6 +30,7 @@ export const Text = registerView(
     color(view, value) { view.color = value ?? 0x000000ff; },
     fontSize(view, value) { view.fontSize = value ?? 17; },
     fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
+    fontFamily(view, value) { view.fontFamily = value; },
     lineHeight(view, value) { view.lineHeight = value; },
     numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
     ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },

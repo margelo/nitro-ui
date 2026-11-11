@@ -79,6 +79,8 @@ namespace margelo::nitro::renderer {
     void setFontSize(jdouble fontSize);
     jni::local_ref<JFontWeight> getFontWeight();
     void setFontWeight(const jni::local_ref<JFontWeight>& fontWeight);
+    jni::local_ref<JOptional<jni::JString>> getFontFamily();
+    void setFontFamily(const jni::local_ref<JOptional<jni::JString>>& fontFamily);
     jni::local_ref<JOptional<jni::JDouble>> getLineHeight();
     void setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight);
     jdouble getNumberOfLines();

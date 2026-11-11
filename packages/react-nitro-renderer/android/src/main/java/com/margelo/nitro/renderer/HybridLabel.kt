@@ -49,6 +49,12 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       needsFontUpdate = true
     }
 
+  override var fontFamily: String? = null
+    set(value) {
+      field = value
+      needsFontUpdate = true
+    }
+
   override var lineHeight: Double? = null
     set(value) {
       if (value != null) {
@@ -87,6 +93,11 @@ private constructor(private val label: TextView, override val nativeState: ViewS
   }
 
   private fun applyFont() {
+    val family = fontFamily
+    if (family != null) {
+      label.typeface = AssetFonts.load(family)
+      return
+    }
     if (fontWeight == FontWeight.REGULAR) {
       label.typeface = Typeface.DEFAULT
       return
