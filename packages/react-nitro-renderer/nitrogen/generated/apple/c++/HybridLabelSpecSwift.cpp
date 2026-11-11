@@ -26,6 +26,30 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setText(text);
   }
 
+  double HybridLabelSpecSwift::getColor() {
+    return _swiftPart.getColor();
+  }
+
+  void HybridLabelSpecSwift::setColor(double color) {
+    return _swiftPart.setColor(color);
+  }
+
+  double HybridLabelSpecSwift::getFontSize() {
+    return _swiftPart.getFontSize();
+  }
+
+  void HybridLabelSpecSwift::setFontSize(double fontSize) {
+    return _swiftPart.setFontSize(fontSize);
+  }
+
+  ::ReactNitroRenderer::FontWeight HybridLabelSpecSwift::getFontWeight() {
+    return _swiftPart.getFontWeight();
+  }
+
+  void HybridLabelSpecSwift::setFontWeight(::ReactNitroRenderer::FontWeight fontWeight) {
+    return _swiftPart.setFontWeight(fontWeight);
+  }
+
   // Methods
 
   // Constructor
@@ -41,6 +65,9 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("text", &HybridLabelSpecSwift::getText, &HybridLabelSpecSwift::setText);
+      clazz.registerHybridProperty("color", &HybridLabelSpecSwift::getColor, &HybridLabelSpecSwift::setColor);
+      clazz.registerHybridProperty("fontSize", &HybridLabelSpecSwift::getFontSize, &HybridLabelSpecSwift::setFontSize);
+      clazz.registerHybridProperty("fontWeight", &HybridLabelSpecSwift::getFontWeight, &HybridLabelSpecSwift::setFontWeight);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;

@@ -63,28 +63,35 @@ final class HybridLabel: HybridLabelSpec {
     return CGFloat(inset)
   }
   
+  private var needsTextUpdate = true
+
   var text: String? {
-    get {
-      return view.text
-    }
+    get { view.text }
     set {
       guard view.text != newValue else { return }
       view.text = newValue
       YGNodeMarkDirty(yogaNode.ref)
     }
   }
-}
+  var color: Double = 0x000000ff { didSet { needsTextUpdate = true } }
+  var fontSize: Double = 17 { didSet { needsTextUpdate = true } }
+  var fontWeight: FontWeight = .regular { didSet { needsTextUpdate = true } }
 
-final class LabelView: UILabel {
-  var contentInsets: UIEdgeInsets = .zero {
-    didSet {
-      guard contentInsets != oldValue else { return }
-      setNeedsDisplay()
+  func afterUpdate() throws {
+    defaultAfterUpdate()
+    guard needsTextUpdate else { return }
+    guard fontSize.isFinite && fontSize > 0 else {
+      throw RuntimeError("fontSize must be a positive, finite number.")
     }
-  }
-
-  override func drawText(in rect: CGRect) {
-    let contentRect = rect.inset(by: contentInsets)
-    super.drawText(in: contentRect)
+    guard let rgba = UInt32(exactly: color) else {
+      throw RuntimeError("Text color must be an integer in 0xRRGGBBAA format.")
+    }
+    let weight = fontWeight.toUIFontWeight()
+    let font = UIFont.systemFont(ofSize: fontSize, weight: weight)
+    let textColor = UIColor(rgba: rgba)
+    view.font = font
+    view.textColor = textColor
+    YGNodeMarkDirty(yogaNode.ref)
+    needsTextUpdate = false
   }
 }

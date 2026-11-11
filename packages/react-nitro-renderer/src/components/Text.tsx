@@ -3,8 +3,11 @@ import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { ViewProps } from "./View";
 
+/** Content and typography options for {@linkcode Text}. */
 export type TextProps = Omit<ViewProps, "children"> &
-  Pick<Label, "text"> & {
+  Partial<Pick<Label,
+    "text" | "color" | "fontSize" | "fontWeight"
+  >> & {
     children?: string | string[];
   };
 
@@ -23,6 +26,9 @@ export const Text = registerView(
       }
       view.text = text;
     },
+    color(view, value) { view.color = value ?? 0x000000ff; },
+    fontSize(view, value) { view.fontSize = value ?? 17; },
+    fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
     gestureRecognizers(view, propValue) {
       const enableInteractions = propValue !== undefined && propValue != null
       // UILabel has gesture recognizers but its user interaction must be enabled explicitly

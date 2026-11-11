@@ -75,6 +75,7 @@
 #include <ReactNitroRenderer/private/Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_-Swift.hpp>
 #include <ReactNitroRenderer/private/ResizeMode-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/FontWeight-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/ListItemDescriptor-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpec_cxx-Swift.hpp>

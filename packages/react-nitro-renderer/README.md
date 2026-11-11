@@ -105,6 +105,23 @@ copies bitmap variants into `drawable-mdpi`, `drawable-xhdpi`, and
 `drawable-xxhdpi`, and converts SVGs into native VectorDrawable XML. The generated
 resource directory is registered with Android's build system.
 
+## Text typography
+
+`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, and `fontWeight`.
+
+```tsx
+<Text fontSize={22} fontWeight="semibold" color={0x25315aff}>
+  A heading in the system font
+</Text>
+```
+
+Text defaults to a 17-point system font on iOS, 17sp on Android, regular weight,
+and opaque black. `fontWeight` accepts `regular`, `medium`, `semibold`, or
+`bold`. Non-regular system weights require Android 9 or later. Font changes
+invalidate native text measurement and Yoga layout.
+
+The example app's Typography screen compares styled text with the defaults.
+
 ## Text input
 
 `TextInput` uses a native single-line field by default. Set `multiline` to use a

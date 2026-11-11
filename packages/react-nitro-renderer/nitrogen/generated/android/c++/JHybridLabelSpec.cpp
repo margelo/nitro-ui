@@ -10,6 +10,9 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JFontWeight.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -26,6 +29,9 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridLabelSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("text", &JHybridLabelSpec::getText, &JHybridLabelSpec::setText);
+      clazz.registerHybridProperty("color", &JHybridLabelSpec::getColor, &JHybridLabelSpec::setColor);
+      clazz.registerHybridProperty("fontSize", &JHybridLabelSpec::getFontSize, &JHybridLabelSpec::setFontSize);
+      clazz.registerHybridProperty("fontWeight", &JHybridLabelSpec::getFontWeight, &JHybridLabelSpec::setFontWeight);
       clazz.registerHybridConstructor(&JHybridLabelSpec::constructor);
     });
     return hybridClass;
@@ -73,6 +79,33 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setText(const jni::local_ref<JOptional<jni::JString>>& text) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* text */)>("setText");
     __method(_javaPart, CxxPart::getClass(), text);
+  }
+  jdouble JHybridLabelSpec::getColor() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getColor");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setColor(jdouble color) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* color */)>("setColor");
+    __method(_javaPart, CxxPart::getClass(), color);
+  }
+  jdouble JHybridLabelSpec::getFontSize() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getFontSize");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setFontSize(jdouble fontSize) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* fontSize */)>("setFontSize");
+    __method(_javaPart, CxxPart::getClass(), fontSize);
+  }
+  jni::local_ref<JFontWeight> JHybridLabelSpec::getFontWeight() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JFontWeight>()>("getFontWeight");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setFontWeight(const jni::local_ref<JFontWeight>& fontWeight) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JFontWeight> /* fontWeight */)>("setFontWeight");
+    __method(_javaPart, CxxPart::getClass(), fontWeight);
   }
 
   // Methods

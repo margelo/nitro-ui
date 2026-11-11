@@ -142,6 +142,33 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.text = text
   }
 
+  public final func getColor() -> Double {
+    let value = __implementation.color
+    return value
+  }
+
+  public final func setColor(color: Double) -> Void {
+    __implementation.color = color
+  }
+
+  public final func getFontSize() -> Double {
+    let value = __implementation.fontSize
+    return value
+  }
+
+  public final func setFontSize(fontSize: Double) -> Void {
+    __implementation.fontSize = fontSize
+  }
+
+  public final func getFontWeight() -> FontWeight {
+    let value = __implementation.fontWeight
+    return value
+  }
+
+  public final func setFontWeight(fontWeight: FontWeight) -> Void {
+    __implementation.fontWeight = fontWeight
+  }
+
   // Methods
 
   // Constructor

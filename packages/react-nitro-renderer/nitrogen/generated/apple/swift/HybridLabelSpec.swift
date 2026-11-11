@@ -14,6 +14,9 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
 
   // Properties
   var text: String? { get set }
+  var color: Double { get set }
+  var fontSize: Double { get set }
+  var fontWeight: FontWeight { get set }
 
   // Methods
 

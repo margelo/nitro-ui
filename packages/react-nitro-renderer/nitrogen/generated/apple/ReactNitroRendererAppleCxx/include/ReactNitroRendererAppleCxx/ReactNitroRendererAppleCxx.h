@@ -78,6 +78,8 @@ namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridIm
 namespace ReactNitroRenderer { class ResizeMode; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
+// Forward declaration of `FontWeight` to properly resolve imports.
+namespace ReactNitroRenderer { class FontWeight; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridListViewSpec_cxx; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.

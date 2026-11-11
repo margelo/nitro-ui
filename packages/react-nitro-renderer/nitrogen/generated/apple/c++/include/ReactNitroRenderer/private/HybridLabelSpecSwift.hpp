@@ -58,6 +58,12 @@ namespace margelo::nitro::renderer {
     // Properties
     swift::Optional<swift::String> getText();
     void setText(const swift::Optional<swift::String>& text);
+    double getColor();
+    void setColor(double color);
+    double getFontSize();
+    void setFontSize(double fontSize);
+    ::ReactNitroRenderer::FontWeight getFontWeight();
+    void setFontWeight(::ReactNitroRenderer::FontWeight fontWeight);
     // Methods
     // Constructor
     static ::ReactNitroRenderer::HybridLabelSpec_cxx constructor();
