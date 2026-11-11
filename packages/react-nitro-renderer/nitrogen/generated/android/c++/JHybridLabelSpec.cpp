@@ -33,7 +33,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("color", &JHybridLabelSpec::getColor, &JHybridLabelSpec::setColor);
       clazz.registerHybridProperty("fontSize", &JHybridLabelSpec::getFontSize, &JHybridLabelSpec::setFontSize);
       clazz.registerHybridProperty("fontWeight", &JHybridLabelSpec::getFontWeight, &JHybridLabelSpec::setFontWeight);
-      clazz.registerHybridProperty("fontFamily", &JHybridLabelSpec::getFontFamily, &JHybridLabelSpec::setFontFamily);
+      clazz.registerHybridProperty("font", &JHybridLabelSpec::getFont, &JHybridLabelSpec::setFont);
       clazz.registerHybridProperty("lineHeight", &JHybridLabelSpec::getLineHeight, &JHybridLabelSpec::setLineHeight);
       clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
@@ -112,14 +112,14 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JFontWeight> /* fontWeight */)>("setFontWeight");
     __method(_javaPart, CxxPart::getClass(), fontWeight);
   }
-  jni::local_ref<JOptional<jni::JString>> JHybridLabelSpec::getFontFamily() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getFontFamily");
+  jni::local_ref<JOptional<jni::JString>> JHybridLabelSpec::getFont() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getFont");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
-  void JHybridLabelSpec::setFontFamily(const jni::local_ref<JOptional<jni::JString>>& fontFamily) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* fontFamily */)>("setFontFamily");
-    __method(_javaPart, CxxPart::getClass(), fontFamily);
+  void JHybridLabelSpec::setFont(const jni::local_ref<JOptional<jni::JString>>& font) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* font */)>("setFont");
+    __method(_javaPart, CxxPart::getClass(), font);
   }
   jni::local_ref<JOptional<jni::JDouble>> JHybridLabelSpec::getLineHeight() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getLineHeight");

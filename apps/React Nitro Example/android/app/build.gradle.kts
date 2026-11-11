@@ -4,17 +4,7 @@ plugins {
   id("com.margelo.reactnitro")
 }
 
-val typographyAssets = tasks.register<Sync>("syncTypographyAssets") {
-  from("../../React Nitro Example/Fonts") { into("fonts") }
-  into(layout.buildDirectory.dir("generated/typographyAssets"))
-}
-
-tasks.named("preBuild") {
-  dependsOn(typographyAssets)
-}
-
 android {
-  sourceSets["main"].assets.srcDir(typographyAssets)
   namespace = "com.margelo.reactnitro.example"
   compileSdk = 36
   ndkVersion = "29.0.14206865"

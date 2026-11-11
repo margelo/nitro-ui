@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, View } from 'react-nitro-renderer'
+import abel from './assets/fonts/Abel-Regular.ttf'
 
 const preview = 'A custom font gives the same text a different voice.'
 const longText = 'The quick brown fox jumps over the lazy dog. This sentence continues beyond the available space.'
@@ -7,7 +8,7 @@ const longText = 'The quick brown fox jumps over the lazy dog. This sentence con
 export function TypographyScreen() {
   const [customFont, setCustomFont] = useState(true)
   const [expanded, setExpanded] = useState(false)
-  const fontFamily = customFont ? 'Abel-Regular' : undefined
+  const font = customFont ? abel : undefined
   const numberOfLines = expanded ? 0 : 2
 
   const fontToggle = useCallback(() => {
@@ -24,7 +25,7 @@ export function TypographyScreen() {
   return (
     <ScrollView layout={{ flex: 1 }}>
       <ScrollViewContent layout={{ padding: 20 }}>
-        <Text fontSize={30} fontFamily="Abel-Regular" layout={{ marginBottom: 16 }}>Typography</Text>
+        <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
         <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
         <Text
           gestureRecognizers={fontToggle}
@@ -34,18 +35,18 @@ export function TypographyScreen() {
           {customFont ? 'Use system font' : 'Use bundled Abel font'}
         </Text>
         <View style={{ backgroundColor: 0xeef2ffff }} layout={{ padding: 16, marginBottom: 12 }}>
-          <Text fontFamily={fontFamily} fontSize={28} lineHeight={36} color={0x25315aff}>
+          <Text font={font} fontSize={28} lineHeight={36} color={0x25315aff}>
             {preview}
           </Text>
         </View>
         <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>The same text using the system font</Text>
         <Text fontSize={28} lineHeight={36}>{preview}</Text>
         <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>One line, with an ellipsis</Text>
-        <Text fontFamily="Abel-Regular" fontSize={22} numberOfLines={1} ellipsizeMode="tail">
+        <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="tail">
           {longText}
         </Text>
         <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>One line, clipped</Text>
-        <Text fontFamily="Abel-Regular" fontSize={22} numberOfLines={1} ellipsizeMode="clip">
+        <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="clip">
           {longText}
         </Text>
         <Text

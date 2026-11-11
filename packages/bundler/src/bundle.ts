@@ -1,21 +1,21 @@
 import { build } from 'rolldown'
-import { imageAssets } from './imageAssets'
+import { nativeAssets } from './nativeAssets'
 
 export type BundleMode = 'development' | 'production'
 
-/** Controls a {@linkcode bundle} build and its generated native image resources. */
+/** Controls a {@linkcode bundle} build and its generated native resources. */
 export interface BundleOptions {
   /** Selects React's build. Defaults to development. */
   mode?: BundleMode
   /** Output directory for the generated .xcassets catalog. Replaced on each build. */
   assetCatalog?: string
-  /** Generated Android image inputs for native resource packaging. Replaced on each build. */
+  /** Generated Android inputs for native resource packaging. Replaced on each build. */
   androidAssetsDirectory?: string
 }
 
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
   const mode = options.mode ?? 'development'
-  const assets = imageAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
+  const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   return build({
     input: entry,
     plugins: [assets],

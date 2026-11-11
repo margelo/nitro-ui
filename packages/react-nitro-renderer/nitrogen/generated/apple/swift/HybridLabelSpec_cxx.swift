@@ -169,13 +169,13 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.fontWeight = fontWeight
   }
 
-  public final func getFontFamily() -> String? {
-    let value = __implementation.fontFamily
+  public final func getFont() -> String? {
+    let value = __implementation.font
     return value
   }
 
-  public final func setFontFamily(fontFamily: String?) -> Void {
-    __implementation.fontFamily = fontFamily
+  public final func setFont(font: String?) -> Void {
+    __implementation.font = font
   }
 
   public final func getLineHeight() -> Double? {

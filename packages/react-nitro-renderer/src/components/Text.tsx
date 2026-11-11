@@ -1,15 +1,18 @@
 import { Label } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
+import type { FontAsset } from "../types/FontAsset";
 import type { ViewProps } from "./View";
 
 /** Content and typography options for {@linkcode Text}. */
 export type TextProps = Omit<ViewProps, "children"> &
   Partial<Pick<Label,
-    "text" | "color" | "fontSize" | "fontWeight" | "fontFamily" |
+    "text" | "color" | "fontSize" | "fontWeight" |
     "lineHeight" | "numberOfLines" | "ellipsizeMode"
   >> & {
     children?: string | string[];
+    /** Font face imported from a .ttf or .otf file. Omit to use the system font. */
+    font?: FontAsset;
   };
 
 export const Text = registerView(
@@ -30,7 +33,7 @@ export const Text = registerView(
     color(view, value) { view.color = value ?? 0x000000ff; },
     fontSize(view, value) { view.fontSize = value ?? 17; },
     fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
-    fontFamily(view, value) { view.fontFamily = value; },
+    font(view, value) { view.font = value; },
     lineHeight(view, value) { view.lineHeight = value; },
     numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
     ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },
