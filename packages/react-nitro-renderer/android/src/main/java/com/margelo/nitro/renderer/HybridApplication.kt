@@ -7,7 +7,7 @@ class HybridApplication : HybridApplicationSpec() {
   companion object : HybridApplicationSpec.Companion {
     private var root: Callback<(HybridWindowSceneSpec) -> HybridWindowSpec>? = null
 
-    override fun createView(): HybridViewSpec {
+    override fun createView(): HybridContainerViewSpec {
       val view = NitroViewGroup(AndroidHost.context)
       val state = ViewState(view)
       return HybridView(state)

@@ -30,7 +30,7 @@ function ListRow({ item, index }: ListRowProps) {
   return (
     <View
       layout={{ paddingHorizontal: 16, paddingVertical: 8, marginBottom: 1 }}
-      style={{ backgroundColor: backgroundColor }}
+      style={{ background: backgroundColor }}
     >
       <Text>{item}</Text>
       <Text>{`Index ${index} · ${colorName} context`}</Text>
@@ -42,7 +42,7 @@ function ListRow({ item, index }: ListRowProps) {
 const renderers: ListRenderers<RowTypes> = {
   row: ({ item, index }) => <ListRow item={item.data.title} index={index} />,
   header: ({ item }) => (
-    <Text layout={{ padding: 16 }} style={{ backgroundColor: 0xd7e9d0ff }}>
+    <Text layout={{ padding: 16 }} style={{ background: 0xd7e9d0ff }}>
       {item.data.title}
     </Text>
   ),
@@ -158,14 +158,14 @@ export function ListScreen() {
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}
-                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
                 gestureRecognizers={toggleRowColor}
               >
                 Change row color
               </Text>
               <Text
                 layout={{ padding: 12 }}
-                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
                 gestureRecognizers={toggleRowCount}
               >
                 {rowCountLabel}
@@ -174,7 +174,7 @@ export function ListScreen() {
             <View layout={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
               <Text
                 layout={{ padding: 12 }}
-                style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
                 gestureRecognizers={toggleExpandedRows}
               >
                 {expansionLabel}

@@ -21,7 +21,7 @@ export type ListRenderers<Types> = {
 }
 
 /** Props for a self-sizing native {@linkcode List}. */
-export interface ListProps<Types> extends Omit<ViewProps, 'children'> {
+export interface ListProps<Types> extends Omit<ViewProps<number>, 'children'> {
   /**
    * Borrowed by the list. Unmounting unsubscribes without releasing the source.
    * Changing its identity resets the scroll position and cell state.

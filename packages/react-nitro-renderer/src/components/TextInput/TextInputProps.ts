@@ -5,7 +5,7 @@ import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
 import type { ViewProps } from '../View'
 
 /** Props for the TextInput component. The ref exposes the native {@linkcode TextInput}. */
-export type TextInputProps = Omit<ViewProps, 'children'> & RefAttributes<TextInput> & {
+export type TextInputProps = Omit<ViewProps<number>, 'children'> & RefAttributes<TextInput> & {
   /** Accepts newlines and scrolls vertically. Cannot change without a new React key. @default false */
   multiline?: boolean
   /** The text displayed while empty. */

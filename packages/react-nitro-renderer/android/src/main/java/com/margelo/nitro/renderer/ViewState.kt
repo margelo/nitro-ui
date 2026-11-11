@@ -2,8 +2,6 @@ package com.margelo.nitro.renderer
 
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
-import android.graphics.drawable.ShapeDrawable
-import android.graphics.drawable.shapes.RoundRectShape
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.ViewCompat
@@ -14,7 +12,6 @@ import kotlin.math.roundToInt
 class ViewState(
   val view: View,
   val yogaNode: YogaNode = YogaNode(),
-  private val backgroundContent: ShapeDrawable? = null,
 ) :
   ViewOperations, ActivityAttachment {
   private lateinit var owner: HybridViewSpec
@@ -23,7 +20,7 @@ class ViewState(
     private set
 
   private val background = GradientDrawable()
-  private val border = if (backgroundContent == null) background else GradientDrawable()
+  private var gradientBackground: GradientBackground? = null
   private val layout = FloatArray(5)
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
   private var gestures: GestureDispatcher? = null
@@ -32,12 +29,7 @@ class ViewState(
     AndroidHost.register(this)
     this.owner = owner
     view.tag = this
-    view.background = if (backgroundContent == null) {
-      background
-    } else {
-      val layers = arrayOf(background, backgroundContent, border)
-      LayerDrawable(layers)
-    }
+    view.background = background
   }
 
   override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
@@ -88,15 +80,32 @@ class ViewState(
     get() = backgroundColorValue
 
   override fun setBackgroundColor(color: Double?) {
+    val argb = color?.let(::colorToArgb)
     HybridAnimator.record(this)
-    if (color == null) {
-      backgroundColorValue = null
-      background.setColor(null)
+    backgroundColorValue = color
+    updateSolidColor(argb)
+    if (gradientBackground != null) {
+      gradientBackground = null
+      updateBorder()
+      view.background = background
+    }
+  }
+
+  fun setBackgroundGradient(gradient: LinearGradientOptions) {
+    val current = gradientBackground
+    if (current != null) {
+      current.update(gradient)
       return
     }
-    val argb = colorToArgb(color)
-    backgroundColorValue = color
-    background.setColor(argb)
+    val next = GradientBackground()
+    next.update(gradient)
+    val layers = arrayOf(next, next.border)
+    val drawable = LayerDrawable(layers)
+    gradientBackground = next
+    backgroundColorValue = null
+    updateBorder()
+    updateCorners()
+    view.background = drawable
   }
 
   override var opacity: Double
@@ -125,9 +134,9 @@ class ViewState(
   }
 
   private fun updateBorder() {
-    val width = ((borderWidth ?: 0.0) * density).roundToInt()
+    val width = borderWidth ?: 0.0
     val color = borderColor?.let(::colorToArgb) ?: 0
-    border.setStroke(width, color)
+    applyAnimatedBorder(color, width)
   }
 
   override var cornerRadius = 0.0
@@ -156,10 +165,7 @@ class ViewState(
       radii[index * 2 + 1] = pixelRadius
     }
     background.cornerRadii = radii
-    if (backgroundContent != null) {
-      border.cornerRadii = radii
-      backgroundContent.shape = RoundRectShape(radii, null, null)
-    }
+    gradientBackground?.setCorners(radii)
     view.invalidateOutline()
   }
 
@@ -291,12 +297,17 @@ class ViewState(
   ) = HybridAnimator.capture(duration, AnimationCurve.LINEAR, dampingRatio, animations)
 
   internal fun applyAnimatedBackground(color: Int?) {
+    if (gradientBackground == null) updateSolidColor(color)
+  }
+
+  private fun updateSolidColor(color: Int?) {
     if (color == null) background.setColor(null)
     else background.setColor(color)
   }
 
   internal fun applyAnimatedBorder(color: Int, width: Double) {
     val pixels = (width * density).roundToInt()
+    val border = gradientBackground?.border ?: background
     border.setStroke(pixels, color)
   }
 

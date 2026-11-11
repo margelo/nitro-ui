@@ -22,7 +22,7 @@ public protocol HybridApplicationSpec_protocol: HybridApplicationSpec_base, Hybr
 
 
   // Static Methods
-  static func createView() throws -> (any HybridViewSpec)
+  static func createView() throws -> (any HybridContainerViewSpec)
   static func createTextInput(multiline: Bool) throws -> (any HybridTextInputSpec)
   static func registerRoot(onSceneCreated: any Callback<(/* scene */ (any HybridWindowSceneSpec)), (any HybridWindowSpec)>) throws -> Void
   static func reloadRuntime() throws -> Void

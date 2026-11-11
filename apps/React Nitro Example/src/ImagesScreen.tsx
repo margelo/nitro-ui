@@ -80,14 +80,14 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
       image={image}
       resizeMode={resizeMode}
       layout={{ width: 128, height: 128, overflow: 'hidden' }}
-      style={{ backgroundColor: 0xe3e6efff, cornerRadius: 4 }}
+      style={{ background: 0xe3e6efff, cornerRadius: 4 }}
     />
   )
 
   return (
     <View
       layout={{ flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 }}
-      style={{ backgroundColor: 0xf3f4f8ff, cornerRadius: 8 }}
+      style={{ background: 0xf3f4f8ff, cornerRadius: 8 }}
       gestureRecognizers={onTap ? makeGesture : undefined}
     >
       {imageId ? <SharedElement id={imageId}>{thumbnail}</SharedElement> : thumbnail}
@@ -114,7 +114,7 @@ export function ImageDetailScreen({ route }: { route: { params: ImageRoutes['Ima
           image={item.image}
           resizeMode="contain"
           layout={{ height: 320, overflow: 'hidden' }}
-          style={{ backgroundColor: 0xe3e6efff, cornerRadius: 4 }}
+          style={{ background: 0xe3e6efff, cornerRadius: 4 }}
         />
       </SharedElement>
       <Text layout={{ marginTop: 16 }}>{item.title}</Text>
@@ -173,7 +173,7 @@ export function ImagesScreen() {
             <Text layout={{ marginTop: 8 }}>Both previews share one image. Hide and show them to test reuse.</Text>
             <View
               layout={{ padding: 12, marginTop: 12, alignSelf: 'flex-start' }}
-              style={{ backgroundColor: 0xe3e6efff, cornerRadius: 6 }}
+              style={{ background: 0xe3e6efff, cornerRadius: 6 }}
               gestureRecognizers={togglePreviews}
             >
               <Text>{toggleLabel}</Text>

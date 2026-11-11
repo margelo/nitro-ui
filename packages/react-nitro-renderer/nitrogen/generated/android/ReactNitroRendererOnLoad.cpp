@@ -9,12 +9,14 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <ReactNitroRenderer/private/JHybridAnimatorSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridApplicationSpec.hpp>
-#include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridContainerViewSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridTextInputSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSceneSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridGestureRecognizerSpec.hpp>
+#include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <ReactNitroRenderer/private/JHybridLongPressGestureRecognizerSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_.hpp>
 #include <ReactNitroRenderer/private/JHybridPanGestureRecognizerSpec.hpp>
@@ -26,9 +28,7 @@
 #include <ReactNitroRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridImageViewSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
-#include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
-#include <ReactNitroRenderer/private/JHybridLinearGradientSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
 #include <ReactNitroRenderer/private/JHybridScreenSpec.hpp>
@@ -44,12 +44,14 @@ namespace margelo::nitro::renderer {
   void registerAllNatives() {
     margelo::nitro::renderer::JHybridAnimatorSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridApplicationSpec::CxxPart::registerNatives();
-    margelo::nitro::renderer::JHybridViewSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridContainerViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridTextInputSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::registerNatives();
     margelo::nitro::renderer::JHybridWindowSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridWindowSceneSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridGestureRecognizerSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void::registerNatives();
     margelo::nitro::renderer::JHybridLongPressGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_::registerNatives();
     margelo::nitro::renderer::JHybridPanGestureRecognizerSpec::CxxPart::registerNatives();
@@ -61,9 +63,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridImageLoaderSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::registerNatives();
-    margelo::nitro::renderer::JCallback_void::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
-    margelo::nitro::renderer::JHybridLinearGradientSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::registerNatives();
     margelo::nitro::renderer::JHybridScreenSpec::CxxPart::registerNatives();
@@ -77,6 +77,7 @@ namespace margelo::nitro::renderer {
 
     HybridClassRegistry::registerHybridClass("renderer.Animator", JHybridAnimatorSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Application", JHybridApplicationSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ContainerView", JHybridContainerViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.GestureRecognizer", JHybridGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.LongPressGestureRecognizer", JHybridLongPressGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", JHybridPanGestureRecognizerSpec::Class::get());
@@ -86,7 +87,6 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", JHybridImageLoaderSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageView", JHybridImageViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", JHybridLabelSpec::Class::get());
-    HybridClassRegistry::registerHybridClass("renderer.LinearGradient", JHybridLinearGradientSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ListView", JHybridListViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", JHybridScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", JHybridScrollViewSpec::Class::get());

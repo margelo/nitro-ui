@@ -62,7 +62,7 @@ abstract class HybridApplicationSpec: HybridObject() {
 
 
     // Static Methods
-    fun createView(): HybridViewSpec
+    fun createView(): HybridContainerViewSpec
 
     fun createTextInput(multiline: Boolean): HybridTextInputSpec
 
@@ -81,7 +81,7 @@ abstract class HybridApplicationSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun createView_cxx(): HybridViewSpec {
+    private fun createView_cxx(): HybridContainerViewSpec {
       return HybridApplication.createView()
     }
 

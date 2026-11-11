@@ -4,7 +4,7 @@ import { viewPropsSetters } from '../../ViewPropSetters'
 import type { ViewProps } from '../View'
 
 /** Construction and view props for the internal TextInput host. */
-export type TextInputHostProps = Omit<ViewProps, 'children'> & {
+export type TextInputHostProps = Omit<ViewProps<number>, 'children'> & {
   /** The backing view choice, applied at construction. */
   multiline: boolean
   /** The initial text, applied at construction. */

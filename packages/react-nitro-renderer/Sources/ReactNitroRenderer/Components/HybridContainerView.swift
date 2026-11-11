@@ -1,0 +1,19 @@
+internal import NitroModules
+internal import UIKit
+
+final class HybridContainerView: HybridContainerViewSpec {
+  typealias AllowedChildrenType = any View
+
+  let view = NativeContainerView()
+  let yogaNode = YGNode()
+  var parentReference: (any HybridViewSpec)?
+  var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+
+  override init() throws {
+    try super.init()
+  }
+
+  func setBackgroundGradient(gradient: LinearGradientOptions) throws {
+    try view.setBackgroundGradient(gradient)
+  }
+}

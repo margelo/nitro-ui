@@ -2,8 +2,8 @@ internal import NitroModules
 internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {
-  static func createView() throws -> any HybridViewSpec {
-    return try HybridView()
+  static func createView() throws -> any HybridContainerViewSpec {
+    return try HybridContainerView()
   }
 
   static func createTextInput(multiline: Bool) throws -> any HybridTextInputSpec {

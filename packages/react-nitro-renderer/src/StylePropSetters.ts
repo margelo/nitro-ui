@@ -1,14 +1,21 @@
-import type { StyleProps } from "./components/View";
+import type { LinearGradientBackground, StyleProps } from "./components/View";
+import type { ContainerView } from "./specs/ContainerView.nitro";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
-import { groupPropSetter, type PropSetter } from "./PropSetter";
+import { groupPropSetter } from "./PropSetter";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 
-type StylePropSetter = PropSetter<View, StyleProps>;
+type SharedStyleKey = Exclude<keyof StyleProps, "background">;
+type StylePropSetter<TView extends View, Background = number | LinearGradientBackground> = (
+  view: TView,
+  props: StyleProps<Background>,
+  propName: keyof StyleProps,
+  previousProps?: StyleProps<Background>,
+) => void;
 
-const StrictMap: StrictMap<keyof StyleProps, StylePropSetter> = Map;
+const StrictMap: StrictMap<SharedStyleKey, StylePropSetter<View>> = Map;
 
-const emptyStyleProps: StyleProps = {};
+const emptyStyleProps: StyleProps<never> = {};
 
 const translationPropSetter = groupPropSetter<View, StyleProps>(
   ["translateX", "translateY", "translateZ"],
@@ -37,14 +44,7 @@ export const DEFAULTS = {
   cornerCurve: "circular",
 } as const;
 
-export const stylePropSetters = new StrictMap([
-  [
-    "backgroundColor",
-    (view, props) => {
-      const backgroundColor = props.backgroundColor;
-      view.setBackgroundColor(backgroundColor);
-    },
-  ],
+const sharedStylePropSetters = new StrictMap([
   [
     "opacity",
     (view, props) => {
@@ -89,10 +89,58 @@ export const stylePropSetters = new StrictMap([
   ["scaleZ", scalePropSetter],
 ]);
 
-export function applyStyleProps(
-  view: View,
-  props: StyleProps | undefined,
-  previousProps?: StyleProps,
+export const stylePropSetters = new Map<keyof StyleProps, StylePropSetter<View, number>>(sharedStylePropSetters);
+stylePropSetters.set("background", (view, props) => {
+  view.setBackgroundColor(props.background);
+});
+
+export const containerStylePropSetters = new Map<keyof StyleProps, StylePropSetter<ContainerView>>(
+  sharedStylePropSetters,
+);
+containerStylePropSetters.set("background", (view, props, _, previousProps) => {
+  const background = props.background;
+  if (typeof background === "number" || background === undefined) {
+    view.setBackgroundColor(background);
+    return;
+  }
+  const previous = previousProps?.background;
+  if (previous !== undefined && typeof previous === "object") {
+    const sameGradient = areGradientsEqual(background, previous);
+    if (sameGradient) {
+      return;
+    }
+  }
+  view.setBackgroundGradient(background);
+});
+
+function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearGradientBackground): boolean {
+  const sameDirection = gradient.start?.x === previous.start?.x &&
+    gradient.start?.y === previous.start?.y &&
+    gradient.end?.x === previous.end?.x &&
+    gradient.end?.y === previous.end?.y;
+  if (sameDirection === false) {
+    return false;
+  }
+  const sameColors = gradient.colors === previous.colors || arePropArraysEqual(gradient.colors, previous.colors);
+  if (sameColors === false) {
+    return false;
+  }
+  const locations = gradient.locations;
+  const previousLocations = previous.locations;
+  if (locations === previousLocations) {
+    return true;
+  }
+  if (locations === undefined || previousLocations === undefined) {
+    return false;
+  }
+  return arePropArraysEqual(locations, previousLocations);
+}
+
+export function applyStyleProps<TView extends View, Background>(
+  view: TView,
+  props: StyleProps<Background> | undefined,
+  previousProps: StyleProps<Background> | undefined,
+  setters: ReadonlyMap<keyof StyleProps, StylePropSetter<TView, Background>>,
 ): void {
   if (props === previousProps) {
     return;
@@ -115,7 +163,7 @@ export function applyStyleProps(
         continue;
       }
     }
-    const setter = stylePropSetters.get(key);
+    const setter = setters.get(key);
     if (setter === undefined) {
       continue;
     }
@@ -130,7 +178,7 @@ export function applyStyleProps(
     if (key in nextProps || previousProps[key] === undefined) {
       continue;
     }
-    const setter = stylePropSetters.get(key);
+    const setter = setters.get(key);
     if (setter === undefined) {
       continue;
     }

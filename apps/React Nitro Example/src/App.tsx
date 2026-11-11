@@ -8,6 +8,7 @@ import {
   Text,
   View,
   useSafeAreaInsets,
+  type ViewRef,
   type ViewSpec,
 } from "react-nitro-renderer";
 import { useCallback, useRef } from "react";
@@ -48,7 +49,7 @@ function AnimationsScreen() {
   );
 }
 function SpringAnimationScreen() {
-  const ref = useRef<ViewSpec>(null);
+  const ref = useRef<ViewRef>(null);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
 
   return (
@@ -67,7 +68,7 @@ function SpringAnimationScreen() {
         }}
         style={{
           // orange in 0xRRGGBBAA
-          backgroundColor: 0xffa500ff,
+          background: 0xffa500ff,
         }}
       />
       <Text
@@ -134,7 +135,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
       }}
       style={{
         // light grey, 8%
-        backgroundColor: 0x33333314,
+        background: 0x33333314,
         cornerRadius: 4,
         cornerCurve: 'continuous',
       }}

@@ -3,7 +3,7 @@ import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { ViewProps } from "./View";
 
-export type TextProps = Omit<ViewProps, "children"> &
+export type TextProps = Omit<ViewProps<number>, "children"> &
   Pick<Label, "text"> & {
     children?: string | string[];
   };

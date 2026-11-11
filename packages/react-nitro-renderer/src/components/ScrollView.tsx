@@ -4,7 +4,7 @@ import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { ViewProps } from "./View";
 
-export interface ScrollViewProps extends ViewProps {}
+export interface ScrollViewProps extends ViewProps<number> {}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",
