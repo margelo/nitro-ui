@@ -49,7 +49,8 @@ const engine = await dev({
 }, {
   file: 'app.js',
   // Hermes evaluates this file as one script, with no module loader.
-  format: 'iife',
+  // Rolldown only adds the module graph that HMR walks to ESM bundles.
+  format: 'esm',
   codeSplitting: false,
 }, {
   watch: { skipWrite: true },
