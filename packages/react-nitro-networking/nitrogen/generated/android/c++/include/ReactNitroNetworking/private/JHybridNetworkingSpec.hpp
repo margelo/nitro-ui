@@ -19,6 +19,9 @@
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <ReactNitroNetworking/private/JRequestOptions.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <ReactNitroNetworking/private/JHybridNetworkingSpec.hpp>
 
 namespace margelo::nitro::networking {
@@ -73,7 +76,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Constructor and static members
-    static jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>> fetch(const jni::local_ref<jni::JString>& url);
+    static jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>> fetch(const jni::local_ref<jni::JString>& url, const jni::local_ref<JOptional<JRequestOptions>>& options);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

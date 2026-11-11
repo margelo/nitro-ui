@@ -1,3 +1,4 @@
+export type { RequestOptions } from './specs/Networking.nitro'
 export { Networking } from './specs/Networking.nitro'
 export { Response } from './specs/Response.nitro'
 export { WebSocket } from './specs/WebSocket.nitro'

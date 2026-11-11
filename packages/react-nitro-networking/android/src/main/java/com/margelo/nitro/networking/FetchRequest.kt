@@ -1,5 +1,6 @@
 package com.margelo.nitro.networking
 
+import android.net.Uri
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.createMainHandler
@@ -14,6 +15,7 @@ import org.chromium.net.UrlResponseInfo
 
 internal class FetchRequest(
   private val url: String,
+  private val headers: Map<String, String>?,
   private var result: Promise<HybridResponseSpec>?,
 ) : UrlRequest.Callback(), AutoCloseable {
   private val handler = createMainHandler()
@@ -35,6 +37,11 @@ internal class FetchRequest(
         if (!terminal.get()) {
           val builder = engine.newUrlRequestBuilder(url, this, CronetTransport.directExecutor)
           builder.allowDirectExecutor()
+          if (headers != null) {
+            for ((name, value) in headers) {
+              builder.addHeader(name, value)
+            }
+          }
           val native = builder.build()
           request = native
           native.start()
@@ -50,6 +57,15 @@ internal class FetchRequest(
     info: UrlResponseInfo,
     newLocationUrl: String,
   ) {
+    if (!headers.isNullOrEmpty()) {
+      val source = originOf(info.url)
+      val destination = originOf(newLocationUrl)
+      if (source == null || source != destination) {
+        fail(IOException("Requests with headers cannot follow cross-origin redirects."))
+        request.cancel()
+        return
+      }
+    }
     request.followRedirect()
   }
 
@@ -148,4 +164,19 @@ internal class FetchRequest(
     fail(IOException("The response was closed."))
     request?.cancel()
   }
+}
+
+private data class Origin(val scheme: String, val host: String, val port: Int)
+
+private fun originOf(url: String): Origin? {
+  val uri = Uri.parse(url)
+  val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return null
+  val host = uri.host?.lowercase(Locale.ROOT) ?: return null
+  val defaultPort = when (scheme) {
+    "http" -> 80
+    "https" -> 443
+    else -> return null
+  }
+  val port = uri.port
+  return Origin(scheme, host, if (port >= 0) port else defaultPort)
 }

@@ -24,7 +24,7 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
-globalThis.fetch = (url) => Networking.fetch(url)
+globalThis.fetch = (url, options) => Networking.fetch(url, options)
 
 const animationFrameScheduler = new AnimationFrameScheduler()
 globalThis.requestAnimationFrame = (callback) => {

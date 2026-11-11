@@ -12,6 +12,19 @@ console.log(response instanceof Response) // true
 console.log(await response.text())
 ```
 
+Pass request headers as an optional string record:
+
+```ts
+const response = await Networking.fetch('https://example.com/api/items', {
+  headers: { Accept: 'application/json' },
+})
+```
+
+The runtime's global `fetch` accepts the same options. Requests keep the supplied
+headers on same-origin redirects and reject redirects to a different origin so
+credentials and other caller-supplied headers stay within the original origin.
+Requests with omitted or empty headers follow the platform's redirect behavior.
+
 ## WebSockets
 
 `new WebSocket(url)` starts connecting immediately. Each socket supports text and

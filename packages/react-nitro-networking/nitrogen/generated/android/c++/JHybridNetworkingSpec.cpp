@@ -13,14 +13,17 @@
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <ReactNitroNetworking/private/JRequestOptions.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 
 namespace margelo::nitro::networking {
 
   JHybridNetworkingSpec::~JHybridNetworkingSpec() = default;
 
-  jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>> JHybridNetworkingSpec::fetch(const jni::local_ref<jni::JString>& url) {
-    static const auto __method = JHybridNetworkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>>(jni::alias_ref<jni::JString> /* url */)>("fetch_cxx");
-    auto __result = __method(JHybridNetworkingSpec::JavaPart::javaClassStatic(), url);
+  jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>> JHybridNetworkingSpec::fetch(const jni::local_ref<jni::JString>& url, const jni::local_ref<JOptional<JRequestOptions>>& options) {
+    static const auto __method = JHybridNetworkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>>(jni::alias_ref<jni::JString> /* url */, jni::alias_ref<JOptional<JRequestOptions>> /* options */)>("fetch_cxx");
+    auto __result = __method(JHybridNetworkingSpec::JavaPart::javaClassStatic(), url, options);
     return __result;
   }
 

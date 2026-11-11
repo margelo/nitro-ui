@@ -22,7 +22,7 @@ public protocol HybridNetworkingSpec_protocol: HybridNetworkingSpec_base, Hybrid
 
 
   // Static Methods
-  static func fetch(url: String) throws -> any Promise<(any HybridResponseSpec)>
+  static func fetch(url: String, options: RequestOptions?) throws -> any Promise<(any HybridResponseSpec)>
 }
 
 public extension HybridNetworkingSpec_protocol {

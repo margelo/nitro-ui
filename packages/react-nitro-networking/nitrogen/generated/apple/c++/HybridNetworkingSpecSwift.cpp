@@ -22,9 +22,9 @@ namespace margelo::nitro::networking {
 
   // Static methods
 
-  Promise<::ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch(const swift::String& url) {
+  Promise<::ReactNitroNetworking::HybridResponseSpec_cxx> HybridNetworkingSpecSwift::fetch(const swift::String& url, const swift::Optional<::ReactNitroNetworking::RequestOptions>& options) {
     auto __result = withCxxResult<Promise<::ReactNitroNetworking::HybridResponseSpec_cxx>>([&](void* __outResult) {
-      return ::ReactNitroNetworking::HybridNetworkingSpec_cxx::fetch(url, __outResult);
+      return ::ReactNitroNetworking::HybridNetworkingSpec_cxx::fetch(url, options, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

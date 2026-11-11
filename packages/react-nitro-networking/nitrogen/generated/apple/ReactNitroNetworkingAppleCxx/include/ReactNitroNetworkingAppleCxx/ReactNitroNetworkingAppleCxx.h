@@ -13,9 +13,14 @@ namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <NitroModules/Promise.hpp>
 namespace swift { class String; }
-#include <NitroModules/Result.hpp>
 // Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
 namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
+// Forward declaration of `RequestOptions` to properly resolve imports.
+namespace ReactNitroNetworking { class RequestOptions; }
+#include <NitroModules/Result.hpp>
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
 #include <NitroModules/ArrayBuffer.hpp>

@@ -32,8 +32,10 @@
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
-#include <NitroModules/Result.hpp>
 #include <ReactNitroNetworking/private/Record_swift__String_swift__String-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <ReactNitroNetworking/private/RequestOptions-Swift.hpp>
+#include <NitroModules/Result.hpp>
 #include <ReactNitroNetworking/private/ResponseType-Swift.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/JSIConverter+SwiftAnyJSON.hpp>
