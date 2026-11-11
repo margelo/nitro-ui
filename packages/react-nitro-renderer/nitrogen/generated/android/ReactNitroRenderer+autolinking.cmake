@@ -29,6 +29,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCorner.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCornerCurve.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JEdgeInsets.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JEllipsizeMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JEncodedImageData.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFontWeight.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFrame.cpp"

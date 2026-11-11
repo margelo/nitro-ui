@@ -107,20 +107,26 @@ resource directory is registered with Android's build system.
 
 ## Text typography
 
-`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, and `fontWeight`.
+`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, `fontWeight`,
+`lineHeight`, `numberOfLines`, and `ellipsizeMode`.
 
 ```tsx
-<Text fontSize={22} fontWeight="semibold" color={0x25315aff}>
-  A heading in the system font
+<Text fontSize={22} lineHeight={30} color={0x25315aff} numberOfLines={2} ellipsizeMode="tail">
+  A longer description that wraps onto a second line.
 </Text>
 ```
 
 Text defaults to a 17-point system font on iOS, 17sp on Android, regular weight,
-and opaque black. `fontWeight` accepts `regular`, `medium`, `semibold`, or
-`bold`. Non-regular system weights require Android 9 or later. Font changes
-invalidate native text measurement and Yoga layout.
+opaque black, and unlimited lines. `numberOfLines={0}` removes the line limit.
+`ellipsizeMode="clip"` clips text instead of adding a trailing ellipsis.
+`lineHeight` uses the same units as `fontSize`. Removing it restores the font's
+natural line spacing. Changes invalidate native text measurement and Yoga layout.
 
-The example app's Typography screen compares styled text with the defaults.
+`fontWeight` accepts `regular`, `medium`, `semibold`, or `bold`. Non-regular
+system weights require Android 9 or later.
+
+The example app's Typography screen compares clipping with tail truncation
+and lets you toggle a two-line limit.
 
 ## Text input
 

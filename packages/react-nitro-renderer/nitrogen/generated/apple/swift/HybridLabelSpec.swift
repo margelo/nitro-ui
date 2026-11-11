@@ -17,6 +17,9 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
   var color: Double { get set }
   var fontSize: Double { get set }
   var fontWeight: FontWeight { get set }
+  var lineHeight: Double? { get set }
+  var numberOfLines: Double { get set }
+  var ellipsizeMode: EllipsizeMode { get set }
 
   // Methods
 

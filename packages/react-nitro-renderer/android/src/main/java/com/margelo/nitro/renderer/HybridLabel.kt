@@ -2,6 +2,7 @@ package com.margelo.nitro.renderer
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.TextUtils
 import android.util.TypedValue
 import android.widget.TextView
 
@@ -19,6 +20,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     val pixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
     if (label.textSize == pixels) return
     label.setTextSize(TypedValue.COMPLEX_UNIT_PX, pixels)
+    applyLineHeight()
     nativeState.yogaNode.markDirty()
   }
 
@@ -47,6 +49,33 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       needsFontUpdate = true
     }
 
+  override var lineHeight: Double? = null
+    set(value) {
+      if (value != null) {
+        require(value.isFinite() && value > 0) { "lineHeight must be positive and finite." }
+      }
+      field = value
+      applyLineHeight()
+      nativeState.yogaNode.markDirty()
+    }
+
+  override var numberOfLines: Double = 0.0
+    set(value) {
+      require(value.isFinite() && value >= 0 && value <= Int.MAX_VALUE && value % 1 == 0.0) {
+        "numberOfLines must be a nonnegative integer."
+      }
+      field = value
+      label.maxLines = if (value == 0.0) Int.MAX_VALUE else value.toInt()
+      nativeState.yogaNode.markDirty()
+    }
+
+  override var ellipsizeMode: EllipsizeMode = EllipsizeMode.TAIL
+    set(value) {
+      field = value
+      label.ellipsize = if (value == EllipsizeMode.TAIL) TextUtils.TruncateAt.END else null
+      nativeState.yogaNode.markDirty()
+    }
+
   override fun afterUpdate() {
     nativeState.afterUpdate()
     if (needsFontUpdate) {
@@ -54,6 +83,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       needsFontUpdate = false
       nativeState.yogaNode.markDirty()
     }
+    applyLineHeight()
   }
 
   private fun applyFont() {
@@ -73,6 +103,20 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     label.typeface = Typeface.create(Typeface.DEFAULT, weight, false)
   }
 
+  private fun applyLineHeight() {
+    val height = lineHeight
+    if (height == null) {
+      label.setLineSpacing(0f, 1f)
+    } else {
+      val metrics = label.resources.displayMetrics
+      val size = height.toFloat()
+      val pixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
+      val intrinsicHeight = label.paint.fontMetricsInt
+      val spacing = pixels - (intrinsicHeight.descent - intrinsicHeight.ascent)
+      label.setLineSpacing(spacing, 1f)
+    }
+  }
+
   override var text: String?
     get() = label.text?.toString()
     set(value) {
@@ -87,6 +131,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       label.setTextColor(Color.BLACK)
       label.textSize = 17f
       label.includeFontPadding = false
+      label.ellipsize = TextUtils.TruncateAt.END
       val node = measuredTextNode(label)
       val state = ViewState(label, node)
       return HybridLabel(label, state)

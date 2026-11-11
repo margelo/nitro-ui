@@ -64,6 +64,12 @@ namespace margelo::nitro::renderer {
     void setFontSize(double fontSize);
     ::ReactNitroRenderer::FontWeight getFontWeight();
     void setFontWeight(::ReactNitroRenderer::FontWeight fontWeight);
+    swift::Optional<double> getLineHeight();
+    void setLineHeight(const swift::Optional<double>& lineHeight);
+    double getNumberOfLines();
+    void setNumberOfLines(double numberOfLines);
+    ::ReactNitroRenderer::EllipsizeMode getEllipsizeMode();
+    void setEllipsizeMode(::ReactNitroRenderer::EllipsizeMode ellipsizeMode);
     // Methods
     // Constructor
     static ::ReactNitroRenderer::HybridLabelSpec_cxx constructor();

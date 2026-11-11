@@ -5,6 +5,8 @@ export * from '#nitro/Label'
 
 /** System font weights accepted by {@linkcode Label.fontWeight}. */
 export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold'
+/** Line-limit truncation modes accepted by {@linkcode Label.ellipsizeMode}. */
+export type EllipsizeMode = 'tail' | 'clip'
 
 @Android({
   language: 'kotlin',
@@ -26,4 +28,10 @@ export declare class Label extends View {
   fontSize: number
   /** System font weight. Non-regular weights require Android 9+. Defaults to regular. */
   fontWeight: FontWeight
+  /** Positive line spacing in the same units as fontSize. Undefined uses the font's metrics. */
+  lineHeight?: number
+  /** Maximum number of lines. Zero allows unlimited lines. Defaults to zero. */
+  numberOfLines: number
+  /** Truncation at the line limit. Defaults to tail. */
+  ellipsizeMode: EllipsizeMode
 }
