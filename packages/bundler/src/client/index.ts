@@ -1,7 +1,5 @@
 import 'react-nitro-runtime'
-import { NitroModules } from 'nitro-modules'
-import { DevBundles, DevErrors } from 'react-nitro-dev'
-import type { DevLoadingView, DevToast } from 'react-nitro-dev'
+import { DevBundles, DevErrors, DevLoadingView, DevToast } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, Update } from '../protocol'
@@ -12,9 +10,9 @@ declare global {
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }
 
-const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingView')
+const loadingView = DevLoadingView
 const bundles = DevBundles
-const toast = NitroModules.createHybridObject<DevToast>('DevToast')
+const toast = DevToast
 const errors = DevErrors
 const serverURL = bundles.getServerURL()
 const applyUpdate = createHMR('pending')
@@ -26,7 +24,7 @@ let connected = false
 let launcherOpen = false
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
-const disposeErrors = installErrors(errors, serverURL)
+const disposeErrors = installErrors(serverURL)
 
 function cleanup() {
   disposeErrors()

@@ -16,6 +16,22 @@
         },
         "language": "swift"
       }
+    },
+    "DevLoadingView": {
+      "apple": {
+        "implementation": {
+          "className": "HybridDevLoadingView"
+        },
+        "language": "swift"
+      }
+    },
+    "DevToast": {
+      "apple": {
+        "implementation": {
+          "className": "HybridDevToast"
+        },
+        "language": "swift"
+      }
     }
   }
 }

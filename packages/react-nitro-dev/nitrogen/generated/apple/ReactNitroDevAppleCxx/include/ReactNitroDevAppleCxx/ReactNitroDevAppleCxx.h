@@ -17,6 +17,10 @@ namespace swift { template <class T> class Optional; }
 #include <NitroModules/Result.hpp>
 // Forward declaration of `HybridDevErrorsSpec_cxx` to properly resolve imports.
 namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
+// Forward declaration of `HybridDevLoadingViewSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevLoadingViewSpec_cxx; }
+// Forward declaration of `HybridDevToastSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevToastSpec_cxx; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridDevBundlesSpecSwift` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevBundlesSpecSwift; }
@@ -24,6 +28,10 @@ namespace margelo::nitro::dev { class HybridDevBundlesSpecSwift; }
 #include <NitroModules/Promise.hpp>
 // Forward declaration of `HybridDevErrorsSpecSwift` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevErrorsSpecSwift; }
+// Forward declaration of `HybridDevLoadingViewSpecSwift` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevLoadingViewSpecSwift; }
+// Forward declaration of `HybridDevToastSpecSwift` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevToastSpecSwift; }
 
 namespace margelo::nitro::dev::swift_bridge {
   using std__shared_ptr_margelo__nitro__dev__HybridDevBundlesSpec_ = std::shared_ptr<margelo::nitro::dev::HybridDevBundlesSpecSwift>;
@@ -53,4 +61,18 @@ namespace margelo::nitro::dev::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_ create_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_ = std::shared_ptr<margelo::nitro::dev::HybridDevLoadingViewSpecSwift>;
+  using std__weak_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_ = std::weak_ptr<margelo::nitro::dev::HybridDevLoadingViewSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_ weakify_std__shared_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_(const std__shared_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_ create_std__shared_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__dev__HybridDevLoadingViewSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__dev__HybridDevToastSpec_ = std::shared_ptr<margelo::nitro::dev::HybridDevToastSpecSwift>;
+  using std__weak_ptr_margelo__nitro__dev__HybridDevToastSpec_ = std::weak_ptr<margelo::nitro::dev::HybridDevToastSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__dev__HybridDevToastSpec_ weakify_std__shared_ptr_margelo__nitro__dev__HybridDevToastSpec_(const std__shared_ptr_margelo__nitro__dev__HybridDevToastSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__dev__HybridDevToastSpec_ create_std__shared_ptr_margelo__nitro__dev__HybridDevToastSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__dev__HybridDevToastSpec_(const std::shared_ptr<HybridObject>& value);
 } // namespace margelo::nitro::dev::swift_bridge

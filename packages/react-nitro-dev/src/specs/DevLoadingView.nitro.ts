@@ -1,11 +1,19 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
+
+export * from '#nitro/DevLoadingView'
 
 /** Covers the app while its bundle loads or an HMR update runs. */
-export interface DevLoadingView extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    className: 'HybridDevLoadingView',
+  },
+})
+export declare class DevLoadingView extends HybridObject {
   /** Shows the indicator while a new bundle loads. */
-  showReload(): void
+  static showReload(): void
   /** Shows the indicator during an in-place update. */
-  showRefresh(): void
+  static showRefresh(): void
   /** Animates the indicator away. */
-  hide(): void
+  static hide(): void
 }

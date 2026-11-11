@@ -2,9 +2,10 @@ import { expect, test } from 'bun:test'
 import { runInNewContext } from 'node:vm'
 
 const modules: Record<string, string> = {
-  'nitro-modules': 'export const NitroModules = globalThis.clientTest.NitroModules',
-  'react-nitro-networking': 'export const Networking = globalThis.clientTest.Networking',
-  'react-nitro-renderer/application': 'export const Application = globalThis.clientTest.Application',
+  'react-nitro-runtime': '',
+  'react-nitro-dev': 'export const { DevBundles, DevErrors, DevLoadingView, DevToast } = globalThis.clientTest.hybrids',
+  'react-nitro-networking': 'export const WebSocket = globalThis.clientTest.WebSocket',
+  'react-nitro-renderer/hybrids': 'export const Application = globalThis.clientTest.Application',
   './errors': 'export const installErrors = globalThis.clientTest.installErrors',
   './hmr': 'export const createHMR = globalThis.clientTest.createHMR',
 }
@@ -73,8 +74,8 @@ function launch({ serverURL = server, saved = false, hasAppBundle = true } = {})
   }
   runInNewContext(client, {
     clientTest: {
-      NitroModules: { createHybridObject: (name: keyof typeof hybrids) => hybrids[name] },
-      Networking: { createWebSocket() { const socket = createSocket(); sockets.push(socket); return socket } },
+      hybrids,
+      WebSocket: function () { const socket = createSocket(); sockets.push(socket); return socket },
       Application: { reloadRuntime() { ui.reloads++ } },
       installErrors: () => () => {},
       createHMR: () => () => true,
