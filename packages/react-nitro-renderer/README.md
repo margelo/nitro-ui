@@ -50,6 +50,67 @@ safe area reports zero. The controller's
 `addOnSafeAreaInsetsChangedListener(listener)` observes its root view. Call
 `remove()` on the returned subscription when it is no longer needed.
 
+## Splash screens
+
+The operating system displays the native launch screen before JavaScript starts.
+`Window.showSplashScreen(resourceName)` keeps matching native art over the window
+while React prepares its initial content. Call it before `renderRoot`, then call
+`hideSplashScreen()` from a layout effect once the content is ready:
+
+```tsx
+import { useLayoutEffect } from 'react'
+import { Application, renderRoot, ViewController, Window } from 'react-nitro-renderer'
+
+function ReadyApp({ window }: { window: Window }) {
+  useLayoutEffect(() => {
+    window.hideSplashScreen()
+  }, [window])
+  return <App />
+}
+
+Application.registerRoot((scene) => {
+  const controller = new ViewController()
+  const window = new Window(scene, controller)
+  window.showSplashScreen('launch_screen')
+  renderRoot(<ReadyApp window={window} />, controller)
+  return window
+})
+```
+
+If startup waits for data, call `hideSplashScreen()` when the ready or error UI
+has committed instead. Hiding is idempotent and has no timer, minimum duration, or
+fade. Android removes the overlay at the next native pre-draw, after layout. iOS
+finishes pending window layout before removing it. This does not wait for remote
+images or infer application readiness.
+
+Use the exact same resource name on both platforms, without an extension:
+
+- **iOS:** Bundle `launch_screen.storyboard` with an initial view controller. Set
+  `UILaunchStoryboardName` to `launch_screen` in the app's Info.plist so the system
+  uses the same storyboard. Use static launch-screen views and bundled images.
+- **Android:** Bundle `res/layout/launch_screen.xml` as a full-window layout.
+  Assign a launch theme to the activity in AndroidManifest.xml. Set its
+  `android:windowBackground` to matching launch art for Android 11 and earlier.
+  In `values-v31`, set `android:windowSplashScreenBackground` and
+  `android:windowSplashScreenAnimatedIcon` for Android 12 and later. Keep the icon
+  inside the system's adaptive-icon safe area. In the activity, switch to the
+  regular app theme with `setTheme(...)` before `super.onCreate(...)` so the launch
+  drawable does not remain behind transparent app content.
+
+The example app includes both native configurations. Android's system launch
+screen controls its own entry and exit transition; the retained overlay adds no
+animation. Background colors and icon placement should match between the system
+screen and the layout.
+
+A missing resource throws instead of leaving an empty overlay. Showing another
+resource replaces the visible screen only after loading succeeds. Window disposal
+removes the overlay. On Android, a pending splash survives activity recreation,
+and runtime reload releases its old view and drawing callback. On iOS, native
+window ownership keeps the same splash state when accessed through
+`WindowScene.windows`; unrelated UIKit windows cannot show a React Nitro splash.
+
+## View transforms
+
 Scale and translation are flat style props:
 
 ```tsx

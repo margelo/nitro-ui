@@ -6,6 +6,16 @@ private constructor(
   private val controller: HybridViewController,
 ) : HybridWindowSpec() {
   override val screen: HybridScreenSpec = HybridScreen()
+  private val splashScreen = WindowSplashScreen()
+
+  override fun showSplashScreen(resourceName: String) = splashScreen.show(resourceName)
+
+  override fun hideSplashScreen() = splashScreen.hide()
+
+  override fun dispose() {
+    splashScreen.close()
+    super.dispose()
+  }
 
   override fun makeKeyAndVisible() {
     if (controller.fragment.isAdded) return

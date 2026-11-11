@@ -143,6 +143,24 @@ public final class HybridWindowSpec_cxx {
     }
   }
 
+  public final func showSplashScreen(resourceName: String) -> bridge.Result_void {
+    do {
+      try __implementation.showSplashScreen(resourceName: resourceName)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func hideSplashScreen() -> bridge.Result_void {
+    do {
+      try __implementation.hideSplashScreen()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor(scene: HybridWindowSceneSpec_cxx, rootViewController: HybridViewControllerSpec_cxx) -> bridge.Result_void_ {

@@ -36,6 +36,14 @@ abstract class HybridWindowSpec: HybridObject() {
   @Keep
   abstract fun makeKeyAndVisible(): Unit
 
+  @DoNotStrip
+  @Keep
+  abstract fun showSplashScreen(resourceName: String): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun hideSplashScreen(): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject Window]"

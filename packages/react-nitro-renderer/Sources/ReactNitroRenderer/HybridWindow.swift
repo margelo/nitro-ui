@@ -14,12 +14,29 @@ final class HybridWindow: HybridWindowSpec {
   }
   
   convenience init(scene: any HybridWindowSceneSpec, rootViewController: any HybridViewControllerSpec) throws {
-    let window = UIWindow(windowScene: scene.scene)
+    let window = SplashScreenWindow(windowScene: scene.scene)
     window.rootViewController = rootViewController.viewController
     self.init(window: window)
   }
   
   func makeKeyAndVisible() throws {
     window.makeKeyAndVisible()
+  }
+
+  func showSplashScreen(resourceName: String) throws {
+    guard let window = window as? SplashScreenWindow else {
+      throw RuntimeError("Splash screens require a window created by React Nitro.")
+    }
+    try window.showSplashScreen(resourceName: resourceName)
+  }
+
+  func hideSplashScreen() throws {
+    guard let window = window as? SplashScreenWindow else { return }
+    window.hideSplashScreen()
+  }
+
+  func dispose() {
+    let window = window as? SplashScreenWindow
+    window?.hideSplashScreen()
   }
 }

@@ -59,6 +59,8 @@ namespace margelo::nitro::renderer {
     ::ReactNitroRenderer::HybridScreenSpec_cxx getScreen();
     // Methods
     void makeKeyAndVisible();
+    void showSplashScreen(const swift::String& resourceName);
+    void hideSplashScreen();
     // Constructor
     static ::ReactNitroRenderer::HybridWindowSpec_cxx constructor(const ::ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& rootViewController);
 

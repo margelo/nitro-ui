@@ -3,4 +3,12 @@
     <item name="android:windowLightStatusBar">true</item>
     <item name="android:windowLightNavigationBar">true</item>
   </style>
+  <style name="ReactNitroExampleLaunchBaseTheme" parent="ReactNitroExampleTheme">
+    <item name="android:windowBackground">@drawable/launch_background</item>
+    <item name="android:statusBarColor">@color/launch_background</item>
+    <item name="android:navigationBarColor">@color/launch_background</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+  </style>
+  <style name="ReactNitroExampleLaunchTheme" parent="ReactNitroExampleLaunchBaseTheme" />
 </resources>

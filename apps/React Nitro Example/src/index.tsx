@@ -15,7 +15,10 @@ Application.registerRoot((scene) => {
   })
   viewController.view.setBackgroundColor(0xffffffff);
 
-  renderRoot(<App />, viewController);
+  const window = new Window(scene, viewController);
+  window.showSplashScreen('launch_screen');
+  const onReady = () => window.hideSplashScreen();
+  renderRoot(<App onReady={onReady} />, viewController);
 
-  return new Window(scene, viewController);
+  return window;
 });

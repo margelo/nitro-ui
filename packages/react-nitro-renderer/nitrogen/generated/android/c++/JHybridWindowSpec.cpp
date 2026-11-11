@@ -9,6 +9,8 @@
 #include <ReactNitroRenderer/private/JHybridScreenSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSceneSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridViewControllerSpec.hpp>
 #include <memory>
@@ -27,6 +29,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("screen", &JHybridWindowSpec::getScreen);
       clazz.registerHybridMethod("makeKeyAndVisible", &JHybridWindowSpec::makeKeyAndVisible);
+      clazz.registerHybridMethod("showSplashScreen", &JHybridWindowSpec::showSplashScreen);
+      clazz.registerHybridMethod("hideSplashScreen", &JHybridWindowSpec::hideSplashScreen);
       clazz.registerHybridConstructor(&JHybridWindowSpec::constructor);
     });
     return hybridClass;
@@ -75,6 +79,14 @@ namespace margelo::nitro::renderer {
   // Methods
   void JHybridWindowSpec::makeKeyAndVisible() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("makeKeyAndVisible");
+    __method(_javaPart, CxxPart::getClass());
+  }
+  void JHybridWindowSpec::showSplashScreen(const jni::local_ref<jni::JString>& resourceName) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JString> /* resourceName */)>("showSplashScreen");
+    __method(_javaPart, CxxPart::getClass(), resourceName);
+  }
+  void JHybridWindowSpec::hideSplashScreen() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("hideSplashScreen");
     __method(_javaPart, CxxPart::getClass());
   }
 

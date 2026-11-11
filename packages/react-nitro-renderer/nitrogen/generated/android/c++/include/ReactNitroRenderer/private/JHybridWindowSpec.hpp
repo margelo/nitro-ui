@@ -15,6 +15,8 @@
 #include <ReactNitroRenderer/private/JHybridScreenSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSceneSpecJavaPart.hpp>
 #include <ReactNitroRenderer/private/JHybridViewControllerSpecJavaPart.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSpec.hpp>
@@ -71,6 +73,8 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void makeKeyAndVisible();
+    void showSplashScreen(const jni::local_ref<jni::JString>& resourceName);
+    void hideSplashScreen();
 
   public:
     // Constructor and static members

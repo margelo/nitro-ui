@@ -31,6 +31,20 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridWindowSpecSwift::showSplashScreen(const swift::String& resourceName) {
+    auto __result = _swiftPart.showSplashScreen(resourceName);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridWindowSpecSwift::hideSplashScreen() {
+    auto __result = _swiftPart.hideSplashScreen();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridWindowSpec_cxx HybridWindowSpecSwift::constructor(const ::ReactNitroRenderer::HybridWindowSceneSpec_cxx& scene, const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& rootViewController) {
@@ -45,6 +59,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("screen", &HybridWindowSpecSwift::getScreen);
       clazz.registerHybridMethod("makeKeyAndVisible", &HybridWindowSpecSwift::makeKeyAndVisible);
+      clazz.registerHybridMethod("showSplashScreen", &HybridWindowSpecSwift::showSplashScreen);
+      clazz.registerHybridMethod("hideSplashScreen", &HybridWindowSpecSwift::hideSplashScreen);
       clazz.registerHybridConstructor(&HybridWindowSpecSwift::constructor);
     });
     return hybridClass;
