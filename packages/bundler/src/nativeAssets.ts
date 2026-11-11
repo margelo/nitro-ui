@@ -1,19 +1,20 @@
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'rolldown'
-import type { ImageAsset } from './ImageAsset'
+import type { NativeAsset } from './NativeAsset'
 import { isImageAsset, readImageAsset } from './readImageAsset'
-import { writeAndroidImageAssets, writeImageCatalog } from './writeImageAssets'
+import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
 
-/** Turns image imports into shared native resource loaders. */
-export function imageAssets(entry: string, options: { assetCatalog?: string; androidAssetsDirectory?: string }): Plugin {
+/** Packages the images and fonts retained in the JavaScript bundle. */
+export function nativeAssets(entry: string, options: { assetCatalog?: string; androidAssetsDirectory?: string }): Plugin {
   const { assetCatalog, androidAssetsDirectory } = options
   if (assetCatalog !== undefined && androidAssetsDirectory !== undefined) {
     throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
   }
-  const assets = new Map<string, ImageAsset>()
-  const prefix = '\0nitro-image:'
+  const assets = new Map<string, NativeAsset>()
+  const prefix = '\0nitro-asset:'
   const namePrefix = '\0nitro-image-name:'
   const nameModule = 'nitro:asset-name'
   const templateUrl = new URL('./runtime/imageAsset.ts', import.meta.url)
@@ -22,7 +23,7 @@ export function imageAssets(entry: string, options: { assetCatalog?: string; and
   let template: Promise<string> | undefined
 
   return {
-    name: 'image-assets',
+    name: 'native-assets',
     resolveId(source, importer) {
       if (source.startsWith(prefix) || source.startsWith(namePrefix)) return source
       if (importer !== undefined && assets.has(importer)) {
@@ -38,21 +39,34 @@ export function imageAssets(entry: string, options: { assetCatalog?: string; and
     async load(id) {
       if (id.startsWith(namePrefix)) {
         const name = id.slice(namePrefix.length)
-        const serializedName = JSON.stringify(name)
-        const code = `
-export default ${serializedName};
-`.trim()
-        return { code: code, moduleSideEffects: false }
+        return assetNameModule(name)
       }
-      if (assets.has(id)) {
+      const importedAsset = assets.get(id)
+      if (importedAsset !== undefined) {
+        if (importedAsset.kind === 'font') return assetNameModule(importedAsset.name)
         this.addWatchFile(templatePath)
         if (template === undefined) template = readFile(templatePath, 'utf8')
         const code = await template
         return { code: code, moduleType: 'ts', moduleSideEffects: false }
       }
-      if (isImageAsset(id) === false) return null
 
-      const asset = await readImageAsset(id, path => this.addWatchFile(path))
+      const extension = extname(id)
+      const suffix = extension.slice(1)
+      const format = suffix.toLowerCase()
+      let asset: NativeAsset
+      if (format === 'ttf' || format === 'otf') {
+        this.addWatchFile(id)
+        const data = await readFile(id)
+        const hash = createHash('sha256')
+        hash.update(format)
+        hash.update(data)
+        const digest = hash.digest('hex')
+        asset = { kind: 'font', name: `nitro_font_${digest}`, format: format, data: data }
+      } else if (isImageAsset(id)) {
+        asset = await readImageAsset(id, path => this.addWatchFile(path))
+      } else {
+        return null
+      }
       const moduleId = `${prefix}${asset.name}`
       assets.set(moduleId, asset)
 
@@ -63,7 +77,7 @@ export { default } from ${serializedModuleId};
       return { code: code, moduleSideEffects: false }
     },
     async generateBundle(_options, bundle) {
-      const includedAssets = new Map<string, ImageAsset>()
+      const includedAssets = new Set<NativeAsset>()
       const outputs = Object.values(bundle)
       for (const output of outputs) {
         if (output.type !== 'chunk') continue
@@ -71,25 +85,31 @@ export { default } from ${serializedModuleId};
         for (const [id, module] of modules) {
           if (module.renderedLength === 0) continue
           const asset = assets.get(id)
-          if (asset !== undefined) includedAssets.set(asset.name, asset)
+          if (asset !== undefined) includedAssets.add(asset)
         }
       }
 
       if (androidAssetsDirectory !== undefined) {
-        const images = includedAssets.values()
-        await writeAndroidImageAssets(androidAssetsDirectory, images)
+        await writeAndroidAssets(androidAssetsDirectory, includedAssets)
         return
       }
 
       if (assetCatalog === undefined) {
         if (includedAssets.size > 0) {
-          this.error('Image imports require --asset-catalog or --android-assets-dir. Rebuild the app to package its image assets.')
+          this.error('Image and font imports require --asset-catalog or --android-assets-dir. Rebuild the app to package its native assets.')
         }
         return
       }
 
-      const images = includedAssets.values()
-      await writeImageCatalog(assetCatalog, images)
+      await writeAssetCatalog(assetCatalog, includedAssets)
     },
   }
+}
+
+function assetNameModule(name: string) {
+  const serializedName = JSON.stringify(name)
+  const code = `
+export default ${serializedName};
+`.trim()
+  return { code: code, moduleSideEffects: false }
 }

@@ -63,28 +63,70 @@ final class HybridLabel: HybridLabelSpec {
     return CGFloat(inset)
   }
   
+  private var needsTextUpdate = true
+
   var text: String? {
-    get {
-      return view.text
-    }
+    get { view.text }
     set {
       guard view.text != newValue else { return }
       view.text = newValue
+      needsTextUpdate = true
       YGNodeMarkDirty(yogaNode.ref)
     }
   }
-}
+  var color: Double = 0x000000ff { didSet { needsTextUpdate = true } }
+  var fontSize: Double = 17 { didSet { needsTextUpdate = true } }
+  var fontWeight: FontWeight = .regular { didSet { needsTextUpdate = true } }
+  var font: String? { didSet { needsTextUpdate = true } }
+  var lineHeight: Double? { didSet { needsTextUpdate = true } }
+  var numberOfLines: Double = 0 { didSet { needsTextUpdate = true } }
+  var ellipsizeMode: EllipsizeMode = .tail { didSet { needsTextUpdate = true } }
 
-final class LabelView: UILabel {
-  var contentInsets: UIEdgeInsets = .zero {
-    didSet {
-      guard contentInsets != oldValue else { return }
-      setNeedsDisplay()
+  func afterUpdate() throws {
+    defaultAfterUpdate()
+    guard needsTextUpdate else { return }
+    guard fontSize.isFinite && fontSize > 0 else {
+      throw RuntimeError("fontSize must be a positive, finite number.")
     }
-  }
+    guard let lines = Int(exactly: numberOfLines), lines >= 0 else {
+      throw RuntimeError("numberOfLines must be a nonnegative integer.")
+    }
+    guard let rgba = UInt32(exactly: color) else {
+      throw RuntimeError("Text color must be an integer in 0xRRGGBBAA format.")
+    }
+    if let lineHeight {
+      guard lineHeight.isFinite && lineHeight > 0 else {
+        throw RuntimeError("lineHeight must be a positive, finite number.")
+      }
+    }
 
-  override func drawText(in rect: CGRect) {
-    let contentRect = rect.inset(by: contentInsets)
-    super.drawText(in: contentRect)
+    let resolvedFont: UIFont
+    if let font {
+      resolvedFont = try AssetFonts.load(name: font, size: fontSize)
+    } else {
+      let weight = fontWeight.toUIFontWeight()
+      resolvedFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
+    }
+    let textColor = UIColor(rgba: rgba)
+    let paragraph = NSMutableParagraphStyle()
+    paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
+    if let lineHeight {
+      paragraph.minimumLineHeight = lineHeight
+      paragraph.maximumLineHeight = lineHeight
+    }
+    let attributes: [NSAttributedString.Key: Any] = [
+      .font: resolvedFont,
+      .foregroundColor: textColor,
+      .paragraphStyle: paragraph,
+    ]
+    let content = text ?? ""
+    let attributedText = NSAttributedString(string: content, attributes: attributes)
+    view.font = resolvedFont
+    view.textColor = textColor
+    view.numberOfLines = lines
+    view.lineBreakMode = paragraph.lineBreakMode
+    view.attributedText = attributedText
+    YGNodeMarkDirty(yogaNode.ref)
+    needsTextUpdate = false
   }
 }

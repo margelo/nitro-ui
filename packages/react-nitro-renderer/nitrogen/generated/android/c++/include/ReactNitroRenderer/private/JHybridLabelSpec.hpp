@@ -16,6 +16,10 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JFontWeight.hpp>
+#include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -69,6 +73,20 @@ namespace margelo::nitro::renderer {
     // Properties
     jni::local_ref<JOptional<jni::JString>> getText();
     void setText(const jni::local_ref<JOptional<jni::JString>>& text);
+    jdouble getColor();
+    void setColor(jdouble color);
+    jdouble getFontSize();
+    void setFontSize(jdouble fontSize);
+    jni::local_ref<JFontWeight> getFontWeight();
+    void setFontWeight(const jni::local_ref<JFontWeight>& fontWeight);
+    jni::local_ref<JOptional<jni::JString>> getFont();
+    void setFont(const jni::local_ref<JOptional<jni::JString>>& font);
+    jni::local_ref<JOptional<jni::JDouble>> getLineHeight();
+    void setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight);
+    jdouble getNumberOfLines();
+    void setNumberOfLines(jdouble numberOfLines);
+    jni::local_ref<JEllipsizeMode> getEllipsizeMode();
+    void setEllipsizeMode(const jni::local_ref<JEllipsizeMode>& ellipsizeMode);
 
   public:
     // Methods

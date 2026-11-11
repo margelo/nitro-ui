@@ -1,14 +1,20 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { ImageAsset, ImageScale } from './ImageAsset'
+import type { ImageScale } from './ImageAsset'
+import type { NativeAsset } from './NativeAsset'
 
 const densities: Record<ImageScale, string> = { 1: 'mdpi', 2: 'xhdpi', 3: 'xxhdpi' }
 
-export async function writeAndroidImageAssets(directory: string, assets: Iterable<ImageAsset>): Promise<void> {
+export async function writeAndroidAssets(directory: string, assets: Iterable<NativeAsset>): Promise<void> {
   await rm(directory, { recursive: true, force: true })
   await mkdir(directory, { recursive: true })
   for (const asset of assets) {
-    if (asset.kind === 'vector') {
+    if (asset.kind === 'font') {
+      const fonts = join(directory, 'font')
+      await mkdir(fonts, { recursive: true })
+      const path = join(fonts, `${asset.name}.${asset.format}`)
+      await writeFile(path, asset.data)
+    } else if (asset.kind === 'vector') {
       const vectors = join(directory, 'svg')
       await mkdir(vectors, { recursive: true })
       const path = join(vectors, `${asset.name}.svg`)
@@ -25,7 +31,7 @@ export async function writeAndroidImageAssets(directory: string, assets: Iterabl
   }
 }
 
-export async function writeImageCatalog(directory: string, assets: Iterable<ImageAsset>): Promise<void> {
+export async function writeAssetCatalog(directory: string, assets: Iterable<NativeAsset>): Promise<void> {
   await rm(directory, { recursive: true, force: true })
   await mkdir(directory, { recursive: true })
   const info = { author: 'xcode', version: 1 }
@@ -33,6 +39,21 @@ export async function writeImageCatalog(directory: string, assets: Iterable<Imag
   const catalogPath = join(directory, 'Contents.json')
   await writeFile(catalogPath, catalog)
   for (const asset of assets) {
+    if (asset.kind === 'font') {
+      const dataset = join(directory, `${asset.name}.dataset`)
+      await mkdir(dataset)
+      const filename = `font.${asset.format}`
+      const path = join(dataset, filename)
+      await writeFile(path, asset.data)
+      const contents = JSON.stringify({
+        data: [{ filename: filename, idiom: 'universal' }],
+        info: info,
+      })
+      const contentsPath = join(dataset, 'Contents.json')
+      await writeFile(contentsPath, contents)
+      continue
+    }
+
     const imageset = join(directory, `${asset.name}.imageset`)
     await mkdir(imageset)
     let contents: string

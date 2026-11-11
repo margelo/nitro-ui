@@ -78,6 +78,7 @@ export function ListScreen() {
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
   const [horizontal, setHorizontal] = useState(false)
+  const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
   const resetSource = useCallback(() => {
     const source = createExampleDataSource()
@@ -110,6 +111,11 @@ export function ListScreen() {
   const expansionLabel = expandedRows ? 'Collapse rows' : 'Expand rows'
   const axisLabel = horizontal ? 'Scroll vertically' : 'Scroll horizontally'
   const sizeLabel = horizontal ? 'automatic item widths' : 'automatic row heights'
+  const indicatorLabel = showIndicators === false ? 'Show indicators' : 'Hide indicators'
+
+  const toggleIndicators = useCallback(() => {
+    setShowIndicators(value => value === false ? undefined : false)
+  }, [])
 
   const toggleAxis = useCallback(() => {
     setHorizontal(value => value === false)
@@ -181,6 +187,7 @@ export function ListScreen() {
               </Text>
               <MutationButton title={axisLabel} onPress={toggleAxis} />
             </View>
+            <MutationButton title={indicatorLabel} onPress={toggleIndicators} />
             <View layout={{ flexDirection: 'row', marginTop: 4 }}>
               <MutationButton title="Insert" onPress={insertRow} />
               <MutationButton title="Update" onPress={updateRow} />
@@ -193,6 +200,8 @@ export function ListScreen() {
             dataSource={dataSource}
             renderers={renderers}
             horizontal={horizontal}
+            showsVerticalScrollIndicator={showIndicators}
+            showsHorizontalScrollIndicator={showIndicators}
             estimatedItemSize={horizontal ? 200 : undefined}
             layout={{ flex: horizontal ? 0 : 1, height: horizontal ? 160 : undefined }}
           />

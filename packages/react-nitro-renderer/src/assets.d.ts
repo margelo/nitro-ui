@@ -25,3 +25,17 @@ declare module '*.jpeg' {
   const image: ImageLoader
   export default image
 }
+
+declare module '*.ttf' {
+  import type { FontAsset } from 'react-nitro-renderer'
+
+  const font: FontAsset
+  export default font
+}
+
+declare module '*.otf' {
+  import type { FontAsset } from 'react-nitro-renderer'
+
+  const font: FontAsset
+  export default font
+}

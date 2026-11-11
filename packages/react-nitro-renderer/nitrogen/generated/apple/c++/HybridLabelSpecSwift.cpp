@@ -26,6 +26,62 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setText(text);
   }
 
+  double HybridLabelSpecSwift::getColor() {
+    return _swiftPart.getColor();
+  }
+
+  void HybridLabelSpecSwift::setColor(double color) {
+    return _swiftPart.setColor(color);
+  }
+
+  double HybridLabelSpecSwift::getFontSize() {
+    return _swiftPart.getFontSize();
+  }
+
+  void HybridLabelSpecSwift::setFontSize(double fontSize) {
+    return _swiftPart.setFontSize(fontSize);
+  }
+
+  ::ReactNitroRenderer::FontWeight HybridLabelSpecSwift::getFontWeight() {
+    return _swiftPart.getFontWeight();
+  }
+
+  void HybridLabelSpecSwift::setFontWeight(::ReactNitroRenderer::FontWeight fontWeight) {
+    return _swiftPart.setFontWeight(fontWeight);
+  }
+
+  swift::Optional<swift::String> HybridLabelSpecSwift::getFont() {
+    return _swiftPart.getFont();
+  }
+
+  void HybridLabelSpecSwift::setFont(const swift::Optional<swift::String>& font) {
+    return _swiftPart.setFont(font);
+  }
+
+  swift::Optional<double> HybridLabelSpecSwift::getLineHeight() {
+    return _swiftPart.getLineHeight();
+  }
+
+  void HybridLabelSpecSwift::setLineHeight(const swift::Optional<double>& lineHeight) {
+    return _swiftPart.setLineHeight(lineHeight);
+  }
+
+  double HybridLabelSpecSwift::getNumberOfLines() {
+    return _swiftPart.getNumberOfLines();
+  }
+
+  void HybridLabelSpecSwift::setNumberOfLines(double numberOfLines) {
+    return _swiftPart.setNumberOfLines(numberOfLines);
+  }
+
+  ::ReactNitroRenderer::EllipsizeMode HybridLabelSpecSwift::getEllipsizeMode() {
+    return _swiftPart.getEllipsizeMode();
+  }
+
+  void HybridLabelSpecSwift::setEllipsizeMode(::ReactNitroRenderer::EllipsizeMode ellipsizeMode) {
+    return _swiftPart.setEllipsizeMode(ellipsizeMode);
+  }
+
   // Methods
 
   // Constructor
@@ -41,6 +97,13 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("text", &HybridLabelSpecSwift::getText, &HybridLabelSpecSwift::setText);
+      clazz.registerHybridProperty("color", &HybridLabelSpecSwift::getColor, &HybridLabelSpecSwift::setColor);
+      clazz.registerHybridProperty("fontSize", &HybridLabelSpecSwift::getFontSize, &HybridLabelSpecSwift::setFontSize);
+      clazz.registerHybridProperty("fontWeight", &HybridLabelSpecSwift::getFontWeight, &HybridLabelSpecSwift::setFontWeight);
+      clazz.registerHybridProperty("font", &HybridLabelSpecSwift::getFont, &HybridLabelSpecSwift::setFont);
+      clazz.registerHybridProperty("lineHeight", &HybridLabelSpecSwift::getLineHeight, &HybridLabelSpecSwift::setLineHeight);
+      clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
+      clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;

@@ -21,6 +21,7 @@ import {
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
 import { ListScreen } from './ListScreen';
+import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 
 type Routes = {
@@ -28,6 +29,7 @@ type Routes = {
   Animations: undefined
   Spring: undefined
   TextInput: undefined
+  Typography: undefined
   List: undefined
   LinearGradient: undefined
 } & ImageRoutes
@@ -167,6 +169,7 @@ function HomeScreen() {
         >
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
+          <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
@@ -189,6 +192,7 @@ export function App() {
             component={ImageDetailScreen}
             options={({ route }) => ({ title: 'Image', sharedElementId: route.params.imageId })}
           />
+          <Stack.Screen name="Typography" component={TypographyScreen} />
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />

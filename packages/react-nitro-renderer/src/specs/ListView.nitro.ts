@@ -28,6 +28,12 @@ export declare class ListView extends View {
 
   setEstimatedItemSize(size: number | undefined): void
 
+  /** Whether the vertical scroll indicator can be shown. Defaults to true. */
+  showsVerticalScrollIndicator: boolean
+
+  /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
+  showsHorizontalScrollIndicator: boolean
+
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(
     items: ListItemDescriptor[],

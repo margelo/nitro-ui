@@ -42,6 +42,10 @@ export interface ListProps<Types> extends Omit<ViewProps<number>, 'children'> {
    * This hint is used by iOS Flow Layout.
    */
   estimatedItemSize?: number
+  /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
+  showsVerticalScrollIndicator?: boolean
+  /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
+  showsHorizontalScrollIndicator?: boolean
 }
 
 function renderItem<Types, Type extends keyof Types & string>(
