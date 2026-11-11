@@ -42,4 +42,5 @@
 #include <NitroModules/Result.hpp>
 #include <ReactNitroDev/private/HybridDevErrorsSpec_cxx-Swift.hpp>
 #include <ReactNitroDev/private/HybridDevLoadingViewSpec_cxx-Swift.hpp>
+#include <ReactNitroDev/private/HybridDevMenuSpec_cxx-Swift.hpp>
 #include <ReactNitroDev/private/HybridDevToastSpec_cxx-Swift.hpp>

@@ -1,7 +1,5 @@
 import 'react-nitro-runtime'
-import { NitroModules } from 'nitro-modules'
-import { DevBundles, DevErrors, DevLoadingView, DevToast } from 'react-nitro-dev'
-import type { DevMenu } from 'react-nitro-dev'
+import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, DevMenuCommand, Update } from '../protocol'
@@ -12,7 +10,7 @@ const loadingView = DevLoadingView
 const bundles = DevBundles
 const toast = DevToast
 const errors = DevErrors
-const menu = NitroModules.createHybridObject<DevMenu>('DevMenu')
+const menu = DevMenu
 const serverURL = bundles.getServerURL()
 const applyUpdate = createHMR('pending')
 let sequence = 0

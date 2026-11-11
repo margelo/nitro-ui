@@ -25,6 +25,14 @@
         "language": "swift"
       }
     },
+    "DevMenu": {
+      "apple": {
+        "implementation": {
+          "className": "HybridDevMenu"
+        },
+        "language": "swift"
+      }
+    },
     "DevToast": {
       "apple": {
         "implementation": {

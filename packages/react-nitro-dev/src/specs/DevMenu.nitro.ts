@@ -1,16 +1,24 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
+
+export * from '#nitro/DevMenu'
 
 /** Controls the Debug menu opened by {@linkcode DevMenu.toggle}. */
-export interface DevMenu extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    className: 'HybridDevMenu',
+  },
+})
+export declare class DevMenu extends HybridObject {
   /**
    * Replaces the action that opens the server list.
    * Pass `undefined` before destroying the runtime to clear it and close the menu.
    */
-  setOnSwitchServer(onSwitchServer?: () => void): void
+  static setOnSwitchServer(onSwitchServer?: () => void): void
   /** Updates whether the selected server's connection is open. */
-  setConnected(isConnected: boolean): void
+  static setConnected(isConnected: boolean): void
   /** Opens the menu, or closes it when it is already visible. */
-  toggle(): void
+  static toggle(): void
   /** Closes the menu without clearing its actions. */
-  hide(): void
+  static hide(): void
 }
