@@ -53,6 +53,16 @@ public final class JSRuntime {
     return String(result.copyValue())
   }
 
+  /// Executes a local JavaScript file and uses the source URL in stack traces.
+  public func runJavaScript(fromFileURL fileURL: URL, sourceURL: URL) throws -> String {
+    guard fileURL.isFileURL else { throw URLError(.badURL) }
+    let result = self.runtime.runJavaScriptFromFile(std.string(fileURL.path), std.string(sourceURL.absoluteString))
+    if result.hasError() {
+      throw RuntimeError.from(cppError: result.error())
+    }
+    return String(result.copyValue())
+  }
+
   private func resolveFilePath(_ path: String) -> String {
     return bundle.bundleURL.appendingPathComponent(path).path
   }

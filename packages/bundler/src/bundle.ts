@@ -13,6 +13,11 @@ export interface BundleOptions {
   androidAssetsDirectory?: string
 }
 
+// The dev server sends this before the app bundle.
+export function bundleDevClient(file?: string) {
+  return bundle(resolve(import.meta.dir, 'client/index.ts'), file, true)
+}
+
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
