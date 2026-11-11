@@ -1,26 +1,50 @@
 import 'react-nitro-runtime'
+import { NitroModules } from 'nitro-modules'
 import { DevBundles, DevErrors } from 'react-nitro-dev'
+import type { DevLoadingView, DevToast } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, Update } from '../protocol'
 import { installErrors } from './errors'
 import { createHMR } from './hmr'
 
+declare global {
+  var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
+}
+
+const loadingView = NitroModules.createHybridObject<DevLoadingView>('DevLoadingView')
 const bundles = DevBundles
+const toast = NitroModules.createHybridObject<DevToast>('DevToast')
 const errors = DevErrors
 const serverURL = bundles.getServerURL()
 const applyUpdate = createHMR('pending')
 let sequence = 0
 let reloading = false
+let rendering = true
+let disconnectedShown = false
+let connected = false
+let launcherOpen = false
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
-const disposeErrors = installErrors(serverURL)
+const disposeErrors = installErrors(errors, serverURL)
 
 function cleanup() {
   disposeErrors()
   errors.setOnReload(undefined)
-  bundles.hideLauncher()
+  hideLauncher()
+  toast.hide()
   disconnectServer?.()
+}
+
+// React Refresh installs this hook before the app registers its renderer.
+const hook = globalThis.__REACT_DEVTOOLS_GLOBAL_HOOK__
+const onCommitFiberRoot = hook.onCommitFiberRoot
+hook.onCommitFiberRoot = (...args) => {
+  if (rendering) {
+    rendering = false
+    loadingView.hide()
+  }
+  onCommitFiberRoot.apply(hook, args)
 }
 
 function reload() {
@@ -33,12 +57,27 @@ function restart() {
   reloading = true
   if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
   cleanup()
+  loadingView.showReload()
   Application.reloadRuntime()
 }
 
 function open(url: string, useSavedBundle: boolean) {
   bundles.openAfterRestart(url, useSavedBundle)
   restart()
+}
+
+function showLauncher() {
+  launcherOpen = true
+  disconnectedShown = false
+  bundles.showLauncher(open, bundles.hasAppBundle() ? () => {
+    launcherOpen = false
+    showDisconnected()
+  } : undefined)
+}
+
+function hideLauncher() {
+  launcherOpen = false
+  bundles.hideLauncher()
 }
 
 function connect(reconnecting = false) {
@@ -50,7 +89,9 @@ function connect(reconnecting = false) {
     socket.addOnMessageReceivedListener((data) => {
       try { receive(data) } catch (error) { console.error(error) }
     }),
-    socket.addOnClosedListener(onClosed),
+    socket.addOnClosedListener(() => {
+      onClosed()
+    }),
   ]
 
   function onClosed() {
@@ -59,9 +100,13 @@ function connect(reconnecting = false) {
     if (disconnectServer !== disconnect) return
     disconnectServer = undefined
     if (reloading) return
-    if (bundles.hasAppBundle() === false) {
+    connected = false
+    loadingView.hide()
+    if (bundles.hasAppBundle()) {
+      if (disconnectedShown === false) showDisconnected()
+    } else {
       errors.hideBuildError()
-      bundles.showLauncher(open)
+      showLauncher()
     }
     reconnectTimer = setTimeout(() => connect(true), 1000)
   }
@@ -71,22 +116,31 @@ function connect(reconnecting = false) {
     if (typeof data !== 'string') throw new Error('Expected a text dev server update.')
     const update: Update | Connected = JSON.parse(data)
     if (update.type === 'Connected') {
+      connected = true
+      disconnectedShown = false
+      toast.hide()
       if (reconnecting || bundles.isSavedBundle()) return reload()
       globalThis.__rolldown_runtime__.clientId = update.clientId
       socket.send(bundles.hasAppBundle() ? 'ready:app' : 'ready:empty').catch(console.error)
       return
     }
+    handle(update)
+  }
+
+  function handle(update: Update) {
     if (update.type === 'BuildError') return errors.showBuildError(update.title, update.message)
     errors.hideBuildError()
     if (bundles.hasAppBundle() === false || update.type === 'FullReload' || update.seq !== sequence + 1) {
       return reload()
     }
+    loadingView.showRefresh()
     // Errors the old code logged are cleared, so ones the updated code logs again show once.
     errors.hide()
     try {
       if (applyUpdate(update) === false) return reload()
       sequence = update.seq
       socket.send(update.filename).catch(console.error)
+      loadingView.hide()
     } catch (error) {
       console.error(error)
       reload()
@@ -99,6 +153,12 @@ function connect(reconnecting = false) {
     listeners.forEach((listener) => listener.remove())
     socket.close()
   }
+}
+
+function showDisconnected() {
+  if (connected || launcherOpen || reloading || bundles.hasAppBundle() === false) return
+  disconnectedShown = true
+  toast.show(bundles.isSavedBundle() ? 'Cached bundle · Offline' : 'Bundler disconnected', 'wifi.slash', showLauncher)
 }
 
 errors.setOnReload(reload)

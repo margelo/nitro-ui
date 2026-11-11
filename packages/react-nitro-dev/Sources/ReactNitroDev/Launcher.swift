@@ -79,6 +79,7 @@ final class Launcher: NSObject {
     guard onOpen != nil, window == nil, let scene = DevTools.scene,
           scene.activationState == .foregroundActive else { return }
 
+    Toast.shared.hide(animated: false)
     let close: (() -> Void)? = onClose == nil ? nil : { [weak self] in self?.close() }
     let reconnect = attemptedURL.flatMap { url in
       UserDefaults.standard.string(forKey: Self.lastServerNameKey).map { (name: $0, url: url) }

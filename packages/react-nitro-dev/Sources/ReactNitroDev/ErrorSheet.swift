@@ -11,9 +11,6 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   private weak var appWindow: UIWindow?
   private var sheetRequested = false
   var serverURL: URL?
-  var isReloading = false {
-    didSet { if isReloading == false { present() } }
-  }
   private var requests: [UUID: Task<Void, Never>] = [:]
 
   private override init() {
@@ -100,9 +97,9 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     }
   }
 
-  @objc private func present() {
+  @objc func present() {
     updateNotification()
-    guard (sheetRequested || content.hasBuildError), isReloading == false else { return }
+    guard (sheetRequested || content.hasBuildError), DevSession.shared.isReloading == false else { return }
     if window == nil {
       guard let scene = DevTools.scene, scene.activationState == .foregroundActive else { return }
       appWindow = DevTools.appWindow

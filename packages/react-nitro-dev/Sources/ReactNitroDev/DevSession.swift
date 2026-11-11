@@ -13,6 +13,9 @@ public final class DevSession {
   private var onAppLoaded: (() -> Void)?
   var pendingServer: (url: String, useSavedBundle: Bool)?
   var session: (serverURL: String, fromCache: Bool, appLoaded: Bool)?
+  var isReloading = false {
+    didSet { if isReloading == false { ErrorSheet.shared.present() } }
+  }
 
   private init() {}
 
@@ -34,6 +37,7 @@ public final class DevSession {
     loadGeneration += 1
     let generation = loadGeneration
     DevLauncher.hide()
+    DevLauncher.showLoading()
     loadTask = Task { [weak self] in
       guard let self else { return }
       do {

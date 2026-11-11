@@ -2,7 +2,7 @@
 import Foundation
 import UIKit
 
-/// Lets an app select a Debug server before it starts JavaScript.
+/// Lets an app load its Debug bundle without running an embedded JavaScript client.
 @MainActor
 public enum DevLauncher {
   public static func bind(to scene: UIWindowScene) {
@@ -19,6 +19,14 @@ public enum DevLauncher {
 
   public static func hide() {
     Launcher.shared.hide()
+  }
+
+  public static func showLoading() {
+    ReloadAnimation.shared.show(mode: .reload)
+  }
+
+  public static func hideLoading() {
+    ReloadAnimation.shared.hide()
   }
 
   public static func showBuildError(_ message: String, title: String) {

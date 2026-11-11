@@ -75,6 +75,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
 
   #if !DEBUG
 
+
   private func runJS() {
     do {
       #if DEBUG
