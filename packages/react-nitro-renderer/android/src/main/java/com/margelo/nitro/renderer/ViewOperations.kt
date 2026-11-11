@@ -17,7 +17,7 @@ interface ViewOperations {
   val scale: Point3D
   var isUserInteractionEnabled: Boolean
 
-  fun setBackgroundColor(color: Double)
+  fun setBackgroundColor(color: Double?)
 
   fun setBorderColor(color: Double?)
 

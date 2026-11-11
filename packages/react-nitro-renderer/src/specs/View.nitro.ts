@@ -51,15 +51,16 @@ export declare class View extends HybridObject {
 
   /**
    * The background color as an unsigned 32-bit `0xRRGGBBAA` sRGB number.
-   * Returns `0x00000000` when unset or the native color cannot be represented as RGB.
+   * Returns `undefined` when unset or the native color cannot be represented as RGB.
    */
   readonly backgroundColor?: number
    /**
    * Sets a fixed sRGB color in `0xRRGGBBAA` format (alpha is the last byte).
    * For example, `0xff0000ff` is opaque red and `0x00000000` is transparent.
+   * Pass `undefined` to remove the background color.
    * @throws If color is not a finite integer between `0` and `0xffffffff`.
    */
-  setBackgroundColor(color: number): void
+  setBackgroundColor(color?: number): void
 
   /**
    * The opacity of the view and its children, from 0 (transparent) to 1 (opaque).

@@ -74,8 +74,13 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
   override val backgroundColor
     get() = backgroundColorValue
 
-  override fun setBackgroundColor(color: Double) {
+  override fun setBackgroundColor(color: Double?) {
     HybridAnimator.record(this)
+    if (color == null) {
+      backgroundColorValue = null
+      background.setColor(null)
+      return
+    }
     val argb = colorToArgb(color)
     backgroundColorValue = color
     background.setColor(argb)
@@ -268,8 +273,9 @@ class ViewState(val view: View, val yogaNode: YogaNode = YogaNode()) :
     animations: Callback<() -> Unit>,
   ) = HybridAnimator.capture(duration, AnimationCurve.LINEAR, dampingRatio, animations)
 
-  internal fun applyAnimatedBackground(color: Int) {
-    background.setColor(color)
+  internal fun applyAnimatedBackground(color: Int?) {
+    if (color == null) background.setColor(null)
+    else background.setColor(color)
   }
 
   internal fun applyAnimatedBorder(color: Int, width: Double) {

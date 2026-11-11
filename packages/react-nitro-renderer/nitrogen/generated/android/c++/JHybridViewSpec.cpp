@@ -186,8 +186,8 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
-  void JHybridViewSpec::setBackgroundColor(jdouble color) {
-    static const auto __method = CxxPart::getClass()->getMethod<void(jdouble /* color */)>("setBackgroundColor");
+  void JHybridViewSpec::setBackgroundColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* color */)>("setBackgroundColor");
     __method(_javaPart, color);
   }
   void JHybridViewSpec::setBorderColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {

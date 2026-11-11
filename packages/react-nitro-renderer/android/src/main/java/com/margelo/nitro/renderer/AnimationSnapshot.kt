@@ -39,7 +39,11 @@ internal data class AnimationSnapshot(
       view.layout(left, top, left + width, top + height)
     }
     if (backgroundColor != end.backgroundColor) {
-      val background = color(backgroundColor, end.backgroundColor, fraction)
+      val background = when {
+        fraction <= 0f && backgroundColor == null -> null
+        fraction >= 1f && end.backgroundColor == null -> null
+        else -> color(backgroundColor, end.backgroundColor, fraction)
+      }
       state.applyAnimatedBackground(background)
     }
     if (borderColor != end.borderColor || borderWidth != end.borderWidth) {

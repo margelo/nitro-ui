@@ -96,7 +96,7 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
-  void HybridViewSpecSwift::setBackgroundColor(double color) {
+  void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
     auto __result = _swiftPart.setBackgroundColor(color);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

@@ -76,7 +76,7 @@ namespace margelo::nitro::renderer {
     bool getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled);
     // Methods
-    void setBackgroundColor(double color);
+    void setBackgroundColor(const swift::Optional<double>& color);
     void setBorderColor(const swift::Optional<double>& color);
     void setTranslation(double x, double y, double z);
     void setScale(double x, double y, double z);
