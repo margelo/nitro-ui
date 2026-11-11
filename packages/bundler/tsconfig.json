@@ -3,12 +3,14 @@
   "compilerOptions": {
     "composite": false,
     "noEmit": true,
+    "jsx": "react-jsx",
     "types": [
       "bun",
       "node"
     ]
   },
   "include": [
-    "src"
+    "src",
+    "test"
   ]
 }
