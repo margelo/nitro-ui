@@ -56,6 +56,10 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    bool getShowsVerticalScrollIndicator();
+    void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
+    bool getShowsHorizontalScrollIndicator();
+    void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
     // Methods
     void setHorizontal(bool horizontal);
     void setEstimatedItemSize(const swift::Optional<double>& size);

@@ -6,6 +6,8 @@ import type { ViewProps } from '../View'
 export type ListHostProps = Omit<ViewProps, 'children'> & {
   horizontal: boolean
   estimatedItemSize?: number
+  showsVerticalScrollIndicator?: boolean
+  showsHorizontalScrollIndicator?: boolean
 }
 
 export const ListHost = registerView('ListView', (props) => {
@@ -14,6 +16,12 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  showsVerticalScrollIndicator(list, value) {
+    list.showsVerticalScrollIndicator = value ?? true
+  },
+  showsHorizontalScrollIndicator(list, value) {
+    list.showsHorizontalScrollIndicator = value ?? true
+  },
   estimatedItemSize(list, value) {
     list.setEstimatedItemSize(value)
   },

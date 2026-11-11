@@ -13,7 +13,8 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   init() throws
 
   // Properties
-
+  var showsVerticalScrollIndicator: Bool { get set }
+  var showsHorizontalScrollIndicator: Bool { get set }
 
   // Methods
   func setHorizontal(horizontal: Bool) throws -> Void

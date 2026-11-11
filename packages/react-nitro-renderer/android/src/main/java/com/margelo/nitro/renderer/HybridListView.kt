@@ -43,6 +43,8 @@ class HybridListView private constructor(
     nativeState.bind(this)
     RuntimeResources.register(this)
     recyclerView.layoutManager = layoutManager
+    recyclerView.isVerticalScrollBarEnabled = true
+    recyclerView.isHorizontalScrollBarEnabled = true
     itemAnimator.supportsChangeAnimations = false
     recyclerView.itemAnimator = null
     adapter.setHasStableIds(true)
@@ -52,6 +54,14 @@ class HybridListView private constructor(
       if (isApplying == false) scheduleApply()
     }
   }
+
+  override var showsVerticalScrollIndicator: Boolean
+    get() = recyclerView.isVerticalScrollBarEnabled
+    set(value) { recyclerView.isVerticalScrollBarEnabled = value }
+
+  override var showsHorizontalScrollIndicator: Boolean
+    get() = recyclerView.isHorizontalScrollBarEnabled
+    set(value) { recyclerView.isHorizontalScrollBarEnabled = value }
 
   override fun setHorizontal(horizontal: Boolean) {
     val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
