@@ -210,6 +210,26 @@ exact face with its own weight. Omit `font` to use the system font.
 The example app's Typography screen lets you switch between Abel and the system
 font, compare clipping with tail truncation, and toggle a two-line limit.
 
+## List content padding
+
+Use `contentPadding` to reserve space at the ends of a list without adding spacer
+rows. The padding scrolls with the items and reduces the space available to
+auto-sized items across the scroll axis. Edges are in points and default to zero.
+Include safe-area insets explicitly when the list extends into the safe area.
+
+```tsx
+const insets = useSafeAreaInsets()
+
+return (
+  <List
+    dataSource={source}
+    renderers={renderers}
+    contentPadding={{ bottom: insets.bottom + 16 }}
+    layout={{ flex: 1 }}
+  />
+)
+```
+
 ## Text input
 
 `TextInput` uses a native single-line field by default. Set `multiline` to use a

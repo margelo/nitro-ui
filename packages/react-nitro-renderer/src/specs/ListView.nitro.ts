@@ -1,4 +1,5 @@
 import { Android, iOS } from 'nitro-core'
+import type { EdgeInsets } from './EdgeInsets'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ListView'
@@ -27,6 +28,9 @@ export declare class ListView extends View {
   setHorizontal(horizontal: boolean): void
 
   setEstimatedItemSize(size: number | undefined): void
+
+  /** Sets scrollable space inside the list in points. Each edge must be finite and non-negative. */
+  setContentPadding(padding: EdgeInsets): void
 
   /** Whether the vertical scroll indicator can be shown. Defaults to true. */
   showsVerticalScrollIndicator: boolean

@@ -17,6 +17,7 @@ final class NativeListCollectionView: UICollectionView {
   private var applyGeneration = 0
   private weak var bindingCell: NativeListCell?
   private var hasScheduledLayoutInvalidation = false
+  private(set) var crossAxisSize: CGFloat = 0
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -51,13 +52,21 @@ final class NativeListCollectionView: UICollectionView {
     renderableIds.removeAll()
   }
 
-  func updateFrame(_ frame: CGRect, estimatedItemSize: Double) -> Bool {
-    let crossAxisChanged = isHorizontal ? bounds.height != frame.height : bounds.width != frame.width
+  func updateFrame(_ frame: CGRect, estimatedItemSize: Double, contentPadding: UIEdgeInsets) -> Bool {
+    let availableSize = isHorizontal
+      ? frame.height - contentPadding.top - contentPadding.bottom
+      : frame.width - contentPadding.left - contentPadding.right
+    let nextCrossAxisSize = max(0, availableSize)
+    let crossAxisChanged = crossAxisSize != nextCrossAxisSize
+    crossAxisSize = nextCrossAxisSize
+    if flowLayout.sectionInset != contentPadding {
+      flowLayout.sectionInset = contentPadding
+    }
     let previousEstimate = flowLayout.estimatedItemSize
     if crossAxisChanged || previousEstimate != .zero {
       let estimate = isHorizontal
-        ? CGSize(width: estimatedItemSize, height: frame.height)
-        : CGSize(width: frame.width, height: estimatedItemSize)
+        ? CGSize(width: estimatedItemSize, height: crossAxisSize)
+        : CGSize(width: crossAxisSize, height: estimatedItemSize)
       if estimate != previousEstimate {
         flowLayout.estimatedItemSize = estimate
       }
@@ -184,9 +193,9 @@ final class NativeListCollectionView: UICollectionView {
     var width = item.width
     var height = item.height
     if isHorizontal {
-      height = height ?? Double(bounds.height)
+      height = height ?? Double(crossAxisSize)
     } else {
-      width = width ?? Double(bounds.width)
+      width = width ?? Double(crossAxisSize)
     }
     cell.setLayoutConstraints(width: width, height: height)
     guard renderableIds.contains(itemId), let cellRenderer, let cellId = cell.cellId, let index = indices[itemId] else { return }

@@ -12,6 +12,7 @@ final class HybridListView: HybridListViewSpec {
 
   private static let defaultEstimatedItemSize = 44.0
   private var estimatedItemSize = defaultEstimatedItemSize
+  private var contentPadding = UIEdgeInsets.zero
   private var pendingUpdate: NativeListUpdate?
   private var pendingFrame: Frame?
   private var isApplyScheduled = false
@@ -41,6 +42,19 @@ final class HybridListView: HybridListViewSpec {
     let estimate = size ?? Self.defaultEstimatedItemSize
     guard estimatedItemSize != estimate else { return }
     estimatedItemSize = estimate
+    scheduleApply()
+  }
+
+  func setContentPadding(padding: EdgeInsets) throws {
+    guard padding.top.isFinite, padding.top >= 0,
+          padding.right.isFinite, padding.right >= 0,
+          padding.bottom.isFinite, padding.bottom >= 0,
+          padding.left.isFinite, padding.left >= 0 else {
+      throw RuntimeError("List contentPadding edges must be finite and non-negative.")
+    }
+    let insets = UIEdgeInsets(top: padding.top, left: padding.left, bottom: padding.bottom, right: padding.right)
+    guard contentPadding != insets else { return }
+    contentPadding = insets
     scheduleApply()
   }
 
@@ -84,7 +98,9 @@ final class HybridListView: HybridListViewSpec {
     }
 
     let collectionView = view.collectionView
-    let crossAxisChanged = collectionView.updateFrame(view.bounds, estimatedItemSize: estimatedItemSize)
+    let crossAxisChanged = collectionView.updateFrame(
+      view.bounds, estimatedItemSize: estimatedItemSize, contentPadding: contentPadding
+    )
     if let update = pendingUpdate {
       pendingUpdate = nil
       collectionView.apply(update, crossAxisChanged: crossAxisChanged)

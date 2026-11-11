@@ -29,6 +29,8 @@ class HybridListView private constructor(
   private var snapshotCompletion: Callback<() -> Unit>? = null
   private var snapshotGeneration = 0L
   private var appliedFrame: Frame? = null
+  private var contentPadding: EdgeInsets? = null
+  private var appliedPaddingDensity: Double? = null
   private var appliedCrossAxisSize = 0.0
   private var isApplyScheduled = false
   private var isApplying = false
@@ -43,6 +45,7 @@ class HybridListView private constructor(
     nativeState.bind(this)
     RuntimeResources.register(this)
     recyclerView.layoutManager = layoutManager
+    recyclerView.clipToPadding = false
     recyclerView.isVerticalScrollBarEnabled = true
     recyclerView.isHorizontalScrollBarEnabled = true
     itemAnimator.supportsChangeAnimations = false
@@ -69,6 +72,19 @@ class HybridListView private constructor(
   }
 
   override fun setEstimatedItemSize(size: Double?) = Unit
+
+  override fun setContentPadding(padding: EdgeInsets) {
+    val validTop = padding.top.isFinite() && padding.top >= 0
+    val validRight = padding.right.isFinite() && padding.right >= 0
+    val validBottom = padding.bottom.isFinite() && padding.bottom >= 0
+    val validLeft = padding.left.isFinite() && padding.left >= 0
+    require(validTop && validRight && validBottom && validLeft) {
+      "List contentPadding edges must be finite and non-negative."
+    }
+    contentPadding = padding
+    appliedPaddingDensity = null
+    scheduleApply()
+  }
 
   override fun applySnapshot(
     items: Array<ListItemDescriptor>,
@@ -118,10 +134,24 @@ class HybridListView private constructor(
         appliedFrame = frame
         nativeState.setFrame(frame)
       }
+      val density = nativeState.density.toDouble()
+      val padding = contentPadding
+      if (padding != null && appliedPaddingDensity != density) {
+        appliedPaddingDensity = density
+        val left = (padding.left * density).roundToInt()
+        val top = (padding.top * density).roundToInt()
+        val right = (padding.right * density).roundToInt()
+        val bottom = (padding.bottom * density).roundToInt()
+        recyclerView.setPadding(left, top, right, bottom)
+      }
       val width = shell.width
       val height = shell.height
-      val crossAxisPixels = if (horizontal) height else width
-      val crossAxisSize = crossAxisPixels / nativeState.density.toDouble()
+      val crossAxisPixels = if (horizontal) {
+        height.toDouble() - recyclerView.paddingTop - recyclerView.paddingBottom
+      } else {
+        width.toDouble() - recyclerView.paddingLeft - recyclerView.paddingRight
+      }
+      val crossAxisSize = crossAxisPixels.coerceAtLeast(0.0) / density
       val crossAxisChanged = appliedCrossAxisSize != crossAxisSize
       appliedCrossAxisSize = crossAxisSize
       val snapshot = pendingSnapshot

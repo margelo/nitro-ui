@@ -1,6 +1,7 @@
 import { useCallback, useContext, useState, type ReactNode } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
+import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { ViewProps } from '../View'
@@ -31,7 +32,7 @@ export interface ListProps<Types> extends Omit<ViewProps<number>, 'children'> {
   renderers: ListRenderers<Types>
   /**
    * Scrolls horizontally when true and vertically by default. Cells fill the
-   * viewport on the cross axis and size to their content on the scroll axis.
+   * available space on the cross axis and size to their content on the scroll axis.
    * Set an item's width or height to override that dimension. Changing the axis
    * resets the scroll position and cell state.
    */
@@ -42,6 +43,11 @@ export interface ListProps<Types> extends Omit<ViewProps<number>, 'children'> {
    * This hint is used by iOS Flow Layout.
    */
   estimatedItemSize?: number
+  /**
+   * Space inside the scrolling content, in points. Edges must be finite and non-negative.
+   * Missing edges default to zero. Include safe-area insets here if the list extends into them.
+   */
+  contentPadding?: Partial<EdgeInsets>
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */

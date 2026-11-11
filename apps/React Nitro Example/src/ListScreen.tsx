@@ -112,6 +112,7 @@ export function ListScreen() {
   const axisLabel = horizontal ? 'Scroll vertically' : 'Scroll horizontally'
   const sizeLabel = horizontal ? 'automatic item widths' : 'automatic row heights'
   const indicatorLabel = showIndicators === false ? 'Show indicators' : 'Hide indicators'
+  const bottomPadding = horizontal ? 16 : insets.bottom + 16
 
   const toggleIndicators = useCallback(() => {
     setShowIndicators(value => value === false ? undefined : false)
@@ -155,7 +156,6 @@ export function ListScreen() {
             flex: 1,
             paddingTop: insets.top,
             paddingRight: insets.right,
-            paddingBottom: insets.bottom,
             paddingLeft: insets.left,
           }}
         >
@@ -203,6 +203,7 @@ export function ListScreen() {
             showsVerticalScrollIndicator={showIndicators}
             showsHorizontalScrollIndicator={showIndicators}
             estimatedItemSize={horizontal ? 200 : undefined}
+            contentPadding={{ top: 8, right: 16, bottom: bottomPadding, left: 16 }}
             layout={{ flex: horizontal ? 0 : 1, height: horizontal ? 160 : undefined }}
           />
         </View>

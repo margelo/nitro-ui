@@ -45,7 +45,7 @@ final class NativeListCell: UICollectionViewCell {
     var size = container.view.bounds.size
     if let collectionView, collectionView.isHorizontal {
       // Reserve a full-height slot so shorter content still occupies a separate column.
-      size.height = collectionView.bounds.height
+      size.height = collectionView.crossAxisSize
     }
     attributes.size = size
     return attributes
