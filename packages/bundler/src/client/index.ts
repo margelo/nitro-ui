@@ -1,18 +1,25 @@
 import 'react-nitro-runtime'
 import { DevBundles } from 'react-nitro-dev'
+import type { DevErrors } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, Update } from '../protocol'
+import { installErrors } from './errors'
 import { createHMR } from './hmr'
 
 const bundles = DevBundles
+const errors = NitroModules.createHybridObject<DevErrors>('DevErrors')
 const serverURL = bundles.getServerURL()
 const applyUpdate = createHMR('pending')
 let sequence = 0
 let reloading = false
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
-const cleanup = new Set<() => void>([() => bundles.hideLauncher()])
+const cleanup = new Set<() => void>([
+  installErrors(errors, serverURL),
+  () => errors.setOnReload(undefined),
+  () => bundles.hideLauncher(),
+])
 
 function reload() {
   bundles.openAfterRestart(serverURL, false)
@@ -52,7 +59,10 @@ function connect(reconnecting = false) {
     if (disconnectServer !== disconnect) return
     disconnectServer = undefined
     if (reloading) return
-    if (bundles.hasAppBundle() === false) bundles.showLauncher(open)
+    if (bundles.hasAppBundle() === false) {
+      errors.hideBuildError()
+      bundles.showLauncher(open)
+    }
     reconnectTimer = setTimeout(() => connect(true), 1000)
   }
 
@@ -66,7 +76,8 @@ function connect(reconnecting = false) {
       socket.send(bundles.hasAppBundle() ? 'ready:app' : 'ready:empty').catch(console.error)
       return
     }
-    if (update.type === 'BuildError') return console.error(`${update.title}: ${update.message}`)
+    if (update.type === 'BuildError') return errors.showBuildError(update.title, update.message)
+    errors.hideBuildError()
     if (bundles.hasAppBundle() === false || update.type === 'FullReload' || update.seq !== sequence + 1) {
       return reload()
     }
@@ -90,4 +101,5 @@ function connect(reconnecting = false) {
   cleanup.add(disconnect)
 }
 
+errors.setOnReload(reload)
 connect()

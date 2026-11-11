@@ -21,6 +21,10 @@ public enum DevLauncher {
     Launcher.shared.hide()
   }
 
+  public static func showBuildError(_ message: String, title: String) {
+    DevErrors.showBuildError(message, title: title)
+  }
+
   public static func prepareSession(serverURL: String, fromCache: Bool) {
     DevSession.shared.session = (serverURL: serverURL, fromCache: fromCache, appLoaded: false)
   }

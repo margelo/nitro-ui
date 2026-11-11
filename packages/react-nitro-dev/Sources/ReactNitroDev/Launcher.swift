@@ -13,6 +13,7 @@ final class Launcher: NSObject {
   private var onClose: (() -> Void)?
   private var shouldRestoreLastServer = true
   private var attemptedURL: String?
+  var isVisible: Bool { window != nil }
 
   private override init() {
     super.init()
@@ -52,6 +53,7 @@ final class Launcher: NSObject {
     window.isHidden = true
     self.window = nil
     DevTools.appWindow?.makeKey()
+    ErrorSheet.shared.updateNotification()
   }
 
   private func close() {
@@ -89,6 +91,7 @@ final class Launcher: NSObject {
     window.windowLevel = .normal + 1
     window.rootViewController = UINavigationController(rootViewController: list)
     self.window = window
+    ErrorSheet.shared.updateNotification()
     window.makeKeyAndVisible()
   }
 }
