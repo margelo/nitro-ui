@@ -1,6 +1,5 @@
 import 'react-nitro-runtime'
-import { DevBundles } from 'react-nitro-dev'
-import type { DevErrors } from 'react-nitro-dev'
+import { DevBundles, DevErrors } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
 import type { Connected, Update } from '../protocol'
@@ -8,7 +7,7 @@ import { installErrors } from './errors'
 import { createHMR } from './hmr'
 
 const bundles = DevBundles
-const errors = NitroModules.createHybridObject<DevErrors>('DevErrors')
+const errors = DevErrors
 const serverURL = bundles.getServerURL()
 const applyUpdate = createHMR('pending')
 let sequence = 0
@@ -16,7 +15,7 @@ let reloading = false
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const cleanup = new Set<() => void>([
-  installErrors(errors, serverURL),
+  installErrors(serverURL),
   () => errors.setOnReload(undefined),
   () => bundles.hideLauncher(),
 ])

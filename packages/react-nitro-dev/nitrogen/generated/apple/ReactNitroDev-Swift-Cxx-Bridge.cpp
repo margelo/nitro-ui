@@ -10,6 +10,7 @@
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
+#include <ReactNitroDev/private/HybridDevErrorsSpecSwift.hpp>
 
 namespace margelo::nitro::dev::swift_bridge {
   std__shared_ptr_margelo__nitro__dev__HybridDevBundlesSpec_ create_std__shared_ptr_margelo__nitro__dev__HybridDevBundlesSpec_(void* NON_NULL pointer) {
@@ -66,5 +67,15 @@ namespace margelo::nitro::dev::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_ create_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::dev::HybridDevErrorsSpecSwift>(::ReactNitroDev::HybridDevErrorsSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::dev::HybridDevErrorsSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridDevErrorsSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 } // namespace margelo::nitro::dev::swift_bridge

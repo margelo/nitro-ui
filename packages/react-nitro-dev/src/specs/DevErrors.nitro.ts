@@ -1,17 +1,25 @@
-import type { HybridObject } from 'nitro-modules'
+import { iOS, type HybridObject } from 'nitro-core'
+
+export * from '#nitro/DevErrors'
 
 /** Receives development errors for the in-app sheet. */
-export interface DevErrors extends HybridObject<{ ios: 'swift' }> {
+@iOS({
+  language: 'swift',
+  implementation: {
+    className: 'HybridDevErrors',
+  },
+})
+export declare class DevErrors extends HybridObject {
   /** Handles the dev reload shortcut and error sheet button. */
-  setOnReload(onReload?: () => void): void
+  static setOnReload(onReload?: () => void): void
   /** Sets the server that resolves stack frames to original source. */
-  configure(serverURL: string): void
+  static configure(serverURL: string): void
   /** Adds a report; matching messages increase its repeat count. */
-  show(message: string, title: string): void
+  static show(message: string, title: string): void
   /** Clears errors and closes the sheet. */
-  hide(): void
+  static hide(): void
   /** Shows a build error that stays open at full height until {@linkcode hideBuildError}. */
-  showBuildError(title: string, message: string): void
+  static showBuildError(title: string, message: string): void
   /** Closes the build error after an update builds again. */
-  hideBuildError(): void
+  static hideBuildError(): void
 }

@@ -1,5 +1,5 @@
 import { serve, type ServerWebSocket } from 'bun'
-import type { BundleError } from 'rolldown'
+import type { BundleError, Plugin } from 'rolldown'
 import { dev } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
@@ -33,9 +33,20 @@ function broadcast(update: Update) {
   for (const socket of clients.values()) sendUpdate(socket, update)
 }
 
+// The dev client installs the runtime before app.js runs, so a second copy would replace its console.
+const clientRuntime: Plugin = {
+  name: 'client-runtime',
+  resolveId(source) {
+    return source === 'react-nitro-runtime' ? '\0client-runtime' : null
+  },
+  load(id) {
+    return id === '\0client-runtime' ? '' : null
+  },
+}
+
 const engine = await dev({
   input: entry,
-  plugins: [nativeAssets(entry, {}), refreshPlugin],
+  plugins: [clientRuntime, nativeAssets(entry, {}), refreshPlugin],
   platform: 'neutral',
   resolve: {
     mainFields: ['module', 'main'],

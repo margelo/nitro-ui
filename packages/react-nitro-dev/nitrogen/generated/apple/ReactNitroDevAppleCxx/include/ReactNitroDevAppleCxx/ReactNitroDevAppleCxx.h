@@ -15,11 +15,15 @@ namespace swift { class String; }
 namespace swift { template <class T> class Optional; }
 #endif
 #include <NitroModules/Result.hpp>
+// Forward declaration of `HybridDevErrorsSpec_cxx` to properly resolve imports.
+namespace ReactNitroDev { class HybridDevErrorsSpec_cxx; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridDevBundlesSpecSwift` to properly resolve imports.
 namespace margelo::nitro::dev { class HybridDevBundlesSpecSwift; }
 #include <NitroModules/NitroDefines.hpp>
 #include <NitroModules/Promise.hpp>
+// Forward declaration of `HybridDevErrorsSpecSwift` to properly resolve imports.
+namespace margelo::nitro::dev { class HybridDevErrorsSpecSwift; }
 
 namespace margelo::nitro::dev::swift_bridge {
   using std__shared_ptr_margelo__nitro__dev__HybridDevBundlesSpec_ = std::shared_ptr<margelo::nitro::dev::HybridDevBundlesSpecSwift>;
@@ -42,4 +46,11 @@ namespace margelo::nitro::dev::swift_bridge {
   Result<void, margelo::nitro::dev::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::dev::swift_bridge::ResultTag>()> closure);
   using Result_bool = Result<bool, margelo::nitro::dev::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_ = std::shared_ptr<margelo::nitro::dev::HybridDevErrorsSpecSwift>;
+  using std__weak_ptr_margelo__nitro__dev__HybridDevErrorsSpec_ = std::weak_ptr<margelo::nitro::dev::HybridDevErrorsSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__dev__HybridDevErrorsSpec_ weakify_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(const std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_ create_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__dev__HybridDevErrorsSpec_(const std::shared_ptr<HybridObject>& value);
 } // namespace margelo::nitro::dev::swift_bridge

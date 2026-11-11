@@ -13,7 +13,7 @@ export function addConsoleListener(listener: (level: ConsoleLevel, message: stri
 
 function reportConsole(level: ConsoleLevel, data: unknown[]) {
   const message = formatConsoleArguments(data)
-  logger[level](message)
+  Logger[level](message)
   if (consoleListeners.size === 0) return
   const stack = new Error().stack?.split('\n').slice(3).join('\n') ?? ''
   for (const listener of consoleListeners) listener(level, message, stack)

@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <ReactNitroDev/private/HybridDevBundlesSpecSwift.hpp>
+#include <ReactNitroDev/private/HybridDevErrorsSpecSwift.hpp>
 
 namespace margelo::nitro::dev {
   void registerHybridClasses() {
@@ -16,5 +17,6 @@ namespace margelo::nitro::dev {
     using namespace margelo::nitro::dev;
 
     HybridClassRegistry::registerHybridClass("dev.DevBundles", HybridDevBundlesSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("dev.DevErrors", HybridDevErrorsSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::dev

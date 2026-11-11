@@ -40,3 +40,4 @@
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroModules/Result.hpp>
+#include <ReactNitroDev/private/HybridDevErrorsSpec_cxx-Swift.hpp>

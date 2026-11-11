@@ -8,6 +8,14 @@
         },
         "language": "swift"
       }
+    },
+    "DevErrors": {
+      "apple": {
+        "implementation": {
+          "className": "HybridDevErrors"
+        },
+        "language": "swift"
+      }
     }
   }
 }
