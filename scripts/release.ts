@@ -9,6 +9,7 @@ import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 const manifestSchema = z.object({
   name: z.string(),
   version: z.string(),
+  description: z.string().optional(),
   dependencies: z.record(z.string(), z.string()).optional(),
   devDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
@@ -50,7 +51,10 @@ for (const name of packageDirectories) {
     const serialized = JSON.stringify(manifest, undefined, 2)
     await writeFile(path, `${serialized}\n`)
   }
-  packages.push({ source: source, manifest: manifest })
+  const readmePath = join(source, 'README.md')
+  const readmeFile = Bun.file(readmePath)
+  const hasReadme = await readmeFile.exists()
+  packages.push({ source: source, manifest: manifest, readme: hasReadme ? readmePath : undefined })
 }
 if (values.version !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
 const packageVersions = packages.map((item) => item.manifest.version)
@@ -58,12 +62,20 @@ const releaseVersions = new Set(packageVersions)
 if (releaseVersions.size !== 1) throw new Error('All React Nitro packages must have the same release version.')
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
+const packageDocs = []
+for (const { manifest, readme } of packages) {
+  if (readme === undefined) continue
+  const link = `- [${manifest.name}](https://www.npmjs.com/package/${manifest.name}/v/${manifest.version})`
+  const entry = manifest.description !== undefined ? `${link}: ${manifest.description}` : link
+  packageDocs.push(entry)
+}
+packageDocs.sort()
 const outputDirectory = join(root, '.release')
 await rm(outputDirectory, { recursive: true, force: true })
 await mkdir(outputDirectory, { recursive: true })
 const archives = []
 for (const item of packages) {
-  const { source, manifest } = item
+  const { source, manifest, readme } = item
   const directoryName = basename(source)
   const destination = join(outputDirectory, directoryName)
   await mkdir(destination, { recursive: true })
@@ -127,11 +139,15 @@ for (const item of packages) {
   const license = join(root, 'LICENSE')
   const licenseDestination = join(destination, 'LICENSE')
   await cp(license, licenseDestination)
-  const readme = join(source, 'README.md')
-  const hasReadme = await Bun.file(readme).exists()
-  if (hasReadme) {
+  if (readme !== undefined) {
     const readmeDestination = join(destination, 'README.md')
     await cp(readme, readmeDestination)
+  }
+  if (manifest.name === 'react-nitro-cli') {
+    const index = join(destination, 'package-docs.md')
+    const entries = packageDocs.join('\n')
+    await writeFile(index, `# React Nitro package READMEs\n\n${entries}\n`)
+    files.push('package-docs.md')
   }
   for (const dependencies of [manifest.dependencies, manifest.peerDependencies]) {
     if (dependencies === undefined) continue
