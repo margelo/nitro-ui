@@ -6,6 +6,7 @@ import type {
 import type {
   ReactNitroReconcilerHostConfig,
   ReconcilerElementType,
+  ReconcilerHostContext,
   ReconcilerProps,
 } from "./types/ReactNitroReconcilerHostConfig";
 import { DefaultEventPriority } from "react-reconciler/constants";
@@ -15,6 +16,8 @@ import { getViewYogaNode } from "./getViewYogaNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
+
+const emptyHostContext: ReconcilerHostContext = {};
 
 // React's host callbacks don't preserve the relationship between type, props,
 // and instance. Erase it only here; React pairs each instance with its host type.
@@ -161,7 +164,8 @@ export function createNitroRenderer(rootView: View) {
     },
 
     getRootHostContext() {
-      return null; // not sure if we are going to use that anywhere
+      // The reconciler uses null to represent a missing host context.
+      return emptyHostContext;
     },
     getChildHostContext(parentHostContext) {
       return parentHostContext; // returning parent means opting out
