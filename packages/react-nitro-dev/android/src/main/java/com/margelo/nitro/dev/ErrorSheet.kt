@@ -183,7 +183,7 @@ internal object ErrorSheet : ErrorSheetView.Actions, ActivityAttachment {
     if (isLarge == false) root?.doOnLayout { resize(animated = true) }
   }
 
-  private fun present() {
+  fun present() {
     updateNotification()
     if ((sheetRequested || buildError != null) == false || dialog != null || ReloadAnimation.isReloading) return
     val activity = activity()

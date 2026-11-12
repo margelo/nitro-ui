@@ -47,7 +47,11 @@ private const val SCALE = 0.84f
 /** Shrinks the app while it reloads, or pulses a glow around the screen while it refreshes. */
 internal object ReloadAnimation {
   var isReloading = false
-    private set
+    private set(value) {
+      field = value
+      // The error sheet waits for the reload to end.
+      if (value == false) ErrorSheet.present()
+    }
   private var mode: ReloadMode? = null
   private var generation = 0
   private var animator: Animator? = null
