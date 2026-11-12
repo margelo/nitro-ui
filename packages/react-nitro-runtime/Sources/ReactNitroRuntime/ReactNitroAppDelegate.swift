@@ -3,13 +3,18 @@ public import UIKit
 
 /// Runs the app's JavaScript and reloads it in a new runtime.
 open class ReactNitroAppDelegate: UIResponder, UIApplicationDelegate, @MainActor RuntimeReloadableAppDelegate {
-  private var runtime = JSRuntime()
+  public static var devLoader: (any DevLoader)?
+  private lazy var runtime = JSRuntime()
 
   open func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    runJavaScript()
+    if let devLoader = Self.devLoader {
+      devLoader.showLauncher { [weak self] in self?.mountRoots() }
+    } else {
+      runJavaScript()
+    }
     return true
   }
 
@@ -22,12 +27,20 @@ open class ReactNitroAppDelegate: UIResponder, UIApplicationDelegate, @MainActor
   }
 
   open func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
-    runtime.handleMemoryPressure()
+    if let devLoader = Self.devLoader {
+      devLoader.handleMemoryPressure()
+    } else {
+      runtime.handleMemoryPressure()
+    }
   }
 
   public func reloadRuntime() {
     // JavaScript calls this, so the old runtime is replaced after the call returns.
     DispatchQueue.main.async {
+      if let devLoader = Self.devLoader {
+        devLoader.showLauncher { [weak self] in self?.mountRoots() }
+        return
+      }
       self.runtime = JSRuntime()
       self.runJavaScript()
       self.mountRoots()

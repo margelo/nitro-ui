@@ -11,7 +11,21 @@ open class ReactNitroSceneDelegate: UIResponder, UIWindowSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     guard let windowScene = scene as? UIWindowScene else { return }
-    mountRoot(in: windowScene)
+    ReactNitroAppDelegate.devLoader?.bind(to: windowScene)
+    // A dev loader runs the JavaScript after the scene connects, and mounts it once it has.
+    if ReactNitroAppDelegate.devLoader == nil || RegisterRootCallback.isRegistered {
+      mountRoot(in: windowScene)
+    }
+  }
+
+  open func sceneDidBecomeActive(_ scene: UIScene) {
+    guard let windowScene = scene as? UIWindowScene else { return }
+    ReactNitroAppDelegate.devLoader?.bind(to: windowScene)
+  }
+
+  open func sceneDidDisconnect(_ scene: UIScene) {
+    guard let windowScene = scene as? UIWindowScene else { return }
+    ReactNitroAppDelegate.devLoader?.unbind(from: windowScene)
   }
 
   func mountRoot(in scene: UIWindowScene) {

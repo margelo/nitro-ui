@@ -24,7 +24,7 @@ let package = Package(
   name: name,
   platforms: [.iOS(.v16)],
   products: [
-    .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"])
+    .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge", "\(name)Loader"])
   ],
   dependencies: [
     .package(path: "../nitro-core"),
@@ -77,6 +77,12 @@ let package = Package(
       cxxSettings: cxxSettings + [
         .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"])
       ]
+    ),
+    .target(
+      name: "\(name)Loader",
+      dependencies: [.target(name: name)],
+      path: "Sources/\(name)Loader",
+      cSettings: [.define("DEBUG", .when(configuration: .debug))]
     ),
   ],
   cxxLanguageStandard: .cxx20
