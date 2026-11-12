@@ -9,12 +9,21 @@ import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { basename, dirname, resolve } from 'node:path'
+import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
 type Client = { id: string; ready: boolean; updates: Update[] }
 
-const entry = process.argv[2]
-if (!entry) throw new Error('Expected an app entry.')
+const { values, positionals } = parseArgs({
+  allowPositionals: true,
+  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' } },
+})
+const [entry] = positionals
+const iosProject = values['ios-project']
+const iosScheme = values['ios-scheme']
+if (entry === undefined || iosProject === undefined || iosScheme === undefined) {
+  throw new Error('Start the dev server with react-nitro start.')
+}
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
@@ -218,7 +227,7 @@ function reload() {
   broadcast(fullReload)
 }
 
-startTerminal(entry, {
+startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }

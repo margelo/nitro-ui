@@ -1,11 +1,15 @@
 import { stdin } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
 import { buildAndOpenAndroid, openAndroid } from './android/open'
-import { buildIOS, lastIOSBuild } from './ios/build'
+import { buildIOS, lastIOSBuild, type IOSProject } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
 import { devServerURL } from './config'
 
-export function startTerminal(entry: string, actions: { reload(): void; toggleDevMenu(): void; close(): Promise<void> }) {
+export function startTerminal(
+  entry: string,
+  ios: IOSProject,
+  actions: { reload(): void; toggleDevMenu(): void; close(): Promise<void> },
+) {
   const controller = new AbortController()
   let building = false
 
@@ -55,10 +59,10 @@ export function startTerminal(entry: string, actions: { reload(): void; toggleDe
     building = true
     try {
       if (text === 'i') {
-        const build = await buildIOS(entry, controller.signal)
+        const build = await buildIOS(entry, ios, controller.signal)
         await installIOS(build, controller.signal)
         await openIOS(build, controller.signal)
-      } else if (text === 'I') await openIOS(await lastIOSBuild(entry, controller.signal), controller.signal)
+      } else if (text === 'I') await openIOS(await lastIOSBuild(entry, ios, controller.signal), controller.signal)
       else if (text === 'a') await buildAndOpenAndroid(entry, controller.signal)
       else await openAndroid(entry, controller.signal)
     } catch (error) {

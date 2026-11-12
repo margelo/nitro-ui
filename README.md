@@ -35,7 +35,7 @@ See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
 ```sh
 bunx create-react-nitro@latest MyApp
 cd MyApp
-bun run ios --device <simulator-UDID>
+bun run start
 ```
 
 The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).

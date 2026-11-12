@@ -6,6 +6,7 @@ import { buildAndroid } from './buildAndroid'
 import { bundleApp } from './bundleApp'
 import { createModule } from './createModule'
 import { prepare } from './prepare'
+import { start } from './start'
 import { upgrade } from './upgrade'
 
 try {
@@ -37,9 +38,12 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--asset-catalog <directory> | --android-assets-dir <directory>]')
+    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--asset-catalog <directory> | --android-assets-dir <directory>]')
   } else {
     switch (command) {
+      case 'start':
+        await start(root)
+        break
       case 'prepare':
         await prepare(root, values.clean)
         break

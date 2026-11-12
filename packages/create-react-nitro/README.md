@@ -5,9 +5,10 @@ Create a React Nitro app with a small application template, permanent iOS and An
 ```sh
 bunx create-react-nitro MyApp
 cd MyApp
-bun run ios --device <simulator-UDID>
-bun run android --device <adb-serial>
+bun run start
 ```
+
+Press `i` or `a` in the dev server to build and open the app on iOS or Android.
 
 Package releases require an Apple Silicon Mac and Bun. iOS builds use Xcode 27; Android builds use JDK 17, Android SDK 36, NDK 29.0.14206865 and CMake 3.22.1. Use `--no-install` to generate files without installing dependencies. The destination must be empty; its name must start with a letter and contain only letters and numbers.
 
