@@ -5,27 +5,27 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <NitroStorage/private/NitroStorage-Swift-Cxx-Umbrella.hpp>
-#include <NitroStorage/private/HybridKeyValueStoreSpecSwift.hpp>
-#include <NitroStorage/private/HybridStorageSpecSwift.hpp>
+#include <NitroStorage/private/HybridMMKVSpecSwift.hpp>
+#include <NitroStorage/private/HybridMMKVFactorySpecSwift.hpp>
 
 namespace margelo::nitro::storage::swift_bridge {
-  std__shared_ptr_margelo__nitro__storage__HybridKeyValueStoreSpec_ create_std__shared_ptr_margelo__nitro__storage__HybridKeyValueStoreSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::storage::HybridKeyValueStoreSpecSwift>(::NitroStorage::HybridKeyValueStoreSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_ create_std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::storage::HybridMMKVSpecSwift>(::NitroStorage::HybridMMKVSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__storage__HybridKeyValueStoreSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::storage::HybridKeyValueStoreSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridKeyValueStoreSpec is not implemented in Swift");
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::storage::HybridMMKVSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMMKVSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
-  std__shared_ptr_margelo__nitro__storage__HybridStorageSpec_ create_std__shared_ptr_margelo__nitro__storage__HybridStorageSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::storage::HybridStorageSpecSwift>(::NitroStorage::HybridStorageSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_ create_std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::storage::HybridMMKVFactorySpecSwift>(::NitroStorage::HybridMMKVFactorySpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__storage__HybridStorageSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::storage::HybridStorageSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridStorageSpec is not implemented in Swift");
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::storage::HybridMMKVFactorySpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMMKVFactorySpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 } // namespace margelo::nitro::storage::swift_bridge

@@ -1,8 +1,6 @@
 # React Nitro MMKV
 
-Add `react-nitro-mmkv` to a React Nitro app to persist small string values,
-such as settings or a cached response, across app launches. The module uses
-MMKV on iOS and 64-bit Android.
+Use `react-nitro-mmkv` to persist settings and cached data across app launches. The module uses MMKV on iOS and 64-bit Android.
 
 Install the package and add its directory to the app's `modules` list.
 Keep the entries for any other modules the app uses.
@@ -38,28 +36,32 @@ class MainActivity : NitroActivity() {
 }
 ```
 
-Use a stable ID to reopen the same store:
+Open the default store with `createMMKV()` or pass a stable ID for a separate
+store. Reopening the same ID reads the same data.
 
 ```ts
-import { Storage } from 'react-nitro-mmkv'
+import { createMMKV } from 'react-nitro-mmkv'
 
-const preferences = Storage.open('preferences')
+const storage = createMMKV()
+const cache = createMMKV({ id: 'response-cache' })
 
-export function getTheme(): 'system' | 'dark' {
-  const value = preferences.getString('theme')
-  return value === 'dark' ? 'dark' : 'system'
-}
+storage.set('theme', 'dark')
+storage.set('launchCount', 1)
+storage.set('onboardingComplete', false)
+cache.set('response', JSON.stringify({ status: 'ready' }))
 
-export function enableDarkTheme(): void {
-  preferences.setString('theme', 'dark')
-}
-
-export function resetTheme(): void {
-  preferences.remove('theme')
-}
+const theme = storage.getString('theme')
+const launchCount = storage.getNumber('launchCount')
+const onboardingComplete = storage.getBoolean('onboardingComplete')
+const keys = storage.getAllKeys()
+const wasRemoved = cache.remove('response')
 ```
 
-Each store has its own keys. `getString` returns `undefined` for a missing key,
-and `remove` can be called on a missing key. Opening a store and operating on
-it are synchronous, so keep the stored values small. The data is unencrypted
-and scoped to the app.
+`set` accepts strings, numbers, booleans, and `ArrayBuffer` values. Read a key
+with the getter for the type you stored. A missing key returns `undefined`.
+Use `contains` to check for a key, `clearAll` to empty a store, and `trim` to
+reclaim unused space. `length` is the key count and `byteSize` is the number of
+bytes in use.
+
+The default store ID is `mmkv.default`. Calls are synchronous, so keep values
+small. Data is unencrypted and scoped to the app.

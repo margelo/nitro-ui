@@ -4,7 +4,7 @@ import android.content.Context
 import com.tencent.mmkv.MMKV
 
 object StorageModule {
-  /** Call from the Android host before executing JavaScript that uses Storage. */
+  /** Call from the Android host before executing JavaScript that uses MMKV. */
   @Synchronized
   fun initialize(context: Context) {
     if (MMKV.getRootDir() != null) return

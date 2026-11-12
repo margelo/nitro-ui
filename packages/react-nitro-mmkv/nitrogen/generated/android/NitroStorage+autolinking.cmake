@@ -13,8 +13,9 @@ target_include_directories(NitroStorage PRIVATE
 )
 target_sources(NitroStorage PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroStorageOnLoad.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridKeyValueStoreSpec.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridStorageSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMMKVFactorySpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMMKVSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_Boolean_ArrayBuffer_String_Double.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroStorageCxxModule.cpp"
 )
 

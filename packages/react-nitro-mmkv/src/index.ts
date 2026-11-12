@@ -1,2 +1,2 @@
-export { Storage } from './Storage.nitro'
-export type { KeyValueStore } from './KeyValueStore.nitro'
+export { createMMKV, type Configuration } from './createMMKV'
+export type { MMKV } from './MMKV.nitro'
