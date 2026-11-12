@@ -7,6 +7,9 @@
 
 #pragma once
 
+// Each Nitro module declares parts of the margelo::nitro namespace, and Swift treats the namespace as owned
+// by one of them. Re-export the renderer, so Swift files that import this module can name the namespace.
+#include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
 #include <NitroModules/Result.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
