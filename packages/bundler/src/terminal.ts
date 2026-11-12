@@ -1,5 +1,6 @@
 import { stdin } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
+import { openAndroid } from './android/open'
 import { buildIOS, lastIOSBuild } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
 import { devServerURL } from './config'
@@ -20,6 +21,7 @@ export function startTerminal(entry: string, actions: { reload(): void; toggleDe
 
   i        Build and open iOS
   shift+i  Open iOS without building
+  a        Build and open Android
   r        Reload apps
   m        Toggle dev menu
   c        Clear terminal
@@ -48,7 +50,7 @@ export function startTerminal(entry: string, actions: { reload(): void; toggleDe
       console.log('Reload requested.')
     }
     if (text === 'm' || text === 'M') return actions.toggleDevMenu()
-    if (['i', 'I'].includes(text) === false || building === true) return
+    if (['i', 'I', 'a'].includes(text) === false || building === true) return
     building = true
     try {
       if (text === 'i') {
@@ -56,6 +58,7 @@ export function startTerminal(entry: string, actions: { reload(): void; toggleDe
         await installIOS(build, controller.signal)
         await openIOS(build, controller.signal)
       } else if (text === 'I') await openIOS(await lastIOSBuild(entry, controller.signal), controller.signal)
+      else await openAndroid(entry, controller.signal)
     } catch (error) {
       if (controller.signal.aborted === false) console.error(error)
     } finally {
