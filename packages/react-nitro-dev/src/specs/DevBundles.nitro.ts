@@ -1,8 +1,9 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/DevBundles'
 
 /** Controls the native Debug launcher and reports the bundle it opened. */
+@Android({ language: 'kotlin', implementation: { className: 'HybridDevBundles' } })
 @iOS({
   language: 'swift',
   implementation: {

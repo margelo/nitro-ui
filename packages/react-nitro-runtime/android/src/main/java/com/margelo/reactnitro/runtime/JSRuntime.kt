@@ -20,10 +20,11 @@ class JSRuntime(context: Context) : AutoCloseable {
     RuntimeResources.setActive(true)
   }
 
-  fun evaluateFile(path: String): String {
+  /** Runs the file at [path], naming it [sourceURL] in stack traces. */
+  fun evaluateFile(path: String, sourceURL: String = path): String {
     checkMainThread()
     check(mHybridData.isValid) { "The JavaScript runtime is closed." }
-    return evaluateFileNative(path)
+    return evaluateFileNative(path, sourceURL)
   }
 
   internal fun updateDisplayScale(context: Context) {
@@ -67,7 +68,7 @@ class JSRuntime(context: Context) : AutoCloseable {
 
   private external fun initHybrid(): HybridData
 
-  private external fun evaluateFileNative(path: String): String
+  private external fun evaluateFileNative(path: String, sourceURL: String): String
 
   companion object {
     init {

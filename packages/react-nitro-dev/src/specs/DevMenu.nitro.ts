@@ -1,8 +1,9 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/DevMenu'
 
 /** Controls the Debug menu opened by {@linkcode DevMenu.toggle}. */
+@Android({ language: 'kotlin', implementation: { className: 'HybridDevMenu' } })
 @iOS({
   language: 'swift',
   implementation: {

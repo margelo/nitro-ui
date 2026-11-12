@@ -1,8 +1,9 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/DevLoadingView'
 
 /** Covers the app while its bundle loads or an HMR update runs. */
+@Android({ language: 'kotlin', implementation: { className: 'HybridDevLoadingView' } })
 @iOS({
   language: 'swift',
   implementation: {

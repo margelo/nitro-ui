@@ -4,6 +4,7 @@
   "dependencies": {
     "react-nitro-bundler": "workspace:*",
     "react-nitro-core": "workspace:*",
+    "react-nitro-dev": "workspace:*",
     "react-nitro-hermes": "workspace:*",
     "react-nitro-navigation": "workspace:*",
     "react-nitro-networking": "workspace:*",

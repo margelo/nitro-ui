@@ -2,6 +2,12 @@
   "version": 2,
   "classes": {
     "DevBundles": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevBundles"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridDevBundles"
@@ -10,6 +16,12 @@
       }
     },
     "DevErrors": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevErrors"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridDevErrors"
@@ -18,6 +30,12 @@
       }
     },
     "DevLoadingView": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevLoadingView"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridDevLoadingView"
@@ -26,6 +44,12 @@
       }
     },
     "DevMenu": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevMenu"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridDevMenu"
@@ -34,6 +58,12 @@
       }
     },
     "DevToast": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevToast"
+        },
+        "language": "kotlin"
+      },
       "apple": {
         "implementation": {
           "className": "HybridDevToast"

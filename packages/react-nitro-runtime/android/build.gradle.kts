@@ -41,7 +41,7 @@ fun readModuleDirectories(): List<File> {
 }
 val moduleDirectories = readModuleDirectories()
 val nitroVersion = nitroVersion()
-val hybridPackages = listOf("react-nitro-core", "react-nitro-networking", "react-nitro-renderer", "react-nitro-navigation")
+val hybridPackages = listOf("react-nitro-core", "react-nitro-dev", "react-nitro-networking", "react-nitro-renderer", "react-nitro-navigation")
 val abiList = providers.gradleProperty("reactNitroAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")
 val buildDirectory = configDirectory.resolve("runtime-build")

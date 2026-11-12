@@ -1,8 +1,9 @@
-import { iOS, type HybridObject } from 'nitro-core'
+import { Android, iOS, type HybridObject } from 'nitro-core'
 
 export * from '#nitro/DevErrors'
 
 /** Receives development errors for the in-app sheet. */
+@Android({ language: 'kotlin', implementation: { className: 'HybridDevErrors' } })
 @iOS({
   language: 'swift',
   implementation: {
