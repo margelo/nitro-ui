@@ -6,7 +6,7 @@ enum AssetFonts {
   // The UIKit renderer accesses the font cache on the main thread.
   private static var descriptors: [String: CTFontDescriptor] = [:]
 
-  static func register(name: String, data: Data) throws {
+  static func registerFont(name: String, data: Data) throws {
     guard let descriptor = CTFontManagerCreateFontDescriptorFromData(data as CFData) else {
       throw RuntimeError("Font \(name) could not be decoded.")
     }

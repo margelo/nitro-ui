@@ -32,7 +32,8 @@ export function nativeAssets(
   const devTemplateUrl = new URL('./runtime/devImageAsset.ts', import.meta.url)
   const devTemplatePath = fileURLToPath(devTemplateUrl)
   const entryPath = resolve(entry)
-  const templates = new Map<string, Promise<string>>()
+  let template: Promise<string> | undefined
+  let devTemplate: Promise<string> | undefined
 
   return {
     name: 'native-assets',
@@ -60,18 +61,16 @@ export function nativeAssets(
           if (devServer === undefined) return assetNameModule(importedAsset.name)
           return devFontModule(importedAsset.name, importedAsset.data)
         }
-        let path = templatePath
         // Debug apps still load SVGs from the native resources the app build packages.
         if (devServer !== undefined && importedAsset.kind === 'bitmap') {
           devServer.images.set(importedAsset.name, importedAsset)
-          path = devTemplatePath
+          this.addWatchFile(devTemplatePath)
+          if (devTemplate === undefined) devTemplate = readFile(devTemplatePath, 'utf8')
+          const code = await devTemplate
+          return { code: code, moduleType: 'ts', moduleSideEffects: false }
         }
-        this.addWatchFile(path)
-        let template = templates.get(path)
-        if (template === undefined) {
-          template = readFile(path, 'utf8')
-          templates.set(path, template)
-        }
+        this.addWatchFile(templatePath)
+        if (template === undefined) template = readFile(templatePath, 'utf8')
         const code = await template
         return { code: code, moduleType: 'ts', moduleSideEffects: false }
       }

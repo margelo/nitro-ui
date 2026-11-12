@@ -8,7 +8,7 @@ internal object AssetFonts {
   // Labels and registration both run on the main Looper.
   private val registered = mutableMapOf<String, Typeface>()
 
-  fun register(name: String, data: ByteBuffer) {
+  fun registerFont(name: String, data: ByteBuffer) {
     // Typeface reads fonts from files, not from memory.
     val directory = File(AndroidHost.context.cacheDir, "fonts")
     directory.mkdirs()
