@@ -17,7 +17,7 @@ const entry = process.argv[2]
 if (!entry) throw new Error('Expected an app entry.')
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
-let code: string | BuildError = ''
+let code: string | Promise<BuildError> = ''
 const clients = new Map<string, ServerWebSocket<Client>>()
 const fullReload: Update = { type: 'FullReload' }
 
@@ -67,8 +67,10 @@ const engine = await dev({
   watch: { skipWrite: true },
   async onOutput(result) {
     if (result instanceof Error) {
-      code = await buildFailure(result)
-      broadcast(code)
+      // Rolldown doesn't wait for this callback, so /app.js must see the failure before it is formatted.
+      const failure = buildFailure(result)
+      code = failure
+      broadcast(await failure)
       return console.error(result)
     }
     const recovering = typeof code !== 'string'
@@ -134,9 +136,12 @@ const server = serve<Client>({
       })
     }
     if (url.pathname === '/app.js') {
+      // A failed hot update keeps the last good bundle, so build again to report the error.
+      const state = await engine.getBundleState()
+      if (state.lastErrorStage === 'Hmr') engine.triggerFullBuild()
       // Generate the latest full bundle if HMR left the last output stale.
       await engine.ensureLatestBuildOutput()
-      if (typeof code !== 'string') return Response.json(code, { status: 500 })
+      if (typeof code !== 'string') return Response.json(await code, { status: 500 })
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
       })
