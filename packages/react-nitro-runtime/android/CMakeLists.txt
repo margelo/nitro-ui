@@ -36,7 +36,12 @@ target_include_directories(NitroModules PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/incl
 target_link_libraries(NitroModules PUBLIC jsi fbjni::fbjni android log)
 set(nitro-core_DIR "${CMAKE_CURRENT_SOURCE_DIR}/cmake/nitro-core")
 
-foreach(MODULE IN ITEMS Core Dev Networking Renderer Navigation)
+set(REACT_NITRO_MODULES Core Networking Renderer Navigation)
+# Gradle sets this for Debug builds, the only ones with the dev tools.
+if(REACT_NITRO_DEV_TOOLS)
+  list(APPEND REACT_NITRO_MODULES Dev)
+endif()
+foreach(MODULE IN LISTS REACT_NITRO_MODULES)
   string(TOUPPER "${MODULE}" PACKAGE_NAME)
   set(GENERATED "${REACT_NITRO_${PACKAGE_NAME}}/nitrogen/generated")
   add_library(ReactNitro${MODULE} STATIC)
@@ -66,7 +71,11 @@ add_library(ReactNitroRuntime SHARED
   "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/MappedFileBuffer.cpp"
 )
 target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx" "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/include" "${REACT_NITRO_YOGA}/yoga")
-target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroDev ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+if(REACT_NITRO_DEV_TOOLS)
+  target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroDev)
+  target_compile_definitions(ReactNitroRuntime PRIVATE REACT_NITRO_DEV_TOOLS)
+endif()
 
 target_sources(ReactNitroRuntime PRIVATE "${REACT_NITRO_RENDERER}/android/src/main/cpp/ImagePixels.cpp")
 target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RENDERER}/android/src/main/cpp")

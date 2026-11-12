@@ -41,7 +41,7 @@ fun readModuleDirectories(): List<File> {
 }
 val moduleDirectories = readModuleDirectories()
 val nitroVersion = nitroVersion()
-val hybridPackages = listOf("react-nitro-core", "react-nitro-dev", "react-nitro-networking", "react-nitro-renderer", "react-nitro-navigation")
+val hybridPackages = listOf("react-nitro-core", "react-nitro-networking", "react-nitro-renderer", "react-nitro-navigation")
 val abiList = providers.gradleProperty("reactNitroAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")
 val buildDirectory = configDirectory.resolve("runtime-build")
@@ -81,6 +81,17 @@ android {
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
+  }
+  // The dev tools exist only in Debug builds, like their Swift code behind `#if DEBUG`.
+  buildTypes {
+    getByName("debug") {
+      externalNativeBuild { cmake { arguments += "-DREACT_NITRO_DEV_TOOLS=ON" } }
+    }
+  }
+  sourceSets["debug"].java.apply {
+    val directory = packageDirectory("react-nitro-dev")
+    srcDir(directory.resolve("android/src/main/java"))
+    srcDir(directory.resolve("nitrogen/generated/android/kotlin"))
   }
   sourceSets["main"].java.apply {
     val nitroCore = packageDirectory("nitro-core")

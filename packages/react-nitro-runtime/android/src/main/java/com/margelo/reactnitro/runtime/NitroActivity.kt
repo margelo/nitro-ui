@@ -1,10 +1,7 @@
 package com.margelo.reactnitro.runtime
 
 import android.content.ComponentCallbacks2
-import android.content.pm.ApplicationInfo
 import android.os.Bundle
-import android.os.Handler
-import android.util.Log
 import android.view.View
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnLayout
@@ -13,18 +10,12 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
-import com.facebook.jni.CppException
-import com.margelo.nitro.dev.DevBundleLoad
-import com.margelo.nitro.dev.DevSession
 import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
 
-private const val DEV_LOG_TAG = "ReactNitroDev"
-
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : FragmentActivity() {
-  private lateinit var session: NitroSession
-  private var loadGeneration = 0
+  internal lateinit var session: NitroSession
   protected open val bundleAsset = "main.js"
   private val reloadOnStart = LifecycleEventObserver { _, event ->
     if (event == Lifecycle.Event.ON_START) reload()
@@ -56,55 +47,7 @@ open class NitroActivity : FragmentActivity() {
   }
 
   private fun start() {
-    val debuggable = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
-    if (debuggable) startFromDevServer() else startBundled()
-  }
-
-  private fun startFromDevServer() {
-    loadGeneration += 1
-    val generation = loadGeneration
-    val serverURL = DevSession.nextServer()
-    val directory = cacheDir.resolve("dev-server")
-    DevSession.downloads.execute {
-      val result = runCatching { DevSession.download(serverURL, directory) }
-      runOnUiThread {
-        // A reload or a recreated Activity starts its own load.
-        if (isDestroyed || generation != loadGeneration) return@runOnUiThread
-        result.fold(::runScripts, { error -> retryDevServer(serverURL, error) })
-      }
-    }
-  }
-
-  private fun runScripts(load: DevBundleLoad) {
-    val runtime = JSRuntime(this)
-    session.runtime = runtime
-    DevSession.prepare(load.serverURL)
-    runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
-    when (load) {
-      is DevBundleLoad.BuildError -> Log.e(DEV_LOG_TAG, "${load.title}: ${load.message}")
-      is DevBundleLoad.Ready -> runApp(runtime, load)
-    }
-  }
-
-  private fun runApp(runtime: JSRuntime, load: DevBundleLoad.Ready) {
-    try {
-      runtime.evaluateFile(load.app.absolutePath, "${load.serverURL}/app.js")
-    } catch (error: CppException) {
-      // The dev client stays connected and reloads once the app is fixed.
-      Log.e(DEV_LOG_TAG, "The app threw while starting.", error)
-      return
-    }
-    DevSession.markAppLoaded()
-    val window = HybridApplication.createWindow()
-    session.window = window
-    window.makeKeyAndVisible()
-  }
-
-  private fun retryDevServer(serverURL: String, error: Throwable) {
-    Log.e(DEV_LOG_TAG, "Could not load JavaScript from $serverURL. Retrying in a second.", error)
-    val generation = loadGeneration
-    val handler = Handler(mainLooper)
-    handler.postDelayed({ if (isDestroyed == false && generation == loadGeneration) startFromDevServer() }, 1_000)
+    if (BuildConfig.DEBUG) DevServerStart.start(this) else startBundled()
   }
 
   private fun startBundled() {
