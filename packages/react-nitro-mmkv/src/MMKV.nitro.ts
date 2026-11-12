@@ -4,8 +4,20 @@ import type { createMMKV } from './createMMKV'
 export * from '#nitro/MMKV'
 
 /** A synchronous MMKV store opened with {@linkcode createMMKV}. */
-@Android({ language: 'kotlin', implementation: { className: 'HybridMMKV' } })
-@iOS({ language: 'swift', implementation: { className: 'HybridMMKV' } })
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridMMKV',
+    include: '<NitroStorage/HybridMMKV.hpp>',
+  },
+})
+@iOS({
+  language: 'c++',
+  implementation: {
+    className: 'HybridMMKV',
+    include: '<NitroStorage/HybridMMKV.hpp>',
+  },
+})
 export declare class MMKV extends HybridObject {
   protected constructor()
 

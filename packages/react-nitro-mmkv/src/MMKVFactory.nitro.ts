@@ -3,8 +3,20 @@ import type { MMKV } from './MMKV.nitro'
 
 export * from '#nitro/MMKVFactory'
 
-@Android({ language: 'kotlin', implementation: { className: 'HybridMMKVFactory' } })
-@iOS({ language: 'swift', implementation: { className: 'HybridMMKVFactory' } })
+@Android({
+  language: 'c++',
+  implementation: {
+    className: 'HybridMMKVFactory',
+    include: '<NitroStorage/HybridMMKVFactory.hpp>',
+  },
+})
+@iOS({
+  language: 'c++',
+  implementation: {
+    className: 'HybridMMKVFactory',
+    include: '<NitroStorage/HybridMMKVFactory.hpp>',
+  },
+})
 export declare class MMKVFactory extends HybridObject {
   protected constructor()
 

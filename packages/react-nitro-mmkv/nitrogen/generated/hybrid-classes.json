@@ -4,29 +4,33 @@
     "MMKV": {
       "android": {
         "implementation": {
-          "className": "HybridMMKV"
+          "className": "HybridMMKV",
+          "include": "<NitroStorage/HybridMMKV.hpp>"
         },
-        "language": "kotlin"
+        "language": "c++"
       },
       "apple": {
         "implementation": {
-          "className": "HybridMMKV"
+          "className": "HybridMMKV",
+          "include": "<NitroStorage/HybridMMKV.hpp>"
         },
-        "language": "swift"
+        "language": "c++"
       }
     },
     "MMKVFactory": {
       "android": {
         "implementation": {
-          "className": "HybridMMKVFactory"
+          "className": "HybridMMKVFactory",
+          "include": "<NitroStorage/HybridMMKVFactory.hpp>"
         },
-        "language": "kotlin"
+        "language": "c++"
       },
       "apple": {
         "implementation": {
-          "className": "HybridMMKVFactory"
+          "className": "HybridMMKVFactory",
+          "include": "<NitroStorage/HybridMMKVFactory.hpp>"
         },
-        "language": "swift"
+        "language": "c++"
       }
     }
   }

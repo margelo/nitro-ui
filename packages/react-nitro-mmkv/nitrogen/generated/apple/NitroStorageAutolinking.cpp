@@ -8,15 +8,15 @@
 #include <NitroStorage/NitroStorageAutolinking.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 
-#include <NitroStorage/private/HybridMMKVSpecSwift.hpp>
-#include <NitroStorage/private/HybridMMKVFactorySpecSwift.hpp>
+#include <NitroStorage/HybridMMKVSpec.hpp>
+#include <NitroStorage/HybridMMKVFactorySpec.hpp>
 
 namespace margelo::nitro::storage {
   void registerHybridClasses() {
     using namespace margelo::nitro;
     using namespace margelo::nitro::storage;
 
-    HybridClassRegistry::registerHybridClass("storage.MMKV", HybridMMKVSpecSwift::Class::get());
-    HybridClassRegistry::registerHybridClass("storage.MMKVFactory", HybridMMKVFactorySpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("storage.MMKV", HybridMMKVSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("storage.MMKVFactory", HybridMMKVFactorySpec::Class::get());
   }
 } // namespace margelo::nitro::storage

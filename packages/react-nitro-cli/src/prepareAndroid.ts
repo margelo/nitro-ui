@@ -74,6 +74,7 @@ file(GLOB_RECURSE ${name}_SOURCES CONFIGURE_DEPENDS "${path}/android/src/main/cp
 if(${name}_SOURCES)
   target_sources(${name} PRIVATE \${${name}_SOURCES})
 endif()
+include("${path}/android/react-nitro.cmake" OPTIONAL)
 target_link_libraries(ReactNitroRuntime PRIVATE ${name})
 `.trim())
     includes.push(`#include <${name}/private/${name}OnLoad.hpp>`)

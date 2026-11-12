@@ -81,7 +81,7 @@ for (const item of packages) {
       files.push('bin')
       break
     case 'react-nitro-mmkv':
-      files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
+      files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
     case 'react-nitro-yoga':
       // This package exposes generated declarations rather than a JavaScript entry.

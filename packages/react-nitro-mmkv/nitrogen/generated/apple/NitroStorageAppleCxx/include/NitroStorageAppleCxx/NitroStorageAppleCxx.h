@@ -7,46 +7,8 @@
 
 #pragma once
 
-// Forward declaration of `HybridMMKVSpec_cxx` to properly resolve imports.
-namespace NitroStorage { class HybridMMKVSpec_cxx; }
-namespace swift { class String; }
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Optional; }
-#endif
-#include <NitroModules/ArrayBuffer.hpp>
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Array; }
-#endif
-// Forward declaration of `Variant_Bool_ArrayBuffer_String_Double_cxx` to properly resolve imports.
-namespace NitroStorage { class Variant_Bool_ArrayBuffer_String_Double_cxx; }
-#include <NitroModules/Result.hpp>
-// Forward declaration of `HybridMMKVFactorySpec_cxx` to properly resolve imports.
-namespace NitroStorage { class HybridMMKVFactorySpec_cxx; }
-#include <NitroModules/HybridObject.hpp>
-// Forward declaration of `HybridMMKVSpecSwift` to properly resolve imports.
-namespace margelo::nitro::storage { class HybridMMKVSpecSwift; }
-#include <NitroModules/NitroDefines.hpp>
-// Forward declaration of `HybridMMKVFactorySpecSwift` to properly resolve imports.
-namespace margelo::nitro::storage { class HybridMMKVFactorySpecSwift; }
+
 
 namespace margelo::nitro::storage::swift_bridge {
-  using std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_ = std::shared_ptr<margelo::nitro::storage::HybridMMKVSpecSwift>;
-  using std__weak_ptr_margelo__nitro__storage__HybridMMKVSpec_ = std::weak_ptr<margelo::nitro::storage::HybridMMKVSpecSwift>;
-  inline std__weak_ptr_margelo__nitro__storage__HybridMMKVSpec_ weakify_std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_(const std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_& value) {
-    return value;
-  }
-  std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_ create_std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_(void* NON_NULL pointer);
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__storage__HybridMMKVSpec_(const std::shared_ptr<HybridObject>& value);
-  // Distinct specializations prevent duplicate Swift metadata across module headers.
-  struct ResultTag {};
-  using Result_void = Result<void, margelo::nitro::storage::swift_bridge::ResultTag>;
-  using Result_bool = Result<bool, margelo::nitro::storage::swift_bridge::ResultTag>;
-  using std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_ = std::shared_ptr<margelo::nitro::storage::HybridMMKVFactorySpecSwift>;
-  using std__weak_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_ = std::weak_ptr<margelo::nitro::storage::HybridMMKVFactorySpecSwift>;
-  inline std__weak_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_ weakify_std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_(const std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_& value) {
-    return value;
-  }
-  std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_ create_std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_(void* NON_NULL pointer);
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__storage__HybridMMKVFactorySpec_(const std::shared_ptr<HybridObject>& value);
-  using Result_void_ = Result<void*, margelo::nitro::storage::swift_bridge::ResultTag>;
+
 } // namespace margelo::nitro::storage::swift_bridge
