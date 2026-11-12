@@ -97,6 +97,7 @@
     },
     "packages/react-nitro-dev": {
       "name": "react-nitro-dev",
+      "version": "0.0.1-alpha.10",
       "dependencies": {
         "nitro-core": "catalog:",
       },

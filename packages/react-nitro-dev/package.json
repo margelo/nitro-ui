@@ -1,9 +1,9 @@
 {
   "name": "react-nitro-dev",
+  "version": "0.0.1-alpha.10",
   "module": "./src/index.ts",
   "types": "./src/index.ts",
   "type": "module",
-  "private": true,
   "dependencies": {
     "nitro-core": "catalog:"
   },
@@ -14,7 +14,24 @@
     "typecheck": "tsc --noEmit",
     "specs": "bun run --bun nitrogen"
   },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
   "imports": {
     "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-dev"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
   }
 }
