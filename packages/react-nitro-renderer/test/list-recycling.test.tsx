@@ -182,7 +182,7 @@ function mount() {
   const renderer = createNitroRenderer(root)
   const reconciler = renderer.reconciler
   const fail = (error: unknown) => { throw error }
-  const fiber = reconciler.createContainer({ rootView: root }, 1, null, false, false, 'test', fail, fail, fail, () => {})
+  const fiber = reconciler.createContainer({ rootView: root }, 1, null, false, false, 'test', fail, fail, fail, () => {}, null)
   return {
     root: root,
     renderer: renderer,

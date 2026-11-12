@@ -7,7 +7,7 @@
     "react-nitro-yoga": "workspace:*",
     "react-nitro-runtime": "workspace:*",
     "react-reconciler": "0.34.0",
-    "@types/react-reconciler": "0.33.0"
+    "@types/react-reconciler": "0.34.1"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

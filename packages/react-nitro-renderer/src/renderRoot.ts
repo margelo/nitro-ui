@@ -37,6 +37,7 @@ export function renderRoot(
         "onDefaultTransitionIndicator() called, no idea what it does",
       );
     },
+    null, // transitionCallbacks
   );
 
   const layoutElement = createElement(
