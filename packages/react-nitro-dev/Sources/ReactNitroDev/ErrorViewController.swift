@@ -75,6 +75,7 @@ final class ErrorViewController: UIViewController {
     badgeStyle.buttonSize = .large
     badgeStyle.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)
     badgeStyle.baseForegroundColor = .label
+    badgeStyle.titleLineBreakMode = .byClipping
     occurrenceBadge.configuration = badgeStyle
     occurrenceBadge.isUserInteractionEnabled = false
     occurrenceBadge.accessibilityTraits = .staticText
@@ -102,7 +103,7 @@ final class ErrorViewController: UIViewController {
       view.addSubview(subview)
     }
     NSLayoutConstraint.activate([
-      occurrenceBadge.widthAnchor.constraint(equalToConstant: 44),
+      occurrenceBadge.widthAnchor.constraint(greaterThanOrEqualToConstant: 44),
       occurrenceBadge.heightAnchor.constraint(equalToConstant: 44),
       detailsView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
       detailsView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
