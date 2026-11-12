@@ -14,11 +14,14 @@ let sequence = 0
 let reloading = false
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
-const cleanup = new Set<() => void>([
-  installErrors(serverURL),
-  () => errors.setOnReload(undefined),
-  () => bundles.hideLauncher(),
-])
+const disposeErrors = installErrors(serverURL)
+
+function cleanup() {
+  disposeErrors()
+  errors.setOnReload(undefined)
+  bundles.hideLauncher()
+  disconnectServer?.()
+}
 
 function reload() {
   bundles.openAfterRestart(serverURL, false)
@@ -29,8 +32,7 @@ function restart() {
   if (reloading) return
   reloading = true
   if (reconnectTimer !== undefined) clearTimeout(reconnectTimer)
-  cleanup.forEach((dispose) => dispose())
-  cleanup.clear()
+  cleanup()
   Application.reloadRuntime()
 }
 
@@ -53,7 +55,6 @@ function connect(reconnecting = false) {
 
   function onClosed() {
     active = false
-    cleanup.delete(disconnect)
     listeners.forEach((listener) => listener.remove())
     if (disconnectServer !== disconnect) return
     disconnectServer = undefined
@@ -92,12 +93,10 @@ function connect(reconnecting = false) {
 
   function disconnect() {
     active = false
-    cleanup.delete(disconnect)
     if (disconnectServer === disconnect) disconnectServer = undefined
     listeners.forEach((listener) => listener.remove())
     socket.close()
   }
-  cleanup.add(disconnect)
 }
 
 errors.setOnReload(reload)
