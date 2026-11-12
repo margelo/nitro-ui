@@ -124,7 +124,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAppDeleg
       #else
       let file = "main.hbc"
       #endif
-      let result = try runtime.runJavaScript(fromFile: file)
+      let url = Bundle.main.bundleURL.appendingPathComponent(file)
+      let result = try runtime.runJavaScript(fromFileURL: url, sourceURL: url)
       print("✅ JS returned:", result)
     } catch {
       print("❌ JS threw an error:", error)

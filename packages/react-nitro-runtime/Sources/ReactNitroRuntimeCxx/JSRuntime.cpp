@@ -94,10 +94,6 @@ nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript p
   }
 }
 
-nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
-  return runJavaScriptFromFile(filePath, filePath);
-}
-
 nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL) {
   try {
     auto buffer = loadFile(filePath);

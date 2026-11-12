@@ -43,7 +43,6 @@ public:
 
   nitro::Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
   nitro::Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
-  nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath);
   nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL);
 
 private:

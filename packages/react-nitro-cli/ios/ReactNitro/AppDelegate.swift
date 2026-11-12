@@ -45,8 +45,9 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, RuntimeReloadableAp
     #else
     let file = "main.hbc"
     #endif
+    let url = Bundle.main.bundleURL.appendingPathComponent(file)
     do {
-      _ = try runtime.runJavaScript(fromFile: file)
+      _ = try runtime.runJavaScript(fromFileURL: url, sourceURL: url)
     } catch {
       fatalError("Could not start React Nitro: \(error)")
     }
