@@ -1,25 +1,27 @@
 package com.margelo.nitro.dev
 
-import android.util.Log
 import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callAndForget
 
+// Nitro calls these synchronous methods on the runtime's main thread.
 class HybridDevBundles : HybridDevBundlesSpec() {
   companion object : HybridDevBundlesSpec.Companion {
     override fun getServerURL(): String = checkNotNull(DevSession.serverURL) { "No Debug server is selected." }
 
-    // Android does not save bundles yet.
-    override fun isSavedBundle(): Boolean = false
+    override fun isSavedBundle(): Boolean = DevSession.fromCache
 
     override fun hasAppBundle(): Boolean = DevSession.appLoaded
 
     override fun showLauncher(onOpen: Callback<(serverURL: String, useSavedBundle: Boolean) -> Unit>, onClose: Callback<() -> Unit>?) {
-      Log.w(LOG_TAG, "The server list is not available on Android yet.")
+      Launcher.show({ url, useSavedBundle -> onOpen.callAndForget(url, useSavedBundle) }, onClose?.let { callback -> { callback.callAndForget() } })
     }
 
     override fun openAfterRestart(serverURL: String, useSavedBundle: Boolean) {
-      DevSession.pendingServer = serverURL
+      DevSession.pendingServer = Pair(serverURL, useSavedBundle)
     }
 
-    override fun hideLauncher() {}
+    override fun hideLauncher() {
+      Launcher.hide()
+    }
   }
 }

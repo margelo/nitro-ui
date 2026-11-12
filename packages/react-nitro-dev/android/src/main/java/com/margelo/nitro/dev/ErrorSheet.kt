@@ -129,7 +129,7 @@ internal object ErrorSheet : ErrorSheetView.Actions, ActivityAttachment {
   fun updateNotification() {
     val warnings = reports.count { it.isWarning }
     val errors = reports.size - warnings
-    if (DevMenu.isVisible || sheetRequested || dialog != null || buildError != null || errors + warnings == 0) {
+    if (Launcher.isVisible || DevMenu.isVisible || sheetRequested || dialog != null || buildError != null || errors + warnings == 0) {
       ErrorNotification.hide()
       return
     }

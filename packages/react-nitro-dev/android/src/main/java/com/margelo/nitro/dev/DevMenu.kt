@@ -37,7 +37,7 @@ internal object DevMenu : ActivityAttachment {
     if (isVisible) return hide()
     val serverURL = DevSession.serverURL
     val activity = AndroidHost.activity
-    if (onSwitchServer == null || ReloadAnimation.isReloading || serverURL == null ||
+    if (onSwitchServer == null || Launcher.isVisible || ReloadAnimation.isReloading || serverURL == null ||
       activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) == false
     ) {
       return

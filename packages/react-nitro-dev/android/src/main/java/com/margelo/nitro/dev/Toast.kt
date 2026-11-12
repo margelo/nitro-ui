@@ -32,6 +32,7 @@ internal object Toast : ActivityAttachment {
   private var entrance: SpringAnimation? = null
 
   fun show(message: String, symbol: String, onPress: (() -> Unit)?) {
+    if (Launcher.isVisible) return
     val shown = content
     if (shown != null && shown.message == message && shown.symbol == symbol) {
       shown.onPress = onPress

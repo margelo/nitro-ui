@@ -1,14 +1,10 @@
 package com.margelo.reactnitro.runtime
 
-import android.os.Handler
-import android.util.Log
 import com.facebook.jni.CppException
 import com.margelo.nitro.dev.DevBundleLoad
 import com.margelo.nitro.dev.DevErrors
 import com.margelo.nitro.dev.DevSession
 import com.margelo.nitro.renderer.HybridApplication
-
-private const val LOG_TAG = "ReactNitroDev"
 
 /** Loads Debug JavaScript from the dev server. Release builds compile an empty copy, so they contain no dev tools. */
 internal object DevServerStart {
@@ -16,15 +12,22 @@ internal object DevServerStart {
 
   fun start(activity: NitroActivity) {
     loadGeneration += 1
+    DevSession.showLauncher(activity.cacheDir) { serverURL, useSavedBundle -> load(activity, serverURL, useSavedBundle) }
+  }
+
+  private fun load(activity: NitroActivity, serverURL: String, useSavedBundle: Boolean) {
+    loadGeneration += 1
     val generation = loadGeneration
-    val serverURL = DevSession.nextServer()
-    val directory = activity.cacheDir.resolve("dev-server")
+    DevSession.hideLauncher()
     DevSession.downloads.execute {
-      val result = runCatching { DevSession.download(serverURL, directory) }
+      val result = runCatching { DevSession.load(serverURL, useSavedBundle) }
       activity.runOnUiThread {
         // A reload or a recreated Activity starts its own load.
         if (activity.isDestroyed || generation != loadGeneration) return@runOnUiThread
-        result.fold({ load -> runScripts(activity, load) }, { error -> retry(activity, serverURL, error) })
+        result.fold({ load -> runScripts(activity, load) }) { error ->
+          DevErrors.show(error.toString(), "Dev Server Error")
+          start(activity)
+        }
       }
     }
   }
@@ -32,8 +35,14 @@ internal object DevServerStart {
   private fun runScripts(activity: NitroActivity, load: DevBundleLoad) {
     val runtime = JSRuntime(activity)
     activity.session.runtime = runtime
-    DevSession.prepare(load.serverURL)
-    runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
+    DevSession.prepare(load.serverURL, load is DevBundleLoad.Ready && load.fromCache)
+    try {
+      runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
+    } catch (error: CppException) {
+      DevErrors.show(checkNotNull(error.message), "Dev Client Error")
+      start(activity)
+      return
+    }
     when (load) {
       is DevBundleLoad.BuildError -> DevErrors.showBuildError(load.message, load.title)
       is DevBundleLoad.Ready -> runApp(activity, runtime, load)
@@ -52,12 +61,6 @@ internal object DevServerStart {
     val window = HybridApplication.createWindow()
     activity.session.window = window
     window.makeKeyAndVisible()
-  }
-
-  private fun retry(activity: NitroActivity, serverURL: String, error: Throwable) {
-    Log.e(LOG_TAG, "Could not load JavaScript from $serverURL. Retrying in a second.", error)
-    val generation = loadGeneration
-    val handler = Handler(activity.mainLooper)
-    handler.postDelayed({ if (activity.isDestroyed == false && generation == loadGeneration) start(activity) }, 1_000)
+    DevSession.save(load)
   }
 }

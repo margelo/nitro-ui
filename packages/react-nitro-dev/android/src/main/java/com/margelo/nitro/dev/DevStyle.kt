@@ -26,6 +26,8 @@ internal class DevStyle(context: Context) {
   val fill = if (isDark) Color.argb(61, 118, 118, 128) else Color.argb(31, 118, 118, 128)
   val background = if (isDark) Color.BLACK else Color.WHITE
   val green = if (isDark) Color.rgb(48, 209, 88) else Color.rgb(52, 199, 89)
+  val groupedBackground = if (isDark) Color.BLACK else Color.rgb(242, 242, 247)
+  val cell = if (isDark) Color.rgb(28, 28, 30) else Color.WHITE
 
   // The dev menu's own colors.
   val menuText = if (isDark) Color.rgb(230, 230, 230) else Color.rgb(46, 46, 46)
