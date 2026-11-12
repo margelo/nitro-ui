@@ -106,6 +106,16 @@
         "@types/bun": "^1.4.2",
       },
     },
+    "packages/react-nitro-mmkv": {
+      "name": "react-nitro-mmkv",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "nitro-core": "catalog:",
+      },
+      "devDependencies": {
+        "nitrogen": "catalog:",
+      },
+    },
     "packages/react-nitro-navigation": {
       "name": "react-nitro-navigation",
       "version": "0.0.1-alpha.10",
@@ -155,16 +165,6 @@
         "nitro-core": "catalog:",
         "react-nitro-core": "workspace:*",
         "react-nitro-networking": "workspace:*",
-      },
-    },
-    "packages/react-nitro-storage": {
-      "name": "react-nitro-storage",
-      "version": "0.0.1-alpha.10",
-      "dependencies": {
-        "nitro-core": "catalog:",
-      },
-      "devDependencies": {
-        "nitrogen": "catalog:",
       },
     },
     "packages/react-nitro-yoga": {
@@ -332,6 +332,8 @@
 
     "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
 
+    "react-nitro-mmkv": ["react-nitro-mmkv@workspace:packages/react-nitro-mmkv"],
+
     "react-nitro-navigation": ["react-nitro-navigation@workspace:packages/react-nitro-navigation"],
 
     "react-nitro-networking": ["react-nitro-networking@workspace:packages/react-nitro-networking"],
@@ -339,8 +341,6 @@
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
-
-    "react-nitro-storage": ["react-nitro-storage@workspace:packages/react-nitro-storage"],
 
     "react-nitro-yoga": ["react-nitro-yoga@workspace:packages/react-nitro-yoga"],
 

@@ -1,6 +1,6 @@
-# React Nitro Storage
+# React Nitro MMKV
 
-Add `react-nitro-storage` to a React Nitro app to persist small string values,
+Add `react-nitro-mmkv` to a React Nitro app to persist small string values,
 such as settings or a cached response, across app launches. The module uses
 MMKV on iOS and 64-bit Android.
 
@@ -8,12 +8,12 @@ Install the package and add its directory to the app's `modules` list.
 Keep the entries for any other modules the app uses.
 
 ```sh
-bun add react-nitro-storage
+bun add react-nitro-mmkv
 ```
 
 ```json
 {
-  "modules": ["Modules/*", "node_modules/react-nitro-storage"]
+  "modules": ["Modules/*", "node_modules/react-nitro-mmkv"]
 }
 ```
 
@@ -41,7 +41,7 @@ class MainActivity : NitroActivity() {
 Use a stable ID to reopen the same store:
 
 ```ts
-import { Storage } from 'react-nitro-storage'
+import { Storage } from 'react-nitro-mmkv'
 
 const preferences = Storage.open('preferences')
 

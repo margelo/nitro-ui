@@ -80,7 +80,7 @@ for (const item of packages) {
     case 'react-nitro-hermes':
       files.push('bin')
       break
-    case 'react-nitro-storage':
+    case 'react-nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
     case 'react-nitro-yoga':
