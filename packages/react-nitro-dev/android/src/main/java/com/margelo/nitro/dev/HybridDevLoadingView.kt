@@ -1,12 +1,18 @@
 package com.margelo.nitro.dev
 
-// Android shows no loading indicator yet.
+// Nitro calls these synchronous methods on the runtime's main thread.
 class HybridDevLoadingView : HybridDevLoadingViewSpec() {
   companion object : HybridDevLoadingViewSpec.Companion {
-    override fun showReload() {}
+    override fun showReload() {
+      ReloadAnimation.show(ReloadMode.RELOAD)
+    }
 
-    override fun showRefresh() {}
+    override fun showRefresh() {
+      ReloadAnimation.show(ReloadMode.REFRESH)
+    }
 
-    override fun hide() {}
+    override fun hide() {
+      ReloadAnimation.hide()
+    }
   }
 }

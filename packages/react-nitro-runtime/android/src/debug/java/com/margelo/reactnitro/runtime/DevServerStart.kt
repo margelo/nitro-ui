@@ -4,6 +4,7 @@ import android.os.Handler
 import android.util.Log
 import com.facebook.jni.CppException
 import com.margelo.nitro.dev.DevBundleLoad
+import com.margelo.nitro.dev.DevErrors
 import com.margelo.nitro.dev.DevSession
 import com.margelo.nitro.renderer.HybridApplication
 
@@ -34,7 +35,7 @@ internal object DevServerStart {
     DevSession.prepare(load.serverURL)
     runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
     when (load) {
-      is DevBundleLoad.BuildError -> Log.e(LOG_TAG, "${load.title}: ${load.message}")
+      is DevBundleLoad.BuildError -> DevErrors.showBuildError(load.message, load.title)
       is DevBundleLoad.Ready -> runApp(activity, runtime, load)
     }
   }
@@ -44,7 +45,7 @@ internal object DevServerStart {
       runtime.evaluateFile(load.app.absolutePath, "${load.serverURL}/app.js")
     } catch (error: CppException) {
       // The dev client stays connected and reloads once the app is fixed.
-      Log.e(LOG_TAG, "The app threw while starting.", error)
+      DevErrors.show(checkNotNull(error.message), "Bundle Error")
       return
     }
     DevSession.markAppLoaded()
