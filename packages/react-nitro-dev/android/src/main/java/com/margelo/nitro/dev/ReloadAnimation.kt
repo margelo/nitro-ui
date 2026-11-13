@@ -6,23 +6,31 @@ import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.Dialog
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Outline
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
+import android.opengl.EGL14
+import android.opengl.EGLConfig
+import android.opengl.EGLContext
+import android.opengl.EGLSurface
+import android.opengl.GLES20
+import android.opengl.GLUtils
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.Choreographer
 import android.view.RoundedCorner
+import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
@@ -36,7 +44,11 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.drawToBitmap
 import androidx.lifecycle.Lifecycle
 import com.margelo.nitro.renderer.AndroidHost
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.util.concurrent.CountDownLatch
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.pow
 
@@ -273,11 +285,8 @@ private class ReloadSurface(
   private val handler: Handler
   private val dialog: Dialog
   private val interpolator = DecelerateInterpolator(1.5f)
-  private val clip = Path()
-  private val bounds = RectF()
-  private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
   // Only the render thread uses these.
-  private var holder: SurfaceHolder? = null
+  private var renderer: ReloadRenderer? = null
   private var start = -1L
 
   /** How far the app has shrunk, from 0 to 1. The render thread writes it and the main thread reads it. */
@@ -302,7 +311,7 @@ private class ReloadSurface(
 
   override fun surfaceCreated(holder: SurfaceHolder) {
     handler.post {
-      this.holder = holder
+      renderer = ReloadRenderer(holder.surface, snapshot, left, top, radius, label)
       Choreographer.getInstance().postFrameCallback(this)
     }
   }
@@ -310,45 +319,25 @@ private class ReloadSurface(
   override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
 
   override fun surfaceDestroyed(holder: SurfaceHolder) {
-    // The render thread must stop drawing before the surface goes away.
+    // The render thread draws every frame itself, so once it releases the surface nothing draws into it.
     val stopped = CountDownLatch(1)
     val posted = handler.post {
-      this.holder = null
       Choreographer.getInstance().removeFrameCallback(this)
+      checkNotNull(renderer).release()
+      renderer = null
       stopped.countDown()
     }
     if (posted) stopped.await()
   }
 
   override fun doFrame(frameTimeNanos: Long) {
-    val holder = holder ?: return
     if (start < 0) start = frameTimeNanos
     val linear = min(1f, (frameTimeNanos - start) / 350_000_000f)
     val progress = interpolator.getInterpolation(linear)
     this.progress = progress
-    val canvas = holder.lockHardwareCanvas()
-    try {
-      draw(canvas, progress)
-    } finally {
-      holder.unlockCanvasAndPost(canvas)
-    }
+    checkNotNull(renderer).draw(progress)
     // The last frame stays on screen until the live app takes over.
     if (linear < 1f) Choreographer.getInstance().postFrameCallback(this)
-  }
-
-  private fun draw(canvas: Canvas, progress: Float) {
-    canvas.drawColor(Color.BLACK)
-    val scale = 1 - (1 - SCALE) * progress
-    bounds.set(left, top, left + snapshot.width, top + snapshot.height)
-    canvas.save()
-    canvas.scale(scale, scale, bounds.centerX(), bounds.centerY())
-    clip.reset()
-    clip.addRoundRect(bounds, radius, radius, Path.Direction.CW)
-    canvas.clipPath(clip)
-    canvas.drawBitmap(snapshot, left, top, paint)
-    canvas.restore()
-    label.alpha = (255 * progress).toInt()
-    label.draw(canvas)
   }
 
   fun close() {
@@ -356,6 +345,188 @@ private class ReloadSurface(
     thread.quitSafely()
   }
 }
+
+/** Draws the scaled snapshot and the label with OpenGL ES 2.0. Only the render thread uses it. */
+private class ReloadRenderer(
+  surface: Surface,
+  snapshot: Bitmap,
+  private val left: Float,
+  private val top: Float,
+  radius: Float,
+  label: LabelDrawable,
+) {
+  private val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
+  private val context: EGLContext
+  private val eglSurface: EGLSurface
+  private val position: Int
+  private val textureCoordinate: Int
+  private val opacity: Int
+  private val snapshotTexture: Int
+  private val snapshotWidth = snapshot.width.toFloat()
+  private val snapshotHeight = snapshot.height.toFloat()
+  private val labelTexture: Int
+  private val labelWidth = label.bounds.width().toFloat()
+  private val labelTop = floor(label.lineTop)
+  private val labelBottom = ceil(label.lineBottom)
+  private val quad = ByteBuffer.allocateDirect(16 * Float.SIZE_BYTES).order(ByteOrder.nativeOrder()).asFloatBuffer()
+
+  init {
+    val version = IntArray(2)
+    check(EGL14.eglInitialize(display, version, 0, version, 1)) { "Could not initialize EGL." }
+    val attributes = intArrayOf(
+      EGL14.EGL_RED_SIZE, 8,
+      EGL14.EGL_GREEN_SIZE, 8,
+      EGL14.EGL_BLUE_SIZE, 8,
+      EGL14.EGL_ALPHA_SIZE, 8,
+      EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+      EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+      EGL14.EGL_NONE,
+    )
+    val configs = arrayOfNulls<EGLConfig>(1)
+    val count = IntArray(1)
+    val chosen = EGL14.eglChooseConfig(display, attributes, 0, configs, 0, 1, count, 0)
+    check(chosen && count[0] == 1) { "Could not find an RGBA 8888 EGL config." }
+    val config = configs[0]
+    val contextAttributes = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE)
+    context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttributes, 0)
+    check(context != EGL14.EGL_NO_CONTEXT) { "Could not create an EGL context." }
+    eglSurface = EGL14.eglCreateWindowSurface(display, config, surface, intArrayOf(EGL14.EGL_NONE), 0)
+    check(eglSurface != EGL14.EGL_NO_SURFACE) { "Could not create an EGL surface." }
+    check(EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context)) { "Could not make the EGL context current." }
+    val width = IntArray(1)
+    val height = IntArray(1)
+    EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_WIDTH, width, 0)
+    EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_HEIGHT, height, 0)
+
+    val program = createProgram()
+    GLES20.glUseProgram(program)
+    position = GLES20.glGetAttribLocation(program, "position")
+    textureCoordinate = GLES20.glGetAttribLocation(program, "textureCoordinate")
+    opacity = GLES20.glGetUniformLocation(program, "opacity")
+    GLES20.glUniform2f(GLES20.glGetUniformLocation(program, "viewport"), width[0].toFloat(), height[0].toFloat())
+    GLES20.glEnableVertexAttribArray(position)
+    GLES20.glEnableVertexAttribArray(textureCoordinate)
+    // Bitmaps hold premultiplied colors.
+    GLES20.glEnable(GLES20.GL_BLEND)
+    GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+    GLES20.glClearColor(0f, 0f, 0f, 1f)
+
+    snapshotTexture = createTexture(rounded(snapshot, radius))
+    val line = Bitmap.createBitmap(labelWidth.toInt(), (labelBottom - labelTop).toInt(), Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(line)
+    canvas.translate(0f, -labelTop)
+    label.draw(canvas)
+    labelTexture = createTexture(line)
+  }
+
+  fun draw(progress: Float) {
+    GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
+    val scale = 1 - (1 - SCALE) * progress
+    val centerX = left + snapshotWidth / 2
+    val centerY = top + snapshotHeight / 2
+    val halfWidth = snapshotWidth * scale / 2
+    val halfHeight = snapshotHeight * scale / 2
+    drawQuad(snapshotTexture, centerX - halfWidth, centerY - halfHeight, centerX + halfWidth, centerY + halfHeight, 1f)
+    drawQuad(labelTexture, 0f, labelTop, labelWidth, labelBottom, progress)
+    check(EGL14.eglSwapBuffers(display, eglSurface)) { "Could not show the reload frame." }
+  }
+
+  fun release() {
+    EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+    EGL14.eglDestroySurface(display, eglSurface)
+    EGL14.eglDestroyContext(display, context)
+    EGL14.eglReleaseThread()
+    EGL14.eglTerminate(display)
+  }
+
+  private fun drawQuad(texture: Int, left: Float, top: Float, right: Float, bottom: Float, alpha: Float) {
+    quad.clear()
+    quad.put(left).put(top).put(0f).put(0f)
+    quad.put(right).put(top).put(1f).put(0f)
+    quad.put(left).put(bottom).put(0f).put(1f)
+    quad.put(right).put(bottom).put(1f).put(1f)
+    val stride = 4 * Float.SIZE_BYTES
+    quad.position(0)
+    GLES20.glVertexAttribPointer(position, 2, GLES20.GL_FLOAT, false, stride, quad)
+    quad.position(2)
+    GLES20.glVertexAttribPointer(textureCoordinate, 2, GLES20.GL_FLOAT, false, stride, quad)
+    GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture)
+    GLES20.glUniform1f(opacity, alpha)
+    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP, 0, 4)
+  }
+
+  /** Uploads the bitmap and frees it. */
+  private fun createTexture(bitmap: Bitmap): Int {
+    val textures = IntArray(1)
+    GLES20.glGenTextures(1, textures, 0)
+    GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[0])
+    GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR)
+    GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR)
+    GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE)
+    GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE)
+    GLUtils.texImage2D(GLES20.GL_TEXTURE_2D, 0, bitmap, 0)
+    bitmap.recycle()
+    return textures[0]
+  }
+
+  /** The snapshot with the screen's rounded corners, which shrink with it. */
+  private fun rounded(snapshot: Bitmap, radius: Float): Bitmap {
+    val rounded = Bitmap.createBitmap(snapshot.width, snapshot.height, Bitmap.Config.ARGB_8888)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.shader = BitmapShader(snapshot, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    Canvas(rounded).drawRoundRect(0f, 0f, snapshotWidth, snapshotHeight, radius, radius, paint)
+    return rounded
+  }
+
+  private fun createProgram(): Int {
+    val program = GLES20.glCreateProgram()
+    GLES20.glAttachShader(program, compile(GLES20.GL_VERTEX_SHADER, VERTEX_SHADER))
+    GLES20.glAttachShader(program, compile(GLES20.GL_FRAGMENT_SHADER, FRAGMENT_SHADER))
+    GLES20.glLinkProgram(program)
+    val status = IntArray(1)
+    GLES20.glGetProgramiv(program, GLES20.GL_LINK_STATUS, status, 0)
+    check(status[0] == GLES20.GL_TRUE) { GLES20.glGetProgramInfoLog(program) }
+    return program
+  }
+
+  private fun compile(type: Int, source: String): Int {
+    val shader = GLES20.glCreateShader(type)
+    GLES20.glShaderSource(shader, source)
+    GLES20.glCompileShader(shader)
+    val status = IntArray(1)
+    GLES20.glGetShaderiv(shader, GLES20.GL_COMPILE_STATUS, status, 0)
+    check(status[0] == GLES20.GL_TRUE) { GLES20.glGetShaderInfoLog(shader) }
+    return shader
+  }
+}
+
+/** Maps window pixels, with y pointing down, to OpenGL's clip space. */
+private val VERTEX_SHADER = """
+  attribute vec2 position;
+  attribute vec2 textureCoordinate;
+  uniform vec2 viewport;
+  varying vec2 coordinate;
+  void main() {
+    coordinate = textureCoordinate;
+    vec2 clip = position / viewport * 2.0 - 1.0;
+    gl_Position = vec4(clip.x, -clip.y, 0.0, 1.0);
+  }
+""".trimIndent()
+
+// Medium precision can't address every pixel of a full-screen texture.
+private val FRAGMENT_SHADER = """
+  #ifdef GL_FRAGMENT_PRECISION_HIGH
+  precision highp float;
+  #else
+  precision mediump float;
+  #endif
+  uniform sampler2D image;
+  uniform float opacity;
+  varying vec2 coordinate;
+  void main() {
+    gl_FragColor = texture2D(image, coordinate) * opacity;
+  }
+""".trimIndent()
 
 /** "Loading JS bundle", halfway between the scaled app's bottom edge and the screen's bottom edge. */
 private class LabelDrawable(style: DevStyle) : Drawable() {
@@ -368,9 +539,17 @@ private class LabelDrawable(style: DevStyle) : Drawable() {
     paint.textAlign = Paint.Align.CENTER
   }
 
+  /** The top and bottom of the text, so it can be drawn into a texture of its own. */
+  val lineTop get() = baseline + paint.fontMetrics.top
+  val lineBottom get() = baseline + paint.fontMetrics.bottom
+
+  private val baseline: Float
+    get() {
+      val centerY = bounds.top + bounds.height() * (3 + SCALE) / 4
+      return centerY - (paint.ascent() + paint.descent()) / 2
+    }
+
   override fun draw(canvas: Canvas) {
-    val centerY = bounds.top + bounds.height() * (3 + SCALE) / 4
-    val baseline = centerY - (paint.ascent() + paint.descent()) / 2
     canvas.drawText("Loading JS bundle", bounds.exactCenterX(), baseline, paint)
   }
 
