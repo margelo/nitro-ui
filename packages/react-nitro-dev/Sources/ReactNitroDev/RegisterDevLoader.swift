@@ -1,7 +1,7 @@
-#if DEBUG
 import ReactNitroRuntime
 import UIKit
 
+#if DEBUG
 extension DevSession: DevLoader {
   public func bind(to scene: UIWindowScene) {
     DevLauncher.bind(to: scene)
@@ -11,12 +11,12 @@ extension DevSession: DevLoader {
     DevLauncher.unbind(from: scene)
   }
 }
-
-/// Called by `RegisterDevLoader.m` when the app loads, before `main` runs.
-@c(reactNitroRegisterDevLoader)
-func registerDevLoader() {
-  MainActor.assumeIsolated {
-    ReactNitroAppDelegate.devLoader = DevSession.shared
-  }
-}
 #endif
+
+/// Makes ReactNitroAppDelegate load JavaScript from a dev server. Does nothing in Release builds.
+@MainActor
+public func registerDevLoader() {
+  #if DEBUG
+  ReactNitroAppDelegate.devLoader = DevSession.shared
+  #endif
+}
