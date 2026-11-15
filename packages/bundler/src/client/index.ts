@@ -81,6 +81,8 @@ function connect(reconnecting = false) {
     if (bundles.hasAppBundle() === false || update.type === 'FullReload' || update.seq !== sequence + 1) {
       return reload()
     }
+    // Errors the old code logged are cleared, so ones the updated code logs again show once.
+    errors.hide()
     try {
       if (applyUpdate(update) === false) return reload()
       sequence = update.seq
