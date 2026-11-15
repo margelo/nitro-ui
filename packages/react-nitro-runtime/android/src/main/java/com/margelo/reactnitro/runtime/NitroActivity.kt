@@ -7,6 +7,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnLayout
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
@@ -15,6 +17,9 @@ import com.margelo.nitro.renderer.HybridApplication
 open class NitroActivity : FragmentActivity() {
   private lateinit var session: NitroSession
   protected open val bundleAsset = "main.js"
+  private val reloadOnStart = LifecycleEventObserver { _, event ->
+    if (event == Lifecycle.Event.ON_START) reload()
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     val splashScreen = installSplashScreen()
@@ -55,6 +60,12 @@ open class NitroActivity : FragmentActivity() {
   }
 
   private fun reload() {
+    // Fragments can't change once the Activity has saved its state, so a reload in the background waits for its next start.
+    if (supportFragmentManager.isStateSaved) {
+      lifecycle.addObserver(reloadOnStart)
+      return
+    }
+    lifecycle.removeObserver(reloadOnStart)
     session.runtime?.setActive(false)
     for (fragment in supportFragmentManager.fragments) {
       val transaction = supportFragmentManager.beginTransaction()

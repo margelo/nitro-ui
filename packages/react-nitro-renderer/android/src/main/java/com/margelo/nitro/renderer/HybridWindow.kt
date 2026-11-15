@@ -2,6 +2,8 @@ package com.margelo.nitro.renderer
 
 import android.view.View
 import android.view.ViewGroup
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
 class HybridWindow
 private constructor(
@@ -9,6 +11,9 @@ private constructor(
   private val controller: HybridViewController,
 ) : HybridWindowSpec() {
   private var isSplashScreenHeld = false
+  private val showOnStart = LifecycleEventObserver { _, event ->
+    if (event == Lifecycle.Event.ON_START) makeKeyAndVisible()
+  }
 
   override val screen: HybridScreenSpec = HybridScreen()
 
@@ -44,6 +49,12 @@ private constructor(
   override fun makeKeyAndVisible() {
     if (controller.fragment.isAdded) return
     val activity = AndroidHost.activity
+    // Fragments can't change once the Activity has saved its state, so this waits for its next start.
+    if (activity.supportFragmentManager.isStateSaved) {
+      activity.lifecycle.addObserver(showOnStart)
+      return
+    }
+    activity.lifecycle.removeObserver(showOnStart)
     val container = activity.findViewById<android.view.ViewGroup>(android.R.id.content)
     check(container.childCount == 1) { "The Activity must contain the React Nitro root container." }
     val root = container.getChildAt(0)
