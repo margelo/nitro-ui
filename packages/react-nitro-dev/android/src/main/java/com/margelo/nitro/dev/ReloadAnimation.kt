@@ -268,6 +268,10 @@ private class ReloadSurface(
     val window = checkNotNull(dialog.window)
     window.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
     WindowCompat.setDecorFitsSystemWindows(window, false)
+    // The legacy translucent theme leaves the system bars opaque without this.
+    window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    window.statusBarColor = Color.TRANSPARENT
+    window.navigationBarColor = Color.TRANSPARENT
     window.setWindowAnimations(0)
     dialog.show()
   }
