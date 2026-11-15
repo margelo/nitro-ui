@@ -10,14 +10,12 @@ import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
-import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.opengl.EGL14
 import android.opengl.EGLConfig
@@ -28,6 +26,7 @@ import android.opengl.GLUtils
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
+import android.os.Looper
 import android.view.Choreographer
 import android.view.RoundedCorner
 import android.view.Surface
@@ -35,7 +34,6 @@ import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -72,10 +70,8 @@ internal object ReloadAnimation {
   private var finishing = false
   private var container: View? = null
   private var decor: View? = null
-  private var decorBackground: Drawable? = null
   private var snapshot: Drawable? = null
   private var surface: ReloadSurface? = null
-  private var label: LabelDrawable? = null
   private var glow: GlowDrawable? = null
 
   fun show(mode: ReloadMode) {
@@ -108,19 +104,11 @@ internal object ReloadAnimation {
       snapshot.setBounds(0, 0, container.width, container.height)
       container.overlay.add(snapshot)
       this.snapshot = snapshot
-      decorBackground = decor.background
-      decor.background = ColorDrawable(Color.BLACK)
       val location = IntArray(2)
       container.getLocationInWindow(location)
-      val surfaceLabel = LabelDrawable(style)
-      surfaceLabel.setBounds(0, 0, decor.width, decor.height)
-      surface = ReloadSurface(activity, bitmap, location[0].toFloat(), location[1].toFloat(), radius, surfaceLabel)
-      // The live app takes over from the surface for the exit, with this copy of the label.
       val label = LabelDrawable(style)
       label.setBounds(0, 0, decor.width, decor.height)
-      label.alpha = 0
-      decor.overlay.add(label)
-      this.label = label
+      surface = ReloadSurface(activity, bitmap, location[0].toFloat(), location[1].toFloat(), radius, label)
       return
     }
 
@@ -168,29 +156,14 @@ internal object ReloadAnimation {
     val shown = generation
     if (mode == ReloadMode.RELOAD) {
       val container = checkNotNull(container)
-      // Wait for the new app's first frame, then swap the surface for the live app at the surface's scale.
+      // Wait for the new app's first frame, then grow a snapshot of it back to full size.
       container.doOnPreDraw {
         if (generation != shown) return@doOnPreDraw
-        val surface = checkNotNull(surface)
         snapshot?.let(container.overlay::remove)
         snapshot = null
-        val radius = surface.radius
-        container.outlineProvider = object : ViewOutlineProvider() {
-          override fun getOutline(view: View, outline: Outline) {
-            outline.setRoundRect(0, 0, view.width, view.height, radius)
-          }
+        checkNotNull(surface).exit(container.drawToBitmap()) {
+          if (generation == shown) cancel()
         }
-        container.clipToOutline = true
-        val progress = surface.progress
-        setReloadProgress(progress)
-        // Close the surface once this frame, which shows the live app, is on screen.
-        container.postOnAnimation {
-          if (this.surface === surface) {
-            surface.close()
-            this.surface = null
-          }
-        }
-        exit(shown, progress) { setReloadProgress(it) }
       }
       container.invalidate()
     } else {
@@ -218,14 +191,6 @@ internal object ReloadAnimation {
     exit.start()
   }
 
-  private fun setReloadProgress(progress: Float) {
-    val container = checkNotNull(container)
-    val scale = 1 - (1 - SCALE) * progress
-    container.scaleX = scale
-    container.scaleY = scale
-    label?.alpha = (255 * progress).toInt()
-  }
-
   fun cancel() {
     remove()
     isReloading = false
@@ -241,23 +206,15 @@ internal object ReloadAnimation {
     surface = null
     val container = container
     if (container != null) {
-      container.scaleX = 1f
-      container.scaleY = 1f
-      container.clipToOutline = false
-      container.outlineProvider = ViewOutlineProvider.BACKGROUND
       snapshot?.let(container.overlay::remove)
     }
     val decor = decor
     if (decor != null) {
-      label?.let(decor.overlay::remove)
       glow?.let(decor.overlay::remove)
-      if (mode == ReloadMode.RELOAD) decor.background = decorBackground
     }
     this.container = null
     this.decor = null
-    decorBackground = null
     snapshot = null
-    label = null
     glow = null
     mode = null
     hideRequested = false
@@ -278,20 +235,26 @@ private class ReloadSurface(
   private val snapshot: Bitmap,
   private val left: Float,
   private val top: Float,
-  val radius: Float,
+  private val radius: Float,
   private val label: LabelDrawable,
 ) : SurfaceHolder.Callback, Choreographer.FrameCallback {
   private val thread = HandlerThread("ReloadAnimation")
   private val handler: Handler
+  private val main = Handler(Looper.getMainLooper())
   private val dialog: Dialog
   private val interpolator = DecelerateInterpolator(1.5f)
+  private val exitInterpolator = AccelerateDecelerateInterpolator()
   // Only the render thread uses these.
   private var renderer: ReloadRenderer? = null
   private var start = -1L
+  /** How far the app has shrunk, from 0 to 1. */
+  private var progress = 0f
+  private var exit: Exit? = null
 
-  /** How far the app has shrunk, from 0 to 1. The render thread writes it and the main thread reads it. */
-  @Volatile var progress = 0f
-    private set
+  private class Exit(val snapshot: Bitmap, val onEnd: () -> Unit) {
+    var from = 0f
+    var start = -1L
+  }
 
   init {
     thread.start()
@@ -312,8 +275,25 @@ private class ReloadSurface(
   override fun surfaceCreated(holder: SurfaceHolder) {
     handler.post {
       renderer = ReloadRenderer(holder.surface, snapshot, left, top, radius, label)
-      Choreographer.getInstance().postFrameCallback(this)
+      // The new app can be ready before the dialog's surface exists.
+      if (exit != null) startExit() else Choreographer.getInstance().postFrameCallback(this)
     }
+  }
+
+  /** Replaces the old app's snapshot with the new app's and grows it back to full size, then calls onEnd on the main thread. */
+  fun exit(snapshot: Bitmap, onEnd: () -> Unit) {
+    handler.post {
+      exit = Exit(snapshot, onEnd)
+      if (renderer != null) startExit()
+    }
+  }
+
+  private fun startExit() {
+    val exit = checkNotNull(exit)
+    exit.from = progress
+    checkNotNull(renderer).replaceSnapshot(exit.snapshot)
+    Choreographer.getInstance().removeFrameCallback(this)
+    Choreographer.getInstance().postFrameCallback(this)
   }
 
   override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
@@ -331,6 +311,15 @@ private class ReloadSurface(
   }
 
   override fun doFrame(frameTimeNanos: Long) {
+    val exit = exit
+    if (exit != null) {
+      if (exit.start < 0) exit.start = frameTimeNanos
+      val linear = min(1f, (frameTimeNanos - exit.start) / 300_000_000f)
+      checkNotNull(renderer).draw(exit.from * (1 - exitInterpolator.getInterpolation(linear)))
+      // The last frame shows the new app at full size, so closing the surface reveals the same picture.
+      if (linear < 1f) Choreographer.getInstance().postFrameCallback(this) else main.post(exit.onEnd)
+      return
+    }
     if (start < 0) start = frameTimeNanos
     val linear = min(1f, (frameTimeNanos - start) / 350_000_000f)
     val progress = interpolator.getInterpolation(linear)
@@ -352,7 +341,7 @@ private class ReloadRenderer(
   snapshot: Bitmap,
   private val left: Float,
   private val top: Float,
-  radius: Float,
+  private val radius: Float,
   label: LabelDrawable,
 ) {
   private val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
@@ -361,9 +350,9 @@ private class ReloadRenderer(
   private val position: Int
   private val textureCoordinate: Int
   private val opacity: Int
-  private val snapshotTexture: Int
-  private val snapshotWidth = snapshot.width.toFloat()
-  private val snapshotHeight = snapshot.height.toFloat()
+  private var snapshotTexture: Int
+  private var snapshotWidth = snapshot.width.toFloat()
+  private var snapshotHeight = snapshot.height.toFloat()
   private val labelTexture: Int
   private val labelWidth = label.bounds.width().toFloat()
   private val labelTop = floor(label.lineTop)
@@ -417,6 +406,15 @@ private class ReloadRenderer(
     canvas.translate(0f, -labelTop)
     label.draw(canvas)
     labelTexture = createTexture(line)
+  }
+
+  /** Draws this snapshot from now on, and frees it. */
+  fun replaceSnapshot(snapshot: Bitmap) {
+    GLES20.glDeleteTextures(1, intArrayOf(snapshotTexture), 0)
+    snapshotWidth = snapshot.width.toFloat()
+    snapshotHeight = snapshot.height.toFloat()
+    snapshotTexture = createTexture(rounded(snapshot, radius))
+    snapshot.recycle()
   }
 
   fun draw(progress: Float) {
