@@ -1,6 +1,6 @@
 import { stdin } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
-import { openAndroid } from './android/open'
+import { buildAndOpenAndroid } from './android/open'
 import { buildIOS, lastIOSBuild } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
 import { devServerURL } from './config'
@@ -58,7 +58,7 @@ export function startTerminal(entry: string, actions: { reload(): void; toggleDe
         await installIOS(build, controller.signal)
         await openIOS(build, controller.signal)
       } else if (text === 'I') await openIOS(await lastIOSBuild(entry, controller.signal), controller.signal)
-      else await openAndroid(entry, controller.signal)
+      else await buildAndOpenAndroid(entry, controller.signal)
     } catch (error) {
       if (controller.signal.aborted === false) console.error(error)
     } finally {
