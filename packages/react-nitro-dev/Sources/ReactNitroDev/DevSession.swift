@@ -63,7 +63,7 @@ public final class DevSession {
           _ = try next.runJavaScript(fromFileURL: client, sourceURL: base.appendingPathComponent("client.js"))
         } catch {
           DevBundleLoader.discard(load)
-          DevErrors.showLoadError(error.localizedDescription, title: "Dev Client Error")
+          ErrorSheet.shared.showLoadError(error.localizedDescription, title: "Dev Client Error")
           showLauncher(onAppLoaded: onAppLoaded ?? {})
           return
         }
@@ -80,7 +80,7 @@ public final class DevSession {
             onAppLoaded?()
           } catch {
             DevBundleLoader.discard(load)
-            DevErrors.show(error.localizedDescription, title: "Bundle Error")
+            ErrorSheet.shared.show(error.localizedDescription, title: "Bundle Error")
             return
           }
           do {
@@ -94,7 +94,7 @@ public final class DevSession {
         }
       } catch {
         guard Task.isCancelled == false, generation == self.loadGeneration else { return }
-        DevErrors.showLoadError(error.localizedDescription, title: "Dev Server Error")
+        ErrorSheet.shared.showLoadError(error.localizedDescription, title: "Dev Server Error")
         showLauncher(onAppLoaded: onAppLoaded ?? {})
       }
     }

@@ -14,7 +14,7 @@ enum ErrorEditor {
         let (_, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 204 else { throw URLError(.badServerResponse) }
       } catch {
-        DevErrors.show("Could not open the editor: \(error.localizedDescription)")
+        ErrorSheet.shared.show("Could not open the editor: \(error.localizedDescription)", title: "Error")
       }
     }
   }

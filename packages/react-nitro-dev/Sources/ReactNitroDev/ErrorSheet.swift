@@ -11,6 +11,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   private weak var appWindow: UIWindow?
   private var sheetRequested = false
   var serverURL: URL?
+  var onReload: (() -> Void)?
   private var requests: [UUID: Task<Void, Never>] = [:]
 
   private override init() {
@@ -22,6 +23,8 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   }
 
   func show(_ message: String, title: String) {
+    // A report during loading would otherwise wait behind the loading view.
+    ReloadAnimation.shared.hide()
     let id = content.append(message, title: title)
     updateNotification()
     symbolicate(id, message)
@@ -34,6 +37,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
   }
 
   func showBuildError(_ message: String, title: String) {
+    ReloadAnimation.shared.hide()
     let id = content.showBuildError(message, title: title)
     updateNotification()
     updateSheetMode()

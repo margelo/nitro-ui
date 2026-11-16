@@ -3,7 +3,7 @@ import UIKit
 
 extension UIViewController {
   @objc func reactNitroDevReload() {
-    DevErrors.onReload?()
+    ErrorSheet.shared.onReload?()
   }
 }
 #endif

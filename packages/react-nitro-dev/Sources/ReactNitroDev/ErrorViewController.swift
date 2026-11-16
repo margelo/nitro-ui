@@ -346,7 +346,7 @@ final class ErrorViewController: UIViewController {
   }
 
   @objc private func reload() {
-    DevErrors.onReload?()
+    ErrorSheet.shared.onReload?()
   }
 
   @objc private func dismissErrors() {

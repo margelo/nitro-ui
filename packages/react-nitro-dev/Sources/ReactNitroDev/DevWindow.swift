@@ -14,7 +14,7 @@ final class DevWindow: UIWindow {
   }
 
   @objc private func reload() {
-    DevErrors.onReload?()
+    ErrorSheet.shared.onReload?()
   }
 
   @objc private func toggleDevMenu() {

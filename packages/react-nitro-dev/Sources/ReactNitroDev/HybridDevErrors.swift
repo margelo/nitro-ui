@@ -6,7 +6,7 @@ final class HybridDevErrors: HybridDevErrorsSpec {
   static func setOnReload(onReload: (any Callback<(), Void>)?) throws {
     MainActor.assumeIsolated {
       #if DEBUG
-      DevErrors.onReload = onReload.map { callback in { callback.callAndForget(()) } }
+      ErrorSheet.shared.onReload = onReload.map { callback in { callback.callAndForget(()) } }
       if onReload != nil { DevShortcuts.shared.install() }
       #endif
     }
@@ -25,25 +25,33 @@ final class HybridDevErrors: HybridDevErrorsSpec {
 
   static func show(message: String, title: String) throws {
     MainActor.assumeIsolated {
-      DevErrors.show(message, title: title)
+      #if DEBUG
+      ErrorSheet.shared.show(message, title: title)
+      #endif
     }
   }
 
   static func hide() throws {
     MainActor.assumeIsolated {
-      DevErrors.hide()
+      #if DEBUG
+      ErrorSheet.shared.hide()
+      #endif
     }
   }
 
   static func showBuildError(title: String, message: String) throws {
     MainActor.assumeIsolated {
-      DevErrors.showBuildError(message, title: title)
+      #if DEBUG
+      ErrorSheet.shared.showBuildError(message, title: title)
+      #endif
     }
   }
 
   static func hideBuildError() throws {
     MainActor.assumeIsolated {
-      DevErrors.hideBuildError()
+      #if DEBUG
+      ErrorSheet.shared.hideBuildError()
+      #endif
     }
   }
 }

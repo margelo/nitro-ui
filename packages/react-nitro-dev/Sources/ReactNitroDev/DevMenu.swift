@@ -25,7 +25,7 @@ final class DevMenu: NSObject, UISheetPresentationControllerDelegate {
       serverURL: session.serverURL, fromCache: session.fromCache, isConnected: isConnected,
       onReload: { [weak self] in
         self?.hide()
-        DevErrors.onReload?()
+        ErrorSheet.shared.onReload?()
       },
       onSwitchServer: { [weak self] in
         guard let self else { return }

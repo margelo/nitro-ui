@@ -33,7 +33,7 @@ public enum DevLauncher {
   }
 
   public static func showBuildError(_ message: String, title: String) {
-    DevErrors.showBuildError(message, title: title)
+    ErrorSheet.shared.showBuildError(message, title: title)
   }
 
   public static func prepareSession(serverURL: String, fromCache: Bool) {
