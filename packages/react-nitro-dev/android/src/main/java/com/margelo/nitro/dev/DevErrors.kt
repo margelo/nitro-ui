@@ -7,6 +7,11 @@ object DevErrors {
     ErrorSheet.show(message, title)
   }
 
+  fun showLoadError(message: String, title: String) {
+    ReloadAnimation.hide()
+    ErrorSheet.showLoadError(message, title)
+  }
+
   fun showBuildError(message: String, title: String) {
     ReloadAnimation.hide()
     ErrorSheet.showBuildError(message, title)

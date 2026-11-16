@@ -71,6 +71,12 @@ internal object ErrorSheet : ErrorSheetView.Actions, ActivityAttachment {
     symbolicate(reports[selectedIndex].id, message)
   }
 
+  /** Opens the sheet right away, since the launcher hides the badge. */
+  fun showLoadError(message: String, title: String) {
+    show(message, title)
+    open()
+  }
+
   fun showBuildError(message: String, title: String) {
     val existing = buildError
     val report = if (existing != null && existing.message == message && existing.title == title) {
