@@ -25,8 +25,9 @@ internal object DevServerStart {
         // A reload or a recreated Activity starts its own load.
         if (activity.isDestroyed || generation != loadGeneration) return@runOnUiThread
         result.fold({ load -> runScripts(activity, load) }) { error ->
-          DevErrors.show(error.toString(), "Dev Server Error")
+          // The launcher opens first so the error sheet shows on top of it.
           start(activity)
+          DevErrors.showLoadError(error.toString(), "Dev Server Error")
         }
       }
     }
@@ -39,8 +40,9 @@ internal object DevServerStart {
     try {
       runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
     } catch (error: CppException) {
-      DevErrors.show(checkNotNull(error.message), "Dev Client Error")
+      // The launcher opens first so the error sheet shows on top of it.
       start(activity)
+      DevErrors.showLoadError(checkNotNull(error.message), "Dev Client Error")
       return
     }
     when (load) {
