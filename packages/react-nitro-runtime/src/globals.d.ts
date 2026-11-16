@@ -54,6 +54,3 @@ declare global {
     enqueueJob(callback: () => void): void
   }
 }
-
-/** Calls the listener with each `console.warn` and `console.error` message. Returns a function that removes the listener. */
-export declare function addConsoleListener(listener: (level: 'warn' | 'error', message: string, stack: string) => void): () => void

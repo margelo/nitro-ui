@@ -1,4 +1,4 @@
-import { addConsoleListener } from 'react-nitro-runtime'
+import { addConsoleListener } from 'react-nitro-runtime/internal'
 import { DevErrors } from 'react-nitro-dev'
 
 /** Shows console warnings and errors in the app. */

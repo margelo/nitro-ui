@@ -27,6 +27,7 @@
       "types": "./src/globals.d.ts",
       "default": "./src/index.ts"
     },
+    "./internal": "./src/internal.ts",
     "./package.json": "./package.json"
   }
 }
