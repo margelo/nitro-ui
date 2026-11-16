@@ -63,6 +63,12 @@ namespace margelo::nitro::renderer {
     return __result;
   }
 
+  jboolean JHybridImageFactorySpec::hasResource(const jni::local_ref<jni::JString>& name) {
+    static const auto __method = JHybridImageFactorySpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean(jni::alias_ref<jni::JString> /* name */)>("hasResource_cxx");
+    auto __result = __method(JHybridImageFactorySpec::JavaPart::javaClassStatic(), name);
+    return __result;
+  }
+
   jni::local_ref<JHybridImageSpecJavaPart> JHybridImageFactorySpec::loadFromSymbol(const jni::local_ref<jni::JString>& symbolName) {
     static const auto __method = JHybridImageFactorySpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridImageSpecJavaPart>(jni::alias_ref<jni::JString> /* symbolName */)>("loadFromSymbol_cxx");
     auto __result = __method(JHybridImageFactorySpec::JavaPart::javaClassStatic(), symbolName);
@@ -101,6 +107,7 @@ namespace margelo::nitro::renderer {
       clazz.registerStaticHybridMethod("loadFromFileAsync", &JHybridImageFactorySpec::loadFromFileAsync);
       clazz.registerStaticHybridMethod("loadFromResources", &JHybridImageFactorySpec::loadFromResources);
       clazz.registerStaticHybridMethod("loadFromResourcesAsync", &JHybridImageFactorySpec::loadFromResourcesAsync);
+      clazz.registerStaticHybridMethod("hasResource", &JHybridImageFactorySpec::hasResource);
       clazz.registerStaticHybridMethod("loadFromSymbol", &JHybridImageFactorySpec::loadFromSymbol);
       clazz.registerStaticHybridMethod("loadFromRawPixelData", &JHybridImageFactorySpec::loadFromRawPixelData);
       clazz.registerStaticHybridMethod("loadFromRawPixelDataAsync", &JHybridImageFactorySpec::loadFromRawPixelDataAsync);

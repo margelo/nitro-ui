@@ -3,7 +3,9 @@ import { ImageFactory, ImageLoader } from 'react-nitro-renderer/hybrids'
 import assetName from 'nitro:asset-name'
 
 const load = async () => {
-  const url = `${DevBundles.getServerURL()}/assets/${assetName}`
+  // Names hash the image's contents, so a copy in the app build is never stale.
+  if (ImageFactory.hasResource(assetName)) return ImageFactory.loadFromResourcesAsync(assetName)
+  const url =`${DevBundles.getServerURL()}/assets/${assetName}`
   const response = await fetch(url)
   if (response.ok === false) {
     const message = await response.text()

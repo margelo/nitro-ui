@@ -88,6 +88,7 @@ namespace margelo::nitro::renderer {
     static jni::local_ref<JTypedPromise<jni::local_ref<JHybridImageSpecJavaPart>>> loadFromFileAsync(const jni::local_ref<jni::JString>& filePath);
     static jni::local_ref<JHybridImageSpecJavaPart> loadFromResources(const jni::local_ref<jni::JString>& name);
     static jni::local_ref<JTypedPromise<jni::local_ref<JHybridImageSpecJavaPart>>> loadFromResourcesAsync(const jni::local_ref<jni::JString>& name);
+    static jboolean hasResource(const jni::local_ref<jni::JString>& name);
     static jni::local_ref<JHybridImageSpecJavaPart> loadFromSymbol(const jni::local_ref<jni::JString>& symbolName);
     static jni::local_ref<JHybridImageSpecJavaPart> loadFromRawPixelData(const jni::local_ref<JRawPixelData>& data, const jni::local_ref<JOptional<jni::JBoolean>>& allowGpu);
     static jni::local_ref<JTypedPromise<jni::local_ref<JHybridImageSpecJavaPart>>> loadFromRawPixelDataAsync(const jni::local_ref<JRawPixelData>& data, const jni::local_ref<JOptional<jni::JBoolean>>& allowGpu);

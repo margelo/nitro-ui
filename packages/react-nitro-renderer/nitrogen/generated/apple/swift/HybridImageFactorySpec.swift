@@ -28,6 +28,7 @@ public protocol HybridImageFactorySpec_protocol: HybridImageFactorySpec_base, Hy
   static func loadFromFileAsync(filePath: String) throws -> any Promise<(any HybridImageSpec)>
   static func loadFromResources(name: String) throws -> (any HybridImageSpec)
   static func loadFromResourcesAsync(name: String) throws -> any Promise<(any HybridImageSpec)>
+  static func hasResource(name: String) throws -> Bool
   static func loadFromSymbol(symbolName: String) throws -> (any HybridImageSpec)
   static func loadFromRawPixelData(data: RawPixelData, allowGpu: Bool?) throws -> (any HybridImageSpec)
   static func loadFromRawPixelDataAsync(data: RawPixelData, allowGpu: Bool?) throws -> any Promise<(any HybridImageSpec)>

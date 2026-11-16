@@ -325,6 +325,7 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std::shared_ptr<HybridObject>& value);
+  using Result_bool = Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_& value) {
@@ -409,7 +410,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___ReactNitroRenderer__TextInputChange(const Callback_void___ReactNitroRenderer__TextInputChange& callback, const void* NON_NULL param0);
   Callback_void___ReactNitroRenderer__TextInputChange create_Callback_void___ReactNitroRenderer__TextInputChange(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
-  using Result_bool = Result<bool, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridViewControllerSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridViewControllerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_& value) {

@@ -188,6 +188,15 @@ public final class HybridImageFactorySpec_cxx {
     }
   }
 
+  public class func hasResource(name: String) -> bridge.Result_bool {
+    do {
+      let value = try HybridImageFactory.hasResource(name: name)
+      return bridge.Result_bool.withValue(value)
+    } catch {
+      return bridge.Result_bool.withError(error.toCpp())
+    }
+  }
+
   public class func loadFromSymbol(symbolName: String) -> bridge.Result_void_ {
     do {
       let value = try HybridImageFactory.loadFromSymbol(symbolName: symbolName)
