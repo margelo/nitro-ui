@@ -87,7 +87,7 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
         let (data, response) = try await URLSession.shared.data(for: request)
         guard (response as? HTTPURLResponse)?.statusCode == 200, Task.isCancelled == false else { return }
         let result = try JSONDecoder().decode(ErrorSymbolication.self, from: data)
-        content.symbolicate(id, result: result)
+        self?.content.symbolicate(id, result: result)
       } catch {
         // The original error stays visible when the dev server is unavailable.
       }
