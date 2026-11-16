@@ -3,10 +3,6 @@ import * as Refresh from 'react-refresh/runtime'
 export { performReactRefresh } from 'react-refresh/runtime'
 export type RefreshBoundary = Map<string, Refresh.Family | void>
 
-declare global {
-  var __reactRefresh: typeof Refresh
-}
-
 // Install the Refresh hook before the renderer registers itself.
 Refresh.injectIntoGlobalHook(globalThis)
 globalThis.__reactRefresh = Refresh

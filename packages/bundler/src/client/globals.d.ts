@@ -1,3 +1,4 @@
+import type * as Refresh from 'react-refresh/runtime'
 import type { DevRuntime } from 'rolldown/experimental/runtime'
 
 /** Receives the new exports of an accepted module. */
@@ -20,4 +21,5 @@ declare global {
   }
 
   var __rolldown_runtime__: DevRuntime
+  var __reactRefresh: typeof Refresh
 }
