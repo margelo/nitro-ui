@@ -14,6 +14,7 @@ public enum DevErrors {
 
   static func showLoadError(_ message: String, title: String) {
     #if DEBUG
+    ReloadAnimation.shared.hide()
     ErrorSheet.shared.showLoadError(message, title: title)
     #endif
   }
