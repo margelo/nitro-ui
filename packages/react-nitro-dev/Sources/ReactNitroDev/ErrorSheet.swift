@@ -30,6 +30,12 @@ final class ErrorSheet: NSObject, UISheetPresentationControllerDelegate {
     symbolicate(id, message)
   }
 
+  /// Opens the sheet right away, since the launcher hides the badge.
+  func showLoadError(_ message: String, title: String) {
+    show(message, title: title)
+    open()
+  }
+
   func showBuildError(_ message: String, title: String) {
     let id = content.showBuildError(message, title: title)
     updateNotification()

@@ -11,6 +11,12 @@ public enum DevErrors {
     #endif
   }
 
+  static func showLoadError(_ message: String, title: String) {
+    #if DEBUG
+    ErrorSheet.shared.showLoadError(message, title: title)
+    #endif
+  }
+
   static func showBuildError(_ message: String, title: String) {
     #if DEBUG
     ErrorSheet.shared.showBuildError(message, title: title)
