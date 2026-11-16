@@ -3,7 +3,7 @@ package com.margelo.nitro.dev
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callAndForget
 
-// Nitro calls these synchronous methods on the runtime's main thread.
+// JSRuntime runs JavaScript on the main thread, so Nitro calls these synchronous methods there.
 class HybridDevBundles : HybridDevBundlesSpec() {
   companion object : HybridDevBundlesSpec.Companion {
     override fun getServerURL(): String = checkNotNull(DevSession.serverURL) { "No Debug server is selected." }
