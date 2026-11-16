@@ -22,4 +22,5 @@ declare global {
 
   var __rolldown_runtime__: DevRuntime
   var __reactRefresh: typeof Refresh
+  var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }

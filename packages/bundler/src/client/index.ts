@@ -6,10 +6,6 @@ import type { Connected, Update } from '../protocol'
 import { installErrors } from './errors'
 import { createHMR } from './hmr'
 
-declare global {
-  var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
-}
-
 const loadingView = DevLoadingView
 const bundles = DevBundles
 const toast = DevToast
