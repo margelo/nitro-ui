@@ -21,10 +21,6 @@ class HotContext implements Hot {
   }
 }
 
-declare global {
-  var __rolldown_runtime__: DevRuntime
-}
-
 export function createHMR(clientId: string) {
   const runtime = new DevRuntime(clientId)
   const contexts = new Map<string, HotContext>()

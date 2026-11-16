@@ -1,3 +1,5 @@
+import type { DevRuntime } from 'rolldown/experimental/runtime'
+
 /** Receives the new exports of an accepted module. */
 export type AcceptCallback = (exports: Record<string, unknown>) => void
 
@@ -16,4 +18,6 @@ declare global {
     /** Only set in bundles from the dev server. */
     hot?: Hot
   }
+
+  var __rolldown_runtime__: DevRuntime
 }
