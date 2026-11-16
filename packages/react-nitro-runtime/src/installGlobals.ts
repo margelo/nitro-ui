@@ -6,7 +6,7 @@ import { formatConsoleArguments } from './formatConsoleArguments'
 type ConsoleLevel = 'warn' | 'error'
 const consoleListeners = new Set<(level: ConsoleLevel, message: string, stack: string) => void>()
 
-export function addConsoleListener(listener: (level: ConsoleLevel, message: string, stack: string) => void) {
+export function addConsoleWarningAndErrorListener(listener: (level: ConsoleLevel, message: string, stack: string) => void) {
   consoleListeners.add(listener)
   return () => { consoleListeners.delete(listener) }
 }
