@@ -1,5 +1,6 @@
 import { stdin } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
+import { buildIOS } from './ios/build'
 import { openIOS } from './ios/open'
 
 const devServerURL = 'http://localhost:8081'
@@ -48,7 +49,7 @@ export function startTerminal(entry: string, reload: () => void, close: () => Pr
     if (text !== 'i' || building === true) return
     building = true
     try {
-      await openIOS(entry, controller.signal)
+      await openIOS(await buildIOS(entry, controller.signal), controller.signal)
     } catch (error) {
       if (controller.signal.aborted === false) console.error(error)
     } finally {
