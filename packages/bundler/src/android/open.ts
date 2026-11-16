@@ -7,7 +7,16 @@ import { run } from '../run'
 
 let session: AbortController | undefined
 
-export async function buildAndOpenAndroid(entry: string, signal: AbortSignal) {
+export function buildAndOpenAndroid(entry: string, signal: AbortSignal) {
+  return startAndroid(entry, signal, true)
+}
+
+/** Launches the installed app without building or reinstalling it. */
+export function openAndroid(entry: string, signal: AbortSignal) {
+  return startAndroid(entry, signal, false)
+}
+
+async function startAndroid(entry: string, signal: AbortSignal, build: boolean) {
   const adb = Bun.which('adb')
   if (adb == null) throw new Error('Add the Android SDK platform-tools directory to PATH so the dev server can run adb.')
   // After its header, `adb devices` prints one "<serial>\t<state>" line per device.
@@ -22,9 +31,11 @@ export async function buildAndOpenAndroid(entry: string, signal: AbortSignal) {
   const model = (await run([adb, '-s', serial, 'shell', 'getprop', 'ro.product.model'], { signal })).trim()
 
   const root = dirname(dirname(resolve(entry)))
-  console.log(`Building for ${model}…`)
+  console.log(build ? `Building for ${model}…` : `Opening on ${model}…`)
   // The CLI's Android build installs and opens the app.
-  await run([join(root, 'node_modules', '.bin', 'react-nitro'), 'android', '--device', serial], { signal, cwd: root })
+  const command = [join(root, 'node_modules', '.bin', 'react-nitro'), 'android', '--device', serial]
+  if (build === false) command.push('--launch-only')
+  await run(command, { signal, cwd: root })
   startAndroidLogs(adb, serial, signal)
   console.log('Android app running.')
 }
