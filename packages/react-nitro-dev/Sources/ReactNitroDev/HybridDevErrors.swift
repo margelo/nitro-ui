@@ -1,7 +1,7 @@
 import Foundation
 import NitroModules
 
-// Nitro calls these synchronous methods on the runtime's main thread.
+// JSRuntime runs JavaScript on the main thread, so Nitro calls these synchronous methods there.
 final class HybridDevErrors: HybridDevErrorsSpec {
   static func setOnReload(onReload: (any Callback<(), Void>)?) throws {
     MainActor.assumeIsolated {

@@ -1,6 +1,6 @@
 import NitroModules
 
-// Nitro calls these synchronous methods on the runtime's main thread.
+// JSRuntime runs JavaScript on the main thread, so Nitro calls these synchronous methods there.
 final class HybridDevBundles: HybridDevBundlesSpec {
   static func getServerURL() throws -> String {
     try MainActor.assumeIsolated {
