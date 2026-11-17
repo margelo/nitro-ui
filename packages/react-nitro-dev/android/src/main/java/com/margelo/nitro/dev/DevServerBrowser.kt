@@ -3,6 +3,7 @@ package com.margelo.nitro.dev
 import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
+import android.net.wifi.WifiManager
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -14,6 +15,10 @@ internal class DevServerBrowser(context: Context, private val onChange: (List<Se
   class Server(val name: String, val url: String)
 
   private val nsd = context.getSystemService(NsdManager::class.java)
+  // Android 12 and below, and Android 13 without T extensions 7, drop mDNS packets on Wi-Fi without this lock.
+  private val multicastLock = context.getSystemService(WifiManager::class.java).createMulticastLock("ReactNitroDev").apply {
+    setReferenceCounted(false)
+  }
   private val main = Handler(Looper.getMainLooper())
   // NsdManager calls back on its own thread, so these change only on the main thread.
   private val servers = mutableMapOf<String, Server>()
@@ -29,7 +34,10 @@ internal class DevServerBrowser(context: Context, private val onChange: (List<Se
     override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
       Log.w(LOG_TAG, "Could not look for dev servers (NsdManager error $errorCode).")
       // NsdManager has already dropped the listener, so stop() must not pass it back.
-      main.post { browsing = false }
+      main.post {
+        browsing = false
+        multicastLock.release()
+      }
     }
 
     override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
@@ -52,6 +60,7 @@ internal class DevServerBrowser(context: Context, private val onChange: (List<Se
 
   fun start() {
     browsing = true
+    multicastLock.acquire()
     nsd.discoverServices("_reactnitro._tcp", NsdManager.PROTOCOL_DNS_SD, discovery)
   }
 
@@ -59,6 +68,7 @@ internal class DevServerBrowser(context: Context, private val onChange: (List<Se
     if (browsing == false) return
     browsing = false
     pending.clear()
+    multicastLock.release()
     nsd.stopServiceDiscovery(discovery)
   }
 
