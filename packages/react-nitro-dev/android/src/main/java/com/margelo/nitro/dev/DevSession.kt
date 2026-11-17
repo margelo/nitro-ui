@@ -112,8 +112,8 @@ object DevSession {
   }
 
   // The errors that mean the server can't be reached. `adb reverse` without a server closes the connection
-  // right away, which HttpURLConnection reports as an EOFException.
+  // right away, which HttpURLConnection reports as an IOException caused by an EOFException.
   private fun isUnreachable(error: IOException): Boolean =
     error is ConnectException || error is SocketTimeoutException || error is UnknownHostException ||
-      error is NoRouteToHostException || error is EOFException
+      error is NoRouteToHostException || error.cause is EOFException
 }
