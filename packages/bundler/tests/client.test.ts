@@ -235,6 +235,34 @@ test('opens the server list from the menu and clears actions before restarting',
   expect(app.ui.menuConnected).toBe(false)
 })
 
+test('holds the current server while the user picks another one and catches up on close', () => {
+  const app = launch()
+  const socket = app.sockets[0]!
+  socket.connect()
+  app.ui.onSwitchServer!()
+  socket.receive({ type: 'BuildError', title: 'Build Error', message: 'Failed to build' })
+  socket.receive({ type: 'FullReload' })
+
+  expect(app.ui.launcherOpen).toBe(true)
+  expect(app.ui.buildError).toBeUndefined()
+  expect(app.ui.reloads).toBe(0)
+  app.closeLauncher()
+  expect(app.ui.reloads).toBe(1)
+})
+
+test('drops the held messages when the user picks another server', () => {
+  const app = launch()
+  const socket = app.sockets[0]!
+  socket.connect()
+  app.ui.onSwitchServer!()
+  socket.receive({ type: 'BuildError', title: 'Build Error', message: 'Failed to build' })
+  app.open('http://localhost:8082', false)
+
+  expect(app.ui.buildError).toBeUndefined()
+  expect(app.ui.reloads).toBe(1)
+  expect(app.ui.pendingServer).toEqual({ url: 'http://localhost:8082', saved: false })
+})
+
 test('updates the open menu on disconnect and closes it before a reconnect reload', () => {
   const app = launch()
   app.sockets[0]!.connect()

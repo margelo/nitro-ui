@@ -19,6 +19,9 @@ let rendering = true
 let disconnectedShown = false
 let connected = false
 let launcherOpen = false
+// The current server's messages wait while the user picks another server, so they can't cover or close the picker.
+let switchingServer = false
+let resumeServer: () => void
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const disposeErrors = installErrors(serverURL)
@@ -70,6 +73,8 @@ function showLauncher() {
   disconnectedShown = false
   bundles.showLauncher(open, bundles.hasAppBundle() ? () => {
     launcherOpen = false
+    switchingServer = false
+    resumeServer()
     showDisconnected()
   } : undefined)
 }
@@ -83,7 +88,9 @@ function connect(reconnecting = false) {
   reconnectTimer = undefined
   const socket = new WebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr`)
   let active = true
+  const held: (Update | Connected)[] = []
   disconnectServer = disconnect
+  resumeServer = resume
   const listeners = [
     socket.addOnMessageReceivedListener((data) => {
       try { receive(data) } catch (error) { console.error(error) }
@@ -116,6 +123,11 @@ function connect(reconnecting = false) {
     if (typeof data !== 'string') throw new Error('Expected a text dev server update.')
     const update: Update | Connected | DevMenuCommand = JSON.parse(data)
     if (update.type === 'ToggleDevMenu') return menu.toggle()
+    if (switchingServer) return void held.push(update)
+    deliver(update)
+  }
+
+  function deliver(update: Update | Connected) {
     if (update.type === 'Connected') {
       connected = true
       menu.setConnected(true)
@@ -149,6 +161,13 @@ function connect(reconnecting = false) {
     }
   }
 
+  function resume() {
+    for (const update of held.splice(0)) {
+      if (active === false || reloading) return
+      try { deliver(update) } catch (error) { console.error(error) }
+    }
+  }
+
   function disconnect() {
     active = false
     if (disconnectServer === disconnect) disconnectServer = undefined
@@ -166,6 +185,7 @@ function showDisconnected() {
 errors.setOnReload(reload)
 menu.setOnSwitchServer(() => {
   errors.hide()
+  switchingServer = true
   showLauncher()
 })
 connect()
