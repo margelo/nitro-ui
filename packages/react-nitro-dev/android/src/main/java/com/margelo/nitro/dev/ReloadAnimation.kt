@@ -41,6 +41,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.drawToBitmap
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.margelo.nitro.renderer.AndroidHost
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -73,6 +74,9 @@ internal object ReloadAnimation {
   private var snapshot: Drawable? = null
   private var surface: ReloadSurface? = null
   private var glow: GlowDrawable? = null
+  private var lifecycle: Lifecycle? = null
+  // The dialog belongs to the Activity, so it has to close before the Activity is destroyed, for example by a rotation.
+  private val cancelOnDestroy = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) cancel() }
 
   fun show(mode: ReloadMode) {
     hideRequested = false
@@ -90,6 +94,8 @@ internal object ReloadAnimation {
 
     isReloading = mode == ReloadMode.RELOAD
     this.mode = mode
+    activity.lifecycle.addObserver(cancelOnDestroy)
+    lifecycle = activity.lifecycle
     generation += 1
     val shown = generation
     val decor = activity.window.decorView
@@ -197,6 +203,8 @@ internal object ReloadAnimation {
   }
 
   private fun remove() {
+    lifecycle?.removeObserver(cancelOnDestroy)
+    lifecycle = null
     generation += 1
     animator?.cancel()
     animator = null
