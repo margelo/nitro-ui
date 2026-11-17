@@ -1,5 +1,7 @@
 package com.margelo.reactnitro.runtime
 
+import android.os.Handler
+import android.os.Looper
 import com.facebook.jni.CppException
 import com.margelo.nitro.dev.DevBundleLoad
 import com.margelo.nitro.dev.DevErrors
@@ -8,28 +10,43 @@ import com.margelo.nitro.renderer.HybridApplication
 
 /** Loads Debug JavaScript from the dev server. Release builds compile an empty copy, so they contain no dev tools. */
 internal object DevServerStart {
-  private var loadGeneration = 0
+  private val main = Handler(Looper.getMainLooper())
+  // The Activity the running download reports to. A recreated Activity takes over from the destroyed one.
+  private var waiting: NitroActivity? = null
+  // A download that finished while its Activity was being recreated.
+  private var finished: Result<DevBundleLoad>? = null
 
   fun start(activity: NitroActivity) {
-    loadGeneration += 1
+    val result = finished
+    if (result != null) {
+      finished = null
+      return open(activity, result)
+    }
+    if (waiting != null) {
+      waiting = activity
+      return
+    }
     DevSession.showLauncher(activity.cacheDir) { serverURL, useSavedBundle -> load(activity, serverURL, useSavedBundle) }
   }
 
   private fun load(activity: NitroActivity, serverURL: String, useSavedBundle: Boolean) {
-    loadGeneration += 1
-    val generation = loadGeneration
+    waiting = activity
     DevSession.hideLauncher()
     DevSession.downloads.execute {
       val result = runCatching { DevSession.load(serverURL, useSavedBundle) }
-      activity.runOnUiThread {
-        // A reload or a recreated Activity starts its own load.
-        if (activity.isDestroyed || generation != loadGeneration) return@runOnUiThread
-        result.fold({ load -> runScripts(activity, load) }) { error ->
-          // The launcher opens first so the error sheet shows on top of it.
-          start(activity)
-          DevErrors.showLoadError(error.toString(), "Dev Server Error")
-        }
+      main.post {
+        val current = checkNotNull(waiting)
+        waiting = null
+        if (current.isDestroyed) finished = result else open(current, result)
       }
+    }
+  }
+
+  private fun open(activity: NitroActivity, result: Result<DevBundleLoad>) {
+    result.fold({ load -> runScripts(activity, load) }) { error ->
+      // The launcher opens first so the error sheet shows on top of it.
+      start(activity)
+      DevErrors.showLoadError(error.toString(), "Dev Server Error")
     }
   }
 
