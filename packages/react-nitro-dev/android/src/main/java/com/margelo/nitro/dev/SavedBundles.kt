@@ -14,6 +14,7 @@ internal object SavedBundles {
 
   fun save(client: File, app: File, serverURL: String) {
     val server = directory.resolve(key(serverURL))
+    val previous = server.resolve("current").takeIf { it.isFile }?.readText()
     val version = UUID.randomUUID().toString()
     val pair = server.resolve(version)
     pair.mkdirs()
@@ -29,8 +30,9 @@ internal object SavedBundles {
       throw error
     }
     // Keep the prior pair while a runtime may still have its files mapped.
-    val versions = server.listFiles { file -> file.isDirectory }.orEmpty().sortedByDescending { it.lastModified() }
-    for (old in versions.drop(2)) old.deleteRecursively()
+    for (old in server.listFiles { file -> file.isDirectory }.orEmpty()) {
+      if (old.name != version && old.name != previous) old.deleteRecursively()
+    }
   }
 
   fun files(serverURL: String): Files? {

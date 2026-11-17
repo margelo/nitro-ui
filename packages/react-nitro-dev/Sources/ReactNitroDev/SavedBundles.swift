@@ -13,6 +13,7 @@ enum SavedBundles {
 
   static func save(client: URL, app: URL, from serverURL: String) throws {
     let server = directory.appendingPathComponent(key(for: serverURL), isDirectory: true)
+    let previous = try? String(contentsOf: server.appendingPathComponent("current"), encoding: .utf8)
     let version = UUID().uuidString
     let pair = server.appendingPathComponent(version, isDirectory: true)
     try FileManager.default.createDirectory(at: pair, withIntermediateDirectories: true)
@@ -26,10 +27,9 @@ enum SavedBundles {
       throw error
     }
     // Keep the prior pair while a runtime may still have its files mapped.
-    let versions = ((try? FileManager.default.contentsOfDirectory(at: server, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
-      .filter { $0.hasDirectoryPath }
-      .sorted { modificationDate($0) > modificationDate($1) }
-    for old in versions.dropFirst(2) {
+    let versions = ((try? FileManager.default.contentsOfDirectory(at: server, includingPropertiesForKeys: nil)) ?? [])
+      .filter { $0.hasDirectoryPath && $0.lastPathComponent != version && $0.lastPathComponent != previous }
+    for old in versions {
       try? FileManager.default.removeItem(at: old)
     }
   }
@@ -61,9 +61,5 @@ enum SavedBundles {
 
   private static func key(for serverURL: String) -> String {
     serverURL.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? serverURL
-  }
-
-  private static func modificationDate(_ file: URL) -> Date {
-    (try? file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
   }
 }
