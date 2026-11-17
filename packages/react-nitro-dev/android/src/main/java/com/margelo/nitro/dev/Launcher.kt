@@ -19,6 +19,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.margelo.nitro.renderer.ActivityAttachment
 import com.margelo.nitro.renderer.AndroidHost
 
@@ -32,6 +34,9 @@ internal object Launcher : ActivityAttachment {
 
   private var dialog: Dialog? = null
   private var browser: DevServerBrowser? = null
+  private var lifecycle: Lifecycle? = null
+  // Finishing the Activity clears the attachments before it detaches, so the Activity's own lifecycle closes the dialog.
+  private val dismissOnDestroy = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) dismissWindow() }
   private var onOpen: ((String, Boolean) -> Unit)? = null
   private var onClose: (() -> Unit)? = null
   private var shouldRestoreLastServer = true
@@ -95,6 +100,8 @@ internal object Launcher : ActivityAttachment {
     val activity = AndroidHost.activity
     // The launcher closes with the Activity and opens again in the recreated one.
     AndroidHost.register(this)
+    activity.lifecycle.addObserver(dismissOnDestroy)
+    lifecycle = activity.lifecycle
     Toast.hide()
     val lastName = preferences().getString(LAST_SERVER_NAME, null)
     var reconnect = attemptedURL?.let { url -> lastName?.let { name -> name to url } }
@@ -131,6 +138,8 @@ internal object Launcher : ActivityAttachment {
   }
 
   private fun dismissWindow() {
+    lifecycle?.removeObserver(dismissOnDestroy)
+    lifecycle = null
     browser?.stop()
     browser = null
     dialog?.dismiss()
