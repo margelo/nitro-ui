@@ -40,6 +40,8 @@ internal object DevServerStart {
     try {
       runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
     } catch (error: CppException) {
+      // The failed runtime has to close on the main thread, not when the garbage collector frees it.
+      activity.session.close()
       // The launcher opens first so the error sheet shows on top of it.
       start(activity)
       DevErrors.showLoadError(checkNotNull(error.message), "Dev Client Error")
