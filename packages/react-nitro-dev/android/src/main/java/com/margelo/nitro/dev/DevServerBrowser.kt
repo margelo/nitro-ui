@@ -28,6 +28,8 @@ internal class DevServerBrowser(context: Context, private val onChange: (List<Se
 
     override fun onStartDiscoveryFailed(serviceType: String, errorCode: Int) {
       Log.w(LOG_TAG, "Could not look for dev servers (NsdManager error $errorCode).")
+      // NsdManager has already dropped the listener, so stop() must not pass it back.
+      main.post { browsing = false }
     }
 
     override fun onStopDiscoveryFailed(serviceType: String, errorCode: Int) {}
