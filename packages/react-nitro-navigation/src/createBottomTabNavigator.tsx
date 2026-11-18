@@ -1,0 +1,72 @@
+import {
+  createNavigatorFactory,
+  useNavigationBuilder,
+  type DefaultNavigatorOptions,
+  type ParamListBase,
+  type TypedNavigator,
+} from '@react-navigation/core'
+import { TabActions, TabRouter, type TabActionHelpers, type TabNavigationState, type TabRouterOptions } from '@react-navigation/routers'
+import { useLayoutEffect, useState } from 'react'
+import { useRootContext } from 'react-nitro-renderer'
+import { NativeTabsHost } from './NativeTabsHost'
+import { StackScreen } from './StackScreen'
+import { NavigationTabs } from './specs/NavigationTabs.nitro'
+import type { TabNavigationOptions } from './TabNavigationOptions'
+import type { TabNavigationProp } from './TabNavigationProp'
+
+type NavigatorProps = DefaultNavigatorOptions<
+  ParamListBase, undefined, TabNavigationState<ParamListBase>,
+  TabNavigationOptions, {}, TabNavigationProp<ParamListBase>
+> & TabRouterOptions
+
+function BottomTabNavigator(props: NavigatorProps) {
+  const { state, navigation, descriptors, render } = useNavigationBuilder<
+    TabNavigationState<ParamListBase>, TabRouterOptions,
+    TabActionHelpers<ParamListBase>, TabNavigationOptions, {}
+  >(TabRouter, props)
+  const parent = useRootContext()
+  const [tabs] = useState(() => new NavigationTabs())
+
+  useLayoutEffect(() => {
+    tabs.attachTo(parent)
+    const subscription = tabs.addOnTabSelectedListener((index) => {
+      navigation.dispatch((current) => {
+        const route = current.routes[index]
+        if (route === undefined) {
+          throw new Error(`Missing route for tab ${index}`)
+        }
+        return { ...TabActions.jumpTo(route.name), target: current.key }
+      })
+    })
+    return () => {
+      subscription.remove()
+      tabs.removeFromParent()
+    }
+  }, [tabs, parent, navigation])
+
+  const screens = state.routes.map((route) => {
+    const descriptor = descriptors[route.key]
+    if (descriptor === undefined) {
+      throw new Error(`Missing descriptor for ${route.name}`)
+    }
+    const title = descriptor.options.title ?? route.name
+    const element = descriptor.render()
+    return <StackScreen key={route.key} title={title} sharedElementId={undefined}>{element}</StackScreen>
+  })
+  const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
+  return render(content)
+}
+
+type TabTypeBag<ParamList extends ParamListBase> = {
+  ParamList: ParamList
+  NavigatorID: undefined
+  State: TabNavigationState<ParamList>
+  ScreenOptions: TabNavigationOptions
+  EventMap: {}
+  NavigationList: { [RouteName in keyof ParamList]: TabNavigationProp<ParamList, RouteName> }
+  Navigator: typeof BottomTabNavigator
+}
+
+/** Creates a native bottom tab navigator backed by React Navigation's router. */
+export const createBottomTabNavigator: <ParamList extends ParamListBase>() => TypedNavigator<TabTypeBag<ParamList>> =
+  createNavigatorFactory(BottomTabNavigator)

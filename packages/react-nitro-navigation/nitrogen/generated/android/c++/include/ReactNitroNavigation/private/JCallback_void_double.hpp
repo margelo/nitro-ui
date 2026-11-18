@@ -33,7 +33,7 @@ namespace margelo::nitro::navigation {
     struct JFunction_cxx : jni::JavaClass<JFunction_cxx> {
       static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/navigation/Callback_void_double$Function_cxx;";
       static jni::local_ref<JFunction_cxx> create(jni::alias_ref<JCallback<JavaPart>> callback);
-      JNIRetainedValue<void>::Type invoke(JNIRetainedValue<jdouble>::Type count) const;
+      JNIRetainedValue<void>::Type invoke(JNIRetainedValue<jdouble>::Type index) const;
     };
 
   public:
@@ -43,9 +43,9 @@ namespace margelo::nitro::navigation {
     static void registerNatives();
 
   private:
-    void callSync_cxx(jdouble count);
-    jni::local_ref<JTypedPromise<void>> callAsync_cxx(jdouble count);
-    void callAndForget_cxx(jdouble count);
+    void callSync_cxx(jdouble index);
+    jni::local_ref<JTypedPromise<void>> callAsync_cxx(jdouble index);
+    void callAndForget_cxx(jdouble index);
 
   private:
     friend HybridBase;

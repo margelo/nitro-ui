@@ -1,0 +1,209 @@
+package com.margelo.nitro.navigation
+
+import android.view.ContextThemeWrapper
+import android.view.Menu
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.fragment.app.FragmentContainerView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.color.DynamicColors
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callOnUI
+import com.margelo.nitro.renderer.*
+
+class HybridNavigationTabs
+private constructor(
+  private val content: FragmentContainerView,
+  private val bar: BottomNavigationView,
+  override val nativeState: ViewState,
+) : HybridNavigationTabsSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
+  private var boundFragment: NitroFragment? = null
+  private var parentController: HybridViewController? = null
+  private val screens = mutableListOf<HybridNavigationScreen>()
+  private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
+  private var selected = 0
+  // Selecting a menu item from code calls the bar's listener like a tap does.
+  private var selectingFromCode = false
+  private val lifecycle = LifecycleEventObserver { _, event ->
+    if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) updateScreens()
+  }
+
+  override var selectedIndex: Double
+    get() = selected.toDouble()
+    set(value) {
+      val index = value.toInt()
+      if (index == selected) return
+      selected = index
+      updateBarSelection()
+      updateScreens()
+    }
+
+  init {
+    AndroidHost.register(this)
+    nativeState.bind(this)
+    bar.setOnItemSelectedListener { item ->
+      if (!selectingFromCode) {
+        selected = item.itemId
+        updateScreens()
+        val current = listeners.toList()
+        for (listener in current) listener.callOnUI(item.itemId.toDouble())
+      }
+      true
+    }
+  }
+
+  override fun attachTo(parent: HybridViewControllerSpec) {
+    require(parent is HybridViewController) { "Expected an Android ViewController." }
+    check(parentController == null || parentController === parent) {
+      "The tabs are already attached to another controller."
+    }
+    if (parentController === parent) return
+    parentController = parent
+    bindFragment()
+  }
+
+  private fun bindFragment() {
+    val parent = parentController ?: return
+    boundFragment?.lifecycle?.removeObserver(lifecycle)
+    boundFragment = parent.fragment
+    parent.fragment.lifecycle.addObserver(lifecycle)
+    updateScreens()
+  }
+
+  override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) = bindFragment()
+
+  override fun onActivityDetached() {
+    boundFragment?.lifecycle?.removeObserver(lifecycle)
+    boundFragment = null
+  }
+
+  override fun removeFromParent() {
+    val parent = parentController ?: return
+    if (parent.fragment.isAdded) {
+      val manager = parent.fragment.childFragmentManager
+      check(!manager.isStateSaved) { "Detach navigation while the Activity is active." }
+      val transaction = manager.beginTransaction()
+      for (screen in screens) {
+        val fragment = screen.fragment
+        if (fragment.isAdded) transaction.remove(fragment)
+      }
+      transaction.commitNow()
+    }
+    parent.fragment.lifecycle.removeObserver(lifecycle)
+    parentController = null
+  }
+
+  override fun appendChild(child: HybridViewSpec) {
+    require(child is HybridNavigationScreen) {
+      "NavigationTabs only accepts NavigationScreen children."
+    }
+    screens.remove(child)
+    screens.add(child)
+    child.nativeState.parentReference = this
+    child.onTitleChanged = ::updateMenu
+    updateMenu()
+    updateScreens()
+  }
+
+  override fun insertBefore(child: HybridViewSpec, beforeChild: HybridViewSpec) {
+    if (child === beforeChild) return
+    require(child is HybridNavigationScreen) {
+      "NavigationTabs only accepts NavigationScreen children."
+    }
+    require(beforeChild in screens) { "beforeChild does not belong to these tabs." }
+    screens.remove(child)
+    val index = screens.indexOf(beforeChild)
+    screens.add(index, child)
+    child.nativeState.parentReference = this
+    child.onTitleChanged = ::updateMenu
+    updateMenu()
+    updateScreens()
+  }
+
+  override fun removeChild(child: HybridViewSpec) {
+    require(child is HybridNavigationScreen) {
+      "NavigationTabs only accepts NavigationScreen children."
+    }
+    screens.remove(child)
+    child.nativeState.parentReference = null
+    child.onTitleChanged = null
+    updateMenu()
+    updateScreens()
+  }
+
+  override fun addOnTabSelectedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
+    listeners.add(listener)
+    val remove: Callback<() -> Unit> =
+      Callback.native {
+        listeners.remove(listener)
+        Unit
+      }
+    return ListenerSubscription(remove)
+  }
+
+  private fun updateMenu() {
+    bar.menu.clear()
+    for ((index, screen) in screens.withIndex()) {
+      bar.menu.add(Menu.NONE, index, index, screen.title ?: "")
+    }
+    updateBarSelection()
+  }
+
+  private fun updateBarSelection() {
+    selectingFromCode = true
+    bar.selectedItemId = selected
+    selectingFromCode = false
+  }
+
+  private fun updateScreens() {
+    val parent = parentController ?: return
+    if (!parent.fragment.isAdded) return
+    val manager = parent.fragment.childFragmentManager
+    if (manager.isStateSaved) return
+    val expected = screens.map { it.fragment }
+    // React removes a selected tab before it updates the selected index.
+    val active = screens.getOrNull(selected)?.fragment
+    val transaction = manager.beginTransaction()
+    transaction.setReorderingAllowed(true)
+    for (fragment in manager.fragments) {
+      if (fragment.id == content.id && fragment !in expected) transaction.remove(fragment)
+    }
+    for (fragment in expected) {
+      if (!fragment.isAdded) transaction.add(content.id, fragment)
+      if (fragment === active) {
+        transaction.show(fragment)
+        transaction.setMaxLifecycle(fragment, Lifecycle.State.RESUMED)
+      } else {
+        transaction.hide(fragment)
+        transaction.setMaxLifecycle(fragment, Lifecycle.State.STARTED)
+      }
+    }
+    transaction.setPrimaryNavigationFragment(active)
+    transaction.commitNow()
+  }
+
+  companion object : HybridNavigationTabsSpec.Companion {
+    override fun constructor(): HybridNavigationTabs {
+      val context = AndroidHost.context
+      val root = LinearLayout(context)
+      root.orientation = LinearLayout.VERTICAL
+      val content = FragmentContainerView(context)
+      content.id = View.generateViewId()
+      val contentLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+      root.addView(content, contentLayout)
+      // Material views need a Material theme, and the app's theme doesn't have to be one.
+      val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+      // The tab bar takes its colors from the user's wallpaper where Android supports it.
+      val themed = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(context, theme))
+      val bar = BottomNavigationView(themed)
+      val barLayout =
+        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+      root.addView(bar, barLayout)
+      val state = ViewState(root)
+      return HybridNavigationTabs(content, bar, state)
+    }
+  }
+}

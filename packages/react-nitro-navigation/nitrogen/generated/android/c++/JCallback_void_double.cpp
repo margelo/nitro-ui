@@ -17,25 +17,25 @@ namespace margelo::nitro::navigation {
     return newInstance(callback);
   }
 
-  JNIRetainedValue<void>::Type JCallback_void_double::JFunction_cxx::invoke(JNIRetainedValue<jdouble>::Type count) const {
+  JNIRetainedValue<void>::Type JCallback_void_double::JFunction_cxx::invoke(JNIRetainedValue<jdouble>::Type index) const {
     static const auto __method = javaClassStatic()->getMethod<void(jdouble)>("call");
-    __method(self(), JNIRetainedValue<jdouble>::borrow(count));
+    __method(self(), JNIRetainedValue<jdouble>::borrow(index));
   }
 
   jni::local_ref<JCallback_void_double::JavaPart> JCallback_void_double::create(CallbackType callback) {
     return newObjectCxxArgs(std::move(callback));
   }
 
-  void JCallback_void_double::callSync_cxx(jdouble count) {
-    return callSync(count);
+  void JCallback_void_double::callSync_cxx(jdouble index) {
+    return callSync(index);
   }
 
-  jni::local_ref<JTypedPromise<void>> JCallback_void_double::callAsync_cxx(jdouble count) {
-    return callAsync<JTypedPromise<void>>(count);
+  jni::local_ref<JTypedPromise<void>> JCallback_void_double::callAsync_cxx(jdouble index) {
+    return callAsync<JTypedPromise<void>>(index);
   }
 
-  void JCallback_void_double::callAndForget_cxx(jdouble count) {
-    callAndForget(count);
+  void JCallback_void_double::callAndForget_cxx(jdouble index) {
+    callAndForget(index);
   }
 
   JCallback_void_double::CallbackType JCallback_void_double::fromKotlin(jni::alias_ref<JCallback<JavaPart>> callback) {

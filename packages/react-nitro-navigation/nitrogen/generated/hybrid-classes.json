@@ -42,6 +42,20 @@
         },
         "language": "swift"
       }
+    },
+    "NavigationTabs": {
+      "android": {
+        "implementation": {
+          "className": "HybridNavigationTabs"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationTabs"
+        },
+        "language": "swift"
+      }
     }
   }
 }

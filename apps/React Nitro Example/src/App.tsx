@@ -13,6 +13,7 @@ import {
 } from "react-nitro-renderer";
 import { useCallback, useLayoutEffect, useRef } from "react";
 import {
+  createBottomTabNavigator,
   createStackNavigator,
   NavigationContainer,
   useNavigation,
@@ -37,6 +38,8 @@ type Routes = {
 } & ImageRoutes
 
 const Stack = createStackNavigator<Routes>();
+const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined }>();
+const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
 function AnimationsScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
@@ -182,12 +185,31 @@ function HomeScreen() {
   );
 }
 
+function TypographyTab() {
+  return (
+    <TypographyStack.Navigator>
+      <TypographyStack.Screen name="Typography" component={TypographyScreen} />
+    </TypographyStack.Navigator>
+  );
+}
+
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
 
   return (
     <BundledImagesProvider>
       <NavigationContainer>
+        <Tab.Navigator>
+          <Tab.Screen name="Examples" component={ExamplesTab} />
+          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography' }} />
+        </Tab.Navigator>
+      </NavigationContainer>
+    </BundledImagesProvider>
+  );
+}
+
+function ExamplesTab() {
+  return (
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Animations" component={AnimationsScreen} />
@@ -204,7 +226,5 @@ export function App({ onReady }: { onReady: () => void }) {
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
         </Stack.Navigator>
-      </NavigationContainer>
-    </BundledImagesProvider>
   );
 }

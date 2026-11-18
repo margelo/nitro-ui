@@ -47,3 +47,4 @@
 #include <ReactNitroNavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
 #include <ReactNitroNavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
 #include <ReactNitroNavigation/private/ListenerSubscription-Swift.hpp>
+#include <ReactNitroNavigation/private/HybridNavigationTabsSpec_cxx-Swift.hpp>

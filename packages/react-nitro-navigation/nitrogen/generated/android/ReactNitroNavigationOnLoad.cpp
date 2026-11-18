@@ -12,6 +12,7 @@
 #include <ReactNitroNavigation/private/JHybridNavigationStackSpec.hpp>
 #include <ReactNitroNavigation/private/JCallback_void.hpp>
 #include <ReactNitroNavigation/private/JCallback_void_double.hpp>
+#include <ReactNitroNavigation/private/JHybridNavigationTabsSpec.hpp>
 
 namespace margelo::nitro::navigation {
   void registerAllNatives() {
@@ -20,9 +21,11 @@ namespace margelo::nitro::navigation {
     margelo::nitro::navigation::JHybridNavigationStackSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JCallback_void::registerNatives();
     margelo::nitro::navigation::JCallback_void_double::registerNatives();
+    margelo::nitro::navigation::JHybridNavigationTabsSpec::CxxPart::registerNatives();
 
     HybridClassRegistry::registerHybridClass("navigation.NavigationScreen", JHybridNavigationScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationSharedElement", JHybridNavigationSharedElementSpec::Class::get());
     HybridClassRegistry::registerHybridClass("navigation.NavigationStack", JHybridNavigationStackSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("navigation.NavigationTabs", JHybridNavigationTabsSpec::Class::get());
   }
 }
