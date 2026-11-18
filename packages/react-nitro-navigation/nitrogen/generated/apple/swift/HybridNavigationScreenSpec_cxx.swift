@@ -175,6 +175,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarSFSymbol = tabBarSFSymbol
   }
 
+  public final func getTabBarBadge() -> String? {
+    let value = __implementation.tabBarBadge
+    return value
+  }
+
+  public final func setTabBarBadge(tabBarBadge: String?) -> Void {
+    __implementation.tabBarBadge = tabBarBadge
+  }
+
   // Methods
 
   // Constructor

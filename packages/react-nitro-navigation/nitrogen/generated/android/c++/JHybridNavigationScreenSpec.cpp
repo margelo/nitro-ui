@@ -35,6 +35,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
+      clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
     });
     return hybridClass;
@@ -114,6 +115,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarSFSymbol */)>("setTabBarSFSymbol");
     __method(_javaPart, CxxPart::getClass(), tabBarSFSymbol);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTabBarBadge() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTabBarBadge");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
+    __method(_javaPart, CxxPart::getClass(), tabBarBadge);
   }
 
   // Methods

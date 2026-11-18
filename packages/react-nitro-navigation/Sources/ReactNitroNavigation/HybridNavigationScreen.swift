@@ -40,6 +40,11 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   private var needsTabBarIconUpdate = false
 
+  var tabBarBadge: String? {
+    get { return viewController.viewController.tabBarItem.badgeValue }
+    set { viewController.viewController.tabBarItem.badgeValue = newValue }
+  }
+
   func afterUpdate() throws {
     defaultAfterUpdate()
     guard needsTabBarIconUpdate else { return }

@@ -57,8 +57,9 @@ function BottomTabNavigator(props: NavigatorProps) {
     let tabBarSFSymbol: string | undefined
     if (icon !== undefined && 'sfSymbol' in icon) tabBarSFSymbol = icon.sfSymbol
     else tabBarImage = icon
+    const badge = descriptor.options.tabBarBadge?.toString()
     return (
-      <StackScreen key={route.key} title={title} sharedElementId={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol}>
+      <StackScreen key={route.key} title={title} sharedElementId={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol} tabBarBadge={badge}>
         {element}
       </StackScreen>
     )

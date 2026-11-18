@@ -65,6 +65,8 @@ namespace margelo::nitro::navigation {
     void setTabBarImage(const swift::Optional<::ReactNitroNavigation::TabBarImage_cxx>& tabBarImage);
     swift::Optional<swift::String> getTabBarSFSymbol();
     void setTabBarSFSymbol(const swift::Optional<swift::String>& tabBarSFSymbol);
+    swift::Optional<swift::String> getTabBarBadge();
+    void setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge);
     // Methods
     // Constructor
     static ::ReactNitroNavigation::HybridNavigationScreenSpec_cxx constructor();

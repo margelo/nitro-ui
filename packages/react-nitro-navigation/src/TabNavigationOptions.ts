@@ -20,4 +20,6 @@ export interface TabNavigationOptions {
   title?: string
   /** The native tab bar icon. */
   tabBarIcon?: TabBarIcon
+  /** Text shown in a badge on the native tab bar icon. */
+  tabBarBadge?: number | string
 }

@@ -7,6 +7,7 @@ interface NativeScreenHostProps extends ViewProps<number> {
   sharedElementId: string | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
+  tabBarBadge: string | undefined
 }
 
 declare module 'react-nitro-renderer' {
@@ -21,4 +22,5 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
   tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
+  tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },
 })

@@ -54,6 +54,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarSFSymbol(tabBarSFSymbol);
   }
 
+  swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTabBarBadge() {
+    return _swiftPart.getTabBarBadge();
+  }
+
+  void HybridNavigationScreenSpecSwift::setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge) {
+    return _swiftPart.setTabBarBadge(tabBarBadge);
+  }
+
   // Methods
 
   // Constructor
@@ -73,6 +81,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
+      clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
     });
     return hybridClass;

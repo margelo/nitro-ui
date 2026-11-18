@@ -27,4 +27,6 @@ export declare class NavigationScreen extends View {
   tabBarImage: TabBarImage | undefined
   /** The SF Symbol shown in the native tab bar on iOS, in place of {@linkcode tabBarImage}. */
   tabBarSFSymbol: string | undefined
+  /** Text shown in a badge on the native tab bar icon. */
+  tabBarBadge: string | undefined
 }

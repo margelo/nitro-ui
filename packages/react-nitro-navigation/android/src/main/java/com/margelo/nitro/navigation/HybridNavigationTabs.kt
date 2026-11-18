@@ -104,7 +104,7 @@ private constructor(
     screens.add(child)
     child.nativeState.parentReference = this
     child.onTitleChanged = ::updateMenu
-    child.onTabBarIconChanged = ::updateMenu
+    child.onTabBarItemChanged = ::updateMenu
     updateMenu()
     updateScreens()
   }
@@ -120,7 +120,7 @@ private constructor(
     screens.add(index, child)
     child.nativeState.parentReference = this
     child.onTitleChanged = ::updateMenu
-    child.onTabBarIconChanged = ::updateMenu
+    child.onTabBarItemChanged = ::updateMenu
     updateMenu()
     updateScreens()
   }
@@ -132,7 +132,7 @@ private constructor(
     screens.remove(child)
     child.nativeState.parentReference = null
     child.onTitleChanged = null
-    child.onTabBarIconChanged = null
+    child.onTabBarItemChanged = null
     updateMenu()
     updateScreens()
   }
@@ -152,8 +152,14 @@ private constructor(
     for ((index, screen) in screens.withIndex()) {
       val item = bar.menu.add(Menu.NONE, index, index, screen.title ?: "")
       item.icon = screen.tabBarIconDrawable
+      updateBadge(index, screen.tabBarBadge)
     }
     updateBarSelection()
+  }
+
+  private fun updateBadge(itemId: Int, badge: String?) {
+    if (badge == null) bar.removeBadge(itemId)
+    else bar.getOrCreateBadge(itemId).text = badge
   }
 
   private fun updateBarSelection() {

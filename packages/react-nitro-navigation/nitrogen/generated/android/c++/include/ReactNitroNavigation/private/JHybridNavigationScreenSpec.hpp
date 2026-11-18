@@ -81,6 +81,8 @@ namespace margelo::nitro::navigation {
     void setTabBarImage(const jni::local_ref<JOptional<JTabBarImage>>& tabBarImage);
     jni::local_ref<JOptional<jni::JString>> getTabBarSFSymbol();
     void setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol);
+    jni::local_ref<JOptional<jni::JString>> getTabBarBadge();
+    void setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge);
 
   public:
     // Methods

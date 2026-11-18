@@ -19,6 +19,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var sharedElementId: String? { get set }
   var tabBarImage: TabBarImage? { get set }
   var tabBarSFSymbol: String? { get set }
+  var tabBarBadge: String? { get set }
 
   // Methods
 

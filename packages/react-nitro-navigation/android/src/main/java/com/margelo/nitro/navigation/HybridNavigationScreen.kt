@@ -46,7 +46,13 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   internal var tabBarIconDrawable: Drawable? = null
     private set
 
-  internal var onTabBarIconChanged: (() -> Unit)? = null
+  override var tabBarBadge: String? = null
+    set(value) {
+      field = value
+      onTabBarItemChanged?.invoke()
+    }
+
+  internal var onTabBarItemChanged: (() -> Unit)? = null
 
   private var needsTabBarIconUpdate = false
   private val handler = createMainHandler()
@@ -101,7 +107,7 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       require(image is NativeImage) { "Expected an Android native image." }
       tabBarIconDrawable = image.makeDrawable()
     }
-    onTabBarIconChanged?.invoke()
+    onTabBarItemChanged?.invoke()
   }
 
   internal fun findSharedElement(id: String): View? {
