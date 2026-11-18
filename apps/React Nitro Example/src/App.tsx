@@ -26,6 +26,8 @@ import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { PlatformScreen } from './PlatformScreen';
+import homeIcon from './assets/icons/home.svg';
+import textIcon from './assets/icons/text.svg';
 
 type Routes = {
   Home: undefined
@@ -203,8 +205,8 @@ export function App({ onReady }: { onReady: () => void }) {
     <BundledImagesProvider>
       <NavigationContainer>
         <Tab.Navigator>
-          <Tab.Screen name="Examples" component={ExamplesTab} />
-          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography' }} />
+          <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: { sfSymbol: 'house', image: homeIcon } }} />
+          <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: { sfSymbol: 'textformat', image: textIcon } }} />
         </Tab.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>

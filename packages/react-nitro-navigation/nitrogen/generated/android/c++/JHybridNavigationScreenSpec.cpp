@@ -13,6 +13,9 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroNavigation/private/JTabBarImage.hpp>
+#include <ReactNitroRenderer/private/JHybridImageSpec.hpp>
+#include <ReactNitroRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <memory>
 
 namespace margelo::nitro::navigation {
@@ -30,6 +33,8 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("viewController", &JHybridNavigationScreenSpec::getViewController);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
+      clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
+      clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
     });
     return hybridClass;
@@ -91,6 +96,24 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* sharedElementId */)>("setSharedElementId");
     __method(_javaPart, CxxPart::getClass(), sharedElementId);
+  }
+  jni::local_ref<JOptional<JTabBarImage>> JHybridNavigationScreenSpec::getTabBarImage() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTabBarImage>>()>("getTabBarImage");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarImage(const jni::local_ref<JOptional<JTabBarImage>>& tabBarImage) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JTabBarImage>> /* tabBarImage */)>("setTabBarImage");
+    __method(_javaPart, CxxPart::getClass(), tabBarImage);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTabBarSFSymbol() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTabBarSFSymbol");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarSFSymbol */)>("setTabBarSFSymbol");
+    __method(_javaPart, CxxPart::getClass(), tabBarSFSymbol);
   }
 
   // Methods

@@ -59,6 +59,22 @@ namespace margelo::nitro::navigation::swift_bridge {
     return margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(value);
   }
 
+  std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(void* NON_NULL pointer) {
+    return margelo::nitro::renderer::swift_bridge::create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(pointer);
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std::shared_ptr<HybridObject>& value) {
+    return margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(value);
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer) {
+    return margelo::nitro::renderer::swift_bridge::create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(pointer);
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std::shared_ptr<HybridObject>& value) {
+    return margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(value);
+  }
+
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>(::ReactNitroNavigation::HybridNavigationSharedElementSpec_cxx::fromUnsafe(pointer));
   }

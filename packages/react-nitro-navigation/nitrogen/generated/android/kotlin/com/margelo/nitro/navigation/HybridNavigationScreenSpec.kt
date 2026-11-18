@@ -12,6 +12,8 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.renderer.HybridViewControllerSpec
+import com.margelo.nitro.renderer.HybridImageSpec
+import com.margelo.nitro.renderer.HybridImageLoaderSpec
 import com.margelo.nitro.navigation.HybridNavigationScreen
 import com.margelo.nitro.renderer.HybridViewSpec
 import com.margelo.nitro.core.HybridObject
@@ -44,6 +46,18 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @set:DoNotStrip
   @set:Keep
   abstract var sharedElementId: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarImage: TabBarImage?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var tabBarSFSymbol: String?
 
   // Methods
 

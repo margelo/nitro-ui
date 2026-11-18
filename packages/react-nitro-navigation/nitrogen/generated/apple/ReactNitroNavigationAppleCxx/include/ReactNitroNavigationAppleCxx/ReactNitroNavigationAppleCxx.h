@@ -41,6 +41,12 @@ namespace ReactNitroNavigation { class HybridNavigationScreenSpec_cxx; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewControllerSpec_cxx; }
 namespace swift { class String; }
+// Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridImageSpec_cxx; }
+// Forward declaration of `HybridImageLoaderSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridImageLoaderSpec_cxx; }
+// Forward declaration of `TabBarImage_cxx` to properly resolve imports.
+namespace ReactNitroNavigation { class TabBarImage_cxx; }
 // Forward declaration of `HybridNavigationSharedElementSpec_cxx` to properly resolve imports.
 namespace ReactNitroNavigation { class HybridNavigationSharedElementSpec_cxx; }
 // Forward declaration of `HybridNavigationStackSpec_cxx` to properly resolve imports.
@@ -61,6 +67,10 @@ namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 namespace margelo::nitro::navigation { class HybridNavigationScreenSpecSwift; }
 // Forward declaration of `HybridViewControllerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpecSwift; }
+// Forward declaration of `HybridImageSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageSpecSwift; }
+// Forward declaration of `HybridImageLoaderSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageLoaderSpecSwift; }
 // Forward declaration of `HybridNavigationSharedElementSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationSharedElementSpecSwift; }
 // Forward declaration of `HybridNavigationStackSpecSwift` to properly resolve imports.
@@ -106,6 +116,20 @@ namespace margelo::nitro::navigation::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std::shared_ptr<HybridObject>& value);
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
   using Result_void_ = Result<void*, margelo::nitro::navigation::swift_bridge::ResultTag>;

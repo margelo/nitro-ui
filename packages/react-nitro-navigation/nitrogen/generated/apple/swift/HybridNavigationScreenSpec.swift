@@ -17,6 +17,8 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var viewController: (any HybridViewControllerSpec) { get }
   var title: String? { get set }
   var sharedElementId: String? { get set }
+  var tabBarImage: TabBarImage? { get set }
+  var tabBarSFSymbol: String? { get set }
 
   // Methods
 

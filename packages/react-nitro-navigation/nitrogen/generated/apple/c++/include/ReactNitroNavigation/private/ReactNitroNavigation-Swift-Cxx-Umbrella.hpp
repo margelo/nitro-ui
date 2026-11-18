@@ -44,6 +44,9 @@
 #include <ReactNitroRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
+#include <ReactNitroNavigation/private/TabBarImage-Swift.hpp>
 #include <ReactNitroNavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>
 #include <ReactNitroNavigation/private/HybridNavigationStackSpec_cxx-Swift.hpp>
 #include <ReactNitroNavigation/private/ListenerSubscription-Swift.hpp>

@@ -51,7 +51,12 @@ function BottomTabNavigator(props: NavigatorProps) {
     }
     const title = descriptor.options.title ?? route.name
     const element = descriptor.render()
-    return <StackScreen key={route.key} title={title} sharedElementId={undefined}>{element}</StackScreen>
+    const icon = descriptor.options.tabBarIcon
+    return (
+      <StackScreen key={route.key} title={title} sharedElementId={undefined} tabBarImage={icon?.image} tabBarSFSymbol={icon?.sfSymbol}>
+        {element}
+      </StackScreen>
+    )
   })
   const content = <NativeTabsHost tabs={tabs} selectedIndex={state.index} layout={{ flex: 1 }}>{screens}</NativeTabsHost>
   return render(content)

@@ -2,12 +2,14 @@ import { useState, type ReactNode } from 'react'
 import { ViewControllerContext } from 'react-nitro-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
-import { NavigationScreen } from './specs/NavigationScreen.nitro'
+import { NavigationScreen, type TabBarImage } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title, sharedElementId }: {
+export function StackScreen({ children, title, sharedElementId, tabBarImage, tabBarSFSymbol }: {
   children: ReactNode
   title: string
   sharedElementId: string | undefined
+  tabBarImage: TabBarImage | undefined
+  tabBarSFSymbol: string | undefined
 }) {
   const [screen] = useState(() => new NavigationScreen())
   const size = useViewControllerSize(screen.viewController)
@@ -17,6 +19,8 @@ export function StackScreen({ children, title, sharedElementId }: {
         screen={screen}
         title={title}
         sharedElementId={sharedElementId}
+        tabBarImage={tabBarImage}
+        tabBarSFSymbol={tabBarSFSymbol}
         layout={{ position: 'absolute', top: 0, left: 0, width: size.width, height: size.height }}
       >
         {children}
