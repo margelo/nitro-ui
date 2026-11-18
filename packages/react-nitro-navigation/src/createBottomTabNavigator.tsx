@@ -45,13 +45,23 @@ function BottomTabNavigator(props: NavigatorProps) {
     }
   }, [tabs, parent, navigation])
 
+  const focusedRoute = state.routes[state.index]
+  if (focusedRoute === undefined) {
+    throw new Error(`Missing route for tab ${state.index}`)
+  }
+  const [loaded, setLoaded] = useState([focusedRoute.key])
+  if (!loaded.includes(focusedRoute.key)) {
+    setLoaded([...loaded, focusedRoute.key])
+  }
+
   const screens = state.routes.map((route) => {
     const descriptor = descriptors[route.key]
     if (descriptor === undefined) {
       throw new Error(`Missing descriptor for ${route.name}`)
     }
     const title = descriptor.options.title ?? route.name
-    const element = descriptor.render()
+    const { lazy = true } = descriptor.options
+    const element = lazy && !loaded.includes(route.key) ? null : descriptor.render()
     const icon = descriptor.options.tabBarIcon
     let tabBarImage: TabBarImage | undefined
     let tabBarSFSymbol: string | undefined

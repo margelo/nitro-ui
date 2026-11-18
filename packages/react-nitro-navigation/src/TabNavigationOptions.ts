@@ -22,4 +22,6 @@ export interface TabNavigationOptions {
   tabBarIcon?: TabBarIcon
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge?: number | string
+  /** Whether the screen renders only when its tab is first opened. Defaults to `true`. */
+  lazy?: boolean
 }
