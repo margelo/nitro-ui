@@ -33,6 +33,7 @@
       "dependencies": {
         "launch-editor": "^2.14.1",
         "oxc-walker": "^1.1.1",
+        "react-nitro-core": "workspace:*",
         "react-nitro-dev": "workspace:*",
         "react-nitro-hermes": "workspace:*",
         "react-nitro-networking": "workspace:*",
@@ -48,7 +49,6 @@
         "@types/react": "19.3.0",
         "@types/react-refresh": "^0.14.7",
         "react": "19.3.0",
-        "react-nitro-core": "workspace:*",
         "react-nitro-renderer": "workspace:*",
       },
     },

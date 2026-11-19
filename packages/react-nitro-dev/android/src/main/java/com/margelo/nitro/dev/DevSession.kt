@@ -87,7 +87,7 @@ object DevSession {
     val clientStatus = download(URL("$serverURL/client.js"), client, timeout = 8_000)
     if (clientStatus != HttpURLConnection.HTTP_OK) throw IOException("$serverURL/client.js returned HTTP $clientStatus")
     val app = downloads.resolve("app.js")
-    val appStatus = download(URL("$serverURL/app.js"), app, timeout = 60_000)
+    val appStatus = download(URL("$serverURL/app.js?platform=android"), app, timeout = 60_000)
     // The dev server answers a failed build with HTTP 500 and a JSON description.
     if (appStatus == HttpURLConnection.HTTP_INTERNAL_ERROR) {
       val error = JSONObject(app.readText())

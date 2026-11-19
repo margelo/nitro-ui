@@ -1,8 +1,9 @@
 import { serve, type ServerWebSocket } from 'bun'
 import type { BundleError, Plugin } from 'rolldown'
-import { dev } from 'rolldown/experimental'
+import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
+import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
@@ -12,7 +13,9 @@ import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
-type Client = { id: string; ready: boolean; updates: Update[] }
+type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
+type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
+type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -27,8 +30,8 @@ if (entry === undefined || iosProject === undefined || iosScheme === undefined) 
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
-let code: string | Promise<BuildError> = ''
-const clients = new Map<string, ServerWebSocket<Client>>()
+// Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
+const bundles = new Map<BundlePlatform, PlatformBundle>()
 const fullReload: Update = { type: 'FullReload' }
 
 // Queue patches until the client has finished loading its first bundle.
@@ -39,8 +42,8 @@ function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
   } else socket.data.updates.push(update)
 }
 
-function broadcast(update: Update) {
-  for (const socket of clients.values()) sendUpdate(socket, update)
+function broadcast(bundle: BundleState, update: Update) {
+  for (const socket of bundle.clients.values()) sendUpdate(socket, update)
 }
 
 // The dev client installs the runtime before app.js runs, so a second copy would replace its console.
@@ -54,73 +57,93 @@ const clientRuntime: Plugin = {
   },
 }
 
-const engine = await dev({
-  input: entry,
-  plugins: [clientRuntime, nativeAssets(entry, { devServer: assets }), refreshPlugin],
-  platform: 'neutral',
-  resolve: {
-    mainFields: ['module', 'main'],
-  },
-  onLog(level, log, handler) {
-    // Rolldown would otherwise turn it into a missing global at runtime.
-    handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
-  },
-  transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
-  preserveEntrySignatures: false,
-  experimental: {
-    devMode: {
-      // The app loads our separate dev client before this bundle.
-      implement: '',
-      // That client provides the runtime, so Rolldown must not add another copy.
-      skipCommonRuntimeInjection: true,
-      // The app requests one full bundle and has no lazy-module endpoint.
-      lazy: false,
+const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
+  const engine = await dev({
+    input: entry,
+    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), refreshPlugin],
+    platform: 'neutral',
+    resolve: {
+      mainFields: ['module', 'main'],
     },
-  },
-}, {
-  file: 'app.js',
-  sourcemap: 'hidden',
-  // Hermes evaluates this file as one script, with no module loader.
-  // Rolldown only adds the module graph that HMR walks to ESM bundles.
-  format: 'esm',
-  codeSplitting: false,
-}, {
-  watch: { skipWrite: true },
-  async onOutput(result) {
-    if (result instanceof Error) {
-      // Rolldown doesn't wait for this callback, so /app.js must see the failure before it is formatted.
-      const failure = buildFailure(result)
-      code = failure
-      broadcast(await failure)
-      return console.error(result)
-    }
-    const recovering = typeof code !== 'string'
-    const chunk = result.output[0]
-    if (chunk?.map == null) throw new Error('App bundle has no source map.')
-    code = sourceMaps.add(chunk.code, chunk.map)
-    // A failed first build needs a full bundle before HMR can work.
-    if (recovering === true) reload()
-  },
-  async onHmrUpdates(result) {
-    if (result instanceof Error) {
-      broadcast(await buildFailure(result))
-      return console.error(result)
-    }
-    if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
-    for (const { clientId, update } of result.updates) {
-      const socket = clients.get(clientId)
-      if (socket != null && update.type !== 'Noop') {
-        if (update.type === 'Patch') {
-          const { sourcemap, sourcemapFilename, ...patch } = update
-          if (sourcemap == null) throw new Error('HMR patch has no source map.')
-          sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap) })
-        } else sendUpdate(socket, update)
+    onLog(level, log, handler) {
+      // Rolldown would otherwise turn it into a missing global at runtime.
+      handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
+    },
+    transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+    preserveEntrySignatures: false,
+    experimental: {
+      devMode: {
+        // The app loads our separate dev client before this bundle.
+        implement: '',
+        // That client provides the runtime, so Rolldown must not add another copy.
+        skipCommonRuntimeInjection: true,
+        // The app requests one full bundle and has no lazy-module endpoint.
+        lazy: false,
+      },
+    },
+  }, {
+    file: 'app.js',
+    sourcemap: 'hidden',
+    // Hermes evaluates this file as one script, with no module loader.
+    // Rolldown only adds the module graph that HMR walks to ESM bundles.
+    format: 'esm',
+    codeSplitting: false,
+  }, {
+    watch: { skipWrite: true },
+    async onOutput(result) {
+      if (result instanceof Error) {
+        // Rolldown doesn't wait for this callback, so /app.js must see the failure before it is formatted.
+        const failure = buildFailure(result)
+        bundle.code = failure
+        broadcast(bundle, await failure)
+        return console.error(result)
       }
-    }
-  },
-})
-// Rolldown's run() starts the engine and returns while watching continues.
-await engine.run()
+      const recovering = typeof bundle.code !== 'string'
+      const chunk = result.output[0]
+      if (chunk?.map == null) throw new Error('App bundle has no source map.')
+      bundle.code = sourceMaps.add(chunk.code, chunk.map)
+      // A failed first build needs a full bundle before HMR can work.
+      if (recovering === true) broadcast(bundle, fullReload)
+    },
+    async onHmrUpdates(result) {
+      if (result instanceof Error) {
+        broadcast(bundle, await buildFailure(result))
+        return console.error(result)
+      }
+      if (result.updates.some(({ update }) => update.type !== 'Noop') === true) console.log('Update ready.')
+      for (const { clientId, update } of result.updates) {
+        const socket = bundle.clients.get(clientId)
+        if (socket != null && update.type !== 'Noop') {
+          if (update.type === 'Patch') {
+            const { sourcemap, sourcemapFilename, ...patch } = update
+            if (sourcemap == null) throw new Error('HMR patch has no source map.')
+            sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap) })
+          } else sendUpdate(socket, update)
+        }
+      }
+    },
+  })
+  // Rolldown's run() starts the engine and returns while watching continues.
+  await engine.run()
+  return engine
+}
+
+// Starts a platform's engine when its first device connects.
+function platformBundle(platform: BundlePlatform) {
+  const existing = bundles.get(platform)
+  if (existing !== undefined) return existing
+  const state: BundleState = { code: '', clients: new Map() }
+  const bundle = Object.assign(state, { engine: startEngine(platform, state) })
+  bundles.set(platform, bundle)
+  return bundle
+}
+
+function requestPlatform(url: URL) {
+  const platform = url.searchParams.get('platform')
+  if (platform === 'ios' || platform === 'android') return platform
+  return undefined
+}
+
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
@@ -145,9 +168,13 @@ const server = serve<Client>({
     }
 
     if (url.pathname === '/hmr') {
+      const platform = requestPlatform(url)
+      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      const bundle = platformBundle(platform)
+      const engine = await bundle.engine
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, ready: false, updates: [] } }) === true) return
+      if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
@@ -168,11 +195,16 @@ const server = serve<Client>({
       })
     }
     if (url.pathname === '/app.js') {
+      const platform = requestPlatform(url)
+      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      const bundle = platformBundle(platform)
+      const engine = await bundle.engine
       // A failed hot update keeps the last good bundle, so build again to report the error.
       const state = await engine.getBundleState()
       if (state.lastErrorStage === 'Hmr') engine.triggerFullBuild()
       // Generate the latest full bundle if HMR left the last output stale.
       await engine.ensureLatestBuildOutput()
+      const code = bundle.code
       if (typeof code !== 'string') return Response.json(await code, { status: 500 })
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
@@ -184,14 +216,16 @@ const server = serve<Client>({
   websocket: {
     idleTimeout: 0,
     open(socket) {
-      clients.set(socket.data.id, socket)
+      socket.data.bundle.clients.set(socket.data.id, socket)
       const connected: Connected = { type: 'Connected', clientId: socket.data.id }
       const payload = JSON.stringify(connected)
       socket.send(payload)
     },
     async message(socket, message) {
+      const bundle = socket.data.bundle
+      const engine = await bundle.engine
       if (message === 'ready:app' || message === 'ready:empty') {
-        if (message === 'ready:app' && typeof code === 'string') await engine.notifyPayloadDelivered('app.js')
+        if (message === 'ready:app' && typeof bundle.code === 'string') await engine.notifyPayloadDelivered('app.js')
         socket.data.ready = true
         for (const update of socket.data.updates) {
           const payload = JSON.stringify(update)
@@ -203,7 +237,9 @@ const server = serve<Client>({
       }
     },
     async close(socket) {
-      clients.delete(socket.data.id)
+      const bundle = socket.data.bundle
+      bundle.clients.delete(socket.data.id)
+      const engine = await bundle.engine
       await engine.removeClient(socket.data.id)
     },
   },
@@ -224,7 +260,7 @@ async function buildFailure(error: BundleError): Promise<BuildError> {
 }
 
 function reload() {
-  broadcast(fullReload)
+  for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
 startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
@@ -233,11 +269,16 @@ startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
     const payload = JSON.stringify(command)
     // Menu commands do not wait for the first app bundle or advance HMR.
-    for (const socket of clients.values()) socket.send(payload)
+    for (const bundle of bundles.values()) {
+      for (const socket of bundle.clients.values()) socket.send(payload)
+    }
   },
   async close() {
     advertisement?.kill()
     await server.stop(true)
-    await engine.close()
+    for (const bundle of bundles.values()) {
+      const engine = await bundle.engine
+      await engine.close()
+    }
   },
 })

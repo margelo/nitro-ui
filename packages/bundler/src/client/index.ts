@@ -1,4 +1,5 @@
 import 'react-nitro-runtime'
+import { Platform } from 'react-nitro-core'
 import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application } from 'react-nitro-renderer/hybrids'
@@ -86,7 +87,7 @@ function hideLauncher() {
 
 function connect(reconnecting = false) {
   reconnectTimer = undefined
-  const socket = new WebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr`)
+  const socket = new WebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr?platform=${Platform.OS}`)
   let active = true
   const held: (Update | Connected)[] = []
   disconnectServer = disconnect

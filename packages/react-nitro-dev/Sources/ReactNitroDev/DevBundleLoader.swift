@@ -18,7 +18,8 @@ public enum DevBundleLoader {
         throw URLError(.badServerResponse)
       }
       do {
-        let (app, appStatus) = try await download(base.appendingPathComponent("app.js"), timeout: 60)
+        let appURL = base.appendingPathComponent("app.js").appending(queryItems: [URLQueryItem(name: "platform", value: "ios")])
+        let (app, appStatus) = try await download(appURL, timeout: 60)
         if appStatus == 500 {
           defer { discard(app) }
           let error = try JSONDecoder().decode(DevServerBuildError.self, from: Data(contentsOf: app))

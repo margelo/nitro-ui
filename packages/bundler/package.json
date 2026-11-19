@@ -4,6 +4,7 @@
   "dependencies": {
     "launch-editor": "^2.14.1",
     "oxc-walker": "^1.1.1",
+    "react-nitro-core": "workspace:*",
     "react-nitro-hermes": "workspace:*",
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
@@ -18,7 +19,6 @@
     "@types/node": "^22.20.3",
     "@types/react": "19.3.0",
     "react": "19.3.0",
-    "react-nitro-core": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "@types/react-refresh": "^0.14.7"
   },
