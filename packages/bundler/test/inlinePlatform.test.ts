@@ -27,6 +27,18 @@ test('Android bundles keep only the Android value of Platform.select', async () 
   expect(code).not.toContain('Platform.select')
 })
 
+test('a parameter or variable named Platform is not replaced', async () => {
+  const code = await bundledCode('shadowed.ts', 'ios')
+  // Every `Platform.OS` in the fixture reads a local `Platform`, so none becomes "ios".
+  expect(code).not.toContain('"ios"')
+  expect(code).toContain('parameter-android')
+  // The import is still replaced after a block that hides it, and where nothing hides it.
+  expect(code).toContain('after-block-ios')
+  expect(code).not.toContain('after-block-android')
+  expect(code).toContain('imported-ios')
+  expect(code).not.toContain('imported-android')
+})
+
 test('nested Platform.select calls fail the build', async () => {
   await expect(bundledCode('nested.ts', 'ios')).rejects.toThrow('Platform.select calls can\'t be nested')
 })

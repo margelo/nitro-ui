@@ -3,6 +3,7 @@
   "version": "0.0.1-alpha.10",
   "dependencies": {
     "launch-editor": "^2.14.1",
+    "oxc-walker": "^1.1.1",
     "react-nitro-hermes": "workspace:*",
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",

@@ -1,5 +1,6 @@
+import { ScopeTracker, walk } from 'oxc-walker'
 import { RolldownMagicString, type Plugin } from 'rolldown'
-import { Visitor, type ESTree } from 'rolldown/utils'
+import type { ESTree } from 'rolldown/utils'
 
 export type BundlePlatform = 'ios' | 'android'
 
@@ -24,22 +25,29 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
 
         const context = this
         const output = new RolldownMagicString(code)
+        const scopes = new ScopeTracker({ preserveExitedScopes: true })
+        // The first walk collects every declaration, so a `var` or function declared later already counts.
+        walk(program, { scopeTracker: scopes })
+        scopes.freeze()
+        // A parameter or variable with the same name hides the import.
+        const isPlatform = (node: ESTree.MemberExpression['object']) => node.type === 'Identifier' && names.has(node.name) && scopes.getDeclaration(node.name)?.type === 'Import'
         let selectDepth = 0
-        new Visitor({
-          MemberExpression(node) {
-            if (node.computed || node.object.type !== 'Identifier' || !names.has(node.object.name)) return
-            if (node.property.type !== 'Identifier' || node.property.name !== 'OS') return
-            if (selectDepth > 0) context.error('Platform.OS can\'t be used inside Platform.select. Use the value for each platform instead.', node.start)
-            output.overwrite(node.start, node.end, JSON.stringify(platform))
-          },
-          CallExpression(node) {
-            if (!isSelectCall(node, names)) return
-            if (selectDepth > 0) context.error('Platform.select calls can\'t be nested. Use a single Platform.select instead.', node.start)
-            selectDepth++
+        walk(program, {
+          scopeTracker: scopes,
+          enter(node) {
+            if (node.type === 'MemberExpression') {
+              if (node.computed || !isPlatform(node.object)) return
+              if (node.property.type !== 'Identifier' || node.property.name !== 'OS') return
+              if (selectDepth > 0) context.error('Platform.OS can\'t be used inside Platform.select. Use the value for each platform instead.', node.start)
+              output.overwrite(node.start, node.end, JSON.stringify(platform))
+            } else if (node.type === 'CallExpression' && isSelectCall(node, isPlatform)) {
+              if (selectDepth > 0) context.error('Platform.select calls can\'t be nested. Use a single Platform.select instead.', node.start)
+              selectDepth++
+            }
           },
           // Runs after the values are visited, so nested calls fail the build before this replaces the outer call.
-          'CallExpression:exit'(node) {
-            if (!isSelectCall(node, names)) return
+          leave(node) {
+            if (node.type !== 'CallExpression' || !isSelectCall(node, isPlatform)) return
             selectDepth--
             const values = node.arguments[0]
             if (node.arguments.length !== 1 || values?.type !== 'ObjectExpression') return
@@ -50,7 +58,7 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
             if (match === undefined || match.type !== 'Property') return
             output.overwrite(node.start, node.end, `(${code.slice(match.value.start, match.value.end)})`)
           },
-        }).visit(program)
+        })
         if (!output.hasChanged()) return null
         return { code: output }
       },
@@ -58,10 +66,9 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
   }
 }
 
-function isSelectCall(node: ESTree.CallExpression, names: Set<string>) {
+function isSelectCall(node: ESTree.CallExpression, isPlatform: (node: ESTree.MemberExpression['object']) => boolean) {
   const callee = node.callee
-  if (callee.type !== 'MemberExpression' || callee.computed) return false
-  if (callee.object.type !== 'Identifier' || !names.has(callee.object.name)) return false
+  if (callee.type !== 'MemberExpression' || callee.computed || !isPlatform(callee.object)) return false
   return callee.property.type === 'Identifier' && callee.property.name === 'select'
 }
 
