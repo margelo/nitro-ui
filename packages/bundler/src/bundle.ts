@@ -1,5 +1,6 @@
 import { resolve } from 'node:path'
 import { build } from 'rolldown'
+import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
 
 export type BundleMode = 'development' | 'production'
@@ -12,6 +13,8 @@ export interface BundleOptions {
   assetCatalog?: string
   /** Generated Android inputs for native resource packaging. Replaced on each build. */
   androidAssetsDirectory?: string
+  /** Keeps only this platform's values from `Platform.select` calls. */
+  platform?: BundlePlatform
 }
 
 // The dev server sends this before the app bundle.
@@ -22,9 +25,10 @@ export function bundleDevClient(file?: string) {
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
+  const plugins = options.platform === undefined ? [assets] : [inlinePlatform(options.platform), assets]
   return build({
     input: entry,
-    plugins: [assets],
+    plugins: plugins,
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

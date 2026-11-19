@@ -34,4 +34,6 @@
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <ReactNitroCore/private/HybridPerformanceSpec_cxx-Swift.hpp>
+#include <ReactNitroCore/private/HybridPlatformSpec_cxx-Swift.hpp>
+#include <ReactNitroCore/private/PlatformOS-Swift.hpp>
 #include <ReactNitroCore/private/HybridTimersSpec_cxx-Swift.hpp>

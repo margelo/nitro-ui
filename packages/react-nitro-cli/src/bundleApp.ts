@@ -2,6 +2,7 @@ import { join, resolve } from 'node:path'
 import { bundle } from 'react-nitro-bundler'
 import { bundleRelease } from 'react-nitro-bundler/release'
 import { readAppConfig } from './appConfig'
+import { platformSchema } from './upgrade'
 
 export async function bundleApp(options: {
   root: string
@@ -10,9 +11,11 @@ export async function bundleApp(options: {
   entry: string | undefined
   assetCatalog: string | undefined
   androidAssetsDirectory: string | undefined
+  platform: string | undefined
   xcode: boolean
 }): Promise<void> {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, xcode } = options
+  let platform = platformSchema.optional().parse(options.platform)
   let entryPath: string
   if (entry === undefined) {
     const config = await readAppConfig(root)
@@ -32,6 +35,7 @@ export async function bundleApp(options: {
     const filename = production ? 'main.hbc' : 'main.js'
     destination = join(directory, resources, filename)
     assetCatalogPath = join(derivedFiles, 'ReactNitroImages.xcassets')
+    platform = 'ios'
   } else {
     if (output === undefined) throw new Error('Specify --output or --xcode.')
     destination = resolve(root, output)
@@ -48,8 +52,8 @@ export async function bundleApp(options: {
     androidAssetsPath = resolve(root, androidAssetsDirectory)
   }
   if (production) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform)
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform })
   }
 }

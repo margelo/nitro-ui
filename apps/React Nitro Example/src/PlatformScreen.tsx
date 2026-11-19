@@ -1,0 +1,14 @@
+import { Platform } from 'react-nitro-core'
+import { Text, View } from 'react-nitro-renderer'
+
+export function PlatformScreen() {
+  const greeting = Platform.select({ ios: 'Hello from iOS', android: 'Hello from Android' })
+  const color = Platform.select({ ios: 0x007affff, android: 0x3ddc84ff })
+
+  return (
+    <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
+      <View style={{ background: color, cornerRadius: 12 }} layout={{ width: 120, height: 120, marginBottom: 16 }} />
+      <Text fontSize={22}>{greeting}</Text>
+    </View>
+  )
+}

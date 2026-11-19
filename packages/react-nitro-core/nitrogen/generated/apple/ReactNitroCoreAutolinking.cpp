@@ -11,6 +11,7 @@
 #include <ReactNitroCore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
 #include <ReactNitroCore/private/HybridLoggerSpecSwift.hpp>
 #include <ReactNitroCore/private/HybridPerformanceSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridPlatformSpecSwift.hpp>
 #include <ReactNitroCore/private/HybridTimersSpecSwift.hpp>
 
 namespace margelo::nitro::core {
@@ -21,6 +22,7 @@ namespace margelo::nitro::core {
     HybridClassRegistry::registerHybridClass("core.AnimationFrameScheduler", HybridAnimationFrameSchedulerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.Logger", HybridLoggerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.Performance", HybridPerformanceSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("core.Platform", HybridPlatformSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("core.Timers", HybridTimersSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::core

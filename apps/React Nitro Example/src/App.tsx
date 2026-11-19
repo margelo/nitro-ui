@@ -25,6 +25,7 @@ import { ListScreen } from './ListScreen';
 import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
+import { PlatformScreen } from './PlatformScreen';
 
 type Routes = {
   Home: undefined
@@ -35,6 +36,7 @@ type Routes = {
   List: undefined
   LinearGradient: undefined
   MaskedView: undefined
+  Platform: undefined
 } & ImageRoutes
 
 const Stack = createStackNavigator<Routes>();
@@ -179,6 +181,7 @@ function HomeScreen() {
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
+          <Item text="Platform select" onTap={() => navigation.push('Platform')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -225,6 +228,7 @@ function ExamplesTab() {
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
+          <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
         </Stack.Navigator>
   );
 }
