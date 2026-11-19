@@ -9,6 +9,7 @@ export function PlatformScreen() {
     <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
       <View style={{ background: color, cornerRadius: 12 }} layout={{ width: 120, height: 120, marginBottom: 16 }} />
       <Text fontSize={22}>{greeting}</Text>
+      <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 8 }}>{`Platform.OS is ${Platform.OS}`}</Text>
     </View>
   )
 }

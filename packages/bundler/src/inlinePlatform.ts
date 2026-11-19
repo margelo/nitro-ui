@@ -3,7 +3,7 @@ import { Visitor, type ESTree } from 'rolldown/utils'
 
 export type BundlePlatform = 'ios' | 'android'
 
-// Replaces `Platform.select({ ios: a, android: b })` with the value for `platform`, so the bundle leaves out the other value.
+// Replaces `Platform.OS` with `platform`, and `Platform.select({ ios: a, android: b })` with the value for `platform`, so the bundle leaves out the other value.
 export function inlinePlatform(platform: BundlePlatform): Plugin {
   return {
     name: 'inline-platform',
@@ -24,6 +24,11 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
 
         const output = new RolldownMagicString(code)
         new Visitor({
+          MemberExpression(node) {
+            if (node.computed || node.object.type !== 'Identifier' || !names.has(node.object.name)) return
+            if (node.property.type !== 'Identifier' || node.property.name !== 'OS') return
+            output.overwrite(node.start, node.end, JSON.stringify(platform))
+          },
           CallExpression(node) {
             const callee = node.callee
             if (callee.type !== 'MemberExpression' || callee.computed) return
