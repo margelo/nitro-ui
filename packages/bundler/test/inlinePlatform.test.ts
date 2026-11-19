@@ -27,6 +27,14 @@ test('Android bundles keep only the Android value of Platform.select', async () 
   expect(code).not.toContain('Platform.select')
 })
 
+test('nested Platform.select calls fail the build', async () => {
+  await expect(bundledCode('nested.ts', 'ios')).rejects.toThrow('Platform.select calls can\'t be nested')
+})
+
+test('Platform.OS inside Platform.select fails the build', async () => {
+  await expect(bundledCode('selectOS.ts', 'ios')).rejects.toThrow('Platform.OS can\'t be used inside Platform.select')
+})
+
 test('iOS bundles leave out Android branches of Platform.OS checks', async () => {
   const code = await bundledCode('os.ts', 'ios')
   expect(code).toContain('ios-value')
