@@ -26,8 +26,15 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
         const context = this
         const output = new RolldownMagicString(code)
         const scopes = new ScopeTracker({ preserveExitedScopes: true })
+        // Where statements in a list start. A replacement there starts with `(`, which joins it to a previous line without a semicolon.
+        const statementStarts = new Set<number>()
         // The first walk collects every declaration, so a `var` or function declared later already counts.
-        walk(program, { scopeTracker: scopes })
+        walk(program, {
+          scopeTracker: scopes,
+          enter(node, parent) {
+            if (node.type === 'ExpressionStatement' && parent !== null && statementLists.has(parent.type)) statementStarts.add(node.start)
+          },
+        })
         scopes.freeze()
         // A parameter or variable with the same name hides the import.
         const isPlatform = (node: ESTree.MemberExpression['object']) => node.type === 'Identifier' && names.has(node.name) && scopes.getDeclaration(node.name)?.type === 'Import'
@@ -56,7 +63,8 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
             }
             const match = values.properties.find(property => property.type === 'Property' && propertyName(property.key) === platform)
             if (match === undefined || match.type !== 'Property') return
-            output.overwrite(node.start, node.end, `(${code.slice(match.value.start, match.value.end)})`)
+            const separator = statementStarts.has(node.start) ? ';' : ''
+            output.overwrite(node.start, node.end, `${separator}(${code.slice(match.value.start, match.value.end)})`)
           },
         })
         if (!output.hasChanged()) return null
@@ -65,6 +73,9 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
     },
   }
 }
+
+// Nodes whose statements run one after another, so an extra `;` between them is an empty statement.
+const statementLists = new Set(['Program', 'BlockStatement', 'StaticBlock', 'SwitchCase', 'TSModuleBlock'])
 
 function isSelectCall(node: ESTree.CallExpression, isPlatform: (node: ESTree.MemberExpression['object']) => boolean) {
   const callee = node.callee

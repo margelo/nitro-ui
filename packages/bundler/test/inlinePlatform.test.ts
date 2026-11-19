@@ -39,6 +39,15 @@ test('a parameter or variable named Platform is not replaced', async () => {
   expect(code).not.toContain('imported-android')
 })
 
+test('a replaced call keeps code without semicolons working', async () => {
+  const code = await bundledCode('noSemicolons.ts', 'ios')
+  // The value would otherwise join the previous line and call `{ name: "marker" }`.
+  expect(code).toContain('const marker = { name: "marker" };\n(() => console.log(marker))();')
+  // Statements that are not in a list keep their meaning.
+  expect(code).toContain('if (enabled) (() => console.log("guarded-ios"))();')
+  expect(code).toContain('return { name: "returned-ios" };')
+})
+
 test('nested Platform.select calls fail the build', async () => {
   await expect(bundledCode('nested.ts', 'ios')).rejects.toThrow('Platform.select calls can\'t be nested')
 })
