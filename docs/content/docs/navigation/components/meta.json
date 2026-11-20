@@ -1,0 +1,13 @@
+{
+  "title": "Components",
+  "pages": [
+    "navigation-container",
+    "stack-navigator",
+    "stack-screen",
+    "stack-group",
+    "tab-navigator",
+    "tab-screen",
+    "tab-group",
+    "shared-element"
+  ]
+}

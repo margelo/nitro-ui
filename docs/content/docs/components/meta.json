@@ -10,14 +10,6 @@
     "list",
     "masked-view",
     "native-masked-view",
-    "view-controller-context",
-    "navigation-container",
-    "stack-navigator",
-    "stack-screen",
-    "stack-group",
-    "tab-navigator",
-    "tab-screen",
-    "tab-group",
-    "shared-element"
+    "view-controller-context"
   ]
 }

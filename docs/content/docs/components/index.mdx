@@ -1,11 +1,9 @@
 ---
-title: All components
-description: Browse the React components available in React Nitro for iOS and Android.
+title: Renderer components
+description: Browse the native UI components exported by react-nitro-renderer.
 ---
 
-## Renderer
-
-Import these components from `react-nitro-renderer`.
+Import these components from `react-nitro-renderer`. For stacks, tabs, and screen transitions, see [Navigation components](/docs/navigation/components).
 
 | Component | Use it to |
 | --- | --- |
@@ -19,18 +17,3 @@ Import these components from `react-nitro-renderer`.
 | [MaskedView](/docs/components/masked-view) | reveal children through the alpha channel of a mask |
 | [NativeMaskedView](/docs/components/native-masked-view) | supply the mask and content directly to the native masking host |
 | [ViewControllerContext](/docs/components/view-controller-context) | provide the native view controller that hosts a React subtree |
-
-## Navigation
-
-Import `NavigationContainer`, `SharedElement`, and the navigator factories from `react-nitro-navigation`. `Stack` and `Tab` below are the objects returned by `createStackNavigator()` and `createBottomTabNavigator()`. Bottom tabs are available on `main`.
-
-| Component | Use it to |
-| --- | --- |
-| [NavigationContainer](/docs/components/navigation-container) | own the navigation state for an app's screen tree |
-| [Stack.Navigator](/docs/components/stack-navigator) | present routes on a native navigation stack |
-| [Stack.Screen](/docs/components/stack-screen) | register a route and configure its native stack screen |
-| [Stack.Group](/docs/components/stack-group) | apply shared options to a set of stack screens |
-| [Tab.Navigator](/docs/components/tab-navigator) | switch between top-level destinations with a native bottom tab bar |
-| [Tab.Screen](/docs/components/tab-screen) | register a tab and configure its title, icon, badge, and first render |
-| [Tab.Group](/docs/components/tab-group) | apply shared options to a set of tab screens |
-| [SharedElement](/docs/components/shared-element) | connect one native view across two stack screens for a transition |

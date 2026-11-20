@@ -1,5 +1,5 @@
 ---
-title: Navigation
+title: Navigating between screens
 description: Give each screen a route and present it on a native stack.
 ---
 
@@ -57,3 +57,5 @@ Wrap the thumbnail in `SharedElement` and give it a stable `id`. Wrap the destin
 ## On main · Bottom tabs
 
 Use `createBottomTabNavigator` to switch between top-level destinations. Declare a `Tab.Screen` for each destination inside `Tab.Navigator`, under the same `NavigationContainer`. Each tab can contain its own stack. By default a screen first renders when its tab opens. Set `lazy: false` in its options to mount it earlier. The `title`, `tabBarIcon`, and `tabBarBadge` options configure the native tab bar.
+
+[Browse the navigation components](/docs/navigation/components).
