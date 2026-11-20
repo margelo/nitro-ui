@@ -1,0 +1,68 @@
+---
+title: Images, gradients, and masks
+description: Package images with the app and compose them with native view effects.
+---
+
+## Bundle an image
+
+Put a PNG, JPEG, or SVG in `src/assets/`. Import the file and pass it to the `image` prop. The bundler turns the import into an image loader and includes the resource in the native build.
+
+```tsx
+import { Image } from 'react-nitro-renderer'
+import crocus from './assets/crocus.jpg'
+
+export function NotePhoto() {
+  return <Image image={crocus} resizeMode="cover" layout={{ width: 240, height: 160 }} />
+}
+```
+
+`cover` fills the frame and can crop the image. `contain` keeps the entire image visible inside the frame. Use `contain` for an icon whose edges must stay visible.
+
+Keep density variants together, for example `pin.png`, `pin@2x.png`, and `pin@3x.png`. Import `pin.png` once. The native build groups the variants and the platform selects the appropriate scale. Rebuild the app when the files change. On Android, the build converts SVGs into VectorDrawable resources. An SVG using unsupported features fails at that step.
+
+## Draw a gradient
+
+Set a container's `style.background` to a linear gradient. The endpoints use fractions of the view's width and height, so the fill follows the view when it resizes.
+
+```tsx
+import { View } from 'react-nitro-renderer'
+
+export function SkySwatch() {
+  return (
+    <View
+      layout={{ height: 80 }}
+      style={{
+        cornerRadius: 12,
+        background: {
+          type: 'linear-gradient',
+          colors: [0x273c5aff, 0xf0b77aff],
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 1 },
+        },
+      }}
+    />
+  )
+}
+```
+
+Supply at least two colors. For uneven spacing, pass one `locations` value per color, in ascending order between zero and one.
+
+## Reveal an image through text
+
+A `MaskedView` reads the alpha channel of its `maskElement`. Opaque pixels reveal the content, transparent pixels hide it, and intermediate values make it partially visible. Give the container dimensions so the mask and content occupy the same area.
+
+```tsx
+import { Image, MaskedView, Text } from 'react-nitro-renderer'
+import crocus from './assets/crocus.jpg'
+
+export function PhotoTitle() {
+  return (
+    <MaskedView
+      layout={{ width: 220, height: 60 }}
+      maskElement={<Text fontSize={44} fontWeight="bold">Spring</Text>}
+    >
+      <Image image={crocus} resizeMode="cover" layout={{ flex: 1 }} />
+    </MaskedView>
+  )
+}
+```

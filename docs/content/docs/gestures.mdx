@@ -1,0 +1,70 @@
+---
+title: Gestures and animations
+description: Recognize touches on native views and animate a response.
+---
+
+Pass a factory to `gestureRecognizers` on the view that should receive touches. The factory returns the recognizers to attach to that view. In this example, a single tap toggles a note's bookmark.
+
+```tsx
+import { useCallback, useState } from 'react'
+import { TapGestureRecognizer, Text } from 'react-nitro-renderer'
+
+export function Bookmark() {
+  const [saved, setSaved] = useState(false)
+  const attachTap = useCallback(() => {
+    const tap = new TapGestureRecognizer()
+    tap.onTap = () => setSaved(previous => !previous)
+    return [tap]
+  }, [])
+
+  return (
+    <Text layout={{ padding: 12 }} gestureRecognizers={attachTap}>
+      {saved ? 'Remove bookmark' : 'Bookmark note'}
+    </Text>
+  )
+}
+```
+
+The factory runs when the renderer applies the prop. Keeping its identity stable lets an ordinary state update reuse the attached recognizer. Use `PanGestureRecognizer` to follow movement or `LongPressGestureRecognizer` when the interaction depends on press duration.
+
+## Animate a press
+
+The factory also receives the native view. Call `animate` on it to describe a change to an animatable property. Start the returned animator to let the platform interpolate between values. This card shrinks while pressed and returns to its original scale on release or cancellation.
+
+```tsx
+import {
+  AnimationCurve, GestureRecognizerState, LongPressGestureRecognizer,
+  Text, View, type ViewSpec,
+} from 'react-nitro-renderer'
+
+function attachPress(view: ViewSpec) {
+  const press = new LongPressGestureRecognizer()
+  press.minimumPressDuration = 0
+  press.onLongPress = ({ state }) => {
+    let scale: number
+    if (state === GestureRecognizerState.Began) {
+      scale = 0.96
+    } else if (state === GestureRecognizerState.Ended || state === GestureRecognizerState.Cancelled) {
+      scale = 1
+    } else {
+      return
+    }
+
+    const animator = view.animate(0.15, AnimationCurve.Linear, () => {
+      view.setScale(scale, scale, scale)
+    })
+    animator.startAnimation()
+  }
+  return [press]
+}
+
+export function PressableCard() {
+  return (
+    <View layout={{ padding: 16 }} style={{ background: 0xe4efdcff }} gestureRecognizers={attachPress}>
+      <Text>Hold to preview</Text>
+    </View>
+  )
+}
+```
+
+The duration is in seconds. Animating scale changes the drawn size while Yoga keeps the original space reserved. You can keep the animator to pause or stop it, or use `animateSpring` for a spring response.
