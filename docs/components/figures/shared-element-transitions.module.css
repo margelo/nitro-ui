@@ -1,0 +1,206 @@
+.figure {
+  container-type: inline-size;
+  margin: 0 0 1.75rem;
+}
+
+.stage {
+  --ink: var(--color-fd-foreground);
+  --paper: var(--color-fd-card);
+  --edge: var(--color-fd-border);
+  --accent: #276b62;
+  --string: #935429;
+  --ground: #e9efeb;
+  --grid: #bdccc3;
+  --screen: #fcfaf4;
+  position: relative;
+  isolation: isolate;
+  height: 310px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background-color: var(--ground);
+  background-image: radial-gradient(var(--grid) 0.75px, transparent 0.85px);
+  background-size: 15px 15px;
+}
+
+:global(.dark) .stage {
+  --accent: #86cbbb;
+  --string: #e6b287;
+  --ground: #202a28;
+  --grid: #39443f;
+  --screen: #252a27;
+}
+
+.editor {
+  position: absolute;
+  inset: 30px 26% 28px 4%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 24px -16px #13231f66;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--color-fd-muted-foreground);
+  font: 500 11px/1 ui-monospace, monospace;
+}
+
+.code {
+  margin: 0;
+  padding: 14px 0;
+  overflow: hidden;
+  font: clamp(12px, 1.7cqw, 14px)/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.code code {
+  font: inherit;
+  counter-reset: line;
+}
+
+.code code > span {
+  display: block;
+  padding-inline: 10px;
+  border-left: 2px solid transparent;
+  white-space: pre;
+}
+
+.code code > span::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 1.2ch;
+  color: var(--color-fd-muted-foreground);
+  text-align: right;
+}
+
+.code [data-active='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.code b { color: var(--accent); font-weight: 550; }
+.code i { color: var(--string); font-style: normal; }
+
+.device {
+  position: absolute;
+  top: 16px;
+  right: 4%;
+  width: 37%;
+  max-width: 244px;
+  height: 325px;
+  padding: 5px;
+  border: 1px solid #6d726e;
+  border-radius: 29px;
+  background: #282d2a;
+  box-shadow: 0 12px 24px -10px #14281e66;
+}
+
+.screen {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 23px;
+  background: var(--screen);
+  color: var(--ink);
+}
+
+.screen::before {
+  content: '';
+  display: block;
+  width: 23%;
+  height: 7px;
+  margin: 8px auto 0;
+  border-radius: 8px;
+  background: #232725;
+}
+
+.navBar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 42px;
+  margin-top: 6px;
+  border-bottom: 1px solid var(--edge);
+  font-size: 14px;
+}
+
+.back {
+  position: absolute;
+  left: 5px;
+  padding: 8px 4px;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.back::before { content: '‹'; margin-right: 2px; }
+
+.cover {
+  position: absolute;
+  top: 93px;
+  left: 8%;
+  width: 38%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 3px 6px 6px 3px;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transform-origin: top left;
+  box-shadow: inset 3px 0 0 #ffffff35, inset 5px 0 0 #00000030, 0 2px 4px #17251d33;
+  transition: left 700ms cubic-bezier(.22,.75,.22,1), transform 700ms cubic-bezier(.22,.75,.22,1), opacity 240ms;
+}
+
+.cover[data-cover='coast'] {
+  background: repeating-radial-gradient(ellipse at 108% -11%, transparent 0 5px, #c7e9ef48 5.3px 6px, transparent 6.4px 10px), #265876;
+}
+
+.cover[data-cover='meadow'] {
+  left: 54%;
+  background: repeating-radial-gradient(ellipse at 101% 110%, transparent 0 4px, #e3eda94d 4.3px 5px, transparent 5.4px 9px), #46724a;
+}
+
+.cover span {
+  position: absolute;
+  bottom: 10%;
+  left: 12%;
+  font: italic 600 13px/1 Georgia, serif;
+  text-shadow: 0 1px 3px #162820;
+}
+
+.cover[aria-expanded='true'] {
+  z-index: 1;
+  left: 8%;
+  transform: translateY(-12px) scale(2.21);
+}
+
+.cover:disabled { opacity: 0; pointer-events: none; }
+.cover:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.caption {
+  margin-top: 8px;
+  color: var(--color-fd-muted-foreground);
+  font-size: 12px;
+}
+
+@container (max-width: 570px) {
+  .stage { height: 396px; }
+  .editor { inset: 14px 14px auto; height: 180px; }
+  .file { height: 26px; }
+  .code { padding-block: 5px; font-size: 11px; line-height: 1.55; }
+  .device { top: 178px; right: 50%; width: 184px; translate: 50% 0; }
+  .navBar { height: 30px; }
+  .cover { top: 70px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover { transition: none; }
+}

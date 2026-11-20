@@ -3,6 +3,10 @@ title: Shared element transitions
 description: Animate a view from its place on one stack screen to its counterpart on the next, then back again.
 ---
 
+import { SharedElementTransitionsFigure } from '@/components/figures/shared-element-transitions'
+
+<SharedElementTransitionsFigure />
+
 When a reader taps a notebook cover, the cover can expand into the detail screen. Going back shrinks it toward the cover they tapped. To connect the two views, give each `SharedElement` the same `id` and set the **destination** screen's `sharedElementId` option to that ID.
 
 ## Mark a cover on both screens
