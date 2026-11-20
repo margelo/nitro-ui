@@ -49,6 +49,6 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     await rm(androidBuild, { recursive: true, force: true })
     await rm(androidCxx, { recursive: true, force: true })
   }
-  console.log(`Prepared ${config.name}: resolved framework sources and ${modules.length} local modules.`)
+  console.log(`Prepared ${config.name}: resolved framework sources and ${modules.length} app modules.`)
   if (status.status === 'pending') console.log('Native project changes are pending. Run react-nitro upgrade to read the migration guides.')
 }

@@ -30,7 +30,9 @@ The CLI creates the initial native projects once through the starter. Preparatio
 
 Node package resolution locates the framework's exact npm dependencies, including the pinned upstream `nitro-core`. Each wrapper links its source directories to the installed package and supplies a regular `Package.swift` so SwiftPM can resolve sibling dependencies. There are no mirrored native source trees. Unchanged links and manifests stay in place across preparation, including while Xcode is open. Android Gradle and CMake consume the resolved package paths directly; their generated configuration, registration glue and runtime build output live in `.nitro/android/`. Native source trees are not copied.
 
-## Local native modules
+## Native modules
+
+`react-nitro prepare` links packages declared in the app's `dependencies` and installed `optionalDependencies` when their `nitro.json` specifies `"environment": "bare"`. To use a published module, add it as an app dependency and rebuild. The CLI also discovers local modules under `Modules/*` by default. A workspace module found both ways is linked once.
 
 Generated apps include a `react-nitro-native-code` agent skill for adding native capabilities and custom views. It routes agents to the [instructions shipped with the CLI](skills/react-nitro-native-code/SKILL.md), including how to adapt a module scaffold into a renderer-native view.
 
@@ -58,7 +60,7 @@ const message = greeter.getMessage()
 
 For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `android/src/main/cpp/` are compiled into the generated module target. A module can also provide `android/react-nitro.cmake` to add shared sources or link native dependencies to its declared `android.cxxLibName` target.
 
-Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. To use a different location, such as `ios/Modules/Greeter`, move the package, update the app's workspace pattern, and set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
+Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. If you move a workspace dependency, update the app's workspace pattern and run `bun install`. To include local modules by path, set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
 ```json
 {

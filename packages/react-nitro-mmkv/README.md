@@ -2,21 +2,15 @@
 
 Use `react-nitro-mmkv` to persist settings and cached data across app launches. The module uses MMKV on iOS and 64-bit Android.
 
-Install the package and add its directory to the app's `modules` list.
-Keep the entries for any other modules the app uses.
+Install the package as an app dependency.
 
 ```sh
 bun add react-nitro-mmkv
 ```
 
-```json
-{
-  "modules": ["Modules/*", "node_modules/react-nitro-mmkv"]
-}
-```
-
-Run `bun run react-nitro prepare` after editing `app.json` and rebuild the
-native app. On iOS, the generated `ReactNitroApp` Swift package links and
+Rebuild the native app after installation. The starter runs `react-nitro prepare`
+during installation to discover the module from `package.json`.
+On iOS, the generated `ReactNitroApp` Swift package links and
 registers the module when the app calls `reactNitroRegisterAppModules()` at
 startup, as in the starter project.
 

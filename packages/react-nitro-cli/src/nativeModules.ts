@@ -1,15 +1,23 @@
 import { createHash } from 'node:crypto'
-import { readFile, readdir, rm } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { readFile, readdir, realpath, rm } from 'node:fs/promises'
+import { createRequire } from 'node:module'
+import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { isMissingFile, linkDirectory, writeChanged } from './files'
+import { nativePackages } from './nativePackages'
 import { packageDirectory } from './packageDirectory'
 import { run } from './run'
 
 const identifier = z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/)
 const versionSchema = z.object({ version: z.string() })
-const moduleSchema = z.object({
-  environment: z.literal('bare'),
+const packageNameSchema = z.object({ name: z.string() })
+const dependencySchema = z.record(z.string(), z.string())
+const appDependenciesSchema = z.object({
+  dependencies: dependencySchema.optional(),
+  optionalDependencies: dependencySchema.optional(),
+})
+const bareModuleSchema = z.object({ environment: z.literal('bare') })
+const moduleSchema = bareModuleSchema.extend({
   cxxNamespace: z.array(identifier).min(1),
   apple: z.object({ moduleName: identifier }),
   android: z.object({ cxxLibName: identifier }),
@@ -23,31 +31,79 @@ export interface NativeModule {
   androidLibrary: string
 }
 
-export async function discoverModules(root: string, patterns: string[]): Promise<NativeModule[]> {
-  const paths = new Set<string>()
+async function findDependencyManifest(name: string, searchPaths: string[]): Promise<string | undefined> {
+  for (const searchPath of searchPaths) {
+    const path = join(searchPath, name, 'package.json')
+    const manifest = Bun.file(path)
+    if (await manifest.exists()) return path
+  }
+  return undefined
+}
+
+async function findModuleDirectories(root: string, patterns: string[]) {
+  const manifestPath = join(root, 'package.json')
+  const manifest = Bun.file(manifestPath)
+  const manifestContents: unknown = await manifest.json()
+  const { dependencies, optionalDependencies } = appDependenciesSchema.parse(manifestContents)
+  const require = createRequire(manifestPath)
+  const directories = new Map<string, 'dependency' | 'configured'>()
+  const dependencyNames = Object.keys({ ...dependencies, ...optionalDependencies })
+  for (const name of dependencyNames) {
+    const searchPaths = require.resolve.paths(`${name}/package.json`) ?? []
+    const packagePath = await findDependencyManifest(name, searchPaths)
+    if (packagePath === undefined) {
+      if (optionalDependencies?.[name] !== undefined) continue
+      throw new Error(`Cannot find app dependency ${name}. Run bun install before preparing the app.`)
+    }
+    const directory = dirname(packagePath)
+    const path = join(directory, 'nitro.json')
+    const file = Bun.file(path)
+    if (await file.exists() === false) continue
+    const packageFile = Bun.file(packagePath)
+    const packageContents: unknown = await packageFile.json()
+    const installed = packageNameSchema.parse(packageContents)
+    if (nativePackages.some((item) => item.name === installed.name)) continue
+    const canonicalDirectory = await realpath(directory)
+    directories.set(canonicalDirectory, 'dependency')
+  }
   for (const pattern of patterns) {
     const configPattern = join(pattern, 'nitro.json')
     const glob = new Bun.Glob(configPattern)
-    for await (const path of glob.scan({ cwd: root, absolute: true })) paths.add(path)
+    for await (const path of glob.scan({ cwd: root, absolute: true })) {
+      const directory = dirname(path)
+      const canonicalDirectory = await realpath(directory)
+      directories.set(canonicalDirectory, 'configured')
+    }
   }
-  const sortedPaths = Array.from(paths)
-  sortedPaths.sort()
+  return directories
+}
+
+export async function discoverModules(root: string, patterns: string[]): Promise<NativeModule[]> {
+  const directories = await findModuleDirectories(root, patterns)
+  const moduleDirectories = directories.keys()
+  const sortedDirectories = Array.from(moduleDirectories)
+  sortedDirectories.sort()
   const names = new Set<string>()
   const namespaces = new Set<string>()
   const androidLibraries = new Set<string>()
   const modules: NativeModule[] = []
-  for (const path of sortedPaths) {
-    const contents: unknown = await Bun.file(path).json()
+  for (const directory of sortedDirectories) {
+    const path = join(directory, 'nitro.json')
+    const file = Bun.file(path)
+    const contents: unknown = await file.json()
+    if (directories.get(directory) === 'dependency') {
+      const bare = bareModuleSchema.safeParse(contents)
+      if (bare.success === false) continue
+    }
     const config = moduleSchema.parse(contents)
     const name = config.apple.moduleName
     const namespace = config.cxxNamespace.join('::')
     const wrapper = `app-${name.toLowerCase()}`
     if (name.startsWith('ReactNitro') || name.startsWith('NitroModules') || names.has(wrapper) || namespaces.has(namespace)) {
-      throw new Error(`Local module ${path} must have a unique module name and C++ namespace, distinct from the framework.`)
+      throw new Error(`Native module ${path} must have a unique module name and C++ namespace, distinct from the framework.`)
     }
     names.add(wrapper)
     namespaces.add(namespace)
-    const directory = resolve(path, '..')
     const androidLibrary = config.android.cxxLibName
     if (androidLibrary.startsWith('ReactNitro') || androidLibrary === 'NitroModules' || androidLibraries.has(androidLibrary)) throw new Error(`Reserved or duplicate Android library name: ${androidLibrary}`)
     androidLibraries.add(androidLibrary)
