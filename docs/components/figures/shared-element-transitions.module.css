@@ -11,7 +11,13 @@
   --string: #935429;
   --ground: #e9efeb;
   --grid: #bdccc3;
-  --screen: #fcfaf4;
+  --screen: #fff;
+  --status: #111;
+  --titanium-highlight: #e3e3e6;
+  --titanium-mid: #9a9ba0;
+  --titanium-sheen: #cfd0d4;
+  --titanium-shadow: #85868b;
+  --titanium-edge: #c9cacd;
   position: relative;
   isolation: isolate;
   padding: 30px 26% 28px 4%;
@@ -28,7 +34,13 @@
   --string: #e6b287;
   --ground: #202a28;
   --grid: #39443f;
-  --screen: #252a27;
+  --screen: #0c0c10;
+  --status: #fff;
+  --titanium-highlight: #5b5c61;
+  --titanium-mid: #2b2c2f;
+  --titanium-sheen: #48494d;
+  --titanium-shadow: #232427;
+  --titanium-edge: #404145;
 }
 
 .editor {
@@ -89,61 +101,62 @@
 
 .device {
   position: absolute;
-  top: 16px;
+  top: 32px;
   right: 4%;
   width: 37%;
-  max-width: 244px;
-  height: 325px;
-  padding: 5px;
-  border: 1px solid #6d726e;
-  border-radius: 29px;
-  background: #282d2a;
-  box-shadow: 0 12px 24px -10px #14281e66;
+  max-width: 236px;
+  aspect-ratio: 428 / 900;
+  color: var(--status);
+  font-family: "SF Pro Text", -apple-system, system-ui, sans-serif;
+}
+
+.device > svg {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px #17251d33);
 }
 
 .screen {
-  position: relative;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 23px;
-  background: var(--screen);
+  position: absolute;
+  /* The 402pt display starts 13pt inside the frame, with a 62pt status bar. */
+  inset: calc(75 / 900 * 100%) calc(13 / 428 * 100%) calc(13 / 900 * 100%);
   color: var(--ink);
-}
-
-.screen::before {
-  content: '';
-  display: block;
-  width: 23%;
-  height: 7px;
-  margin: 8px auto 0;
-  border-radius: 8px;
-  background: #232725;
 }
 
 .navBar {
   position: relative;
   display: grid;
   place-items: center;
-  height: 42px;
-  margin-top: 6px;
+  height: 36px;
   border-bottom: 1px solid var(--edge);
   font-size: 14px;
 }
 
 .back {
   position: absolute;
-  left: 5px;
-  padding: 8px 4px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  padding-inline: 5px;
   color: var(--accent);
   cursor: pointer;
   font-size: 11px;
 }
 
-.back::before { content: '‹'; margin-right: 2px; }
+.back::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 0 1.5px 1.5px;
+  rotate: 45deg;
+}
 
 .cover {
   position: absolute;
-  top: 93px;
+  top: 58px;
   left: 8%;
   width: 38%;
   aspect-ratio: 1;
@@ -190,12 +203,12 @@
 }
 
 @container (max-width: 570px) {
-  .stage { padding: 14px 14px 218px; }
+  .stage { --phone-preview-height: 256px; padding: 14px 14px var(--phone-preview-height); }
   .file { height: 26px; }
   .code { padding-block: 5px; font-size: 11px; line-height: 1.55; }
-  .device { top: auto; bottom: -107px; right: 50%; width: 184px; translate: 50% 0; }
+  .device { top: calc(100% - var(--phone-preview-height) + 10px); right: 50%; width: 202px; translate: 50% 0; }
   .navBar { height: 30px; }
-  .cover { top: 70px; }
+  .cover { top: 50px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

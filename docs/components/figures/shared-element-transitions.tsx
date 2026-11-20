@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { IPhoneFrame } from './iphone-frame'
 import styles from './shared-element-transitions.module.css'
 
 const covers = [
@@ -79,6 +80,7 @@ export function SharedElementTransitionsFigure() {
         </div>
 
         <div className={styles.device}>
+          <IPhoneFrame />
           <div className={styles.screen}>
             <div className={styles.navBar}>
               {scene.detail && <button className={styles.back} onClick={goBack}>Back</button>}
