@@ -14,7 +14,7 @@
   --screen: #fcfaf4;
   position: relative;
   isolation: isolate;
-  height: 310px;
+  padding: 30px 26% 28px 4%;
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: 16px;
@@ -32,8 +32,6 @@
 }
 
 .editor {
-  position: absolute;
-  inset: 30px 26% 28px 4%;
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: 11px;
@@ -192,11 +190,10 @@
 }
 
 @container (max-width: 570px) {
-  .stage { height: 396px; }
-  .editor { inset: 14px 14px auto; height: 180px; }
+  .stage { padding: 14px 14px 218px; }
   .file { height: 26px; }
   .code { padding-block: 5px; font-size: 11px; line-height: 1.55; }
-  .device { top: 178px; right: 50%; width: 184px; translate: 50% 0; }
+  .device { top: auto; bottom: -107px; right: 50%; width: 184px; translate: 50% 0; }
   .navBar { height: 30px; }
   .cover { top: 70px; }
 }

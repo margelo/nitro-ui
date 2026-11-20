@@ -68,10 +68,13 @@ export function SharedElementTransitionsFigure() {
             <span>{'  '}&lt;<b>View</b> style={'{coverStyle}'} /&gt;</span>
             <span>&lt;/<b>SharedElement</b>&gt;</span>
             <span>{' '}</span>
-            <span>{'options={({ route }) => ({'}</span>
-            <span data-active={scene.detail}>{'  '}<b>sharedElementId</b>:</span>
-            <span data-active={scene.detail}>{'    route.params.coverId,'}</span>
-            <span>{'})}'}</span>
+            <span>&lt;<b>Stack.Screen</b> name=<i>"Notebook"</i></span>
+            <span>{'  component={Notebook}'}</span>
+            <span>{'  options={({ route }) => ({'}</span>
+            <span data-active={scene.detail}>{'    '}<b>sharedElementId</b>:</span>
+            <span data-active={scene.detail}>{'      route.params.coverId,'}</span>
+            <span>{'  })}'}</span>
+            <span>/&gt;</span>
           </code></pre>
         </div>
 
