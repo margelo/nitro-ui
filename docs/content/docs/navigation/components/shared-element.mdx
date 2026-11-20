@@ -3,6 +3,10 @@ title: SharedElement
 description: Connect one native view across two stack screens for a transition.
 ---
 
+import { SharedElementTransitionsFigure } from '@/components/figures/shared-element-transitions'
+
+<SharedElementTransitionsFigure />
+
 Wrap a single native child on each screen and give both wrappers the same `id`. For a gallery, use the selected photo's ID so the back transition returns to its thumbnail. Set the destination `Stack.Screen` option `sharedElementId` to that ID.
 
 ```tsx

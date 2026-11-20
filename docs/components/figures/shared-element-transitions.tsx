@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { IPhoneFrame } from './iphone-frame'
+import { DemoFigure } from './demo-figure'
 import styles from './shared-element-transitions.module.css'
 
 const covers = [
@@ -54,66 +54,56 @@ export function SharedElementTransitionsFigure() {
   }
 
   return (
-    <figure
+    <DemoFigure
       ref={figure}
-      className={`not-prose ${styles.figure}`}
-      aria-label="Interactive shared element transition between the shelf and a notebook"
+      label="Interactive shared element transition between the shelf and a notebook"
+      caption="Select a cover to open it, then go back to the shelf."
       onFocusCapture={() => setAutoplay(false)}
       onPointerDownCapture={() => setAutoplay(false)}
+      code={
+        <>
+          <span data-active={scene.detail === false}>&lt;<b>SharedElement</b> id=<i>"{scene.cover}"</i>&gt;</span>
+          <span>{'  '}&lt;<b>View</b> style={'{coverStyle}'} /&gt;</span>
+          <span>&lt;/<b>SharedElement</b>&gt;</span>
+          <span>{' '}</span>
+          <span>&lt;<b>Stack.Screen</b> name=<i>"Notebook"</i></span>
+          <span>{'  component={Notebook}'}</span>
+          <span>{'  options={({ route }) => ({'}</span>
+          <span data-active={scene.detail}>{'    '}<b>sharedElementId</b>:</span>
+          <span data-active={scene.detail}>{'      route.params.coverId,'}</span>
+          <span>{'  })}'}</span>
+          <span>/&gt;</span>
+        </>
+      }
     >
-      <div className={styles.stage}>
-        <div className={styles.editor}>
-          <div className={styles.file}>App.tsx</div>
-          <pre className={styles.code}><code>
-            <span data-active={scene.detail === false}>&lt;<b>SharedElement</b> id=<i>"{scene.cover}"</i>&gt;</span>
-            <span>{'  '}&lt;<b>View</b> style={'{coverStyle}'} /&gt;</span>
-            <span>&lt;/<b>SharedElement</b>&gt;</span>
-            <span>{' '}</span>
-            <span>&lt;<b>Stack.Screen</b> name=<i>"Notebook"</i></span>
-            <span>{'  component={Notebook}'}</span>
-            <span>{'  options={({ route }) => ({'}</span>
-            <span data-active={scene.detail}>{'    '}<b>sharedElementId</b>:</span>
-            <span data-active={scene.detail}>{'      route.params.coverId,'}</span>
-            <span>{'  })}'}</span>
-            <span>/&gt;</span>
-          </code></pre>
-        </div>
-
-        <div className={styles.device}>
-          <IPhoneFrame />
-          <div className={styles.screen}>
-            <div className={styles.navBar}>
-              {scene.detail && <button className={styles.back} onClick={goBack}>Back</button>}
-              <strong>{scene.detail ? 'Notebook' : 'Shelf'}</strong>
-            </div>
-            {covers.map(({ id, title }) => {
-              const selected = scene.cover === id
-              const open = selected && scene.detail
-              const hidden = scene.detail && selected === false
-
-              return (
-                <button
-                  key={id}
-                  ref={selected ? selectedCover : undefined}
-                  className={styles.cover}
-                  data-cover={id}
-                  aria-expanded={open}
-                  aria-hidden={hidden}
-                  disabled={hidden}
-                  aria-label={open ? `Return ${title} to the shelf` : `Open ${title}`}
-                  onClick={() => {
-                    setAutoplay(false)
-                    setScene({ cover: id, detail: open === false })
-                  }}
-                >
-                  <span>{title}</span>
-                </button>
-              )
-            })}
-          </div>
-        </div>
+      <div className={styles.navBar}>
+        {scene.detail && <button className={styles.back} onClick={goBack}>Back</button>}
+        <strong>{scene.detail ? 'Notebook' : 'Shelf'}</strong>
       </div>
-      <figcaption className={styles.caption}>Select a cover to open it, then go back to the shelf.</figcaption>
-    </figure>
+      {covers.map(({ id, title }) => {
+        const selected = scene.cover === id
+        const open = selected && scene.detail
+        const hidden = scene.detail && selected === false
+
+        return (
+          <button
+            key={id}
+            ref={selected ? selectedCover : undefined}
+            className={styles.cover}
+            data-cover={id}
+            aria-expanded={open}
+            aria-hidden={hidden}
+            disabled={hidden}
+            aria-label={open ? `Return ${title} to the shelf` : `Open ${title}`}
+            onClick={() => {
+              setAutoplay(false)
+              setScene({ cover: id, detail: open === false })
+            }}
+          >
+            <span>{title}</span>
+          </button>
+        )
+      })}
+    </DemoFigure>
   )
 }

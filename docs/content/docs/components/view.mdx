@@ -3,6 +3,10 @@ title: View
 description: Group native views and arrange their children with Yoga.
 ---
 
+import { ViewExample } from '@/components/figures/renderer-examples'
+
+<ViewExample />
+
 Use `layout` for size, spacing, and alignment. Use `style` for paint properties such as `background`, `borderColor`, and `cornerRadius`. A container can draw a solid color or a linear gradient behind its children.
 
 ```tsx
@@ -17,4 +21,31 @@ export function NoteCard() {
 }
 ```
 
-Pass `gestureRecognizers` to attach touch handlers. The `ref` exposes the native container as `ViewRef`. [Layout and safe areas](/docs/layout) · [Gestures and animations](/docs/gestures)
+Pass `gestureRecognizers` to attach touch handlers. The `ref` exposes the native container as `ViewRef`. [Layout and safe areas](/docs/layout) · [Gestures](/docs/gestures) · [Animations](/docs/animations)
+
+## Draw a gradient
+
+Set a container's `style.background` to a linear gradient. The endpoints use fractions of the view's width and height, so the fill follows the view when it resizes.
+
+```tsx
+import { View } from 'react-nitro-renderer'
+
+export function SkySwatch() {
+  return (
+    <View
+      layout={{ height: 80 }}
+      style={{
+        cornerRadius: 12,
+        background: {
+          type: 'linear-gradient',
+          colors: [0x273c5aff, 0xf0b77aff],
+          start: { x: 0, y: 0 },
+          end: { x: 1, y: 1 },
+        },
+      }}
+    />
+  )
+}
+```
+
+Supply at least two colors. For uneven spacing, pass one `locations` value per color, in ascending order between zero and one.

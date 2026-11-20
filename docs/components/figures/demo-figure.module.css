@@ -1,0 +1,166 @@
+.figure {
+  container-type: inline-size;
+  margin: 0 0 1.75rem;
+}
+
+.stage {
+  --ink: var(--color-fd-foreground);
+  --paper: var(--color-fd-card);
+  --edge: var(--color-fd-border);
+  --accent: #276b62;
+  --string: #935429;
+  --ground: #e9efeb;
+  --grid: #bdccc3;
+  --screen: #fff;
+  --status: #111;
+  --titanium-highlight: #e3e3e6;
+  --titanium-mid: #9a9ba0;
+  --titanium-sheen: #cfd0d4;
+  --titanium-shadow: #85868b;
+  --titanium-edge: #c9cacd;
+  position: relative;
+  isolation: isolate;
+  padding: 30px 26% 28px 4%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background-color: var(--ground);
+  background-image: radial-gradient(var(--grid) 0.75px, transparent 0.85px);
+  background-size: 15px 15px;
+}
+
+:global(.dark) .stage {
+  --accent: #86cbbb;
+  --string: #e6b287;
+  --ground: #202a28;
+  --grid: #39443f;
+  --screen: #0c0c10;
+  --status: #fff;
+  --titanium-highlight: #5b5c61;
+  --titanium-mid: #2b2c2f;
+  --titanium-sheen: #48494d;
+  --titanium-shadow: #232427;
+  --titanium-edge: #404145;
+}
+
+.editor {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 24px -16px #13231f66;
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--color-fd-muted-foreground);
+  font: 500 11px/1 ui-monospace, monospace;
+}
+
+.code {
+  margin: 0;
+  padding: 14px 0;
+  overflow: hidden;
+  font: clamp(12px, 1.7cqw, 14px)/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.code code {
+  font: inherit;
+  counter-reset: line;
+}
+
+.code code > span {
+  display: block;
+  padding-inline: 10px;
+  border-left: 2px solid transparent;
+  white-space: pre;
+}
+
+.code code > span::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 2ch;
+  margin-right: 1.2ch;
+  color: var(--color-fd-muted-foreground);
+  text-align: right;
+}
+
+.code [data-active='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.code b { color: var(--accent); font-weight: 550; }
+.code i { color: var(--string); font-style: normal; }
+
+.device {
+  position: absolute;
+  top: 32px;
+  right: 4%;
+  width: 37%;
+  max-width: 236px;
+  aspect-ratio: 428 / 900;
+  color: var(--status);
+  font-family: "SF Pro Text", -apple-system, system-ui, sans-serif;
+}
+
+.device > svg {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px #17251d33);
+}
+
+.screen {
+  position: absolute;
+  /* The 402pt display starts 13pt inside the frame, with a 62pt status bar. */
+  inset: calc(75 / 900 * 100%) calc(13 / 428 * 100%) calc(13 / 900 * 100%);
+  color: var(--ink);
+}
+
+.caption {
+  margin-top: 8px;
+  color: var(--color-fd-muted-foreground);
+  font-size: 12px;
+}
+
+@container (max-width: 570px) {
+  .stage { --phone-preview-height: 256px; padding: 14px 14px var(--phone-preview-height); }
+  .file { height: 26px; }
+  .code { padding-block: 5px; font-size: 11px; line-height: 1.55; }
+  .device { top: calc(100% - var(--phone-preview-height) + 10px); right: 50%; width: 202px; translate: 50% 0; }
+}
+
+
+.stage[data-full-phone] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(32%, 206px);
+  align-items: start;
+  gap: 18px;
+  padding: 24px;
+}
+
+.stage[data-full-phone] .editor { margin-top: 12px; }
+.stage[data-full-phone] .device { position: relative; inset: auto; width: 100%; translate: none; }
+.stage[data-full-phone] .screen { bottom: 5%; }
+
+.stage[data-full-phone] .code code > span {
+  position: relative;
+  min-height: 1lh;
+  padding-inline: 4.8ch 1ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.stage[data-full-phone] .code code > span::before { position: absolute; left: 0.8ch; }
+
+@container (max-width: 570px) {
+  .stage[data-full-phone] { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 14px; gap: 14px; }
+  .stage[data-full-phone] .editor { width: 100%; margin-top: 0; }
+  .stage[data-full-phone] .device { width: 190px; }
+}

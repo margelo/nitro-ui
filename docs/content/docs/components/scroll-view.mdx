@@ -3,20 +3,34 @@ title: ScrollView
 description: Provide the viewport for a scrollable page.
 ---
 
+import { ScrollViewExample } from '@/components/figures/renderer-examples'
+
+<ScrollViewExample />
+
 Place a single `ScrollViewContent` directly inside the viewport. The viewport defaults to `flex: 1` and clips overflowing content. Give its parent a bounded height so that content extending beyond the viewport can scroll.
+
+## Scroll several sections together
+
+Give the content padding when the first and last sections need space at the edges. That padding moves with the paragraphs as the reader scrolls.
 
 ```tsx
 import { ScrollView, ScrollViewContent, Text } from 'react-nitro-renderer'
 
-export function Article({ body }: { body: string }) {
+type Paragraph = { id: string; text: string }
+
+export function NoteBody({ paragraphs }: { paragraphs: Paragraph[] }) {
   return (
-    <ScrollView>
-      <ScrollViewContent>
-        <Text>{body}</Text>
+    <ScrollView layout={{ flex: 1 }}>
+      <ScrollViewContent layout={{ padding: 20 }}>
+        {paragraphs.map((paragraph) => (
+          <Text key={paragraph.id} layout={{ marginBottom: 12 }}>{paragraph.text}</Text>
+        ))}
       </ScrollViewContent>
     </ScrollView>
   )
 }
 ```
 
-For long collections of repeated rows, `List` recycles cells as they enter and leave the viewport. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)
+Place a header or toolbar beside the `ScrollView` in the outer layout to keep it fixed. Put it inside `ScrollViewContent` if it should scroll away with the page.
+
+Use this layout for an article, form, or short collection where you want every child in the view tree. For a long feed, give `List` its own bounded viewport so its native host can recycle rows. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)

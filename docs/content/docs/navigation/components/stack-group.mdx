@@ -3,6 +3,10 @@ title: Stack.Group
 description: Apply shared options to a set of stack screens.
 ---
 
+import { StackGroupExample } from '@/components/figures/navigation-examples'
+
+<StackGroupExample />
+
 Use the `Group` returned by `createStackNavigator` inside its `Navigator`. Group screens when they share configuration or should reset together. A group adds no route to the back stack.
 
 For example, if the user switches accounts, change `navigationKey` to discard the previous account's routes in the group.

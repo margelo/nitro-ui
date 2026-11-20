@@ -3,6 +3,10 @@ title: ViewControllerContext
 description: Provide the native view controller that hosts a React subtree.
 ---
 
+import { ViewControllerContextExample } from '@/components/figures/renderer-examples'
+
+<ViewControllerContextExample />
+
 The renderer supplies this React context at the root, and navigation supplies it again for each screen. Inside a screen, `useRootContext()` reads the nearest controller and `useSafeAreaInsets()` subscribes to its safe area.
 
 Use the provider when implementing a host that already owns a native controller. Set `value` to the controller that actually hosts the children.

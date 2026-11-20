@@ -3,6 +3,10 @@ title: Stack.Screen
 description: Register a route and configure its native stack screen.
 ---
 
+import { StackScreenExample } from '@/components/figures/navigation-examples'
+
+<StackScreenExample />
+
 Inside a `Stack.Navigator`, give each `Stack.Screen` a route `name` and a React `component`. Type the route parameters when creating the stack. The `options` callback can then read those parameters to set the navigation bar title.
 
 For a `Note` route declared as `{ title: string }`, use the note's title in the bar.

@@ -3,6 +3,10 @@ title: NativeMaskedView
 description: Supply the mask and content directly to the native masking host.
 ---
 
+import { NativeMaskedViewExample } from '@/components/figures/renderer-examples'
+
+<NativeMaskedViewExample />
+
 `NativeMaskedView` interprets its first native child as the alpha mask. Each subsequent child supplies content. When composing the host yourself, position the mask over the content and disable touch handling on the mask.
 
 ```tsx

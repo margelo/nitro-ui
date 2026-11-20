@@ -3,6 +3,10 @@ title: Tab.Group
 description: Apply shared options to a set of tab screens.
 ---
 
+import { TabGroupExample } from '@/components/figures/navigation-examples'
+
+<TabGroupExample />
+
 **On main.** Place `Tab.Group` inside the `Tab.Navigator` returned by `createBottomTabNavigator`. Its `screenOptions` apply to every enclosed tab unless a screen overrides them.
 
 In this example, both tab screens mount as soon as the navigator renders. Each keeps its own tab bar item.
