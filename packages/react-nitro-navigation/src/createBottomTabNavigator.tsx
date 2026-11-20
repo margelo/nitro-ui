@@ -10,6 +10,7 @@ import { useLayoutEffect, useState } from 'react'
 import { useRootContext } from 'react-nitro-renderer'
 import { NativeTabsHost } from './NativeTabsHost'
 import { StackScreen } from './StackScreen'
+import type { TabBarImage } from './specs/NavigationScreen.nitro'
 import { NavigationTabs } from './specs/NavigationTabs.nitro'
 import type { TabNavigationOptions } from './TabNavigationOptions'
 import type { TabNavigationProp } from './TabNavigationProp'
@@ -52,8 +53,12 @@ function BottomTabNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const element = descriptor.render()
     const icon = descriptor.options.tabBarIcon
+    let tabBarImage: TabBarImage | undefined
+    let tabBarSFSymbol: string | undefined
+    if (icon !== undefined && 'sfSymbol' in icon) tabBarSFSymbol = icon.sfSymbol
+    else tabBarImage = icon
     return (
-      <StackScreen key={route.key} title={title} sharedElementId={undefined} tabBarImage={icon?.image} tabBarSFSymbol={icon?.sfSymbol}>
+      <StackScreen key={route.key} title={title} sharedElementId={undefined} tabBarImage={tabBarImage} tabBarSFSymbol={tabBarSFSymbol}>
         {element}
       </StackScreen>
     )

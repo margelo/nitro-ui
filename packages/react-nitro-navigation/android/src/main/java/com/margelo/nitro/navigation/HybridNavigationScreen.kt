@@ -37,8 +37,11 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       needsTabBarIconUpdate = true
     }
 
-  // SF Symbols only exist on iOS.
   override var tabBarSFSymbol: String? = null
+    set(value) {
+      require(value == null) { "SF Symbols are only available on iOS. Use Platform.select to pass an image on Android." }
+      field = value
+    }
 
   internal var tabBarIconDrawable: Drawable? = null
     private set

@@ -2,13 +2,17 @@ import type { SFSymbol } from 'sf-symbols-typescript'
 import type { createBottomTabNavigator } from './createBottomTabNavigator'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
 
-/** A native tab bar icon. */
-export interface TabBarIcon {
-  /** The SF Symbol shown on iOS in place of {@linkcode image}. */
-  sfSymbol?: SFSymbol
-  /** The image shown on Android, and on iOS without an {@linkcode sfSymbol}. */
-  image: TabBarImage
+/** An SF Symbol shown in the native tab bar. iOS only. */
+export interface TabBarSymbol {
+  /** The SF Symbol's name. */
+  sfSymbol: SFSymbol
 }
+
+/**
+ * A native tab bar icon: an image, or an SF Symbol on iOS.
+ * Use `Platform.select` from `react-nitro-core` to pass a different icon on each platform.
+ */
+export type TabBarIcon = TabBarImage | TabBarSymbol
 
 /** Screen options accepted by {@link createBottomTabNavigator}. */
 export interface TabNavigationOptions {
