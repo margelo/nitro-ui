@@ -71,7 +71,7 @@
 .cover:disabled { opacity: 0; pointer-events: none; }
 .cover:focus-visible, .back:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-@container (max-width: 570px) {
+@container (max-width: 599px) {
   .navBar { height: 30px; }
   .cover { top: 50px; }
 }

@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState } from 'react'
-import { Action, Choices, ComponentExample } from './component-example'
+import { Choices, ComponentExample } from './component-example'
 import styles from './component-example.module.css'
 
 const stops = ['Station garden', 'Orchard gate', 'Willow bridge', 'Old mill', 'Riverside path', 'North meadow', 'Hilltop bench', 'Lake shore']
@@ -152,72 +152,6 @@ export function ScrollViewContentExample() {
     >
       <Choices label="Content padding" options={['Compact', 'Inset']} value={spacing} onChange={setSpacing} />
       <Itinerary padding={padding} />
-    </ComponentExample>
-  )
-}
-
-const cellHeight = 38
-const visibleRows = 4
-const cellCount = visibleRows + 1
-const trips = Array.from({ length: 12 }, (_, index) => index + 1)
-const archive = trips.flatMap(trip => stops.map(stop => ({ title: stop, trip: trip })))
-
-export function ListExample() {
-  const [notes, setNotes] = useState(archive)
-  const [first, setFirst] = useState(0)
-  const [highlight, setHighlight] = useState('renderers')
-  const rows = notes.slice(first, first + cellCount)
-
-  function scroll(offset: number) {
-    const start = Math.floor(offset / cellHeight)
-    const lastStart = notes.length - cellCount
-    const bounded = Math.max(start, 0)
-    const next = Math.min(bounded, lastStart)
-    setFirst(next)
-    setHighlight('renderers')
-  }
-
-  function moveLastToFirst() {
-    const last = notes.slice(-1)
-    const rest = notes.slice(0, -1)
-    setNotes([...last, ...rest])
-    setHighlight('moveItem')
-  }
-
-  const code = `<List
-  dataSource={notes}
-  renderers={renderers}
-/>
-
-// Move the last row to the top.
-const last = notes.itemCount - 1
-notes.moveItem(last, 0)`
-  return (
-    <ComponentExample
-      name="List"
-      title="Trail archive"
-      caption="Scroll through the archive and watch the same five cells display different entries. Move the last note to the top to change the reading order."
-      code={code}
-      highlight={highlight}
-    >
-      <Action onClick={moveLastToFirst}>Move last to first</Action>
-      <div className={styles.viewport} style={{ height: visibleRows * cellHeight }} role="region" aria-label="Trail archive" tabIndex={0}
-        onScroll={event => scroll(event.currentTarget.scrollTop)}>
-        <div role="list" className={styles.archive} style={{ height: notes.length * cellHeight }}>
-          {rows.map((note, index) => {
-            const position = first + index
-            const slot = position % cellCount
-            return (
-              <div role="listitem" key={slot} aria-posinset={position + 1} aria-setsize={notes.length}
-                className={styles.cell} style={{ top: position * cellHeight, height: cellHeight }}>
-                <strong>{note.title}</strong>
-                <small>Trip {note.trip} · Cell {slot + 1}</small>
-              </div>
-            )
-          })}
-        </div>
-      </div>
-      <output className={styles.output}>{notes.length} entries · {cellCount} preview cells</output>
     </ComponentExample>
   )
 }

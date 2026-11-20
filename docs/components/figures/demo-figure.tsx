@@ -7,13 +7,12 @@ interface FigureProps extends Pick<ComponentPropsWithRef<'figure'>, 'ref' | 'onF
   caption: string
   code: ReactNode
   children: ReactNode
-  fullPhone?: boolean
 }
 
-export function DemoFigure({ label, caption, code, children, fullPhone, ...events }: FigureProps) {
+export function DemoFigure({ label, caption, code, children, ...events }: FigureProps) {
   return (
     <figure {...events} aria-label={label} className={`not-prose ${styles.figure}`}>
-      <div className={styles.stage} data-full-phone={fullPhone}>
+      <div className={styles.stage}>
         <div className={styles.editor}>
           <div className={styles.file}>App.tsx</div>
           <pre className={styles.code}><code>{code}</code></pre>

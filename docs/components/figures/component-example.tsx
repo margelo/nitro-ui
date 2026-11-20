@@ -28,7 +28,7 @@ export function ComponentExample({ name, title, caption, code, highlight, childr
   })
 
   return (
-    <DemoFigure label={`Interactive ${name} example`} caption={caption} code={excerpt} fullPhone>
+    <DemoFigure label={`${name} example`} caption={caption} code={excerpt}>
       <div className={styles.app}>
         <strong className={styles.title}>{title}</strong>
         {children}

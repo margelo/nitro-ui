@@ -9,8 +9,10 @@
   --edge: var(--color-fd-border);
   --accent: #276b62;
   --string: #935429;
-  --ground: #e9efeb;
-  --grid: #bdccc3;
+  --gutter: 4.21cqw;
+  --stage-height: max(350px, 50cqw);
+  --phone-width: 31.05cqw;
+  --phone-top: 5.79cqw;
   --screen: #fff;
   --status: #111;
   --titanium-highlight: #e3e3e6;
@@ -20,20 +22,16 @@
   --titanium-edge: #c9cacd;
   position: relative;
   isolation: isolate;
-  padding: 30px 26% 28px 4%;
+  height: var(--stage-height);
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: 16px;
-  background-color: var(--ground);
-  background-image: radial-gradient(var(--grid) 0.75px, transparent 0.85px);
-  background-size: 15px 15px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--color-fd-background));
 }
 
 :global(.dark) .stage {
   --accent: #86cbbb;
   --string: #e6b287;
-  --ground: #202a28;
-  --grid: #39443f;
   --screen: #0c0c10;
   --status: #fff;
   --titanium-highlight: #5b5c61;
@@ -44,6 +42,11 @@
 }
 
 .editor {
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  width: 68.42cqw;
+  height: 116%;
   overflow: hidden;
   border: 1px solid var(--edge);
   border-radius: 11px;
@@ -53,13 +56,24 @@
 }
 
 .file {
-  display: flex;
-  align-items: center;
-  height: 34px;
-  padding-inline: 16px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 38px;
   border-bottom: 1px solid var(--edge);
   color: var(--color-fd-muted-foreground);
   font: 500 11px/1 ui-monospace, monospace;
+}
+
+.file::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ea796e;
+  box-shadow: 13px 0 #e7b64f, 26px 0 #6eae79;
 }
 
 .code {
@@ -75,18 +89,21 @@
 }
 
 .code code > span {
+  position: relative;
   display: block;
-  padding-inline: 10px;
+  min-height: 1lh;
+  padding-inline: 4.8ch 9cqw;
   border-left: 2px solid transparent;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .code code > span::before {
   counter-increment: line;
   content: counter(line);
-  display: inline-block;
+  position: absolute;
+  left: 0.8ch;
   width: 2ch;
-  margin-right: 1.2ch;
   color: var(--color-fd-muted-foreground);
   text-align: right;
 }
@@ -101,10 +118,9 @@
 
 .device {
   position: absolute;
-  top: 32px;
-  right: 4%;
-  width: 37%;
-  max-width: 236px;
+  top: var(--phone-top);
+  right: var(--gutter);
+  width: var(--phone-width);
   aspect-ratio: 428 / 900;
   color: var(--status);
   font-family: "SF Pro Text", -apple-system, system-ui, sans-serif;
@@ -119,7 +135,9 @@
 .screen {
   position: absolute;
   /* The 402pt display starts 13pt inside the frame, with a 62pt status bar. */
-  inset: calc(75 / 900 * 100%) calc(13 / 428 * 100%) calc(13 / 900 * 100%);
+  inset: calc(75 / 900 * 100%) calc(13 / 428 * 100%) auto;
+  height: min(89%, calc(var(--stage-height) - var(--phone-top) - var(--phone-width) * 75 / 428 - 2px));
+  overflow: hidden;
   color: var(--ink);
 }
 
@@ -129,38 +147,16 @@
   font-size: 12px;
 }
 
-@container (max-width: 570px) {
-  .stage { --phone-preview-height: 256px; padding: 14px 14px var(--phone-preview-height); }
-  .file { height: 26px; }
-  .code { padding-block: 5px; font-size: 11px; line-height: 1.55; }
-  .device { top: calc(100% - var(--phone-preview-height) + 10px); right: 50%; width: 202px; translate: 50% 0; }
-}
-
-
-.stage[data-full-phone] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) min(32%, 206px);
-  align-items: start;
-  gap: 18px;
-  padding: 24px;
-}
-
-.stage[data-full-phone] .editor { margin-top: 12px; }
-.stage[data-full-phone] .device { position: relative; inset: auto; width: 100%; translate: none; }
-.stage[data-full-phone] .screen { bottom: 5%; }
-
-.stage[data-full-phone] .code code > span {
-  position: relative;
-  min-height: 1lh;
-  padding-inline: 4.8ch 1ch;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.stage[data-full-phone] .code code > span::before { position: absolute; left: 0.8ch; }
-
-@container (max-width: 570px) {
-  .stage[data-full-phone] { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 14px; gap: 14px; }
-  .stage[data-full-phone] .editor { width: 100%; margin-top: 0; }
-  .stage[data-full-phone] .device { width: 190px; }
+@container (max-width: 599px) {
+  .stage {
+    --gutter: clamp(12px, 4.47cqw, 20px);
+    --stage-height: 514px;
+    --phone-top: 244px;
+    --phone-width: min(236px, 66cqw);
+  }
+  .editor { width: calc(100% - 2 * var(--gutter)); height: 260px; }
+  .file { height: 28px; }
+  .code { padding-block: 7px; font-size: 11px; line-height: 1.55; }
+  .code code > span { padding-inline: 3.8ch 1ch; }
+  .device { right: 50%; translate: 50% 0; }
 }
