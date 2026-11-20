@@ -1,0 +1,23 @@
+{
+  "title": "Components",
+  "pages": [
+    "view",
+    "text",
+    "text-input",
+    "image",
+    "scroll-view",
+    "scroll-view-content",
+    "list",
+    "masked-view",
+    "native-masked-view",
+    "view-controller-context",
+    "navigation-container",
+    "stack-navigator",
+    "stack-screen",
+    "stack-group",
+    "tab-navigator",
+    "tab-screen",
+    "tab-group",
+    "shared-element"
+  ]
+}

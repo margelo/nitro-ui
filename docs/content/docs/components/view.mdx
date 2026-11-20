@@ -1,0 +1,20 @@
+---
+title: View
+description: Group native views and arrange their children with Yoga.
+---
+
+Use `layout` for size, spacing, and alignment. Use `style` for paint properties such as `background`, `borderColor`, and `cornerRadius`. A container can draw a solid color or a linear gradient behind its children.
+
+```tsx
+import { Text, View } from 'react-nitro-renderer'
+
+export function NoteCard() {
+  return (
+    <View layout={{ padding: 16 }} style={{ background: 0xf3f1e8ff, cornerRadius: 8 }}>
+      <Text>River walk</Text>
+    </View>
+  )
+}
+```
+
+Pass `gestureRecognizers` to attach touch handlers. The `ref` exposes the native container as `ViewRef`. [Layout and safe areas](/docs/layout) · [Gestures and animations](/docs/gestures)

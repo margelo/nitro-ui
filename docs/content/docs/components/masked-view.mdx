@@ -1,0 +1,20 @@
+---
+title: MaskedView
+description: Reveal children through the alpha channel of a mask.
+---
+
+Pass the mask as `maskElement` and place the content you want to reveal inside `MaskedView`. In this example the word “Spring” takes its color from the green view behind it.
+
+```tsx
+import { MaskedView, Text, View } from 'react-nitro-renderer'
+
+export function SpringTitle() {
+  return (
+    <MaskedView layout={{ width: 160, height: 48 }} maskElement={<Text fontSize={32}>Spring</Text>}>
+      <View layout={{ flex: 1 }} style={{ background: 0x34753aff }} />
+    </MaskedView>
+  )
+}
+```
+
+The mask fills the container independently of the content's layout. Transparent pixels hide the content, opaque pixels reveal it, and intermediate alpha values reveal it partially. [Images, gradients, and masks](/docs/images)

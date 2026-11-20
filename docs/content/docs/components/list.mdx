@@ -1,0 +1,22 @@
+---
+title: List
+description: Render a collection of items in recycled native cells.
+---
+
+Pass a `dataSource` from `createListDataSource` and a `renderers` map with a function for each item type. Each renderer receives the item and its current index.
+
+```tsx
+import { List, Text, type ListDataSource, type ListRenderers } from 'react-nitro-renderer'
+
+type Rows = { note: string }
+
+const renderers: ListRenderers<Rows> = {
+  note: ({ item }) => <Text layout={{ padding: 12 }}>{item.data}</Text>,
+}
+
+export function NoteList({ notes }: { notes: ListDataSource<Rows> }) {
+  return <List dataSource={notes} renderers={renderers} layout={{ flex: 1 }} />
+}
+```
+
+Keep the data source stable and update its items to preserve the scroll position. Set `horizontal` for a strip of cards. On iOS, `estimatedItemSize` gives the list an initial size for unmeasured cells. For a populated data source and examples of row updates, see [Scrolling and lists](/docs/lists).

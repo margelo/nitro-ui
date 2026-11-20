@@ -1,0 +1,22 @@
+---
+title: ScrollView
+description: Provide the viewport for a scrollable page.
+---
+
+Place a single `ScrollViewContent` directly inside the viewport. The viewport defaults to `flex: 1` and clips overflowing content. Give its parent a bounded height so that content extending beyond the viewport can scroll.
+
+```tsx
+import { ScrollView, ScrollViewContent, Text } from 'react-nitro-renderer'
+
+export function Article({ body }: { body: string }) {
+  return (
+    <ScrollView>
+      <ScrollViewContent>
+        <Text>{body}</Text>
+      </ScrollViewContent>
+    </ScrollView>
+  )
+}
+```
+
+For long collections of repeated rows, `List` recycles cells as they enter and leave the viewport. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)

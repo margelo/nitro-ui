@@ -1,0 +1,17 @@
+---
+title: Image
+description: Display a bundled asset or an image loaded by native code.
+---
+
+Import a PNG, JPEG, or SVG and pass it to `image`. Give the view dimensions in `layout` so it has a frame to draw into.
+
+```tsx
+import { Image } from 'react-nitro-renderer'
+import pin from './assets/pin.png'
+
+export function MapPin() {
+  return <Image image={pin} resizeMode="contain" layout={{ width: 24, height: 24 }} />
+}
+```
+
+`resizeMode` defaults to `cover`. Choose `contain` to preserve the entire image, `center` to center it, or `stretch` to fill both dimensions. When reusing a list cell for a different image, change its `recyclingKey` to clear the old image while the next one loads. [Images, gradients, and masks](/docs/images)
