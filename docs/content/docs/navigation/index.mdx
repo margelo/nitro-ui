@@ -52,7 +52,7 @@ Tap **Open River walk** to push the detail screen. The native back action return
 
 ## Connect a thumbnail to its detail view
 
-Wrap the thumbnail in `SharedElement` and give it a stable `id`. Wrap the destination image in another `SharedElement` with the same ID. Each wrapper takes one native child. Pass that ID as the destination screen's `sharedElementId` option. iOS 18 and newer can then use UIKit's zoom transition. Android animates the shared element through its Fragment transition.
+Animate the selected thumbnail into the detail screen and back by matching a native view on each screen. [Shared element transitions](/docs/navigation/shared-element-transitions)
 
 ## On main · Bottom tabs
 

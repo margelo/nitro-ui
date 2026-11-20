@@ -1,6 +1,7 @@
 {
   "title": "Navigation",
   "pages": [
+    "shared-element-transitions",
     "components"
   ]
 }
