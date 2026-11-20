@@ -1,5 +1,10 @@
 {
   "name": "react-nitro-mmkv",
+  "reactNitro": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.storage.StorageModule"
+    }
+  },
   "version": "0.0.1-alpha.10",
   "dependencies": {
     "nitro-core": "catalog:"

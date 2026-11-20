@@ -60,6 +60,8 @@ const message = greeter.getMessage()
 
 For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `android/src/main/cpp/` are compiled into the generated module target. A module can also provide `android/react-nitro.cmake` to add shared sources or link native dependencies to its declared `android.cxxLibName` target.
 
+To run code when a `NitroActivity` is created, implement `com.margelo.reactnitro.runtime.NitroActivityInitializer` on a Kotlin `object`. Set `reactNitro.android.activityInitializer` in the module's `package.json` to its fully qualified name, for example `com.margelo.nitro.storage.StorageModule`. The runtime calls `onCreate(activity: NitroActivity)` on the main thread for each Activity instance, before starting JavaScript or reattaching a retained session. Activity recreation can call the initializer again in the same process.
+
 Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. If you move a workspace dependency, update the app's workspace pattern and run `bun install`. To include local modules by path, set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
 ```json

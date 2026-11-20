@@ -26,6 +26,7 @@ open class NitroActivity : FragmentActivity() {
     // The retained JS session owns controllers and rebuilds their Fragment hosts.
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
+    for (initializer in activityInitializers) initializer.onCreate(this)
     session = ViewModelProvider(this)[NitroSession::class.java]
     splashScreen.setKeepOnScreenCondition {
       val window = session.window

@@ -14,21 +14,9 @@ On iOS, the generated `ReactNitroApp` Swift package links and
 registers the module when the app calls `reactNitroRegisterAppModules()` at
 startup, as in the starter project.
 
-On Android, initialize storage from the host before evaluating the
-JavaScript bundle. For an app using `NitroActivity`:
-
-```kotlin
-import android.os.Bundle
-import com.margelo.nitro.storage.StorageModule
-import com.margelo.reactnitro.runtime.NitroActivity
-
-class MainActivity : NitroActivity() {
-  override fun onCreate(savedInstanceState: Bundle?) {
-    StorageModule.initialize(applicationContext)
-    super.onCreate(savedInstanceState)
-  }
-}
-```
+On Android, `NitroActivity` initializes MMKV before the JavaScript bundle runs.
+If you host the runtime outside `NitroActivity`, call
+`StorageModule.initialize(applicationContext)` before evaluating JavaScript.
 
 Open the default store with `createMMKV()` or pass a stable ID for a separate
 store. Reopening the same ID reads the same data.

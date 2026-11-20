@@ -94,6 +94,7 @@ android {
     srcDir(directory.resolve("nitrogen/generated/android/kotlin"))
   }
   sourceSets["main"].java.apply {
+    srcDir(configDirectory.resolve("kotlin"))
     val nitroCore = packageDirectory("nitro-core")
     val nitroSources = nitroCore.resolve("native/android/src/main/java")
     srcDir(nitroSources)
