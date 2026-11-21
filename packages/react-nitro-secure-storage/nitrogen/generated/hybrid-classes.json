@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "SecureStorage": {
+      "android": {
+        "implementation": {
+          "className": "HybridSecureStorage"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridSecureStorage"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

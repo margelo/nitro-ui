@@ -1,0 +1,32 @@
+{
+  "name": "react-nitro-secure-storage",
+  "version": "0.0.1-alpha.10",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-secure-storage"
+  },
+  "dependencies": {
+    "nitro-core": "catalog:"
+  },
+  "devDependencies": {
+    "nitrogen": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  }
+}

@@ -89,6 +89,9 @@ for (const item of packages) {
     case 'create-react-nitro':
       files.push('template')
       break
+    case 'react-nitro-secure-storage':
+      files.push('android', 'ios', 'Package.swift', 'nitrogen/generated')
+      break
     case 'react-nitro-hermes':
       files.push('bin')
       break
