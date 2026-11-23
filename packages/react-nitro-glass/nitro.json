@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["glass"],
+  "apple": {
+    "moduleName": "NitroGlass"
+  },
+  "android": {
+    "namespace": ["glass"],
+    "cxxLibName": "NitroGlass"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}
