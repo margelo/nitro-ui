@@ -68,9 +68,9 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     sourceLines.push(`
 add_library(${name} STATIC)
 include("${path}/nitrogen/generated/android/${name}+autolinking.cmake")
-target_include_directories(${name} PUBLIC "${path}/nitrogen/generated/shared/c++/include" "${path}/nitrogen/generated/android/c++/include" "${path}/nitrogen/generated/android/include" "${path}/android/src/main/cpp/include")
+target_include_directories(${name} PUBLIC "${path}/nitrogen/generated/shared/c++/include" "${path}/nitrogen/generated/android/c++/include" "${path}/nitrogen/generated/android/include" "${path}/cpp" "${path}/android/src/main/cpp/include")
 target_link_libraries(${name} ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation)
-file(GLOB_RECURSE ${name}_SOURCES CONFIGURE_DEPENDS "${path}/android/src/main/cpp/*.cpp")
+file(GLOB_RECURSE ${name}_SOURCES CONFIGURE_DEPENDS "${path}/cpp/*.cpp" "${path}/android/src/main/cpp/*.cpp")
 if(${name}_SOURCES)
   target_sources(${name} PRIVATE \${${name}_SOURCES})
 endif()

@@ -15,6 +15,25 @@ let cxxSettings: [CXXSetting] = [
 ]
 let swiftSources = ["ios", "\(generated)/apple/swift"]
 let bridgeSources = ["c++", "__NAME__-Swift-Cxx-Bridge.cpp", "__NAME__Autolinking.cpp"]
+// Handwritten C++ in cpp/ is shared with Android and compiles with the generated shared C++.
+let userCxxSources = ["cpp"].filter(exists)
+let cxxSources = ["\(generated)/shared/c++"] + userCxxSources
+func userHeaderSearchPaths(relativeTo targetPath: String) -> [CXXSetting] {
+  let packageDirectory = URL(fileURLWithPath: Context.packageDirectory)
+  let targetComponents = packageDirectory.appendingPathComponent(targetPath).standardizedFileURL.pathComponents
+  return userCxxSources.map { source in
+    let sourceURL = packageDirectory.appendingPathComponent(source)
+    var isDirectory: ObjCBool = false
+    FileManager.default.fileExists(atPath: sourceURL.path, isDirectory: &isDirectory)
+    let directory = isDirectory.boolValue ? sourceURL : sourceURL.deletingLastPathComponent()
+    let headerComponents = directory.standardizedFileURL.pathComponents
+    let commonCount = zip(targetComponents, headerComponents).prefix { $0.0 == $0.1 }.count
+    let relativeComponents =
+      Array(repeating: "..", count: targetComponents.count - commonCount)
+      + headerComponents.dropFirst(commonCount)
+    return .headerSearchPath(relativeComponents.isEmpty ? "." : relativeComponents.joined(separator: "/"))
+  }
+}
 
 // Bare-host integration. Nitrogen generates the bindings; this manifest owns the targets.
 let package = Package(
@@ -30,10 +49,11 @@ let package = Package(
     .target(
       name: "\(name)Cxx",
       dependencies: nitroDependencies,
-      path: "\(generated)/shared/c++",
-      exclude: ["include"],
-      publicHeadersPath: "include",
-      cxxSettings: cxxSettings
+      path: ".",
+      exclude: excludes(in: ".", keeping: cxxSources),
+      sources: cxxSources,
+      publicHeadersPath: "\(generated)/shared/c++/include",
+      cxxSettings: cxxSettings + userHeaderSearchPaths(relativeTo: ".")
     ),
     .target(
       name: "\(name)AppleCxx",
@@ -69,13 +89,19 @@ let package = Package(
       exclude: excludes(in: "\(generated)/apple", keeping: bridgeSources) + ["c++/include"],
       sources: bridgeSources,
       publicHeadersPath: "c++/include",
-      cxxSettings: cxxSettings + [
+      cxxSettings: cxxSettings + userHeaderSearchPaths(relativeTo: "\(generated)/apple") + [
         .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"])
       ]
     ),
   ],
   cxxLanguageStandard: .cxx20
 )
+
+func exists(_ path: String) -> Bool {
+  FileManager.default.fileExists(
+    atPath: URL(fileURLWithPath: Context.packageDirectory).appendingPathComponent(path).path
+  )
+}
 
 func excludes(in path: String, keeping sources: [String]) -> [String] {
   var parents: Set<String> = [""]
