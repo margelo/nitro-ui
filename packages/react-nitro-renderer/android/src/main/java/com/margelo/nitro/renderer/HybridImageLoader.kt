@@ -57,7 +57,6 @@ private constructor(
   }
 
   override fun requestImage(forView: HybridImageViewSpec) {
-    require(forView is NativeImageView) { "Expected an Android native image view." }
     val token = Any()
     requests[forView] = token
     val target = WeakReference(forView)
@@ -82,7 +81,6 @@ private constructor(
   }
 
   override fun dropImage(forView: HybridImageViewSpec) {
-    require(forView is NativeImageView) { "Expected an Android native image view." }
     requests.remove(forView)
     forView.setLoadedImage(null)
   }

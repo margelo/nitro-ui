@@ -8,7 +8,7 @@ interface NativeImageView : NativeView {
 
 class HybridImageView
 private constructor(private val imageView: VisibleImageView, override val nativeState: ViewState) :
-  HybridImageViewSpec(), NativeImageView, ViewOperations by nativeState {
+  HybridImageViewSpec(), ViewOperations by nativeState {
   private var loader: HybridImageLoaderSpec? = null
   private var visible = false
   private var needsUpdate = false
@@ -57,7 +57,6 @@ private constructor(private val imageView: VisibleImageView, override val native
   override fun setLoadedImage(image: HybridImageSpec?) {
     if (image == null) imageView.setImageDrawable(null)
     else {
-      require(image is NativeImage) { "Expected an Android native image." }
       val drawable = image.makeDrawable()
       imageView.setImageDrawable(drawable)
     }

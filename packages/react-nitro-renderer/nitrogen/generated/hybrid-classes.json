@@ -80,6 +80,12 @@
         "implementation": {
           "className": "HybridImage"
         },
+        "implementedInterfaces": [
+          {
+            "interface": "NativeImage",
+            "package": "com.margelo.nitro.renderer"
+          }
+        ],
         "language": "kotlin"
       },
       "apple": {
@@ -127,6 +133,12 @@
         "implementation": {
           "className": "HybridImageView"
         },
+        "implementedInterfaces": [
+          {
+            "interface": "NativeImageView",
+            "package": "com.margelo.nitro.renderer"
+          }
+        ],
         "language": "kotlin"
       },
       "apple": {
