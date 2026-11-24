@@ -20,6 +20,8 @@ namespace ReactNitroRenderer { class ColorSchemeName; }
 #include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
+// Forward declaration of `ColorSchemeOverride` to properly resolve imports.
+namespace ReactNitroRenderer { class ColorSchemeOverride; }
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 // Forward declaration of `HybridContainerViewSpec_cxx` to properly resolve imports.

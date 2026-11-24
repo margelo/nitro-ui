@@ -44,6 +44,7 @@
 #include <ReactNitroRenderer/private/ColorSchemeName-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
+#include <ReactNitroRenderer/private/ColorSchemeOverride-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridContainerViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridTextInputSpec_cxx-Swift.hpp>

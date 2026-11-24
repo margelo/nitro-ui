@@ -18,6 +18,7 @@ public protocol HybridAppearanceSpec_protocol: HybridAppearanceSpec_base, Hybrid
   // Methods
   func getColorScheme() throws -> ColorSchemeName
   func addOnColorSchemeChangedListener(listener: any Callback<(/* colorScheme */ ColorSchemeName), Void>) throws -> ListenerSubscription
+  func setColorScheme(colorScheme: ColorSchemeOverride) throws -> Void
 
   // Static Properties
 
