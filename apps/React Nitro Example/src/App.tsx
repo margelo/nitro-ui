@@ -24,6 +24,7 @@ import { TextInputScreen } from "./TextInputScreen";
 import { ListScreen } from './ListScreen';
 import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
+import { ColorsScreen } from './ColorsScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
 import { PlatformScreen } from './PlatformScreen';
@@ -38,6 +39,7 @@ type Routes = {
   Typography: undefined
   List: undefined
   LinearGradient: undefined
+  Colors: undefined
   MaskedView: undefined
   Platform: undefined
 } & ImageRoutes
@@ -182,6 +184,7 @@ function HomeScreen() {
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
+          <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
@@ -229,6 +232,7 @@ function ExamplesTab() {
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
+          <Stack.Screen name="Colors" component={ColorsScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
