@@ -1,5 +1,10 @@
-import { redirect } from 'next/navigation'
+import { LandingPage } from '@/components/site/landing-page'
+import { SiteShell } from '@/components/site/site-shell'
 
 export default function Home() {
-  redirect('/docs')
+  return (
+    <SiteShell>
+      <LandingPage />
+    </SiteShell>
+  )
 }

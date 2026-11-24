@@ -1,0 +1,51 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { Drift } from './drift'
+import { GitHubIcon, LogoMark } from './icons'
+import styles from './site.module.css'
+
+export const repositoryUrl = 'https://github.com/margelo/react-nitro'
+
+/**
+ * The sticky header. Its rule meets the column's rules at the top of the page,
+ * so it draws their crossings there; once the page scrolls, content slides
+ * under it and the crossings go.
+ */
+export function SiteHeader() {
+  const [atTop, setAtTop] = useState(true)
+  useEffect(() => {
+    const update = () => setAtTop(window.scrollY <= 0)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
+  return (
+    <header className={styles.header}>
+      <div className={`${styles.col} ${atTop ? '' : styles.noCross}`}>
+        <Link className={styles.brand} href="/" aria-label="React Nitro home">
+          <LogoMark />
+          react nitro
+        </Link>
+        <nav className={styles.nav} aria-label="Sections">
+          <Link href="/#lessons">Lessons</Link>
+          <Link href="/#features">Features</Link>
+          <Link href="/#how-it-runs">How it runs</Link>
+          <Link href="/docs">Docs</Link>
+        </nav>
+        <div className={styles.headerActions}>
+          <a className={`${styles.btn} ${styles.ghost} ${styles.small}`} href={repositoryUrl}>
+            <GitHubIcon />
+            GitHub
+          </a>
+          <Link className={`${styles.btn} ${styles.primary} ${styles.small}`} href="/docs/installation">
+            <Drift />
+            Get started
+          </Link>
+        </div>
+      </div>
+    </header>
+  )
+}

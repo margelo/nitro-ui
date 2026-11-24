@@ -1,0 +1,159 @@
+import type { DitherArt } from './dither'
+import type { HeroStyle } from './hero'
+
+// The photos the heroes print, each tuned for the tones it prints in. They are
+// from Unsplash, under the Unsplash License; credits are in public/art/README.md.
+
+/** The landing page's hero: SpaceX's launch arc, cropped so the arc rises on the left. */
+export const launchFull: DitherArt = { src: '/art/launch.jpg', zoom: 1.3, x: 0.95, top: 0.7, levels: [0.18, 0.75], gamma: 0.9 }
+
+export const mountains: DitherArt = { src: '/art/hero.jpg', top: 0.35, levels: [0.12, 0.95], gamma: 0.8 }
+
+const trailsReversed: DitherArt = { src: '/art/trails.jpg', invert: true, levels: [0.08, 0.92], gamma: 1.3 }
+
+export const heroIdeas: {
+  number: string
+  name: string
+  note: string
+  credit?: { by: string; url: string }
+  art: DitherArt
+  heroStyle: HeroStyle
+  /** Places the photo in the band, for ideas whose photo sits lower than the fade's default. */
+  artPlacement?: { top: number; height: number }
+}[] = [
+  {
+    number: '00',
+    name: 'Mountains',
+    note: 'The first draft, for comparison.',
+    credit: { by: 'Nathan Anderson', url: 'https://unsplash.com/photos/roZgc7SXXmI' },
+    art: mountains,
+    heroStyle: 'fade',
+  },
+  {
+    number: '01',
+    name: 'Light trails, reversed',
+    note: 'A highway at night printed in reverse: the dark sky turns to cream and the trails to brown and orange.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { ...trailsReversed, top: 0.65, levels: [0.15, 0.97], gamma: 1.6 },
+    heroStyle: 'fade',
+    artPlacement: { top: 110, height: 640 },
+  },
+  {
+    number: '01b',
+    name: 'Light trails, reversed, full bleed',
+    note: 'Idea 01 without the fade: the trails run from the bottom left to the upper right, and the slanted grid reaches the bottom.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { ...trailsReversed, zoom: 1.5, x: 0.4, top: 0.22 },
+    heroStyle: 'full',
+  },
+  {
+    number: '01b2',
+    name: 'Light trails, reversed, full bleed, wider',
+    note: 'Idea 01b stretched to the right, so the far end of the upper trail runs past the edge.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { ...trailsReversed, crop: [0.133, 0.16, 0.72, 0.66] },
+    heroStyle: 'full',
+  },
+  {
+    number: '01c',
+    name: 'Light trails, reversed, stretched',
+    note: 'Stretched so every trail meets in the top right corner. Where a letter crosses a dark stretch of trail, that part of the letter turns cream.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { ...trailsReversed, crop: [0, 0.32, 0.69, 0.72], textMap: true },
+    heroStyle: 'full',
+  },
+  {
+    number: '02',
+    name: 'Light trails',
+    note: 'The same photo printed straight: orange streaks on a brown ground under the headline.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { src: '/art/trails.jpg', top: 0.5, levels: [0.02, 0.7], gamma: 0.8 },
+    heroStyle: 'fade',
+    artPlacement: { top: 110, height: 640 },
+  },
+  {
+    number: '02b',
+    name: 'Light trails, full bleed',
+    note: 'Idea 02 across the whole hero with no fade: light text, light grid lines and turned-around buttons on the dark ground.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { src: '/art/trails.jpg', zoom: 1.5, x: 0.4, top: 0.22, levels: [0.02, 0.7], gamma: 0.8 },
+    heroStyle: 'dark',
+  },
+  {
+    number: '02b2',
+    name: 'Light trails, full bleed, wider',
+    note: 'Idea 02b stretched to the right like 01b2, the trails a little lower so the intro stays on the dark sky.',
+    credit: { by: 'Christian Englmeier', url: 'https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg' },
+    art: { src: '/art/trails.jpg', crop: [0.133, 0.12, 0.72, 0.62], levels: [0.02, 0.7], gamma: 0.8 },
+    heroStyle: 'dark',
+  },
+  {
+    number: '03',
+    name: 'Rocket launch, reversed',
+    note: 'A launch arc over the water, printed in reverse so the arc draws in brown across a cream sky.',
+    credit: { by: 'SpaceX', url: 'https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o' },
+    art: { src: '/art/launch.jpg', invert: true, top: 0.6, levels: [0.2, 0.84], gamma: 1.2 },
+    heroStyle: 'fade',
+    artPlacement: { top: 40, height: 700 },
+  },
+  {
+    number: '04',
+    name: 'Rocket launch',
+    note: 'The launch printed straight: a bright orange arc and plume on a dark brown sky.',
+    credit: { by: 'SpaceX', url: 'https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o' },
+    art: { src: '/art/launch.jpg', top: 0.6, levels: [0.18, 0.75], gamma: 0.9 },
+    heroStyle: 'fade',
+    artPlacement: { top: 40, height: 700 },
+  },
+  {
+    number: '04b',
+    name: 'Rocket launch, full bleed',
+    note: 'Idea 04 across the whole hero with no fade. This is the landing page hero.',
+    credit: { by: 'SpaceX', url: 'https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o' },
+    art: launchFull,
+    heroStyle: 'dark',
+  },
+  {
+    number: '05',
+    name: 'Molten metal',
+    note: 'A foundry pour. The hottest metal prints cream and orange, the shop floor brown.',
+    credit: { by: 'Enlightening Images', url: 'https://unsplash.com/photos/a-man-is-working-on-a-piece-of-metal-4VD8jGT2Haw' },
+    art: { src: '/art/molten.jpg', top: 0.55, levels: [0.14, 0.85], gamma: 1 },
+    heroStyle: 'fade',
+  },
+  {
+    number: '06',
+    name: 'Dunes',
+    note: 'Sand ridges under a bright sky. Already close to the palette, so the least is lost in the print.',
+    credit: { by: 'Dylan Jenkinson', url: 'https://unsplash.com/photos/brown-sand-under-blue-sky-during-daytime-NZy-F0JNbXc' },
+    art: { src: '/art/dunes.jpg', top: 0.85, levels: [0.18, 0.92], gamma: 0.9 },
+    heroStyle: 'fade',
+  },
+  {
+    number: '07',
+    name: 'Bridge from above',
+    note: 'A cable-stayed bridge in fog, seen from above. Its cables fan out on steep diagonals.',
+    credit: {
+      by: 'CHUTTERSNAP',
+      url: 'https://unsplash.com/photos/gray-concrete-bridge-on-body-of-water-in-aerial-photography--gS54SWrHMg',
+    },
+    art: { src: '/art/bridge.jpg', top: 0.5, levels: [0.42, 0.82], gamma: 1.1 },
+    heroStyle: 'fade',
+  },
+  {
+    number: '08',
+    name: 'Jet engine',
+    note: 'A turbofan seen head on. The blades spiral into the hub under the buttons.',
+    credit: { by: 'Joao', url: 'https://unsplash.com/photos/a-black-and-white-photo-of-a-jet-engine-dqrwTvNAAH0' },
+    art: { src: '/art/engine.jpg', top: 0.55, levels: [0.04, 0.8], gamma: 0.9 },
+    heroStyle: 'fade',
+  },
+  {
+    number: '09',
+    name: 'Sparks',
+    note: 'Steel wool spun at night, its sparks thrown out in long orange arcs.',
+    credit: { by: 'Cody Board', url: 'https://unsplash.com/photos/panning-photography-of-fire-dancers-PSj_dlu_rGg' },
+    art: { src: '/art/sparks.jpg', top: 0.55, levels: [0.03, 0.7], gamma: 0.8 },
+    heroStyle: 'fade',
+  },
+]
