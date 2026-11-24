@@ -42,28 +42,3 @@ export function GitHubIcon() {
     </svg>
   )
 }
-
-/** Line icons for the feature grid, drawn on a 24px square. */
-export function FeatureIcon({ name }: { name: 'lists' | 'input' | 'navigation' | 'images' | 'type' | 'network' }) {
-  let paths: string[]
-  if (name === 'lists') {
-    paths = ['M4 5h16M4 10h16M4 15h16M4 20h10']
-  } else if (name === 'input') {
-    paths = ['M3 6h18v12H3zM8 9v6M6.5 9h3M6.5 15h3']
-  } else if (name === 'navigation') {
-    paths = ['M3 5h10v14H3zM9 5h12v14H9z']
-  } else if (name === 'images') {
-    paths = ['M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6', 'M17.6 8.5a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 0 1 3.2 0Z']
-  } else if (name === 'type') {
-    paths = ['M4 20L10 4h1l6 16M6.5 14h8.5', 'M17 4h4v4']
-  } else {
-    paths = ['M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4']
-  }
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden>
-      {paths.map((d) => (
-        <path key={d} fill="none" stroke="currentColor" strokeWidth="1.6" d={d} />
-      ))}
-    </svg>
-  )
-}

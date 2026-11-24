@@ -30,9 +30,8 @@ export function SiteHeader() {
           react nitro
         </Link>
         <nav className={styles.nav} aria-label="Sections">
-          <Link href="/#lessons">Lessons</Link>
-          <Link href="/#features">Features</Link>
-          <Link href="/#how-it-runs">How it runs</Link>
+          <Link href="/#why">Why</Link>
+          <Link href="/#how-it-works">How it works</Link>
           <Link href="/docs">Docs</Link>
         </nav>
         <div className={styles.headerActions}>
