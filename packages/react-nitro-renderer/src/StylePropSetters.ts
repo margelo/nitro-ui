@@ -4,9 +4,10 @@ import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
 import { groupPropSetter } from "./PropSetter";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
+import { processColor, type ColorValue } from "./ColorValue";
 
 type SharedStyleKey = Exclude<keyof StyleProps, "background">;
-type StylePropSetter<TView extends View, Background = number | LinearGradientBackground> = (
+type StylePropSetter<TView extends View, Background = ColorValue | LinearGradientBackground> = (
   view: TView,
   props: StyleProps<Background>,
   propName: keyof StyleProps,
@@ -54,7 +55,7 @@ const sharedStylePropSetters = new StrictMap([
   [
     "borderColor",
     (view, props) => {
-      view.setBorderColor(props.borderColor);
+      view.setBorderColor(props.borderColor === undefined ? undefined : processColor(props.borderColor));
     },
   ],
   [
@@ -89,9 +90,9 @@ const sharedStylePropSetters = new StrictMap([
   ["scaleZ", scalePropSetter],
 ]);
 
-export const stylePropSetters = new Map<keyof StyleProps, StylePropSetter<View, number>>(sharedStylePropSetters);
+export const stylePropSetters = new Map<keyof StyleProps, StylePropSetter<View, ColorValue>>(sharedStylePropSetters);
 stylePropSetters.set("background", (view, props) => {
-  view.setBackgroundColor(props.background);
+  view.setBackgroundColor(props.background === undefined ? undefined : processColor(props.background));
 });
 
 export const containerStylePropSetters = new Map<keyof StyleProps, StylePropSetter<ContainerView>>(
@@ -99,8 +100,8 @@ export const containerStylePropSetters = new Map<keyof StyleProps, StylePropSett
 );
 containerStylePropSetters.set("background", (view, props, _, previousProps) => {
   const background = props.background;
-  if (typeof background === "number" || background === undefined) {
-    view.setBackgroundColor(background);
+  if (typeof background === "number" || typeof background === "string" || background === undefined) {
+    view.setBackgroundColor(background === undefined ? undefined : processColor(background));
     return;
   }
   const previous = previousProps?.background;
@@ -110,7 +111,7 @@ containerStylePropSetters.set("background", (view, props, _, previousProps) => {
       return;
     }
   }
-  view.setBackgroundGradient(background);
+  view.setBackgroundGradient({ ...background, colors: background.colors.map(processColor) });
 });
 
 function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearGradientBackground): boolean {

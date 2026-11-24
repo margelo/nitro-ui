@@ -170,9 +170,20 @@ copies bitmap variants into `drawable-mdpi`, `drawable-xhdpi`, and
 `drawable-xxhdpi`, and converts SVGs into native VectorDrawable XML. The generated
 resource directory is registered with Android's build system.
 
+## Colors
+
+Color props such as `style.background`, `style.borderColor`, gradient `colors`,
+and `Text`'s `color` accept a `0xRRGGBBAA` number or a CSS color string: a
+named color (`'tomato'`), hex (`'#ff6347'`, `'#ff634780'`), `rgb()`, `rgba()`,
+`hsl()`, or `hsla()`. An invalid color throws when the prop is set.
+
+```tsx
+<View style={{ background: 'rgba(255, 99, 71, 0.5)', borderColor: '#25315a' }} />
+```
+
 ## Text typography
 
-`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, `fontWeight`, `font`,
+`Text` accepts `color`, `fontSize`, `fontWeight`, `font`,
 `lineHeight`, `numberOfLines`, and `ellipsizeMode`:
 
 ```tsx

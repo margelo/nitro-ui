@@ -39,7 +39,7 @@ export function Card() {
 |------|---------|-------------|
 | `effect` | `'regular'` | `'regular'` or `'clear'`. `'none'` removes the material. |
 | `interactive` | `false` | The glass grows and shimmers when pressed. |
-| `tintColor` | none | The tint of the glass in `0xRRGGBBAA` format. |
+| `tintColor` | none | The tint of the glass. |
 | `colorScheme` | `'system'` | `'light'`, `'dark'`, or `'system'`. |
 | `animated` | `true` | Animates changes to the glass. |
 | `animationDuration` | UIKit's duration | The duration of glass animations in milliseconds. |

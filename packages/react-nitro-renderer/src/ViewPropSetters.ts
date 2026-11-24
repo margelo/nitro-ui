@@ -4,8 +4,9 @@ import type { StyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
 import type { View } from "./specs/View.nitro";
+import type { ColorValue } from "./ColorValue";
 
-export type ViewProps<Background = number> = {
+export type ViewProps<Background = ColorValue> = {
   layout?: YogaStyleProps;
   style?: StyleProps<Background>;
 

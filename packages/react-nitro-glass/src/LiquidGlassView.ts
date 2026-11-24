@@ -1,10 +1,10 @@
-import { registerView, viewPropsSetters, type ViewProps } from 'react-nitro-renderer'
+import { processColor, registerView, viewPropsSetters, type ColorValue, type ViewProps } from 'react-nitro-renderer'
 import type { LiquidGlassColorScheme } from './specs/LiquidGlassColorScheme'
 import type { LiquidGlassEffect } from './specs/LiquidGlassEffect'
 import { NativeLiquidGlassView } from './specs/NativeLiquidGlassView.nitro'
 
 /** Props for a {@link LiquidGlassView}. */
-export interface LiquidGlassViewProps extends ViewProps<number> {
+export interface LiquidGlassViewProps extends ViewProps<ColorValue> {
   /** Makes the glass respond to touches: it grows and shimmers. Defaults to `false`. */
   interactive?: boolean
   /** The variant of the glass material. Defaults to `'regular'`. */
@@ -13,8 +13,8 @@ export interface LiquidGlassViewProps extends ViewProps<number> {
   animated?: boolean
   /** The duration of glass animations in milliseconds. Defaults to UIKit's duration. */
   animationDuration?: number
-  /** The tint of the glass in `0xRRGGBBAA` format. Defaults to no tint. */
-  tintColor?: number
+  /** The tint of the glass. Defaults to no tint. */
+  tintColor?: ColorValue
   /** The appearance of the glass. Defaults to `'system'`. */
   colorScheme?: LiquidGlassColorScheme
 }
@@ -32,6 +32,6 @@ export const LiquidGlassView = registerView('LiquidGlassView', () => new NativeL
   effect: (view, effect) => { view.effect = effect ?? 'regular' },
   animated: (view, animated) => { view.animated = animated ?? true },
   animationDuration: (view, duration) => { view.animationDuration = duration === undefined ? undefined : duration / 1000 },
-  tintColor: (view, tintColor) => { view.tintColor = tintColor },
+  tintColor: (view, tintColor) => { view.tintColor = tintColor === undefined ? undefined : processColor(tintColor) },
   colorScheme: (view, colorScheme) => { view.colorScheme = colorScheme ?? 'system' },
 })
