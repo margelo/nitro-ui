@@ -9,5 +9,5 @@ export function createWebImageLoader(url: string): ImageLoader {
     }
     const buffer = await response.arrayBuffer();
     return ImageFactory.loadFromEncodedImageDataAsync(buffer);
-  }, true);
+  });
 }

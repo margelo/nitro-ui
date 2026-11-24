@@ -10,7 +10,7 @@ public import NitroModules
 /// See ``HybridImageLoaderSpec``
 public protocol HybridImageLoaderSpec_protocol: HybridImageLoaderSpec_base, HybridObject {
   // Constructor
-  init(loadFunc: any Callback<(), any Promise<(any HybridImageSpec)>>, allowCaching: Bool) throws
+  init(loadFunc: any Callback<(), any Promise<(any HybridImageSpec)>>, options: Variant_Bool_ImageLoaderOptions?) throws
 
   // Properties
 

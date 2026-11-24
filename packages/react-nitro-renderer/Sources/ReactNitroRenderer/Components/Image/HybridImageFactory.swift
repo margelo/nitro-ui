@@ -121,10 +121,7 @@ final class HybridImageFactory: HybridImageFactorySpec {
       guard let uiImage = UIImage(data: copiedData) else {
         throw RuntimeError("The given ArrayBuffer could not be converted to a UIImage!")
       }
-      guard let preparedImage = await uiImage.byPreparingForDisplay() else {
-        throw RuntimeError("The encoded image could not be decoded for display.")
-      }
-      return try HybridImage(uiImage: preparedImage)
+      return try HybridImage(uiImage: uiImage)
     }
   }
 }

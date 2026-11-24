@@ -58,6 +58,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridWindowSceneSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridWindowSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageFormat.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageLoaderOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JLinearGradientOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListItemDescriptor.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
@@ -71,6 +72,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputChange.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputEdit.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextRange.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_Boolean_ImageLoaderOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_HybridImageSpec_HybridImageLoaderSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/ReactNitroRendererCxxModule.cpp"
 )

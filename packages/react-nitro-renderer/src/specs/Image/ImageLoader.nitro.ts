@@ -4,6 +4,25 @@ import type { ImageView } from './ImageView.nitro'
 
 export * from '#nitro/ImageLoader'
 
+export interface ImageLoaderOptions {
+  /**
+   * Reuse the loaded image on later requests.
+   * @default true
+   */
+  allowCaching?: boolean
+  /**
+   * On iOS, decode bitmap images for display before returning them. This moves
+   * decompression off the main thread so it doesn't delay a scrolling frame.
+   * The loader caches only the selected representation when caching is enabled.
+   * Set to false for original pixel values, for example when exporting the image.
+   * Android already decodes encoded images when creating the bitmap.
+   * @default true
+   * @see {@link https://developer.apple.com/documentation/uikit/uiimage/preparefordisplay(completionhandler:)|Apple's asynchronous image preparation}
+   * @see {@link https://developer.apple.com/documentation/uikit/uiimage/preparingfordisplay()|Apple's guidance on pixels and display traits}
+   */
+  decodeOnLoad?: boolean
+}
+
 /**
  * Loads an image for a single {@linkcode ImageView} instance.
  */
@@ -15,7 +34,10 @@ export * from '#nitro/ImageLoader'
   },
 })
 export declare class ImageLoader extends HybridObject {
-  public constructor(loadFunc: () => Promise<Image>, allowCaching: boolean)
+  /**
+   * A boolean second argument controls caching.
+   */
+  public constructor(loadFunc: () => Promise<Image>, options?: boolean | ImageLoaderOptions)
 
   /**
    * Imperatively loads this `Image` using the underlying load implementation.

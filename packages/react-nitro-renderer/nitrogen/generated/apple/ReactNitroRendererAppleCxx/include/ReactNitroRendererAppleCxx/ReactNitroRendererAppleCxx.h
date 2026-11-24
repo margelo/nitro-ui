@@ -78,6 +78,10 @@ namespace ReactNitroRenderer { class Color; }
 namespace ReactNitroRenderer { class HybridImageLoaderSpec_cxx; }
 // Forward declaration of `HybridImageViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridImageViewSpec_cxx; }
+// Forward declaration of `ImageLoaderOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class ImageLoaderOptions; }
+// Forward declaration of `Variant_Bool_ImageLoaderOptions_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class Variant_Bool_ImageLoaderOptions_cxx; }
 // Forward declaration of `Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx; }
 // Forward declaration of `ResizeMode` to properly resolve imports.
