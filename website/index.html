@@ -1,0 +1,1259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>React Nitro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- Switzer is served by Fontshare: its license does not allow committing the font files. -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap">
+<style>
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+/* Layout: the performance-saas site's ruled column (one 72rem column, rules down both
+   sides, a pixel where rules cross) in React Nitro's cream, brown and orange, with the
+   logo's slanted grid standing in for the square one. */
+:root {
+  --bg: #f3f0e8;
+  --fg: #3b2720;
+  --muted: #7a685e;
+  --rule: #e4d5c8;
+  --slant: rgba(255, 90, 11, 0.32);
+  --card: #faf8f3;
+  --strip: #ebe5da;
+  --accent: #ff5a0b;
+  --accent-text: #d94a00;
+  --btn: #3b2720;
+  --btn-fg: #f3f0e8;
+  --tok-key: #d94a00;
+  --tok-str: #7c6a1e;
+  --tok-type: #3b2720;
+  --tok-dim: #9a887d;
+  --dither: #3b2720 #b8410c #ff5a0b #f7c9ae #f3f0e8;
+  --font-sans: "Switzer", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --col: 72rem;
+  --on-dark-fg: #f3f0e8;
+  --on-dark-muted: rgba(243, 240, 232, 0.78);
+  --on-dark-ink: #2a1a13;
+  --on-dark-slant: rgba(243, 240, 232, 0.2);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #1a120e; --fg: #f3f0e8; --muted: #b3a396; --rule: #3a2a22; --slant: rgba(255, 106, 31, 0.28);
+    --card: #22180f; --strip: #2b1f18; --accent: #ff6a1f; --accent-text: #ff7a33;
+    --btn: #f3f0e8; --btn-fg: #2a1a13; --tok-key: #ff8a4c; --tok-str: #d8c27a; --tok-type: #f3f0e8; --tok-dim: #8d7b70;
+    --dither: #120b08 #3b2720 #a8400f #ff5a0b #1a120e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #1a120e; --fg: #f3f0e8; --muted: #b3a396; --rule: #3a2a22; --slant: rgba(255, 106, 31, 0.28);
+  --card: #22180f; --strip: #2b1f18; --accent: #ff6a1f; --accent-text: #ff7a33;
+  --btn: #f3f0e8; --btn-fg: #2a1a13; --tok-key: #ff8a4c; --tok-str: #d8c27a; --tok-type: #f3f0e8; --tok-dim: #8d7b70;
+  --dither: #120b08 #3b2720 #a8400f #ff5a0b #1a120e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: var(--bg);
+}
+a { color: inherit; text-decoration: none; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; text-wrap: pretty; }
+code, pre { font-family: var(--font-mono); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+
+/* ---------- The ruled column ---------- */
+.band { border-bottom: 1px solid var(--rule); }
+.col {
+  position: relative;
+  max-width: var(--col);
+  margin-inline: auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  padding-block: 64px;
+}
+@media (min-width: 768px) {
+  .col {
+    border-inline: 1px solid var(--rule);
+    padding-left: max(48px, env(safe-area-inset-left, 0px));
+    padding-right: max(48px, env(safe-area-inset-right, 0px));
+    padding-block: 96px;
+  }
+  /* A pixel where the rules cross: both rules stop short and one orange dot fills the gap. */
+  .col::before, .col::after {
+    content: ""; position: absolute; top: -5px; width: 9px; height: 9px; z-index: 5; pointer-events: none;
+    background:
+      linear-gradient(var(--accent), var(--accent)) center / 3px 3px no-repeat,
+      linear-gradient(var(--bg), var(--bg)) center / 9px 1px no-repeat,
+      linear-gradient(var(--bg), var(--bg)) center / 1px 9px no-repeat;
+  }
+  .col::before { left: -5px; }
+  .col::after { right: -5px; }
+  .no-cross::before, .no-cross::after { display: none; }
+}
+.flush { padding-block: 0 !important; }
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 40;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.site-header .col {
+  display: flex; align-items: center; gap: 14px; height: 56px; padding-block: 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}
+.site-header .col::before, .site-header .col::after { top: auto; bottom: -5px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 19px; letter-spacing: -0.045em; }
+.brand svg { width: 22px; height: auto; display: block; }
+.nav { display: none; gap: 2px; }
+@media (min-width: 820px) { .nav { display: flex; } }
+.nav a { padding: 6px 10px; font-size: 14px; color: var(--muted); border-radius: 6px; }
+.nav a:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.header-actions { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding: 0 16px; border-radius: 8px;
+  font: 600 15px/1 var(--font-sans); letter-spacing: -0.01em;
+  border: 1px solid transparent; cursor: pointer; white-space: nowrap;
+}
+.btn.sm { height: 32px; padding: 0 12px; font-size: 13.5px; border-radius: 7px; }
+.btn.primary { background: var(--btn); color: var(--btn-fg); }
+.btn.outline { background: var(--bg); color: var(--fg); border-color: var(--rule); }
+.btn.ghost { background: transparent; color: var(--muted); }
+.btn.ghost:hover { color: var(--fg); }
+.btn svg { width: 16px; height: 16px; flex: none; }
+.btn canvas.drift { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; image-rendering: pixelated; }
+.btn.cmd { font: 500 14px/1 var(--font-mono); letter-spacing: 0; }
+.btn.cmd .prompt { color: var(--accent); }
+.btn.cmd .copied { display: none; }
+.btn.cmd[data-copied] .copy-icon { display: none; }
+.btn.cmd[data-copied] .copied { display: inline; }
+
+/* ---------- Hero ---------- */
+.hero .col {
+  height: 600px; padding-block: 0; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+}
+.hero .art { position: absolute; inset: 150px 0 auto 0; height: 620px; }
+@media (max-width: 767px) { .hero .art { top: 210px; height: 520px; } }
+.hero .art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(var(--bg) 0%, var(--bg) 18%, color-mix(in srgb, var(--bg) 0%, transparent) 55%);
+}
+.slant-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#slant path { stroke: var(--slant); }
+#slant-light path { stroke: var(--on-dark-slant); }
+.hero .copy { position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; padding-top: 96px; }
+.hero h1, .hero .headline { max-width: 15ch; font-size: clamp(44px, 7.4vw, 76px); line-height: 1; font-weight: 650; letter-spacing: -0.055em; }
+.hero p.lede { max-width: 36rem; font-size: 18px; font-weight: 500; line-height: 1.45; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+@media (max-width: 767px) { .btn.cmd { font-size: 12.5px; padding: 0 12px; gap: 6px; } .hero .copy { max-width: 100%; } .hero .col { height: 560px; } .hero .copy { padding-top: 48px; } .hero p.lede { font-size: 16.5px; } }
+
+/* ---------- Sections ---------- */
+.heading { display: flex; flex-direction: column; gap: 12px; max-width: 40rem; }
+.heading h2 { font-size: clamp(30px, 3.6vw, 38px); line-height: 1.08; font-weight: 650; letter-spacing: -0.045em; }
+.heading p { color: var(--muted); font-size: 17px; }
+.heading p code { font-size: 0.86em; color: var(--fg); background: var(--strip); padding: 1px 5px; border-radius: 4px; }
+.outcome { display: grid; gap: 48px; align-items: center; }
+@media (min-width: 900px) { .outcome { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.outcome > * { min-width: 0; }
+.stack-v { display: flex; flex-direction: column; gap: 24px; align-items: flex-start; }
+
+/* ---------- Cards and code ---------- */
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; min-width: 0; }
+.card .bar { display: flex; height: 40px; border-bottom: 1px solid var(--rule); background: var(--strip); }
+.card .bar .title { display: flex; align-items: center; padding: 0 16px; color: var(--muted); }
+.tabs { display: flex; overflow-x: auto; }
+.tab {
+  position: relative; flex: none; border: 0; border-right: 1px solid var(--rule); background: transparent;
+  padding: 0 16px; color: var(--muted); cursor: pointer; height: 100%;
+}
+.tab::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: var(--accent); opacity: 0; }
+.tab:hover { color: var(--fg); }
+.tab[aria-selected="true"] { background: var(--card); color: var(--fg); }
+.tab[aria-selected="true"]::before { opacity: 1; }
+.panels { display: grid; }
+.panels > pre { grid-area: 1 / 1; }
+.panels > pre[hidden] { display: block !important; visibility: hidden; }
+pre.code { margin: 0; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.7; tab-size: 2; }
+.k { color: var(--tok-key); }
+.s { color: var(--tok-str); }
+.t { color: var(--tok-type); font-weight: 500; }
+.d { color: var(--tok-dim); }
+
+/* Component to native class table */
+.map { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.map th { text-align: left; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--rule); background: var(--strip); font-weight: 500; }
+.map td { padding: 13px 16px; border-bottom: 1px solid var(--rule); font-family: var(--font-mono); font-size: 12.5px; white-space: nowrap; }
+.map tr:last-child td { border-bottom: 0; }
+.map td:first-child { font-family: var(--font-sans); font-weight: 600; font-size: 14px; color: var(--accent-text); letter-spacing: -0.01em; }
+.map-wrap { overflow-x: auto; }
+
+/* ---------- Split section on the slanted grid ---------- */
+.split { display: grid; margin-inline: -24px; }
+.split > * { min-width: 0; }
+.split > :first-child { padding: 64px 24px; display: flex; flex-direction: column; gap: 32px; }
+.split > .plate { position: relative; overflow: hidden; padding: 64px 24px; display: flex; align-items: center; border-top: 1px solid var(--rule); }
+@media (min-width: 768px) {
+  .split { margin-inline: -48px; grid-template-columns: 1fr 1fr; }
+  .split > :first-child { padding: 96px 48px; }
+  .split > .plate { padding: 64px 48px; border-top: 0; border-left: 1px solid var(--rule); }
+}
+.plate svg.grid { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plate svg.grid .cells polygon { fill: var(--accent); }
+.plate svg.grid .hover polygon { fill: var(--accent); fill-opacity: 0; pointer-events: auto; transition: fill-opacity 1s ease-out 0.3s; }
+.plate svg.grid .hover polygon:hover { fill-opacity: 0.3; transition: fill-opacity 0.15s ease-out 0s; }
+@media (prefers-reduced-motion: reduce) { .plate svg.grid .hover polygon { transition: none; } }
+.plate svg.grid line { stroke: var(--slant); }
+.plate .card { position: relative; width: 100%; pointer-events: none; }
+.tree { margin: 0; padding: 16px 0; list-style: none; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5; }
+.tree li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 4px 16px; }
+.tree li span:last-child { color: var(--muted); font-family: var(--font-sans); font-size: 12.5px; }
+.tree .in1 { padding-left: 34px; }
+.tree .own { color: var(--accent-text); font-weight: 500; }
+.tree .gen { color: var(--tok-dim); }
+
+/* ---------- Ruled grid ---------- */
+.ruled { display: grid; gap: 1px; background: var(--rule); border-top: 1px solid var(--rule); margin-inline: -24px; }
+.ruled > * { background: var(--bg); padding: 40px 24px; min-width: 0; }
+@media (min-width: 640px) { .ruled.c2, .ruled.c3, .ruled.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) { .ruled { margin-inline: -48px; } .ruled > * { padding: 40px 48px; } }
+@media (min-width: 1024px) {
+  .ruled.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ruled.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ruled.c4 > * { padding-inline: 32px; }
+}
+.feature { display: flex; flex-direction: column; gap: 12px; }
+.feature svg { width: 22px; height: 22px; color: var(--accent); }
+.feature h3, .step h3 { font-size: 16px; font-weight: 650; letter-spacing: -0.02em; }
+.feature p, .step p { color: var(--muted); font-size: 14.5px; }
+.section-top { display: flex; flex-direction: column; gap: 48px; padding-bottom: 0 !important; }
+.feature-head { display: grid; gap: 12px; }
+@media (min-width: 1024px) { .feature-head { grid-template-columns: 2fr 1fr; gap: 48px; align-items: start; } }
+.feature-head h2 { font-size: clamp(30px, 3.6vw, 38px); line-height: 1.08; font-weight: 650; letter-spacing: -0.045em; }
+.feature-head p { color: var(--muted); font-size: 17px; }
+
+.step { display: flex; flex-direction: column; gap: 12px; position: relative; }
+.step .n { color: var(--accent-text); }
+.step code { font-size: 0.88em; color: var(--fg); }
+@media (min-width: 1024px) {
+  .step:not(:last-child)::after {
+    content: ""; position: absolute; right: -6px; top: 44px; width: 11px; height: 11px; z-index: 2;
+    background: var(--bg); border-top: 1px solid var(--rule); border-right: 1px solid var(--rule); transform: rotate(45deg);
+  }
+}
+
+.req { display: flex; flex-direction: column; gap: 6px; }
+.req .label { color: var(--muted); }
+.req b { font-size: 17px; font-weight: 650; letter-spacing: -0.02em; }
+.req p { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* Agent skills list */
+.skills { list-style: none; margin: 0; padding: 0; }
+.skills li { padding: 16px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 4px; }
+.skills li:last-child { border-bottom: 0; }
+.skills code { font-size: 12.5px; color: var(--accent-text); font-weight: 500; }
+.skills p { font-size: 13.5px; color: var(--muted); }
+
+/* ---------- Closing ---------- */
+.closing .col { min-height: 360px; display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden; }
+.closing .art { position: absolute; inset: 0; }
+.closing .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--bg) 0%, var(--bg) 30%, color-mix(in srgb, var(--bg) 0%, transparent) 85%); }
+.closing .copy { position: relative; display: flex; flex-direction: column; align-items: center; gap: 24px; transform: translateY(-24px); }
+.closing h2 { font-size: clamp(36px, 5vw, 48px); line-height: 1.05; font-weight: 650; letter-spacing: -0.05em; }
+
+canvas.dither { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
+
+
+/* ---------- Hero image ideas (#hero-images), like performance-saas's playground pages ---------- */
+.pg-intro .col { display: flex; flex-direction: column; gap: 10px; }
+.pg-intro h1 { font-size: clamp(32px, 4vw, 40px); font-weight: 650; letter-spacing: -0.045em; line-height: 1.05; }
+.pg-intro p { color: var(--muted); max-width: 38rem; }
+.pg-intro a.back { color: var(--accent-text); font-weight: 600; font-size: 14px; }
+.idea .col { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; row-gap: 4px; padding-block: 24px; }
+@media (min-width: 768px) { .idea .col { padding-block: 32px; } }
+.idea .n { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.idea b { font-weight: 650; letter-spacing: -0.01em; }
+.idea span.note { color: var(--muted); font-size: 14px; max-width: 60rem; }
+.idea span.note a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+
+/* A hero whose photo fills the whole band with no fade, and the slanted grid to the bottom. */
+.hero.full .art { inset: 0; height: auto; }
+.hero.full .art::after { display: none; }
+
+/* A full hero on a dark photo: light type, light grid lines, buttons turned around. */
+.hero.on-dark .copy { color: var(--on-dark-fg); }
+.hero.on-dark .lede { color: var(--on-dark-muted); }
+.hero.on-dark .btn.primary { background: var(--on-dark-fg); color: var(--on-dark-ink); }
+.hero.on-dark .btn.outline { background: color-mix(in srgb, var(--on-dark-ink) 55%, transparent); color: var(--on-dark-fg); border-color: color-mix(in srgb, var(--on-dark-fg) 30%, transparent); }
+
+/* Text coloured per dot from the print under it (data-text-map, set from script). */
+.text-map { -webkit-background-clip: text; background-clip: text; color: transparent !important; background-repeat: no-repeat; image-rendering: pixelated; }
+
+.hero h1 { max-width: 19ch; }
+/* The landing hero: its copy centred top to bottom in the band. */
+#top .hero .col { justify-content: center; }
+#top .hero .copy { padding-top: 0; }
+.lesson { display: flex; flex-direction: column; gap: 10px; }
+.lesson .label { color: var(--accent-text); }
+.lesson h3 { font-size: 17px; line-height: 1.25; font-weight: 650; letter-spacing: -0.02em; }
+.lesson p { color: var(--muted); font-size: 14.5px; }
+.lesson code { font-size: 0.88em; color: var(--fg); }
+
+/* ---------- Footer ---------- */
+footer .col { display: grid; gap: 40px; padding-block: 48px; }
+@media (min-width: 640px) { footer .col { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) { footer .col { grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); } }
+footer h2 { color: var(--muted); font-size: 11px; margin-bottom: 12px; }
+footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+footer ul a { color: var(--muted); }
+footer ul a:hover { color: var(--fg); }
+.fine { color: var(--muted); font-size: 12.5px; margin-top: 12px; max-width: 28ch; }
+.fine a { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="slant" patternUnits="userSpaceOnUse" width="312" height="212" patternTransform="skewX(-30)"><path d="M0.5 0V212M0 106.5H312" fill="none"/></pattern>
+    <pattern id="slant-light" patternUnits="userSpaceOnUse" width="312" height="212" patternTransform="skewX(-30)"><path d="M0.5 0V212M0 106.5H312" fill="none"/></pattern>
+    <symbol id="mark" viewBox="0 0 209 179">
+      <path fill="#ff5a0b" d="M63 0H145L81 113H0Z"/>
+      <path fill="#ff5a0b" d="M127 67H209L144 179H62Z"/>
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M8 8h11v11H8z M5 16V5h11"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M5 12h13M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.9.8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2Z"/></symbol>
+  </defs>
+</svg>
+
+<header class="site-header">
+  <div class="col" data-at-top>
+    <a class="brand" href="#top" aria-label="React Nitro home"><svg aria-hidden="true"><use href="#mark"/></svg>react nitro</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#lessons">Lessons</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-runs">How it runs</a>
+      <a href="https://github.com/margelo/react-nitro#readme">Docs</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn ghost sm" href="https://github.com/margelo/react-nitro"><svg aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
+      <a class="btn primary sm" data-drift href="#get-started">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="band hero full on-dark">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/launch.jpg" data-zoom="1.3" data-x="0.95" data-top="0.7" data-levels="0.18 0.75" data-gamma="0.9"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant-light)"/></svg>
+      <div class="copy">
+        <h1>The native React we always wanted.</h1>
+        <p class="lede">Real UIKit and Android views, with Swift and Kotlin one call away.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lessons -->
+  <section class="band" id="lessons">
+    <div class="col section-top">
+      <div class="feature-head">
+        <h2>Lessons, built in</h2>
+        <p>Each part answers a problem we kept hitting while shipping native apps.</p>
+      </div>
+      <div class="ruled c4">
+        <div class="lesson">
+          <span class="label">Lesson</span>
+          <h3>Every layer between React and the screen costs you</h3>
+          <p>A React Nitro component creates the platform view itself. View is a UIView on iOS and a ViewGroup on Android, and Yoga lays it out.</p>
+        </div>
+        <div class="lesson">
+          <span class="label">Lesson</span>
+          <h3>A native module should take minutes</h3>
+          <p>Write a TypeScript spec, run one command and fill in the Swift and Kotlin classes. Nitrogen generates the bindings between them.</p>
+        </div>
+        <div class="lesson">
+          <span class="label">Lesson</span>
+          <h3>Upgrades should leave your app alone</h3>
+          <p>You own <code>ios/</code> and <code>android/</code> from the first commit. An SDK release ships a migration guide only when the native project has to change.</p>
+        </div>
+        <div class="lesson">
+          <span class="label">Lesson</span>
+          <h3>Build tools should get out of the way</h3>
+          <p>Bun runs the CLI and Rolldown bundles your code. Release builds ship Hermes bytecode instead of source.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Native views -->
+  <section class="band" id="native-views">
+    <div class="col outcome">
+      <div class="heading">
+        <h2>Components are platform views</h2>
+        <p>View, Text, TextInput and List create the UIKit and Android classes you would write by hand, so there is no extra view layer to debug. Yoga lays them out.</p>
+      </div>
+      <div class="card">
+        <div class="map-wrap">
+          <table class="map">
+            <thead><tr><th class="label">React</th><th class="label">iOS</th><th class="label">Android</th></tr></thead>
+            <tbody>
+              <tr><td>View</td><td>UIView</td><td>ViewGroup</td></tr>
+              <tr><td>Text</td><td>UILabel</td><td>TextView</td></tr>
+              <tr><td>TextInput</td><td>UITextField</td><td>EditText</td></tr>
+              <tr><td>TextInput multiline</td><td>UITextView</td><td>EditText</td></tr>
+              <tr><td>List</td><td>UICollectionView</td><td>RecyclerView</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Native modules -->
+  <section class="band">
+    <div class="col outcome">
+      <div class="stack-v">
+        <div class="heading">
+          <h2>A native module in one command</h2>
+          <p><code>bun run react-nitro module Greeter</code> scaffolds a typed spec with Swift and Kotlin implementations. Nitrogen generates the bindings, and your app imports the module like any other package.</p>
+        </div>
+      </div>
+      <div class="card" data-tabs>
+        <div class="bar">
+          <div class="tabs" role="tablist" aria-label="Greeter module files">
+            <button class="tab label" role="tab" id="t-spec" aria-controls="p-spec" aria-selected="true">Greeter.nitro.ts</button>
+            <button class="tab label" role="tab" id="t-swift" aria-controls="p-swift" aria-selected="false" tabindex="-1">HybridGreeter.swift</button>
+            <button class="tab label" role="tab" id="t-kt" aria-controls="p-kt" aria-selected="false" tabindex="-1">HybridGreeter.kt</button>
+            <button class="tab label" role="tab" id="t-app" aria-controls="p-app" aria-selected="false" tabindex="-1">App.tsx</button>
+          </div>
+        </div>
+        <div class="panels">
+<pre class="code" role="tabpanel" id="p-spec" aria-labelledby="t-spec"><span class="k">import</span> { Android, iOS, <span class="k">type</span> HybridObject } <span class="k">from</span> <span class="s">'nitro-core'</span>
+
+<span class="k">export</span> * <span class="k">from</span> <span class="s">'#nitro/Greeter'</span>
+
+<span class="d">@</span>iOS({ language: <span class="s">'swift'</span>, implementation: { className: <span class="s">'HybridGreeter'</span> } })
+<span class="d">@</span>Android({ language: <span class="s">'kotlin'</span>, implementation: { className: <span class="s">'HybridGreeter'</span> } })
+<span class="k">export declare class</span> <span class="t">Greeter</span> <span class="k">extends</span> <span class="t">HybridObject</span> {
+  <span class="k">public constructor</span>()
+  getMessage(): <span class="t">string</span>
+}</pre>
+<pre class="code" role="tabpanel" id="p-swift" aria-labelledby="t-swift" hidden><span class="k">internal import</span> NitroModules
+
+<span class="k">final class</span> <span class="t">HybridGreeter</span>: <span class="t">HybridGreeterSpec</span> {
+  <span class="k">func</span> getMessage() <span class="k">throws</span> -&gt; <span class="t">String</span> {
+    <span class="k">return</span> <span class="s">"Hello from Greeter"</span>
+  }
+}</pre>
+<pre class="code" role="tabpanel" id="p-kt" aria-labelledby="t-kt" hidden><span class="k">package</span> com.margelo.nitro.app.greeter
+
+<span class="k">class</span> <span class="t">HybridGreeter</span> : <span class="t">HybridGreeterSpec</span>() {
+  <span class="k">override fun</span> getMessage(): <span class="t">String</span> = <span class="s">"Hello from Greeter"</span>
+
+  <span class="k">companion object</span> : <span class="t">HybridGreeterSpec.Companion</span> {
+    <span class="k">override fun</span> constructor() = HybridGreeter()
+  }
+}</pre>
+<pre class="code" role="tabpanel" id="p-app" aria-labelledby="t-app" hidden><span class="k">import</span> { Text } <span class="k">from</span> <span class="s">'react-nitro-renderer'</span>
+<span class="k">import</span> { Greeter } <span class="k">from</span> <span class="s">'app-greeter'</span>
+
+<span class="k">const</span> greeter = <span class="k">new</span> <span class="t">Greeter</span>()
+
+<span class="k">export function</span> <span class="t">Greeting</span>() {
+  <span class="k">return</span> <span class="d">&lt;</span><span class="t">Text</span><span class="d">&gt;</span>{greeter.getMessage()}<span class="d">&lt;/</span><span class="t">Text</span><span class="d">&gt;</span>
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ownership -->
+  <section class="band">
+    <div class="col flush">
+      <div class="split">
+        <div>
+          <div class="heading">
+            <h2>Your native projects stay yours</h2>
+            <p>The starter creates <code>ios/</code> and <code>android/</code> once, and you check them in. Change signing, delegates, Gradle and targets as you like. The CLI never rewrites them. Its build glue lives in <code>.nitro/</code>, which you can delete at any time.</p>
+          </div>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro/tree/main/packages/react-nitro-cli#readme">CLI guide<svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="plate" data-slant-grid>
+          <svg class="grid" aria-hidden="true"></svg>
+          <div class="card">
+            <div class="bar"><span class="title label">MyApp</span></div>
+            <ul class="tree">
+              <li><span>src/App.tsx</span><span>Your UI</span></li>
+              <li><span class="own">ios/</span><span>Yours, in Git</span></li>
+              <li><span class="own">android/</span><span>Yours, in Git</span></li>
+              <li><span>Modules/</span><span>Local Nitro modules</span></li>
+              <li class="in1"><span>Greeter/</span><span></span></li>
+              <li><span>app.json</span><span>Entry and modules</span></li>
+              <li><span class="gen">.nitro/</span><span>Generated, ignored</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="band" id="features">
+    <div class="col section-top">
+      <div class="feature-head">
+        <h2>Already in the alpha</h2>
+        <p>The pieces most apps need in their first week, each built on the platform's own views.</p>
+      </div>
+      <div class="ruled c3">
+        <div class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 5h16M4 10h16M4 15h16M4 20h10"/></svg>
+          <h3>Lists</h3>
+          <p>Native list views with cell recycling, data sources, horizontal scrolling and content padding.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 6h18v12H3zM8 9v6M6.5 9h3M6.5 15h3"/></svg>
+          <h3>Text input</h3>
+          <p>Single-line and multiline fields with selection, marked text and synchronous edit decisions.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 5h10v14H3zM9 5h12v14H9z"/></svg>
+          <h3>Navigation</h3>
+          <p>React Navigation's core on UINavigationController and AndroidX Fragments, with shared element transitions.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+          <h3>Images</h3>
+          <p>Bundled, web and SVG images, with transforms and image data import and export.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 20L10 4h1l6 16M6.5 14h8.5"/><path fill="none" stroke="currentColor" stroke-width="1.6" d="M17 4h4v4"/></svg>
+          <h3>Type and effects</h3>
+          <p>System text styles, bundled fonts, line layout, linear gradients and alpha masks.</p>
+        </div>
+        <div class="feature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4"/></svg>
+          <h3>Networking and storage</h3>
+          <p>fetch with request headers, WebSockets with text and binary messages, and MMKV for key-value data.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it runs -->
+  <section class="band" id="how-it-runs">
+    <div class="col section-top">
+      <div class="feature-head">
+        <h2>From TSX to a native view</h2>
+        <p>Four steps, each handled by a package you can read in the repository.</p>
+      </div>
+      <div class="ruled c4">
+        <div class="step">
+          <span class="label n">01 Build</span>
+          <h3>Rolldown bundles</h3>
+          <p>Your TSX becomes one bundle. Release builds compile it to Hermes bytecode.</p>
+        </div>
+        <div class="step">
+          <span class="label n">02 Run</span>
+          <h3>Hermes executes</h3>
+          <p>The static_h engine runs the bundle. <code>react-nitro-runtime</code> adds timers, fetch and console.</p>
+        </div>
+        <div class="step">
+          <span class="label n">03 Render</span>
+          <h3>React reconciles</h3>
+          <p><code>react-nitro-renderer</code> applies each change. Yoga computes layout through generated bindings.</p>
+        </div>
+        <div class="step">
+          <span class="label n">04 Native</span>
+          <h3>Nitro calls the platform</h3>
+          <p>Views are created and updated in Swift on iOS and Kotlin on Android.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Agents -->
+  <section class="band">
+    <div class="col outcome">
+      <div class="heading">
+        <h2>Your coding agent knows the SDK</h2>
+        <p>Every new app ships with agent skills. They point to the docs of each installed package and walk an agent through native modules and upgrades.</p>
+      </div>
+      <div class="card">
+        <div class="bar"><span class="title label">.agents/skills</span></div>
+        <ul class="skills">
+          <li><code>react-nitro</code><p>Find and use the SDK package docs when building features or configuring builds.</p></li>
+          <li><code>react-nitro-native-code</code><p>Create or extend app-local native modules and native views.</p></li>
+          <li><code>react-nitro-upgrade</code><p>Check and apply native project migrations after an SDK upgrade.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Requirements -->
+  <section class="band">
+    <div class="col section-top">
+      <div class="feature-head">
+        <h2>What you need today</h2>
+        <p>Alpha releases are built and tested on Apple Silicon Macs.</p>
+      </div>
+      <div class="ruled c3">
+        <div class="req"><span class="label">Your Mac</span><b>Apple Silicon and Bun</b><p>Releases ship Hermes compilers for macOS on arm64.</p></div>
+        <div class="req"><span class="label">iOS</span><b>iOS 16 or newer</b><p>Built with Xcode 27.</p></div>
+        <div class="req"><span class="label">Android</span><b>Android 8.0 (API 26) or newer</b><p>JDK 17, SDK 36, NDK 29 and CMake 3.22.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="band closing" id="get-started">
+    <div class="col">
+      <div class="art" data-dither data-src="art/hero.jpg" data-top="0.55" data-levels="0.1 0.85" data-gamma="0.8"></div>
+      <div class="copy">
+        <h2>Start building</h2>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<main id="hero-images" hidden>
+  <section class="band pg-intro"><div class="col">
+    <a class="back" href="#top">&larr; Back to the landing page</a>
+    <h1>Hero image ideas</h1>
+    <p>Nine photos printed in the site&rsquo;s brown, orange and cream, each in the real hero. Every photo is free under the Unsplash License. Pick one and delete this page.</p>
+  </div></section>
+  <section class="band idea"><div class="col"><span class="label n">00</span><b>Current: mountains</b><span class="note">What the draft uses now, for comparison.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/hero.jpg" data-top="0.35" data-levels="0.12 0.95" data-gamma="0.8"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">01</span><b>Light trails, reversed</b><span class="note">A highway at night printed in reverse: the dark sky turns to cream and the trails to brown and orange, rising on the logo&rsquo;s diagonal. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-top="0.65" data-levels="0.15 0.97" data-gamma="1.6" style="top:110px;height:640px" data-invert></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">01b</span><b>Light trails, reversed, full bleed</b><span class="note">Idea 01 without the fade: the photo fills the whole band, the trails run from the bottom left to the upper right, and the slanted grid reaches the bottom. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero full">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-zoom="1.5" data-x="0.4" data-top="0.22" data-levels="0.08 0.92" data-gamma="1.3" data-invert></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">01b2</span><b>Light trails, reversed, full bleed, wider</b><span class="note">Idea 01b stretched to the right, so the far end of the upper trail runs past the edge and never shows. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero full">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-crop="0.133 0.16 0.72 0.66" data-levels="0.08 0.92" data-gamma="1.3" data-invert></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">01c</span><b>Light trails, reversed, stretched</b><span class="note">Idea 01b with the photo stretched so every trail runs from the bottom left and meets in the top right corner. Where a letter crosses a dark stretch of trail, that part of the letter turns cream; everywhere else it stays brown. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero full">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-crop="0 0.32 0.69 0.72" data-text-map data-levels="0.08 0.92" data-gamma="1.3" data-invert></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">02</span><b>Light trails</b><span class="note">The same photo printed straight: orange streaks on a brown ground under the headline. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-top="0.5" data-levels="0.02 0.7" data-gamma="0.8" style="top:110px;height:640px"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">02b</span><b>Light trails, full bleed</b><span class="note">Idea 02 across the whole hero with no fade, treated like 04b: light text, light grid lines and turned-around buttons on the dark ground. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero full on-dark">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-zoom="1.5" data-x="0.4" data-top="0.22" data-levels="0.02 0.7" data-gamma="0.8"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant-light)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">02b2</span><b>Light trails, full bleed, wider</b><span class="note">Idea 02b stretched to the right like 01b2, so the far end of the upper trail runs past the edge and never shows. Photo by <a href="https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg">Christian Englmeier</a> on Unsplash.</span></div></section>
+  <section class="band hero full on-dark">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/trails.jpg" data-crop="0.133 0.12 0.72 0.62" data-levels="0.02 0.7" data-gamma="0.8"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant-light)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">03</span><b>Rocket launch, reversed</b><span class="note">A launch arc over the water, printed in reverse so the arc draws in brown across a cream sky. Photo by <a href="https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o">SpaceX</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/launch.jpg" data-top="0.6" data-levels="0.2 0.84" data-gamma="1.2" style="top:40px;height:700px" data-invert></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">04</span><b>Rocket launch</b><span class="note">The launch printed straight: a bright orange arc and plume on a dark brown sky. Photo by <a href="https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o">SpaceX</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/launch.jpg" data-top="0.6" data-levels="0.18 0.75" data-gamma="0.9" style="top:40px;height:700px"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">04b</span><b>Rocket launch, full bleed</b><span class="note">Idea 04 across the whole hero with no fade. The headline, buttons and slanted grid turn light to sit on the dark sky. Photo by <a href="https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o">SpaceX</a> on Unsplash.</span></div></section>
+  <section class="band hero full on-dark">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/launch.jpg" data-zoom="1.3" data-x="0.95" data-top="0.7" data-levels="0.18 0.75" data-gamma="0.9"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="100%" fill="url(#slant-light)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">05</span><b>Molten metal</b><span class="note">A foundry pour. The hottest metal prints cream and orange, the shop floor brown. Photo by <a href="https://unsplash.com/photos/a-man-is-working-on-a-piece-of-metal-4VD8jGT2Haw">Enlightening Images</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/molten.jpg" data-top="0.55" data-levels="0.14 0.85" data-gamma="1"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">06</span><b>Dunes</b><span class="note">Sand ridges under a bright sky. Already close to the palette, so the least is lost in the print. Photo by <a href="https://unsplash.com/photos/brown-sand-under-blue-sky-during-daytime-NZy-F0JNbXc">Dylan Jenkinson</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/dunes.jpg" data-top="0.85" data-levels="0.18 0.92" data-gamma="0.9"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">07</span><b>Bridge from above</b><span class="note">A cable-stayed bridge in fog, seen from above. Its cables fan out on steep diagonals. Photo by <a href="https://unsplash.com/photos/gray-concrete-bridge-on-body-of-water-in-aerial-photography--gS54SWrHMg">CHUTTERSNAP</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/bridge.jpg" data-top="0.5" data-levels="0.42 0.82" data-gamma="1.1"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">08</span><b>Jet engine</b><span class="note">A turbofan seen head on. The blades spiral into the hub under the buttons. Photo by <a href="https://unsplash.com/photos/a-black-and-white-photo-of-a-jet-engine-dqrwTvNAAH0">Joao</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/engine.jpg" data-top="0.55" data-levels="0.04 0.8" data-gamma="0.9"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="band idea"><div class="col"><span class="label n">09</span><b>Sparks</b><span class="note">Steel wool spun at night, its sparks thrown out in long orange arcs. Photo by <a href="https://unsplash.com/photos/panning-photography-of-fire-dancers-PSj_dlu_rGg">Cody Board</a> on Unsplash.</span></div></section>
+  <section class="band hero">
+    <div class="col no-cross">
+      <div class="art" data-dither data-src="art/sparks.jpg" data-top="0.55" data-levels="0.03 0.7" data-gamma="0.8"></div>
+      <svg class="slant-lines" aria-hidden="true"><rect width="100%" height="56%" fill="url(#slant)"/></svg>
+      <div class="copy">
+        <div class="headline" role="presentation">Write React. Ship native views.</div>
+        <p class="lede">React Nitro renders your components as UIKit and Android views, runs them on Hermes, and calls Swift and Kotlin through Nitro. There is no React Native underneath.</p>
+        <div class="actions">
+          <button class="btn primary cmd" type="button" data-drift data-copy="bunx create-react-nitro@latest MyApp" aria-label="Copy the create command">
+            <span class="prompt">$</span>bunx create-react-nitro@latest MyApp
+            <svg class="copy-icon" aria-hidden="true"><use href="#i-copy"/></svg>
+            <svg class="copied" aria-hidden="true"><use href="#i-check"/></svg>
+          </button>
+          <a class="btn outline" data-drift href="https://github.com/margelo/react-nitro#readme">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="col">
+    <div>
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#mark"/></svg>react nitro</a>
+      <p class="fine">Photos by <a href="https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o">SpaceX</a> and <a href="https://unsplash.com/photos/roZgc7SXXmI">Nathan Anderson</a> on Unsplash.</p>
+    </div>
+    <div>
+      <h2 class="label">Docs</h2>
+      <ul>
+        <li><a href="https://github.com/margelo/react-nitro#readme">Getting started</a></li>
+        <li><a href="https://github.com/margelo/react-nitro/tree/main/packages/react-nitro-cli#readme">CLI and native modules</a></li>
+        <li><a href="https://github.com/margelo/react-nitro/tree/main/packages/react-nitro-renderer#readme">Renderer</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">Packages</h2>
+      <ul>
+        <li><a href="https://www.npmjs.com/package/create-react-nitro">create-react-nitro</a></li>
+        <li><a href="https://www.npmjs.com/package/react-nitro-renderer">react-nitro-renderer</a></li>
+        <li><a href="https://www.npmjs.com/package/react-nitro-cli">react-nitro-cli</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="label">Project</h2>
+      <ul>
+        <li><a href="https://github.com/margelo/react-nitro">GitHub</a></li>
+        <li><a href="https://github.com/mrousavy/nitro">Nitro Modules</a></li>
+        <li><a href="https://margelo.com">Margelo</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  /* ---------- Dithered photo, after performance-saas's Dither ---------- */
+  const BAYER = [
+    [0, 32, 8, 40, 2, 34, 10, 42], [48, 16, 56, 24, 50, 18, 58, 26],
+    [12, 44, 4, 36, 14, 46, 6, 38], [60, 28, 52, 20, 62, 30, 54, 22],
+    [3, 35, 11, 43, 1, 33, 9, 41], [51, 19, 59, 27, 49, 17, 57, 25],
+    [15, 47, 7, 39, 13, 45, 5, 37], [63, 31, 55, 23, 61, 29, 53, 21],
+  ]
+  const hexToRgb = (hex) => { const v = parseInt(hex.trim().slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255] }
+  const palette = () => getComputedStyle(document.documentElement).getPropertyValue('--dither').trim().split(/\s+/).map(hexToRgb)
+  const boxes = [...document.querySelectorAll('[data-dither]')]
+  const CELL = 2
+  // One Image per photo; each box names its own with data-src.
+  const photos = new Map()
+  const photoFor = (src) => {
+    if (!photos.has(src)) {
+      const img = new Image()
+      img.onload = () => boxes.filter((b) => (b.dataset.src || 'art/hero.jpg') === src).forEach(drawDither)
+      img.src = src
+      photos.set(src, img)
+    }
+    return photos.get(src)
+  }
+
+  function drawDither(box) {
+    const photo = photoFor(box.dataset.src || 'art/hero.jpg')
+    if (!photo.naturalWidth || !box.offsetParent) return
+    const invert = 'invert' in box.dataset
+    let canvas = box.querySelector('canvas')
+    if (!canvas) { canvas = document.createElement('canvas'); canvas.className = 'dither'; canvas.setAttribute('aria-hidden', 'true'); box.prepend(canvas) }
+    const { width, height } = box.getBoundingClientRect()
+    const cols = Math.max(1, Math.ceil(width / CELL)), rows = Math.max(1, Math.ceil(height / CELL))
+    const [black, white] = (box.dataset.levels || '0.1 0.9').split(' ').map(Number)
+    const top = Number(box.dataset.top || 0.5), gamma = Number(box.dataset.gamma || 1)
+    const scratch = document.createElement('canvas'); scratch.width = cols; scratch.height = rows
+    const sctx = scratch.getContext('2d', { willReadFrequently: true })
+    // data-zoom crops in past cover; data-x and data-top place the crop, 0 to 1.
+    const zoom = Number(box.dataset.zoom || 1), cx = Number(box.dataset.x ?? 0.5)
+    const scale = Math.max(cols / photo.naturalWidth, rows / photo.naturalHeight) * zoom
+    const cw = cols / scale, ch = rows / scale
+    if (box.dataset.crop) {
+      // data-crop="x0 y0 x1 y1": that part of the photo, stretched to fill the box.
+      const [x0, y0, x1, y1] = box.dataset.crop.split(' ').map(Number)
+      const W = photo.naturalWidth, H = photo.naturalHeight
+      sctx.drawImage(photo, x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H, 0, 0, cols, rows)
+    } else {
+      sctx.drawImage(photo, (photo.naturalWidth - cw) * cx, (photo.naturalHeight - ch) * top, cw, ch, 0, 0, cols, rows)
+    }
+    const data = sctx.getImageData(0, 0, cols, rows).data
+    const tones = palette()
+    canvas.width = cols; canvas.height = rows
+    const ctx = canvas.getContext('2d'); const img = ctx.createImageData(cols, rows)
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const i = (y * cols + x) * 4
+      const lum = (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2]) / 255
+      const b = invert ? 1 - lum : lum
+      const level = Math.max(0, Math.min(1, (b - black) / (white - black))) ** gamma
+      const scaled = level * (tones.length - 1), base = Math.floor(scaled)
+      const threshold = (BAYER[y % 8][x % 8] + 0.5) / 64
+      const [r, g, bl] = tones[Math.min(tones.length - 1, base + (scaled - base > threshold ? 1 : 0))]
+      img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = bl; img.data[i + 3] = 255
+    }
+    ctx.putImageData(img, 0, 0)
+    if ('textMap' in box.dataset) paintTextMap(box, canvas, img, tones)
+  }
+
+  /*
+   * data-text-map: the hero's headline and intro take their colour per dot from the
+   * print under them. Each tone maps to whichever of the page's ink or cream reads
+   * better on it, so letters stay brown on the cream and turn cream only where they
+   * cross a dark dot. The map is the dither itself with its tones swapped, clipped
+   * to the text and lined up with the canvas.
+   */
+  const relLum = ([r, g, b]) => {
+    const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+  }
+  const contrast = (a, b) => { const [hi, lo] = [relLum(a), relLum(b)].sort((p, q) => q - p); return (hi + 0.05) / (lo + 0.05) }
+  function paintTextMap(box, canvas, img, tones) {
+    const ink = hexToRgb('#3b2720'), cream = hexToRgb('#f3f0e8')
+    // 1 where cream reads better on a dot, 0 where ink does.
+    const wantsCream = new Map(tones.map((t) => [t.join(), contrast(t, cream) > contrast(t, ink) ? 1 : 0]))
+    const W = img.width, H = img.height, R = 3
+    const sat = new Float32Array((W + 1) * (H + 1))
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4
+      const v = wantsCream.get(`${img.data[i]},${img.data[i + 1]},${img.data[i + 2]}`) || 0
+      sat[(y + 1) * (W + 1) + x + 1] = v + sat[y * (W + 1) + x + 1] + sat[(y + 1) * (W + 1) + x] - sat[y * (W + 1) + x]
+    }
+    // Averaged over a small square, so a letter turns cream in whole patches along a
+    // trail instead of dot by dot.
+    const map = new ImageData(W, H)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const x0 = Math.max(0, x - R), x1 = Math.min(W, x + R + 1), y0 = Math.max(0, y - R), y1 = Math.min(H, y + R + 1)
+      const sum = sat[y1 * (W + 1) + x1] - sat[y0 * (W + 1) + x1] - sat[y1 * (W + 1) + x0] + sat[y0 * (W + 1) + x0]
+      const [r, g, b] = sum / ((x1 - x0) * (y1 - y0)) > 0.5 ? cream : ink
+      const i = (y * W + x) * 4
+      map.data[i] = r; map.data[i + 1] = g; map.data[i + 2] = b; map.data[i + 3] = 255
+    }
+    const out = document.createElement('canvas'); out.width = map.width; out.height = map.height
+    out.getContext('2d').putImageData(map, 0, 0)
+    const url = `url(${out.toDataURL()})`
+    const origin = canvas.getBoundingClientRect()
+    box.closest('.hero').querySelectorAll('.headline, .lede').forEach((el) => {
+      const r = el.getBoundingClientRect()
+      el.classList.add('text-map')
+      el.style.backgroundImage = url
+      el.style.backgroundSize = `${origin.width}px ${origin.height}px`
+      el.style.backgroundPosition = `${origin.left - r.left}px ${origin.top - r.top}px`
+    })
+  }
+  const redrawAll = () => boxes.forEach(drawDither)
+  const ro = new ResizeObserver((entries) => entries.forEach((e) => drawDither(e.target)))
+  boxes.forEach((b) => ro.observe(b))
+
+  /* ---------- Views: the landing page, or #hero-images for the image ideas ---------- */
+  const views = { 'hero-images': document.getElementById('hero-images') }
+  const landing = document.getElementById('top')
+  const route = () => {
+    const name = location.hash.slice(1)
+    const view = views[name]
+    landing.hidden = Boolean(view)
+    Object.values(views).forEach((v) => { v.hidden = v !== view })
+    if (view) scrollTo(0, 0)
+    requestAnimationFrame(() => { redrawAll(); drawGrids() })
+  }
+  addEventListener('hashchange', route)
+  route()
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { redrawAll(); drawGrids() })
+  new MutationObserver(() => { redrawAll(); drawGrids() }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+
+  /* ---------- Slanted grid behind the file tree, the logo's grid with a few tinted cells ---------- */
+  const SKEW = Math.tan(Math.PI / 6)
+  const noise = (x, y) => { const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return n - Math.floor(n) }
+  function drawGrids() {
+    document.querySelectorAll('[data-slant-grid]').forEach((plate) => {
+      const svg = plate.querySelector('svg.grid')
+      const card = plate.querySelector('.card')
+      const p = plate.getBoundingClientRect(), c = card.getBoundingClientRect()
+      const W = p.width, H = p.height
+      // Horizontal lines frame the card top and bottom; cell height divides that span.
+      const top = Math.round(c.top - p.top) - 1, bottom = Math.round(c.bottom - p.top)
+      const ch = (bottom - top) / Math.max(1, Math.round((bottom - top) / 40))
+      const cw = 56
+      const rows = []; for (let y = top - Math.floor(top / ch) * ch; y <= H; y += ch) rows.push(Math.round(y))
+      const startX = -H * SKEW - cw, endX = W + cw
+      const xs = []; const left = Math.round(c.left - p.left) - 1
+      for (let x = left - Math.ceil((left - startX) / cw) * cw; x <= endX + H * SKEW; x += cw) xs.push(x)
+      let cells = '', hovers = '', lines = ''
+      for (let r = 0; r < rows.length - 1; r++) for (let k = 0; k < xs.length - 1; k++) {
+        // Cell corners live in skewed space: x shifts left by y * tan(30deg).
+        const y0 = rows[r], y1 = rows[r + 1]
+        const pts = (x0, x1) => `${x0 - y0 * SKEW},${y0} ${x1 - y0 * SKEW},${y0} ${x1 - y1 * SKEW},${y1} ${x0 - y1 * SKEW},${y1}`
+        const poly = pts(xs[k] + 1, xs[k + 1])
+        if (noise(k, r) < 0.12) cells += `<polygon points="${poly}" fill-opacity="${(k + r) % 2 ? 0.07 : 0.16}"/>`
+        hovers += `<polygon points="${poly}"/>`
+      }
+      rows.forEach((y) => { if (y > 6 && y < H - 6) lines += `<line x1="0" x2="${W}" y1="${y + 0.5}" y2="${y + 0.5}"/>` })
+      xs.forEach((x) => { lines += `<line x1="${x + 0.5}" y1="0" x2="${x + 0.5 - H * SKEW}" y2="${H}"/>` })
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+      svg.innerHTML = `<g class="cells">${cells}</g><g class="hover">${hovers}</g><g>${lines}</g>`
+      svg.querySelectorAll('.cells polygon, .hover polygon').forEach((el) => el.setAttribute('fill', 'var(--accent)'))
+    })
+  }
+  drawGrids()
+  new ResizeObserver(drawGrids).observe(document.querySelector('[data-slant-grid]'))
+  document.fonts && document.fonts.ready.then(() => { drawGrids(); redrawAll() })
+
+  /* ---------- Hover dust, after performance-saas's Drift ---------- */
+  const DOT = 3, DURATION = 450, DENSITY = 0.15
+  const dustAt = (x, y, rows, t) => { const h = 0.5 + noise(x, 0) * 0.4 + Math.sin(t * 2 + x * 0.35) * 0.15; return 1 - Math.max(0, Math.min(1, ((rows - 1 - y) / rows) / h)) }
+  document.querySelectorAll('[data-drift]').forEach((button) => {
+    if (reduced) return
+    const canvas = document.createElement('canvas'); canvas.className = 'drift'; canvas.setAttribute('aria-hidden', 'true'); button.prepend(canvas)
+    let progress = 0, target = 0, frame = 0, last = 0, zone = null
+    const labelZone = () => {
+      const o = canvas.getBoundingClientRect(); const rects = []
+      button.childNodes.forEach((n) => {
+        if (n.nodeType === 3 && n.textContent.trim()) { const r = document.createRange(); r.selectNodeContents(n); rects.push(r.getBoundingClientRect()) }
+        else if (n.nodeType === 1 && n !== canvas && n.getBoundingClientRect().width) rects.push(n.getBoundingClientRect())
+      })
+      if (!rects.length) return null
+      return { l: Math.floor((Math.min(...rects.map((r) => r.left)) - o.left) / DOT), r: Math.floor((Math.max(...rects.map((r) => r.right)) - o.left) / DOT),
+               t: Math.floor((Math.min(...rects.map((r) => r.top)) - o.top) / DOT), b: Math.floor((Math.max(...rects.map((r) => r.bottom)) - o.top) / DOT) }
+    }
+    const clearance = (x, y) => { if (!zone) return 1; const d = Math.max(Math.max(zone.l - x, x - zone.r, 0), Math.max(zone.t + 1 - y, y - (zone.b - 1), 0)); return d === 0 ? 0 : d === 1 ? 0.5 : 1 }
+    const draw = () => {
+      const { width, height } = canvas.getBoundingClientRect()
+      const cols = Math.ceil(width / DOT), rows = Math.ceil(height / DOT)
+      canvas.width = cols; canvas.height = rows
+      const ctx = canvas.getContext('2d'); const t = 1 - (1 - progress) ** 3
+      if (!t) return
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent')
+      const time = performance.now() / 1000
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        if (t * DENSITY * 2.4 * dustAt(x, y, rows, time) * clearance(x, y) > noise(x, y)) ctx.fillRect(x, y, 1, 1)
+      }
+    }
+    const step = (now) => {
+      const d = (now - last) / DURATION; last = now
+      progress = target > progress ? Math.min(target, progress + d) : Math.max(target, progress - d)
+      draw(); frame = progress > 0 || target > 0 ? requestAnimationFrame(step) : 0
+    }
+    const hover = (on) => () => { target = on ? 1 : 0; if (on) zone = labelZone(); if (!frame) { last = performance.now(); frame = requestAnimationFrame(step) } }
+    button.addEventListener('pointerenter', hover(true)); button.addEventListener('pointerleave', hover(false))
+    button.addEventListener('focusin', hover(true)); button.addEventListener('focusout', hover(false))
+  })
+
+  /* ---------- Copy the create command ---------- */
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const done = () => { button.dataset.copied = ''; button.setAttribute('aria-label', 'Copied'); setTimeout(() => { delete button.dataset.copied; button.setAttribute('aria-label', 'Copy the create command') }, 1600) }
+      const fallback = () => { const range = document.createRange(); range.selectNodeContents(button); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range) }
+      try { navigator.clipboard.writeText(button.dataset.copy).then(done, fallback) } catch { fallback() }
+    })
+  })
+
+  /* ---------- Code tabs ---------- */
+  document.querySelectorAll('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll('[role="tab"]')]
+    const select = (tab) => tabs.forEach((t) => {
+      const on = t === tab
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1
+      root.querySelector('#' + t.getAttribute('aria-controls')).hidden = !on
+    })
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(tab))
+      tab.addEventListener('keydown', (e) => {
+        const next = e.key === 'ArrowRight' ? tabs[(i + 1) % tabs.length] : e.key === 'ArrowLeft' ? tabs[(i - 1 + tabs.length) % tabs.length] : null
+        if (next) { e.preventDefault(); select(next); next.focus() }
+      })
+    })
+  })
+
+  /* ---------- Header crossings only while the page is at its top ---------- */
+  const headerCol = document.querySelector('.site-header .col')
+  const atTop = () => headerCol.classList.toggle('no-cross', scrollY > 0)
+  addEventListener('scroll', atTop, { passive: true }); atTop()
+})()
+</script>
+
+</body>
+</html>
