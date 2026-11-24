@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Appearance, Text, useColorScheme, View, type ColorSchemeName } from 'react-nitro-renderer'
+import { Appearance, TapGestureRecognizer, Text, useColorScheme, View, type ColorSchemeName, type ColorSchemeOverride } from 'react-nitro-renderer'
 
 export function AppearanceScreen() {
   const colorScheme = useColorScheme()
@@ -20,6 +20,26 @@ export function AppearanceScreen() {
       <Text fontSize={22} color={textColor}>{`useColorScheme(): '${colorScheme}'`}</Text>
       <Text fontSize={15} color={textColor} layout={{ marginTop: 12 }}>{`Appearance.getColorScheme(): '${Appearance.getColorScheme()}'`}</Text>
       <Text fontSize={15} color={textColor} layout={{ marginTop: 12 }}>{`Change events: ${changes.join(', ') || 'none'}`}</Text>
+      <SetColorSchemeButton colorScheme="light" color={textColor} />
+      <SetColorSchemeButton colorScheme="dark" color={textColor} />
+      <SetColorSchemeButton colorScheme="auto" color={textColor} />
     </View>
+  )
+}
+
+function SetColorSchemeButton({ colorScheme, color }: { colorScheme: ColorSchemeOverride; color: number }) {
+  return (
+    <Text
+      fontSize={17}
+      color={color}
+      layout={{ marginTop: 20 }}
+      gestureRecognizers={() => {
+        const gesture = new TapGestureRecognizer()
+        gesture.onTap = () => Appearance.setColorScheme(colorScheme)
+        return [gesture]
+      }}
+    >
+      {`setColorScheme('${colorScheme}')`}
+    </Text>
   )
 }
