@@ -42,6 +42,7 @@ try {
       workspaces: ['Modules/*'],
       scripts: {
         postinstall: 'react-nitro prepare',
+        start: 'react-nitro start',
         ios: 'react-nitro ios',
         android: 'react-nitro android',
         typecheck: 'tsc --noEmit',
@@ -68,7 +69,7 @@ try {
       const status = await child.exited
       if (status !== 0) throw new Error(`Dependency installation exited with status ${status}.`)
     }
-    console.log(`Created ${name}.\n\ncd ${destination}\nbun run ios --device <simulator UDID>\n\nOpen ios/ReactNitro.xcodeproj to build in Xcode. Open android/ in Android Studio or run bun run android --device <adb serial>. Your native code and project settings live in ios/ and android/.`)
+    console.log(`Created ${name}.\n\ncd ${destination}\nbun run start\n\nPress i or a in the dev server to build and open the app. Open ios/ReactNitro.xcodeproj to build in Xcode. Open android/ in Android Studio or run bun run android --device <adb serial>. Your native code and project settings live in ios/ and android/.`)
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)

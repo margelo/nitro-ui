@@ -45,6 +45,20 @@
         "language": "swift"
       }
     },
+    "Platform": {
+      "android": {
+        "implementation": {
+          "className": "HybridPlatform"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPlatform"
+        },
+        "language": "swift"
+      }
+    },
     "Timers": {
       "android": {
         "implementation": {

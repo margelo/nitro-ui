@@ -3,6 +3,22 @@ import { Networking } from 'react-nitro-networking'
 import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
+type ConsoleLevel = 'warn' | 'error'
+const consoleListeners = new Set<(level: ConsoleLevel, message: string, stack: string) => void>()
+
+export function addConsoleWarningAndErrorListener(listener: (level: ConsoleLevel, message: string, stack: string) => void) {
+  consoleListeners.add(listener)
+  return () => { consoleListeners.delete(listener) }
+}
+
+function reportConsole(level: ConsoleLevel, data: unknown[]) {
+  const message = formatConsoleArguments(data)
+  Logger[level](message)
+  if (consoleListeners.size === 0) return
+  const stack = new Error().stack?.split('\n').slice(3).join('\n') ?? ''
+  for (const listener of consoleListeners) listener(level, message, stack)
+}
+
 globalThis.process = {
   env: "development"
 }
@@ -39,8 +55,8 @@ globalThis.console = {
   log: (...data) => Logger.info(formatConsoleArguments(data)),
   debug: (...data) => Logger.debug(formatConsoleArguments(data)),
   info: (...data) => Logger.info(formatConsoleArguments(data)),
-  warn: (...data) => Logger.warn(formatConsoleArguments(data)),
-  error: (...data) => Logger.error(formatConsoleArguments(data)),
+  warn: (...data) => reportConsole('warn', data),
+  error: (...data) => reportConsole('error', data),
 }
 
 globalThis.queueMicrotask = HermesInternal.enqueueJob

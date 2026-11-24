@@ -7,6 +7,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
     { wrapper: 'react-nitro-runtime', product: 'ReactNitroRuntime' },
     { wrapper: 'react-nitro-renderer', product: 'ReactNitroRenderer' },
     { wrapper: 'react-nitro-networking', product: 'ReactNitroNetworking' },
+    { wrapper: 'react-nitro-dev', product: 'ReactNitroDev' },
   ]
   for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })
   const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)

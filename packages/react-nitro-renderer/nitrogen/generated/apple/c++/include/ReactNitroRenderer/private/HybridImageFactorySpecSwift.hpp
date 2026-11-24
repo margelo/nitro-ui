@@ -64,6 +64,7 @@ namespace margelo::nitro::renderer {
     static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromFileAsync(const swift::String& filePath);
     static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromResources(const swift::String& name);
     static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromResourcesAsync(const swift::String& name);
+    static bool hasResource(const swift::String& name);
     static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromSymbol(const swift::String& symbolName);
     static ::ReactNitroRenderer::HybridImageSpec_cxx loadFromRawPixelData(const ::ReactNitroRenderer::RawPixelData& data, const swift::Optional<bool>& allowGpu);
     static Promise<::ReactNitroRenderer::HybridImageSpec_cxx> loadFromRawPixelDataAsync(const ::ReactNitroRenderer::RawPixelData& data, const swift::Optional<bool>& allowGpu);

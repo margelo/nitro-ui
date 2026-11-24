@@ -157,6 +157,33 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.sharedElementId = sharedElementId
   }
 
+  public final func getTabBarImage() -> TabBarImage_cxx? {
+    let value = __implementation.tabBarImage
+    return value.map { TabBarImage_cxx($0) }
+  }
+
+  public final func setTabBarImage(tabBarImage: TabBarImage_cxx?) -> Void {
+    __implementation.tabBarImage = tabBarImage.map { $0.value }
+  }
+
+  public final func getTabBarSFSymbol() -> String? {
+    let value = __implementation.tabBarSFSymbol
+    return value
+  }
+
+  public final func setTabBarSFSymbol(tabBarSFSymbol: String?) -> Void {
+    __implementation.tabBarSFSymbol = tabBarSFSymbol
+  }
+
+  public final func getTabBarBadge() -> String? {
+    let value = __implementation.tabBarBadge
+    return value
+  }
+
+  public final func setTabBarBadge(tabBarBadge: String?) -> Void {
+    __implementation.tabBarBadge = tabBarBadge
+  }
+
   // Methods
 
   // Constructor

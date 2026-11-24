@@ -71,6 +71,9 @@ final class HybridImageFactory: HybridImageFactorySpec {
       return try Self.loadFromResources(name: name)
     }
   }
+  static func hasResource(name: String) throws -> Bool {
+    return UIImage(named: name) != nil
+  }
 
   /**
    * Load Image from SF Symbol Name

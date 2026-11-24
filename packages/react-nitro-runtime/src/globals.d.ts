@@ -2,6 +2,9 @@ import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-c
 import type { Networking } from 'react-nitro-networking'
 
 declare global {
+  /** Set by the bundler for development and release builds. */
+  const __DEV__: boolean
+
   /** Monotonic timing installed by `react-nitro-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 

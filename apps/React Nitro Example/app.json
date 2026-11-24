@@ -1,3 +1,7 @@
 {
-  "name": "ReactNitroExample"
+  "name": "ReactNitroExample",
+  "ios": {
+    "project": "React Nitro Example.xcodeproj",
+    "scheme": "React Nitro Example"
+  }
 }

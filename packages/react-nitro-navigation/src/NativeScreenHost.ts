@@ -1,10 +1,13 @@
-import { registerView, viewPropsSetters, type ViewProps } from 'react-nitro-renderer'
-import type { NavigationScreen } from './specs/NavigationScreen.nitro'
+import { registerView, viewPropsSetters, type ColorValue, type ViewProps } from 'react-nitro-renderer'
+import type { NavigationScreen, TabBarImage } from './specs/NavigationScreen.nitro'
 
-interface NativeScreenHostProps extends ViewProps<number> {
+interface NativeScreenHostProps extends ViewProps<ColorValue> {
   screen: NavigationScreen
   title: string
   sharedElementId: string | undefined
+  tabBarImage: TabBarImage | undefined
+  tabBarSFSymbol: string | undefined
+  tabBarBadge: string | undefined
 }
 
 declare module 'react-nitro-renderer' {
@@ -17,4 +20,7 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   ...viewPropsSetters,
   title: (screen, title) => { screen.title = title },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
+  tabBarImage: (screen, image) => { screen.tabBarImage = image },
+  tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
+  tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },
 })

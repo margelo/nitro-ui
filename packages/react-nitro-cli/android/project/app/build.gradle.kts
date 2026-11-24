@@ -15,6 +15,24 @@ android {
     versionCode = 1
     versionName = "1.0"
   }
+  signingConfigs {
+    getByName("debug") {
+      storeFile = file("debug.keystore")
+      storePassword = "android"
+      keyAlias = "androiddebugkey"
+      keyPassword = "android"
+    }
+  }
+  buildTypes {
+    getByName("debug") {
+      signingConfig = signingConfigs.getByName("debug")
+    }
+    getByName("release") {
+      // Caution! In production, you need to generate your own keystore file.
+      // See https://developer.android.com/studio/publish/app-signing.
+      signingConfig = signingConfigs.getByName("debug")
+    }
+  }
 }
 
 dependencies {

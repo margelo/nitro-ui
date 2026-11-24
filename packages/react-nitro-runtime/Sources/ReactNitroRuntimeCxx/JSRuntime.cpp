@@ -13,6 +13,7 @@
 #include <exception>
 #include <hermes/hermes.h>
 #include <jsi/instrumentation.h>
+#include <mutex>
 
 // This needs to be automated/code-generated
 #include <ReactNitroCore/ReactNitroCoreAutolinking.hpp>
@@ -94,11 +95,11 @@ nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript p
   }
 }
 
-nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath) {
+nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL) {
   try {
     auto buffer = loadFile(filePath);
     return _dispatcher->withJSEntry(*_runtime, [&] {
-      auto result = _runtime->evaluateJavaScript(buffer, filePath);
+      auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
       return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });
   } catch (...) {

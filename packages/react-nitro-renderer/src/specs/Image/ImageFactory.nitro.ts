@@ -82,6 +82,11 @@ export declare class ImageFactory extends HybridObject {
    * @throws If the file under the given {@linkcode name} cannot be parsed as an {@linkcode Image}.
    */
   static loadFromResourcesAsync(name: string): Promise<Image>
+  /**
+   * Returns whether an {@linkcode Image} exists under the given resource-/system-name.
+   * @param name The resource-/system-name of the image to look up.
+   */
+  static hasResource(name: string): boolean
 
   /**
    * Synchronously loads an {@linkcode Image} from the given symbol name.

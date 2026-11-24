@@ -76,6 +76,14 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  bool HybridImageFactorySpecSwift::hasResource(const swift::String& name) {
+    auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::hasResource(name);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   ::ReactNitroRenderer::HybridImageSpec_cxx HybridImageFactorySpecSwift::loadFromSymbol(const swift::String& symbolName) {
     auto __result = ::ReactNitroRenderer::HybridImageFactorySpec_cxx::loadFromSymbol(symbolName);
     if (__result.hasError()) [[unlikely]] {
@@ -128,6 +136,7 @@ namespace margelo::nitro::renderer {
       clazz.registerStaticHybridMethod("loadFromFileAsync", &HybridImageFactorySpecSwift::loadFromFileAsync);
       clazz.registerStaticHybridMethod("loadFromResources", &HybridImageFactorySpecSwift::loadFromResources);
       clazz.registerStaticHybridMethod("loadFromResourcesAsync", &HybridImageFactorySpecSwift::loadFromResourcesAsync);
+      clazz.registerStaticHybridMethod("hasResource", &HybridImageFactorySpecSwift::hasResource);
       clazz.registerStaticHybridMethod("loadFromSymbol", &HybridImageFactorySpecSwift::loadFromSymbol);
       clazz.registerStaticHybridMethod("loadFromRawPixelData", &HybridImageFactorySpecSwift::loadFromRawPixelData);
       clazz.registerStaticHybridMethod("loadFromRawPixelDataAsync", &HybridImageFactorySpecSwift::loadFromRawPixelDataAsync);

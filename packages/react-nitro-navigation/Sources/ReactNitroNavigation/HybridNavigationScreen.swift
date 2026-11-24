@@ -30,6 +30,71 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
+  var tabBarImage: TabBarImage? {
+    didSet { needsTabBarIconUpdate = true }
+  }
+
+  var tabBarSFSymbol: String? {
+    didSet { needsTabBarIconUpdate = true }
+  }
+
+  private var needsTabBarIconUpdate = false
+
+  var tabBarBadge: String? {
+    get { return viewController.viewController.tabBarItem.badgeValue }
+    set { viewController.viewController.tabBarItem.badgeValue = newValue }
+  }
+
+  func afterUpdate() throws {
+    defaultAfterUpdate()
+    guard needsTabBarIconUpdate else { return }
+    needsTabBarIconUpdate = false
+    try updateTabBarIcon()
+  }
+
+  private func updateTabBarIcon() throws {
+    let item: UITabBarItem = viewController.viewController.tabBarItem
+    if let symbol = tabBarSFSymbol {
+      guard let image = UIImage(systemName: symbol) else {
+        throw RuntimeError("No SF Symbol named \"\(symbol)\" found.")
+      }
+      item.image = image
+      return
+    }
+    switch tabBarImage {
+    case .first(let image):
+      item.image = image.uiImage
+    case .second(let loader):
+      try loadTabBarIcon(from: loader, into: item)
+    case nil:
+      item.image = nil
+    }
+  }
+
+  private func loadTabBarIcon(from loader: any HybridImageLoaderSpec, into item: UITabBarItem) throws {
+    let promise = try loader.loadImage()
+    Task { @MainActor [weak self] in
+      do {
+        let image = try await promise.await()
+        guard let self, self.isTabBarIcon(loader) else { return }
+        item.image = image.uiImage
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
+  // The icon can change while an earlier one is still loading, and that load must not replace it.
+  private func isTabBarIcon(_ loader: any HybridImageLoaderSpec) -> Bool {
+    guard tabBarSFSymbol == nil else { return false }
+    switch tabBarImage {
+    case .second(let current):
+      return current === loader
+    case .first, nil:
+      return false
+    }
+  }
+
   @available(iOS 18, *)
   private func updatePreferredTransition() {
     let controller = viewController.viewController

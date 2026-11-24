@@ -19,6 +19,9 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroNavigation/private/JTabBarImage.hpp>
+#include <ReactNitroRenderer/private/JHybridImageSpecJavaPart.hpp>
+#include <ReactNitroRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationScreenSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridNavigationScreenSpec` to properly resolve imports.
@@ -74,6 +77,12 @@ namespace margelo::nitro::navigation {
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();
     void setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId);
+    jni::local_ref<JOptional<JTabBarImage>> getTabBarImage();
+    void setTabBarImage(const jni::local_ref<JOptional<JTabBarImage>>& tabBarImage);
+    jni::local_ref<JOptional<jni::JString>> getTabBarSFSymbol();
+    void setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol);
+    jni::local_ref<JOptional<jni::JString>> getTabBarBadge();
+    void setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge);
 
   public:
     // Methods

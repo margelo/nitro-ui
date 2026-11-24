@@ -19,6 +19,7 @@
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridFontsSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
@@ -206,6 +207,16 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridFontsSpecSwift>(::ReactNitroRenderer::HybridFontsSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridFontsSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridFontsSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridLongPressGestureRecognizerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLongPressGestureRecognizerSpec_(void* NON_NULL pointer) {

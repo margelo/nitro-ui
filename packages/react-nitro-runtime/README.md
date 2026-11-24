@@ -31,15 +31,18 @@ final class Application {
   private let runtime = JSRuntime()
 
   func start() throws {
-    let result = try runtime.runJavaScript(fromFile: "main.js")
+    let url = Bundle.main.bundleURL.appendingPathComponent("main.js")
+    let result = try runtime.runJavaScript(fromFileURL: url, sourceURL: url)
     print(result)
   }
 }
 ```
 
-Files are resolved relative to `Bundle.main` by default; pass `JSRuntime(bundle: ...)` to load resources from another bundle. Include the JavaScript file in the consuming app's resources. Loading and execution errors are thrown to Swift; successful results are stringified as before.
+Include the JavaScript file in the consuming app's resources. Loading and execution errors are thrown to Swift; successful results are stringified as before.
 
-For separate preparation and execution, use `try runtime.prepareJavaScript(fromFile:)` and `try runtime.runPreparedJavaScript(preparedJavaScript:)`. Keep memory-mapped source files unchanged while prepared JavaScript is alive.
+Hermes reads `fileURL` and uses `sourceURL` in error stacks. For a downloaded script, pass its local file and its original URL.
+
+For separate preparation and execution, use `try runtime.prepareJavaScript(fromFile:)` and `try runtime.runPreparedJavaScript(preparedJavaScript:)`. `prepareJavaScript(fromFile:)` resolves files relative to `Bundle.main` by default; pass `JSRuntime(bundle: ...)` to load resources from another bundle. Keep memory-mapped source files unchanged while prepared JavaScript is alive.
 
 `ReactNitroRuntimeCxx` owns Hermes, memory-mapped file loading, Nitro installation, and registration of the core, networking, and renderer HybridObjects. `ReactNitroRuntime` provides the main-actor Swift API and bundle path resolution. Registration currently lists core, networking, and renderer explicitly; it is not generated automatically.
 

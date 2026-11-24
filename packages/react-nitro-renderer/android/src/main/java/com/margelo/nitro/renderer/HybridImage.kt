@@ -16,7 +16,7 @@ interface NativeImage {
 }
 
 class HybridImage private constructor(private val content: ImageContent) :
-  HybridImageSpec(), NativeImage {
+  HybridImageSpec() {
   constructor(bitmap: Bitmap) : this(ImageContent.Pixels(bitmap))
 
   override val bitmap: Bitmap
@@ -127,7 +127,6 @@ class HybridImage private constructor(private val content: ImageContent) :
     width: Double,
     height: Double,
   ): HybridImageSpec {
-    require(image is NativeImage) { "Expected an Android native image." }
     val rendered = ImageBitmaps.render(bitmap, image.bitmap, x, y, width, height)
     return HybridImage(rendered)
   }

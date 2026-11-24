@@ -16,6 +16,10 @@ namespace ReactNitroCore { class HybridLoggerSpec_cxx; }
 namespace swift { class String; }
 // Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridPerformanceSpec_cxx; }
+// Forward declaration of `HybridPlatformSpec_cxx` to properly resolve imports.
+namespace ReactNitroCore { class HybridPlatformSpec_cxx; }
+// Forward declaration of `PlatformOS` to properly resolve imports.
+namespace ReactNitroCore { class PlatformOS; }
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace ReactNitroCore { class HybridTimersSpec_cxx; }
 #include <NitroModules/HybridObject.hpp>
@@ -27,6 +31,8 @@ namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpecSwift; }
 namespace margelo::nitro::core { class HybridLoggerSpecSwift; }
 // Forward declaration of `HybridPerformanceSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridPerformanceSpecSwift; }
+// Forward declaration of `HybridPlatformSpecSwift` to properly resolve imports.
+namespace margelo::nitro::core { class HybridPlatformSpecSwift; }
 // Forward declaration of `HybridTimersSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridTimersSpecSwift; }
 
@@ -61,6 +67,13 @@ namespace margelo::nitro::core::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_ create_std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_ = std::shared_ptr<margelo::nitro::core::HybridPlatformSpecSwift>;
+  using std__weak_ptr_margelo__nitro__core__HybridPlatformSpec_ = std::weak_ptr<margelo::nitro::core::HybridPlatformSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__core__HybridPlatformSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(const std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_ create_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(const std::shared_ptr<HybridObject>& value);
   using std__shared_ptr_margelo__nitro__core__HybridTimersSpec_ = std::shared_ptr<margelo::nitro::core::HybridTimersSpecSwift>;
   using std__weak_ptr_margelo__nitro__core__HybridTimersSpec_ = std::weak_ptr<margelo::nitro::core::HybridTimersSpecSwift>;
   inline std__weak_ptr_margelo__nitro__core__HybridTimersSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(const std__shared_ptr_margelo__nitro__core__HybridTimersSpec_& value) {

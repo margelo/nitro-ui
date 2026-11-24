@@ -65,6 +65,11 @@ class HybridImageFactory : HybridImageFactorySpec() {
       }
     }
 
+    override fun hasResource(name: String): Boolean {
+      val context = AndroidHost.context.applicationContext
+      return context.resources.getIdentifier(name, "drawable", context.packageName) != 0
+    }
+
     override fun loadFromSymbol(symbolName: String): HybridImageSpec =
       throw UnsupportedOperationException("SF Symbols are only available on iOS.")
 

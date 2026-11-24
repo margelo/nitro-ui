@@ -1,0 +1,52 @@
+---
+title: Local storage
+description: On main, keep settings and small values across app launches with MMKV.
+---
+
+React state holds a draft while its screen is mounted. To reopen the same draft on the next launch, save it in an app-owned store. On `main`, `react-nitro-mmkv` exposes synchronous MMKV storage on iOS and 64-bit Android. The store is unencrypted.
+
+## Link the module
+
+Use a build of `react-nitro-mmkv` from the same SDK release as your app. This module is separate from the `0.0.1-alpha.11` starter. Add the package as an app dependency, then include its path in the `modules` array in `app.json`. Keep the entries for your other modules.
+
+```json title="app.json"
+{
+  "name": "FieldNotes",
+  "modules": ["Modules/*", "node_modules/react-nitro-mmkv"]
+}
+```
+
+On iOS, the starter registers linked app modules at startup. On Android, initialize MMKV before the activity starts running JavaScript. In the app's `MainActivity.kt`, keep the existing package declaration and add the initialization to the activity.
+
+```kotlin
+import android.os.Bundle
+import com.margelo.nitro.storage.StorageModule
+import com.margelo.reactnitro.runtime.NitroActivity
+
+class MainActivity : NitroActivity() {
+  override fun onCreate(savedInstanceState: Bundle?) {
+    StorageModule.initialize(applicationContext)
+    super.onCreate(savedInstanceState)
+  }
+}
+```
+
+Run `bun run react-nitro prepare` and rebuild the native app after registering the module.
+
+## Save and reopen a draft
+
+```ts
+import { createMMKV } from 'react-nitro-mmkv'
+
+const drafts = createMMKV({ id: 'drafts' })
+
+export function saveDraft(text: string) {
+  drafts.set('current', text)
+}
+
+export function readDraft() {
+  return drafts.getString('current') ?? ''
+}
+```
+
+Open the same store ID on the next launch and pass `readDraft()` as a text input's `defaultValue`. A missing key returns `undefined`. Use the getter matching the stored type. The module supports strings, numbers, booleans, and `ArrayBuffer` values. Call `drafts.remove('current')` when the user discards the draft.

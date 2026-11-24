@@ -5,6 +5,12 @@ Prepare, build, and run React Nitro apps. Application components and `registerAp
 ```sh
 bunx create-react-nitro@latest MyApp
 cd MyApp
+bun run start
+```
+
+`bun run start` starts the dev server that Debug builds load JavaScript from. Press `i` or `a` in it to build and open the app on iOS or Android, or `shift+i` or `shift+a` to open the last build without building. To build without the dev server:
+
+```sh
 bun run ios --device <simulator-UDID>
 bun run android --device <adb-serial>
 ```
@@ -50,7 +56,9 @@ const message = greeter.getMessage()
 
 `bun install`, `bun run ios` and `bun run android` prepare the app. After changing specs or module configuration, run `bun run react-nitro prepare` before building directly in Xcode or Android Studio. The CLI runs the pinned Nitrogen generator when inputs change, links the module's source directories, and generates startup registration. Swift and Kotlin edits compile directly from the module folder. Generated bindings stay in the module's ignored `nitrogen/generated/` directory.
 
-For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `android/src/main/cpp/` are compiled into the generated module target. A module can also provide `android/react-nitro.cmake` to add shared sources or link native dependencies to its declared `android.cxxLibName` target.
+For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `cpp/`, shared with iOS, and under `android/src/main/cpp/` are compiled into the generated module target. Headers go next to the shared sources in `cpp/`, and in `android/src/main/cpp/include/` for Android-only code. A module can also provide `android/react-nitro.cmake` to add sources or link native dependencies to its declared `android.cxxLibName` target.
+
+On iOS, the scaffolded `Package.swift` compiles `cpp/` with the generated C++ when the folder exists.
 
 Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. To use a different location, such as `ios/Modules/Greeter`, move the package, update the app's workspace pattern, and set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
@@ -100,6 +108,6 @@ Debug builds bundle JavaScript source. Release builds compile bytecode with the 
 
 `prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for image and font imports. For manual bundles, pass `--asset-catalog <directory>` for iOS or `--android-assets-dir <directory>` for Android resource packaging.
 
-This alpha loads bundled JavaScript. It does not provide Fast Refresh yet. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.
+Debug builds load JavaScript from the dev server started by `bun run start`, with Fast Refresh. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.
 
 Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.

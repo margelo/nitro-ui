@@ -9,6 +9,7 @@
 #include <NitroModules/Callback.hpp>
 #include <ReactNitroCore/private/HybridLoggerSpecSwift.hpp>
 #include <ReactNitroCore/private/HybridPerformanceSpecSwift.hpp>
+#include <ReactNitroCore/private/HybridPlatformSpecSwift.hpp>
 #include <ReactNitroCore/private/HybridTimersSpecSwift.hpp>
 
 namespace margelo::nitro::core::swift_bridge {
@@ -57,6 +58,16 @@ namespace margelo::nitro::core::swift_bridge {
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPerformanceSpec_(const std::shared_ptr<HybridObject>& value) {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridPerformanceSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridPerformanceSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_ create_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridPlatformSpecSwift>(::ReactNitroCore::HybridPlatformSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridPlatformSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridPlatformSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 

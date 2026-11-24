@@ -12,7 +12,9 @@ public import UIKit
 public struct RegisterRootCallback {
   // TODO: This is kinda ugly because we pull in that callback later in `SceneDelegate`, statically...
   private static var onSceneCreated: (any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>)? = nil
-  
+
+  public static var isRegistered: Bool { onSceneCreated != nil }
+
   internal static func registerRoot(onSceneCreated: any Callback<any HybridWindowSceneSpec, any HybridWindowSpec>) throws {
     Self.onSceneCreated = onSceneCreated
   }

@@ -1,8 +1,13 @@
 package com.margelo.nitro.navigation
 
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.FragmentContainerView
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.core.createMainHandler
 import com.margelo.nitro.renderer.*
 
 class HybridNavigationScreen private constructor(private val controller: HybridViewController) :
@@ -26,6 +31,32 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   internal var onTitleChanged: (() -> Unit)? = null
 
+  override var tabBarImage: TabBarImage? = null
+    set(value) {
+      field = value
+      needsTabBarIconUpdate = true
+    }
+
+  override var tabBarSFSymbol: String? = null
+    set(value) {
+      require(value == null) { "SF Symbols are only available on iOS. Use Platform.select to pass an image on Android." }
+      field = value
+    }
+
+  internal var tabBarIconDrawable: Drawable? = null
+    private set
+
+  override var tabBarBadge: String? = null
+    set(value) {
+      field = value
+      onTabBarItemChanged?.invoke()
+    }
+
+  internal var onTabBarItemChanged: (() -> Unit)? = null
+
+  private var needsTabBarIconUpdate = false
+  private val handler = createMainHandler()
+
   init {
     nativeState.bind(this)
     val backgroundColor = 0xffffffff.toDouble()
@@ -35,6 +66,47 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   override fun setFrame(frame: Frame) {
     // FragmentManager owns screen placement during native transitions.
     nativeState.layoutFrame = frame
+  }
+
+  override fun afterUpdate() {
+    nativeState.afterUpdate()
+    if (!needsTabBarIconUpdate) return
+    needsTabBarIconUpdate = false
+    updateTabBarIcon()
+  }
+
+  private fun updateTabBarIcon() {
+    when (val image = tabBarImage) {
+      is TabBarImage.First -> setTabBarIcon(image.value)
+      is TabBarImage.Second -> loadTabBarIcon(image.value)
+      null -> setTabBarIcon(null)
+    }
+  }
+
+  private fun loadTabBarIcon(loader: HybridImageLoaderSpec) {
+    val result = loader.loadImage()
+    result.then { image -> onMain { if (isTabBarIcon(loader)) setTabBarIcon(image) } }
+    result.catch { error -> onMain { GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error) } }
+  }
+
+  // The icon can change while an earlier one is still loading, and that load must not replace it.
+  private fun isTabBarIcon(loader: HybridImageLoaderSpec): Boolean {
+    return when (val image = tabBarImage) {
+      is TabBarImage.Second -> image.value === loader
+      is TabBarImage.First, null -> false
+    }
+  }
+
+  private fun onMain(action: () -> Unit) {
+    handler.post { RuntimeResources.whenActive(action) }
+  }
+
+  private fun setTabBarIcon(image: HybridImageSpec?) {
+    if (image == null) tabBarIconDrawable = null
+    else {
+      tabBarIconDrawable = image.makeDrawable()
+    }
+    onTabBarItemChanged?.invoke()
   }
 
   internal fun findSharedElement(id: String): View? {

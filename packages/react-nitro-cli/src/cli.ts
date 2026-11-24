@@ -6,6 +6,7 @@ import { buildAndroid } from './buildAndroid'
 import { bundleApp } from './bundleApp'
 import { createModule } from './createModule'
 import { prepare } from './prepare'
+import { start } from './start'
 import { upgrade } from './upgrade'
 
 try {
@@ -26,6 +27,7 @@ try {
       clean: { type: 'boolean', default: false },
       xcode: { type: 'boolean', default: false },
       'build-only': { type: 'boolean', default: false },
+      'launch-only': { type: 'boolean', default: false },
       'no-install': { type: 'boolean', default: false },
       json: { type: 'boolean', default: false },
       complete: { type: 'boolean', default: false },
@@ -36,9 +38,12 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--asset-catalog <directory> | --android-assets-dir <directory>]')
+    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>]')
   } else {
     switch (command) {
+      case 'start':
+        await start(root)
+        break
       case 'prepare':
         await prepare(root, values.clean)
         break
@@ -46,7 +51,7 @@ try {
         await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'] })
         break
       case 'android':
-        await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], abi: values.abi, variant: values.variant })
+        await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant })
         break
       case 'bundle':
         await bundleApp({
@@ -56,6 +61,7 @@ try {
           entry: values.entry,
           assetCatalog: values['asset-catalog'],
           androidAssetsDirectory: values['android-assets-dir'],
+          platform: values.platform,
           xcode: values.xcode,
         })
         break

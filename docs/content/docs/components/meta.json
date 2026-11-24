@@ -1,0 +1,15 @@
+{
+  "title": "Components",
+  "pagesIndex": "[Overview](/docs/components)",
+  "pages": [
+    "view",
+    "text",
+    "text-input",
+    "image",
+    "(scroll-view)",
+    "list",
+    "masked-view",
+    "native-masked-view",
+    "view-controller-context"
+  ]
+}

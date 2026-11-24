@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
+    "react-nitro-bundler": "workspace:*",
     "react-nitro-cli": "workspace:*"
   }
 }

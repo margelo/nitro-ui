@@ -40,6 +40,7 @@ let package = Package(
             dependencies: [
                 "ReactNitroRuntimeCxx",
                 .product(name: "NitroModules", package: "nitro-core"),
+                .product(name: "ReactNitroRenderer", package: "react-nitro-renderer"),
             ],
             cxxSettings: [
                 .define("DEBUG", .when(configuration: .debug)),

@@ -3,13 +3,16 @@ import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { FontAsset } from "../types/FontAsset";
 import type { ViewProps } from "./View";
+import { processColor, type ColorValue } from "../ColorValue";
 
 /** Content and typography options for {@linkcode Text}. */
-export type TextProps = Omit<ViewProps<number>, "children"> &
+export type TextProps = Omit<ViewProps<ColorValue>, "children"> &
   Partial<Pick<Label,
-    "text" | "color" | "fontSize" | "fontWeight" |
+    "text" | "fontSize" | "fontWeight" |
     "lineHeight" | "numberOfLines" | "ellipsizeMode"
   >> & {
+    /** Text color. Defaults to opaque black. */
+    color?: ColorValue;
     children?: string | string[];
     /** Font face imported from a .ttf or .otf file. Omit to use the system font. */
     font?: FontAsset;
@@ -30,7 +33,7 @@ export const Text = registerView(
       }
       view.text = text;
     },
-    color(view, value) { view.color = value ?? 0x000000ff; },
+    color(view, value) { view.color = value === undefined ? 0x000000ff : processColor(value); },
     fontSize(view, value) { view.fontSize = value ?? 17; },
     fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
     font(view, value) { view.font = value; },

@@ -14,7 +14,11 @@ export * from '#nitro/ImageView'
  */
 export type ResizeMode = 'cover' | 'contain' | 'center' | 'stretch'
 
-@Android({ language: 'kotlin', implementation: { className: 'HybridImageView' } })
+@Android({
+  language: 'kotlin',
+  implementedInterfaces: [{ interface: 'NativeImageView', package: 'com.margelo.nitro.renderer' }],
+  implementation: { className: 'HybridImageView' },
+})
 @iOS({
   language: 'swift',
   protocolConformances: [{ protocol: 'NativeImageView' }],

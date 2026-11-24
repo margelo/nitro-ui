@@ -75,6 +75,8 @@ abstract class HybridImageFactorySpec: HybridObject() {
 
     fun loadFromResourcesAsync(name: String): Promise<HybridImageSpec>
 
+    fun hasResource(name: String): Boolean
+
     fun loadFromSymbol(symbolName: String): HybridImageSpec
 
     fun loadFromRawPixelData(data: RawPixelData, allowGpu: Boolean?): HybridImageSpec
@@ -133,6 +135,13 @@ abstract class HybridImageFactorySpec: HybridObject() {
     @Keep
     private fun loadFromResourcesAsync_cxx(name: String): Promise<HybridImageSpec> {
       return HybridImageFactory.loadFromResourcesAsync(name)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun hasResource_cxx(name: String): Boolean {
+      return HybridImageFactory.hasResource(name)
     }
 
     @JvmStatic

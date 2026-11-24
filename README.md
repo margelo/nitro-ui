@@ -8,6 +8,16 @@ React Nitro builds native apps with React. The current alpha supports iOS 16 or 
 - Yoga calculates layout.
 - Rolldown bundles application JavaScript.
 
+## Documentation
+
+Start with [the installation guide](docs/content/docs/installation.mdx) and [your first screen](docs/content/docs/first-screen.mdx). The [guides](docs/content/docs) are written in MDX. To read or edit them with a live preview, run the following from the repository root and open the local URL printed by Next.js.
+
+```sh
+cd docs
+bun install
+bun run dev
+```
+
 ## Development
 
 Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and Yoga bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
@@ -35,7 +45,7 @@ See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
 ```sh
 bunx create-react-nitro@latest MyApp
 cd MyApp
-bun run ios --device <simulator-UDID>
+bun run start
 ```
 
 The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).

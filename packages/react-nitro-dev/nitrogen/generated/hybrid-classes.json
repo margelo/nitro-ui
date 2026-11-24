@@ -1,0 +1,75 @@
+{
+  "version": 2,
+  "classes": {
+    "DevBundles": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevBundles"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridDevBundles"
+        },
+        "language": "swift"
+      }
+    },
+    "DevErrors": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevErrors"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridDevErrors"
+        },
+        "language": "swift"
+      }
+    },
+    "DevLoadingView": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevLoadingView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridDevLoadingView"
+        },
+        "language": "swift"
+      }
+    },
+    "DevMenu": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevMenu"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridDevMenu"
+        },
+        "language": "swift"
+      }
+    },
+    "DevToast": {
+      "android": {
+        "implementation": {
+          "className": "HybridDevToast"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridDevToast"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

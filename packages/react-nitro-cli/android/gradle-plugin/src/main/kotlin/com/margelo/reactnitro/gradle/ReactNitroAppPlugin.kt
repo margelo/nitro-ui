@@ -84,7 +84,7 @@ class ReactNitroAppPlugin : Plugin<Project> {
           val destination = File(assets, "main.js")
           val arguments = mutableListOf(
             cliFile.absolutePath, "bundle", "--root", applicationRoot.absolutePath,
-            "--output", destination.absolutePath, "--android-assets-dir", images.absolutePath,
+            "--output", destination.absolutePath, "--android-assets-dir", images.absolutePath, "--platform", "android",
           )
           if (production) arguments.add("--release")
           task.setArgs(arguments)

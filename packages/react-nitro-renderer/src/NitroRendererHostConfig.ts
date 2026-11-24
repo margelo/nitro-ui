@@ -353,6 +353,9 @@ export function createNitroRenderer(rootView: View) {
   }
 
   const reconciler = createReconciler(HostConfig);
+  if (__DEV__ === true) {
+    reconciler.injectIntoDevTools();
+  }
 
   function createPortal(children: ReactNode, container: ReactRoot, key: string) {
     return reconciler.createPortal(children, container, null, key);

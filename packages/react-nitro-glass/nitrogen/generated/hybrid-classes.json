@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "classes": {
+    "LiquidGlass": {
+      "android": {
+        "implementation": {
+          "className": "HybridLiquidGlass"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridLiquidGlass"
+        },
+        "language": "swift"
+      }
+    },
+    "NativeLiquidGlassContainerView": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeLiquidGlassContainerView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeLiquidGlassContainerView"
+        },
+        "language": "swift"
+      }
+    },
+    "NativeLiquidGlassView": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeLiquidGlassView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeLiquidGlassView"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

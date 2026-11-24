@@ -17,7 +17,7 @@ private:
   void setDisplayScaleNative(double scale);
   void setActiveNative(bool active);
   void handleMemoryPressureNative();
-  std::string evaluateFileNative(const std::string& path);
+  std::string evaluateFileNative(const std::string& path, const std::string& sourceURL);
   std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
   std::shared_ptr<AndroidDispatcher> _dispatcher;
 };

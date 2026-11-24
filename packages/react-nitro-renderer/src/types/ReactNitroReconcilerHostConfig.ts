@@ -23,6 +23,8 @@ export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   View,
   // TextInstance - React distinguishes text from other elements
   Label,
+  // ActivityInstance - only used for hydration
+  never,
   // Suspense instance
   View | Label,
   // TODO: Hydratable instance
@@ -40,5 +42,15 @@ export type ReactNitroReconcilerHostConfig = ReactReconciler.HostConfig<
   // NoTimeout  tbh no clue what this is
   -1,
   // TransitionStatus - Seems to be only used by ReactDOM for form actions
-  null
+  null,
+  // SuspendedState - returned by startSuspendingCommit
+  undefined,
+  // RendererInspectionConfig - extra DevTools config
+  null,
+  // FormStateMarkerInstance - only used for hydration
+  never,
+  // HoistableRoot - only used by ReactDOM
+  never,
+  // Resource - only used by ReactDOM
+  never
 >

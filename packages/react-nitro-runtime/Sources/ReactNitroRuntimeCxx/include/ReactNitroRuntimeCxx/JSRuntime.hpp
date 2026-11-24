@@ -7,6 +7,9 @@
 
 #pragma once
 
+// Each Nitro module declares parts of the margelo::nitro namespace, and Swift treats the namespace as owned
+// by one of them. Re-export the renderer, so Swift files that import this module can name the namespace.
+#include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
 #include <NitroModules/Result.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
@@ -43,7 +46,7 @@ public:
 
   nitro::Result<PreparedJavaScript> prepareJavaScriptFromFile(const std::string& filePath);
   nitro::Result<std::string> runPreparedJavaScript(PreparedJavaScript preparedJS);
-  nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath);
+  nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL);
 
 private:
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);

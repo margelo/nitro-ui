@@ -27,11 +27,13 @@ export async function buildAndroid(options: {
   release: boolean
   device: string | undefined
   buildOnly: boolean
+  launchOnly: boolean
   abi: string | undefined
   variant: string | undefined
 }): Promise<void> {
-  const { root, release, device, buildOnly, abi, variant } = options
+  const { root, release, device, buildOnly, launchOnly, abi, variant } = options
   if (buildOnly === false && device === undefined) throw new Error('Specify --device <adb serial>, or use --build-only.')
+  if (buildOnly && launchOnly) throw new Error('Use either --build-only or --launch-only.')
   let selectedAbi = abi
   let adb: string | undefined
   if (device !== undefined) {
@@ -41,7 +43,7 @@ export async function buildAndroid(options: {
     if (selectedAbi === undefined) selectedAbi = output
   }
   if (selectedAbi !== undefined) abiSchema.parse(selectedAbi)
-  await prepare(root, false)
+  if (launchOnly === false) await prepare(root, false)
   const config = await readAppConfig(root)
   const project = resolve(root, config.android.project)
   const defaultVariant = release ? config.android.releaseVariant : config.android.debugVariant
@@ -55,9 +57,10 @@ export async function buildAndroid(options: {
   const wrapper = join(project, 'gradlew')
   const command = [wrapper, `:${config.android.module}:record${capitalized}ReactNitroApk`]
   if (selectedAbi !== undefined) command.push(`-PreactNitroAbis=${selectedAbi}`)
-  await run(command, project)
+  if (launchOnly === false) await run(command, project)
   const metadataPath = join(root, '.nitro/android/apks', `${selectedVariant}.json`)
   const metadataFile = Bun.file(metadataPath)
+  if (launchOnly && await metadataFile.exists() === false) throw new Error(`No ${selectedVariant} build yet. Build the app before using --launch-only.`)
   const contents: unknown = await metadataFile.json()
   const metadata = artifactSchema.parse(contents)
   const apks = metadata.elements.filter((element) => {
@@ -65,9 +68,9 @@ export async function buildAndroid(options: {
   })
   const [apk] = apks
   if (apk === undefined || apks.length !== 1) throw new Error('The variant must produce a universal APK or one APK matching the selected device ABI.')
-  console.log(`Built ${metadata.applicationId}: ${apk.outputFile}`)
+  if (launchOnly === false) console.log(`Built ${metadata.applicationId}: ${apk.outputFile}`)
   if (buildOnly || device === undefined || adb === undefined) return
-  await run([adb, '-s', device, 'install', '-r', apk.outputFile], root)
+  if (launchOnly === false) await run([adb, '-s', device, 'install', '-r', apk.outputFile], root)
   const launcher = await deviceOutput([adb, '-s', device, 'shell', 'cmd', 'package', 'resolve-activity', '--brief', '--query-flags', '0', '-a', 'android.intent.action.MAIN', '-c', 'android.intent.category.LAUNCHER', '-p', metadata.applicationId], root)
   const lines = launcher.split(/\r?\n/)
   const component = lines.at(-1)
