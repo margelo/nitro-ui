@@ -40,12 +40,15 @@
 #include <ReactNitroRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroModules/Result.hpp>
+#include <ReactNitroRenderer/private/HybridAppearanceSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/ColorSchemeName-Swift.hpp>
+#include <NitroModules/Callback.hpp>
+#include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridContainerViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridTextInputSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
-#include <NitroModules/Callback.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 #include <ReactNitroRenderer/private/Corner-Swift.hpp>
@@ -92,7 +95,6 @@
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/TextRange-Swift.hpp>
-#include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
 #include <ReactNitroRenderer/private/TextInputEdit-Swift.hpp>
 #include <ReactNitroRenderer/private/TextInputChange-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
