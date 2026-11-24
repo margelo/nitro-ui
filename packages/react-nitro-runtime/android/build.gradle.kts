@@ -127,6 +127,7 @@ for (directory in moduleDirectories) {
 }
 
 dependencies {
+  api("androidx.appcompat:appcompat:1.8.0")
   api("androidx.fragment:fragment-ktx:1.8.9")
   implementation("androidx.annotation:annotation:1.9.1")
   implementation("androidx.core:core-splashscreen:1.2.0")
