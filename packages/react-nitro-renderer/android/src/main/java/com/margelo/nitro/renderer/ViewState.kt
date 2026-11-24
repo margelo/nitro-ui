@@ -337,6 +337,11 @@ class ViewState(
       val rgba = color.toLong()
       return ((rgba ushr 8) or ((rgba and 255) shl 24)).toInt()
     }
+
+    fun argbToColor(argb: Int): Double {
+      val value = argb.toLong() and 0xffffffffL
+      return (((value and 0xffffff) shl 8) or (value ushr 24)).toDouble()
+    }
   }
 }
 

@@ -6,6 +6,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toolbar
 import androidx.activity.OnBackPressedCallback
+import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.Lifecycle
@@ -21,7 +22,7 @@ import com.margelo.nitro.renderer.*
 class HybridNavigationStack
 private constructor(
   private val container: LinearLayout,
-  private val toolbar: Toolbar,
+  private var toolbar: Toolbar,
   private val content: FragmentContainerView,
   override val nativeState: ViewState,
 ) : HybridNavigationStackSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
@@ -69,7 +70,7 @@ private constructor(
     bindActivity(AndroidHost.activity)
   }
 
-  private fun bindActivity(activity: androidx.fragment.app.FragmentActivity) {
+  private fun bindActivity(activity: FragmentActivity) {
     val parent = parentController ?: return
     val previous = boundFragment
     previous?.lifecycle?.removeObserver(lifecycle)
@@ -80,8 +81,15 @@ private constructor(
     updateScreens()
   }
 
-  override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) =
+  // Switching dark mode recreates the Activity but keeps this stack, so the toolbar is built again from the new theme.
+  override fun onActivityAttached(activity: FragmentActivity) {
+    val replacement = Toolbar(AndroidHost.context)
+    replacement.setNavigationOnClickListener { back.handleOnBackPressed() }
+    container.removeView(toolbar)
+    container.addView(replacement, 0, toolbar.layoutParams)
+    toolbar = replacement
     bindActivity(activity)
+  }
 
   override fun onActivityDetached() {
     boundFragment?.lifecycle?.removeObserver(lifecycle)

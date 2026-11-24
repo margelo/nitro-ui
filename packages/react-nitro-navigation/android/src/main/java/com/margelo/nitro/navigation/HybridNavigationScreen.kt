@@ -1,9 +1,12 @@
 package com.margelo.nitro.navigation
 
+import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
+import com.google.android.material.color.MaterialColors
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.GlobalErrorHandler
 import com.margelo.nitro.core.RuntimeResources
@@ -11,7 +14,7 @@ import com.margelo.nitro.core.createMainHandler
 import com.margelo.nitro.renderer.*
 
 class HybridNavigationScreen private constructor(private val controller: HybridViewController) :
-  HybridNavigationScreenSpec(), NativeView, ViewOperations by controller.rootState {
+  HybridNavigationScreenSpec(), NativeView, ViewOperations by controller.rootState, ActivityAttachment {
   override val nativeState
     get() = controller.rootState
 
@@ -58,9 +61,19 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   private val handler = createMainHandler()
 
   init {
+    AndroidHost.register(this)
     nativeState.bind(this)
-    val backgroundColor = 0xffffffff.toDouble()
-    nativeState.setBackgroundColor(backgroundColor)
+    updateBackgroundColor(AndroidHost.context)
+  }
+
+  // Switching dark mode recreates the Activity, and this screen moves to the new one with its old color, so it sets the color again.
+  override fun onActivityAttached(activity: FragmentActivity) = updateBackgroundColor(activity)
+
+  override fun onActivityDetached() = Unit
+
+  private fun updateBackgroundColor(context: Context) {
+    val argb = MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationScreen")
+    nativeState.setBackgroundColor(ViewState.argbToColor(argb))
   }
 
   override fun setFrame(frame: Frame) {

@@ -1,23 +1,25 @@
 package com.margelo.nitro.navigation
 
+import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.color.DynamicColors
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
 
 class HybridNavigationTabs
 private constructor(
+  private val container: LinearLayout,
   private val content: FragmentContainerView,
-  private val bar: BottomNavigationView,
+  private var bar: BottomNavigationView,
   override val nativeState: ViewState,
 ) : HybridNavigationTabsSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
   private var boundFragment: NitroFragment? = null
@@ -44,6 +46,10 @@ private constructor(
   init {
     AndroidHost.register(this)
     nativeState.bind(this)
+    listenToBar()
+  }
+
+  private fun listenToBar() {
     bar.setOnItemSelectedListener { item ->
       if (!selectingFromCode) {
         selected = item.itemId
@@ -73,7 +79,16 @@ private constructor(
     updateScreens()
   }
 
-  override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) = bindFragment()
+  // Switching dark mode recreates the Activity but keeps these tabs, so the bar is built again from the new theme.
+  override fun onActivityAttached(activity: FragmentActivity) {
+    val replacement = makeBar(AndroidHost.context)
+    container.removeView(bar)
+    container.addView(replacement, bar.layoutParams)
+    bar = replacement
+    listenToBar()
+    updateMenu()
+    bindFragment()
+  }
 
   override fun onActivityDetached() {
     boundFragment?.lifecycle?.removeObserver(lifecycle)
@@ -204,16 +219,17 @@ private constructor(
       content.id = View.generateViewId()
       val contentLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
       root.addView(content, contentLayout)
-      // Material views need a Material theme, and the app's theme doesn't have to be one.
-      val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
-      // The tab bar takes its colors from the user's wallpaper where Android supports it.
-      val themed = DynamicColors.wrapContextIfAvailable(ContextThemeWrapper(context, theme))
-      val bar = BottomNavigationView(themed)
+      val bar = makeBar(context)
       val barLayout =
         LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
       root.addView(bar, barLayout)
       val state = ViewState(root)
-      return HybridNavigationTabs(content, bar, state)
+      return HybridNavigationTabs(root, content, bar, state)
+    }
+
+    private fun makeBar(context: Context): BottomNavigationView {
+      val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
+      return BottomNavigationView(ContextThemeWrapper(context, theme))
     }
   }
 }
