@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useRef, useState, useSyncExternalStore } from 'react'
-import { createListDataSource, List, type ListItem, type ListRenderers, TapGestureRecognizer, Text, View, useSafeAreaInsets } from 'react-nitro-renderer'
+import { createListDataSource, List, type ListItem, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'react-nitro-renderer'
+import { Text } from './Text'
 
 const RowColorContext = createContext(true)
 const ExpandedRowsContext = createContext(false)
@@ -19,7 +20,7 @@ type ListRowProps = {
 function ListRow({ item, index }: ListRowProps) {
   const blueRows = useContext(RowColorContext)
   const expandedRows = useContext(ExpandedRowsContext)
-  const backgroundColor = blueRows ? 0xe8f0ffff : 0xffefdfff
+  const backgroundColor = blueRows ? 'rgba(30, 110, 255, 0.12)' : 'rgba(255, 140, 0, 0.14)'
   const colorName = blueRows ? 'Blue' : 'Orange'
   const addedLines = expandedRows ? 2 : 0
   const detailLineCount = index % 3 + addedLines
@@ -42,7 +43,7 @@ function ListRow({ item, index }: ListRowProps) {
 const renderers: ListRenderers<RowTypes> = {
   row: ({ item, index }) => <ListRow item={item.data.title} index={index} />,
   header: ({ item }) => (
-    <Text layout={{ padding: 16 }} style={{ background: 0xd7e9d0ff }}>
+    <Text layout={{ padding: 16 }} style={{ background: 'rgba(60, 160, 60, 0.18)' }}>
       {item.data.title}
     </Text>
   ),
@@ -164,14 +165,14 @@ export function ListScreen() {
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}
-                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 6 }}
                 gestureRecognizers={toggleRowColor}
               >
                 Change row color
               </Text>
               <Text
                 layout={{ padding: 12 }}
-                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 6 }}
                 gestureRecognizers={toggleRowCount}
               >
                 {rowCountLabel}
@@ -180,7 +181,7 @@ export function ListScreen() {
             <View layout={{ flexDirection: 'row', marginTop: 8, alignItems: 'center' }}>
               <Text
                 layout={{ padding: 12 }}
-                style={{ background: 0xe3e6efff, cornerRadius: 6 }}
+                style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 6 }}
                 gestureRecognizers={toggleExpandedRows}
               >
                 {expansionLabel}

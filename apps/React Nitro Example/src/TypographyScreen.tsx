@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, View } from 'react-nitro-renderer'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'react-nitro-renderer'
+import { Text } from './Text'
 import abel from './assets/fonts/Abel-Regular.ttf'
 
 const preview = 'A custom font gives the same text a different voice.'
@@ -26,10 +27,10 @@ export function TypographyScreen() {
     <ScrollView layout={{ flex: 1 }}>
       <ScrollViewContent layout={{ padding: 20 }}>
         <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
-        <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
         <Text
           gestureRecognizers={fontToggle}
-          color={0x254ecaff}
+          color="#2f7cf6"
           layout={{ paddingVertical: 10 }}
         >
           {customFont ? 'Use system font' : 'Use bundled Abel font'}
@@ -39,19 +40,19 @@ export function TypographyScreen() {
             {preview}
           </Text>
         </View>
-        <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>The same text using the system font</Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>The same text using the system font</Text>
         <Text fontSize={28} lineHeight={36}>{preview}</Text>
-        <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>One line, with an ellipsis</Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, with an ellipsis</Text>
         <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="tail">
           {longText}
         </Text>
-        <Text fontSize={14} color={0x555555ff} layout={{ marginTop: 12, marginBottom: 12 }}>One line, clipped</Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, clipped</Text>
         <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="clip">
           {longText}
         </Text>
         <Text
           gestureRecognizers={linesToggle}
-          color={0x254ecaff}
+          color="#2f7cf6"
           layout={{ paddingVertical: 10 }}
         >
           {expanded ? 'Limit to two lines' : 'Show every line'}

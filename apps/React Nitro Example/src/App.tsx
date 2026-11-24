@@ -6,12 +6,12 @@ import {
   ScrollView,
   ScrollViewContent,
   TapGestureRecognizer,
-  Text,
   View,
   useSafeAreaInsets,
   type ViewRef,
   type ViewSpec,
 } from "react-nitro-renderer";
+import { Text } from './Text';
 import { useCallback, useLayoutEffect, useRef } from "react";
 import {
   createBottomTabNavigator,
@@ -153,8 +153,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
         overflow: 'hidden'
       }}
       style={{
-        // light grey, 8%
-        background: 0x33333314,
+        background: 'rgba(120, 120, 128, 0.16)',
         cornerRadius: 4,
         cornerCurve: 'continuous',
       }}
