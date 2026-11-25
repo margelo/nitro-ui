@@ -14,6 +14,7 @@ import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.renderer.HybridImage
 import com.margelo.nitro.core.HybridObject
+import com.margelo.nitro.renderer.NativeImage
 
 /**
  * A Kotlin class representing the Image HybridObject.
@@ -26,7 +27,7 @@ import com.margelo.nitro.core.HybridObject
   "RedundantSuppression", "RedundantUnitReturnType", "SimpleRedundantLet",
   "LocalVariableName", "PropertyName", "PrivatePropertyName", "FunctionName"
 )
-abstract class HybridImageSpec: HybridObject() {
+abstract class HybridImageSpec: HybridObject(), NativeImage {
   // Properties
   @get:DoNotStrip
   @get:Keep

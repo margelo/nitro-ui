@@ -6,13 +6,16 @@ import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
 import android.graphics.Matrix
 import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
 
+internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean)
+
 internal object ImageDecoding {
-  fun encoded(buffer: ByteBuffer): Bitmap = decode {
+  fun encoded(buffer: ByteBuffer, target: ImageDecodeTarget? = null): Bitmap = decode(target) {
     val source = buffer.duplicate()
     ByteBufferInputStream(source)
   }
@@ -22,27 +25,24 @@ internal object ImageDecoding {
     return decode { file.inputStream() }
   }
 
-  private fun decode(open: () -> InputStream): Bitmap {
+  private fun decode(target: ImageDecodeTarget? = null, open: () -> InputStream): Bitmap {
     val options = BitmapFactory.Options()
     options.inPreferredConfig = Bitmap.Config.ARGB_8888
     options.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
-    val bitmap = open().use { stream -> BitmapFactory.decodeStream(stream, null, options) }
-    requireNotNull(bitmap) { "The image bytes could not be decoded." }
-    val hasExif =
-      when (options.outMimeType) {
-        "image/jpeg",
-        "image/png",
-        "image/webp",
-        "image/heif",
-        "image/heic" -> true
-        else -> false
-      }
-    if (hasExif == false) return bitmap
-    val orientation =
-      open().use { stream ->
-        val exif = ExifInterface(stream)
-        exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-      }
+    val orientation: Int
+    val bitmap: Bitmap
+    if (target != null) {
+      options.inJustDecodeBounds = true
+      open().use { BitmapFactory.decodeStream(it, null, options) }
+      require(options.outWidth > 0 && options.outHeight > 0) { "Invalid encoded image dimensions." }
+      orientation = orientation(options.outMimeType, open)
+      configureSampling(options, orientation, target)
+      options.inJustDecodeBounds = false
+      bitmap = decodeBitmap(options, open)
+    } else {
+      bitmap = decodeBitmap(options, open)
+      orientation = orientation(options.outMimeType, open)
+    }
     if (
       orientation == ExifInterface.ORIENTATION_NORMAL ||
         orientation == ExifInterface.ORIENTATION_UNDEFINED
@@ -67,11 +67,64 @@ internal object ImageDecoding {
     return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
   }
 
-  fun resource(context: Context, name: String): Drawable {
+  private fun decodeBitmap(options: BitmapFactory.Options, open: () -> InputStream): Bitmap {
+    val bitmap = open().use { BitmapFactory.decodeStream(it, null, options) }
+    return requireNotNull(bitmap) { "The image bytes could not be decoded." }
+  }
+
+  private fun orientation(mimeType: String?, open: () -> InputStream): Int {
+    when (mimeType) {
+      "image/jpeg", "image/png", "image/webp", "image/heif", "image/heic" -> Unit
+      else -> return ExifInterface.ORIENTATION_NORMAL
+    }
+    return open().use { stream ->
+      val exif = ExifInterface(stream)
+      exif.getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    }
+  }
+
+  private fun configureSampling(options: BitmapFactory.Options, orientation: Int, target: ImageDecodeTarget) {
+    val swapsAxes = orientation in ExifInterface.ORIENTATION_TRANSPOSE..ExifInterface.ORIENTATION_ROTATE_270
+    val width = if (swapsAxes) options.outHeight else options.outWidth
+    val height = if (swapsAxes) options.outWidth else options.outHeight
+    val widthRatioIsSmaller = target.width.toLong() * height < target.height.toLong() * width
+    val useWidth = widthRatioIsSmaller == target.contain
+    val source = if (useWidth) width else height
+    val destination = if (useWidth) target.width else target.height
+    if (destination >= source) return
+
+    // Sample in the codec first, then scale the remaining fraction in the same decode.
+    val sample = Integer.highestOneBit(source / destination)
+    options.inSampleSize = sample
+    options.inScaled = true
+    options.inDensity = source
+    options.inTargetDensity = destination * sample
+  }
+
+  fun resourceImage(context: Context, name: String, target: ImageDecodeTarget?): HybridImage {
     val resources = context.resources
-    val id = resources.getIdentifier(name, "drawable", context.packageName)
+    val id = resourceId(context, name)
+    val value = TypedValue()
+    resources.getValue(id, value, true)
+    val path = value.string?.toString().orEmpty()
+    val png = path.endsWith(".png") && !path.endsWith(".9.png")
+    if (png || path.endsWith(".jpg") || path.endsWith(".jpeg")) {
+      val bitmap = decode(target) { resources.openRawResource(id) }
+      return HybridImage(bitmap)
+    }
+    val drawable = resources.getDrawable(id, context.theme)
+    return HybridImage.fromResource(drawable, resources)
+  }
+
+  fun resource(context: Context, name: String): Drawable {
+    val id = resourceId(context, name)
+    return context.resources.getDrawable(id, context.theme)
+  }
+
+  private fun resourceId(context: Context, name: String): Int {
+    val id = context.resources.getIdentifier(name, "drawable", context.packageName)
     require(id != 0) { "No Android drawable named $name exists." }
-    return resources.getDrawable(id, context.theme)
+    return id
   }
 }
 

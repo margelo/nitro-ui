@@ -1,0 +1,20 @@
+---
+title: Text
+description: Display a string in a native label.
+---
+
+import { TextExample } from '@/components/figures/renderer-examples'
+
+<TextExample />
+
+Pass the label as a string child. Set typography directly on `Text`. The label measures its text within the width available to it.
+
+```tsx
+import { Text } from 'react-nitro-renderer'
+
+export function NoteTitle({ title }: { title: string }) {
+  return <Text fontSize={20} fontWeight="semibold" numberOfLines={1}>{title}</Text>
+}
+```
+
+Use `color` for the text color and `style.background` for the fill behind it. `numberOfLines` limits wrapping and `ellipsizeMode` controls how to display text that exceeds the limit. To display a number, convert it to a string first. [Text and input](/docs/text-input)

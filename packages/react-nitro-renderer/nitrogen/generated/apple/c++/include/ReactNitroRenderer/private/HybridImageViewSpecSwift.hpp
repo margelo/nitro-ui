@@ -60,6 +60,8 @@ namespace margelo::nitro::renderer {
     void setImage(const swift::Optional<::ReactNitroRenderer::Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx>& image);
     swift::Optional<::ReactNitroRenderer::ResizeMode> getResizeMode();
     void setResizeMode(const swift::Optional<::ReactNitroRenderer::ResizeMode>& resizeMode);
+    swift::Optional<::ReactNitroRenderer::ImageDecodeSize> getDecodeSize();
+    void setDecodeSize(const swift::Optional<::ReactNitroRenderer::ImageDecodeSize>& decodeSize);
     swift::Optional<swift::String> getRecyclingKey();
     void setRecyclingKey(const swift::Optional<swift::String>& recyclingKey);
     // Methods

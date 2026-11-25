@@ -121,6 +121,19 @@
         "@types/bun": "^1.4.2",
       },
     },
+    "packages/react-nitro-glass": {
+      "name": "react-nitro-glass",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "nitro-core": "catalog:",
+        "react": "19.3.0",
+        "react-nitro-renderer": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "nitrogen": "catalog:",
+      },
+    },
     "packages/react-nitro-hermes": {
       "name": "react-nitro-hermes",
       "version": "0.0.1-alpha.10",
@@ -438,6 +451,8 @@
     "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
 
     "react-nitro-ffigen": ["react-nitro-ffigen@workspace:packages/react-nitro-ffigen"],
+
+    "react-nitro-glass": ["react-nitro-glass@workspace:packages/react-nitro-glass"],
 
     "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
 

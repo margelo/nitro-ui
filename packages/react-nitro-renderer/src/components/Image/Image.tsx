@@ -4,8 +4,9 @@ import type { PropertiesOf } from "../../types/PropertiesOf";
 import { viewPropsSetters } from "../../ViewPropSetters";
 import { registerView } from "../../ViewRegistry";
 import type { ViewProps } from "../View";
+import type { ColorValue } from "../../ColorValue";
 
-export type ImageProps = Omit<ViewProps<number>, "children"> &
+export type ImageProps = Omit<ViewProps<ColorValue>, "children"> &
   PropertiesOf<ImageView, NativeView>;
 
 export const Image = registerView("Image", () => new ImageView(), {
@@ -15,6 +16,9 @@ export const Image = registerView("Image", () => new ImageView(), {
   },
   recyclingKey(view, propValue) {
     view.recyclingKey = propValue;
+  },
+  decodeSize(view, propValue) {
+    view.decodeSize = propValue;
   },
   resizeMode(view, propValue) {
     view.resizeMode = propValue;

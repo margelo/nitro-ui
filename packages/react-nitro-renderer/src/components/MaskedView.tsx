@@ -3,9 +3,10 @@ import { MaskedView as NativeMaskedViewSpec } from '../specs/MaskedView.nitro'
 import { registerView } from '../ViewRegistry'
 import { viewPropsSetters } from '../ViewPropSetters'
 import { View, type ViewProps } from './View'
+import type { ColorValue } from '../ColorValue'
 
 /** Content, layout, and alpha mask for {@linkcode MaskedView}. */
-export type MaskedViewProps = ViewProps<number> & {
+export type MaskedViewProps = ViewProps<ColorValue> & {
   /** The mask's alpha controls content visibility. Its colors are ignored. */
   maskElement: ReactNode
 }

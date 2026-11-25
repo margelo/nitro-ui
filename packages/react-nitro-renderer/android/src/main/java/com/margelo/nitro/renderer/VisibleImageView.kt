@@ -10,6 +10,7 @@ internal class VisibleImageView(context: Context) :
   ImageView(context),
   ViewTreeObserver.OnScrollChangedListener,
   ViewTreeObserver.OnGlobalLayoutListener {
+  var onSizeChange: (() -> Unit)? = null
   var onVisibility: ((Boolean) -> Unit)? = null
   private val visibleRect = Rect()
   private var visible = false
@@ -36,6 +37,11 @@ internal class VisibleImageView(context: Context) :
   override fun onWindowVisibilityChanged(visibility: Int) {
     super.onWindowVisibilityChanged(visibility)
     if (onVisibility != null) updateVisibility()
+  }
+
+  override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+    super.onSizeChanged(w, h, oldw, oldh)
+    onSizeChange?.invoke()
   }
 
   override fun onScrollChanged() = updateVisibility()

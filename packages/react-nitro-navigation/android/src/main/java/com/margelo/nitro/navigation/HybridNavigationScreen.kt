@@ -104,7 +104,6 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   private fun setTabBarIcon(image: HybridImageSpec?) {
     if (image == null) tabBarIconDrawable = null
     else {
-      require(image is NativeImage) { "Expected an Android native image." }
       tabBarIconDrawable = image.makeDrawable()
     }
     onTabBarItemChanged?.invoke()

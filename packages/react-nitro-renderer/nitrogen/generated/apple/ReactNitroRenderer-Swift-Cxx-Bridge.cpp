@@ -38,6 +38,8 @@
 #include <ReactNitroRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageLoaderSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageViewSpecSwift.hpp>
+#include <ReactNitroRenderer/private/ImageResource-Swift.hpp>
+#include <ReactNitroRenderer/private/ImageSource-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
@@ -461,24 +463,42 @@ namespace margelo::nitro::renderer::swift_bridge {
     return value;
   }
 
-  Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) noexcept {
+  Promise___ReactNitroRenderer__ImageSource_cxx create_Promise___ReactNitroRenderer__ImageSource_cxx() { return Promise___ReactNitroRenderer__ImageSource_cxx::pending(); }
+
+  void reject_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::ReactNitroRenderer::ImageSource_cxx>(value));
+  }
+
+  void listen_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::ReactNitroRenderer::ImageSource_cxx& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(const Callback_Promise___ReactNitroRenderer__ImageSource_cxx_& callback) noexcept {
     try {
-      return Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync());
+      return Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync());
     } catch (...) {
-      return Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+      return Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
     }
   }
 
-  Promise<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>> callAsync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) {
+  Promise<Promise<::ReactNitroRenderer::ImageSource_cxx>> callAsync_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(const Callback_Promise___ReactNitroRenderer__ImageSource_cxx_& callback) {
     return callback.callAsync();
   }
 
-  void callAndForget_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) {
+  void callAndForget_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(const Callback_Promise___ReactNitroRenderer__ImageSource_cxx_& callback) {
     callback.callAndForget();
   }
 
-  Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ create_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(std::function<Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
-    return Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_::make([closure = std::move(closure)]() -> Promise<::ReactNitroRenderer::HybridImageSpec_cxx> {
+  Callback_Promise___ReactNitroRenderer__ImageSource_cxx_ create_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(std::function<Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
+    return Callback_Promise___ReactNitroRenderer__ImageSource_cxx_::make([closure = std::move(closure)]() -> Promise<::ReactNitroRenderer::ImageSource_cxx> {
       auto __result = closure();
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());

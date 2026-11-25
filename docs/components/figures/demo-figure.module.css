@@ -1,0 +1,162 @@
+.figure {
+  container-type: inline-size;
+  margin: 0 0 1.75rem;
+}
+
+.stage {
+  --ink: var(--color-fd-foreground);
+  --paper: var(--color-fd-card);
+  --edge: var(--color-fd-border);
+  --accent: #276b62;
+  --string: #935429;
+  --gutter: 4.21cqw;
+  --stage-height: max(350px, 50cqw);
+  --phone-width: 31.05cqw;
+  --phone-top: 5.79cqw;
+  --screen: #fff;
+  --status: #111;
+  --titanium-highlight: #e3e3e6;
+  --titanium-mid: #9a9ba0;
+  --titanium-sheen: #cfd0d4;
+  --titanium-shadow: #85868b;
+  --titanium-edge: #c9cacd;
+  position: relative;
+  isolation: isolate;
+  height: var(--stage-height);
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--color-fd-background));
+}
+
+:global(.dark) .stage {
+  --accent: #86cbbb;
+  --string: #e6b287;
+  --screen: #0c0c10;
+  --status: #fff;
+  --titanium-highlight: #5b5c61;
+  --titanium-mid: #2b2c2f;
+  --titanium-sheen: #48494d;
+  --titanium-shadow: #232427;
+  --titanium-edge: #404145;
+}
+
+.editor {
+  position: absolute;
+  top: var(--gutter);
+  left: var(--gutter);
+  width: 68.42cqw;
+  height: 116%;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 24px -16px #13231f66;
+}
+
+.file {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border-bottom: 1px solid var(--edge);
+  color: var(--color-fd-muted-foreground);
+  font: 500 11px/1 ui-monospace, monospace;
+}
+
+.file::before {
+  content: '';
+  position: absolute;
+  left: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ea796e;
+  box-shadow: 13px 0 #e7b64f, 26px 0 #6eae79;
+}
+
+.code {
+  margin: 0;
+  padding: 14px 0;
+  overflow: hidden;
+  font: clamp(12px, 1.7cqw, 14px)/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.code code {
+  font: inherit;
+  counter-reset: line;
+}
+
+.code code > span {
+  position: relative;
+  display: block;
+  min-height: 1lh;
+  padding-inline: 4.8ch 9cqw;
+  border-left: 2px solid transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code code > span::before {
+  counter-increment: line;
+  content: counter(line);
+  position: absolute;
+  left: 0.8ch;
+  width: 2ch;
+  color: var(--color-fd-muted-foreground);
+  text-align: right;
+}
+
+.code [data-active='true'] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.code b { color: var(--accent); font-weight: 550; }
+.code i { color: var(--string); font-style: normal; }
+
+.device {
+  position: absolute;
+  top: var(--phone-top);
+  right: var(--gutter);
+  width: var(--phone-width);
+  aspect-ratio: 428 / 900;
+  color: var(--status);
+  font-family: "SF Pro Text", -apple-system, system-ui, sans-serif;
+}
+
+.device > svg {
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 12px #17251d33);
+}
+
+.screen {
+  position: absolute;
+  /* The 402pt display starts 13pt inside the frame, with a 62pt status bar. */
+  inset: calc(75 / 900 * 100%) calc(13 / 428 * 100%) auto;
+  height: min(89%, calc(var(--stage-height) - var(--phone-top) - var(--phone-width) * 75 / 428 - 2px));
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.caption {
+  margin-top: 8px;
+  color: var(--color-fd-muted-foreground);
+  font-size: 12px;
+}
+
+@container (max-width: 599px) {
+  .stage {
+    --gutter: clamp(12px, 4.47cqw, 20px);
+    --stage-height: 514px;
+    --phone-top: 244px;
+    --phone-width: min(236px, 66cqw);
+  }
+  .editor { width: calc(100% - 2 * var(--gutter)); height: 260px; }
+  .file { height: 28px; }
+  .code { padding-block: 7px; font-size: 11px; line-height: 1.55; }
+  .code code > span { padding-inline: 3.8ch 1ch; }
+  .device { right: 50%; translate: 50% 0; }
+}

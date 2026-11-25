@@ -3,8 +3,9 @@ import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { ViewProps } from "./View";
+import type { ColorValue } from "../ColorValue";
 
-export interface ScrollViewProps extends ViewProps<number> {}
+export interface ScrollViewProps extends ViewProps<ColorValue> {}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",
