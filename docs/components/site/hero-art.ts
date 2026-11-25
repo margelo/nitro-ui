@@ -10,6 +10,13 @@ export const launchFull: DitherArt = { src: '/art/launch.jpg', zoom: 1.3, x: 0.9
 /** A cheetah at full sprint along a fence, cropped low so it runs under the headline. */
 export const cheetah: DitherArt = { src: '/art/cheetah.jpg', top: 0.45, levels: [0.3, 0.78], gamma: 1.2 }
 
+/** A cheetah drawn into sand dunes of fine lines, drawn as ink at full resolution so the lines stay crisp. */
+export const cheetahLines: DitherArt = { src: '/art/cheetah-lines.jpg', top: 0.75, levels: [0.25, 0.9], ink: true }
+
+/** The drawing cropped to its foot and set higher in a faded hero, so the whole cheetah shows under the copy. */
+export const cheetahLinesLow: DitherArt = { ...cheetahLines, top: 1 }
+export const cheetahLinesPlacement = { top: 80, height: 520 }
+
 export const mountains: DitherArt = { src: '/art/hero.jpg', top: 0.35, levels: [0.12, 0.95], gamma: 0.8 }
 
 const trailsReversed: DitherArt = { src: '/art/trails.jpg', invert: true, levels: [0.08, 0.92], gamma: 1.3 }
@@ -25,9 +32,24 @@ export const heroIdeas: {
   artPlacement?: { top: number; height: number }
 }[] = [
   {
+    number: '11',
+    name: 'Line cheetah',
+    note: 'A cheetah drawn into dunes of fine lines, across the whole hero.',
+    art: cheetahLines,
+    heroStyle: 'full',
+  },
+  {
+    number: '11b',
+    name: 'Line cheetah, faded',
+    note: 'The same drawing faded into the page under the headline, the cheetah running under the buttons. This is the landing page hero.',
+    art: cheetahLinesLow,
+    heroStyle: 'fade',
+    artPlacement: cheetahLinesPlacement,
+  },
+  {
     number: '10',
     name: 'Cheetah',
-    note: 'A cheetah at full sprint along a fence, low in the hero and fading into the page under the headline. This is the landing page hero.',
+    note: 'A cheetah at full sprint along a fence, low in the hero and fading into the page under the headline.',
     art: cheetah,
     heroStyle: 'fade',
   },

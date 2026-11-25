@@ -39,6 +39,11 @@ export interface DitherArt {
   crop?: [left: number, top: number, right: number, bottom: number]
   /** Colours the hero's headline and intro per dot from the print under them. */
   textMap?: boolean
+  /**
+   * For line art: draws at full resolution instead of in dots, each pixel's
+   * darkness as ink in the page's orange over the page, so fine lines stay crisp.
+   */
+  ink?: boolean
 }
 
 /**
@@ -77,8 +82,10 @@ export function Dither({ art }: { art: DitherArt }) {
 
 function drawDither(canvas: HTMLCanvasElement, box: HTMLElement, photo: HTMLImageElement, art: DitherArt) {
   const { width, height } = box.getBoundingClientRect()
-  const cols = Math.max(1, Math.ceil(width / CELL))
-  const rows = Math.max(1, Math.ceil(height / CELL))
+  // Line art draws one canvas pixel per device pixel; photos one per dot.
+  const cell = art.ink ? 1 / window.devicePixelRatio : CELL
+  const cols = Math.max(1, Math.ceil(width / cell))
+  const rows = Math.max(1, Math.ceil(height / cell))
   const scratch = document.createElement('canvas')
   scratch.width = cols
   scratch.height = rows
@@ -101,6 +108,11 @@ function drawDither(canvas: HTMLCanvasElement, box: HTMLElement, photo: HTMLImag
   }
 
   const source = sampler.getImageData(0, 0, cols, rows).data
+  if (art.ink) {
+    drawInk(canvas, context, box, source, cols, rows, art)
+    return
+  }
+  canvas.style.imageRendering = ''
   const tones = palette(box)
   if (tones.length === 0) return
   const [black, white] = art.levels ?? [0.1, 0.9]
@@ -123,6 +135,46 @@ function drawDither(canvas: HTMLCanvasElement, box: HTMLElement, photo: HTMLImag
   }
   context.putImageData(image, 0, 0)
   if (art.textMap) paintTextMap(canvas, image, tones)
+}
+
+/**
+ * Line art as ink: each pixel's darkness, stretched by `levels`, becomes that
+ * much of the page's orange over the page's background, smoothly rather
+ * than in dots.
+ */
+function drawInk(
+  canvas: HTMLCanvasElement,
+  context: CanvasRenderingContext2D,
+  box: HTMLElement,
+  source: Uint8ClampedArray,
+  cols: number,
+  rows: number,
+  art: DitherArt,
+) {
+  const style = getComputedStyle(box)
+  const ink = cssRgb(style.getPropertyValue('--accent'))
+  const paper = cssRgb(style.getPropertyValue('--bg'))
+  if (!ink || !paper) return
+  const [black, white] = art.levels ?? [0.2, 0.8]
+  canvas.width = cols
+  canvas.height = rows
+  canvas.style.imageRendering = 'auto'
+  const image = context.createImageData(cols, rows)
+  for (let i = 0; i < image.data.length; i += 4) {
+    const luminance = (0.2126 * (source[i] ?? 0) + 0.7152 * (source[i + 1] ?? 0) + 0.0722 * (source[i + 2] ?? 0)) / 255
+    const amount = 1 - Math.max(0, Math.min(1, (luminance - black) / (white - black)))
+    image.data[i] = paper[0] + (ink[0] - paper[0]) * amount
+    image.data[i + 1] = paper[1] + (ink[1] - paper[1]) * amount
+    image.data[i + 2] = paper[2] + (ink[2] - paper[2]) * amount
+    image.data[i + 3] = 255
+  }
+  context.putImageData(image, 0, 0)
+}
+
+/** A `#rrggbb` token as RGB, or null when it isn't one. */
+function cssRgb(value: string): Rgb | null {
+  const hex = value.trim()
+  return /^#[0-9a-f]{6}$/i.test(hex) ? hexToRgb(hex) : null
 }
 
 /** The tone a level dithers to at a cell: its band, or the next one up past the cell's threshold. */
