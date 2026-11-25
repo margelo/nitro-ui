@@ -72,7 +72,6 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputChange.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputEdit.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextRange.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_Boolean_ImageLoaderOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_HybridImageSpec_HybridImageLoaderSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/ReactNitroRendererCxxModule.cpp"
 )

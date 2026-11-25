@@ -46,7 +46,7 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  ::ReactNitroRenderer::HybridImageLoaderSpec_cxx HybridImageLoaderSpecSwift::constructor(const Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>& loadFunc, const swift::Optional<::ReactNitroRenderer::Variant_Bool_ImageLoaderOptions_cxx>& options) {
+  ::ReactNitroRenderer::HybridImageLoaderSpec_cxx HybridImageLoaderSpecSwift::constructor(const Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>& loadFunc, const swift::Optional<::ReactNitroRenderer::ImageLoaderOptions>& options) {
     auto __result = ([&](const void* loadFunc) {
       return ::ReactNitroRenderer::HybridImageLoaderSpec_cxx::constructor(loadFunc, options);
     })(std::addressof(loadFunc));

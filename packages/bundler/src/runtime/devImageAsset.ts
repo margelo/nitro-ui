@@ -14,6 +14,6 @@ const load = async () => {
   const data = await response.arrayBuffer()
   return ImageFactory.loadFromEncodedImageDataAsync(data)
 }
-const image = new ImageLoader(load, true)
+const image = new ImageLoader(load)
 
 export default image

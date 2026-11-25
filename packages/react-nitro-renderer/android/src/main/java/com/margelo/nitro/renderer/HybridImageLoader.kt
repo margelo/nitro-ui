@@ -102,9 +102,9 @@ private constructor(
   companion object : HybridImageLoaderSpec.Companion {
     override fun constructor(
       loadFunc: Callback<() -> Promise<HybridImageSpec>>,
-      options: Variant_Boolean_ImageLoaderOptions?,
+      options: ImageLoaderOptions?,
     ): HybridImageLoader {
-      val allowCaching = options?.match({ it }, { it.allowCaching ?: true }) ?: true
+      val allowCaching = options?.allowCaching ?: true
       return HybridImageLoader(loadFunc, allowCaching)
     }
   }

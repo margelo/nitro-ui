@@ -2,7 +2,6 @@ internal import UIKit
 
 final class CustomImageView: UIImageView {
   weak var delegate: (any ViewLifecycleDelegate)?
-  private var attachedTraits: UITraitCollection?
 
   init() {
     super.init(image: nil)
@@ -12,27 +11,14 @@ final class CustomImageView: UIImageView {
     fatalError("init(coder:) has not been implemented")
   }
 
-  override func didMoveToWindow() {
-    super.didMoveToWindow()
+  override func willMove(toWindow newWindow: UIWindow?) {
+    super.willMove(toWindow: newWindow)
     do {
-      if window != nil {
-        attachedTraits = traitCollection
+      if newWindow != nil {
         try delegate?.willShow()
       } else {
-        attachedTraits = nil
         try delegate?.willHide()
       }
-    } catch {
-      UIErrorHandler.report(error)
-    }
-  }
-
-  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-    super.traitCollectionDidChange(previousTraitCollection)
-    guard window != nil, let attachedTraits, attachedTraits != traitCollection else { return }
-    self.attachedTraits = traitCollection
-    do {
-      try delegate?.displayTraitsDidChange()
     } catch {
       UIErrorHandler.report(error)
     }

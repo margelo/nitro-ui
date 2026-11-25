@@ -159,9 +159,9 @@ public final class HybridImageLoaderSpec_cxx {
 
   // Constructor
 
-  public class func constructor(loadFunc: UnsafeRawPointer, options: Variant_Bool_ImageLoaderOptions_cxx?) -> bridge.Result_void_ {
+  public class func constructor(loadFunc: UnsafeRawPointer, options: ImageLoaderOptions?) -> bridge.Result_void_ {
     do {
-      let value = try HybridImageLoader(loadFunc: loadFunc.load(as: margelo.nitro.renderer.swift_bridge.Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_.self), options: options.map { $0.value })
+      let value = try HybridImageLoader(loadFunc: loadFunc.load(as: margelo.nitro.renderer.swift_bridge.Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_.self), options: options)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

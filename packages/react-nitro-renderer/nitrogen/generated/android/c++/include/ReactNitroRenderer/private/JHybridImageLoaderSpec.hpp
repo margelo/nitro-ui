@@ -20,9 +20,6 @@
 #include <ReactNitroRenderer/private/JHybridImageViewSpecJavaPart.hpp>
 #include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
-#include <ReactNitroRenderer/private/JVariant_Boolean_ImageLoaderOptions.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JImageLoaderOptions.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
@@ -85,7 +82,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Constructor and static members
-    static std::shared_ptr<JHybridImageLoaderSpec> constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::JavaPart>>& loadFunc, const jni::local_ref<JOptional<JVariant_Boolean_ImageLoaderOptions>>& options);
+    static std::shared_ptr<JHybridImageLoaderSpec> constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::JavaPart>>& loadFunc, const jni::local_ref<JOptional<JImageLoaderOptions>>& options);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -34,10 +34,7 @@ export interface ImageLoaderOptions {
   },
 })
 export declare class ImageLoader extends HybridObject {
-  /**
-   * A boolean second argument controls caching.
-   */
-  public constructor(loadFunc: () => Promise<Image>, options?: boolean | ImageLoaderOptions)
+  public constructor(loadFunc: () => Promise<Image>, options?: ImageLoaderOptions)
 
   /**
    * Imperatively loads this `Image` using the underlying load implementation.

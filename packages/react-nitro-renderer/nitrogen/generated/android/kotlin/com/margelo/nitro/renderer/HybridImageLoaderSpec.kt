@@ -74,7 +74,7 @@ abstract class HybridImageLoaderSpec: HybridObject() {
 
     // Static Methods
     /** Creates an instance for JavaScript's `new ImageLoader(...)`. */
-    fun constructor(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: Variant_Boolean_ImageLoaderOptions?): HybridImageLoader
+    fun constructor(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: ImageLoaderOptions?): HybridImageLoader
   }
 
   protected companion object Bridge {
@@ -87,7 +87,7 @@ abstract class HybridImageLoaderSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun constructor_cxx(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: Variant_Boolean_ImageLoaderOptions?): HybridImageLoaderSpec {
+    private fun constructor_cxx(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: ImageLoaderOptions?): HybridImageLoaderSpec {
       return HybridImageLoader.constructor(loadFunc, options)
     }
   }
