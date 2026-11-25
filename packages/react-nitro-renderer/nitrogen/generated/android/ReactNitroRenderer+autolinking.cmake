@@ -14,6 +14,7 @@ target_include_directories(ReactNitroRenderer PRIVATE
 target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/ReactNitroRendererOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAnimationCurve.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_ArrayBuffer_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__shared_ptr_HybridImageSpec__.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__string_TextInputEdit.cpp"

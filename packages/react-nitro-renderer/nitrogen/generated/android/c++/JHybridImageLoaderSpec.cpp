@@ -12,11 +12,15 @@
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <ReactNitroRenderer/private/JHybridImageViewSpec.hpp>
-#include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
+#include <ReactNitroRenderer/private/JCallback_Promise_ArrayBuffer_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <ReactNitroRenderer/private/JImageLoaderOptions.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -29,12 +33,19 @@ namespace margelo::nitro::renderer {
     return JNIConverter<std::shared_ptr<JHybridImageLoaderSpec>, jni::local_ref<JHybridImageLoaderSpecJavaPart>>::fromJNI(__result);
   }
 
+  jni::local_ref<JHybridImageLoaderSpecJavaPart> JHybridImageLoaderSpec::fromEncodedData(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_ArrayBuffer_::JavaPart>>& loadData, const jni::local_ref<JOptional<JImageLoaderOptions>>& options) {
+    static const auto __method = JHybridImageLoaderSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridImageLoaderSpecJavaPart>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_ArrayBuffer_::JavaPart>> /* loadData */, jni::alias_ref<JOptional<JImageLoaderOptions>> /* options */)>("fromEncodedData_cxx");
+    auto __result = __method(JHybridImageLoaderSpec::JavaPart::javaClassStatic(), loadData, options);
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridImageLoaderSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("loadImage", &JHybridImageLoaderSpec::loadImage);
       clazz.registerHybridMethod("requestImage", &JHybridImageLoaderSpec::requestImage);
       clazz.registerHybridMethod("dropImage", &JHybridImageLoaderSpec::dropImage);
       clazz.registerHybridConstructor(&JHybridImageLoaderSpec::constructor);
+      clazz.registerStaticHybridMethod("fromEncodedData", &JHybridImageLoaderSpec::fromEncodedData);
     });
     return hybridClass;
   }

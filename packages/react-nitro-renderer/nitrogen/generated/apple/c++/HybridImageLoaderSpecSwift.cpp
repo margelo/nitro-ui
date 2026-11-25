@@ -56,12 +56,25 @@ namespace margelo::nitro::renderer {
     return ::ReactNitroRenderer::HybridImageLoaderSpec_cxx::fromUnsafe(__result.value());
   }
 
+  // Static methods
+
+  ::ReactNitroRenderer::HybridImageLoaderSpec_cxx HybridImageLoaderSpecSwift::fromEncodedData(const Callback<Promise<ArrayBuffer>()>& loadData, const swift::Optional<::ReactNitroRenderer::ImageLoaderOptions>& options) {
+    auto __result = ([&](const void* loadData) {
+      return ::ReactNitroRenderer::HybridImageLoaderSpec_cxx::fromEncodedData(loadData, options);
+    })(std::addressof(loadData));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return ::ReactNitroRenderer::HybridImageLoaderSpec_cxx::fromUnsafe(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridImageLoaderSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("loadImage", &HybridImageLoaderSpecSwift::loadImage);
       clazz.registerHybridMethod("requestImage", &HybridImageLoaderSpecSwift::requestImage);
       clazz.registerHybridMethod("dropImage", &HybridImageLoaderSpecSwift::dropImage);
       clazz.registerHybridConstructor(&HybridImageLoaderSpecSwift::constructor);
+      clazz.registerStaticHybridMethod("fromEncodedData", &HybridImageLoaderSpecSwift::fromEncodedData);
     });
     return hybridClass;
   }

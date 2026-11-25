@@ -461,6 +461,32 @@ namespace margelo::nitro::renderer::swift_bridge {
     return value;
   }
 
+  Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise_ArrayBuffer_(const Callback_Promise_ArrayBuffer_& callback) noexcept {
+    try {
+      return Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync());
+    } catch (...) {
+      return Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<ArrayBuffer>> callAsync_Callback_Promise_ArrayBuffer_(const Callback_Promise_ArrayBuffer_& callback) {
+    return callback.callAsync();
+  }
+
+  void callAndForget_Callback_Promise_ArrayBuffer_(const Callback_Promise_ArrayBuffer_& callback) {
+    callback.callAndForget();
+  }
+
+  Callback_Promise_ArrayBuffer_ create_Callback_Promise_ArrayBuffer_(std::function<Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure) {
+    return Callback_Promise_ArrayBuffer_::make([closure = std::move(closure)]() -> Promise<ArrayBuffer> {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
   Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) noexcept {
     try {
       return Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue(callback.callSync());

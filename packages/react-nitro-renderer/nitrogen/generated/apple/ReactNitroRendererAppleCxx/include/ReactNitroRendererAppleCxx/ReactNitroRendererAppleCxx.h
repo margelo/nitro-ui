@@ -343,6 +343,14 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value);
+  using Promise_ArrayBuffer = Promise<ArrayBuffer>;
+  using Promise_Promise_ArrayBuffer_ = Promise<Promise<ArrayBuffer>>;
+  using Result_Promise_ArrayBuffer_ = Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag>;
+  using Callback_Promise_ArrayBuffer_ = Callback<Promise<ArrayBuffer>()>;
+  Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise_ArrayBuffer_(const Callback_Promise_ArrayBuffer_& callback) noexcept;
+  Promise<Promise<ArrayBuffer>> callAsync_Callback_Promise_ArrayBuffer_(const Callback_Promise_ArrayBuffer_& callback);
+  void callAndForget_Callback_Promise_ArrayBuffer_(const Callback_Promise_ArrayBuffer_& callback);
+  Callback_Promise_ArrayBuffer_ create_Callback_Promise_ArrayBuffer_(std::function<Result<Promise<ArrayBuffer>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
   using Promise_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Promise<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>;
   using Result_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>;

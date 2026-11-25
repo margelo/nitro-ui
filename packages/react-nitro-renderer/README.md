@@ -181,6 +181,17 @@ named color (`'tomato'`), hex (`'#ff6347'`, `'#ff634780'`), `rgb()`, `rgba()`,
 <View style={{ background: 'rgba(255, 99, 71, 0.5)', borderColor: '#25315a' }} />
 ```
 
+## Remote images
+
+Use `ImageLoader.fromEncodedData` when the source provides encoded image bytes.
+The callback can return the `ArrayBuffer` from a fetch response. Keep the loader
+instance stable for the lifetime of the image URL.
+
+On Android the loader decodes a bitmap for the view's measured pixel dimensions
+and resize mode. A photo used as a thumbnail can use less bitmap memory while
+retaining its aspect ratio. An explicit `loader.loadImage()` loads the original
+resolution for operations such as editing or export.
+
 ## Text typography
 
 `Text` accepts `color`, `fontSize`, `fontWeight`, `font`,

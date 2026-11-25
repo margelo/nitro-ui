@@ -12,18 +12,40 @@ internal import NitroModules
 final class HybridImageLoader: HybridImageLoaderSpec {
   typealias LoadFunc = any Callback<(), any Promise<any HybridImageSpec>>
 
-  private let load: LoadFunc
+  private let load: () throws -> any Promise<any HybridImageSpec>
   private let allowCaching: Bool
   let decodeOnLoad: Bool
   private var cachedTraits: UITraitCollection?
   private var cachedResult: (any HybridImageSpec)? = nil
   private var requestToken = ImageRequestToken()
 
-  init(loadFunc: LoadFunc, options: ImageLoaderOptions?) throws {
-    self.load = loadFunc
+  convenience init(loadFunc: LoadFunc, options: ImageLoaderOptions?) throws {
+    try self.init(load: { try loadFunc.callSync() }, options: options)
+  }
+
+  private init(load: @escaping () throws -> any Promise<any HybridImageSpec>, options: ImageLoaderOptions?) throws {
+    self.load = load
     self.allowCaching = options?.allowCaching ?? true
     self.decodeOnLoad = options?.decodeOnLoad ?? true
     try super.init()
+  }
+
+  static func fromEncodedData(loadData: any Callback<(), any Promise<ArrayBuffer>>, options: ImageLoaderOptions?) throws -> any HybridImageLoaderSpec {
+    return try HybridImageLoader(load: {
+      let bytes = try loadData.callSync()
+      let result: any Promise<any HybridImageSpec> = .pending()
+      bytes.addOnResolvedListener { data in
+        do {
+          let decoded = try HybridImageFactory.loadFromEncodedImageDataAsync(data: data)
+          decoded.addOnResolvedListener { result.resolve(result: $0) }
+          decoded.addOnRejectedListener { result.reject(error: $0) }
+        } catch {
+          result.reject(error: error)
+        }
+      }
+      bytes.addOnRejectedListener { result.reject(error: $0) }
+      return result
+    }, options: options)
   }
 
   func dispose() {
@@ -41,7 +63,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     }
     cachedResult = nil
     let token = requestToken
-    let promise = try load.callSync()
+    let promise = try load()
     let decodeOnLoad = self.decodeOnLoad
     if !decodeOnLoad && !allowCaching { return promise }
     return .async { @MainActor [weak self] in

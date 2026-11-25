@@ -37,6 +37,15 @@ export declare class ImageLoader extends HybridObject {
   public constructor(loadFunc: () => Promise<Image>, options?: ImageLoaderOptions)
 
   /**
+   * Load encoded image bytes when the image view becomes visible. Android samples
+   * the bitmap during decode using the view's pixel dimensions and resize mode.
+   * This reduces memory for large photos displayed in small views. The callback
+   * can run again if the view changes size or resize mode. Calling {@linkcode loadImage}
+   * directly requests the original resolution.
+   */
+  static fromEncodedData(loadData: () => Promise<ArrayBuffer>, options?: ImageLoaderOptions): ImageLoader
+
+  /**
    * Imperatively loads this `Image` using the underlying load implementation.
    */
   loadImage(): Promise<Image>

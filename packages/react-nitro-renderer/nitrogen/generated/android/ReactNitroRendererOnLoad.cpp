@@ -28,6 +28,7 @@
 #include <ReactNitroRenderer/private/JHybridImageFactorySpec.hpp>
 #include <ReactNitroRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridImageViewSpec.hpp>
+#include <ReactNitroRenderer/private/JCallback_Promise_ArrayBuffer_.hpp>
 #include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
@@ -65,6 +66,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridImageFactorySpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageLoaderSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageViewSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_Promise_ArrayBuffer_::registerNatives();
     margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();

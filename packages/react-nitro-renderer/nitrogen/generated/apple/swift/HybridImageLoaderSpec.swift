@@ -24,7 +24,7 @@ public protocol HybridImageLoaderSpec_protocol: HybridImageLoaderSpec_base, Hybr
 
 
   // Static Methods
-
+  static func fromEncodedData(loadData: any Callback<(), any Promise<ArrayBuffer>>, options: ImageLoaderOptions?) throws -> (any HybridImageLoaderSpec)
 }
 
 public extension HybridImageLoaderSpec_protocol {
