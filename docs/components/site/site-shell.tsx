@@ -1,7 +1,7 @@
 import { IBM_Plex_Mono } from 'next/font/google'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { LogoMark } from './icons'
+import { Logo } from './logo'
 import { repositoryUrl, SiteHeader } from './site-header'
 import styles from './site.module.css'
 
@@ -46,9 +46,8 @@ function SiteFooter() {
     <footer className={styles.footer}>
       <div className={styles.col}>
         <div>
-          <Link className={styles.brand} href="/">
-            <LogoMark />
-            react nitro
+          <Link className={styles.brand} href="/" aria-label="React Nitro home">
+            <Logo />
           </Link>
           <p className={styles.fine}>
             Photos by <a href="https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o">SpaceX</a> and{' '}

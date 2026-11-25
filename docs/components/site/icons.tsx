@@ -1,13 +1,3 @@
-/** The logo's two orange parallelograms. */
-export function LogoMark() {
-  return (
-    <svg viewBox="0 0 209 179" aria-hidden>
-      <path fill="#ff5a0b" d="M63 0H145L81 113H0Z" />
-      <path fill="#ff5a0b" d="M127 67H209L144 179H62Z" />
-    </svg>
-  )
-}
-
 export function CopyIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden>

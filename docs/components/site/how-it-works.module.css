@@ -237,10 +237,10 @@
 .layerTop {
   background: var(--accent);
   border-color: var(--accent);
-  color: #2a1a13;
+  color: var(--on-dark-ink);
 }
 .layerTop span {
-  color: #2a1a13;
+  color: var(--on-dark-ink);
 }
 .layerBottom {
   background: var(--btn);

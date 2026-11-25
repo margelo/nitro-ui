@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { Drift } from './drift'
-import { GitHubIcon, LogoMark } from './icons'
+import { GitHubIcon } from './icons'
+import { Logo } from './logo'
 import styles from './site.module.css'
 import { ThemeToggle } from './theme-toggle'
 
@@ -27,8 +28,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={`${styles.col} ${atTop ? '' : styles.noCross}`}>
         <Link className={styles.brand} href="/" aria-label="React Nitro home">
-          <LogoMark />
-          react nitro
+          <Logo />
         </Link>
         <nav className={styles.nav} aria-label="Sections">
           <Link href="/#how-it-works">How it works</Link>
