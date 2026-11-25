@@ -15,7 +15,7 @@ export const cheetahLines: DitherArt = { src: '/art/cheetah-lines.jpg', top: 0.7
 
 /** The drawing cropped to its foot and set higher in a faded hero, so the whole cheetah shows under the copy. */
 export const cheetahLinesLow: DitherArt = { ...cheetahLines, top: 1 }
-export const cheetahLinesPlacement = { top: 80, height: 520 }
+export const cheetahLinesPlacement = { top: 180, height: 520 }
 
 /** A cheetah running through streaks of white lines under grey mountains. */
 const cheetahMountainsSrc = '/art/cheetah-mountains.jpg'
@@ -33,6 +33,8 @@ export const heroIdeas: {
   heroStyle: HeroStyle
   /** Places the photo in the band, for ideas whose photo sits lower than the fade's default. */
   artPlacement?: { top: number; height: number }
+  /** Centres the copy top to bottom, like the landing page's hero. */
+  centered?: boolean
 }[] = [
   {
     number: '12',
@@ -62,6 +64,7 @@ export const heroIdeas: {
     art: cheetahLinesLow,
     heroStyle: 'fade',
     artPlacement: cheetahLinesPlacement,
+    centered: true,
   },
   {
     number: '10',

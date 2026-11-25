@@ -13,7 +13,7 @@ const closingArt: DitherArt = { src: '/art/hero.jpg', top: 0.55, levels: [0.1, 0
 export function LandingPage() {
   return (
     <>
-      <Hero art={cheetahLinesLow} heroStyle="fade" headingLevel="h1" artPlacement={cheetahLinesPlacement} />
+      <Hero art={cheetahLinesLow} heroStyle="fade" centered headingLevel="h1" artPlacement={cheetahLinesPlacement} />
       <OneFrame marker="legend" id="how-it-works" />
       <Why />
       <CodeSample />

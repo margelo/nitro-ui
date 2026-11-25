@@ -24,7 +24,7 @@ export function HeroIdeas() {
               </>
             )}
           </IdeaStrip>
-          <Hero art={idea.art} heroStyle={idea.heroStyle} headingLevel="p" artPlacement={idea.artPlacement} />
+          <Hero art={idea.art} heroStyle={idea.heroStyle} headingLevel="p" artPlacement={idea.artPlacement} centered={idea.centered} />
         </div>
       ))}
     </>
