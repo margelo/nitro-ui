@@ -133,9 +133,10 @@
   }
 }
 /* JavaScript and native stretches under the track: an open bracket and a label in each side's colour. */
+/* Drawn like the One frame bracket above, upside down: 1px lines with the label on the line. */
 .zones {
   position: relative;
-  height: 30px;
+  height: 22px;
 }
 .zone {
   position: absolute;
@@ -143,16 +144,19 @@
   /* A small gap at each end, so neighbouring brackets read as separate. */
   left: calc(var(--from) + 3px);
   width: calc(var(--width) - 6px);
-  height: 10px;
-  border: 2px solid var(--accent);
+  height: 14px;
+  border: 1px solid var(--accent);
   border-top: 0;
   color: var(--accent-text);
   display: flex;
   justify-content: center;
+  align-items: flex-end;
 }
 .zone span {
   position: relative;
-  top: 12px;
+  top: 7px;
+  padding: 0 8px;
+  background: var(--card);
 }
 .zoneNative {
   border-color: var(--btn);
