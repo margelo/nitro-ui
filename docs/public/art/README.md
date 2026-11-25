@@ -1,9 +1,10 @@
 # Photos
 
-The page prints these as dithered dots in its own palette. All are from Unsplash, under the [Unsplash License](https://unsplash.com/license), which allows commercial use without permission.
+The page prints these as dithered dots in its own palette. All but `cheetah.jpg` are from Unsplash, under the [Unsplash License](https://unsplash.com/license), which allows commercial use without permission.
 
 | File          | Source                                                                                                                                  | By                  |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| `cheetah.jpg` | Supplied for the landing page hero; source and license still to record | Unknown |
 | `launch.jpg`  | [Rocket launch arc over dark water](https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o)                          | SpaceX              |
 | `hero.jpg`    | [Snow-capped mountain under sky](https://unsplash.com/photos/roZgc7SXXmI)                                                               | Nathan Anderson     |
 | `trails.jpg`  | [Timelapse on road](https://unsplash.com/photos/timelapse-on-road-J7EUjSlNQtg)                                                          | Christian Englmeier |

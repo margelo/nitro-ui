@@ -51,8 +51,7 @@ function SiteFooter() {
             <Logo />
           </Link>
           <p className={styles.fine}>
-            Photos by <a href="https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o">SpaceX</a> and{' '}
-            <a href="https://unsplash.com/photos/roZgc7SXXmI">Nathan Anderson</a> on Unsplash.
+            Mountain photo by <a href="https://unsplash.com/photos/roZgc7SXXmI">Nathan Anderson</a> on Unsplash.
           </p>
         </div>
         <FooterColumn title="Docs">

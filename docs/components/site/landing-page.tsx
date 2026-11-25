@@ -3,7 +3,7 @@ import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
 import { Drift } from './drift'
 import { createCommand, Hero } from './hero'
-import { launchFull } from './hero-art'
+import { cheetah } from './hero-art'
 import { OneFrame } from './how-it-works'
 import { ArrowIcon } from './icons'
 import styles from './site.module.css'
@@ -13,7 +13,7 @@ const closingArt: DitherArt = { src: '/art/hero.jpg', top: 0.55, levels: [0.1, 0
 export function LandingPage() {
   return (
     <>
-      <Hero art={launchFull} heroStyle="dark" centered headingLevel="h1" />
+      <Hero art={cheetah} heroStyle="fade" headingLevel="h1" />
       <OneFrame marker="legend" id="how-it-works" />
       <Why />
       <CodeSample />

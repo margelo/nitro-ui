@@ -7,6 +7,9 @@ import type { HeroStyle } from './hero'
 /** The landing page's hero: SpaceX's launch arc, cropped so the arc rises on the left. */
 export const launchFull: DitherArt = { src: '/art/launch.jpg', zoom: 1.3, x: 0.95, top: 0.7, levels: [0.18, 0.75], gamma: 0.9 }
 
+/** A cheetah at full sprint along a fence, cropped low so it runs under the headline. */
+export const cheetah: DitherArt = { src: '/art/cheetah.jpg', top: 0.45, levels: [0.3, 0.78], gamma: 1.2 }
+
 export const mountains: DitherArt = { src: '/art/hero.jpg', top: 0.35, levels: [0.12, 0.95], gamma: 0.8 }
 
 const trailsReversed: DitherArt = { src: '/art/trails.jpg', invert: true, levels: [0.08, 0.92], gamma: 1.3 }
@@ -21,6 +24,13 @@ export const heroIdeas: {
   /** Places the photo in the band, for ideas whose photo sits lower than the fade's default. */
   artPlacement?: { top: number; height: number }
 }[] = [
+  {
+    number: '10',
+    name: 'Cheetah',
+    note: 'A cheetah at full sprint along a fence, low in the hero and fading into the page under the headline. This is the landing page hero.',
+    art: cheetah,
+    heroStyle: 'fade',
+  },
   {
     number: '00',
     name: 'Mountains',
@@ -108,7 +118,7 @@ export const heroIdeas: {
   {
     number: '04b',
     name: 'Rocket launch, full bleed',
-    note: 'Idea 04 across the whole hero with no fade. This is the landing page hero.',
+    note: 'Idea 04 across the whole hero with no fade.',
     credit: { by: 'SpaceX', url: 'https://unsplash.com/photos/rocket-launch-arc-over-dark-water-TV2gg2kZD1o' },
     art: launchFull,
     heroStyle: 'dark',
