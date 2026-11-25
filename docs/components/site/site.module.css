@@ -28,6 +28,7 @@
   --on-dark-slant: rgba(242, 239, 233, 0.2);
   --font-sans: 'Switzer', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-code: var(--font-plex-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: var(--font-hedvig), Georgia, 'Times New Roman', serif;
   --col: 72rem;
 
   flex: 1;
@@ -685,4 +686,17 @@
   text-decoration: underline;
   text-decoration-color: var(--rule);
   text-underline-offset: 3px;
+}
+
+/*
+  Headings in Hedvig Letters Serif, which has one weight, so they drop the sans
+  headings' heavy weight and tight tracking. Last in the file and two deep, so it
+  wins over each section's own heading rule.
+*/
+.site h1,
+.site h2,
+.site .headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
 }
