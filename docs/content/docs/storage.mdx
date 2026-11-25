@@ -7,14 +7,7 @@ React state holds a draft while its screen is mounted. To reopen the same draft 
 
 ## Link the module
 
-Use a build of `react-nitro-mmkv` from the same SDK release as your app. This module is separate from the `0.0.1-alpha.11` starter. Add the package as an app dependency, then include its path in the `modules` array in `app.json`. Keep the entries for your other modules.
-
-```json title="app.json"
-{
-  "name": "FieldNotes",
-  "modules": ["Modules/*", "node_modules/react-nitro-mmkv"]
-}
-```
+Use a build of `react-nitro-mmkv` from the same SDK release as your app. This module is separate from the `0.0.1-alpha.11` starter. Add it to the app's `dependencies`. The CLI on `main` discovers it during `react-nitro prepare`.
 
 On iOS, the starter registers linked app modules at startup. On Android, initialize MMKV before the activity starts running JavaScript. In the app's `MainActivity.kt`, keep the existing package declaration and add the initialization to the activity.
 
