@@ -13,6 +13,7 @@
 #include <NitroModules/Result.hpp>
 #include <hermes/hermes.h>
 #include <jsi/jsi.h>
+#include <exception>
 #include <memory>
 #include <string>
 #include <swift/bridging>
@@ -49,11 +50,14 @@ public:
   nitro::Result<std::string> runJavaScriptFromFile(const std::string& filePath, const std::string& sourceURL);
 
 private:
+  void installStaticFramework();
   static std::shared_ptr<jsi::Buffer> loadFile(const std::string& filePath);
 
 private:
   std::unique_ptr<facebook::hermes::HermesRuntime> _runtime;
   std::shared_ptr<ReactNitroDispatcher> _dispatcher;
+  SHUnitCreator _pendingStaticFramework;
+  std::exception_ptr _staticFrameworkError;
 } SWIFT_NONCOPYABLE;
 
 } // namespace margelo::nitro::runtime

@@ -1,7 +1,8 @@
 import { join, resolve } from 'node:path'
 import { bundle } from 'react-nitro-bundler'
-import { bundleRelease } from 'react-nitro-bundler/release'
-import { readAppConfig } from './appConfig'
+import { bundleRelease, bundleStaticFramework } from 'react-nitro-bundler/release'
+import { readAppConfig, readStaticFrameworkOptIn } from './appConfig'
+import { writeChanged } from './files'
 import { platformSchema } from './upgrade'
 
 export async function bundleApp(options: {
@@ -16,10 +17,12 @@ export async function bundleApp(options: {
 }): Promise<void> {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, xcode } = options
   let platform = platformSchema.optional().parse(options.platform)
+  let staticFramework = false
   let entryPath: string
   if (entry === undefined) {
     const config = await readAppConfig(root)
     entryPath = resolve(root, config.entry)
+    staticFramework = config.ios.staticFramework
   } else {
     entryPath = resolve(root, entry)
   }
@@ -36,6 +39,23 @@ export async function bundleApp(options: {
     destination = join(directory, resources, filename)
     assetCatalogPath = join(derivedFiles, 'ReactNitroImages.xcassets')
     platform = 'ios'
+    const frameworkSource = join(derivedFiles, 'ReactNitroFramework.c')
+    const variables = Object.keys(process.env)
+    const declaresSource = variables.some((name) => {
+      const isOutput = /^SCRIPT_OUTPUT_FILE_\d+$/.test(name)
+      return isOutput && process.env[name] === frameworkSource
+    })
+    if (production && entry !== undefined) staticFramework = await readStaticFrameworkOptIn(root)
+    if (production && staticFramework) {
+      if (declaresSource === false) {
+        const guide = resolve(import.meta.dir, '../upgrades/static-framework-ios.md')
+        throw new Error(`ios.staticFramework requires ReactNitroFramework.c in the Xcode bundle phase outputs and app target sources. See ${guide}`)
+      }
+      if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath)
+      return
+    }
+    if (declaresSource) await writeChanged(frameworkSource, '')
   } else {
     if (output === undefined) throw new Error('Specify --output or --xcode.')
     destination = resolve(root, output)

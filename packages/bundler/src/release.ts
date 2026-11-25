@@ -1,38 +1,84 @@
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { appendFile, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { basename, dirname, join } from 'node:path'
 import { spawn } from 'bun'
-import { hermescPath } from 'react-nitro-hermes'
-import { bundle } from './bundle'
+import { hermescPath, shermesPath } from 'react-nitro-hermes'
+import { bundle, type BundleOptions } from './bundle'
 import type { BundlePlatform } from './inlinePlatform'
+import { splitStaticFramework } from './staticFramework'
 
-/**
- * Bundles production JavaScript and compiles it to Hermes bytecode with the
- * compiler built from the pinned Hermes sources. `file` is only replaced
- * once compilation succeeds.
- */
-export async function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform) {
-  if (!existsSync(hermescPath)) {
-    throw new Error(`${hermescPath} does not exist. Reinstall react-nitro-hermes to restore the matching compiler`)
+const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
+
+/** Build a single optimized Hermes bytecode bundle with the matching compiler. */
+export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform) {
+  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform })
+}
+
+/** Emit matching application bytecode and a linkable native framework for an iOS Release build. */
+export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetCatalog: string) {
+  return buildRelease(entry, file, { mode: 'production', platform: 'ios', assetCatalog: assetCatalog }, frameworkSource)
+}
+
+async function compile(compiler: string, flags: string[], directory: string) {
+  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall react-nitro-hermes to restore the matching compiler`)
+  const process = spawn([compiler, ...compilerFlags, ...flags], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
+  const status = await process.exited
+  if (status !== 0) {
+    const name = basename(compiler)
+    throw new Error(`${name} exited with status ${status}`)
   }
+}
 
-  await mkdir(dirname(file), { recursive: true })
-  // A sibling directory keeps the final rename on the same file system.
-  const directory = await mkdtemp(join(dirname(file), '.bundle-'))
+async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
+  const parent = dirname(file)
+  await mkdir(parent, { recursive: true })
+  const prefix = join(parent, '.bundle-')
+  const directory = await mkdtemp(prefix)
   try {
     const source = join(directory, 'main.js')
     const bytecode = join(directory, 'main.hbc')
-    await bundle(entry, source, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform })
+    const unit = join(directory, 'framework.c')
+    if (frameworkSource === undefined) {
+      await bundle(entry, source, options)
+    } else {
+      const split = await splitStaticFramework(entry, options)
+      const framework = join(directory, 'framework.js')
+      await writeFile(framework, split.framework)
+      await writeFile(source, split.app)
+      await compile(shermesPath, ['-w', '-emit-c', '-exported-unit=nitro_framework', '-o', 'framework.c', 'framework.js'], directory)
+      await appendFile(unit, `
+#include <ReactNitroRuntimeCxx/StaticFramework.h>
 
-    // Match the language features JSRuntime enables for source.
-    const hermesc = spawn(
-      [hermescPath, '-O', '-g0', '-emit-binary', '-Xes6-block-scoping', '-Xasync-generators', '-out', bytecode, source],
-      { stdout: 'inherit', stderr: 'inherit' },
-    )
-    const code = await hermesc.exited
-    if (code !== 0) throw new Error(`hermesc exited with status ${code}`)
+__attribute__((constructor)) static void registerReactNitroFramework(void) {
+  ReactNitroRegisterStaticFramework(sh_export_nitro_framework);
+}
+`)
+    }
 
+    await compile(hermescPath, ['-emit-binary', '-out', 'main.hbc', 'main.js'], directory)
+    if (frameworkSource !== undefined) await publishFrameworkSource(unit, frameworkSource)
     await rename(bytecode, file)
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+}
+
+// The Xcode script runs on every build. Preserve the C file's timestamp when
+// only application code changed, so Clang can reuse the compiled framework.
+async function publishFrameworkSource(unit: string, destination: string) {
+  if (existsSync(destination)) {
+    const current = await readFile(destination)
+    const generated = await readFile(unit)
+    if (current.equals(generated)) return
+  }
+  const parent = dirname(destination)
+  await mkdir(parent, { recursive: true })
+  const prefix = join(parent, '.framework-')
+  const directory = await mkdtemp(prefix)
+  try {
+    const staged = join(directory, 'framework.c')
+    await copyFile(unit, staged)
+    await rename(staged, destination)
   } finally {
     await rm(directory, { recursive: true, force: true })
   }

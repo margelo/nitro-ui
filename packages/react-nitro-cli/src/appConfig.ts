@@ -9,6 +9,7 @@ export const appConfigSchema = z.object({
     project: z.string().min(1).default('ios/ReactNitro.xcodeproj'),
     scheme: z.string().min(1).default('ReactNitro'),
     target: z.string().min(1).optional(),
+    staticFramework: z.boolean().default(false),
   }).prefault({}),
   android: z.object({
     project: z.string().min(1).default('android'),
@@ -19,6 +20,18 @@ export const appConfigSchema = z.object({
 })
 
 export type AppConfig = z.infer<typeof appConfigSchema>
+
+const staticFrameworkOptIn = z.object({ ios: z.object({ staticFramework: z.literal(true) }) })
+
+/** Custom Xcode entry points can opt in without adopting the React Nitro app schema. */
+export async function readStaticFrameworkOptIn(root: string): Promise<boolean> {
+  const path = join(root, 'app.json')
+  const file = Bun.file(path)
+  if (await file.exists() === false) return false
+  const contents: unknown = await file.json()
+  const result = staticFrameworkOptIn.safeParse(contents)
+  return result.success
+}
 
 export async function readAppConfig(root: string): Promise<AppConfig> {
   const path = join(root, 'app.json')
