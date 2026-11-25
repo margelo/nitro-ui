@@ -181,25 +181,6 @@
   width: auto;
   display: block;
 }
-.nav {
-  display: none;
-  gap: 2px;
-}
-@media (min-width: 820px) {
-  .nav {
-    display: flex;
-  }
-}
-.nav a {
-  padding: 6px 10px;
-  font-size: 14px;
-  color: var(--muted);
-  border-radius: 6px;
-}
-.nav a:hover {
-  color: var(--fg);
-  background: color-mix(in srgb, var(--fg) 6%, transparent);
-}
 .headerActions {
   margin-left: auto;
   display: flex;
