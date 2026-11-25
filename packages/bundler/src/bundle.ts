@@ -26,8 +26,7 @@ export function bundleDevClient(file?: string) {
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
-  const plugins = options.platform === undefined ? [assets] : [inlinePlatform(options.platform), assets]
-  if (mode === 'production') plugins.push(optimizeNitroReexports())
+  const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   return build({
     input: entry,
     plugins: plugins,

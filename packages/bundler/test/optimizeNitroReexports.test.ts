@@ -64,14 +64,16 @@ test('specs with their own enums, constants and functions read the generated get
   expect(fixture.readGauge()).toEqual({ name: 'test.Gauge' })
 })
 
-test('release bundles read every core and renderer spec without interop helpers', async () => {
-  const assetCatalog = await mkdtemp(join(tmpdir(), 'nitro-bundle-test-'))
-  try {
-    const entry = resolve(import.meta.dir, 'fixtures/nitro/packages.ts')
-    const result = await bundle(entry, undefined, { mode: 'production', assetCatalog: assetCatalog })
-    // An `export *` from a generated file the plugin doesn't recognize leaves `__reExport` behind.
-    expect(result.output[0].code.match(/__reExport\(/g)).toBeNull()
-  } finally {
-    await rm(assetCatalog, { recursive: true, force: true })
-  }
-})
+for (const mode of ['development', 'production'] as const) {
+  test(`${mode} bundles read every core and renderer spec without interop helpers`, async () => {
+    const assetCatalog = await mkdtemp(join(tmpdir(), 'nitro-bundle-test-'))
+    try {
+      const entry = resolve(import.meta.dir, 'fixtures/nitro/packages.ts')
+      const result = await bundle(entry, undefined, { mode: mode, assetCatalog: assetCatalog })
+      // An `export *` from a generated file the plugin doesn't recognize leaves `__reExport` behind.
+      expect(result.output[0].code.match(/__reExport\(/g)).toBeNull()
+    } finally {
+      await rm(assetCatalog, { recursive: true, force: true })
+    }
+  })
+}
