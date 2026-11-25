@@ -13,6 +13,7 @@ import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.renderer.HybridImageView
 import com.margelo.nitro.core.HybridObject
+import com.margelo.nitro.renderer.NativeImageView
 
 /**
  * A Kotlin class representing the ImageView HybridObject.
@@ -25,7 +26,7 @@ import com.margelo.nitro.core.HybridObject
   "RedundantSuppression", "RedundantUnitReturnType", "SimpleRedundantLet",
   "LocalVariableName", "PropertyName", "PrivatePropertyName", "FunctionName"
 )
-abstract class HybridImageViewSpec: HybridViewSpec() {
+abstract class HybridImageViewSpec: HybridViewSpec(), NativeImageView {
   // Properties
   @get:DoNotStrip
   @get:Keep
@@ -38,6 +39,12 @@ abstract class HybridImageViewSpec: HybridViewSpec() {
   @set:DoNotStrip
   @set:Keep
   abstract var resizeMode: ResizeMode?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var decodeSize: ImageDecodeSize?
 
   @get:DoNotStrip
   @get:Keep

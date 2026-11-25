@@ -18,10 +18,16 @@
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <ReactNitroRenderer/private/JHybridImageViewSpecJavaPart.hpp>
-#include <ReactNitroRenderer/private/JCallback_Promise_std__shared_ptr_HybridImageSpec__.hpp>
+#include <ReactNitroRenderer/private/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JImageSource.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
+#include <ReactNitroRenderer/private/JImageResource.hpp>
+#include <ReactNitroRenderer/private/JImageLoaderOptions.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <ReactNitroRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridImageLoaderSpec` to properly resolve imports.
@@ -81,7 +87,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Constructor and static members
-    static std::shared_ptr<JHybridImageLoaderSpec> constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__shared_ptr_HybridImageSpec__::JavaPart>>& loadFunc, jboolean allowCaching);
+    static std::shared_ptr<JHybridImageLoaderSpec> constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__::JavaPart>>& load, const jni::local_ref<JOptional<JImageLoaderOptions>>& options);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -20,6 +20,7 @@
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <ReactNitroRenderer/private/JResizeMode.hpp>
+#include <ReactNitroRenderer/private/JImageDecodeSize.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JHybridImageViewSpec.hpp>
@@ -76,6 +77,8 @@ namespace margelo::nitro::renderer {
     void setImage(const jni::local_ref<JOptional<JVariant_HybridImageSpec_HybridImageLoaderSpec>>& image);
     jni::local_ref<JOptional<JResizeMode>> getResizeMode();
     void setResizeMode(const jni::local_ref<JOptional<JResizeMode>>& resizeMode);
+    jni::local_ref<JOptional<JImageDecodeSize>> getDecodeSize();
+    void setDecodeSize(const jni::local_ref<JOptional<JImageDecodeSize>>& decodeSize);
     jni::local_ref<JOptional<jni::JString>> getRecyclingKey();
     void setRecyclingKey(const jni::local_ref<JOptional<jni::JString>>& recyclingKey);
 

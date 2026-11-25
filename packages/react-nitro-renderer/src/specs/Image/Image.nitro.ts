@@ -65,7 +65,11 @@ export interface EncodedImageData {
 /**
  * A native Image instance.
  */
-@Android({ language: 'kotlin', implementation: { className: 'HybridImage' } })
+@Android({
+  language: 'kotlin',
+  implementedInterfaces: [{ interface: 'NativeImage', package: 'com.margelo.nitro.renderer' }],
+  implementation: { className: 'HybridImage' },
+})
 @iOS({
   language: 'swift',
   protocolConformances: [{ protocol: 'NativeImage' }],

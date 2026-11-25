@@ -151,6 +151,15 @@ public final class HybridImageViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.resizeMode = resizeMode
   }
 
+  public final func getDecodeSize() -> ImageDecodeSize? {
+    let value = __implementation.decodeSize
+    return value
+  }
+
+  public final func setDecodeSize(decodeSize: ImageDecodeSize?) -> Void {
+    __implementation.decodeSize = decodeSize
+  }
+
   public final func getRecyclingKey() -> String? {
     let value = __implementation.recyclingKey
     return value

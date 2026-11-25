@@ -1,0 +1,7 @@
+{
+  "pagesIndex": "scroll-view",
+  "defaultOpen": true,
+  "pages": [
+    "scroll-view-content"
+  ]
+}

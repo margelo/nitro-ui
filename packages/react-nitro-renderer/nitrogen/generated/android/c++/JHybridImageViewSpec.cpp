@@ -14,6 +14,7 @@
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <ReactNitroRenderer/private/JResizeMode.hpp>
+#include <ReactNitroRenderer/private/JImageDecodeSize.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <memory>
@@ -32,6 +33,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("image", &JHybridImageViewSpec::getImage, &JHybridImageViewSpec::setImage);
       clazz.registerHybridProperty("resizeMode", &JHybridImageViewSpec::getResizeMode, &JHybridImageViewSpec::setResizeMode);
+      clazz.registerHybridProperty("decodeSize", &JHybridImageViewSpec::getDecodeSize, &JHybridImageViewSpec::setDecodeSize);
       clazz.registerHybridProperty("recyclingKey", &JHybridImageViewSpec::getRecyclingKey, &JHybridImageViewSpec::setRecyclingKey);
       clazz.registerHybridConstructor(&JHybridImageViewSpec::constructor);
     });
@@ -89,6 +91,15 @@ namespace margelo::nitro::renderer {
   void JHybridImageViewSpec::setResizeMode(const jni::local_ref<JOptional<JResizeMode>>& resizeMode) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JResizeMode>> /* resizeMode */)>("setResizeMode");
     __method(_javaPart, CxxPart::getClass(), resizeMode);
+  }
+  jni::local_ref<JOptional<JImageDecodeSize>> JHybridImageViewSpec::getDecodeSize() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JImageDecodeSize>>()>("getDecodeSize");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridImageViewSpec::setDecodeSize(const jni::local_ref<JOptional<JImageDecodeSize>>& decodeSize) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JImageDecodeSize>> /* decodeSize */)>("setDecodeSize");
+    __method(_javaPart, CxxPart::getClass(), decodeSize);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridImageViewSpec::getRecyclingKey() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getRecyclingKey");

@@ -170,9 +170,40 @@ copies bitmap variants into `drawable-mdpi`, `drawable-xhdpi`, and
 `drawable-xxhdpi`, and converts SVGs into native VectorDrawable XML. The generated
 resource directory is registered with Android's build system.
 
+## Colors
+
+Color props such as `style.background`, `style.borderColor`, gradient `colors`,
+and `Text`'s `color` accept a `0xRRGGBBAA` number or a CSS color string: a
+named color (`'tomato'`), hex (`'#ff6347'`, `'#ff634780'`), `rgb()`, `rgba()`,
+`hsl()`, or `hsla()`. An invalid color throws when the prop is set.
+
+```tsx
+<View style={{ background: 'rgba(255, 99, 71, 0.5)', borderColor: '#25315a' }} />
+```
+
+## Image decoding on Android
+
+An `Image` view decodes a bundled PNG or JPEG for its measured pixel size and
+resize mode. For remote images, return the encoded bytes from an `ImageLoader`.
+Pass the loader to `<Image image={photo} />` and reuse it for that URL.
+
+```ts
+const photo = new ImageLoader(async () => {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Image request failed: ${response.status}`)
+  return response.arrayBuffer()
+})
+```
+
+Set `decodeSize="original"` on a view that needs the source resolution, for
+example when magnifying a photo. To edit or export the pixels, call
+`await photo.loadImage()` directly. Both use the full resolution even if another
+view has displayed the same source as a thumbnail. A caller that supplies an
+already-decoded `Image` controls its resolution. Bundled SVGs remain vector-backed.
+
 ## Text typography
 
-`Text` accepts `color` (`0xRRGGBBAA`), `fontSize`, `fontWeight`, `font`,
+`Text` accepts `color`, `fontSize`, `fontWeight`, `font`,
 `lineHeight`, `numberOfLines`, and `ellipsizeMode`:
 
 ```tsx

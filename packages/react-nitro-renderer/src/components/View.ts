@@ -5,6 +5,7 @@ import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
 import type { LinearGradientOptions } from "../specs/ContainerView.nitro";
 import { applyStyleProps, containerStylePropSetters } from "../StylePropSetters";
+import type { ColorValue } from "../ColorValue";
 
 export { type ViewSpec }
 export type { ContainerView as ViewRef } from "../specs/ContainerView.nitro";
@@ -23,20 +24,23 @@ export type ScaleStyleProps = {
 };
 
 /** A linear gradient used as a {@linkcode View} background. */
-export type LinearGradientBackground = LinearGradientOptions & {
+export type LinearGradientBackground = Omit<LinearGradientOptions, "colors"> & {
   /** Identifies a linear gradient. */
   type: "linear-gradient";
+  /** At least two colors. */
+  colors: ColorValue[];
 };
 
-export type StyleProps<Background = number | LinearGradientBackground> = Pick<ViewSpec, "borderColor"> &
+export type StyleProps<Background = ColorValue | LinearGradientBackground> =
   Partial<Pick<ViewSpec, "opacity" | "cornerRadius" | "maskedCorners" | "cornerCurve">> &
   TranslationStyleProps &
   ScaleStyleProps & {
-    /** A background fill. Solid colors use 0xRRGGBBAA. Omit to clear the fill. */
+    borderColor?: ColorValue;
+    /** A background fill. Omit to clear the fill. */
     background?: Background;
   };
 
-export type ViewProps<Background = number | LinearGradientBackground> =
+export type ViewProps<Background = ColorValue | LinearGradientBackground> =
   PropsWithChildren<ViewPropsFromViewPropSetters<Background>>;
 
 export const View = registerView(
