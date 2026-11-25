@@ -1,4 +1,4 @@
-import { useCallback, useContext, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
@@ -62,6 +62,14 @@ function renderItem<Types, Type extends keyof Types & string>(
 ) {
   const render = renderers[item.type]
   return render({ item: item, index: index })
+}
+
+function ListCell<Types>({ entry, index, renderers }: {
+  entry: ListDataSourceEntry<Types>
+  index: number
+  renderers: ListRenderers<Types>
+}) {
+  return useMemo(() => renderItem(renderers, entry.item, index), [entry, index, renderers])
 }
 
 /** A recycling native list driven by stable, typed data-source snapshots. */
@@ -191,10 +199,9 @@ function ListInstance<Types>(props: ListProps<Types>) {
 
   const portals = []
   for (const slot of slots.values()) {
-    const element = renderItem(renderers, slot.entry.item, slot.index)
     const content = (
       <RootLayoutContext.Provider value={slot.requestLayout}>
-        {element}
+        <ListCell entry={slot.entry} index={slot.index} renderers={renderers} />
       </RootLayoutContext.Provider>
     )
     const key = slot.id.toString()
