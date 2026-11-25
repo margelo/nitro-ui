@@ -28,7 +28,12 @@ export function HowItWorksIdeas() {
         The main thread as a timeline: a tap, React&apos;s render and commit, and the native views updating in one frame while a
         playhead sweeps across. Brackets underneath mark which parts run in JavaScript and which run natively.
       </IdeaStrip>
-      <OneFrame />
+      <OneFrame marker="brackets" />
+
+      <IdeaStrip number="01b" name="One frame, with a legend">
+        Idea 01 with a colour key under the timeline in place of the brackets.
+      </IdeaStrip>
+      <OneFrame marker="legend" />
 
       <IdeaStrip number="02" name="Layers">
         The stack drawn in the logo&apos;s slant, from your components down to the platform&apos;s views, with dots falling
@@ -91,37 +96,45 @@ function Zone({ from, width, label, native = false }: { from: number; width: num
   )
 }
 
-function OneFrame() {
+/**
+ * The main thread as one frame's timeline. `brackets` marks the JavaScript and
+ * native stretches under the blocks; `legend` keys the block colours instead.
+ */
+function OneFrame({ marker }: { marker: 'brackets' | 'legend' }) {
   return (
     <section className={site.band}>
       <div className={`${site.col} ${styles.column}`}>
         <Heading />
         <div className={styles.frame} aria-hidden>
-          <div className={styles.bracket}>
-            <span />
-            <div className={styles.bracketLine}>
-              <span className={styles.mono}>One frame</span>
-            </div>
+          <div className={styles.bracketLine}>
+            <span className={styles.mono}>One frame on the main thread</span>
           </div>
-          <div className={styles.lane}>
-            <span className={`${styles.mono} ${styles.laneName}`}>Main thread</span>
-            <div className={styles.track}>
-              <Block from={0} width={12} label="Tap" native />
-              <Block from={12} width={30} label="React renders" />
-              <Block from={42} width={16} label="Commit" />
-              <Block from={58} width={22} label="UIKit updates" native />
-              <span className={`${styles.mono} ${styles.idle}`}>Idle</span>
-              <div className={styles.sweep} />
-            </div>
+          <div className={styles.track}>
+            <Block from={0} width={12} label="Tap" native />
+            <Block from={12} width={30} label="React renders" />
+            <Block from={42} width={16} label="Commit" />
+            <Block from={58} width={22} label="UIKit updates" native />
+            <span className={`${styles.mono} ${styles.idle}`}>Idle</span>
+            <div className={styles.sweep} />
           </div>
-          <div className={styles.lane}>
-            <span />
+          {marker === 'brackets' ? (
             <div className={styles.zones}>
               <Zone from={0} width={12} label="Native" native />
               <Zone from={12} width={46} label="JavaScript" />
               <Zone from={58} width={22} label="Native" native />
             </div>
-          </div>
+          ) : (
+            <div className={styles.legend}>
+              <span className={`${styles.mono} ${styles.legendItem}`}>
+                <span className={styles.swatch} />
+                JavaScript
+              </span>
+              <span className={`${styles.mono} ${styles.legendItem}`}>
+                <span className={`${styles.swatch} ${styles.swatchNative}`} />
+                Native
+              </span>
+            </div>
+          )}
         </div>
         <Points />
       </div>

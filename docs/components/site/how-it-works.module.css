@@ -54,11 +54,6 @@
   gap: 14px;
   overflow: hidden;
 }
-.bracket {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  align-items: end;
-}
 .bracketLine {
   position: relative;
   height: 14px;
@@ -73,14 +68,6 @@
   padding: 0 8px;
   background: var(--card);
   color: var(--accent-text);
-}
-.lane {
-  display: grid;
-  grid-template-columns: 112px 1fr;
-  align-items: center;
-}
-.laneName {
-  color: var(--muted);
 }
 .track {
   position: relative;
@@ -132,6 +119,29 @@
     opacity: 0;
   }
 }
+/* A key for the block colours, under the track on the left. */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--card));
+}
+.swatchNative {
+  background: var(--btn);
+  border-color: var(--btn);
+}
+
 /* JavaScript and native stretches under the track: an open bracket and a label in each side's colour. */
 /* Drawn like the One frame bracket above, upside down: 1px lines with the label on the line. */
 .zones {
@@ -172,14 +182,6 @@
   color: var(--muted);
 }
 @media (max-width: 639px) {
-  .bracket,
-  .lane {
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
-  .bracket > :first-child {
-    display: none;
-  }
   .block {
     font-size: 11px;
     padding: 0 6px;
