@@ -14,7 +14,8 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   private let load: LoadFunc
   private let allowCaching: Bool
-  private let decodeOnLoad: Bool
+  let decodeOnLoad: Bool
+  private var cachedTraits: UITraitCollection?
   private var cachedResult: (any HybridImageSpec)? = nil
   private var requestToken = ImageRequestToken()
 
@@ -31,9 +32,14 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   }
 
   func loadImage() throws -> any Promise<any HybridImageSpec> {
-    if let cachedResult {
+    return try loadImage(for: .current)
+  }
+
+  private func loadImage(for traits: UITraitCollection) throws -> any Promise<any HybridImageSpec> {
+    if let cachedResult, !decodeOnLoad || cachedTraits == traits {
       return .resolved(with: cachedResult)
     }
+    cachedResult = nil
     let token = requestToken
     let promise = try load.callSync()
     let decodeOnLoad = self.decodeOnLoad
@@ -42,25 +48,31 @@ final class HybridImageLoader: HybridImageLoaderSpec {
       let source = try await promise.await()
       let result: any HybridImageSpec
       if decodeOnLoad {
-        result = try await Self.decode(source)
+        result = try await Self.decode(source, for: traits)
       } else {
         result = source
       }
       if let self, self.allowCaching, self.requestToken === token {
         self.cachedResult = result
+        self.cachedTraits = traits
       }
       return result
     }
   }
 
   @MainActor
-  private static func decode(_ source: any HybridImageSpec) async throws -> any HybridImageSpec {
+  private static func decode(_ source: any HybridImageSpec, for traits: UITraitCollection) async throws -> any HybridImageSpec {
     let image = source.uiImage
     // Let UIKit draw symbols, animations and Core Image images directly.
-    guard !image.isSymbolImage, image.images == nil, image.ciImage == nil else {
+    guard !image.isSymbolImage, image.images == nil, image.ciImage == nil, let asset = image.imageAsset else {
       return source
     }
-    let prepared = await image.byPreparingForDisplay()
+    let variant = asset.image(with: traits)
+    let prepared: UIImage? = await withCheckedContinuation { continuation in
+      traits.performAsCurrent {
+        variant.prepareForDisplay { result in continuation.resume(returning: result) }
+      }
+    }
     guard let prepared else {
       throw RuntimeError("Could not decode the bitmap for display.")
     }
@@ -71,7 +83,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     let imageView = view.view
     let request = ImageRequestToken()
     requestToken = request
-    let promise = try loadImage()
+    let promise = try loadImage(for: imageView.traitCollection)
 
     Task { @MainActor [weak self, weak imageView] in
       do {

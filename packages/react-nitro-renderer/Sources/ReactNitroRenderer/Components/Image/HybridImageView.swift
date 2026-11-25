@@ -95,6 +95,11 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     try imageLoader?.requestImage(forView: self)
   }
 
+  func displayTraitsDidChange() throws {
+    guard let loader = imageLoader as? HybridImageLoader, loader.decodeOnLoad else { return }
+    try loader.requestImage(forView: self)
+  }
+
   func willHide() throws {
     try imageLoader?.dropImage(forView: self)
   }
