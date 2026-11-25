@@ -150,8 +150,8 @@ function hexToRgb(hex: string): Rgb {
  * on it, averaged over a small square so a letter turns cream in whole patches
  * along a dark stretch of the photo instead of dot by dot.
  */
-const INK: Rgb = [36, 4, 0]
-const CREAM: Rgb = [242, 239, 233]
+const INK: Rgb = [59, 39, 32]
+const CREAM: Rgb = [243, 240, 232]
 const SMOOTHING = 3
 
 function paintTextMap(canvas: HTMLCanvasElement, image: ImageData, tones: Rgb[]) {

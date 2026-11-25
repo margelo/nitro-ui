@@ -5,27 +5,26 @@
   Tokens live on .site, and Fumadocs' .dark class on <html> switches them.
 */
 .site {
-  /* The brand: red #ff1a00, cream #f2efe9, maroon #240400. Everything else mixes from those three. */
-  --bg: #f2efe9;
-  --fg: #240400;
-  --muted: #6f5c56;
-  --rule: #ddd3cb;
-  --slant: rgba(255, 26, 0, 0.28);
-  --card: #f8f6f2;
-  --strip: #e9e2da;
-  --accent: #ff1a00;
-  --accent-text: #d01500;
-  --btn: #240400;
-  --btn-fg: #f2efe9;
-  --tok-key: #d01500;
-  --tok-str: #8a4b12;
-  --tok-type: #240400;
-  --tok-dim: #9a8781;
-  --dither: #240400 #8f0d00 #ff1a00 #f6b6aa #f2efe9;
-  --on-dark-fg: #f2efe9;
-  --on-dark-muted: rgba(242, 239, 233, 0.78);
-  --on-dark-ink: #240400;
-  --on-dark-slant: rgba(242, 239, 233, 0.2);
+  --bg: #f3f0e8;
+  --fg: #3b2720;
+  --muted: #7a685e;
+  --rule: #e4d5c8;
+  --slant: rgba(255, 90, 11, 0.32);
+  --card: #faf8f3;
+  --strip: #ebe5da;
+  --accent: #ff5a0b;
+  --accent-text: #d94a00;
+  --btn: #3b2720;
+  --btn-fg: #f3f0e8;
+  --tok-key: #d94a00;
+  --tok-str: #7c6a1e;
+  --tok-type: #3b2720;
+  --tok-dim: #9a887d;
+  --dither: #3b2720 #b8410c #ff5a0b #f7c9ae #f3f0e8;
+  --on-dark-fg: #f3f0e8;
+  --on-dark-muted: rgba(243, 240, 232, 0.78);
+  --on-dark-ink: #2a1a13;
+  --on-dark-slant: rgba(243, 240, 232, 0.2);
   --font-sans: 'Switzer', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-code: var(--font-plex-mono), ui-monospace, 'SF Mono', Menlo, monospace;
   --font-display: var(--font-hedvig), Georgia, 'Times New Roman', serif;
@@ -42,22 +41,22 @@
 }
 
 :global(.dark) .site {
-  --bg: #240400;
-  --fg: #f2efe9;
-  --muted: #b9a6a0;
-  --rule: #42170f;
-  --slant: rgba(255, 26, 0, 0.3);
-  --card: #2e0a05;
-  --strip: #36120c;
-  --accent: #ff1a00;
-  --accent-text: #ff5238;
-  --btn: #f2efe9;
-  --btn-fg: #240400;
-  --tok-key: #ff6a55;
-  --tok-str: #e3b97c;
-  --tok-type: #f2efe9;
-  --tok-dim: #8d7570;
-  --dither: #120200 #3d0a03 #a01200 #ff1a00 #240400;
+  --bg: #1a120e;
+  --fg: #f3f0e8;
+  --muted: #b3a396;
+  --rule: #3a2a22;
+  --slant: rgba(255, 106, 31, 0.28);
+  --card: #22180f;
+  --strip: #2b1f18;
+  --accent: #ff6a1f;
+  --accent-text: #ff7a33;
+  --btn: #f3f0e8;
+  --btn-fg: #2a1a13;
+  --tok-key: #ff8a4c;
+  --tok-str: #d8c27a;
+  --tok-type: #f3f0e8;
+  --tok-dim: #8d7b70;
+  --dither: #120b08 #3b2720 #a8400f #ff5a0b #1a120e;
 }
 
 /* Element defaults under :where(), so any class on the element wins over them. */
