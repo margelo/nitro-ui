@@ -152,7 +152,6 @@
   border-bottom: 1px solid var(--rule);
   background: color-mix(in srgb, var(--bg) 82%, transparent);
   backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 .header .col {
   display: flex;
