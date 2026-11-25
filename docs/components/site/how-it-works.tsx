@@ -61,12 +61,13 @@ function Zone({ from, width, label, native = false }: { from: number; width: num
 /**
  * The main thread as one frame's timeline. `brackets` marks the JavaScript and
  * native stretches under the blocks; `legend` keys the block colours instead.
+ * Without `heading`, the timeline opens the section on its own.
  */
-export function OneFrame({ marker, id }: { marker: 'brackets' | 'legend'; id?: string }) {
+export function OneFrame({ marker, id, heading = true }: { marker: 'brackets' | 'legend'; id?: string; heading?: boolean }) {
   return (
-    <section className={site.band} id={id}>
-      <div className={`${site.col} ${styles.column} ${styles.tightTop}`}>
-        <Heading centered />
+    <section className={site.band} id={id} aria-label={heading ? undefined : 'How it works'}>
+      <div className={heading ? `${site.col} ${styles.column} ${styles.tightTop}` : `${site.col} ${styles.column}`}>
+        {heading && <Heading centered />}
         <div className={styles.frame} aria-hidden>
           <div className={styles.bracketLine}>
             <span className={styles.mono}>One frame on the main thread</span>

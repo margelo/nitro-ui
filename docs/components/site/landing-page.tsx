@@ -14,7 +14,7 @@ export function LandingPage() {
   return (
     <>
       <Hero art={launchFull} heroStyle="dark" centered headingLevel="h1" />
-      <OneFrame marker="legend" id="how-it-works" />
+      <OneFrame marker="legend" id="how-it-works" heading={false} />
       <Why />
       <CodeSample />
       <Closing />
