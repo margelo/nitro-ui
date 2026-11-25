@@ -21,12 +21,12 @@ let package = Package(
     targets: [
         .target(
             name: "YogaCore",
-            path: "yoga",
-            sources: ["yoga"],
-            publicHeadersPath: ".",
-            cxxSettings: [
+            path: ".",
+            sources: ["Starlight"],
+            publicHeadersPath: "yoga",
+            cSettings: [
                 .define("NDEBUG", .when(configuration: .release)),
-                .headerSearchPath("."),
+                .headerSearchPath("Starlight"),
             ]
         ),
         .target(

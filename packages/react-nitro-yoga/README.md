@@ -1,62 +1,33 @@
-# React Nitro Yoga
+# React Nitro layout experiment
 
-This package owns Yoga's native build, generated FFI bindings, and Hermes runtime
-initialization. The `yoga` Git submodule is pinned to
-`9d159f2d3d8dbc777e1f82c20b94e369c113d608`.
+On this branch the example app runs on Lynx Starlight 4.1.0. React Nitro keeps
+the same generated Static Hermes functions and C signatures as its Yoga build.
+JavaScript, UIKit, and Android each pass the same opaque node pointer to an
+adapter backed by a Starlight layout object. Native text measurement and frame
+application use the example app's usual paths.
 
-`ffi.config.ts` selects the C functions to expose. It uses `yoga/yoga` as the CMake
-source directory and `yogacore` as the native target. The shared builder in
-`react-nitro-ffigen` handles generation, type checking, native compilation, and
-the exported Static Hermes unit.
+The pinned Yoga submodule supplies the public C headers. SwiftPM and CMake link
+the Starlight implementation of the calls used by React Nitro. The Swift product
+names, TypeScript declarations, and runtime global keep their existing names so
+both engines can run an identical application bundle. The adapter implements
+the API subset used by this experiment. [Upstream source and compatibility notes](Starlight/README.md)
 
-From the repository root:
+From a fresh checkout, initialize the submodules and install the workspace:
 
 ```sh
 git submodule update --init --recursive
 bun install
 ```
 
-The build needs Bun, Clang, CMake, and Ninja. The root postinstall runs the
-workspace `build` scripts in dependency order: Hermes's compiler is built
-before this package builds native Yoga and generates its bindings. Native
-builds are incremental and target the macOS host.
+The example's normal Release builds use the new engine on both platforms.
+The standalone host build uses the same CMake target as Android:
 
-To rebuild only Yoga after editing its FFI configuration, run
-`bun run --cwd packages/react-nitro-yoga build` from the repository root.
-
-Outputs belong to this package:
-
-- `Generated/native.ts`, `native.d.ts`, `api.d.ts`, and `ffigen_yoga_adapters.h`
-- `Generated/yoga.c`, the exported Static Hermes unit
-- `.build/yoga/libyogacore.a`, the native library for the host target
-
-The generated sources are checked in so Xcode does not need Bun or CMake during
-an app build. Regenerate them with this package's `build` command; do not edit
-them by hand.
-The generated native declarations import shared Hermes types from
-`react-nitro-ffigen/hermes`.
-
-Import public types from this package:
-
-```ts
-import type { YGNodeRef } from "react-nitro-yoga";
-
-const node: YGNodeRef = globalThis.yoga.YGNodeNew();
-globalThis.yoga.YGNodeFreeRecursive(node);
+```sh
+bun run --cwd packages/react-nitro-yoga build
 ```
 
-Declare `react-nitro-yoga` as a dependency of the consuming package. The type
-import also declares `globalThis.yoga`; native initialization must run before
-application JavaScript uses it.
-
-`Package.swift` exposes two products:
-
-- `Yoga` compiles the submodule's native C++ sources and exposes `<yoga/Yoga.h>`
-  and `import yoga`. The renderer depends on this product.
-- `ReactNitroYoga` compiles the generated C unit and the C++ runtime initializer. It
-  depends on `Yoga` and `Hermes`. `ReactNitroRuntime` calls
-  `margelo::nitro::yoga::installHermesBindings` for each new Hermes runtime, before
-  application JavaScript runs.
-
-The renderer has no dependency on the Hermes bridge. Its Nitro bindings still
-use JSI through `NitroModules`.
+If switching a previously built checkout from Yoga, move the existing
+`packages/react-nitro-yoga/.build/yoga` cache aside once before running the build.
+CMake records the source directory in that cache. The build emits
+`.build/yoga/libStarlight.a` and regenerates the checked-in bindings from
+`ffi.config.ts` with the pinned Static Hermes compiler.

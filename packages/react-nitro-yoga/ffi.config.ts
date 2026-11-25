@@ -9,8 +9,8 @@ export default {
   clangArgs: ['-I', yogaRoot],
   outDir: 'Generated',
   native: {
-    sourceDir: 'yoga/yoga',
-    target: 'yogacore',
+    sourceDir: '.',
+    target: 'Starlight',
   },
   functions: [
     'YGNodeNew',
