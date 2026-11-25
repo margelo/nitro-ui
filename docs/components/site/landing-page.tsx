@@ -4,6 +4,7 @@ import { Dither, type DitherArt } from './dither'
 import { Drift } from './drift'
 import { createCommand, Hero } from './hero'
 import { launchFull } from './hero-art'
+import { OneFrame } from './how-it-works'
 import { ArrowIcon } from './icons'
 import styles from './site.module.css'
 
@@ -13,9 +14,9 @@ export function LandingPage() {
   return (
     <>
       <Hero art={launchFull} heroStyle="dark" centered headingLevel="h1" />
+      <OneFrame marker="legend" id="how-it-works" />
       <Why />
       <CodeSample />
-      <HowItWorks />
       <Closing />
     </>
   )
@@ -132,37 +133,6 @@ function CodeSample() {
               {'\n  )\n}'}
             </code>
           </pre>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-function HowItWorks() {
-  const points = [
-    {
-      title: 'Rendering on the main thread',
-      detail:
-        'React updates native views synchronously on the main thread, the way platform code does. Nothing waits on an async render pass.',
-    },
-    {
-      title: 'Native calls through Nitro',
-      detail: 'Swift and Kotlin modules are called through typed bindings that Nitro generates from your TypeScript spec.',
-    },
-  ]
-  return (
-    <section className={styles.band} id="how-it-works">
-      <div className={`${styles.col} ${styles.sectionTop}`}>
-        <div className={styles.featureHead}>
-          <h2>How it works</h2>
-        </div>
-        <div className={`${styles.ruled} ${styles.two}`}>
-          {points.map((point) => (
-            <div key={point.title} className={styles.lesson}>
-              <h3>{point.title}</h3>
-              <p>{point.detail}</p>
-            </div>
-          ))}
         </div>
       </div>
     </section>
