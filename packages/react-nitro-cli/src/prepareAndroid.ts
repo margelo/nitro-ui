@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import type { NativeModule } from './nativeModules'
-import { packageDirectory } from './packageDirectory'
+import { packageDirectory, readPackageManifest } from './packageDirectory'
 
 const versionSchema = z.object({ version: z.string() })
 const initializerName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/, 'Use the fully qualified name of a Kotlin object.')
@@ -40,8 +40,7 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     if (exists === false) continue
     androidModules.push(module)
     const packagePath = join(module.directory, 'package.json')
-    const packageFile = Bun.file(packagePath)
-    const packageContents: unknown = await packageFile.json()
+    const packageContents = await readPackageManifest(packagePath)
     const modulePackage = modulePackageSchema.parse(packageContents)
     const initializer = modulePackage.reactNitro?.android?.activityInitializer
     if (initializer !== undefined) {
