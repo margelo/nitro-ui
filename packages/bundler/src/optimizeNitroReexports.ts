@@ -15,17 +15,21 @@ export function optimizeNitroReexports(): Plugin {
         if (lang !== 'js' && lang !== 'ts') return null
         const program = this.parse(code, { lang: lang })
         const stars: ESTree.ExportAllDeclaration[] = []
+        const exportedNames = new Set<string>()
         for (const statement of program.body) {
           if (statement.type === 'ExportAllDeclaration' && statement.exportKind !== 'type') {
             if (statement.exported != null || !statement.source.value.startsWith(nitroImportPrefix)) return null
             stars.push(statement)
           }
-          if (statement.type === 'ExportNamedDeclaration' && hasRuntimeExport(statement)) return null
+          if (statement.type === 'ExportNamedDeclaration') {
+            const names = getRuntimeExportNames(statement)
+            if (names == null) return null
+            for (const name of names) exportedNames.add(name)
+          }
         }
         if (stars.length === 0) return null
 
         const output = new RolldownMagicString(code)
-        const exportedNames = new Set<string>()
         for (const star of stars) {
           const specifier = star.source.value
           const resolved = await this.resolve(specifier, id)
@@ -50,11 +54,34 @@ export function optimizeNitroReexports(): Plugin {
   }
 }
 
-function hasRuntimeExport(statement: ESTree.ExportNamedDeclaration): boolean {
-  if (statement.exportKind === 'type') return false
+/** Returns the names a spec exports at runtime, or undefined for a declaration whose names this doesn't read. */
+function getRuntimeExportNames(statement: ESTree.ExportNamedDeclaration): string[] | undefined {
+  if (statement.exportKind === 'type') return []
   const declaration = statement.declaration
-  if (declaration?.type === 'ClassDeclaration' && declaration.declare) return false
-  return declaration != null || statement.specifiers.some((specifier) => specifier.exportKind !== 'type')
+  if (declaration == null) {
+    const specifiers = statement.specifiers.filter((specifier) => specifier.exportKind !== 'type')
+    return specifiers.map((specifier) => (specifier.exported.type === 'Literal' ? specifier.exported.value : specifier.exported.name))
+  }
+  // Types and `declare` declarations emit nothing.
+  if (declaration.type === 'TSTypeAliasDeclaration' || declaration.type === 'TSInterfaceDeclaration') return []
+  if ('declare' in declaration && declaration.declare === true) return []
+  switch (declaration.type) {
+    case 'VariableDeclaration': {
+      const names: string[] = []
+      for (const declarator of declaration.declarations) {
+        if (declarator.id.type !== 'Identifier') return undefined
+        names.push(declarator.id.name)
+      }
+      return names
+    }
+    case 'TSModuleDeclaration':
+      return declaration.id.type === 'Identifier' ? [declaration.id.name] : undefined
+    case 'TSImportEqualsDeclaration':
+      return declaration.importKind === 'type' ? [] : [declaration.id.name]
+    default:
+      // An exported function or class declaration always has a name.
+      return [declaration.id!.name]
+  }
 }
 
 function getNitrogenExportNames(program: ESTree.Program, className: string): string[] | undefined {

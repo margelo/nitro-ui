@@ -13,6 +13,9 @@ interface Fixture {
   readSlider(): unknown
   readSliderComponent(): unknown
   widget: unknown
+  readCamera(): unknown
+  readGauge(): unknown
+  values: unknown[]
 }
 
 async function bundledCode(fixture: string) {
@@ -48,6 +51,17 @@ test('class lookups wait for first use and run once', async () => {
 test('a spec\'s own export wins over its generated export', async () => {
   const fixture = run(await bundledCode('sameName.ts'))
   expect(fixture.widget).toBe('local')
+})
+
+test('specs with their own enums, constants and functions read the generated getters directly', async () => {
+  const code = await bundledCode('ownExports.ts')
+  expect(code.match(/__toESM\(|__reExport\(/g)).toBeNull()
+
+  const fixture = run(code)
+  expect(fixture.values).toEqual([1, 10, 1, 10])
+  expect(fixture.lookups).toEqual([])
+  expect(fixture.readCamera()).toEqual({ name: 'test.Camera' })
+  expect(fixture.readGauge()).toEqual({ name: 'test.Gauge' })
 })
 
 test('release bundles read every core and renderer spec without interop helpers', async () => {
