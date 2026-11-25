@@ -334,6 +334,7 @@ let package = Package(
             name: "HermesVM",
             path: ".",
             sources: [
+                "Generated/internal_unit.c",
                 "hermes/lib/ADT/CompactArray.cpp",
                 "hermes/lib/AST/ASTBuilder.cpp",
                 "hermes/lib/AST/ASTUtils.cpp",
@@ -407,7 +408,6 @@ let package = Package(
                 "hermes/lib/IRGen/IRGen.cpp",
                 "hermes/lib/Inst/InstDecode.cpp",
                 "hermes/lib/Inst/InstDecode2.cpp",
-                "hermes/lib/InternalJavaScript/InternalBytecode.cpp",
                 "hermes/lib/Optimizer/PassManager/PassManager.cpp",
                 "hermes/lib/Optimizer/PassManager/Pipeline.cpp",
                 "hermes/lib/Optimizer/Scalar/Auditor.cpp",
@@ -662,6 +662,7 @@ let package = Package(
                 .headerSearchPath("hermes/public"),
             ],
             cxxSettings: hermesCxxSettings + [
+                .define("HERMESVM_INTERNAL_JAVASCRIPT_NATIVE"),
                 .headerSearchPath("Generated/include"),
                 .headerSearchPath("hermes/API"),
                 .headerSearchPath("hermes/API/jsi"),
@@ -713,6 +714,7 @@ let package = Package(
             ]
         ),
     ],
+    cLanguageStandard: .gnu11,
     // Hermes' bundled LLVM headers require C++17 with current libc++.
     cxxLanguageStandard: .cxx17
 )

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate Hermes configuration, bytecode, typed-library data, and header links."""
+"""Regenerate Hermes configuration, builtins, typed-library data, and header links."""
 
 import json
 import os
@@ -29,16 +29,22 @@ def main():
         "-DHERMES_SLOW_DEBUG=OFF", f"-DHERMES_RELEASE_VERSION={version}",
     ], check=True)
     subprocess.run([
-        "cmake", "--build", str(BUILD), "--target", "InternalBytecodeInclude",
-        "ExtensionsBytecodeInclude", "TypedLibInclude", "--parallel", "10",
+        "cmake", "--build", str(BUILD), "--target", "shermes",
+        "lib/InternalJavaScript/InternalBytecode.js", "ExtensionsBytecodeInclude",
+        "TypedLibInclude", "--parallel", "10",
     ], check=True)
 
     GENERATED.mkdir(exist_ok=True)
+    # A relative input keeps source locations independent of the checkout path.
+    subprocess.run([
+        str(BUILD / "bin/shermes"), "-O", "-g0", "-w", "-emit-c",
+        "-exported-unit=internal_unit", "-o", str(GENERATED / "internal_unit.c"),
+        "InternalBytecode.js",
+    ], cwd=BUILD / "lib/InternalJavaScript", check=True)
     generated_files = {
         "external/llvh/include/llvh/Config/config.h": "llvh/Config/config.h",
         "external/llvh/include/llvh/Config/llvm-config.h": "llvh/Config/llvm-config.h",
         "lib/config/libhermesvm-config.h": "libhermesvm-config.h",
-        "lib/InternalJavaScript/InternalBytecode.inc": "InternalBytecode.inc",
         "API/hermes/extensions/ExtensionsBytecode.inc": "ExtensionsBytecode.inc",
         "lib/TypedLib/TypedLib.inc": "TypedLib.inc",
         "lib/TypedLib/TypedLanguage.inc": "TypedLanguage.inc",
@@ -76,7 +82,7 @@ def main():
         if link.is_symlink():
             link.unlink()
         link.symlink_to(relative)
-    print(f"Updated configuration headers, built-in bytecode, and header links for Hermes {version}.")
+    print(f"Updated configuration headers, JavaScript builtins, and header links for Hermes {version}.")
 
 
 if __name__ == "__main__":
