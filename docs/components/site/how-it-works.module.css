@@ -5,6 +5,13 @@
   flex-direction: column;
   gap: 48px;
 }
+/*
+  As much room above the heading as under it: the 48px gap plus the 10px the
+  bracket sits down inside the frame. Two classes, so it wins over the column's padding.
+*/
+.column.tightTop {
+  padding-top: 58px;
+}
 
 .points {
   display: grid;

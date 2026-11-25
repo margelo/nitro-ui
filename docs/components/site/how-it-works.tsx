@@ -64,7 +64,7 @@ function Zone({ from, width, label, native = false }: { from: number; width: num
 export function OneFrame({ marker, id }: { marker: 'brackets' | 'legend'; id?: string }) {
   return (
     <section className={site.band} id={id}>
-      <div className={`${site.col} ${styles.column}`}>
+      <div className={`${site.col} ${styles.column} ${styles.tightTop}`}>
         <Heading />
         <div className={styles.frame} aria-hidden>
           <div className={styles.bracketLine}>
