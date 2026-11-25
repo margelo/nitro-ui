@@ -50,6 +50,15 @@ export const heroIdeas: {
     copyTop: cheetahLinesCopyTop,
   },
   {
+    number: '13b',
+    name: 'Wave cheetah, darker lines, tinted',
+    note: 'Idea 13 with darker wave lines, so the waves print stronger while the cheetah keeps its spots.',
+    art: { src: '/art/cheetah-waves-dark.jpg', top: 1, levels: [0.4, 0.92], ink: true },
+    heroStyle: 'fade',
+    artPlacement: cheetahLinesPlacement,
+    copyTop: cheetahLinesCopyTop,
+  },
+  {
     number: '14',
     name: 'Dune cheetah, tinted',
     note: 'A cheetah running across bold dune lines, drawn as orange ink and laid out like 11b.',
