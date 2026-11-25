@@ -13,7 +13,8 @@ export type ImageSource = Image | ArrayBuffer | ImageResource
 
 export interface ImageLoaderOptions {
   /**
-   * Reuse the loaded image on later requests.
+   * Reuse the loaded image on later requests. On Android this retains the source
+   * and the most recently decoded bitmap, so requesting another size can reuse the bytes.
    * @default true
    */
   allowCaching?: boolean
