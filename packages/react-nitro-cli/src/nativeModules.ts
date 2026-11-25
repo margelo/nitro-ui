@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { z } from 'zod'
 import { isMissingFile, linkDirectory, writeChanged } from './files'
 import { nativePackages } from './nativePackages'
-import { packageDirectory } from './packageDirectory'
+import { packageDirectory, readPackageManifest } from './packageDirectory'
 import { run } from './run'
 
 const identifier = z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/)
@@ -42,8 +42,7 @@ async function findDependencyManifest(name: string, searchPaths: string[]): Prom
 
 async function findModuleDirectories(root: string, patterns: string[]) {
   const manifestPath = join(root, 'package.json')
-  const manifest = Bun.file(manifestPath)
-  const manifestContents: unknown = await manifest.json()
+  const manifestContents = await readPackageManifest(manifestPath)
   const { dependencies, optionalDependencies } = appDependenciesSchema.parse(manifestContents)
   const require = createRequire(manifestPath)
   const directories = new Map<string, 'dependency' | 'configured'>()
@@ -59,8 +58,7 @@ async function findModuleDirectories(root: string, patterns: string[]) {
     const path = join(directory, 'nitro.json')
     const file = Bun.file(path)
     if (await file.exists() === false) continue
-    const packageFile = Bun.file(packagePath)
-    const packageContents: unknown = await packageFile.json()
+    const packageContents = await readPackageManifest(packagePath)
     const installed = packageNameSchema.parse(packageContents)
     if (nativePackages.some((item) => item.name === installed.name)) continue
     const canonicalDirectory = await realpath(directory)
