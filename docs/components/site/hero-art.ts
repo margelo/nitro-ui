@@ -41,6 +41,24 @@ export const heroIdeas: {
   copyTop?: number
 }[] = [
   {
+    number: '13',
+    name: 'Wave cheetah, tinted',
+    note: 'A cheetah over thin wavy lines, drawn as orange ink and laid out like 11b.',
+    art: { src: '/art/cheetah-waves.jpg', top: 1, levels: [0.45, 0.9], ink: true },
+    heroStyle: 'fade',
+    artPlacement: cheetahLinesPlacement,
+    copyTop: cheetahLinesCopyTop,
+  },
+  {
+    number: '14',
+    name: 'Dune cheetah, tinted',
+    note: 'A cheetah running across bold dune lines, drawn as orange ink and laid out like 11b.',
+    art: { src: '/art/cheetah-dunes.jpg', top: 1, levels: [0.25, 0.9], ink: true },
+    heroStyle: 'fade',
+    artPlacement: cheetahLinesPlacement,
+    copyTop: cheetahLinesCopyTop,
+  },
+  {
     number: '12',
     name: 'Mountain cheetah, dithered',
     note: 'A cheetah running through streaks of lines under grey mountains, printed in dots. The grey sky prints cream behind the headline.',
