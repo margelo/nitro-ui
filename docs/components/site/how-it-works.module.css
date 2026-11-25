@@ -44,11 +44,9 @@
 }
 
 /* ---------- 01 One frame: the main thread as a timeline with a sweeping playhead ---------- */
+/* Straight on the page, no card: the bracket, track and legend sit in the column. Labels cut the lines in the page colour. */
 .frame {
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--card);
-  padding: 28px 24px 24px;
+  padding-top: 10px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -66,7 +64,7 @@
   position: relative;
   top: -10px;
   padding: 0 8px;
-  background: var(--card);
+  background: var(--bg);
   color: var(--accent-text);
 }
 .track {
@@ -84,8 +82,8 @@
   display: flex;
   align-items: center;
   padding: 0 10px;
-  border-right: 2px solid var(--card);
-  background: color-mix(in srgb, var(--accent) 14%, var(--card));
+  border-right: 2px solid var(--bg);
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
   color: var(--fg);
   font-size: 12.5px;
   font-weight: 600;
@@ -134,8 +132,8 @@
 .swatch {
   width: 12px;
   height: 12px;
-  background: color-mix(in srgb, var(--accent) 14%, var(--card));
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--card));
+  background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--bg));
 }
 .swatchNative {
   background: var(--btn);
@@ -166,7 +164,7 @@
   position: relative;
   top: 7px;
   padding: 0 8px;
-  background: var(--card);
+  background: var(--bg);
 }
 .zoneNative {
   border-color: var(--btn);
