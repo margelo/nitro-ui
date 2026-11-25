@@ -15,9 +15,10 @@ export const nitro = {
   detail: 'Swift and Kotlin modules are called through typed bindings that Nitro generates from your TypeScript spec.',
 }
 
-export function Heading() {
+/** The section's heading; `centered` sets it in the middle of the column instead of on the left. */
+export function Heading({ centered = false }: { centered?: boolean }) {
   return (
-    <div className={site.featureHead}>
+    <div className={centered ? `${site.featureHead} ${styles.centeredHeading}` : site.featureHead}>
       <h2>How it works</h2>
     </div>
   )
@@ -65,7 +66,7 @@ export function OneFrame({ marker, id }: { marker: 'brackets' | 'legend'; id?: s
   return (
     <section className={site.band} id={id}>
       <div className={`${site.col} ${styles.column} ${styles.tightTop}`}>
-        <Heading />
+        <Heading centered />
         <div className={styles.frame} aria-hidden>
           <div className={styles.bracketLine}>
             <span className={styles.mono}>One frame on the main thread</span>

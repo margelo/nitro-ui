@@ -12,6 +12,11 @@
 .column.tightTop {
   padding-top: 58px;
 }
+/* Two classes, so it wins over the heading row's grid. */
+.column .centeredHeading {
+  display: block;
+  text-align: center;
+}
 
 .points {
   display: grid;
