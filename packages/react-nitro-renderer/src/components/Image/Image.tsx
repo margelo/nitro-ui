@@ -17,6 +17,9 @@ export const Image = registerView("Image", () => new ImageView(), {
   recyclingKey(view, propValue) {
     view.recyclingKey = propValue;
   },
+  decodeSize(view, propValue) {
+    view.decodeSize = propValue;
+  },
   resizeMode(view, propValue) {
     view.resizeMode = propValue;
   },

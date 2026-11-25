@@ -159,20 +159,9 @@ public final class HybridImageLoaderSpec_cxx {
 
   // Constructor
 
-  public class func constructor(loadFunc: UnsafeRawPointer, options: ImageLoaderOptions?) -> bridge.Result_void_ {
+  public class func constructor(load: UnsafeRawPointer, options: ImageLoaderOptions?) -> bridge.Result_void_ {
     do {
-      let value = try HybridImageLoader(loadFunc: loadFunc.load(as: margelo.nitro.renderer.swift_bridge.Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_.self), options: options)
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
-    }
-  }
-
-  // Static methods
-
-  public class func fromEncodedData(loadData: UnsafeRawPointer, options: ImageLoaderOptions?) -> bridge.Result_void_ {
-    do {
-      let value = try HybridImageLoader.fromEncodedData(loadData: loadData.load(as: margelo.nitro.renderer.swift_bridge.Callback_Promise_ArrayBuffer_.self), options: options)
+      let value = try HybridImageLoader(load: load.load(as: margelo.nitro.renderer.swift_bridge.Callback_Promise___ReactNitroRenderer__ImageSource_cxx_.self), options: options)
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

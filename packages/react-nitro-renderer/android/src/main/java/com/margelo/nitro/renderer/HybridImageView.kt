@@ -29,7 +29,7 @@ private constructor(private val imageView: VisibleImageView, override val native
 
   private fun requestSizedImage() {
     val current = loader
-    if (visible && current is HybridImageLoader && current.usesViewSize) current.requestImage(this)
+    if (visible && decodeSize != ImageDecodeSize.ORIGINAL && resizeMode != ResizeMode.CENTER) current?.requestImage(this)
   }
 
   override var image: Variant_HybridImageSpec_HybridImageLoaderSpec? = null
@@ -51,7 +51,14 @@ private constructor(private val imageView: VisibleImageView, override val native
           ResizeMode.COVER,
           null -> ImageView.ScaleType.CENTER_CROP
         }
-      if ((loader as? HybridImageLoader)?.usesViewSize == true) needsUpdate = true
+      if (loader != null && decodeSize != ImageDecodeSize.ORIGINAL) needsUpdate = true
+    }
+
+  override var decodeSize: ImageDecodeSize? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      if (loader != null) needsUpdate = true
     }
 
   override var recyclingKey: String? = null

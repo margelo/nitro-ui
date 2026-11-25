@@ -181,16 +181,25 @@ named color (`'tomato'`), hex (`'#ff6347'`, `'#ff634780'`), `rgb()`, `rgba()`,
 <View style={{ background: 'rgba(255, 99, 71, 0.5)', borderColor: '#25315a' }} />
 ```
 
-## Remote images
+## Image decoding on Android
 
-Use `ImageLoader.fromEncodedData` when the source provides encoded image bytes.
-The callback can return the `ArrayBuffer` from a fetch response. Keep the loader
-instance stable for the lifetime of the image URL.
+An `Image` view decodes a bundled PNG or JPEG for its measured pixel size and
+resize mode. For remote images, return the encoded bytes from an `ImageLoader`.
+Pass the loader to `<Image image={photo} />` and reuse it for that URL.
 
-On Android the loader decodes a bitmap for the view's measured pixel dimensions
-and resize mode. A photo used as a thumbnail can use less bitmap memory while
-retaining its aspect ratio. An explicit `loader.loadImage()` loads the original
-resolution for operations such as editing or export.
+```ts
+const photo = new ImageLoader(async () => {
+  const response = await fetch(url)
+  if (!response.ok) throw new Error(`Image request failed: ${response.status}`)
+  return response.arrayBuffer()
+})
+```
+
+Set `decodeSize="original"` on a view that needs the source resolution, for
+example when magnifying a photo. To edit or export the pixels, call
+`await photo.loadImage()` directly. Both use the full resolution even if another
+view has displayed the same source as a thumbnail. A caller that supplies an
+already-decoded `Image` controls its resolution. Bundled SVGs remain vector-backed.
 
 ## Text typography
 

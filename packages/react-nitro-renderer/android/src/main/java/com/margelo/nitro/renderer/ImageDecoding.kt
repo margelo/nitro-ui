@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
 import android.graphics.Matrix
 import android.graphics.drawable.Drawable
+import android.util.TypedValue
 import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.InputStream
@@ -100,11 +101,30 @@ internal object ImageDecoding {
     options.inTargetDensity = destination * sample
   }
 
-  fun resource(context: Context, name: String): Drawable {
+  fun resourceImage(context: Context, name: String, target: ImageDecodeTarget?): HybridImage {
     val resources = context.resources
-    val id = resources.getIdentifier(name, "drawable", context.packageName)
+    val id = resourceId(context, name)
+    val value = TypedValue()
+    resources.getValue(id, value, true)
+    val path = value.string?.toString().orEmpty()
+    val png = path.endsWith(".png") && !path.endsWith(".9.png")
+    if (png || path.endsWith(".jpg") || path.endsWith(".jpeg")) {
+      val bitmap = decode(target) { resources.openRawResource(id) }
+      return HybridImage(bitmap)
+    }
+    val drawable = resources.getDrawable(id, context.theme)
+    return HybridImage.fromResource(drawable, resources)
+  }
+
+  fun resource(context: Context, name: String): Drawable {
+    val id = resourceId(context, name)
+    return context.resources.getDrawable(id, context.theme)
+  }
+
+  private fun resourceId(context: Context, name: String): Int {
+    val id = context.resources.getIdentifier(name, "drawable", context.packageName)
     require(id != 0) { "No Android drawable named $name exists." }
-    return resources.getDrawable(id, context.theme)
+    return id
   }
 }
 

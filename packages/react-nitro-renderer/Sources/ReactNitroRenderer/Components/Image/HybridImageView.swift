@@ -46,6 +46,8 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     }
   }
 
+  var decodeSize: ImageDecodeSize?
+
   var resizeMode: ResizeMode? {
     didSet {
       let mode = resizeMode ?? .cover

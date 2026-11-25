@@ -34,6 +34,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setResizeMode(resizeMode);
   }
 
+  swift::Optional<::ReactNitroRenderer::ImageDecodeSize> HybridImageViewSpecSwift::getDecodeSize() {
+    return _swiftPart.getDecodeSize();
+  }
+
+  void HybridImageViewSpecSwift::setDecodeSize(const swift::Optional<::ReactNitroRenderer::ImageDecodeSize>& decodeSize) {
+    return _swiftPart.setDecodeSize(decodeSize);
+  }
+
   swift::Optional<swift::String> HybridImageViewSpecSwift::getRecyclingKey() {
     return _swiftPart.getRecyclingKey();
   }
@@ -58,6 +66,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("image", &HybridImageViewSpecSwift::getImage, &HybridImageViewSpecSwift::setImage);
       clazz.registerHybridProperty("resizeMode", &HybridImageViewSpecSwift::getResizeMode, &HybridImageViewSpecSwift::setResizeMode);
+      clazz.registerHybridProperty("decodeSize", &HybridImageViewSpecSwift::getDecodeSize, &HybridImageViewSpecSwift::setDecodeSize);
       clazz.registerHybridProperty("recyclingKey", &HybridImageViewSpecSwift::getRecyclingKey, &HybridImageViewSpecSwift::setRecyclingKey);
       clazz.registerHybridConstructor(&HybridImageViewSpecSwift::constructor);
     });

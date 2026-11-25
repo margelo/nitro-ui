@@ -10,7 +10,7 @@ public import NitroModules
 /// See ``HybridImageLoaderSpec``
 public protocol HybridImageLoaderSpec_protocol: HybridImageLoaderSpec_base, HybridObject {
   // Constructor
-  init(loadFunc: any Callback<(), any Promise<(any HybridImageSpec)>>, options: ImageLoaderOptions?) throws
+  init(load: any Callback<(), any Promise<ImageSource>>, options: ImageLoaderOptions?) throws
 
   // Properties
 
@@ -24,7 +24,7 @@ public protocol HybridImageLoaderSpec_protocol: HybridImageLoaderSpec_base, Hybr
 
 
   // Static Methods
-  static func fromEncodedData(loadData: any Callback<(), any Promise<ArrayBuffer>>, options: ImageLoaderOptions?) throws -> (any HybridImageLoaderSpec)
+
 }
 
 public extension HybridImageLoaderSpec_protocol {

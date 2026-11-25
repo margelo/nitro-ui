@@ -14,6 +14,8 @@ export * from '#nitro/ImageView'
  */
 export type ResizeMode = 'cover' | 'contain' | 'center' | 'stretch'
 
+export type ImageDecodeSize = 'view' | 'original'
+
 @Android({
   language: 'kotlin',
   implementedInterfaces: [{ interface: 'NativeImageView', package: 'com.margelo.nitro.renderer' }],
@@ -51,6 +53,13 @@ export declare class ImageView extends View {
    * @default 'cover'
    */
   resizeMode?: ResizeMode
+  /**
+   * Android decodes bitmap sources for the measured view by default. Choose
+   * `original` for full-resolution display, for example when magnifying the view.
+   * The `center` resize mode always uses the source resolution.
+   * @default 'view'
+   */
+  decodeSize?: ImageDecodeSize
   /**
    * A key that uniquely identifies an Image that should be displayed.
    *

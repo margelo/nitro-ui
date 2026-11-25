@@ -75,9 +75,7 @@ abstract class HybridImageLoaderSpec: HybridObject() {
 
     // Static Methods
     /** Creates an instance for JavaScript's `new ImageLoader(...)`. */
-    fun constructor(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: ImageLoaderOptions?): HybridImageLoader
-
-    fun fromEncodedData(loadData: Callback<() -> Promise<ArrayBuffer>>, options: ImageLoaderOptions?): HybridImageLoaderSpec
+    fun constructor(load: Callback<() -> Promise<ImageSource>>, options: ImageLoaderOptions?): HybridImageLoader
   }
 
   protected companion object Bridge {
@@ -90,16 +88,8 @@ abstract class HybridImageLoaderSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun constructor_cxx(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: ImageLoaderOptions?): HybridImageLoaderSpec {
-      return HybridImageLoader.constructor(loadFunc, options)
-    }
-
-    // Static methods
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun fromEncodedData_cxx(loadData: Callback<() -> Promise<ArrayBuffer>>, options: ImageLoaderOptions?): HybridImageLoaderSpec {
-      return HybridImageLoader.fromEncodedData(loadData, options)
+    private fun constructor_cxx(load: Callback<() -> Promise<ImageSource>>, options: ImageLoaderOptions?): HybridImageLoaderSpec {
+      return HybridImageLoader.constructor(load, options)
     }
   }
 }

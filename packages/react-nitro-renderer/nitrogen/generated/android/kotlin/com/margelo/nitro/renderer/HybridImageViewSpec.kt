@@ -44,6 +44,12 @@ abstract class HybridImageViewSpec: HybridViewSpec(), NativeImageView {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var decodeSize: ImageDecodeSize?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var recyclingKey: String?
 
   // Methods

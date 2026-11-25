@@ -4,6 +4,13 @@ import type { ImageView } from './ImageView.nitro'
 
 export * from '#nitro/ImageLoader'
 
+/** A named image in the app's native resources. */
+export interface ImageResource {
+  resourceName: string
+}
+
+export type ImageSource = Image | ArrayBuffer | ImageResource
+
 export interface ImageLoaderOptions {
   /**
    * Reuse the loaded image on later requests.
@@ -34,20 +41,13 @@ export interface ImageLoaderOptions {
   },
 })
 export declare class ImageLoader extends HybridObject {
-  public constructor(loadFunc: () => Promise<Image>, options?: ImageLoaderOptions)
-
   /**
-   * Load encoded image bytes when the image view becomes visible. Android samples
-   * the bitmap during decode using the view's pixel dimensions and resize mode.
-   * This reduces memory for large photos displayed in small views. The callback
-   * can run again if the view changes size or resize mode. Calling {@linkcode loadImage}
-   * directly requests the original resolution.
+   * Return encoded bytes or a native resource to let Android decode at the view's
+   * pixel size. A callback returning an already-created Image supplies its pixels directly.
    */
-  static fromEncodedData(loadData: () => Promise<ArrayBuffer>, options?: ImageLoaderOptions): ImageLoader
+  public constructor(load: () => Promise<ImageSource>, options?: ImageLoaderOptions)
 
-  /**
-   * Imperatively loads this `Image` using the underlying load implementation.
-   */
+  /** Load the original resolution, including after displaying the source in a smaller view. */
   loadImage(): Promise<Image>
 
   /**

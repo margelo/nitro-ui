@@ -10,42 +10,45 @@ import UIKit
 internal import NitroModules
 
 final class HybridImageLoader: HybridImageLoaderSpec {
-  typealias LoadFunc = any Callback<(), any Promise<any HybridImageSpec>>
+  typealias LoadFunc = any Callback<(), any Promise<ImageSource>>
 
-  private let load: () throws -> any Promise<any HybridImageSpec>
+  private let load: LoadFunc
   private let allowCaching: Bool
   let decodeOnLoad: Bool
   private var cachedTraits: UITraitCollection?
   private var cachedResult: (any HybridImageSpec)? = nil
   private var requestToken = ImageRequestToken()
 
-  convenience init(loadFunc: LoadFunc, options: ImageLoaderOptions?) throws {
-    try self.init(load: { try loadFunc.callSync() }, options: options)
-  }
-
-  private init(load: @escaping () throws -> any Promise<any HybridImageSpec>, options: ImageLoaderOptions?) throws {
+  init(load: LoadFunc, options: ImageLoaderOptions?) throws {
     self.load = load
     self.allowCaching = options?.allowCaching ?? true
     self.decodeOnLoad = options?.decodeOnLoad ?? true
     try super.init()
   }
 
-  static func fromEncodedData(loadData: any Callback<(), any Promise<ArrayBuffer>>, options: ImageLoaderOptions?) throws -> any HybridImageLoaderSpec {
-    return try HybridImageLoader(load: {
-      let bytes = try loadData.callSync()
-      let result: any Promise<any HybridImageSpec> = .pending()
-      bytes.addOnResolvedListener { data in
-        do {
-          let decoded = try HybridImageFactory.loadFromEncodedImageDataAsync(data: data)
-          decoded.addOnResolvedListener { result.resolve(result: $0) }
-          decoded.addOnRejectedListener { result.reject(error: $0) }
-        } catch {
-          result.reject(error: error)
+  private func loadSource() throws -> any Promise<any HybridImageSpec> {
+    let source = try load.callSync()
+    let result: any Promise<any HybridImageSpec> = .pending()
+    source.addOnResolvedListener { source in
+      do {
+        let decoded: any Promise<any HybridImageSpec>
+        switch source {
+        case .first(let image):
+          result.resolve(result: image)
+          return
+        case .second(let bytes):
+          decoded = try HybridImageFactory.loadFromEncodedImageDataAsync(data: bytes)
+        case .third(let resource):
+          decoded = try HybridImageFactory.loadFromResourcesAsync(name: resource.resourceName)
         }
+        decoded.addOnResolvedListener { result.resolve(result: $0) }
+        decoded.addOnRejectedListener { result.reject(error: $0) }
+      } catch {
+        result.reject(error: error)
       }
-      bytes.addOnRejectedListener { result.reject(error: $0) }
-      return result
-    }, options: options)
+    }
+    source.addOnRejectedListener { result.reject(error: $0) }
+    return result
   }
 
   func dispose() {
@@ -63,7 +66,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     }
     cachedResult = nil
     let token = requestToken
-    let promise = try load()
+    let promise = try loadSource()
     let decodeOnLoad = self.decodeOnLoad
     if !decodeOnLoad && !allowCaching { return promise }
     return .async { @MainActor [weak self] in

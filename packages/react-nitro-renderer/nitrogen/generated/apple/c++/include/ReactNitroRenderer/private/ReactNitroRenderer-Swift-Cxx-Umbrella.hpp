@@ -75,9 +75,12 @@
 #include <ReactNitroRenderer/private/Color-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridImageViewSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/ImageResource-Swift.hpp>
+#include <ReactNitroRenderer/private/ImageSource-Swift.hpp>
 #include <ReactNitroRenderer/private/ImageLoaderOptions-Swift.hpp>
 #include <ReactNitroRenderer/private/Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_-Swift.hpp>
 #include <ReactNitroRenderer/private/ResizeMode-Swift.hpp>
+#include <ReactNitroRenderer/private/ImageDecodeSize-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/FontWeight-Swift.hpp>
 #include <ReactNitroRenderer/private/EllipsizeMode-Swift.hpp>
