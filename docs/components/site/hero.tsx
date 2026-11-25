@@ -25,10 +25,12 @@ interface HeroProps {
   headingLevel: 'h1' | 'p'
   /** Places the photo in the band, in pixels, instead of the style's default. */
   artPlacement?: { top: number; height: number }
+  /** Sets the copy this many pixels from the band's top instead of the style's default. */
+  copyTop?: number
 }
 
 /** The page's opening: the headline, one line under it and the ways in, over a dithered photo. */
-export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacement }: HeroProps) {
+export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacement, copyTop }: HeroProps) {
   const classes = [styles.band, styles.hero]
   if (heroStyle !== 'fade') classes.push(styles.full)
   if (heroStyle === 'dark') classes.push(styles.onDark)
@@ -49,7 +51,7 @@ export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacem
             fill={heroStyle === 'dark' ? 'url(#slant-light)' : 'url(#slant)'}
           />
         </svg>
-        <div className={styles.heroCopy}>
+        <div className={styles.heroCopy} style={copyTop === undefined ? undefined : { paddingTop: copyTop }}>
           <Heading className={styles.headline} {...textMap}>
             {headline}
           </Heading>
