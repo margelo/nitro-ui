@@ -26,7 +26,7 @@ export function HowItWorksIdeas() {
 
       <IdeaStrip number="01" name="One frame">
         The main thread as a timeline: a tap, React&apos;s render and commit, and the native views updating in one frame while a
-        playhead sweeps across.
+        playhead sweeps across. Brackets underneath mark which parts run in JavaScript and which run natively.
       </IdeaStrip>
       <OneFrame />
 
@@ -81,6 +81,16 @@ function Block({ from, width, label, native = false }: { from: number; width: nu
   )
 }
 
+/** Which side runs a stretch of the frame, drawn under the blocks it spans. */
+function Zone({ from, width, label, native = false }: { from: number; width: number; label: string; native?: boolean }) {
+  const place: CSSProperties & Record<'--from' | '--width', string> = { '--from': `${from}%`, '--width': `${width}%` }
+  return (
+    <div className={`${styles.zone} ${native ? styles.zoneNative : ''}`} style={place}>
+      <span className={styles.mono}>{label}</span>
+    </div>
+  )
+}
+
 function OneFrame() {
   return (
     <section className={site.band}>
@@ -96,12 +106,20 @@ function OneFrame() {
           <div className={styles.lane}>
             <span className={`${styles.mono} ${styles.laneName}`}>Main thread</span>
             <div className={styles.track}>
-              <Block from={0} width={12} label="Tap" />
+              <Block from={0} width={12} label="Tap" native />
               <Block from={12} width={30} label="React renders" />
               <Block from={42} width={16} label="Commit" />
               <Block from={58} width={22} label="UIKit updates" native />
               <span className={`${styles.mono} ${styles.idle}`}>Idle</span>
               <div className={styles.sweep} />
+            </div>
+          </div>
+          <div className={styles.lane}>
+            <span />
+            <div className={styles.zones}>
+              <Zone from={0} width={12} label="Native" native />
+              <Zone from={12} width={46} label="JavaScript" />
+              <Zone from={58} width={22} label="Native" native />
             </div>
           </div>
         </div>
