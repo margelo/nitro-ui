@@ -180,6 +180,8 @@
   height: 28px;
   width: auto;
   display: block;
+  /* The mark sits high in the logo's box, so nudge it down to sit level with the header's buttons. */
+  transform: translateY(2px);
 }
 .headerActions {
   margin-left: auto;
