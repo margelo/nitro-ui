@@ -17,6 +17,9 @@ export const cheetahLines: DitherArt = { src: '/art/cheetah-lines.jpg', top: 0.7
 export const cheetahLinesLow: DitherArt = { ...cheetahLines, top: 1 }
 export const cheetahLinesPlacement = { top: 80, height: 520 }
 
+/** A cheetah running through streaks of white lines under grey mountains. */
+const cheetahMountainsSrc = '/art/cheetah-mountains.jpg'
+
 export const mountains: DitherArt = { src: '/art/hero.jpg', top: 0.35, levels: [0.12, 0.95], gamma: 0.8 }
 
 const trailsReversed: DitherArt = { src: '/art/trails.jpg', invert: true, levels: [0.08, 0.92], gamma: 1.3 }
@@ -31,6 +34,20 @@ export const heroIdeas: {
   /** Places the photo in the band, for ideas whose photo sits lower than the fade's default. */
   artPlacement?: { top: number; height: number }
 }[] = [
+  {
+    number: '12',
+    name: 'Mountain cheetah, dithered',
+    note: 'A cheetah running through streaks of lines under grey mountains, printed in dots. The grey sky prints cream behind the headline.',
+    art: { src: cheetahMountainsSrc, top: 1, levels: [0.15, 0.72], gamma: 1.1 },
+    heroStyle: 'full',
+  },
+  {
+    number: '12b',
+    name: 'Mountain cheetah, tinted',
+    note: 'The same image drawn as orange ink at full resolution, so the streaks stay crisp.',
+    art: { src: cheetahMountainsSrc, top: 1, levels: [0.2, 0.78], ink: true },
+    heroStyle: 'full',
+  },
   {
     number: '11',
     name: 'Line cheetah',
