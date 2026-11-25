@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Drift } from './drift'
 import { GitHubIcon, LogoMark } from './icons'
 import styles from './site.module.css'
+import { ThemeToggle } from './theme-toggle'
 
 export const repositoryUrl = 'https://github.com/margelo/react-nitro'
 
@@ -35,6 +36,7 @@ export function SiteHeader() {
           <Link href="/docs">Docs</Link>
         </nav>
         <div className={styles.headerActions}>
+          <ThemeToggle />
           <a className={`${styles.btn} ${styles.ghost} ${styles.small}`} href={repositoryUrl}>
             <GitHubIcon />
             GitHub

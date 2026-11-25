@@ -246,6 +246,23 @@
 .ghost:hover {
   color: var(--fg);
 }
+/* A square button holding one icon, like the theme toggle. */
+.iconOnly {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.moonIcon,
+.sunIcon {
+  display: flex;
+}
+.sunIcon,
+:global(.dark) .moonIcon {
+  display: none;
+}
+:global(.dark) .sunIcon {
+  display: flex;
+}
 .btn svg {
   width: 16px;
   height: 16px;
