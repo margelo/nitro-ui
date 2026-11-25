@@ -2,6 +2,7 @@ import { resolve } from 'node:path'
 import { build } from 'rolldown'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
+import { optimizeNitroReexports } from './optimizeNitroReexports'
 
 export type BundleMode = 'development' | 'production'
 
@@ -26,6 +27,7 @@ export function bundle(entry: string, file?: string, options: BundleOptions = {}
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets] : [inlinePlatform(options.platform), assets]
+  if (mode === 'production') plugins.push(optimizeNitroReexports())
   return build({
     input: entry,
     plugins: plugins,
