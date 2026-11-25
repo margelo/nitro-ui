@@ -12,6 +12,10 @@
 .column.tightTop {
   padding-top: 58px;
 }
+/* Without a heading, a little less room above the timeline than the section's usual padding. */
+.column.shortTop {
+  padding-top: 72px;
+}
 /* Two classes, so it wins over the heading row's grid. */
 .column .centeredHeading {
   display: block;

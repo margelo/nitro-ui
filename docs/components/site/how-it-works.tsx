@@ -66,7 +66,7 @@ function Zone({ from, width, label, native = false }: { from: number; width: num
 export function OneFrame({ marker, id, heading = true }: { marker: 'brackets' | 'legend'; id?: string; heading?: boolean }) {
   return (
     <section className={site.band} id={id} aria-label={heading ? undefined : 'How it works'}>
-      <div className={heading ? `${site.col} ${styles.column} ${styles.tightTop}` : `${site.col} ${styles.column}`}>
+      <div className={`${site.col} ${styles.column} ${heading ? styles.tightTop : styles.shortTop}`}>
         {heading && <Heading centered />}
         <div className={styles.frame} aria-hidden>
           <div className={styles.bracketLine}>
