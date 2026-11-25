@@ -54,7 +54,7 @@ export declare class ImageView extends View {
    */
   resizeMode?: ResizeMode
   /**
-   * Android decodes bitmap sources for the measured view by default. Choose
+   * Decodes eligible bitmap sources for the measured view by default. Choose
    * `original` for full-resolution display, for example when magnifying the view.
    * The `center` resize mode always uses the source resolution.
    * @default 'view'

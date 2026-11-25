@@ -15,8 +15,9 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   private let load: LoadFunc
   private let allowCaching: Bool
   let decodeOnLoad: Bool
-  private var cachedTraits: UITraitCollection?
-  private var cachedResult: (any HybridImageSpec)? = nil
+  private var sourceTask: Task<ImageLoaderSource, Error>?
+  private var cached: (target: ImageDecodeTarget?, traits: UITraitCollection, result: any Promise<any HybridImageSpec>)?
+  private var cacheToken = ImageRequestToken()
   private var requestToken = ImageRequestToken()
 
   init(load: LoadFunc, options: ImageLoaderOptions?) throws {
@@ -26,63 +27,103 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     try super.init()
   }
 
-  private func loadSource() throws -> any Promise<any HybridImageSpec> {
-    let source = try load.callSync()
-    let result: any Promise<any HybridImageSpec> = .pending()
-    source.addOnResolvedListener { source in
-      do {
-        let decoded: any Promise<any HybridImageSpec>
-        switch source {
-        case .first(let image):
-          result.resolve(result: image)
-          return
-        case .second(let bytes):
-          decoded = try HybridImageFactory.loadFromEncodedImageDataAsync(data: bytes)
-        case .third(let resource):
-          decoded = try HybridImageFactory.loadFromResourcesAsync(name: resource.resourceName)
+  @MainActor
+  private func source() -> Task<ImageLoaderSource, Error> {
+    if let sourceTask { return sourceTask }
+    let callback = load
+    let task = Task { @MainActor in
+      try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<ImageLoaderSource, Error>) in
+        do {
+          let input = try callback.callSync()
+          input.addOnResolvedListener { source in
+            let value: ImageLoaderSource
+            switch source {
+            case .first(let image):
+              value = .image(image)
+            case .second(let bytes):
+              let data = bytes.toData(copyIfNeeded: true)
+              value = .encoded(data)
+            case .third(let resource):
+              value = .resource(resource.resourceName)
+            }
+            continuation.resume(returning: value)
+          }
+          input.addOnRejectedListener { error in continuation.resume(throwing: error) }
+        } catch {
+          continuation.resume(throwing: error)
         }
-        decoded.addOnResolvedListener { result.resolve(result: $0) }
-        decoded.addOnRejectedListener { result.reject(error: $0) }
-      } catch {
-        result.reject(error: error)
       }
     }
-    source.addOnRejectedListener { result.reject(error: $0) }
-    return result
+    if allowCaching { sourceTask = task }
+    return task
   }
 
   func dispose() {
+    cacheToken = ImageRequestToken()
     requestToken = ImageRequestToken()
-    self.cachedResult = nil
+    sourceTask = nil
+    cached = nil
   }
 
   func loadImage() throws -> any Promise<any HybridImageSpec> {
-    return try loadImage(for: .current)
+    return .async { @MainActor in
+      let result = self.image(for: nil, traits: .current)
+      return try await result.await()
+    }
   }
 
-  private func loadImage(for traits: UITraitCollection) throws -> any Promise<any HybridImageSpec> {
-    if let cachedResult, !decodeOnLoad || cachedTraits == traits {
-      return .resolved(with: cachedResult)
-    }
-    cachedResult = nil
-    let token = requestToken
-    let promise = try loadSource()
-    let decodeOnLoad = self.decodeOnLoad
-    if !decodeOnLoad && !allowCaching { return promise }
-    return .async { @MainActor [weak self] in
-      let source = try await promise.await()
-      let result: any HybridImageSpec
-      if decodeOnLoad {
-        result = try await Self.decode(source, for: traits)
-      } else {
-        result = source
+  @MainActor
+  private func image(for target: ImageDecodeTarget?, traits: UITraitCollection) -> any Promise<any HybridImageSpec> {
+    if let cached, cached.target == target, cached.traits == traits { return cached.result }
+    let input = source()
+    let token = ImageRequestToken()
+    cacheToken = token
+    let prepare = decodeOnLoad
+    let result: any Promise<any HybridImageSpec> = .async { @MainActor [weak self] in
+      do {
+        let source = try await input.value
+        switch source {
+        case .image(let image):
+          // Keep the selected representation of a caller-supplied image.
+          if self?.cacheToken === token { self?.sourceTask = nil }
+          if prepare { return try await Self.decode(image, for: traits) }
+          return image
+        case .encoded(let data):
+          let decoded = try await ImageDecodeTarget.decode(data, target: target, prepare: prepare)
+          let image = try HybridImage(uiImage: decoded.image)
+          if prepare && !decoded.isThumbnail { return try await Self.decode(image, for: traits) }
+          return image
+        case .resource(let name):
+          let variant = try await Self.resource(named: name, traits: traits)
+          if let target, let size = target.thumbnailSize(for: variant) {
+            guard let thumbnail = await variant.byPreparingThumbnail(ofSize: size) else {
+              throw RuntimeError("Could not decode the image resource at the requested size.")
+            }
+            let image = thumbnail.withRenderingMode(variant.renderingMode)
+            return try HybridImage(uiImage: image)
+          }
+          let image = try HybridImage(uiImage: variant)
+          if prepare { return try await Self.decode(image, for: traits) }
+          return image
+        }
+      } catch {
+        if self?.cacheToken === token {
+          self?.sourceTask = nil
+          self?.cached = nil
+        }
+        throw error
       }
-      if let self, self.allowCaching, self.requestToken === token {
-        self.cachedResult = result
-        self.cachedTraits = traits
-      }
-      return result
     }
+    if allowCaching { cached = (target, traits, result) }
+    return result
+  }
+
+  @concurrent
+  private static func resource(named name: String, traits: UITraitCollection) async throws -> UIImage {
+    guard let image = UIImage(named: name, in: nil, compatibleWith: traits) else {
+      throw RuntimeError("Failed to load image resource \(name).")
+    }
+    return image
   }
 
   @MainActor
@@ -108,14 +149,22 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     let imageView = view.view
     let request = ImageRequestToken()
     requestToken = request
-    let promise = try loadImage(for: imageView.traitCollection)
 
+    var target: ImageDecodeTarget?
+    if view.decodeSize != .original && view.resizeMode != .center {
+      guard imageView.bounds.width > 0, imageView.bounds.height > 0 else { return }
+      let scale = imageView.traitCollection.displayScale
+      let width = ceil(imageView.bounds.width * scale)
+      let height = ceil(imageView.bounds.height * scale)
+      target = ImageDecodeTarget(width: width, height: height, contain: view.resizeMode == .contain)
+    }
+    let traits = imageView.traitCollection
     Task { @MainActor [weak self, weak imageView] in
       do {
+        guard self?.requestToken === request, let promise = self?.image(for: target, traits: traits) else { return }
         let image = try await promise.await()
-        guard let self, self.requestToken === request else { return }
-        guard let imageView else { return }
-        imageView.image = image.uiImage
+        guard self?.requestToken === request else { return }
+        imageView?.image = image.uiImage
       } catch {
         guard let self, self.requestToken === request else { return }
         guard imageView != nil else { return }
@@ -129,6 +178,12 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     requestToken = ImageRequestToken()
     imageView.image = nil
   }
+}
+
+private enum ImageLoaderSource {
+  case image(any HybridImageSpec)
+  case encoded(Data)
+  case resource(String)
 }
 
 private final class ImageRequestToken {}
