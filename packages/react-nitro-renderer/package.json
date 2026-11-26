@@ -4,7 +4,7 @@
   "dependencies": {
     "nitro-core": "catalog:",
     "react": "19.3.0",
-    "react-nitro-yoga": "workspace:*",
+    "react-nitro-starlight": "workspace:*",
     "react-nitro-runtime": "workspace:*",
     "react-reconciler": "0.34.0",
     "@types/react-reconciler": "0.34.1"

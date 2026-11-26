@@ -39,7 +39,6 @@ open class NitroActivity : FragmentActivity() {
       val window = session.window
       if (window == null) start()
       else {
-        session.runtime?.updateDisplayScale(this)
         window.makeKeyAndVisible()
         session.runtime?.setActive(true)
       }

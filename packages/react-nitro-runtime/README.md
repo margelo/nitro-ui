@@ -52,10 +52,10 @@ Our Swift targets use `-Xfrontend -clang-header-expose-decls=has-expose-attr-or-
 
 ## Android runtime
 
-The standalone Android library builds the pinned Hermes, Yoga, Nitro Core, and
+The standalone Android library builds the pinned Hermes, Starlight, Nitro Core, and
 generated bindings without React Native. It includes the native clock, logging,
 timers, animation frames, microtasks, fetch, and WebSockets. JavaScript runs on the
-main Looper; the clock, logging, and Yoga bindings stay in C++.
+main Looper; the clock, logging, and Starlight bindings stay in C++.
 
 Install JavaScript dependencies, initialize the Git submodules with
 `git submodule update --init --recursive`, and use JDK 17,

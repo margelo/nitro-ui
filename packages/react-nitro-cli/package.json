@@ -10,7 +10,7 @@
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "react-nitro-runtime": "workspace:*",
-    "react-nitro-yoga": "workspace:*",
+    "react-nitro-starlight": "workspace:*",
     "nitro-core": "catalog:",
     "nitrogen": "catalog:",
     "zod": "4.6.7"

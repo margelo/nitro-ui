@@ -4,6 +4,8 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.annotation.Keep
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
@@ -11,17 +13,18 @@ import kotlin.math.roundToInt
 
 class ViewState(
   val view: View,
-  val yogaNode: YogaNode = YogaNode(),
+  measure: LayoutNode.Measure? = null,
 ) :
   ViewOperations, ActivityAttachment {
   private lateinit var owner: HybridViewSpec
   var parentReference: HybridViewSpec? = null
   var density = view.resources.displayMetrics.density
     private set
+  val layoutNode = LayoutNode(density, measure, this)
 
   private val background = GradientDrawable()
   private var gradientBackground: GradientBackground? = null
-  private val layout = FloatArray(5)
+  private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
   private var gestures: GestureDispatcher? = null
 
@@ -37,6 +40,7 @@ class ViewState(
     if (nextDensity == density) return
     val ratio = nextDensity / density
     density = nextDensity
+    layoutNode.setScale(nextDensity)
     view.translationX *= ratio
     view.translationY *= ratio
     view.translationZ *= ratio
@@ -50,8 +54,8 @@ class ViewState(
   override val parent
     get() = parentReference
 
-  override val yogaNodePtr
-    get() = yogaNode.pointer
+  override val layoutNodePtr
+    get() = layoutNode.pointer
 
   override val safeAreaInsets: EdgeInsets
     get() {
@@ -222,6 +226,12 @@ class ViewState(
     return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
   }
 
+  @Keep
+  fun applyLayoutFrame(x: Double, y: Double, width: Double, height: Double) {
+    val frame = Frame(x, y, width, height)
+    owner.setFrame(frame)
+  }
+
   override fun setFrame(frame: Frame) {
     HybridAnimator.record(this)
     this.layoutFrame = frame
@@ -235,12 +245,12 @@ class ViewState(
     val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
     view.measure(widthSpec, heightSpec)
     view.layout(left, top, left + width, top + height)
-    if (view is android.widget.TextView) {
-      yogaNode.readLayout(layout)
-      val insetLeft = (layout[3] * density).roundToInt()
-      val insetTop = (layout[0] * density).roundToInt()
-      val insetRight = (layout[1] * density).roundToInt()
-      val insetBottom = (layout[2] * density).roundToInt()
+    if (textInsets != null) {
+      layoutNode.readInsets(textInsets)
+      val insetLeft = (textInsets[3] * density).roundToInt()
+      val insetTop = (textInsets[0] * density).roundToInt()
+      val insetRight = (textInsets[1] * density).roundToInt()
+      val insetBottom = (textInsets[2] * density).roundToInt()
       view.setPadding(insetLeft, insetTop, insetRight, insetBottom)
     }
     view.requestLayout()
@@ -276,11 +286,11 @@ class ViewState(
     state.parentReference = null
   }
 
+  override var clipsToBounds = false
+
   override fun afterUpdate() {
-    yogaNode.readLayout(layout)
-    val clips = layout[4] == 1f
-    view.clipToOutline = clips && cornerRadius > 0
-    if (view is ViewGroup) view.clipChildren = clips
+    view.clipToOutline = clipsToBounds && cornerRadius > 0
+    if (view is ViewGroup) view.clipChildren = clipsToBounds
   }
 
   override var isUserInteractionEnabled = true

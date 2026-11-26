@@ -8,7 +8,7 @@
 #include "MappedFileBuffer.hpp"
 #include "ReactNitroDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
-#include <ReactNitroYoga/InstallHermesBindings.hpp>
+#include <ReactNitroStarlight/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <exception>
 #include <hermes/hermes.h>
@@ -41,7 +41,7 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
 JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<ReactNitroDispatcher>(*_runtime)) {
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      nitro::yoga::installHermesBindings(*_runtime);
+      nitro::starlight::installHermesBindings(*_runtime);
       nitro::install(*_runtime, _dispatcher);
     });
 

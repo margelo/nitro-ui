@@ -1,0 +1,30 @@
+{
+  "name": "react-nitro-starlight",
+  "version": "0.0.1-alpha.10",
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "react-nitro-ffigen": "workspace:*",
+    "react-nitro-hermes": "workspace:*"
+  },
+  "scripts": {
+    "build": "bun ../react-nitro-ffigen/src/build.ts ffi.config.ts",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./Generated/api.d.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-starlight"
+  }
+}

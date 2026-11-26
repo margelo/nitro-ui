@@ -1,12 +1,12 @@
 internal import UIKit
-internal import yoga
+internal import Starlight
 
 extension NativeTextInput where Self: UIView {
-  func makeMeasuredYogaNode() -> YGNode {
-    return YGNode(measure: { width, widthMode, height, heightMode in
-      let availableWidth = widthMode == .undefined ? CGFloat.greatestFiniteMagnitude : CGFloat(width)
-      let availableHeight = heightMode == .undefined ? CGFloat.greatestFiniteMagnitude : CGFloat(height)
-      // Yoga owns padding and borders; UIKit includes the cached insets in its fitting size.
+  func makeMeasuredLayoutNode() -> LayoutNode {
+    return LayoutNode(measure: { width, widthMode, height, heightMode in
+      let availableWidth = widthMode == SLMeasureUndefined ? CGFloat.greatestFiniteMagnitude : CGFloat(width)
+      let availableHeight = heightMode == SLMeasureUndefined ? CGFloat.greatestFiniteMagnitude : CGFloat(height)
+      // UIKit includes the layout node’s cached padding and borders in its fitting size.
       let horizontalInsets = self.contentInsets.left + self.contentInsets.right
       let verticalInsets = self.contentInsets.top + self.contentInsets.bottom
       let fittingSize = CGSize(width: availableWidth + horizontalInsets, height: availableHeight + verticalInsets)
@@ -16,17 +16,17 @@ extension NativeTextInput where Self: UIView {
       var measuredWidth = Float(contentWidth)
       var measuredHeight = Float(contentHeight)
 
-      if widthMode == .exactly {
+      if widthMode == SLMeasureExactly {
         measuredWidth = width
-      } else if widthMode == .atMost {
+      } else if widthMode == SLMeasureAtMost {
         measuredWidth = min(measuredWidth, width)
       }
-      if heightMode == .exactly {
+      if heightMode == SLMeasureExactly {
         measuredHeight = height
-      } else if heightMode == .atMost {
+      } else if heightMode == SLMeasureAtMost {
         measuredHeight = min(measuredHeight, height)
       }
-      return YGSize(width: measuredWidth, height: measuredHeight)
+      return SLSize(width: measuredWidth, height: measuredHeight)
     })
   }
 }

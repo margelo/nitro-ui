@@ -1,6 +1,6 @@
 ---
 title: Layout and safe areas
-description: Position views with Yoga and draw their backgrounds, borders, and corners.
+description: Position views with Starlight and draw their backgrounds, borders, and corners.
 ---
 
 React Nitro uses the `layout` prop for measurements and the `style` prop for appearance. To draw a card, give it padding and a border width in `layout`, then choose its fill, border color, and corner radius in `style`.
@@ -27,7 +27,7 @@ Colors are numbers in `0xRRGGBBAA` order. The last byte controls opacity. For ex
 
 A column lays out children vertically. Set `flexDirection: 'row'` to place them side by side. `justifyContent` positions children along that direction and `alignItems` positions them across it. Give the outer screen `flex: 1` to fill its parent. A child such as a thumbnail can have an explicit `width` and `height` in points.
 
-To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space Yoga reserved, set `translateX` or `translateY` in `style`.
+To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space Starlight reserved, set `translateX` or `translateY` in `style`.
 
 ## Keep content inside device edges
 

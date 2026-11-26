@@ -7,7 +7,7 @@ let name = "ReactNitroRenderer"
 let generated = "nitrogen/generated"
 let nitroDependencies: [Target.Dependency] = [
   .product(name: "NitroModules", package: "nitro-core"),
-  .product(name: "Yoga", package: "react-nitro-yoga"),
+  .product(name: "Starlight", package: "react-nitro-starlight"),
 ]
 let cxxSettings: [CXXSetting] = [
   .define("DEBUG", .when(configuration: .debug)),
@@ -28,7 +28,7 @@ let package = Package(
   ],
   dependencies: [
     .package(path: "../nitro-core"),
-    .package(path: "../react-nitro-yoga"),
+    .package(path: "../react-nitro-starlight"),
   ],
   targets: [
     .target(

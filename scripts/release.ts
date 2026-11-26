@@ -98,7 +98,7 @@ for (const item of packages) {
     case 'react-nitro-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
-    case 'react-nitro-yoga':
+    case 'react-nitro-starlight':
       // This package exposes generated declarations rather than a JavaScript entry.
       files.splice(0, 1)
       break

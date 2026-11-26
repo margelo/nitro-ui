@@ -42,12 +42,11 @@ export declare class View extends HybridObject {
    */
   readonly safeAreaInsets: EdgeInsets
 
-  /**
-   * We interact with yoga from typescript using static hermes ffi, which
-   * doesn't support complex types. This is the c-pointer to the yoga node of this view.
-   * It's a 64-bit Double with the bit pattern of a unsigned 64-bit Int (UInt64 in Swift).
-   */
-  readonly yogaNodePtr: number
+  /** Bit pattern of the native Starlight node pointer, carried in a Hermes number. */
+  readonly layoutNodePtr: number
+
+  /** Clips descendants to this view's bounds when layout.overflow is hidden. */
+  clipsToBounds: boolean
 
   /**
    * The background color as an unsigned 32-bit `0xRRGGBBAA` sRGB number.

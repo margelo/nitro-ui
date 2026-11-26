@@ -11,7 +11,7 @@ internal import UIKit
 final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   typealias AllowedChildrenType = Never
 
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let view: UIImageView
@@ -64,7 +64,6 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func afterUpdate() throws {
-    defaultAfterUpdate()
     guard needsImageUpdate else { return }
     needsImageUpdate = false
     try updateImage()

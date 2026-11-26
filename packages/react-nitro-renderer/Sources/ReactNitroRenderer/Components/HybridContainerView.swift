@@ -5,7 +5,7 @@ final class HybridContainerView: HybridContainerViewSpec {
   typealias AllowedChildrenType = any View
 
   let view = NativeContainerView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 

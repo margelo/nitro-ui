@@ -135,9 +135,18 @@ open class HybridViewSpec_cxx {
     return value
   }
 
-  public final func getYogaNodePtr() -> Double {
-    let value = __implementation.yogaNodePtr
+  public final func getLayoutNodePtr() -> Double {
+    let value = __implementation.layoutNodePtr
     return value
+  }
+
+  public final func getClipsToBounds() -> Bool {
+    let value = __implementation.clipsToBounds
+    return value
+  }
+
+  public final func setClipsToBounds(clipsToBounds: Bool) -> Void {
+    __implementation.clipsToBounds = clipsToBounds
   }
 
   public final func getBackgroundColor() -> Double? {

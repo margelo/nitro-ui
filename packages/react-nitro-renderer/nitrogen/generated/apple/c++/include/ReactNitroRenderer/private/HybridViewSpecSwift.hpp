@@ -58,7 +58,9 @@ namespace margelo::nitro::renderer {
     // Properties
     swift::Optional<::ReactNitroRenderer::HybridViewSpec_cxx> getParent();
     ::ReactNitroRenderer::EdgeInsets getSafeAreaInsets();
-    double getYogaNodePtr();
+    double getLayoutNodePtr();
+    bool getClipsToBounds();
+    void setClipsToBounds(bool clipsToBounds);
     swift::Optional<double> getBackgroundColor();
     double getOpacity();
     void setOpacity(double opacity);
