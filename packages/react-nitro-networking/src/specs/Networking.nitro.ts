@@ -10,7 +10,7 @@ export interface RequestOptions {
   method?: RequestMethod
   /** UTF-8 text or raw bytes. GET and HEAD do not accept a body. */
   body?: string | ArrayBuffer
-  /** Additional request headers. A request with headers rejects cross-origin redirects. */
+  /** Additional request headers. */
   headers?: Record<string, string>
 }
 
@@ -30,4 +30,5 @@ export interface RequestOptions {
 })
 export declare class Networking extends HybridObject {
   static fetch(url: string, options?: RequestOptions): Promise<Response>
+  static readFormDataFile(uri: string): Promise<ArrayBuffer>
 }

@@ -4,9 +4,10 @@ internal import Foundation
 final class HybridNetworking: HybridNetworkingSpec {
   static let session = URLSession(configuration: .default)
 
-  static func fetch(url: String, options: RequestOptions?) throws -> any Promise<any HybridResponseSpec> {
+  static func fetch(url: String, options: RequestOptions?) -> any Promise<any HybridResponseSpec> {
     guard let url = URL(string: url) else {
-      throw RuntimeError("Invalid URL: \"\(url)\"")
+      let error = RuntimeError("Invalid URL: \"\(url)\"")
+      return .rejected(with: error)
     }
     var request = URLRequest(url: url)
     let method = options?.method ?? .get
@@ -14,7 +15,8 @@ final class HybridNetworking: HybridNetworkingSpec {
     request.allHTTPHeaderFields = options?.headers
     if let body = options?.body {
       guard method != .get && method != .head else {
-        throw RuntimeError("GET and HEAD requests cannot have a body.")
+        let error = RuntimeError("GET and HEAD requests cannot have a body.")
+        return .rejected(with: error)
       }
       let contentType: String
       switch body {
@@ -32,11 +34,23 @@ final class HybridNetworking: HybridNetworkingSpec {
     return .async { [session, request] in
       let delegate = NetworkingTaskDelegate(request: request)
       let (bytes, response) = try await session.bytes(for: request, delegate: delegate)
-      if delegate.blockedRedirect {
-        bytes.task.cancel()
-        throw RuntimeError("Requests with headers or a body cannot follow cross-origin redirects.")
-      }
       return try HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
+    }
+  }
+
+  static func readFormDataFile(uri: String) -> any Promise<ArrayBuffer> {
+    return .parallel {
+      let url: URL
+      if uri.hasPrefix("/") {
+        url = URL(fileURLWithPath: uri)
+      } else {
+        guard let file = URL(string: uri), file.isFileURL else {
+          throw RuntimeError("Expected a file URL or an absolute path for a FormData file.")
+        }
+        url = file
+      }
+      let data = try Data(contentsOf: url)
+      return try ArrayBuffer.copy(data: data)
     }
   }
 }

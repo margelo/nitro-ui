@@ -20,7 +20,7 @@ const response = await Networking.fetch('https://example.com/api/items', {
 })
 ```
 
-Pass a method and a UTF-8 string or an `ArrayBuffer` to send a request body:
+To post JSON, pass the serialized text and set its content type.
 
 ```ts
 const body = JSON.stringify({ text: 'Hello' })
@@ -31,13 +31,20 @@ const response = await Networking.fetch('https://example.com/api/items', {
 })
 ```
 
-The method defaults to GET. GET and HEAD reject a body. Without an explicit
-Content-Type, text uses `text/plain;charset=UTF-8` and bytes use
-`application/octet-stream`.
+The supported methods are GET (default), HEAD, POST, PUT, PATCH, DELETE, and
+OPTIONS. Method names are case-insensitive. A body on GET or HEAD rejects the
+promise. Strings use UTF-8 and default to `text/plain;charset=UTF-8`.
+An `ArrayBuffer`, typed array, or `DataView` sends its byte range and defaults
+to `application/octet-stream`.
 
-The runtime's global `fetch` accepts the same options. Requests with headers
-or a body reject cross-origin redirects. Other requests follow the platform's
-redirect behavior.
+Apps can also pass `URLSearchParams`, `Blob`, or `FormData` from their web API
+polyfills. Search parameters use URL-encoded form data. A blob uses its MIME
+type. Multipart uploads set the content type with the boundary used in the body.
+
+The runtime's global `fetch` accepts the same options. Redirects are followed
+across origins. A caller-supplied `Authorization` header stays on the original
+origin and is removed once the request leaves it. A 303 after a POST sends a GET
+without the body. A 307 or 308 preserves the method and body.
 
 ## WebSockets
 

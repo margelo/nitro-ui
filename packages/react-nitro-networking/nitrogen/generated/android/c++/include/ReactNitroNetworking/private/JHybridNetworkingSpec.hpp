@@ -17,6 +17,9 @@
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroNetworking/private/JRequestOptions.hpp>
@@ -77,6 +80,7 @@ namespace margelo::nitro::networking {
   public:
     // Constructor and static members
     static jni::local_ref<JTypedPromise<jni::local_ref<JHybridResponseSpecJavaPart>>> fetch(const jni::local_ref<jni::JString>& url, const jni::local_ref<JOptional<JRequestOptions>>& options);
+    static jni::local_ref<JTypedPromise<jni::local_ref<JArrayBuffer::JavaPart>>> readFormDataFile(const jni::local_ref<jni::JString>& uri);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -30,11 +30,11 @@
 #include <ReactNitroNetworking/private/HybridNetworkingSpec_cxx-Swift.hpp>
 #include <ReactNitroNetworking/private/HybridResponseSpec_cxx-Swift.hpp>
 #include <NitroModules/Promise.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <ReactNitroNetworking/private/RequestMethod-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
-#include <NitroModules/ArrayBuffer.hpp>
 #include <ReactNitroNetworking/private/Variant_ArrayBuffer_String-Swift.hpp>
 #include <ReactNitroNetworking/private/Record_swift__String_swift__String-Swift.hpp>
 #include <ReactNitroNetworking/private/RequestOptions-Swift.hpp>

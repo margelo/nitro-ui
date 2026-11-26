@@ -12,13 +12,13 @@ namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 // Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <NitroModules/Promise.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
 namespace swift { class String; }
 // Forward declaration of `RequestMethod` to properly resolve imports.
 namespace ReactNitroNetworking { class RequestMethod; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Optional; }
 #endif
-#include <NitroModules/ArrayBuffer.hpp>
 // Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 // Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
@@ -65,10 +65,10 @@ namespace margelo::nitro::networking::swift_bridge {
   void listenRejected_Promise___ReactNitroNetworking__HybridResponseSpec_cxx(const Promise___ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___ReactNitroNetworking__HybridResponseSpec_cxx(const Promise___ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise___ReactNitroNetworking__HybridResponseSpec_cxx(const Promise___ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
   using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;
-  using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   using Promise_NitroModules__AnyJSON = Promise<NitroModules::AnyJSON>;
   Promise_NitroModules__AnyJSON create_Promise_NitroModules__AnyJSON();
   void reject_Promise_NitroModules__AnyJSON(const Promise_NitroModules__AnyJSON& promise, std::exception_ptr error);

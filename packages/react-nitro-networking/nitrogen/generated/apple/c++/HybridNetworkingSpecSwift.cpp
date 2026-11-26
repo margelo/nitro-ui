@@ -32,9 +32,20 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
+  Promise<ArrayBuffer> HybridNetworkingSpecSwift::readFormDataFile(const swift::String& uri) {
+    auto __result = withCxxResult<Promise<ArrayBuffer>>([&](void* __outResult) {
+      return ::ReactNitroNetworking::HybridNetworkingSpec_cxx::readFormDataFile(uri, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridNetworkingSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("fetch", &HybridNetworkingSpecSwift::fetch);
+      clazz.registerStaticHybridMethod("readFormDataFile", &HybridNetworkingSpecSwift::readFormDataFile);
     });
     return hybridClass;
   }

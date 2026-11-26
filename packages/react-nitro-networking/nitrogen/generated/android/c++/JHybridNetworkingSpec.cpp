@@ -11,6 +11,9 @@
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroNetworking/private/JRequestOptions.hpp>
@@ -27,9 +30,16 @@ namespace margelo::nitro::networking {
     return __result;
   }
 
+  jni::local_ref<JTypedPromise<jni::local_ref<JArrayBuffer::JavaPart>>> JHybridNetworkingSpec::readFormDataFile(const jni::local_ref<jni::JString>& uri) {
+    static const auto __method = JHybridNetworkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JArrayBuffer::JavaPart>>>(jni::alias_ref<jni::JString> /* uri */)>("readFormDataFile_cxx");
+    auto __result = __method(JHybridNetworkingSpec::JavaPart::javaClassStatic(), uri);
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridNetworkingSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("fetch", &JHybridNetworkingSpec::fetch);
+      clazz.registerStaticHybridMethod("readFormDataFile", &JHybridNetworkingSpec::readFormDataFile);
     });
     return hybridClass;
   }

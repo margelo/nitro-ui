@@ -17,7 +17,7 @@ declare global {
   /** Cancels an interval or timeout by its numeric ID. */
   var clearInterval: Timers['clearInterval']
 
-  /** Fetches a string URL with optional request headers and returns a native response. */
+  /** Fetches a string URL with an optional method, headers, and body. */
   var fetch: typeof Networking.fetch
 
   /** Schedules a callback on an upcoming display refresh. Returns a numeric request ID. */

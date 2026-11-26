@@ -1,5 +1,6 @@
-export type { RequestMethod, RequestOptions } from './specs/Networking.nitro'
-export { Networking } from './specs/Networking.nitro'
+export type { RequestMethod } from './specs/Networking.nitro'
+export type { RequestBody } from './RequestBody'
+export { Networking, type RequestOptions } from './Networking'
 export { Response } from './specs/Response.nitro'
 export { WebSocket } from './specs/WebSocket.nitro'
 export type { ResponseType } from './ResponseType'
