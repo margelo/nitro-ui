@@ -11,11 +11,8 @@ import { OneFrame } from './how-it-works'
 import { ArrowIcon, ReasonIcon } from './icons'
 import styles from './site.module.css'
 
-/**
- * The hero's line art cropped to the waves above the cheetah, so the page ends on the lines it opens with,
- * turned around into page-coloured lines on orange.
- */
-const closingArt: DitherArt = { src: '/art/cheetah-lines.jpg', top: 0.2, levels: [0.25, 0.9], ink: true, invert: true }
+/** The hero's line art cropped to the waves above the cheetah, so the page ends on the lines it opens with. */
+const closingArt: DitherArt = { src: '/art/cheetah-lines.jpg', top: 0.2, levels: [0.25, 0.9], ink: true }
 
 export function LandingPage() {
   return (
@@ -96,9 +93,9 @@ function CodeSample() {
 
 /**
  * The closing call to action; `art` swaps its picture for the playground's ideas
- * and `fade` adds a fade into the page at its top.
+ * and `fade={false}` drops the fade into the page at its top.
  */
-export function Closing({ art = closingArt, fade = false }: { art?: DitherArt; fade?: boolean }) {
+export function Closing({ art = closingArt, fade = true }: { art?: DitherArt; fade?: boolean }) {
   return (
     <section className={`${styles.band} ${styles.closing}`} id="get-started">
       <div className={`${styles.col} ${closing.col}`}>
