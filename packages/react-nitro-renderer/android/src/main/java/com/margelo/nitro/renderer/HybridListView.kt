@@ -6,6 +6,8 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import android.graphics.Color
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
@@ -20,6 +22,8 @@ class HybridListView private constructor(
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
+  private var refreshLayout: SwipeRefreshLayout? = null
+  private var refreshOffset: Int? = null
   private val adapter = CellAdapter()
   private val itemAnimator = DefaultItemAnimator()
   private val handler = createMainHandler()
@@ -69,6 +73,46 @@ class HybridListView private constructor(
   override fun setHorizontal(horizontal: Boolean) {
     val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
     layoutManager.orientation = orientation
+  }
+
+  override fun setRefreshControl(onRefresh: Callback<() -> Unit>, refreshing: Boolean, offset: Double, tint: Double?) {
+    if (horizontal) return
+    require(offset.isFinite()) { "List refresh indicator offset must be finite." }
+    val control = refreshLayout ?: attachRefreshLayout()
+    control.setOnRefreshListener { onRefresh.callSync() }
+    val density = nativeState.density
+    val top = (offset * density).roundToInt()
+    if (refreshOffset != top) {
+      val diameter = control.progressCircleDiameter
+      val target = (64 * density).roundToInt()
+      control.setProgressViewOffset(false, top - diameter, top + target - diameter)
+      refreshOffset = top
+    }
+    val indicatorColor = tint?.let(ViewState::colorToArgb) ?: Color.BLACK
+    control.setColorSchemeColors(indicatorColor)
+    if (control.isRefreshing != refreshing) control.isRefreshing = refreshing
+  }
+
+  private fun attachRefreshLayout(): SwipeRefreshLayout {
+    val control = SwipeRefreshLayout(shell.context)
+    shell.removeView(recyclerView)
+    control.addView(recyclerView)
+    shell.addView(control)
+    refreshLayout = control
+    scheduleApply()
+    return control
+  }
+
+  override fun clearRefreshControl() {
+    val control = refreshLayout ?: return
+    control.setOnRefreshListener(null)
+    control.isRefreshing = false
+    control.removeView(recyclerView)
+    shell.removeView(control)
+    shell.addView(recyclerView)
+    refreshLayout = null
+    refreshOffset = null
+    scheduleApply()
   }
 
   override fun setEstimatedItemSize(size: Double?) = Unit
@@ -161,8 +205,9 @@ class HybridListView private constructor(
       if (crossAxisChanged) adapter.notifyItemRangeChanged(0, items.size)
       val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
-      recyclerView.measure(widthSpec, heightSpec)
-      recyclerView.layout(0, 0, width, height)
+      val content = refreshLayout ?: recyclerView
+      content.measure(widthSpec, heightSpec)
+      content.layout(0, 0, width, height)
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
@@ -237,6 +282,7 @@ class HybridListView private constructor(
     if (isClosed) return
     isClosed = true
     shell.onLayoutRequested = null
+    clearRefreshControl()
     clearDataSource()
     RuntimeResources.unregister(this)
   }

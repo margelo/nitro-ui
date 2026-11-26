@@ -80,6 +80,15 @@ export function ListScreen() {
   const [horizontal, setHorizontal] = useState(false)
   const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
+  const [refreshing, setRefreshing] = useState(false)
+  const refreshRows = useCallback(() => {
+    setRefreshing(true)
+    requestAnimationFrame(() => {
+      dataSource.replaceData(items)
+      setShowFewerItems(false)
+      setRefreshing(false)
+    })
+  }, [dataSource])
   const resetSource = useCallback(() => {
     const source = createExampleDataSource()
     setDataSource(source)
@@ -199,6 +208,7 @@ export function ListScreen() {
           <List
             dataSource={dataSource}
             renderers={renderers}
+            refreshControl={horizontal ? undefined : { refreshing: refreshing, onRefresh: refreshRows }}
             horizontal={horizontal}
             showsVerticalScrollIndicator={showIndicators}
             showsHorizontalScrollIndicator={showIndicators}
