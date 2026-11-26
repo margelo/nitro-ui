@@ -6,10 +6,10 @@ import styles from './code-sample.module.css'
 
 /** Each native view the screen creates, the lines of code that create it, and its iOS and Android classes. */
 const views = [
-  { name: 'View', lines: [9, 16], native: 'UIView · ViewGroup', depth: 0 },
-  { name: 'Text', lines: [10], native: 'UILabel · TextView', depth: 1 },
-  { name: 'TextInput', lines: [11, 12, 13, 14], native: 'UITextField · EditText', depth: 1 },
-  { name: 'Text', lines: [15], native: 'UILabel · TextView', depth: 1 },
+  { name: 'View', lines: [8, 12], native: 'UIView · ViewGroup', depth: 0 },
+  { name: 'Text', lines: [9], native: 'UILabel · TextView', depth: 1 },
+  { name: 'TextInput', lines: [10], native: 'UITextField · EditText', depth: 1 },
+  { name: 'Text', lines: [11], native: 'UILabel · TextView', depth: 1 },
 ]
 
 /** The code next to the native views it becomes; pointing at a view lights the lines behind it. */

@@ -2,17 +2,16 @@ import {
   IconArrowRight,
   IconAtom,
   IconBracketsCurly,
-  IconBrightnessIncrease,
   IconCheck,
-  IconCopiesFilled,
-  IconSparkle,
+  IconClone,
+  IconStarSparkle,
 } from 'nucleo-micro-bold'
 
-// Nucleo Micro Bold icons, with the Filled variant wherever the set has one.
-// CSS sets each icon's size; the set has no moon or brand logos, so those stay drawn here.
+// Nucleo Micro Bold icons in their outline style. CSS sets each icon's size. The set has
+// no outline sun, no moon and no brand logos, so those are drawn here on its 20px grid.
 
 export function CopyIcon() {
-  return <IconCopiesFilled aria-hidden />
+  return <IconClone aria-hidden />
 }
 
 export function CheckIcon() {
@@ -20,15 +19,25 @@ export function CheckIcon() {
 }
 
 export function SunIcon() {
-  return <IconBrightnessIncrease aria-hidden />
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden>
+      <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        d="M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.17 4.17l1.06 1.06M14.77 14.77l1.06 1.06M4.17 15.83l1.06-1.06M14.77 5.23l1.06-1.06"
+      />
+    </svg>
+  )
 }
 
-/** A filled crescent on the same 20px grid as the Nucleo icons. */
 export function MoonIcon() {
   return (
     <svg viewBox="0 0 20 20" aria-hidden>
       <path
-        fill="currentColor"
+        fill="none"
         stroke="currentColor"
         strokeWidth="2"
         strokeLinejoin="round"
@@ -53,7 +62,7 @@ export function GitHubIcon() {
   )
 }
 
-/** The Why cells' icons: braces for TypeScript, an atom for React and sparkles for skills. */
+/** The Why cells' icons: braces for TypeScript, an atom for React and a sparkling star for skills. */
 export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }) {
   if (name === 'typescript') {
     return <IconBracketsCurly aria-hidden />
@@ -61,5 +70,5 @@ export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }
   if (name === 'react') {
     return <IconAtom aria-hidden />
   }
-  return <IconSparkle aria-hidden />
+  return <IconStarSparkle aria-hidden />
 }

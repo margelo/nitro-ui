@@ -76,7 +76,7 @@ function Typing() {
       <div className={`${site.col} ${styles.stack}`}>
         <CenteredHeading />
         <div className={styles.pair}>
-          <CodeCard windowDots lit={[13]} />
+          <CodeCard windowDots lit={[10]} />
           <FieldNotesPhone typing />
         </div>
       </div>
@@ -96,7 +96,7 @@ function Annotated() {
       <div className={`${site.col} ${styles.stack}`}>
         <CenteredHeading />
         <div className={styles.annotated}>
-          <CodeCard markers={{ 5: '1', 9: '2', 11: '3', 13: '4' }} />
+          <CodeCard markers={{ 5: '1', 8: '2', 10: '3', 11: '4' }} />
           <div className={styles.notes}>
             {notes.map((note) => (
               <div key={note.marker} className={styles.note}>

@@ -31,8 +31,7 @@ export const fieldNotesLines: ReactNode[] = [
     <K>import</K> <P>{'{'}</P> useState <P>{'}'}</P> <K>from</K> <S>{"'react'"}</S>
   </>,
   <>
-    <K>import</K> <P>{'{'}</P> Text<P>,</P> TextInput<P>,</P> View<P>,</P> useSafeAreaInsets <P>{'}'}</P>{' '}
-    <K>from</K> <S>{"'react-nitro-renderer'"}</S>
+    <K>import</K> <P>{'{'}</P> Text<P>,</P> TextInput<P>,</P> View <P>{'}'}</P> <K>from</K> <S>{"'react-nitro-renderer'"}</S>
   </>,
   '',
   <>
@@ -46,11 +45,6 @@ export const fieldNotesLines: ReactNode[] = [
     <S>{"''"}</S>
     <P>)</P>
   </>,
-  <>
-    {'  '}
-    <K>const</K> insets <P>=</P> <F>useSafeAreaInsets</F>
-    <P>()</P>
-  </>,
   '',
   <>
     {'  '}
@@ -59,9 +53,7 @@ export const fieldNotesLines: ReactNode[] = [
   <>
     {'    '}
     <Tag open="<" name="View" /> <A>layout</A>
-    <P>{'={{'}</P> flex<P>:</P> <N>1</N>
-    <P>,</P> paddingTop<P>:</P> insets<P>.</P>top <P>+</P> <N>24</N>
-    <P>,</P> paddingHorizontal<P>:</P> <N>20</N> <P>{'}}'}</P>
+    <P>{'={{'}</P> padding<P>:</P> <N>24</N> <P>{'}}'}</P>
     <D>{'>'}</D>
   </>,
   <>
@@ -69,9 +61,7 @@ export const fieldNotesLines: ReactNode[] = [
     <Tag open="<" name="Text" /> <A>fontSize</A>
     <P>{'={'}</P>
     <N>28</N>
-    <P>{'}'}</P> <A>fontWeight</A>
-    <P>=</P>
-    <S>{'"bold"'}</S>
+    <P>{'}'}</P>
     <D>{'>'}</D>
     Field notes
     <Tag open="</" name="Text" />
@@ -79,25 +69,11 @@ export const fieldNotesLines: ReactNode[] = [
   </>,
   <>
     {'      '}
-    <Tag open="<" name="TextInput" />
-  </>,
-  <>
-    {'        '}
-    <A>placeholder</A>
-    <P>=</P>
-    <S>{'"What did you notice?"'}</S>
-  </>,
-  <>
-    {'        '}
-    <A>onTextChanged</A>
+    <Tag open="<" name="TextInput" /> <A>onTextChanged</A>
     <P>{'={('}</P>
     change
     <P>{') =>'}</P> <F>setNote</F>
-    <P>(</P>change<P>.</P>text<P>{')}'}</P>
-  </>,
-  <>
-    {'      '}
-    <D>{'/>'}</D>
+    <P>(</P>change<P>.</P>text<P>{')}'}</P> <D>{'/>'}</D>
   </>,
   <>
     {'      '}
