@@ -52,6 +52,13 @@ endforeach()
 include("${REACT_NITRO_NETWORKING}/android/CMakeLists.txt")
 target_link_libraries(ReactNitroNavigation ReactNitroRenderer)
 
+set(SIMDUTF_SWIFT "${REACT_NITRO_CORE}/third-party/simdutf-swift")
+set(CSIMDUTF "${SIMDUTF_SWIFT}/Sources/CSimdUTF")
+add_library(ReactNitroSimdUTF STATIC "${CSIMDUTF}/SimdUTFCAPI.cpp" "${CSIMDUTF}/SimdUTFImplementation.cpp")
+target_compile_definitions(ReactNitroSimdUTF PRIVATE SIMDUTF_SWIFT_ENABLE_UTF8=1 SIMDUTF_SWIFT_ENABLE_UTF16=1)
+target_include_directories(ReactNitroSimdUTF PUBLIC "${CSIMDUTF}/include" PRIVATE "${SIMDUTF_SWIFT}/simdutf/include" "${SIMDUTF_SWIFT}/simdutf/src")
+target_link_libraries(ReactNitroCore ReactNitroSimdUTF)
+
 set(ADA_URL "${REACT_NITRO_CORE}/third-party/ada")
 target_compile_definitions(ReactNitroCore PRIVATE ADA_INCLUDE_URL_PATTERN=0)
 target_include_directories(ReactNitroCore PRIVATE "${ADA_URL}/include" "${REACT_NITRO_CORE}/Sources/ReactNitroURL/include")

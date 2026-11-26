@@ -13,3 +13,6 @@
 [submodule "packages/react-nitro-core/third-party/ada"]
 	path = packages/react-nitro-core/third-party/ada
 	url = https://github.com/ada-url/ada.git
+[submodule "packages/react-nitro-core/third-party/simdutf-swift"]
+	path = packages/react-nitro-core/third-party/simdutf-swift
+	url = https://github.com/margelo/simdutf-swift.git

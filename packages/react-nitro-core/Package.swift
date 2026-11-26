@@ -24,7 +24,8 @@ let package = Package(
     .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"])
   ],
   dependencies: [
-    .package(path: "../nitro-core")
+    .package(path: "../nitro-core"),
+    .package(url: "https://github.com/margelo/simdutf-swift.git", from: "1.1.0", traits: ["UTF8", "UTF16"])
   ],
   targets: [
     .target(
@@ -36,7 +37,7 @@ let package = Package(
     ),
     .target(
       name: "ReactNitroURL",
-      dependencies: ["AdaURL", .target(name: "\(name)Cxx")] + nitroDependencies,
+      dependencies: ["AdaURL", .product(name: "SimdUTF", package: "simdutf-swift"), .target(name: "\(name)Cxx")] + nitroDependencies,
       cxxSettings: cxxSettings + [.define("ADA_INCLUDE_URL_PATTERN", to: "0")]
     ),
     .target(

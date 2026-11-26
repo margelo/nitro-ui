@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.ArrayBuffer
 
 /**
@@ -34,19 +33,18 @@ data class EncodedImageData(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is EncodedImageData) return false
-    return Objects.deepEquals(this.buffer, other.buffer)
-      && Objects.deepEquals(this.width, other.width)
-      && Objects.deepEquals(this.height, other.height)
-      && Objects.deepEquals(this.imageFormat, other.imageFormat)
+    return this.buffer == other.buffer
+      && this.width.toBits() == other.width.toBits()
+      && this.height.toBits() == other.height.toBits()
+      && this.imageFormat == other.imageFormat
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      buffer,
-      width,
-      height,
-      imageFormat
-    ).contentDeepHashCode()
+    var result = this.buffer.hashCode()
+    result = 31 * result + this.width.hashCode()
+    result = 31 * result + this.height.hashCode()
+    result = 31 * result + this.imageFormat.hashCode()
+    return result
   }
 
   companion object {

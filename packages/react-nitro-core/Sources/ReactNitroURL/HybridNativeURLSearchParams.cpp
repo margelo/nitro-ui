@@ -1,45 +1,19 @@
+#include <CSimdUTF.h>
 #include <ReactNitroCore/HybridNativeURLSearchParams.hpp>
 
 namespace margelo::nitro::core {
 namespace {
 
-// Form decoding produces bytes. Web IDL exposes UTF-8 decoded scalar values,
-// including one replacement character for each malformed subsequence.
-std::optional<std::string> repairUTF8(std::string_view input) {
-  std::string repaired;
-  size_t copied = 0;
-  size_t cursor = 0;
-  while (cursor < input.size()) {
-    const size_t start = cursor;
-    const uint8_t lead = input[cursor++];
-    if (lead < 0x80) continue;
-    if (lead >= 0xc2 && lead <= 0xf4) {
-      size_t remaining = 1;
-      if (lead >= 0xf0) remaining = 3;
-      else if (lead >= 0xe0) remaining = 2;
-      uint8_t lower = 0x80;
-      uint8_t upper = 0xbf;
-      if (lead == 0xe0) lower = 0xa0;
-      if (lead == 0xed) upper = 0x9f;
-      if (lead == 0xf0) lower = 0x90;
-      if (lead == 0xf4) upper = 0x8f;
-      while (remaining > 0 && cursor < input.size()) {
-        const uint8_t next = input[cursor];
-        if (next < lower || next > upper) break;
-        ++cursor;
-        --remaining;
-        lower = 0x80;
-        upper = 0xbf;
-      }
-      if (remaining == 0) continue;
-    }
-    repaired.append(input.substr(copied, start - copied));
-    repaired.append("\xef\xbf\xbd");
-    copied = cursor;
-  }
-  if (copied == 0) return std::nullopt;
-  repaired.append(input.substr(copied));
-  return repaired;
+std::optional<std::string> replaceInvalidUTF8(std::string_view input) {
+  const auto length = simdutf_utf16_length_from_utf8_with_replacement(input.data(), input.size());
+  if (length.error == SIMDUTF_ERROR_SUCCESS) return std::nullopt;
+
+  std::vector<uint16_t> utf16(length.count);
+  simdutf_convert_utf8_to_utf16_with_replacement_with_result(input.data(), input.size(), utf16.data(), &length);
+  const size_t byteCount = simdutf_utf8_length_from_utf16(utf16.data(), utf16.size());
+  std::string result(byteCount, '\0');
+  simdutf_convert_valid_utf16_to_utf8(utf16.data(), utf16.size(), result.data());
+  return result;
 }
 
 } // namespace
@@ -51,8 +25,8 @@ void HybridNativeURLSearchParams::reset(const std::string& query) {
   std::optional<ada::url_search_params> repaired;
   for (auto it = _params.begin(); it != _params.end(); ++it) {
     const auto& [key, value] = *it;
-    auto decodedKey = repairUTF8(key);
-    auto decodedValue = repairUTF8(value);
+    auto decodedKey = replaceInvalidUTF8(key);
+    auto decodedValue = replaceInvalidUTF8(value);
     if (!repaired && (decodedKey || decodedValue)) {
       repaired.emplace();
       for (auto prior = _params.begin(); prior != it; ++prior) {
