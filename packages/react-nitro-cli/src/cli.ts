@@ -7,6 +7,7 @@ import { bundleApp } from './bundleApp'
 import { createModule } from './createModule'
 import { prepare } from './prepare'
 import { start } from './start'
+import { test } from './test'
 import { upgrade } from './upgrade'
 
 try {
@@ -30,6 +31,10 @@ try {
       'build-only': { type: 'boolean', default: false },
       'launch-only': { type: 'boolean', default: false },
       'no-install': { type: 'boolean', default: false },
+      'skip-build': { type: 'boolean', default: false },
+      'test-name-pattern': { type: 'string', short: 't' },
+      'test-timeout': { type: 'string' },
+      'launch-timeout': { type: 'string' },
       json: { type: 'boolean', default: false },
       complete: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
@@ -39,7 +44,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
+    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
   } else {
     switch (command) {
       case 'start':
@@ -65,6 +70,18 @@ try {
           staticFrameworkOutput: values['static-framework-output'],
           platform: values.platform,
           xcode: values.xcode,
+        })
+        break
+      case 'test':
+        await test({
+          root: root,
+          platform: values.platform,
+          device: values.device,
+          patterns: positionals.slice(1),
+          build: values['skip-build'] === false,
+          testNamePattern: values['test-name-pattern'],
+          testTimeout: values['test-timeout'],
+          launchTimeout: values['launch-timeout'],
         })
         break
       case 'module':

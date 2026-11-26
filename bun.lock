@@ -79,6 +79,7 @@
         "react-nitro-bundler": "workspace:*",
         "react-nitro-core": "workspace:*",
         "react-nitro-dev": "workspace:*",
+        "react-nitro-harness": "workspace:*",
         "react-nitro-hermes": "workspace:*",
         "react-nitro-layout": "workspace:*",
         "react-nitro-layout-starlight": "workspace:*",
@@ -135,6 +136,26 @@
       "devDependencies": {
         "@types/react": "19.3.0",
         "nitrogen": "catalog:",
+      },
+    },
+    "packages/react-nitro-harness": {
+      "name": "react-nitro-harness",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "react": "19.3.0",
+        "react-nitro-bundler": "workspace:*",
+        "react-nitro-core": "workspace:*",
+        "react-nitro-dev": "workspace:*",
+        "react-nitro-networking": "workspace:*",
+        "react-nitro-renderer": "workspace:*",
+        "react-nitro-runtime": "workspace:*",
+        "rolldown": "1.2.9",
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4.2",
+        "@types/node": "^22.20.3",
+        "@types/react": "19.3.0",
       },
     },
     "packages/react-nitro-hermes": {
@@ -474,6 +495,8 @@
     "react-nitro-ffigen": ["react-nitro-ffigen@workspace:packages/react-nitro-ffigen"],
 
     "react-nitro-glass": ["react-nitro-glass@workspace:packages/react-nitro-glass"],
+
+    "react-nitro-harness": ["react-nitro-harness@workspace:packages/react-nitro-harness"],
 
     "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
 

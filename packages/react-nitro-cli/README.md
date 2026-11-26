@@ -117,3 +117,13 @@ Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need
 Debug builds load JavaScript from the dev server started by `bun run start`, with Fast Refresh. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.
 
 Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.
+
+## Tests
+
+```sh
+bun add -d react-nitro-harness
+bunx react-nitro test --platform ios
+bunx react-nitro test --platform android -t 'Storage'
+```
+
+`react-nitro test` builds and installs the Debug app, then runs `*.harness.ts(x)` files inside it on a simulator or emulator. See [react-nitro-harness](../react-nitro-harness/README.md).
