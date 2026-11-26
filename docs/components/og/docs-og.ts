@@ -29,3 +29,6 @@ export function docsOgContent(slug: string[]): OgContent | null {
   if (page === undefined) return null
   return { section: sectionFor(slugs), title: page.data.title, description: page.data.description }
 }
+
+/** Pages with a short, a nested and a long title, so the playground tries each design on all three. */
+export const ogSamples = [['first-screen'], ['components', 'text-input'], ['navigation', 'shared-element-transitions']]
