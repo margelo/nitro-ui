@@ -1,28 +1,12 @@
-import { Networking as NativeNetworking, type RequestMethod } from './specs/Networking.nitro'
+import { Networking as NativeNetworking, RequestMethod } from './specs/Networking.nitro'
 import type { Response } from './specs/Response.nitro'
 import { normalizeRequestBody, type RequestBody } from './RequestBody'
 
 export interface RequestOptions {
-  /** One of the seven supported RequestMethod values, in any casing. Defaults to GET. */
-  method?: string
+  /** An HTTP method enum member or its uppercase name. Defaults to GET. */
+  method?: RequestMethod | keyof typeof RequestMethod
   body?: RequestBody
   headers?: Record<string, string>
-}
-
-function normalizeMethod(method: string): RequestMethod {
-  const name = method.toUpperCase()
-  switch (name) {
-    case 'GET':
-    case 'HEAD':
-    case 'POST':
-    case 'PUT':
-    case 'PATCH':
-    case 'DELETE':
-    case 'OPTIONS':
-      return name
-    default:
-      throw new TypeError(`Unsupported HTTP method: ${method}`)
-  }
 }
 
 async function readFormDataFile(uri: string): Promise<ArrayBuffer> {
@@ -42,12 +26,19 @@ export class Networking {
   static async fetch(url: string, options?: RequestOptions): Promise<Response> {
     if (options == null) return NativeNetworking.fetch(url)
 
-    const method = normalizeMethod(options.method ?? 'GET')
+    const input = options.method ?? RequestMethod.GET
+    let method: RequestMethod
+    if (typeof input === 'string') {
+      method = RequestMethod[input]
+      if (typeof method !== 'number') throw new TypeError(`Unsupported HTTP method: ${input}`)
+    } else {
+      method = input
+    }
     const body = options.body
     if (body == null) {
       return NativeNetworking.fetch(url, { method: method, headers: options.headers })
     }
-    if (method === 'GET' || method === 'HEAD') {
+    if (method === RequestMethod.GET || method === RequestMethod.HEAD) {
       throw new TypeError('GET and HEAD requests cannot have a body.')
     }
 

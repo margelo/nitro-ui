@@ -21,47 +21,31 @@ namespace margelo::nitro {
   }
 
   int32_t JSIConverter<jni::local_ref<margelo::nitro::networking::JRequestMethod>>::valueFromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
-    const auto string = value.asString(runtime).utf8(runtime);
-    switch (hashString(string)) {
-      case hashString("GET"): return 0;
-      case hashString("HEAD"): return 1;
-      case hashString("POST"): return 2;
-      case hashString("PUT"): return 3;
-      case hashString("PATCH"): return 4;
-      case hashString("DELETE"): return 5;
-      case hashString("OPTIONS"): return 6;
+    const auto integer = doubleToInt(value.asNumber());
+    switch (integer) {
+      case 0: return 0;
+      case 1: return 1;
+      case 2: return 2;
+      case 3: return 3;
+      case 4: return 4;
+      case 5: return 5;
+      case 6: return 6;
       default: [[unlikely]]
-        throw std::invalid_argument("Cannot convert \"" + string + "\" to enum RequestMethod - invalid value!");
+        throw std::invalid_argument("Cannot convert " + value.toString(runtime).utf8(runtime) + " to enum RequestMethod - invalid value!");
     }
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::networking::JRequestMethod>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::networking::JRequestMethod> value) {
-    switch (value->value()) {
-      case 0: return createJSIString<"GET">(runtime);
-      case 1: return createJSIString<"HEAD">(runtime);
-      case 2: return createJSIString<"POST">(runtime);
-      case 3: return createJSIString<"PUT">(runtime);
-      case 4: return createJSIString<"PATCH">(runtime);
-      case 5: return createJSIString<"DELETE">(runtime);
-      case 6: return createJSIString<"OPTIONS">(runtime);
-      default: [[unlikely]]
-        throw std::invalid_argument("Cannot convert RequestMethod to JS - invalid value: " + std::to_string(value->value()) + "!");
-    }
+    return jsi::Value(value->value());
   }
 
   bool JSIConverter<jni::local_ref<margelo::nitro::networking::JRequestMethod>>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    if (!value.isString()) return false;
-    const auto string = value.getString(runtime).utf8(runtime);
-    switch (hashString(string)) {
-      case hashString("GET"): return true;
-      case hashString("HEAD"): return true;
-      case hashString("POST"): return true;
-      case hashString("PUT"): return true;
-      case hashString("PATCH"): return true;
-      case hashString("DELETE"): return true;
-      case hashString("OPTIONS"): return true;
-      default: return false;
-    }
+    if (!value.isNumber()) return false;
+    const double number = value.getNumber();
+    if (!(number >= 0 && number <= 6)) return false;
+    const auto integer = static_cast<int32_t>(number);
+    if (number != integer) return false;
+    return true;
   }
 
 } // namespace margelo::nitro

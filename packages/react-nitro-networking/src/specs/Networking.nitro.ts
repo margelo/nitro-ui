@@ -3,7 +3,15 @@ import type { Response } from './Response.nitro'
 
 export * from '#nitro/Networking'
 
-export type RequestMethod = 'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS'
+export enum RequestMethod {
+  GET,
+  HEAD,
+  POST,
+  PUT,
+  PATCH,
+  DELETE,
+  OPTIONS,
+}
 
 export interface RequestOptions {
   /** HTTP method. Defaults to GET. */

@@ -23,17 +23,20 @@ const response = await Networking.fetch('https://example.com/api/items', {
 To post JSON, pass the serialized text and set its content type.
 
 ```ts
+import { Networking, RequestMethod } from 'react-nitro-networking'
+
 const body = JSON.stringify({ text: 'Hello' })
 const response = await Networking.fetch('https://example.com/api/items', {
-  method: 'POST',
+  method: RequestMethod.POST,
   headers: { 'Content-Type': 'application/json' },
   body: body,
 })
 ```
 
 The supported methods are GET (default), HEAD, POST, PUT, PATCH, DELETE, and
-OPTIONS. Method names are case-insensitive. A body on GET or HEAD rejects the
-promise. Strings use UTF-8 and default to `text/plain;charset=UTF-8`.
+OPTIONS. Both `RequestMethod.POST` and the uppercase literal `'POST'` are
+type-checked. Enum members pass directly to the native bridge as numbers.
+A body on GET or HEAD rejects the promise. Strings use UTF-8 and default to `text/plain;charset=UTF-8`.
 An `ArrayBuffer`, typed array, or `DataView` sends its byte range and defaults
 to `application/octet-stream`.
 

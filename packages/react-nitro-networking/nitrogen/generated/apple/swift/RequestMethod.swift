@@ -8,7 +8,7 @@
 
 
 /**
- * Represents the JS union `RequestMethod`.
+ * Represents the JS enum `RequestMethod`.
  */
 @_expose(Cxx)
 public enum RequestMethod: Int32, CaseIterable, Sendable, CustomStringConvertible {
