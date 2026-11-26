@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.renderer.HybridLabel
 import com.margelo.nitro.core.HybridObject
 
@@ -32,6 +33,12 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   @set:DoNotStrip
   @set:Keep
   abstract var text: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var spans: Array<LabelSpan>?
 
   @get:DoNotStrip
   @get:Keep
@@ -76,7 +83,9 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   abstract var ellipsizeMode: EllipsizeMode
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun setOnLinkPress(handler: Callback<(spanIndex: Double) -> Unit>?): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

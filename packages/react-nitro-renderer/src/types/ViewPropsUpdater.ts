@@ -1,7 +1,7 @@
 import type { ContainerView } from "../specs/ContainerView.nitro";
 import type { Label } from "../specs/Label.nitro";
 import type { ViewProps } from "../components/View";
-import type { TextProps } from "../components/Text";
+import type { TextHostProps } from "../components/Text";
 import type { ScrollView } from "../specs/ScrollView.nitro";
 import type { ScrollViewContent } from "../specs/ScrollViewContent.nitro";
 import type { ScrollViewProps } from "../components/ScrollView";
@@ -19,7 +19,7 @@ import type { ColorValue } from "../ColorValue";
 export interface ViewDefinitionMap {
   View: { view: ContainerView; props: ViewProps };
   MaskedView: { view: MaskedView; props: ViewProps<ColorValue> };
-  Text: { view: Label; props: TextProps };
+  Text: { view: Label; props: TextHostProps };
   ScrollView: { view: ScrollView; props: ScrollViewProps };
   ScrollViewContent: { view: ScrollViewContent; props: ScrollViewContentProps };
   Image: { view: ImageView; props: ImageProps };

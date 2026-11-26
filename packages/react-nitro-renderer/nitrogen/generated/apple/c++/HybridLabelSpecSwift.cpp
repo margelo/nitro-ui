@@ -26,6 +26,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setText(text);
   }
 
+  swift::Optional<swift::Array<::ReactNitroRenderer::LabelSpan>> HybridLabelSpecSwift::getSpans() {
+    return _swiftPart.getSpans();
+  }
+
+  void HybridLabelSpecSwift::setSpans(const swift::Optional<swift::Array<::ReactNitroRenderer::LabelSpan>>& spans) {
+    return _swiftPart.setSpans(spans);
+  }
+
   double HybridLabelSpecSwift::getColor() {
     return _swiftPart.getColor();
   }
@@ -84,6 +92,13 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  void HybridLabelSpecSwift::setOnLinkPress(const swift::Optional<Callback<void(double)>>& handler) {
+    auto __result = _swiftPart.setOnLinkPress(handler);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridLabelSpec_cxx HybridLabelSpecSwift::constructor() {
@@ -97,6 +112,7 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("text", &HybridLabelSpecSwift::getText, &HybridLabelSpecSwift::setText);
+      clazz.registerHybridProperty("spans", &HybridLabelSpecSwift::getSpans, &HybridLabelSpecSwift::setSpans);
       clazz.registerHybridProperty("color", &HybridLabelSpecSwift::getColor, &HybridLabelSpecSwift::setColor);
       clazz.registerHybridProperty("fontSize", &HybridLabelSpecSwift::getFontSize, &HybridLabelSpecSwift::setFontSize);
       clazz.registerHybridProperty("fontWeight", &HybridLabelSpecSwift::getFontWeight, &HybridLabelSpecSwift::setFontWeight);
@@ -104,6 +120,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("lineHeight", &HybridLabelSpecSwift::getLineHeight, &HybridLabelSpecSwift::setLineHeight);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);
+      clazz.registerHybridMethod("setOnLinkPress", &HybridLabelSpecSwift::setOnLinkPress);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;

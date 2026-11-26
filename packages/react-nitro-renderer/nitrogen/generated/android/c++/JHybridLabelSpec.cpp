@@ -10,10 +10,15 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroRenderer/private/JLabelSpan.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -30,6 +35,7 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridLabelSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("text", &JHybridLabelSpec::getText, &JHybridLabelSpec::setText);
+      clazz.registerHybridProperty("spans", &JHybridLabelSpec::getSpans, &JHybridLabelSpec::setSpans);
       clazz.registerHybridProperty("color", &JHybridLabelSpec::getColor, &JHybridLabelSpec::setColor);
       clazz.registerHybridProperty("fontSize", &JHybridLabelSpec::getFontSize, &JHybridLabelSpec::setFontSize);
       clazz.registerHybridProperty("fontWeight", &JHybridLabelSpec::getFontWeight, &JHybridLabelSpec::setFontWeight);
@@ -37,6 +43,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("lineHeight", &JHybridLabelSpec::getLineHeight, &JHybridLabelSpec::setLineHeight);
       clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
+      clazz.registerHybridMethod("setOnLinkPress", &JHybridLabelSpec::setOnLinkPress);
       clazz.registerHybridConstructor(&JHybridLabelSpec::constructor);
     });
     return hybridClass;
@@ -84,6 +91,15 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setText(const jni::local_ref<JOptional<jni::JString>>& text) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* text */)>("setText");
     __method(_javaPart, CxxPart::getClass(), text);
+  }
+  jni::local_ref<JOptional<jni::JArrayClass<JLabelSpan>>> JHybridLabelSpec::getSpans() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayClass<JLabelSpan>>>()>("getSpans");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setSpans(const jni::local_ref<JOptional<jni::JArrayClass<JLabelSpan>>>& spans) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JArrayClass<JLabelSpan>>> /* spans */)>("setSpans");
+    __method(_javaPart, CxxPart::getClass(), spans);
   }
   jdouble JHybridLabelSpec::getColor() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getColor");
@@ -150,6 +166,9 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
-
+  void JHybridLabelSpec::setOnLinkPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>>& handler) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>> /* handler */)>("setOnLinkPress");
+    __method(_javaPart, CxxPart::getClass(), handler);
+  }
 
 } // namespace margelo::nitro::renderer

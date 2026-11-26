@@ -14,6 +14,7 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
 
   // Properties
   var text: String? { get set }
+  var spans: [LabelSpan]? { get set }
   var color: Double { get set }
   var fontSize: Double { get set }
   var fontWeight: FontWeight { get set }
@@ -23,7 +24,7 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
   var ellipsizeMode: EllipsizeMode { get set }
 
   // Methods
-
+  func setOnLinkPress(handler: (any Callback<(/* spanIndex */ Double), Void>)?) throws -> Void
 
   // Static Properties
 

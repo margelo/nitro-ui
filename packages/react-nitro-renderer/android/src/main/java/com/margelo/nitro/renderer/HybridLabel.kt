@@ -1,8 +1,19 @@
 package com.margelo.nitro.renderer
 
+import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
 import android.text.TextUtils
+import android.text.method.LinkMovementMethod
+import android.text.style.ForegroundColorSpan
+import android.text.style.UnderlineSpan
+import android.text.style.URLSpan
+import android.view.View
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callOnUI
 import android.util.TypedValue
 import android.widget.TextView
 
@@ -128,13 +139,78 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     }
   }
 
-  override var text: String?
-    get() = label.text?.toString()
+  private var onLinkPress: Callback<(Double) -> Unit>? = null
+
+  override fun setOnLinkPress(handler: Callback<(Double) -> Unit>?) {
+    onLinkPress = handler
+  }
+
+  override var text: String? = null
     set(value) {
-      if (label.text?.toString() == value) return
-      label.text = value
+      if (field == value) return
+      field = value
+      if (spans == null) label.text = value
       nativeState.yogaNode.markDirty()
     }
+
+  override var spans: Array<LabelSpan>? = null
+    set(value) {
+      field = value
+      if (value == null) {
+        label.movementMethod = null
+        label.text = text
+      } else {
+        updateSpans(value)
+      }
+      nativeState.yogaNode.markDirty()
+    }
+
+  private fun updateSpans(parts: Array<LabelSpan>) {
+    val result = SpannableStringBuilder()
+    var interactive = false
+    for ((index, part) in parts.withIndex()) {
+      if (part.text.isEmpty()) continue
+      val start = result.length
+      result.append(part.text)
+      val end = result.length
+      val flags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+      val href = part.href
+      val color = part.color?.let(ViewState::colorToArgb)
+      if (href != null) {
+        val uri = Uri.parse(href)
+        require(uri.isAbsolute) { "Text span href must be an absolute URL." }
+        interactive = true
+        val link = object : URLSpan(href) {
+          override fun onClick(widget: View) {
+            val handler = onLinkPress
+            if (handler == null) {
+              super.onClick(widget)
+            } else {
+              val spanIndex = index.toDouble()
+              handler.callOnUI(spanIndex)
+            }
+          }
+
+          override fun updateDrawState(paint: TextPaint) {
+            if (color != null) paint.color = color
+            paint.isUnderlineText = part.underline == true
+          }
+        }
+        result.setSpan(link, start, end, flags)
+      } else {
+        if (color != null) {
+          val foreground = ForegroundColorSpan(color)
+          result.setSpan(foreground, start, end, flags)
+        }
+        if (part.underline == true) {
+          val decoration = UnderlineSpan()
+          result.setSpan(decoration, start, end, flags)
+        }
+      }
+    }
+    label.movementMethod = if (interactive) LinkMovementMethod.getInstance() else null
+    label.text = result
+  }
 
   companion object : HybridLabelSpec.Companion {
     override fun constructor(): HybridLabel {

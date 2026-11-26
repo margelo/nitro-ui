@@ -98,6 +98,8 @@ namespace ReactNitroRenderer { class ResizeMode; }
 namespace ReactNitroRenderer { class ImageDecodeSize; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
+// Forward declaration of `LabelSpan` to properly resolve imports.
+namespace ReactNitroRenderer { class LabelSpan; }
 // Forward declaration of `FontWeight` to properly resolve imports.
 namespace ReactNitroRenderer { class FontWeight; }
 // Forward declaration of `EllipsizeMode` to properly resolve imports.
@@ -388,6 +390,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_Label_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_& value);
+  using Callback_void_double = Callback<void(double)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridListViewSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridListViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridListViewSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridListViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_& value) {

@@ -65,15 +65,13 @@ final class HybridLabel: HybridLabelSpec {
   
   private var needsTextUpdate = true
 
-  var text: String? {
-    get { view.text }
-    set {
-      guard view.text != newValue else { return }
-      view.text = newValue
-      needsTextUpdate = true
-      YGNodeMarkDirty(yogaNode.ref)
-    }
+  var text: String? { didSet { needsTextUpdate = true } }
+  var spans: [LabelSpan]? { didSet { needsTextUpdate = true } }
+
+  func setOnLinkPress(handler: (any Callback<Double, Void>)?) {
+    view.linkHandler = handler
   }
+
   var color: Double = 0x000000ff { didSet { needsTextUpdate = true } }
   var fontSize: Double = 17 { didSet { needsTextUpdate = true } }
   var fontWeight: FontWeight = .regular { didSet { needsTextUpdate = true } }
@@ -109,7 +107,8 @@ final class HybridLabel: HybridLabelSpec {
     }
     let textColor = UIColor(rgba: rgba)
     let paragraph = NSMutableParagraphStyle()
-    paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
+    let truncation: NSLineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
+    paragraph.lineBreakMode = spans != nil ? .byWordWrapping : truncation
     if let lineHeight {
       paragraph.minimumLineHeight = lineHeight
       paragraph.maximumLineHeight = lineHeight
@@ -119,13 +118,39 @@ final class HybridLabel: HybridLabelSpec {
       .foregroundColor: textColor,
       .paragraphStyle: paragraph,
     ]
-    let content = text ?? ""
-    let attributedText = NSAttributedString(string: content, attributes: attributes)
     view.font = resolvedFont
     view.textColor = textColor
     view.numberOfLines = lines
-    view.lineBreakMode = paragraph.lineBreakMode
-    view.attributedText = attributedText
+    view.lineBreakMode = truncation
+    if let spans {
+      let result = NSMutableAttributedString(string: "")
+      for (index, span) in spans.enumerated() {
+        var spanAttributes = attributes
+        if let color = span.color {
+          guard let rgba = UInt32(exactly: color) else {
+            throw RuntimeError("Text span color must be an integer in 0xRRGGBBAA format.")
+          }
+          spanAttributes[.foregroundColor] = UIColor(rgba: rgba)
+        }
+        if let href = span.href {
+          guard let url = URL(string: href), url.scheme != nil else {
+            throw RuntimeError("Text span href must be an absolute URL.")
+          }
+          spanAttributes[.link] = url
+          spanAttributes[.nitroLinkSpanIndex] = index
+        }
+        if span.underline == true {
+          spanAttributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
+        }
+        let part = NSAttributedString(string: span.text, attributes: spanAttributes)
+        result.append(part)
+      }
+      view.showAttributedParagraph(result)
+    } else {
+      let content = text ?? ""
+      let string = NSAttributedString(string: content, attributes: attributes)
+      view.showPlainText(string)
+    }
     YGNodeMarkDirty(yogaNode.ref)
     needsTextUpdate = false
   }

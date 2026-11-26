@@ -39,3 +39,10 @@ public func __nitro_ReactNitroRenderer_metadata_Callback_void___ReactNitroRender
   // Imported C++ records' metadata is always complete (MetadataState::Complete).
   return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void___ReactNitroRenderer__HybridTapGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }
+
+/// Exported copy of `$sSo7margeloO5nitroO0039CallbackCDoubleVoid_kiFBgaBoaFagChHsicgVMa`, the type metadata accessor of `margelo.nitro.Callback<((CDouble) -> Void)>`.
+@_silgen_name("nitro_ReactNitroRenderer_metadata_Callback_void_double")
+public func __nitro_ReactNitroRenderer_metadata_Callback_void_double(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+  // Imported C++ records' metadata is always complete (MetadataState::Complete).
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void_double.self as Any.Type, to: UnsafeRawPointer.self), 0)
+}

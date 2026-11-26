@@ -8,6 +8,16 @@ export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold'
 /** Line-limit truncation modes accepted by {@linkcode Label.ellipsizeMode}. */
 export type EllipsizeMode = 'tail' | 'clip'
 
+/** One contiguous range in the label's attributed text. */
+export interface LabelSpan {
+  text: string
+  /** Optional foreground color in 0xRRGGBBAA format. */
+  color?: number
+  /** An absolute link destination. */
+  href?: string
+  underline?: boolean
+}
+
 @Android({
   language: 'kotlin',
   implementation: { className: 'HybridLabel' },
@@ -22,6 +32,9 @@ export declare class Label extends View {
   public constructor()
 
   text?: string
+  spans?: LabelSpan[]
+  /** Overrides the system action for links in spans. Clear when the owner unmounts. */
+  setOnLinkPress(handler: ((spanIndex: number) => void) | undefined): void
   /** Text color as 0xRRGGBBAA. Defaults to opaque black. */
   color: number
   /** Positive text size, in points on iOS and scaled pixels on Android. Defaults to 17. */

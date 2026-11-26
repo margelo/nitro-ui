@@ -1,9 +1,17 @@
 import { useCallback, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, View } from 'react-nitro-renderer'
+import { RichText, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, View } from 'react-nitro-renderer'
 import abel from './assets/fonts/Abel-Regular.ttf'
 
 const preview = 'A custom font gives the same text a different voice.'
 const longText = 'The quick brown fox jumps over the lazy dog. This sentence continues beyond the available space.'
+
+const documentation = [
+  { text: 'Read the ' },
+  { text: 'renderer documentation', href: 'https://github.com/margelo/react-nitro/tree/main/packages/react-nitro-renderer', color: 0x254ecaff },
+  { text: ' or browse the ' },
+  { text: 'example app', href: 'https://github.com/margelo/react-nitro/tree/main/apps', color: 0x254ecaff },
+  { text: '.' },
+]
 
 export function TypographyScreen() {
   const [customFont, setCustomFont] = useState(true)
@@ -59,6 +67,7 @@ export function TypographyScreen() {
         <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
           {longText}
         </Text>
+        <RichText spans={documentation} font={font} fontSize={20} layout={{ marginTop: 16 }} />
       </ScrollViewContent>
     </ScrollView>
   )

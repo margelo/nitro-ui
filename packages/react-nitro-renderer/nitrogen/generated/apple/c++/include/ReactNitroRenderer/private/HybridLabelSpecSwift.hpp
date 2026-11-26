@@ -58,6 +58,8 @@ namespace margelo::nitro::renderer {
     // Properties
     swift::Optional<swift::String> getText();
     void setText(const swift::Optional<swift::String>& text);
+    swift::Optional<swift::Array<::ReactNitroRenderer::LabelSpan>> getSpans();
+    void setSpans(const swift::Optional<swift::Array<::ReactNitroRenderer::LabelSpan>>& spans);
     double getColor();
     void setColor(double color);
     double getFontSize();
@@ -73,6 +75,7 @@ namespace margelo::nitro::renderer {
     ::ReactNitroRenderer::EllipsizeMode getEllipsizeMode();
     void setEllipsizeMode(::ReactNitroRenderer::EllipsizeMode ellipsizeMode);
     // Methods
+    void setOnLinkPress(const swift::Optional<Callback<void(double)>>& handler);
     // Constructor
     static ::ReactNitroRenderer::HybridLabelSpec_cxx constructor();
 

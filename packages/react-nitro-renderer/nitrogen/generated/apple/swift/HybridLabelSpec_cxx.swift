@@ -142,6 +142,15 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.text = text
   }
 
+  public final func getSpans() -> [LabelSpan]? {
+    let value = __implementation.spans
+    return value
+  }
+
+  public final func setSpans(spans: [LabelSpan]?) -> Void {
+    __implementation.spans = spans
+  }
+
   public final func getColor() -> Double {
     let value = __implementation.color
     return value
@@ -206,6 +215,15 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
   }
 
   // Methods
+
+  public final func setOnLinkPress(handler: (margelo.nitro.renderer.swift_bridge.Callback_void_double)?) -> bridge.Result_void {
+    do {
+      try __implementation.setOnLinkPress(handler: handler.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   // Constructor
 

@@ -16,10 +16,15 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroRenderer/private/JLabelSpan.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -73,6 +78,8 @@ namespace margelo::nitro::renderer {
     // Properties
     jni::local_ref<JOptional<jni::JString>> getText();
     void setText(const jni::local_ref<JOptional<jni::JString>>& text);
+    jni::local_ref<JOptional<jni::JArrayClass<JLabelSpan>>> getSpans();
+    void setSpans(const jni::local_ref<JOptional<jni::JArrayClass<JLabelSpan>>>& spans);
     jdouble getColor();
     void setColor(jdouble color);
     jdouble getFontSize();
@@ -90,7 +97,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-
+    void setOnLinkPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>>& handler);
 
   public:
     // Constructor and static members
