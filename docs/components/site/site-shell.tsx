@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Logo } from './logo'
-import { repositoryUrl, SiteHeader } from './site-header'
+import { repositoryUrl } from './site-config'
+import { SiteHeader } from './site-header'
 import styles from './site.module.css'
 
 /**

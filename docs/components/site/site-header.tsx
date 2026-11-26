@@ -5,10 +5,9 @@ import { useEffect, useState } from 'react'
 import hover from './button-hover.module.css'
 import { GitHubIcon } from './icons'
 import { Logo } from './logo'
+import { repositoryUrl } from './site-config'
 import styles from './site.module.css'
 import { ThemeToggle } from './theme-toggle'
-
-export const repositoryUrl = 'https://github.com/margelo/react-nitro'
 
 /**
  * The sticky header. Its rule meets the column's rules at the top of the page,
