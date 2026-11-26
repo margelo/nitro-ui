@@ -47,7 +47,7 @@ export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacem
         <svg className={styles.slantLines} aria-hidden>
           <rect
             width="100%"
-            height={heroStyle === 'fade' ? '56%' : '100%'}
+            height="100%"
             fill={heroStyle === 'dark' ? 'url(#slant-light)' : 'url(#slant)'}
           />
         </svg>
