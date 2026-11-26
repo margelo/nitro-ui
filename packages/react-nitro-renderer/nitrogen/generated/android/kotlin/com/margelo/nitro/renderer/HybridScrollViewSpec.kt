@@ -27,7 +27,11 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridScrollViewSpec: HybridViewSpec() {
   // Properties
-
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var dismissKeyboardOnUnhandledTap: Boolean
 
   // Methods
 

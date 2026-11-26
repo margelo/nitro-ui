@@ -13,7 +13,7 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
   init() throws
 
   // Properties
-
+  var dismissKeyboardOnUnhandledTap: Bool { get set }
 
   // Methods
 

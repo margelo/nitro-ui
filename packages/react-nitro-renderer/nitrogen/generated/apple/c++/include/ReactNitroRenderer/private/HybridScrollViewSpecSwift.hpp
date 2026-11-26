@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    bool getDismissKeyboardOnUnhandledTap();
+    void setDismissKeyboardOnUnhandledTap(bool dismissKeyboardOnUnhandledTap);
     // Methods
     // Constructor
     static ::ReactNitroRenderer::HybridScrollViewSpec_cxx constructor();

@@ -15,4 +15,7 @@ export * from '#nitro/ScrollView'
 })
 export declare class ScrollView extends View {
   public constructor()
+
+  /** Dismiss the keyboard when the user taps unused space in this scroll view. Defaults to false. */
+  dismissKeyboardOnUnhandledTap: boolean
 }

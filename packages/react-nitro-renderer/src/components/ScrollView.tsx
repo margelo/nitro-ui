@@ -5,12 +5,20 @@ import { registerView } from "../ViewRegistry";
 import type { ViewProps } from "./View";
 import type { ColorValue } from "../ColorValue";
 
-export interface ScrollViewProps extends ViewProps<ColorValue> {}
+export interface ScrollViewProps extends ViewProps<ColorValue> {
+  /** A tap on an editor or a button keeps its normal behavior. Defaults to leaving the keyboard open. */
+  keyboardShouldPersistTaps?: 'always' | 'handled';
+}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",
   () => new ScrollViewHybrid(),
-  { ...viewPropsSetters },
+  {
+    ...viewPropsSetters,
+    keyboardShouldPersistTaps(view, policy) {
+      view.dismissKeyboardOnUnhandledTap = policy === 'handled';
+    },
+  },
 );
 
 const defaultLayout: YogaStyleProps = {

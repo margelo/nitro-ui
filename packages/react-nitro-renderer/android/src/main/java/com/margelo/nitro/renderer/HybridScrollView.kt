@@ -1,10 +1,19 @@
 package com.margelo.nitro.renderer
 
-class HybridScrollView private constructor(override val nativeState: ViewState) :
+class HybridScrollView private constructor(
+  private val scrollView: NitroScrollView,
+  override val nativeState: ViewState,
+) :
   HybridScrollViewSpec(), NativeView, ViewOperations by nativeState {
   init {
     nativeState.bind(this)
   }
+
+  override var dismissKeyboardOnUnhandledTap: Boolean
+    get() = scrollView.dismissKeyboardOnUnhandledTap
+    set(value) {
+      scrollView.dismissKeyboardOnUnhandledTap = value
+    }
 
   override fun appendChild(child: HybridViewSpec) {
     require(child is HybridScrollViewContent) { "ScrollView only accepts ScrollViewContent." }
@@ -21,7 +30,7 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
       val view = NitroScrollView(AndroidHost.context)
       view.clipToPadding = false
       val state = ViewState(view)
-      return HybridScrollView(state)
+      return HybridScrollView(view, state)
     }
   }
 }

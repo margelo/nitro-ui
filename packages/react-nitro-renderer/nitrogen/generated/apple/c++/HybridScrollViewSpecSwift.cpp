@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  bool HybridScrollViewSpecSwift::getDismissKeyboardOnUnhandledTap() {
+    return _swiftPart.getDismissKeyboardOnUnhandledTap();
+  }
+
+  void HybridScrollViewSpecSwift::setDismissKeyboardOnUnhandledTap(bool dismissKeyboardOnUnhandledTap) {
+    return _swiftPart.setDismissKeyboardOnUnhandledTap(dismissKeyboardOnUnhandledTap);
+  }
+
   // Methods
 
   // Constructor
@@ -32,6 +40,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("dismissKeyboardOnUnhandledTap", &HybridScrollViewSpecSwift::getDismissKeyboardOnUnhandledTap, &HybridScrollViewSpecSwift::setDismissKeyboardOnUnhandledTap);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });
     return hybridClass;

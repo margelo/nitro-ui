@@ -6,6 +6,8 @@
 ///
 
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -21,6 +23,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridScrollViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("dismissKeyboardOnUnhandledTap", &JHybridScrollViewSpec::getDismissKeyboardOnUnhandledTap, &JHybridScrollViewSpec::setDismissKeyboardOnUnhandledTap);
       clazz.registerHybridConstructor(&JHybridScrollViewSpec::constructor);
     });
     return hybridClass;
@@ -60,7 +63,15 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
-
+  jboolean JHybridScrollViewSpec::getDismissKeyboardOnUnhandledTap() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getDismissKeyboardOnUnhandledTap");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setDismissKeyboardOnUnhandledTap(jboolean dismissKeyboardOnUnhandledTap) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* dismissKeyboardOnUnhandledTap */)>("setDismissKeyboardOnUnhandledTap");
+    __method(_javaPart, CxxPart::getClass(), dismissKeyboardOnUnhandledTap);
+  }
 
   // Methods
 

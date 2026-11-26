@@ -133,6 +133,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getDismissKeyboardOnUnhandledTap() -> Bool {
+    let value = __implementation.dismissKeyboardOnUnhandledTap
+    return value
+  }
+
+  public final func setDismissKeyboardOnUnhandledTap(dismissKeyboardOnUnhandledTap: Bool) -> Void {
+    __implementation.dismissKeyboardOnUnhandledTap = dismissKeyboardOnUnhandledTap
+  }
+
   // Methods
 
   // Constructor

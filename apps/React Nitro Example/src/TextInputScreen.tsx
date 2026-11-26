@@ -18,7 +18,7 @@ export function TextInputScreen() {
 
   return (
     <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
-      <ScrollView>
+      <ScrollView keyboardShouldPersistTaps="handled">
         <ScrollViewContent layout={{ padding: 16 }}>
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
             <Text
