@@ -13,7 +13,7 @@
     "fumadocs-ui": "16.14.0",
     "next": "16.2.12",
     "nucleo-micro-bold": "^1.2.1",
-    "nucleo-ui-fill-12": "^1.5.1",
+    "nucleo-ui-fill-duo-18": "^1.5.1",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
@@ -29,6 +29,7 @@
   },
   "trustedDependencies": [
     "nucleo-micro-bold",
-    "nucleo-ui-fill-12"
+    "nucleo-ui-fill-12",
+    "nucleo-ui-fill-duo-18"
   ]
 }
