@@ -148,7 +148,7 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   if (changed & Field.Overflow) {
     const overflow = next.overflow ?? 'visible'
     nitroLayout.NLSetOverflow(node, overflows[overflow])
-    view.clipsToBounds = overflow === 'hidden'
+    view.clipsToBounds = overflow !== 'visible'
   }
   if (changed & Field.Width) nitroLayout.NLSetWidth(node, next.width ?? Number.NaN)
   if (changed & Field.Height) nitroLayout.NLSetHeight(node, next.height ?? Number.NaN)

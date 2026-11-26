@@ -57,9 +57,15 @@ void NLSetWidth(NLNodeRef node, float points) {
   const auto length = pointsOrAuto(points);
   set<&Style::SetWidth>(*node, length);
 }
+void NLNode::updateHeight() {
+  const auto* container = static_cast<NLNode*>(ParentLayoutObject());
+  const bool fitsContent = std::isnan(height) && container != nullptr && container->scrolls;
+  const auto length = fitsContent ? sl::NLength::MakeMaxContentNLength() : pointsOrAuto(height);
+  set<&Style::SetHeight>(*this, length);
+}
 void NLSetHeight(NLNodeRef node, float points) {
-  const auto length = pointsOrAuto(points);
-  set<&Style::SetHeight>(*node, length);
+  node->height = points;
+  node->updateHeight();
 }
 void NLSetAspectRatio(NLNodeRef node, float ratio) {
   const bool reset = std::isnan(ratio);
@@ -118,8 +124,15 @@ void NLSetHidden(NLNodeRef node, bool hidden) {
   const auto display = hidden ? sl::DisplayType::kNone : sl::DisplayType::kFlex;
   set<&Style::SetDisplay>(*node, display);
 }
-// Lynx 4.1 computes flex layout independently of its native view clipping.
-void NLSetOverflow(NLNodeRef, NLOverflow) {}
+// Starlight caps an auto height at the parent's, so the children of a scroll container size to their content instead.
+void NLSetOverflow(NLNodeRef node, NLOverflow overflow) {
+  const bool scrolls = overflow == NLOverflowScroll;
+  if (node->scrolls == scrolls)
+    return;
+  node->scrolls = scrolls;
+  for (auto* child = node->FirstChild(); child; child = child->Next())
+    static_cast<NLNode*>(child)->updateHeight();
+}
 
 void NLSetInset(NLNodeRef node, NLEdge edge, float points) {
   const auto length = pointsOrAuto(points);

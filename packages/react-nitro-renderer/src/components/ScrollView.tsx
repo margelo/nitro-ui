@@ -15,7 +15,7 @@ const ScrollViewHostComponent = registerView(
 const defaultLayout: LayoutStyleProps = {
   // w/o this the scroll view view would equal content size, which would prevent it from scrolling
   flex: 1,
-  overflow: "hidden",
+  overflow: "scroll",
 };
 export function ScrollView({layout, ...props}: ScrollViewProps) {
   return (

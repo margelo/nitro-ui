@@ -152,6 +152,7 @@ void NLAppendChild(NLNodeRef parent, NLNodeRef child) {
     NLRemoveChild(previous, child);
   parent->AppendChild(child);
   parent->MarkDirty();
+  child->updateHeight();
 }
 
 void NLInsertBefore(NLNodeRef parent, NLNodeRef child, NLNodeRef before) {
@@ -165,6 +166,7 @@ void NLInsertBefore(NLNodeRef parent, NLNodeRef child, NLNodeRef before) {
     NLRemoveChild(previous, child);
   parent->InsertChildBefore(child, before);
   parent->MarkDirty();
+  child->updateHeight();
 }
 
 void NLRemoveChild(NLNodeRef parent, NLNodeRef child) {
@@ -173,6 +175,7 @@ void NLRemoveChild(NLNodeRef parent, NLNodeRef child) {
   parent->RemoveChild(child);
   parent->MarkDirty();
   child->MarkDirty();
+  child->updateHeight();
 }
 
 void NLSolve(NLNodeRef root, float width, float height) {

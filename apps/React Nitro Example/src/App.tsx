@@ -180,7 +180,7 @@ function HomeScreen() {
       <ScrollView layout={{ flex: 1 }}>
         <ScrollViewContent
           layout={{
-            flex: 1,
+            flexGrow: 1,
           }}
         >
           <Item text="Images" onTap={() => navigation.push('Images')} />

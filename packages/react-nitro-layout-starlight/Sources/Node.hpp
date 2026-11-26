@@ -2,6 +2,7 @@
 
 #include "core/renderer/starlight/layout/layout_object.h"
 #include <NitroLayout/Layout.h>
+#include <cmath>
 
 namespace sl = lynx::starlight;
 
@@ -14,8 +15,11 @@ struct NLNode final : sl::LayoutObject {
       MarkHasNewLayout();
     }
   }
+  void updateHeight();
 
   sl::LayoutComputedStyle style;
+  float height = NAN;
+  bool scrolls = false;
   NLMeasureCallback measure = nullptr;
   void* measureContext = nullptr;
   NLFrameCallback applyFrame = nullptr;
