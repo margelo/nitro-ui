@@ -29,6 +29,12 @@ export interface ListProps<Types> extends Omit<ViewProps<ColorValue>, 'children'
    * Changing its identity resets the scroll position and cell state.
    */
   dataSource: ListDataSource<Types>
+  /**
+   * Aligns this row with the leading content edge, within the list's scroll range.
+   * May arrive in a later snapshot. Dragging releases the anchor. Changing its
+   * type or key requests a new anchor; removing the prop cancels the request.
+   */
+  anchorItem?: Pick<ListItem<Types>, 'type' | 'key'>
   /** Renders each item type using its corresponding payload type. */
   renderers: ListRenderers<Types>
   /**
@@ -87,7 +93,7 @@ export function List<Types>(props: ListProps<Types>) {
 }
 
 function ListInstance<Types>(props: ListProps<Types>) {
-  const { dataSource, renderers, horizontal = false, layout, ...viewProps } = props
+  const { dataSource, renderers, anchorItem, horizontal = false, layout, ...viewProps } = props
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a React Nitro root.')
@@ -213,6 +219,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
     <>
       <ListHost
         {...viewProps}
+        anchorItem={anchorItem}
         ref={attachList}
         horizontal={horizontal}
         layout={{ flex: 1, overflow: 'hidden', ...layout }}

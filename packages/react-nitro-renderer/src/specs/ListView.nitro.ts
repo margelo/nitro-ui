@@ -29,6 +29,9 @@ export declare class ListView extends View {
 
   setEstimatedItemSize(size: number | undefined): void
 
+  /** Aligns the snapshot identifier with the leading edge until the user drags. */
+  setAnchorItemId(id: string | undefined): void
+
   /** Sets scrollable space inside the list in points. Each edge must be finite and non-negative. */
   setContentPadding(padding: EdgeInsets): void
 

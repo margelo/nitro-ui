@@ -25,6 +25,8 @@ class HybridListView private constructor(
   private val handler = createMainHandler()
   private var cellRenderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>? = null
   private var items = emptyList<CellItem>()
+  private var anchorId: String? = null
+  private var anchorPosition = RecyclerView.NO_POSITION
   private var pendingSnapshot: PendingSnapshot? = null
   private var snapshotCompletion: Callback<() -> Unit>? = null
   private var snapshotGeneration = 0L
@@ -45,6 +47,13 @@ class HybridListView private constructor(
     nativeState.bind(this)
     RuntimeResources.register(this)
     recyclerView.layoutManager = layoutManager
+    recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+      override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+        if (newState == RecyclerView.SCROLL_STATE_IDLE) return
+        anchorId = null
+        anchorPosition = RecyclerView.NO_POSITION
+      }
+    })
     recyclerView.clipToPadding = false
     recyclerView.isVerticalScrollBarEnabled = true
     recyclerView.isHorizontalScrollBarEnabled = true
@@ -72,6 +81,35 @@ class HybridListView private constructor(
   }
 
   override fun setEstimatedItemSize(size: Double?) = Unit
+
+  override fun setAnchorItemId(id: String?) {
+    anchorId = id
+    updateAnchorPosition()
+    scheduleApply()
+  }
+
+  private fun updateAnchorPosition() {
+    val id = anchorId
+    anchorPosition = if (id == null) RecyclerView.NO_POSITION else items.indexOfFirst { it.descriptor.id == id }
+  }
+
+  private fun positionAnchor() {
+    if (anchorPosition == RecyclerView.NO_POSITION) return
+    val cell = layoutManager.findViewByPosition(anchorPosition)
+    if (cell != null) {
+      val distance = when {
+        !horizontal -> layoutManager.getDecoratedTop(cell) - recyclerView.paddingTop
+        recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL ->
+          layoutManager.getDecoratedRight(cell) - (recyclerView.width - recyclerView.paddingRight)
+        else -> layoutManager.getDecoratedLeft(cell) - recyclerView.paddingLeft
+      }
+      if (distance == 0) return
+      val direction = if (distance > 0) 1 else -1
+      val canScroll = if (horizontal) recyclerView.canScrollHorizontally(direction) else recyclerView.canScrollVertically(direction)
+      if (!canScroll) return
+    }
+    layoutManager.scrollToPositionWithOffset(anchorPosition, 0)
+  }
 
   override fun setContentPadding(padding: EdgeInsets) {
     val validTop = padding.top.isFinite() && padding.top >= 0
@@ -104,6 +142,8 @@ class HybridListView private constructor(
     pendingSnapshot = null
     snapshotCompletion = null
     cellRenderer = null
+    anchorId = null
+    anchorPosition = RecyclerView.NO_POSITION
     needsClearDataSource = true
     scheduleApply()
   }
@@ -159,6 +199,7 @@ class HybridListView private constructor(
       if (snapshot != null) applySnapshotUpdate(snapshot)
       val generation = snapshotGeneration
       if (crossAxisChanged) adapter.notifyItemRangeChanged(0, items.size)
+      if (width > 0 && height > 0) positionAnchor()
       val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
       recyclerView.measure(widthSpec, heightSpec)
@@ -221,6 +262,7 @@ class HybridListView private constructor(
       recyclerView.itemAnimator = null
     }
     items = next
+    updateAnchorPosition()
     cellRenderer = snapshot.renderer
     snapshotCompletion = snapshot.onApplied
     difference.dispatchUpdatesTo(adapter)

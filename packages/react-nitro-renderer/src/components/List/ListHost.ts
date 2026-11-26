@@ -4,9 +4,11 @@ import { viewPropsSetters } from '../../ViewPropSetters'
 import { registerView } from '../../ViewRegistry'
 import type { ViewProps } from '../View'
 import type { ColorValue } from '../../ColorValue'
+import { listItemId } from './ListDataSource'
 
 export type ListHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
   horizontal: boolean
+  anchorItem?: { type: string; key: string }
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
@@ -19,6 +21,11 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  anchorItem(list, value, previous) {
+    if (value?.type === previous?.type && value?.key === previous?.key) return
+    const id = value === undefined ? undefined : listItemId(value.type, value.key)
+    list.setAnchorItemId(id)
+  },
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0
     const right = value?.right ?? 0

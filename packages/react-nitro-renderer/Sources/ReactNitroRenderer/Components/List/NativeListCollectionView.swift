@@ -5,6 +5,7 @@ internal import UIKit
 final class NativeListCollectionView: UICollectionView {
   private let flowLayout: UICollectionViewFlowLayout
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
+  private var anchorId: String?
   private var snapshot: NativeListSnapshot?
   // UIKit can request outgoing identifiers until an animated snapshot finishes.
   private var itemsById: [String: ListItemDescriptor] = [:]
@@ -27,6 +28,7 @@ final class NativeListCollectionView: UICollectionView {
     super.init(frame: .zero, collectionViewLayout: layout)
     backgroundColor = .clear
     contentInsetAdjustmentBehavior = .never
+    panGestureRecognizer.addTarget(self, action: #selector(releaseAnchorOnDrag))
     diffableDataSource = UICollectionViewDiffableDataSource<Int, String>(collectionView: self) { [weak self] _, indexPath, itemId in
       return self?.makeCell(at: indexPath, itemId: itemId)
     }
@@ -44,7 +46,51 @@ final class NativeListCollectionView: UICollectionView {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
 
+  func setAnchorItemId(_ id: String?) {
+    anchorId = id
+    setNeedsLayout()
+  }
+
+  @objc private func releaseAnchorOnDrag() {
+    if panGestureRecognizer.state == .began {
+      anchorId = nil
+    }
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard let anchorId, bounds.width > 0, bounds.height > 0,
+          let indexPath = diffableDataSource.indexPath(for: anchorId),
+          let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return }
+    let insets = flowLayout.sectionInset
+    let extent: CGFloat
+    let desired: CGFloat
+    if isHorizontal {
+      extent = contentSize.width - bounds.width
+      if effectiveUserInterfaceLayoutDirection == .rightToLeft {
+        desired = attributes.frame.maxX + insets.right - bounds.width
+      } else {
+        desired = attributes.frame.minX - insets.left
+      }
+    } else {
+      extent = contentSize.height - bounds.height
+      desired = attributes.frame.minY - insets.top
+    }
+    let maximum = max(0, extent)
+    let nonnegative = max(0, desired)
+    let offset = min(maximum, nonnegative)
+    let previous = isHorizontal ? contentOffset.x : contentOffset.y
+    let difference = abs(offset - previous)
+    guard difference >= 1 / traitCollection.displayScale else { return }
+    if isHorizontal {
+      contentOffset.x = offset
+    } else {
+      contentOffset.y = offset
+    }
+  }
+
   func disconnectRenderer() {
+    anchorId = nil
     applyGeneration += 1
     cellRenderer = nil
     onApplied = nil

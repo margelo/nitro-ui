@@ -10,6 +10,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JEdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
@@ -19,8 +21,6 @@
 #include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <memory>
 
@@ -40,6 +40,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
       clazz.registerHybridMethod("setEstimatedItemSize", &JHybridListViewSpec::setEstimatedItemSize);
+      clazz.registerHybridMethod("setAnchorItemId", &JHybridListViewSpec::setAnchorItemId);
       clazz.registerHybridMethod("setContentPadding", &JHybridListViewSpec::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &JHybridListViewSpec::clearDataSource);
@@ -109,6 +110,10 @@ namespace margelo::nitro::renderer {
   void JHybridListViewSpec::setEstimatedItemSize(const jni::local_ref<JOptional<jni::JDouble>>& size) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* size */)>("setEstimatedItemSize");
     __method(_javaPart, CxxPart::getClass(), size);
+  }
+  void JHybridListViewSpec::setAnchorItemId(const jni::local_ref<JOptional<jni::JString>>& id) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* id */)>("setAnchorItemId");
+    __method(_javaPart, CxxPart::getClass(), id);
   }
   void JHybridListViewSpec::setContentPadding(const jni::local_ref<JEdgeInsets>& padding) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEdgeInsets> /* padding */)>("setContentPadding");

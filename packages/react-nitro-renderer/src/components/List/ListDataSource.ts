@@ -17,6 +17,11 @@ export type ListItem<
   }
 }[Key]
 
+export function listItemId(type: string, key: string): string {
+  const identity = [type, key]
+  return JSON.stringify(identity)
+}
+
 /** Content comparisons used by {@linkcode createListDataSource}. */
 export interface ListDataSourceConfig<Types> {
   /**
@@ -233,8 +238,7 @@ export class ListDataSource<Types> {
         throw new RangeError('ListDataSource item dimensions must be finite, non-negative points.')
       }
     }
-    const identity = [item.type, item.key]
-    return JSON.stringify(identity)
+    return listItemId(item.type, item.key)
   }
 
   private validateUniqueIdentity(id: string, replacedIndex?: number): void {

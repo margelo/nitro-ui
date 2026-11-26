@@ -38,6 +38,10 @@ final class HybridListView: HybridListViewSpec {
     view.collectionView.setHorizontal(horizontal)
   }
 
+  func setAnchorItemId(id: String?) throws {
+    view.collectionView.setAnchorItemId(id)
+  }
+
   func setEstimatedItemSize(size: Double?) throws {
     let estimate = size ?? Self.defaultEstimatedItemSize
     guard estimatedItemSize != estimate else { return }
