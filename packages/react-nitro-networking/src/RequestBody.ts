@@ -1,3 +1,5 @@
+import type { FormDataPart } from './specs/Networking.nitro'
+
 interface RequestBlob {
   readonly type: string
   readonly size: number
@@ -11,14 +13,14 @@ interface RequestFile extends RequestBlob {
 
 interface RequestFormData {
   append(name: string, value: string): void
-  forEach(callback: (value: string | RequestFile, name: string) => void): void
+  forEach(callback: (value: string | RequestFile | FileReference, name: string) => void): void
 }
 
-interface FileReference {
-  uri: string
+type FileReference = ({ uri: string, fileUri?: string } | { uri?: string, fileUri: string }) & {
   name?: string
   fileName?: string
   type?: string
+  mimeType?: string
 }
 
 type NativeFormPart = { fieldName?: string } & ({ string: string } | FileReference)
@@ -38,10 +40,8 @@ export type RequestBody = string | ArrayBuffer | ArrayBufferView | RequestBlob |
 export interface NormalizedRequestBody {
   body?: string | ArrayBuffer
   contentType?: string
-  multipart?: true
+  bodyFormData?: FormDataPart[]
 }
-
-type ReadFile = (uri: string) => Promise<ArrayBuffer>
 
 declare class FileReader {
   readonly result: ArrayBuffer | string | null
@@ -49,11 +49,6 @@ declare class FileReader {
   onload: (() => void) | null
   onerror: (() => void) | null
   readAsArrayBuffer(blob: RequestBlob): void
-}
-
-// The bundled Hermes runtime installs the standard TextEncoder extension.
-declare class TextEncoder {
-  encode(text: string): Uint8Array<ArrayBuffer>
 }
 
 function readBlob(blob: RequestBlob): Promise<ArrayBuffer> {
@@ -83,72 +78,56 @@ function escapeParameter(value: string): string {
   })
 }
 
-function randomBoundaryToken(): string {
-  const random = Math.random()
-  const token = random.toString(36)
-  return token.slice(2)
-}
+function normalizeFormData(form: RequestFormData | NativeFormData): NormalizedRequestBody | Promise<NormalizedRequestBody> {
+  const parts: FormDataPart[] = []
+  const blobs: { part: FormDataPart, blob: RequestBlob }[] = []
+  function append(value: string | RequestFile | FileReference, field: string): void {
+    const normalized = normalizeLines(field)
+    const name = escapeParameter(normalized)
+    if (typeof value === 'string') {
+      const text = normalizeLines(value)
+      parts.push({ name: name, value: text })
+      return
+    }
 
-async function encodeFormData(form: RequestFormData | NativeFormData, readFile: ReadFile): Promise<NormalizedRequestBody> {
-  const parts: { name: string, value: string | RequestFile | FileReference }[] = []
+    const type = 'mimeType' in value ? value.type ?? value.mimeType : value.type
+    const mimeType = type || 'application/octet-stream'
+    if (/[^\x20-\x7e]/.test(mimeType)) throw new TypeError('Invalid multipart file content type.')
+    if ('uri' in value || 'fileUri' in value) {
+      const fileUri = value.uri ?? value.fileUri
+      const filename = value.fileName ?? value.name ?? 'file'
+      const escaped = escapeParameter(filename)
+      parts.push({ name: name, fileName: escaped, mimeType: mimeType, fileUri: fileUri })
+    } else {
+      const filename = value.name ?? 'blob'
+      const escaped = escapeParameter(filename)
+      const part: FormDataPart = { name: name, fileName: escaped, mimeType: mimeType }
+      parts.push(part)
+      blobs.push({ part: part, blob: value })
+    }
+  }
+
   if ('getParts' in form) {
     for (const part of form.getParts()) {
       // React Native includes fieldName at runtime but omits it from its FormDataPart declaration.
       if (typeof part.fieldName !== 'string') throw new TypeError('Missing multipart field name.')
       const value = 'string' in part ? part.string : part
-      parts.push({ name: part.fieldName, value: value })
+      append(value, part.fieldName)
     }
   } else {
-    form.forEach((value, name) => {
-      parts.push({ name: name, value: value })
-    })
+    form.forEach(append)
   }
 
-  const first = randomBoundaryToken()
-  const second = randomBoundaryToken()
-  const boundary = `----ReactNitroFormBoundary${first}${second}`
-  const chunks: Uint8Array[] = []
-  const encoder = new TextEncoder()
-  for (const { name, value } of parts) {
-    const field = normalizeLines(name)
-    const escaped = escapeParameter(field)
-    const header = `--${boundary}\r\nContent-Disposition: form-data; name="${escaped}"`
-    if (typeof value === 'string') {
-      const text = normalizeLines(value)
-      const bytes = encoder.encode(`${header}\r\n\r\n${text}\r\n`)
-      chunks.push(bytes)
-    } else {
-      let filename: string
-      let buffer: ArrayBuffer
-      if ('uri' in value) {
-        filename = value.fileName ?? value.name ?? 'file'
-        buffer = await readFile(value.uri)
-      } else {
-        filename = value.name ?? 'blob'
-        buffer = await readBlob(value)
-      }
-      const escapedFilename = escapeParameter(filename)
-      const mimeType = value.type || 'application/octet-stream'
-      if (/[^\x20-\x7e]/.test(mimeType)) throw new TypeError('Invalid multipart file content type.')
-      const heading = encoder.encode(`${header}; filename="${escapedFilename}"\r\nContent-Type: ${mimeType}\r\n\r\n`)
-      const bytes = new Uint8Array(buffer)
-      const newline = encoder.encode('\r\n')
-      chunks.push(heading, bytes, newline)
-    }
-  }
-  const ending = encoder.encode(`--${boundary}--\r\n`)
-  chunks.push(ending)
-  const length = chunks.reduce((total, chunk) => total + chunk.byteLength, 0)
-  const result = new Uint8Array(length)
-  let offset = 0
-  for (const chunk of chunks) {
-    result.set(chunk, offset)
-    offset += chunk.byteLength
-  }
-  return { body: result.buffer, contentType: `multipart/form-data; boundary=${boundary}`, multipart: true }
+  const result = { bodyFormData: parts }
+  if (blobs.length === 0) return result
+  const reads = blobs.map(async ({ part, blob }) => {
+    part.bytes = await readBlob(blob)
+  })
+  const complete = Promise.all(reads)
+  return complete.then(() => result)
 }
 
-export function normalizeRequestBody(body: RequestBody, readFile: ReadFile): NormalizedRequestBody | Promise<NormalizedRequestBody> {
+export function normalizeRequestBody(body: RequestBody): NormalizedRequestBody | Promise<NormalizedRequestBody> {
   if (body == null) return {}
   if (typeof body === 'string' || body instanceof ArrayBuffer) return { body: body }
   if (ArrayBuffer.isView(body)) {
@@ -162,7 +141,7 @@ export function normalizeRequestBody(body: RequestBody, readFile: ReadFile): Nor
     const text = body.toString()
     return { body: text, contentType: 'application/x-www-form-urlencoded;charset=UTF-8' }
   }
-  if ('getParts' in body || ('forEach' in body && 'append' in body)) return encodeFormData(body, readFile)
+  if ('getParts' in body || ('forEach' in body && 'append' in body)) return normalizeFormData(body)
   if ('slice' in body && 'size' in body && 'type' in body) {
     const contentType = body.type || 'application/octet-stream'
     const bytes = readBlob(body)

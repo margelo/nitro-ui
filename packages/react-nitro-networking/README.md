@@ -42,7 +42,9 @@ to `application/octet-stream`.
 
 Apps can also pass `URLSearchParams`, `Blob`, or `FormData` from their web API
 polyfills. Search parameters use URL-encoded form data. A blob uses its MIME
-type. Multipart uploads set the content type with the boundary used in the body.
+type. For multipart uploads, Swift and Kotlin assemble the body and set its
+content type. React Native form parts can reference files by URI. The native
+transport reads those files directly.
 
 The runtime's global `fetch` accepts the same options. Redirects are followed
 across origins. A caller-supplied `Authorization` header stays on the original

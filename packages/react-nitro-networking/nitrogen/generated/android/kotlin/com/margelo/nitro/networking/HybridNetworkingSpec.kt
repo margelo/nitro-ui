@@ -12,7 +12,6 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
-import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.networking.HybridNetworking
 import com.margelo.nitro.core.HybridObject
 
@@ -64,8 +63,6 @@ abstract class HybridNetworkingSpec: HybridObject() {
 
     // Static Methods
     fun fetch(url: String, options: RequestOptions?): Promise<HybridResponseSpec>
-
-    fun readFormDataFile(uri: String): Promise<ArrayBuffer>
   }
 
   protected companion object Bridge {
@@ -80,13 +77,6 @@ abstract class HybridNetworkingSpec: HybridObject() {
     @Keep
     private fun fetch_cxx(url: String, options: RequestOptions?): Promise<HybridResponseSpec> {
       return HybridNetworking.fetch(url, options)
-    }
-
-    @JvmStatic
-    @DoNotStrip
-    @Keep
-    private fun readFormDataFile_cxx(uri: String): Promise<ArrayBuffer> {
-      return HybridNetworking.readFormDataFile(uri)
     }
   }
 }

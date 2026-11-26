@@ -26,6 +26,9 @@ data class RequestOptions(
   val body: Variant_ArrayBuffer_String?,
   @DoNotStrip
   @Keep
+  val bodyFormData: Array<FormDataPart>?,
+  @DoNotStrip
+  @Keep
   val headers: Map<String, String>?
 ) {
   override fun equals(other: Any?): Boolean {
@@ -33,6 +36,7 @@ data class RequestOptions(
     if (other !is RequestOptions) return false
     return Objects.deepEquals(this.method, other.method)
       && Objects.deepEquals(this.body, other.body)
+      && Objects.deepEquals(this.bodyFormData, other.bodyFormData)
       && Objects.deepEquals(this.headers, other.headers)
   }
 
@@ -40,6 +44,7 @@ data class RequestOptions(
     return arrayOf<Any?>(
       method,
       body,
+      bodyFormData,
       headers
     ).contentDeepHashCode()
   }
@@ -52,8 +57,8 @@ data class RequestOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(method: RequestMethod?, body: Variant_ArrayBuffer_String?, headers: Map<String, String>?): RequestOptions {
-      return RequestOptions(method, body, headers)
+    private fun fromCpp(method: RequestMethod?, body: Variant_ArrayBuffer_String?, bodyFormData: Array<FormDataPart>?, headers: Map<String, String>?): RequestOptions {
+      return RequestOptions(method, body, bodyFormData, headers)
     }
   }
 }
