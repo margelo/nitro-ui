@@ -34,7 +34,7 @@
     },
     "packages/bundler": {
       "name": "react-nitro-bundler",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "launch-editor": "^2.14.1",
         "oxc-walker": "^1.1.1",
@@ -59,7 +59,7 @@
     },
     "packages/create-react-nitro": {
       "name": "create-react-nitro",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "bin": {
         "create-react-nitro": "./src/cli.ts",
       },
@@ -73,7 +73,7 @@
     },
     "packages/react-nitro-cli": {
       "name": "react-nitro-cli",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "bin": {
         "react-nitro": "./src/cli.ts",
       },
@@ -99,7 +99,7 @@
     },
     "packages/react-nitro-core": {
       "name": "react-nitro-core",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -109,7 +109,7 @@
     },
     "packages/react-nitro-dev": {
       "name": "react-nitro-dev",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -120,7 +120,7 @@
     },
     "packages/react-nitro-ffigen": {
       "name": "react-nitro-ffigen",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "react-nitro-hermes": "workspace:*",
         "typescript": "7.0.2",
@@ -131,7 +131,7 @@
     },
     "packages/react-nitro-glass": {
       "name": "react-nitro-glass",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "nitro-core": "catalog:",
         "react": "19.3.0",
@@ -144,7 +144,7 @@
     },
     "packages/react-nitro-harness": {
       "name": "react-nitro-harness",
-      "version": "0.0.1-alpha.10",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "react": "19.3.0",
         "react-nitro-bundler": "workspace:*",
@@ -164,14 +164,14 @@
     },
     "packages/react-nitro-hermes": {
       "name": "react-nitro-hermes",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "devDependencies": {
         "@types/bun": "^1.4.2",
       },
     },
     "packages/react-nitro-layout": {
       "name": "react-nitro-layout",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "devDependencies": {
         "@types/bun": "^1.4.2",
         "react-nitro-ffigen": "workspace:*",
@@ -180,21 +180,21 @@
     },
     "packages/react-nitro-layout-starlight": {
       "name": "react-nitro-layout-starlight",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "react-nitro-layout": "workspace:*",
       },
     },
     "packages/react-nitro-layout-yoga": {
       "name": "react-nitro-layout-yoga",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "react-nitro-layout": "workspace:*",
       },
     },
     "packages/react-nitro-mmkv": {
       "name": "react-nitro-mmkv",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -204,7 +204,7 @@
     },
     "packages/react-nitro-navigation": {
       "name": "react-nitro-navigation",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "@react-navigation/core": "7.24.0",
         "@react-navigation/routers": "7.6.5",
@@ -221,7 +221,7 @@
     },
     "packages/react-nitro-networking": {
       "name": "react-nitro-networking",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "event-target-shim": "5.0.1",
         "nitro-core": "catalog:",
@@ -233,7 +233,7 @@
     },
     "packages/react-nitro-renderer": {
       "name": "react-nitro-renderer",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "@types/react-reconciler": "0.34.1",
         "nitro-core": "catalog:",
@@ -249,7 +249,7 @@
     },
     "packages/react-nitro-runtime": {
       "name": "react-nitro-runtime",
-      "version": "0.0.1-alpha.16",
+      "version": "0.0.1-alpha.17",
       "dependencies": {
         "nitro-core": "catalog:",
         "react-nitro-core": "workspace:*",
@@ -594,8 +594,42 @@
 
     "cliui/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
+    "react-nitro-harness/rolldown": ["rolldown@1.2.9", "", { "dependencies": { "@oxc-project/types": "=0.150.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.2.9", "@rolldown/binding-android-arm64": "1.2.9", "@rolldown/binding-darwin-arm64": "1.2.9", "@rolldown/binding-darwin-x64": "1.2.9", "@rolldown/binding-freebsd-x64": "1.2.9", "@rolldown/binding-linux-arm-gnueabihf": "1.2.9", "@rolldown/binding-linux-arm64-gnu": "1.2.9", "@rolldown/binding-linux-arm64-musl": "1.2.9", "@rolldown/binding-linux-ppc64-gnu": "1.2.9", "@rolldown/binding-linux-s390x-gnu": "1.2.9", "@rolldown/binding-linux-x64-gnu": "1.2.9", "@rolldown/binding-linux-x64-musl": "1.2.9", "@rolldown/binding-openharmony-arm64": "1.2.9", "@rolldown/binding-win32-arm64-msvc": "1.2.9", "@rolldown/binding-win32-x64-msvc": "1.2.9" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-hx/Pv0N1haXRb11qkfnK5MXB/iqr7i0yjWQqmO9uHqZpBgQSqzc8UsSnEpalsh+j1I8qQ2CkXAkJC8Br3dKSlg=="],
+
     "wrap-ansi/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
     "bun-types/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
+
+    "react-nitro-harness/rolldown/@oxc-project/types": ["@oxc-project/types@0.150.0", "", {}, "sha512-rDS5/31E9HfPl/CIzGrn0DOlvBbXFseQ5URJ9sYMfstbKLD/c6Gm9vmRzRGDdAXyOIL4zmO37lc9RIwYqVruZw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-android-arm-eabi": ["@rolldown/binding-android-arm-eabi@1.2.9", "", { "os": "android", "cpu": "arm" }, "sha512-tNISae1QEf/vkb3xkRcjV5SEdzPE97We5IVaa2Z8jSszQPZ8U60B/YCYpw4QI7VidYsBtKavczXf+DyDs9WGxw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-android-arm64": ["@rolldown/binding-android-arm64@1.2.9", "", { "os": "android", "cpu": "arm64" }, "sha512-YC8YsI30o606GTZi0VyzYlsDKFP8W61i/QzayHDkLbNEz/IShqAmTa+hsJRj13xTHA0H+6fk4b2UmGn+Q/cMlg=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-darwin-arm64": ["@rolldown/binding-darwin-arm64@1.2.9", "", { "os": "darwin", "cpu": "arm64" }, "sha512-IwhlH3qK5urrY8hZiEgGkHKEFN901p/p2bjxCxJlr4GyNnF7wYpUvK+Y43uaRYuC4hpfjzbR3SJC3arX1jGvmw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-darwin-x64": ["@rolldown/binding-darwin-x64@1.2.9", "", { "os": "darwin", "cpu": "x64" }, "sha512-XxpJfVzFh+jilRxIXUqcfYAYcunIc/XEzIizsOL1fcJee5Sf7H3mH8WlLmfHfluz5amqR88QQo9izKtmMlavAw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-freebsd-x64": ["@rolldown/binding-freebsd-x64@1.2.9", "", { "os": "freebsd", "cpu": "x64" }, "sha512-kSfvhmgeWyfkbT3p/1s5vSgboogoah2zkm9fX2zjg2hHxSV7T4KhMWRUUaRk4OXNqoD3QAUeRqLcs1aZOK4U1g=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-arm-gnueabihf": ["@rolldown/binding-linux-arm-gnueabihf@1.2.9", "", { "os": "linux", "cpu": "arm" }, "sha512-1RVzG17pxqbTfYLC352JlLt6kKLG+6Hr30n8DlIJqsnV5luUDd2Qdx9Ayw1Cabfyb1K9k0jXEZ7evxkRoT+uiw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-arm64-gnu": ["@rolldown/binding-linux-arm64-gnu@1.2.9", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-BXqPvZ2drqVD+/Z8UpKwcs4Mp7grM+eGFku4CAEKrEtcbAsUpzREphK1sogCRZGreVPiMkiiBtw0n3TPteuqvw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-arm64-musl": ["@rolldown/binding-linux-arm64-musl@1.2.9", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-11vWvo8YDwLzukt27J3aYDWU+gg2P7J+ZOmiJ0hkF5BXZDW7pVya7r40MXDy6ya0i9KamoENSVKIugvJNgFXIA=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-ppc64-gnu": ["@rolldown/binding-linux-ppc64-gnu@1.2.9", "", { "os": "linux", "cpu": "ppc64", "libc": "glibc" }, "sha512-a1tijMkdwsIARtc0F39ApURROkf3NwqinI6TOiSSWCTR7dT96dffNvMUtDHnq64wKNTIZOIlzKrFvvFUznJiyw=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-s390x-gnu": ["@rolldown/binding-linux-s390x-gnu@1.2.9", "", { "os": "linux", "cpu": "s390x", "libc": "glibc" }, "sha512-x6SQNdAvv4c3hWqTMaWuawzMX9myaCs/yEmlGsxJzkdClnHW7FbrjQuSiRDhuSYzEYoEMhsaJy9qHG/XNemJPQ=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-x64-gnu": ["@rolldown/binding-linux-x64-gnu@1.2.9", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-9s0AZ8BFK5/n7B/TBoa2yJE3gI3KURrbXcPBlsAsvjU4VeJKgE90y1YtNxyEUIcHPQkg6/yfF3qihUrcM/Kf0Q=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-linux-x64-musl": ["@rolldown/binding-linux-x64-musl@1.2.9", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-P7VWAmV+WdJluH7ovnRGoiv2i8To7GAZ+kGzfGup635cyL7SyYl3lSUaA3Gp5THf0n/Co5EyEqb2zbqq+nMOHQ=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-openharmony-arm64": ["@rolldown/binding-openharmony-arm64@1.2.9", "", { "os": "none", "cpu": "arm64" }, "sha512-1qixtsE4BK8h+yS3BfmZ09UhA7O/N4IACva6YBr7EBvCJraByTuRcgOTaiA62Tm0vey3UcKXLOaoGHtYmNGEVg=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-win32-arm64-msvc": ["@rolldown/binding-win32-arm64-msvc@1.2.9", "", { "os": "win32", "cpu": "arm64" }, "sha512-ok8IQjcEPs1AKZfuEUznVBrJw+gK4soq+bx8b1X2XoMqVClarc1q5JDmVtWXY1xfr6ZuHTAsPXHTgTrqKTZeww=="],
+
+    "react-nitro-harness/rolldown/@rolldown/binding-win32-x64-msvc": ["@rolldown/binding-win32-x64-msvc@1.2.9", "", { "os": "win32", "cpu": "x64" }, "sha512-Ip2mXoU0hM0boq3Rf+ekuT653OROSo6aSYcPT1VHE4q52KvyxgFkQgrgb/IEsxOuvQ2fZZbs8khJAyCEPM24/g=="],
   }
 }
