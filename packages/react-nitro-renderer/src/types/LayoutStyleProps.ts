@@ -34,7 +34,13 @@ export interface LayoutStyleProps {
     | "baseline";
   width?: number;
   height?: number;
+  minWidth?: number;
+  maxWidth?: number;
+  minHeight?: number;
+  maxHeight?: number;
   margin?: "auto" | number;
+  marginHorizontal?: "auto" | number;
+  marginVertical?: "auto" | number;
   marginTop?: "auto" | number;
   marginBottom?: "auto" | number;
   marginLeft?: "auto" | number;

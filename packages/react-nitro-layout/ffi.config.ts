@@ -43,5 +43,9 @@ export default {
     'NLSetPadding',
     'NLSetBorder',
     'NLSetHidden',
+    'NLSetMinWidth',
+    'NLSetMaxWidth',
+    'NLSetMinHeight',
+    'NLSetMaxHeight',
   ],
 } satisfies TargetConfig;

@@ -13,9 +13,16 @@ sl::NLength gapLength(float points) {
 }
 
 template <auto setter, typename T>
-void set(NLNode& node, const T& value) {
-  if ((node.style.*setter)(value, false))
+void set(NLNode& node, const T& value, bool reset = false) {
+  if ((node.style.*setter)(value, reset))
     node.MarkDirty();
+}
+
+template <auto setter>
+void setSizeBound(NLNode& node, float points) {
+  const bool reset = !std::isfinite(points);
+  const auto length = sl::NLength::MakeUnitNLength(points);
+  set<setter>(node, length, reset);
 }
 
 using Style = sl::LayoutComputedStyle;
@@ -53,6 +60,18 @@ void NLSetWidth(NLNodeRef node, float points) {
 void NLSetHeight(NLNodeRef node, float points) {
   const auto length = pointsOrAuto(points);
   set<&Style::SetHeight>(*node, length);
+}
+void NLSetMinWidth(NLNodeRef node, float points) {
+  setSizeBound<&Style::SetMinWidth>(*node, points);
+}
+void NLSetMaxWidth(NLNodeRef node, float points) {
+  setSizeBound<&Style::SetMaxWidth>(*node, points);
+}
+void NLSetMinHeight(NLNodeRef node, float points) {
+  setSizeBound<&Style::SetMinHeight>(*node, points);
+}
+void NLSetMaxHeight(NLNodeRef node, float points) {
+  setSizeBound<&Style::SetMaxHeight>(*node, points);
 }
 void NLSetFlexGrow(NLNodeRef node, float value) {
   set<&Style::SetFlexGrow>(*node, value);

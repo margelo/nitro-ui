@@ -76,6 +76,11 @@ void NLApplyLayout(NLNodeRef root);
 // Dimensions, flex basis, insets and margins take NaN for auto.
 void NLSetWidth(NLNodeRef node, float points);
 void NLSetHeight(NLNodeRef node, float points);
+// NaN clears a minimum or maximum size constraint.
+void NLSetMinWidth(NLNodeRef node, float points);
+void NLSetMaxWidth(NLNodeRef node, float points);
+void NLSetMinHeight(NLNodeRef node, float points);
+void NLSetMaxHeight(NLNodeRef node, float points);
 void NLSetFlexGrow(NLNodeRef node, float value);
 void NLSetFlexShrink(NLNodeRef node, float value);
 void NLSetFlexBasis(NLNodeRef node, float points);

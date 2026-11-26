@@ -230,6 +230,22 @@ void NLSetHeight(NLNodeRef node, float points) {
     YGNodeStyleSetHeight(&node->yoga, points);
 }
 
+void NLSetMinWidth(NLNodeRef node, float points) {
+  YGNodeStyleSetMinWidth(&node->yoga, points);
+}
+
+void NLSetMaxWidth(NLNodeRef node, float points) {
+  YGNodeStyleSetMaxWidth(&node->yoga, points);
+}
+
+void NLSetMinHeight(NLNodeRef node, float points) {
+  YGNodeStyleSetMinHeight(&node->yoga, points);
+}
+
+void NLSetMaxHeight(NLNodeRef node, float points) {
+  YGNodeStyleSetMaxHeight(&node->yoga, points);
+}
+
 void NLSetFlexGrow(NLNodeRef node, float value) {
   YGNodeStyleSetFlexGrow(&node->yoga, value);
 }

@@ -73,10 +73,18 @@ const enum Field {
   Wrap = 1 << 24,
   RowGap = 1 << 25,
   ColumnGap = 1 << 26,
+  MinWidth = 1 << 27,
+  MaxWidth = 1 << 28,
+  MinHeight = 1 << 29,
+  MaxHeight = 1 << 30,
 }
 const fields: Record<keyof LayoutStyleProps, number> = {
   width: Field.Width,
   height: Field.Height,
+  minWidth: Field.MinWidth,
+  maxWidth: Field.MaxWidth,
+  minHeight: Field.MinHeight,
+  maxHeight: Field.MaxHeight,
   flex: Field.Grow | Field.Shrink | Field.Basis,
   flexGrow: Field.Grow,
   flexShrink: Field.Shrink,
@@ -97,6 +105,8 @@ const fields: Record<keyof LayoutStyleProps, number> = {
   marginRight: Field.MarginRight,
   marginTop: Field.MarginTop,
   marginBottom: Field.MarginBottom,
+  marginHorizontal: Field.MarginLeft | Field.MarginRight,
+  marginVertical: Field.MarginTop | Field.MarginBottom,
   margin: Field.MarginLeft | Field.MarginRight | Field.MarginTop | Field.MarginBottom,
   paddingLeft: Field.PaddingLeft,
   paddingRight: Field.PaddingRight,
@@ -140,6 +150,10 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   }
   if (changed & Field.Width) nitroLayout.NLSetWidth(node, next.width ?? Number.NaN)
   if (changed & Field.Height) nitroLayout.NLSetHeight(node, next.height ?? Number.NaN)
+  if (changed & Field.MinWidth) nitroLayout.NLSetMinWidth(node, next.minWidth ?? Number.NaN)
+  if (changed & Field.MaxWidth) nitroLayout.NLSetMaxWidth(node, next.maxWidth ?? Number.NaN)
+  if (changed & Field.MinHeight) nitroLayout.NLSetMinHeight(node, next.minHeight ?? Number.NaN)
+  if (changed & Field.MaxHeight) nitroLayout.NLSetMaxHeight(node, next.maxHeight ?? Number.NaN)
 
   const flex = next.flex ?? 0
   if (changed & Field.Grow) {
@@ -216,19 +230,19 @@ function applyEdges(node: NLNodeRef, next: LayoutStyleProps, changed: number) {
     nitroLayout.NLSetInset(node, nitroLayout.NLBottom, bottom ?? Number.NaN)
   }
   if (changed & Field.MarginLeft) {
-    const left = marginPoints(next.marginLeft ?? next.margin)
+    const left = marginPoints(next.marginLeft ?? next.marginHorizontal ?? next.margin)
     nitroLayout.NLSetMargin(node, nitroLayout.NLLeft, left)
   }
   if (changed & Field.MarginRight) {
-    const right = marginPoints(next.marginRight ?? next.margin)
+    const right = marginPoints(next.marginRight ?? next.marginHorizontal ?? next.margin)
     nitroLayout.NLSetMargin(node, nitroLayout.NLRight, right)
   }
   if (changed & Field.MarginTop) {
-    const top = marginPoints(next.marginTop ?? next.margin)
+    const top = marginPoints(next.marginTop ?? next.marginVertical ?? next.margin)
     nitroLayout.NLSetMargin(node, nitroLayout.NLTop, top)
   }
   if (changed & Field.MarginBottom) {
-    const bottom = marginPoints(next.marginBottom ?? next.margin)
+    const bottom = marginPoints(next.marginBottom ?? next.marginVertical ?? next.margin)
     nitroLayout.NLSetMargin(node, nitroLayout.NLBottom, bottom)
   }
   if (changed & Field.PaddingLeft) {
