@@ -55,7 +55,8 @@ private constructor(
         androidx.core.view.WindowInsetsCompat.Type.systemBars() or
           androidx.core.view.WindowInsetsCompat.Type.displayCutout()
       val bars = insets.getInsets(types)
-      view.setPadding(bars.left, bars.top, bars.right, 0)
+      if (toolbar.visibility == View.VISIBLE) view.setPadding(bars.left, bars.top, bars.right, 0)
+      else view.setPadding(0, 0, 0, 0)
       insets
     }
     toolbar.setNavigationOnClickListener { back.handleOnBackPressed() }
@@ -155,7 +156,11 @@ private constructor(
   private fun updateHeader() {
     val screen = screens.lastOrNull()
     toolbar.title = screen?.title ?: ""
-    toolbar.visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
+    val visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
+    if (toolbar.visibility != visibility) {
+      toolbar.visibility = visibility
+      androidx.core.view.ViewCompat.requestApplyInsets(container)
+    }
     val canGoBack = screens.size > 1
     back.isEnabled = canGoBack
     if (canGoBack)
