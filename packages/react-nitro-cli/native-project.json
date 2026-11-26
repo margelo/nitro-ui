@@ -10,13 +10,7 @@
     ]
   },
   "android": {
-    "version": 2,
-    "migrations": [
-      {
-        "version": 2,
-        "file": "upgrades/2-android-appcompat.md",
-        "summary": "Use a Material 3 app theme, which NitroActivity needs now that it is an AppCompatActivity."
-      }
-    ]
+    "version": 1,
+    "migrations": []
   }
 }
