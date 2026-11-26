@@ -19,7 +19,7 @@ public protocol HybridImageViewSpec_protocol: HybridImageViewSpec_base, HybridOb
   var recyclingKey: String? { get set }
 
   // Methods
-
+  func setDropShadows(shadows: [DropShadowOptions]) throws -> Void
 
   // Static Properties
 

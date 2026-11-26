@@ -1,5 +1,5 @@
 internal import UIKit
-internal import yoga
+internal import NitroLayout
 
 final class NativeListCell: UICollectionViewCell {
   let container: HybridView
@@ -20,21 +20,21 @@ final class NativeListCell: UICollectionViewCell {
   }
 
   func setLayoutConstraints(width: Double?, height: Double?) {
-    let node = container.yogaNode.ref
+    let node = container.layoutNode.ref
     var size = container.view.bounds.size
     if let width {
-      let yogaWidth = Float(width)
-      YGNodeStyleSetWidth(node, yogaWidth)
+      let layoutWidth = Float(width)
+      NLSetWidth(node, layoutWidth)
       size.width = width
     } else {
-      YGNodeStyleSetWidthAuto(node)
+      NLSetWidth(node, .nan)
     }
     if let height {
-      let yogaHeight = Float(height)
-      YGNodeStyleSetHeight(node, yogaHeight)
+      let layoutHeight = Float(height)
+      NLSetHeight(node, layoutHeight)
       size.height = height
     } else {
-      YGNodeStyleSetHeightAuto(node)
+      NLSetHeight(node, .nan)
     }
     let frame = CGRect(origin: .zero, size: size)
     container.view.frame = frame

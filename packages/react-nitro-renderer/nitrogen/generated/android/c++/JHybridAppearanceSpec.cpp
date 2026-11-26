@@ -10,6 +10,7 @@
 #include <ReactNitroRenderer/private/JListenerSubscription.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_ColorSchemeName.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <ReactNitroRenderer/private/JColorSchemeOverride.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -27,6 +28,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("getColorScheme", &JHybridAppearanceSpec::getColorScheme);
       clazz.registerHybridMethod("addOnColorSchemeChangedListener", &JHybridAppearanceSpec::addOnColorSchemeChangedListener);
+      clazz.registerHybridMethod("setColorScheme", &JHybridAppearanceSpec::setColorScheme);
       clazz.registerHybridConstructor(&JHybridAppearanceSpec::constructor);
     });
     return hybridClass;
@@ -78,6 +80,10 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_ColorSchemeName::JavaPart>> /* listener */)>("addOnColorSchemeChangedListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);
     return __result;
+  }
+  void JHybridAppearanceSpec::setColorScheme(const jni::local_ref<JColorSchemeOverride>& colorScheme) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JColorSchemeOverride> /* colorScheme */)>("setColorScheme");
+    __method(_javaPart, CxxPart::getClass(), colorScheme);
   }
 
 } // namespace margelo::nitro::renderer

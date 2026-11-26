@@ -58,6 +58,7 @@ namespace margelo::nitro::renderer {
     // Properties
     // Methods
     void setBackgroundGradient(const ::ReactNitroRenderer::LinearGradientOptions& gradient);
+    void setBoxShadows(const swift::Array<::ReactNitroRenderer::BoxShadowOptions>& shadows);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

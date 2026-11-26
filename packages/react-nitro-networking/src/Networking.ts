@@ -1,6 +1,7 @@
+import type { FetchCancellation } from './specs/FetchCancellation.nitro'
 import { Networking as NativeNetworking, RequestMethod } from './specs/Networking.nitro'
 import type { Response } from './specs/Response.nitro'
-import { normalizeRequestBody, type RequestBody } from './RequestBody'
+import { normalizeRequestBody, type NormalizedRequestBody, type RequestBody } from './RequestBody'
 
 export interface RequestOptions {
   /** An HTTP method enum member or its uppercase name. Defaults to GET. */
@@ -14,8 +15,8 @@ export class Networking {
     throw new TypeError('Networking has no public constructor.')
   }
 
-  static async fetch(url: string, options?: RequestOptions): Promise<Response> {
-    if (options == null) return NativeNetworking.fetch(url)
+  static async fetch(url: string, options?: RequestOptions, cancellation?: FetchCancellation): Promise<Response> {
+    if (options == null) return NativeNetworking.fetch(url, undefined, cancellation)
 
     const input = options.method ?? RequestMethod.GET
     let method: RequestMethod
@@ -27,7 +28,7 @@ export class Networking {
     }
     const body = options.body
     if (body == null) {
-      return NativeNetworking.fetch(url, { method: method, headers: options.headers })
+      return NativeNetworking.fetch(url, { method: method, headers: options.headers }, cancellation)
     }
     if (method === RequestMethod.GET || method === RequestMethod.HEAD) {
       throw new TypeError('GET and HEAD requests cannot have a body.')
@@ -35,7 +36,13 @@ export class Networking {
 
     const headers = { ...options.headers }
     const result = normalizeRequestBody(body)
-    const normalized = result instanceof Promise ? await result : result
+    let normalized: NormalizedRequestBody
+    if (result instanceof Promise) {
+      normalized = await result
+      if (cancellation?.cancelled) throw new Error('The fetch was cancelled.')
+    } else {
+      normalized = result
+    }
     if (normalized.contentType !== undefined) {
       const names = Object.keys(headers)
       const hasContentType = names.some(name => name.toLowerCase() === 'content-type')
@@ -46,6 +53,6 @@ export class Networking {
       body: normalized.body,
       bodyFormData: normalized.bodyFormData,
       headers: headers,
-    })
+    }, cancellation)
   }
 }

@@ -8,7 +8,6 @@
 
 import Foundation
 import UIKit
-import yoga
 import NitroModules
 
 final class HybridScrollView: HybridScrollViewSpec {
@@ -16,7 +15,7 @@ final class HybridScrollView: HybridScrollViewSpec {
 
   let view = UIScrollView();
 
-  let yogaNode: YGNode = YGNode()
+  let layoutNode: LayoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 }

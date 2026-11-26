@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
     static ::ReactNitroRenderer::HybridTextInputSpec_cxx createTextInput(bool multiline);
     static void registerRoot(const Callback<::ReactNitroRenderer::HybridWindowSpec_cxx(const ::ReactNitroRenderer::HybridWindowSceneSpec_cxx&)>& onSceneCreated);
     static void reloadRuntime();
+    // Static properties
+    static bool getSupportsShadows();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

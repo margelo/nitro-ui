@@ -1,6 +1,20 @@
 {
   "version": 2,
   "classes": {
+    "FetchCancellation": {
+      "android": {
+        "implementation": {
+          "className": "HybridFetchCancellation"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridFetchCancellation"
+        },
+        "language": "swift"
+      }
+    },
     "Networking": {
       "android": {
         "implementation": {

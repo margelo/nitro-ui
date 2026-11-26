@@ -13,9 +13,8 @@ target_include_directories(NitroStorage PRIVATE
 )
 target_sources(NitroStorage PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroStorageOnLoad.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/HybridMMKVFactorySpecClass.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/HybridMMKVSpecClass.cpp"
-  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/HybridMMKVFactorySpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/Configuration.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/HybridMMKVSpec.cpp"
 )
 

@@ -9,6 +9,8 @@
 #include <ReactNitroRenderer/private/JHybridViewControllerSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -31,6 +33,7 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& JHybridNavigationScreenSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &JHybridNavigationScreenSpec::getViewController);
+      clazz.registerHybridProperty("headerShown", &JHybridNavigationScreenSpec::getHeaderShown, &JHybridNavigationScreenSpec::setHeaderShown);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
@@ -79,6 +82,15 @@ namespace margelo::nitro::navigation {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart>()>("getViewController");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
+  }
+  jboolean JHybridNavigationScreenSpec::getHeaderShown() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getHeaderShown");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderShown(jboolean headerShown) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* headerShown */)>("setHeaderShown");
+    __method(_javaPart, CxxPart::getClass(), headerShown);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTitle() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTitle");

@@ -57,6 +57,7 @@ namespace margelo::nitro::networking {
 
     // Properties
     ::ReactNitroNetworking::Record_swift__String_swift__String getHeaders();
+    swift::Array<::ReactNitroNetworking::ResponseHeader> getHeaderEntries();
     double getStatus();
     bool getOk();
     swift::String getStatusText();

@@ -3,7 +3,7 @@ import { registerView } from "../ViewRegistry";
 import { viewPropsSetters, type ViewProps as ViewPropsFromViewPropSetters } from "../ViewPropSetters";
 import type { PropsWithChildren } from "react";
 import type { View as ViewSpec } from "../specs/View.nitro";
-import type { LinearGradientOptions } from "../specs/ContainerView.nitro";
+import type { BoxShadowOptions, LinearGradientOptions } from "../specs/ContainerView.nitro";
 import { applyStyleProps, containerStylePropSetters } from "../StylePropSetters";
 import type { ColorValue } from "../ColorValue";
 
@@ -31,7 +31,7 @@ export type LinearGradientBackground = Omit<LinearGradientOptions, "colors"> & {
   colors: ColorValue[];
 };
 
-export type StyleProps<Background = ColorValue | LinearGradientBackground> =
+export type SharedStyleProps<Background = ColorValue> =
   Partial<Pick<ViewSpec, "opacity" | "cornerRadius" | "maskedCorners" | "cornerCurve">> &
   TranslationStyleProps &
   ScaleStyleProps & {
@@ -40,8 +40,21 @@ export type StyleProps<Background = ColorValue | LinearGradientBackground> =
     background?: Background;
   };
 
+export type SharedViewProps = PropsWithChildren<ViewPropsFromViewPropSetters>;
+
+/** A shadow cast by the rounded border box, in logical units. */
+export type BoxShadow = Pick<BoxShadowOptions, "offsetX" | "offsetY"> &
+  Partial<Pick<BoxShadowOptions, "blurRadius" | "spreadDistance" | "inset">> & {
+    color: ColorValue;
+  };
+
+export type StyleProps<Background = ColorValue | LinearGradientBackground> = SharedStyleProps<Background> & {
+  /** Shadows ordered front to back. Requires Android API 31 or later. */
+  boxShadow?: readonly BoxShadow[];
+};
+
 export type ViewProps<Background = ColorValue | LinearGradientBackground> =
-  PropsWithChildren<ViewPropsFromViewPropSetters<Background>>;
+  Omit<SharedViewProps, "style"> & { style?: StyleProps<Background> };
 
 export const View = registerView(
   "View",

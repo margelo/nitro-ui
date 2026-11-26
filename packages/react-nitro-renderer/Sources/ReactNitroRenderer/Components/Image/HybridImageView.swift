@@ -11,20 +11,23 @@ internal import UIKit
 final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   typealias AllowedChildrenType = Never
 
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
-  let view: UIImageView
+  private let imageView = CustomImageView()
+  var view: UIImageView { imageView }
 
   private var imageLoader: (any HybridImageLoaderSpec)?
   private var needsImageUpdate = false
   private var resetImageBeforeLoad = false
 
   override init() throws {
-    let imageView = CustomImageView()
-    view = imageView
     try super.init()
     imageView.delegate = self
+  }
+
+  func setDropShadows(shadows: [DropShadowOptions]) throws {
+    try imageView.setDropShadows(shadows)
   }
 
   var image: Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_? {
@@ -69,7 +72,6 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func afterUpdate() throws {
-    defaultAfterUpdate()
     guard needsImageUpdate else { return }
     needsImageUpdate = false
     try updateImage()

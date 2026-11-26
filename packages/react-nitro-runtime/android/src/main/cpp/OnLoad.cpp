@@ -1,6 +1,6 @@
 #include "AndroidRuntime.hpp"
 #include "ReactNitroAppOnLoad.hpp"
-#include "YogaNode.hpp"
+#include "LayoutNode.hpp"
 #include "ImagePixels.hpp"
 #include <NitroOnLoad.hpp>
 #include <ReactNitroCore/private/ReactNitroCoreOnLoad.hpp>
@@ -22,7 +22,7 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void*) {
     margelo::nitro::networking::registerAllNatives();
     margelo::nitro::renderer::registerAllNatives();
     margelo::nitro::navigation::registerAllNatives();
-    margelo::nitro::renderer::YogaNode::registerNatives();
+    margelo::nitro::renderer::LayoutNode::registerNatives();
     margelo::nitro::renderer::ImagePixels::registerNatives();
     margelo::nitro::runtime::AndroidRuntime::registerNatives();
     reactNitroRegisterAppNatives();

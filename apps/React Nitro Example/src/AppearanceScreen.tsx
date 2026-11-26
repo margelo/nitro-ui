@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Appearance, Text, useColorScheme, View, type ColorSchemeName } from 'react-nitro-renderer'
+import { Appearance, TapGestureRecognizer, useColorScheme, View, type ColorSchemeName, type ColorSchemeOverride } from 'react-nitro-renderer'
+import { Text } from './Text'
 
 export function AppearanceScreen() {
   const colorScheme = useColorScheme()
@@ -12,14 +13,30 @@ export function AppearanceScreen() {
     return subscription.remove
   }, [])
 
-  const isDark = colorScheme === 'dark'
-  const textColor = isDark ? 0xffffffff : 0x000000ff
-
   return (
-    <View style={{ background: isDark ? 0x1c1c1eff : 0xf2f2f7ff }} layout={{ flex: 1, justifyContent: 'center', padding: 24 }}>
-      <Text fontSize={22} color={textColor}>{`useColorScheme(): '${colorScheme}'`}</Text>
-      <Text fontSize={15} color={textColor} layout={{ marginTop: 12 }}>{`Appearance.getColorScheme(): '${Appearance.getColorScheme()}'`}</Text>
-      <Text fontSize={15} color={textColor} layout={{ marginTop: 12 }}>{`Change events: ${changes.join(', ') || 'none'}`}</Text>
+    <View layout={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+      <Text fontSize={22}>{`useColorScheme(): '${colorScheme}'`}</Text>
+      <Text fontSize={15} layout={{ marginTop: 12 }}>{`Appearance.getColorScheme(): '${Appearance.getColorScheme()}'`}</Text>
+      <Text fontSize={15} layout={{ marginTop: 12 }}>{`Change events: ${changes.join(', ') || 'none'}`}</Text>
+      <SetColorSchemeButton colorScheme="light" />
+      <SetColorSchemeButton colorScheme="dark" />
+      <SetColorSchemeButton colorScheme="auto" />
     </View>
+  )
+}
+
+function SetColorSchemeButton({ colorScheme }: { colorScheme: ColorSchemeOverride }) {
+  return (
+    <Text
+      fontSize={17}
+      layout={{ marginTop: 20 }}
+      gestureRecognizers={() => {
+        const gesture = new TapGestureRecognizer()
+        gesture.onTap = () => Appearance.setColorScheme(colorScheme)
+        return [gesture]
+      }}
+    >
+      {`setColorScheme('${colorScheme}')`}
+    </Text>
   )
 }

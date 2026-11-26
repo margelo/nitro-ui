@@ -19,7 +19,9 @@ set(HERMES_IS_ANDROID ON CACHE BOOL "" FORCE)
 set(HERMES_SLOW_DEBUG OFF CACHE BOOL "" FORCE)
 set(IMPORT_HOST_COMPILERS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
 add_subdirectory("${REACT_NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
-add_subdirectory("${REACT_NITRO_YOGA}/yoga/yoga" yoga EXCLUDE_FROM_ALL)
+
+add_subdirectory("${REACT_NITRO_LAYOUT}" layout EXCLUDE_FROM_ALL)
+add_subdirectory("${REACT_NITRO_LAYOUT_PROVIDER}" layout-provider EXCLUDE_FROM_ALL)
 
 file(GLOB NITRO_SHARED CONFIGURE_DEPENDS "${NITRO}/cpp/src/*.cpp")
 file(GLOB NITRO_ANDROID CONFIGURE_DEPENDS "${NITRO}/android/src/main/cpp/src/*.cpp")
@@ -71,21 +73,25 @@ target_sources(ReactNitroCore PRIVATE
 )
 target_include_directories(ReactNitroCore PUBLIC "${REACT_NITRO_CORE}/android/src/main/cpp/include")
 
-add_library(ReactNitroYoga STATIC "${REACT_NITRO_YOGA}/Generated/yoga.c" "${REACT_NITRO_YOGA}/Sources/ReactNitroYoga/InstallHermesBindings.cpp")
-target_include_directories(ReactNitroYoga PUBLIC "${REACT_NITRO_YOGA}/include" PRIVATE "${REACT_NITRO_YOGA}/Generated" "${REACT_NITRO_HERMES}/hermes/include" "${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config")
-target_compile_definitions(ReactNitroYoga PRIVATE STATIC_HERMES)
-target_compile_options(ReactNitroYoga PRIVATE -fno-strict-aliasing -fno-strict-overflow)
-target_link_libraries(ReactNitroYoga PUBLIC yogacore hermesvm)
-
 add_library(ReactNitroRuntime SHARED
   src/main/cpp/OnLoad.cpp
   src/main/cpp/AndroidRuntime.cpp
   src/main/cpp/AndroidDispatcher.cpp
-  src/main/cpp/YogaNode.cpp
+  src/main/cpp/LayoutNode.cpp
   "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/MappedFileBuffer.cpp"
 )
-target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx" "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/include" "${REACT_NITRO_YOGA}/yoga")
-target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx" "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/include")
+target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroLayout NitroLayoutProvider ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+if(REACT_NITRO_FRAMEWORK_SOURCE)
+  set_source_files_properties("${REACT_NITRO_FRAMEWORK_SOURCE}" PROPERTIES
+    GENERATED TRUE
+    COMPILE_DEFINITIONS "STATIC_HERMES;NDEBUG"
+    COMPILE_OPTIONS "-std=gnu11;-fno-strict-aliasing;-fno-strict-overflow"
+    INCLUDE_DIRECTORIES "${REACT_NITRO_HERMES}/hermes/include;${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config"
+  )
+  target_sources(ReactNitroRuntime PRIVATE "${REACT_NITRO_FRAMEWORK_SOURCE}")
+  target_compile_definitions(ReactNitroRuntime PRIVATE REACT_NITRO_STATIC_FRAMEWORK)
+endif()
 if(REACT_NITRO_DEV_TOOLS)
   target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroDev)
   target_compile_definitions(ReactNitroRuntime PRIVATE REACT_NITRO_DEV_TOOLS)

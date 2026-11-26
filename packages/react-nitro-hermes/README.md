@@ -87,14 +87,14 @@ Commit the updated submodule pin, manifest, generated files, and header symlinks
 together.
 
 Rebuild the matching Static Hermes compiler and regenerate its native units after
-an upgrade. For Yoga, run these commands from the repository root:
+an upgrade. For the layout bridge, run these commands from the repository root:
 
 ```sh
 bun run --cwd packages/react-nitro-hermes build
-bun run --cwd packages/react-nitro-yoga build
+bun run --cwd packages/react-nitro-layout build
 ```
 
-Commit changes to `packages/react-nitro-yoga/Generated/yoga.c` with the Hermes
+Commit changes to `packages/react-nitro-layout/Generated/nitroLayout.c` with the Hermes
 upgrade, then rebuild the app so that the generated C and VM use matching headers.
 Recompile any persisted Hermes bytecode with the matching compiler as well.
 
@@ -114,10 +114,10 @@ bun run --cwd packages/react-nitro-hermes build
 Both commands use `scripts/build-shermes.ts`, which configures and builds
 `shermes` and `hermesc` in `.build/hermes-cmake/` inside this package. CMake
 and Ninja reuse existing build outputs and rebuild changed inputs. The root
-workspace build then runs the Yoga package build, which consumes `shermes`.
-`packages/bundler` uses `hermesc` to compile application bytecode. For iOS
-Release builds it also uses `shermes` to compile React and the renderer to C
-for Xcode to build and link.
+workspace build then runs the layout package build, which consumes `shermes`.
+`packages/bundler` uses `hermesc` to compile application bytecode. For Release
+builds it also uses `shermes` to compile React and the renderer to C for Xcode
+or the Android NDK to build and link.
 
 Build tooling can depend on the `react-nitro-hermes` workspace package and import
 its paths without knowing where this package lives in the repository:
@@ -164,5 +164,5 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-On launch, the app evaluates JavaScript and displays Yoga-calculated row and
+On launch, the app evaluates JavaScript and displays native row and
 column layouts through the renderer.

@@ -42,6 +42,13 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  void HybridAppearanceSpecSwift::setColorScheme(::ReactNitroRenderer::ColorSchemeOverride colorScheme) {
+    auto __result = _swiftPart.setColorScheme(colorScheme);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridAppearanceSpec_cxx HybridAppearanceSpecSwift::constructor() {
@@ -56,6 +63,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("getColorScheme", &HybridAppearanceSpecSwift::getColorScheme);
       clazz.registerHybridMethod("addOnColorSchemeChangedListener", &HybridAppearanceSpecSwift::addOnColorSchemeChangedListener);
+      clazz.registerHybridMethod("setColorScheme", &HybridAppearanceSpecSwift::setColorScheme);
       clazz.registerHybridConstructor(&HybridAppearanceSpecSwift::constructor);
     });
     return hybridClass;

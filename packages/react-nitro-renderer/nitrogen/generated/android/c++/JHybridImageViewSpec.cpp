@@ -17,6 +17,9 @@
 #include <ReactNitroRenderer/private/JImageDecodeSize.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <ReactNitroRenderer/private/JDropShadowOptions.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -35,6 +38,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("resizeMode", &JHybridImageViewSpec::getResizeMode, &JHybridImageViewSpec::setResizeMode);
       clazz.registerHybridProperty("decodeSize", &JHybridImageViewSpec::getDecodeSize, &JHybridImageViewSpec::setDecodeSize);
       clazz.registerHybridProperty("recyclingKey", &JHybridImageViewSpec::getRecyclingKey, &JHybridImageViewSpec::setRecyclingKey);
+      clazz.registerHybridMethod("setDropShadows", &JHybridImageViewSpec::setDropShadows);
       clazz.registerHybridConstructor(&JHybridImageViewSpec::constructor);
     });
     return hybridClass;
@@ -112,6 +116,9 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
-
+  void JHybridImageViewSpec::setDropShadows(const jni::local_ref<jni::JArrayClass<JDropShadowOptions>>& shadows) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JDropShadowOptions>> /* shadows */)>("setDropShadows");
+    __method(_javaPart, CxxPart::getClass(), shadows);
+  }
 
 } // namespace margelo::nitro::renderer

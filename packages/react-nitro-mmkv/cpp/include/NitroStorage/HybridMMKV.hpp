@@ -7,7 +7,7 @@ namespace margelo::nitro::storage {
 
 class HybridMMKV final : public HybridMMKVSpec {
 public:
-  HybridMMKV(std::string id, MMKVStore& store);
+  explicit HybridMMKV(const std::optional<Configuration>& configuration);
 
   std::string getId() override;
   double getLength() override;

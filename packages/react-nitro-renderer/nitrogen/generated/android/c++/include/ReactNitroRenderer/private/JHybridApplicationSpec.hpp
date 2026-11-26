@@ -12,12 +12,12 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <ReactNitroRenderer/private/JHybridApplicationSpecJavaPart.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JHybridContainerViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <ReactNitroRenderer/private/JHybridTextInputSpecJavaPart.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSpecJavaPart.hpp>
@@ -80,6 +80,7 @@ namespace margelo::nitro::renderer {
     static jni::local_ref<JHybridTextInputSpecJavaPart> createTextInput(jboolean multiline);
     static void registerRoot(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_::JavaPart>>& onSceneCreated);
     static void reloadRuntime();
+    static jboolean getSupportsShadows();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

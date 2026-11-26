@@ -13,6 +13,9 @@
 #include <stdexcept>
 #include <ReactNitroRenderer/private/JHybridContainerViewSpecJavaPart.hpp>
 #include <ReactNitroRenderer/private/JLinearGradientOptions.hpp>
+#include <ReactNitroRenderer/private/JBoxShadowOptions.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
 
 namespace margelo::nitro::renderer {
@@ -64,6 +67,7 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void setBackgroundGradient(const jni::local_ref<JLinearGradientOptions>& gradient);
+    void setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows);
 
   public:
     // Constructor and static members

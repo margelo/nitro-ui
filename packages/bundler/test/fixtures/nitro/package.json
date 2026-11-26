@@ -1,0 +1,7 @@
+{
+  "name": "nitro-reexports-fixture",
+  "private": true,
+  "imports": {
+    "#nitro/*": "./generated/*.cjs"
+  }
+}

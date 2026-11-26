@@ -66,6 +66,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setLineHeight(lineHeight);
   }
 
+  swift::Optional<::ReactNitroRenderer::TextAlignment> HybridLabelSpecSwift::getTextAlign() {
+    return _swiftPart.getTextAlign();
+  }
+
+  void HybridLabelSpecSwift::setTextAlign(const swift::Optional<::ReactNitroRenderer::TextAlignment>& textAlign) {
+    return _swiftPart.setTextAlign(textAlign);
+  }
+
   double HybridLabelSpecSwift::getNumberOfLines() {
     return _swiftPart.getNumberOfLines();
   }
@@ -102,6 +110,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("fontWeight", &HybridLabelSpecSwift::getFontWeight, &HybridLabelSpecSwift::setFontWeight);
       clazz.registerHybridProperty("font", &HybridLabelSpecSwift::getFont, &HybridLabelSpecSwift::setFont);
       clazz.registerHybridProperty("lineHeight", &HybridLabelSpecSwift::getLineHeight, &HybridLabelSpecSwift::setLineHeight);
+      clazz.registerHybridProperty("textAlign", &HybridLabelSpecSwift::getTextAlign, &HybridLabelSpecSwift::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
