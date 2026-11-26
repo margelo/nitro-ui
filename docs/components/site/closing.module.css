@@ -3,3 +3,12 @@
 .noFade::after {
   display: none !important;
 }
+
+/* The column clips its picture in site.module.css, which also cuts off the corner dots that
+   sit just outside it. Clip the picture itself instead, so the dots stay whole. */
+.col {
+  overflow: visible !important;
+}
+.clip {
+  overflow: hidden;
+}

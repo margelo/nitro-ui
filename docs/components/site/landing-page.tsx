@@ -98,8 +98,8 @@ function CodeSample() {
 export function Closing({ art = closingArt, fade = false }: { art?: DitherArt; fade?: boolean }) {
   return (
     <section className={`${styles.band} ${styles.closing}`} id="get-started">
-      <div className={styles.col}>
-        <div className={`${styles.art} ${fade ? '' : closing.noFade}`}>
+      <div className={`${styles.col} ${closing.col}`}>
+        <div className={`${styles.art} ${closing.clip} ${fade ? '' : closing.noFade}`}>
           <Dither art={art} />
         </div>
         <div className={styles.closingCopy}>
