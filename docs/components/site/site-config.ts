@@ -7,10 +7,10 @@ export const siteName = 'React Nitro'
 
 /**
  * The address the site is served from, for canonical links, the sitemap and
- * social images. NEXT_PUBLIC_SITE_URL overrides it, for example once the docs
- * move to their own domain.
+ * social images: the production domain, where react-nitro.com redirects.
+ * NEXT_PUBLIC_SITE_URL overrides it.
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://react-nitro-docs.vercel.app').replace(/\/$/, '')
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.react-nitro.com').replace(/\/$/, '')
 
 export const repositoryUrl = 'https://github.com/margelo/react-nitro'
 
