@@ -73,7 +73,8 @@ class ReactNitroAppPlugin : Plugin<Project> {
     sourceDirectories.add(config.bundlerDirectory)
     for (module in config.modules) sourceDirectories.add(module.directory)
     val ancestors = generateSequence(applicationRoot) { it.parentFile }
-    val lockfiles = ancestors.map { File(it, "bun.lock") }.filter { it.isFile }.toList()
+    val candidateLocks = ancestors.map { File(it, "bun.lock") }
+    val lockfiles = candidateLocks.filter { it.isFile }
     val fontSource = Spec<FileTreeElement> { entry ->
       val extension = entry.file.extension.lowercase()
       extension == "ttf" || extension == "otf"
@@ -92,14 +93,17 @@ class ReactNitroAppPlugin : Plugin<Project> {
         if (production) {
           task.frameworkSource.set(frameworkSource)
           val hermes = config.packages.getValue("react-nitro-hermes")
-          task.inputs.files(File(hermes, "bin/hermesc"), File(hermes, "bin/shermes"))
+          val hermesc = File(hermes, "bin/hermesc")
+          val shermes = File(hermes, "bin/shermes")
+          task.inputs.files(hermesc, shermes)
         }
         task.workingDir(applicationRoot)
         task.executable(config.bun)
-        task.inputs.files(lockfiles)
         for (lockfile in lockfiles) {
+          task.inputs.file(lockfile)
           val patches = File(lockfile.parentFile, "patches")
-          task.inputs.files(project.fileTree(patches))
+          val patchFiles = project.fileTree(patches)
+          task.inputs.files(patchFiles)
         }
         task.inputs.property("production", production)
         task.inputs.property("bun", config.bun)
@@ -127,7 +131,9 @@ class ReactNitroAppPlugin : Plugin<Project> {
           )
           if (production) {
             val framework = task.frameworkSource.get().asFile
-            arguments.addAll(listOf("--release", "--static-framework-output", framework.absolutePath))
+            arguments.add("--release")
+            arguments.add("--static-framework-output")
+            arguments.add(framework.absolutePath)
           }
           task.setArgs(arguments)
         }
