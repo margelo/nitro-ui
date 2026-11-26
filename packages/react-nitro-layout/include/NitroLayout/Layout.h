@@ -77,6 +77,8 @@ void NLApplyLayout(NLNodeRef root);
 void NLSetWidth(NLNodeRef node, float points);
 void NLSetHeight(NLNodeRef node, float points);
 // NaN clears a minimum or maximum size constraint.
+// Width divided by height. NaN removes the ratio.
+void NLSetAspectRatio(NLNodeRef node, float ratio);
 void NLSetMinWidth(NLNodeRef node, float points);
 void NLSetMaxWidth(NLNodeRef node, float points);
 void NLSetMinHeight(NLNodeRef node, float points);

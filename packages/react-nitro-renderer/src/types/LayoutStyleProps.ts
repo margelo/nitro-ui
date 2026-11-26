@@ -34,6 +34,8 @@ export interface LayoutStyleProps {
     | "baseline";
   width?: number;
   height?: number;
+  /** Width divided by height when one dimension is automatic. */
+  aspectRatio?: number;
   minWidth?: number;
   maxWidth?: number;
   minHeight?: number;

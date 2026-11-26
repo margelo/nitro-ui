@@ -37,6 +37,7 @@ declare global {
     NLSetMaxWidth: (_node: c_ptr, _points: number) => void;
     NLSetMinHeight: (_node: c_ptr, _points: number) => void;
     NLSetMaxHeight: (_node: c_ptr, _points: number) => void;
+    NLSetAspectRatio: (_node: c_ptr, _ratio: number) => void;
     NLColumn: number;
     NLRow: number;
     NLRowReverse: number;

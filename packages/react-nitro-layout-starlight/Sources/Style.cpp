@@ -61,6 +61,10 @@ void NLSetHeight(NLNodeRef node, float points) {
   const auto length = pointsOrAuto(points);
   set<&Style::SetHeight>(*node, length);
 }
+void NLSetAspectRatio(NLNodeRef node, float ratio) {
+  const bool reset = std::isnan(ratio);
+  set<&Style::SetAspectRatio>(*node, ratio, reset);
+}
 void NLSetMinWidth(NLNodeRef node, float points) {
   setSizeBound<&Style::SetMinWidth>(*node, points);
 }

@@ -49,6 +49,7 @@ export interface API {
   NLSetMaxWidth(_node: NLNodeRef, _points: number): void;
   NLSetMinHeight(_node: NLNodeRef, _points: number): void;
   NLSetMaxHeight(_node: NLNodeRef, _points: number): void;
+  NLSetAspectRatio(_node: NLNodeRef, _ratio: number): void;
   readonly NLColumn: 0;
   readonly NLRow: 1;
   readonly NLRowReverse: 2;

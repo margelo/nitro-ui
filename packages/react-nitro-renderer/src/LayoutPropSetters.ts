@@ -77,10 +77,12 @@ const enum Field {
   MaxWidth = 1 << 28,
   MinHeight = 1 << 29,
   MaxHeight = 1 << 30,
+  AspectRatio = 1 << 31,
 }
 const fields: Record<keyof LayoutStyleProps, number> = {
   width: Field.Width,
   height: Field.Height,
+  aspectRatio: Field.AspectRatio,
   minWidth: Field.MinWidth,
   maxWidth: Field.MaxWidth,
   minHeight: Field.MinHeight,
@@ -150,6 +152,7 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   }
   if (changed & Field.Width) nitroLayout.NLSetWidth(node, next.width ?? Number.NaN)
   if (changed & Field.Height) nitroLayout.NLSetHeight(node, next.height ?? Number.NaN)
+  if (changed & Field.AspectRatio) nitroLayout.NLSetAspectRatio(node, next.aspectRatio ?? Number.NaN)
   if (changed & Field.MinWidth) nitroLayout.NLSetMinWidth(node, next.minWidth ?? Number.NaN)
   if (changed & Field.MaxWidth) nitroLayout.NLSetMaxWidth(node, next.maxWidth ?? Number.NaN)
   if (changed & Field.MinHeight) nitroLayout.NLSetMinHeight(node, next.minHeight ?? Number.NaN)

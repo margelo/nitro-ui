@@ -230,6 +230,10 @@ void NLSetHeight(NLNodeRef node, float points) {
     YGNodeStyleSetHeight(&node->yoga, points);
 }
 
+void NLSetAspectRatio(NLNodeRef node, float ratio) {
+  YGNodeStyleSetAspectRatio(&node->yoga, ratio);
+}
+
 void NLSetMinWidth(NLNodeRef node, float points) {
   YGNodeStyleSetMinWidth(&node->yoga, points);
 }

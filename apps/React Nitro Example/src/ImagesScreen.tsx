@@ -128,8 +128,8 @@ function SharedImagePreviews({ visible }: { visible: boolean }) {
   if (visible) {
     return (
       <View layout={{ flexDirection: 'row', marginTop: 12 }}>
-        <Image image={landscape} resizeMode="contain" layout={{ width: 128, height: 80, marginRight: 12 }} />
-        <Image image={landscape} resizeMode="contain" layout={{ width: 128, height: 80 }} />
+        <Image image={landscape} resizeMode="contain" layout={{ width: 128, aspectRatio: 1.6, marginRight: 12 }} />
+        <Image image={landscape} resizeMode="contain" layout={{ width: 128, aspectRatio: 1.6 }} />
       </View>
     )
   }
