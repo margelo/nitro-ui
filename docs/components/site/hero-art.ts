@@ -1,6 +1,6 @@
 import type { DitherArt } from './dither'
 import type { HeroStyle } from './hero'
-import type { VideoSources } from './tinted-video'
+import type { HeroVideo } from './tinted-video'
 
 // The photos the heroes print, each tuned for the tones it prints in. They are
 // from Unsplash, under the Unsplash License; credits are in public/art/README.md.
@@ -21,12 +21,16 @@ export const cheetahLinesPlacement = { top: 150, height: 520 }
 export const cheetahLinesCopyTop = 130
 /**
  * The line cheetah animated: the strip of the clip the hero shows, full width and grey.
- * AV1 for browsers that play it (about 1 MB), H.264 for the rest (about 1.2 MB).
+ * AV1 for browsers that play it (about 1 MB), H.264 for the rest (about 1.2 MB),
+ * and a 35 KB half-width AVIF of the first frame to show until the clip loads.
  */
-export const cheetahLinesVideo: VideoSources = [
-  { src: '/video/cheetah-lines.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
-  { src: '/video/cheetah-lines.mp4', type: 'video/mp4' },
-]
+export const cheetahLinesVideo: HeroVideo = {
+  sources: [
+    { src: '/video/cheetah-lines.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
+    { src: '/video/cheetah-lines.mp4', type: 'video/mp4' },
+  ],
+  poster: '/video/cheetah-lines-poster.avif',
+}
 
 /**
  * The same clip at half speed: ffmpeg generates a frame between each pair of
@@ -34,10 +38,13 @@ export const cheetahLinesVideo: VideoSources = [
  * slow motion stays smooth, then sharpens it to firm up the generated frames.
  * AV1 about 1.6 MB, H.264 about 1.7 MB.
  */
-export const cheetahLinesSlowVideo: VideoSources = [
-  { src: '/video/cheetah-lines-slow.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
-  { src: '/video/cheetah-lines-slow.mp4', type: 'video/mp4' },
-]
+export const cheetahLinesSlowVideo: HeroVideo = {
+  sources: [
+    { src: '/video/cheetah-lines-slow.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
+    { src: '/video/cheetah-lines-slow.mp4', type: 'video/mp4' },
+  ],
+  poster: '/video/cheetah-lines-poster.avif',
+}
 
 /** A cheetah running through streaks of white lines under grey mountains. */
 const cheetahMountainsSrc = '/art/cheetah-mountains.jpg'
@@ -60,7 +67,7 @@ export const heroIdeas: {
   /** Sets the copy this many pixels from the top. */
   copyTop?: number
   /** A looping video to play in place of the photo. */
-  video?: VideoSources
+  video?: HeroVideo
 }[] = [
   {
     number: '11c',
