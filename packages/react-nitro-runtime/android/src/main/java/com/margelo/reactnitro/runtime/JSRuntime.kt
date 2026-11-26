@@ -16,7 +16,6 @@ class JSRuntime(context: Context) : AutoCloseable {
     checkMainThread()
     HybridNetworking.initialize(context)
     mHybridData = initHybrid()
-    updateDisplayScale(context)
     RuntimeResources.setActive(true)
   }
 
@@ -25,13 +24,6 @@ class JSRuntime(context: Context) : AutoCloseable {
     checkMainThread()
     check(mHybridData.isValid) { "The JavaScript runtime is closed." }
     return evaluateFileNative(path, sourceURL)
-  }
-
-  internal fun updateDisplayScale(context: Context) {
-    checkMainThread()
-    val metrics = context.resources.displayMetrics
-    val scale = metrics.density.toDouble()
-    setDisplayScaleNative(scale)
   }
 
   internal fun setActive(active: Boolean) {
@@ -59,8 +51,6 @@ class JSRuntime(context: Context) : AutoCloseable {
     val main = Looper.getMainLooper()
     check(current === main) { "Access JSRuntime on the main Looper." }
   }
-
-  private external fun setDisplayScaleNative(scale: Double)
 
   private external fun setActiveNative(active: Boolean)
 

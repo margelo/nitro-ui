@@ -12,10 +12,11 @@ export async function bundleApp(options: {
   entry: string | undefined
   assetCatalog: string | undefined
   androidAssetsDirectory: string | undefined
+  staticFrameworkOutput?: string
   platform: string | undefined
   xcode: boolean
 }): Promise<void> {
-  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, xcode } = options
+  const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, xcode } = options
   const platform = platformSchema.optional().parse(options.platform)
   let entryPath: string
   if (entry === undefined) {
@@ -29,6 +30,7 @@ export async function bundleApp(options: {
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
     const derivedFiles = process.env.DERIVED_FILE_DIR
     if (directory === undefined || resources === undefined || derivedFiles === undefined) throw new Error('The --xcode option requires an Xcode build environment.')
+    if (staticFrameworkOutput !== undefined) throw new Error('Xcode sets the native framework output in DERIVED_FILE_DIR.')
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
     const frameworkSource = join(derivedFiles, 'ReactNitroFramework.c')
     const assetCatalogPath = join(derivedFiles, 'ReactNitroImages.xcassets')
@@ -49,7 +51,13 @@ export async function bundleApp(options: {
   if (assetCatalog !== undefined) assetCatalogPath = resolve(root, assetCatalog)
   let androidAssetsPath: string | undefined
   if (androidAssetsDirectory !== undefined) androidAssetsPath = resolve(root, androidAssetsDirectory)
-  if (release) {
+  if (staticFrameworkOutput !== undefined) {
+    if (release === false || platform !== 'android' || androidAssetsPath === undefined || assetCatalogPath !== undefined) {
+      throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
+    }
+    const frameworkSource = resolve(root, staticFrameworkOutput)
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android')
+  } else if (release) {
     await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform)
   } else {
     await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform })

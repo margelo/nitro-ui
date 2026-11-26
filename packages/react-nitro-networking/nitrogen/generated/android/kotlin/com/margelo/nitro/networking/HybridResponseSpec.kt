@@ -36,6 +36,10 @@ abstract class HybridResponseSpec: HybridObject() {
 
   @get:DoNotStrip
   @get:Keep
+  abstract val headerEntries: Array<ResponseHeader>
+
+  @get:DoNotStrip
+  @get:Keep
   abstract val status: Double
 
   @get:DoNotStrip

@@ -26,7 +26,7 @@ export {
   type ListDataSourceConfig,
   type ListItem,
 } from './components/List/ListDataSource'
-export * from './getViewYogaNode'
+export * from './getViewLayoutNode'
 export * from './renderRoot'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
 export { useColorScheme } from './hooks/useColorScheme'

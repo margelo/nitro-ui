@@ -204,7 +204,7 @@ function HomeScreen() {
 function TypographyTab() {
   return (
     <TypographyStack.Navigator>
-      <TypographyStack.Screen name="Typography" component={TypographyScreen} />
+      <TypographyStack.Screen name="Typography" component={TypographyScreen} options={{ headerShown: false }} />
     </TypographyStack.Navigator>
   );
 }

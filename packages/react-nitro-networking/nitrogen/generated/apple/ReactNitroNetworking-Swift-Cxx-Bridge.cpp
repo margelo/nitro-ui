@@ -5,6 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <ReactNitroNetworking/private/ReactNitroNetworking-Swift-Cxx-Umbrella.hpp>
+#include <ReactNitroNetworking/private/HybridFetchCancellationSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridNetworkingSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridResponseSpecSwift.hpp>
 
@@ -21,6 +22,16 @@
 #include <exception>
 
 namespace margelo::nitro::networking::swift_bridge {
+  std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_ create_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::networking::HybridFetchCancellationSpecSwift>(::ReactNitroNetworking::HybridFetchCancellationSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridFetchCancellationSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridFetchCancellationSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_ create_std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::networking::HybridNetworkingSpecSwift>(::ReactNitroNetworking::HybridNetworkingSpec_cxx::fromUnsafe(pointer));
   }

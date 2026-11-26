@@ -26,6 +26,7 @@ internal class FetchRequest(
   private val contentResolver: ContentResolver,
 ) : UrlRequest.Callback(), AutoCloseable {
   private var authorizedRequest: RequestData? = null
+  private var cancellation: HybridFetchCancellation? = null
   private var redirectCount = 0
   private val handler = createMainHandler()
   private val generation = RuntimeResources.generation
@@ -36,17 +37,22 @@ internal class FetchRequest(
   @Volatile private var request: UrlRequest? = null
   @Volatile private var bytes: ResponseBytes? = null
 
-  fun start(options: RequestOptions?) {
+  fun start(options: RequestOptions?, cancellation: HybridFetchCancellation?) {
     val method = options?.method ?: RequestMethod.GET
     val body = options?.body
     val form = options?.bodyFormData
     require((body == null && form == null) || (method != RequestMethod.GET && method != RequestMethod.HEAD)) {
       "GET and HEAD requests cannot have a body."
     }
+    RuntimeResources.register(this)
+    if (cancellation != null && !cancellation.attach(this)) {
+      close()
+      return
+    }
+    this.cancellation = cancellation
     val headers = options?.headers.orEmpty()
     if (form != null) {
       val multipart = MultipartBody(form)
-      RuntimeResources.register(this)
       CronetTransport.start(
         { engine ->
           if (!terminal.get()) {
@@ -79,7 +85,6 @@ internal class FetchRequest(
       headers
     }
     val data = RequestData(method, requestHeaders, upload)
-    RuntimeResources.register(this)
     CronetTransport.start({ engine -> startRequest(engine, url, data) }, ::fail)
   }
 
@@ -151,22 +156,16 @@ internal class FetchRequest(
   override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
     authorizedRequest = null
     metadata.complete(info)
-    val headers = mutableMapOf<String, String>()
-    for (header in info.allHeadersAsList) {
-      val name = header.key.lowercase(Locale.ROOT)
-      val previous = headers[name]
-      headers[name] = if (previous == null) header.value else "$previous, ${header.value}"
-    }
     handler.post {
       if (generation != RuntimeResources.generation || terminal.get()) return@post
       RuntimeResources.whenActive {
         val promise = result
-        result = null
         if (promise != null && !terminal.get()) {
+          result = null
           val response =
             HybridResponse(
               info.httpStatusCode.toDouble(),
-              headers,
+              info.allHeadersAsList,
               info.url,
               redirectCount > 0,
               this,
@@ -218,7 +217,7 @@ internal class FetchRequest(
       body.completeExceptionally(error)
     }
     bytes = null
-    handler.post { RuntimeResources.unregister(this) }
+    handler.post { unregister() }
   }
 
   override fun onFailed(request: UrlRequest, info: UrlResponseInfo?, error: CronetException) =
@@ -230,18 +229,29 @@ internal class FetchRequest(
 
   private fun fail(error: Throwable) {
     if (!terminal.compareAndSet(false, true)) return
+    reject(error)
+  }
+
+  private fun reject(error: Throwable) {
     metadata.completeExceptionally(error)
     body.completeExceptionally(error)
     handler.post {
-      RuntimeResources.unregister(this)
+      unregister()
       val promise = result
       result = null
       if (generation == RuntimeResources.generation) promise?.reject(error)
     }
   }
 
+  private fun unregister() {
+    cancellation?.detach(this)
+    cancellation = null
+    RuntimeResources.unregister(this)
+  }
+
   override fun close() {
-    fail(IOException("The response was closed."))
+    if (!terminal.compareAndSet(false, true)) return
+    reject(IOException("The response was closed."))
     request?.cancel()
   }
 }

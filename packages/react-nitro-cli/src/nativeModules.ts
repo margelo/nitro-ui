@@ -3,7 +3,7 @@ import { readFile, readdir, realpath, rm } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { z } from 'zod'
-import { isMissingFile, linkDirectory, writeChanged } from './files'
+import { isMissingFile, linkPath, writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import { packageDirectory, readPackageManifest } from './packageDirectory'
 import { run } from './run'
@@ -173,25 +173,29 @@ export async function generateModules(options: {
 export async function linkIOSModules(root: string, modules: NativeModule[]): Promise<void> {
   for (const module of modules) {
     const wrapper = join(root, '.nitro/native', module.wrapper)
-    const manifestPath = join(module.directory, 'Package.swift')
-    const manifest = await readFile(manifestPath, 'utf8')
-    const destination = join(wrapper, 'Package.swift')
-    await writeChanged(destination, manifest)
-    const entries = await readdir(module.directory, { withFileTypes: true })
-    const expected = new Set(['Package.swift'])
-    for (const entry of entries) {
-      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue
-      if (entry.isDirectory() === false && entry.isSymbolicLink() === false) continue
-      expected.add(entry.name)
-      const source = join(module.directory, entry.name)
-      const link = join(wrapper, entry.name)
-      await linkDirectory(link, source)
-    }
-    const linkedEntries = await readdir(wrapper)
-    for (const entry of linkedEntries) {
-      if (expected.has(entry)) continue
-      const path = join(wrapper, entry)
-      await rm(path, { recursive: true, force: true })
-    }
+    await linkSwiftPackage(wrapper, module.directory, false)
+  }
+}
+
+export async function linkSwiftPackage(wrapper: string, sourceDirectory: string, includeFiles: boolean): Promise<void> {
+  const manifestPath = join(sourceDirectory, 'Package.swift')
+  const manifest = await readFile(manifestPath, 'utf8')
+  const destination = join(wrapper, 'Package.swift')
+  await writeChanged(destination, manifest)
+  const entries = await readdir(sourceDirectory, { withFileTypes: true })
+  const expected = new Set(['Package.swift'])
+  for (const entry of entries) {
+    if (entry.name.startsWith('.') || entry.name === 'node_modules' || entry.name === 'Package.swift') continue
+    if (entry.isDirectory() === false && entry.isSymbolicLink() === false && includeFiles === false) continue
+    expected.add(entry.name)
+    const source = join(sourceDirectory, entry.name)
+    const link = join(wrapper, entry.name)
+    await linkPath(link, source)
+  }
+  const linkedEntries = await readdir(wrapper)
+  for (const entry of linkedEntries) {
+    if (expected.has(entry)) continue
+    const path = join(wrapper, entry)
+    await rm(path, { recursive: true, force: true })
   }
 }

@@ -7,16 +7,15 @@
 
 public import UIKit
 internal import NitroModules
-internal import yoga
 
 public protocol View: AnyObject {
   associatedtype ViewType: UIView
   associatedtype AllowedChildrenType
   var view: ViewType { get }
-  var yogaNode: YGNode { get }
+  var layoutNode: LayoutNode { get }
   var parentReference: (any HybridViewSpec)? { get set }
   var gestureRecognizers: [any HybridGestureRecognizerSpec] { get set }
-  var yogaNodePtr: Double { get }
+  var layoutNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
 
@@ -30,12 +29,6 @@ public extension View {
     return parentReference
   }
 
-  var yogaNodePtr: Double {
-    let address = UInt(bitPattern: yogaNode.ref)
-    let bits = UInt64(address)
-    return Double(bitPattern: bits)
-  }
-  
   //MARK: Props
   
   private var styledContent: UIView {
@@ -214,21 +207,11 @@ public extension View {
                           y: frame.y + frame.height / 2)
   }
 
-  func afterUpdate() {
-    defaultAfterUpdate()
-  }
+  func afterUpdate() {}
 
-  /// Applies the shared view updates before component-specific updates.
-  func defaultAfterUpdate() {
-    updateClipping()
-  }
-
-  func updateClipping() {
-    let isYogaNodeDirty = YGNodeIsDirty(yogaNode.ref)
-    if isYogaNodeDirty {
-      let overflow = YGNodeStyleGetOverflow(yogaNode.ref)
-      styledContent.clipsToBounds = overflow == .hidden
-    }
+  var clipsToBounds: Bool {
+    get { styledContent.clipsToBounds }
+    set { styledContent.clipsToBounds = newValue }
   }
 
   //MARK: Gestures
@@ -262,6 +245,13 @@ public extension View {
 }
 
 public extension View where Self: HybridViewSpec {
+  var layoutNodePtr: Double {
+    layoutNode.bindFrameOwner(self)
+    let address = UInt(bitPattern: layoutNode.ref)
+    let bits = UInt64(address)
+    return Double(bitPattern: bits)
+  }
+
   //MARK: Child mutations
 
   func appendChild(child: any HybridViewSpec) throws {

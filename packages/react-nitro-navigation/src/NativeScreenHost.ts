@@ -4,6 +4,7 @@ import type { NavigationScreen, TabBarImage } from './specs/NavigationScreen.nit
 interface NativeScreenHostProps extends SharedViewProps {
   screen: NavigationScreen
   title: string
+  headerShown: boolean
   sharedElementId: string | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
@@ -18,6 +19,7 @@ declare module 'react-nitro-renderer' {
 
 export const NativeScreenHost = registerView('NavigationScreen', (props) => props.screen, {
   ...viewPropsSetters,
+  headerShown: (screen, shown) => { screen.headerShown = shown },
   title: (screen, title) => { screen.title = title },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
