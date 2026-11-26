@@ -31,7 +31,8 @@ export const cheetahLinesVideo: VideoSources = [
 /**
  * The same clip at half speed: ffmpeg generates a frame between each pair of
  * the original 24 fps, then it plays back at 24 fps for 10 seconds, so the
- * slow motion stays smooth. AV1 about 1.4 MB, H.264 about 1.7 MB.
+ * slow motion stays smooth, then sharpens it to firm up the generated frames.
+ * AV1 about 1.6 MB, H.264 about 1.7 MB.
  */
 export const cheetahLinesSlowVideo: VideoSources = [
   { src: '/video/cheetah-lines-slow.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
@@ -74,7 +75,7 @@ export const heroIdeas: {
   {
     number: '11d',
     name: 'Line cheetah, video, slow motion',
-    note: 'Idea 11c at half speed, with a generated frame between each original one so the slow motion stays smooth.',
+    note: 'Idea 11c at half speed, with a generated frame between each original one so the slow motion stays smooth, and sharpened.',
     art: cheetahLinesLow,
     heroStyle: 'fade',
     artPlacement: cheetahLinesPlacement,
