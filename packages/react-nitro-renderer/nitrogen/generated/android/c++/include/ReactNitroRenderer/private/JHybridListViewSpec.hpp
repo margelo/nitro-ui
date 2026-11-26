@@ -17,17 +17,17 @@
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <ReactNitroRenderer/private/JEdgeInsets.hpp>
+#include <ReactNitroRenderer/private/JCallback_void.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JHybridViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
-#include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridListViewSpec` to properly resolve imports.
@@ -88,6 +88,8 @@ namespace margelo::nitro::renderer {
     void setHorizontal(jboolean horizontal);
     void setEstimatedItemSize(const jni::local_ref<JOptional<jni::JDouble>>& size);
     void setContentPadding(const jni::local_ref<JEdgeInsets>& padding);
+    void setEndReached(jdouble threshold, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& callback);
+    void clearEndReached();
     void applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied);
     void clearDataSource();
 

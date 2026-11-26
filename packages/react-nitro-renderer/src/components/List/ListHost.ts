@@ -6,6 +6,7 @@ import type { SharedViewProps } from '../View'
 
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
+  endReached?: { callback: () => void; threshold: number }
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
@@ -18,6 +19,13 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  endReached(list, value) {
+    if (value === undefined) {
+      list.clearEndReached()
+    } else {
+      list.setEndReached(value.threshold, value.callback)
+    }
+  },
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0
     const right = value?.right ?? 0

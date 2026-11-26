@@ -45,6 +45,17 @@ final class HybridListView: HybridListViewSpec {
     scheduleApply()
   }
 
+  func setEndReached(threshold: Double, callback: any Callback<(), Void>) throws {
+    guard threshold.isFinite, threshold >= 0 else {
+      throw RuntimeError("List onEndReachedThreshold must be finite and non-negative.")
+    }
+    view.collectionView.setEndReached(threshold: threshold, callback: callback)
+  }
+
+  func clearEndReached() throws {
+    view.collectionView.clearEndReached()
+  }
+
   func setContentPadding(padding: EdgeInsets) throws {
     guard padding.top.isFinite, padding.top >= 0,
           padding.right.isFinite, padding.right >= 0,

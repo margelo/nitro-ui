@@ -48,6 +48,14 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
    * Missing edges default to zero. Include safe-area insets here if the list extends into them.
    */
   contentPadding?: Partial<EdgeInsets>
+  /**
+   * Called when a nonempty list enters the trailing threshold. Appending rows
+   * that extend the content while still inside can request another page.
+   * Replacing a callback or updating rows in place does not repeat the event.
+   */
+  onEndReached?: () => void
+  /** Distance from the end in viewport lengths. Defaults to 2. Zero means the trailing edge. */
+  onEndReachedThreshold?: number
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
@@ -77,6 +85,10 @@ export function List<Types>(props: ListProps<Types>) {
   if (estimate !== undefined && (Number.isFinite(estimate) === false || estimate <= 0)) {
     throw new RangeError('List estimatedItemSize must be a positive, finite number.')
   }
+  const threshold = props.onEndReachedThreshold
+  if (threshold !== undefined && (Number.isFinite(threshold) === false || threshold < 0)) {
+    throw new RangeError('List onEndReachedThreshold must be finite and non-negative.')
+  }
   const [instance, setInstance] = useState(() => ({ dataSource: props.dataSource, key: 0 }))
   if (instance.dataSource !== props.dataSource) {
     setInstance({ dataSource: props.dataSource, key: instance.key + 1 })
@@ -86,7 +98,11 @@ export function List<Types>(props: ListProps<Types>) {
 }
 
 function ListInstance<Types>(props: ListProps<Types>) {
-  const { dataSource, renderers, horizontal = false, layout, ...viewProps } = props
+  const { dataSource, renderers, horizontal = false, layout, onEndReached, onEndReachedThreshold = 2, ...viewProps } = props
+  const endReached = useMemo(() => {
+    if (onEndReached === undefined) return undefined
+    return { callback: onEndReached, threshold: onEndReachedThreshold }
+  }, [onEndReached, onEndReachedThreshold])
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a React Nitro root.')
@@ -213,6 +229,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
       <ListHost
         {...viewProps}
         ref={attachList}
+        endReached={endReached}
         horizontal={horizontal}
         layout={{ flex: 1, overflow: 'hidden', ...layout }}
       />

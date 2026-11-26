@@ -64,6 +64,8 @@ namespace margelo::nitro::renderer {
     void setHorizontal(bool horizontal);
     void setEstimatedItemSize(const swift::Optional<double>& size);
     void setContentPadding(const ::ReactNitroRenderer::EdgeInsets& padding);
+    void setEndReached(double threshold, const Callback<void()>& callback);
+    void clearEndReached();
     void applySnapshot(const swift::Array<::ReactNitroRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied);
     void clearDataSource();
     // Constructor

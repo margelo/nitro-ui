@@ -19,6 +19,12 @@ final class NativeListCollectionView: UICollectionView {
   private var hasScheduledLayoutInvalidation = false
   private(set) var crossAxisSize: CGFloat = 0
 
+  private var endThreshold: CGFloat = 0
+  private var endCallback: (any Callback<(), Void>)?
+  private var lastEndCount = 0
+  private var lastEndLength: CGFloat = 0
+  private var endCheckScheduled = false
+
   init() {
     let layout = UICollectionViewFlowLayout()
     layout.minimumLineSpacing = 0
@@ -44,7 +50,67 @@ final class NativeListCollectionView: UICollectionView {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
 
+  func setEndReached(threshold: CGFloat, callback: any Callback<(), Void>) {
+    endThreshold = threshold
+    endCallback = callback
+    scheduleEndCheck()
+  }
+
+  func clearEndReached() {
+    endCallback = nil
+    lastEndCount = 0
+  }
+
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    scheduleEndCheck()
+  }
+
+  private func scheduleEndCheck() {
+    guard endCallback != nil, endCheckScheduled == false else { return }
+    endCheckScheduled = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      self.endCheckScheduled = false
+      self.checkEndReached()
+    }
+  }
+
+  private func checkEndReached() {
+    guard let endCallback, onApplied == nil else { return }
+    let count = snapshot?.items.count ?? 0
+    guard count > 0 else {
+      lastEndCount = 0
+      return
+    }
+    let viewport = isHorizontal ? bounds.width : bounds.height
+    let length = isHorizontal ? contentSize.width : contentSize.height
+    let offset = isHorizontal ? contentOffset.x : contentOffset.y
+    guard viewport > 0, length > 0 else { return }
+    let reversed = isHorizontal && flowLayout.flipsHorizontallyInOppositeLayoutDirection && effectiveUserInterfaceLayoutDirection == .rightToLeft
+    let distance = reversed ? offset : length - viewport - offset
+    guard distance <= viewport * endThreshold else {
+      lastEndCount = 0
+      return
+    }
+    if lastEndCount != 0 && (count <= lastEndCount || length <= lastEndLength) {
+      if count < lastEndCount {
+        lastEndCount = count
+        lastEndLength = length
+      }
+      return
+    }
+    lastEndCount = count
+    lastEndLength = length
+    do {
+      try endCallback.callSync(())
+    } catch {
+      UIErrorHandler.report(error)
+    }
+  }
+
   func disconnectRenderer() {
+    clearEndReached()
     applyGeneration += 1
     cellRenderer = nil
     onApplied = nil
@@ -163,6 +229,7 @@ final class NativeListCollectionView: UICollectionView {
     }
     let completion = onApplied
     onApplied = nil
+    scheduleEndCheck()
     do {
       try completion?.callSync(())
     } catch {

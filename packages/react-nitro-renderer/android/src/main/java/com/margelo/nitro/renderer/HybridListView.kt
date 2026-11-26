@@ -41,6 +41,19 @@ class HybridListView private constructor(
   private val viewTypes = mutableMapOf<String, Int>()
   private val applyUpdate = Runnable { applyPendingUpdates() }
 
+  private var endThreshold = 0.0
+  private var onEndReached: Callback<() -> Unit>? = null
+  private var lastEndCount = 0
+  private var lastEndRange = 0
+  private var endCheckScheduled = false
+  private val endCheck = Runnable {
+    endCheckScheduled = false
+    checkEndReached()
+  }
+  private val endScrollListener = object : RecyclerView.OnScrollListener() {
+    override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = scheduleEndCheck()
+  }
+
   init {
     nativeState.bind(this)
     RuntimeResources.register(this)
@@ -73,6 +86,60 @@ class HybridListView private constructor(
 
   override fun setEstimatedItemSize(size: Double?) = Unit
 
+  override fun setEndReached(threshold: Double, callback: Callback<() -> Unit>) {
+    require(threshold.isFinite() && threshold >= 0)
+    if (onEndReached == null) recyclerView.addOnScrollListener(endScrollListener)
+    endThreshold = threshold
+    onEndReached = callback
+    scheduleEndCheck()
+  }
+
+  override fun clearEndReached() {
+    recyclerView.removeOnScrollListener(endScrollListener)
+    handler.removeCallbacks(endCheck)
+    endCheckScheduled = false
+    onEndReached = null
+    lastEndCount = 0
+  }
+
+  private fun scheduleEndCheck() {
+    if (onEndReached == null || endCheckScheduled) return
+    endCheckScheduled = true
+    handler.post(endCheck)
+  }
+
+  private fun checkEndReached() {
+    val callback = onEndReached ?: return
+    if (snapshotCompletion != null || pendingSnapshot != null || isClosed) return
+    val count = items.size
+    if (count == 0) {
+      lastEndCount = 0
+      return
+    }
+    val range = if (horizontal) recyclerView.computeHorizontalScrollRange() else recyclerView.computeVerticalScrollRange()
+    val extent = if (horizontal) recyclerView.computeHorizontalScrollExtent() else recyclerView.computeVerticalScrollExtent()
+    val offset = if (horizontal) recyclerView.computeHorizontalScrollOffset() else recyclerView.computeVerticalScrollOffset()
+    val viewport = if (horizontal) recyclerView.width - recyclerView.paddingLeft - recyclerView.paddingRight
+      else recyclerView.height - recyclerView.paddingTop - recyclerView.paddingBottom
+    if (viewport <= 0 || extent <= 0) return
+    val reversed = horizontal && recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    val distance = if (reversed) offset else range - extent - offset
+    if (distance > viewport * endThreshold) {
+      lastEndCount = 0
+      return
+    }
+    if (lastEndCount != 0 && (count <= lastEndCount || range <= lastEndRange)) {
+      if (count < lastEndCount) {
+        lastEndCount = count
+        lastEndRange = range
+      }
+      return
+    }
+    lastEndCount = count
+    lastEndRange = range
+    callback.callSync()
+  }
+
   override fun setContentPadding(padding: EdgeInsets) {
     val validTop = padding.top.isFinite() && padding.top >= 0
     val validRight = padding.right.isFinite() && padding.right >= 0
@@ -100,6 +167,7 @@ class HybridListView private constructor(
   }
 
   override fun clearDataSource() {
+    clearEndReached()
     snapshotGeneration += 1
     pendingSnapshot = null
     snapshotCompletion = null
@@ -163,6 +231,7 @@ class HybridListView private constructor(
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
       recyclerView.measure(widthSpec, heightSpec)
       recyclerView.layout(0, 0, width, height)
+      scheduleEndCheck()
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
@@ -231,6 +300,7 @@ class HybridListView private constructor(
     val completion = snapshotCompletion
     snapshotCompletion = null
     completion?.callSync()
+    scheduleEndCheck()
   }
 
   override fun close() {
