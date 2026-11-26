@@ -59,7 +59,7 @@ abstract class HybridApplicationSpec: HybridObject() {
 
   interface Companion {
     // Static Properties
-
+    val supportsShadows: Boolean
 
     // Static Methods
     fun createView(): HybridContainerViewSpec
@@ -104,6 +104,14 @@ abstract class HybridApplicationSpec: HybridObject() {
     @Keep
     private fun reloadRuntime_cxx(): Unit {
       HybridApplication.reloadRuntime()
+    }
+
+    // Static properties
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun getSupportsShadows_cxx(): Boolean {
+      return HybridApplication.supportsShadows
     }
   }
 }

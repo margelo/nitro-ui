@@ -131,6 +131,37 @@ Configure each platform's native launch screen:
 
 The example app includes both native configurations.
 
+## Shadows
+
+Use `View.style.boxShadow` for a shadow cast by the rounded border box. It also works on a transparent container. The first entry in the list paints closest to the viewer. An inset shadow paints inside the padding edge.
+
+```tsx
+<View
+  layout={{ paddingHorizontal: 24, paddingVertical: 12 }}
+  style={{
+    background: 'white',
+    cornerRadius: 24,
+    boxShadow: [{ offsetX: 0, offsetY: 5, blurRadius: 16, color: '#0000001a' }],
+  }}
+>
+  <Text color="black">Create account</Text>
+</View>
+```
+
+Use `Image.style.filter` to cast a drop shadow from the painted image's alpha. Transparent areas in the artwork let the shadow follow the silhouette. Filters run in list order, so each drop shadow can also shadow the previous result.
+
+```tsx
+<Image
+  image={logo}
+  layout={{ width: 76, height: 68 }}
+  style={{ filter: [{ dropShadow: { offsetX: 0, offsetY: 0, standardDeviation: 8, color: '#ffffff80' } }] }}
+/>
+```
+
+Offsets, blur and spread use logical units. Box shadows accept a nonnegative `blurRadius`, signed `spreadDistance` and `inset`. Drop shadows accept a nonnegative Gaussian `standardDeviation`. A box blur radius of 16 corresponds to a standard deviation of 8. Both operations require a color and both offsets. Other lengths default to zero. Remove the style or pass an empty list to clear it.
+
+On Android, both styles use `RenderEffect` and require Android 12 (API 31) or later and hardware-accelerated drawing. Check `Application.supportsShadows` before applying them in an app that runs on older Android versions. Setting a nonempty shadow list on an unsupported version throws. On iOS, both styles use Core Animation. Shadows leave layout and hit targets unchanged.
+
 ## View transforms
 
 Scale and translation are flat style props:

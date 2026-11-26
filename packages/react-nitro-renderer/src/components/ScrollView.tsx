@@ -2,10 +2,9 @@ import type { YogaStyleProps } from "../types/YogaStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
-import type { ViewProps } from "./View";
-import type { ColorValue } from "../ColorValue";
+import type { SharedViewProps } from "./View";
 
-export interface ScrollViewProps extends ViewProps<ColorValue> {}
+export interface ScrollViewProps extends SharedViewProps {}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",

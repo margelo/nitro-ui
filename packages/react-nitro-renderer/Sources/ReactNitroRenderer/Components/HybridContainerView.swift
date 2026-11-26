@@ -21,4 +21,8 @@ final class HybridContainerView: HybridContainerViewSpec {
   func setBackgroundGradient(gradient: LinearGradientOptions) throws {
     try view.setBackgroundGradient(gradient)
   }
+
+  func setBoxShadows(shadows: [BoxShadowOptions]) throws {
+    try view.setBoxShadows(shadows)
+  }
 }

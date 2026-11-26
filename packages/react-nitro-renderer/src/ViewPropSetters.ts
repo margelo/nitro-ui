@@ -1,6 +1,6 @@
 import { applyYogaProps } from "./YogaPropSetters";
 import { applyStyleProps, stylePropSetters } from "./StylePropSetters";
-import type { StyleProps } from "./components/View";
+import type { SharedStyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
 import type { YogaStyleProps } from "./types/YogaStyleProps";
 import type { View } from "./specs/View.nitro";
@@ -8,7 +8,7 @@ import type { ColorValue } from "./ColorValue";
 
 export type ViewProps<Background = ColorValue> = {
   layout?: YogaStyleProps;
-  style?: StyleProps<Background>;
+  style?: SharedStyleProps<Background>;
 
   // Gestures:
   gestureRecognizers?: (view: View) => GestureRecognizer[];

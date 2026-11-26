@@ -4,8 +4,7 @@ import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
-import type { ViewProps } from '../View'
-import type { ColorValue } from '../../ColorValue'
+import type { SharedViewProps } from '../View'
 import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
 import { ListHost } from './ListHost'
 
@@ -23,7 +22,7 @@ export type ListRenderers<Types> = {
 }
 
 /** Props for a self-sizing native {@linkcode List}. */
-export interface ListProps<Types> extends Omit<ViewProps<ColorValue>, 'children'> {
+export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
   /**
    * Borrowed by the list. Unmounting unsubscribes without releasing the source.
    * Changing its identity resets the scroll position and cell state.

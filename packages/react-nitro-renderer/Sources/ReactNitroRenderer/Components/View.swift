@@ -38,6 +38,11 @@ public extension View {
   
   //MARK: Props
   
+  private var styledContent: UIView {
+    if let host = view as? any ShadowContentHost { return host.styledContent }
+    return view
+  }
+
   var backgroundColor: Double? {
     guard let color = view.backgroundColor else {
       return nil
@@ -71,15 +76,16 @@ public extension View {
   
   var borderWidth: Double? {
     get {
-      return view.layer.borderWidth
+      return styledContent.layer.borderWidth
     }
     set {
-      view.layer.borderWidth = newValue ?? 0
+      styledContent.layer.borderWidth = newValue ?? 0
+      (view as? NativeContainerView)?.setNeedsLayout()
     }
   }
   
   var borderColor: Double? {
-    guard let color = view.layer.borderColor else {
+    guard let color = styledContent.layer.borderColor else {
       return nil
     }
     let uiColor = UIColor(cgColor: color)
@@ -91,29 +97,29 @@ public extension View {
   
   func setBorderColor(color: Double?) throws {
     guard let color else {
-      view.layer.borderColor = nil
+      styledContent.layer.borderColor = nil
       return;
     }
     
     guard let rgba = UInt32(exactly: color) else {
       throw RuntimeError("Invalid background color \(color): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
     }
-    view.layer.borderColor = UIColor(rgba: rgba).cgColor
+    styledContent.layer.borderColor = UIColor(rgba: rgba).cgColor
   }
   
   var cornerRadius: Double {
     get {
-      return view.layer.cornerRadius
+      return styledContent.layer.cornerRadius
     }
     set {
-      view.layer.cornerRadius = newValue
+      styledContent.layer.cornerRadius = newValue
       (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
 
   var maskedCorners: [Corner] {
     get {
-      let mask = view.layer.maskedCorners
+      let mask = styledContent.layer.maskedCorners
       let corners: [Corner] = [.topleft, .topright, .bottomleft, .bottomright]
       return corners.filter { corner in
         let cornerMask = corner.toCACornerMask()
@@ -126,19 +132,19 @@ public extension View {
         let cornerMask = corner.toCACornerMask()
         mask.formUnion(cornerMask)
       }
-      view.layer.maskedCorners = mask
+      styledContent.layer.maskedCorners = mask
       (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
 
   var cornerCurve: CornerCurve {
     get {
-      let curve = view.layer.cornerCurve
+      let curve = styledContent.layer.cornerCurve
       return CornerCurve(curve)
     }
     set {
       let curve = newValue.toUICornerCurve()
-      view.layer.cornerCurve = curve
+      styledContent.layer.cornerCurve = curve
       (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
@@ -221,7 +227,7 @@ public extension View {
     let isYogaNodeDirty = YGNodeIsDirty(yogaNode.ref)
     if isYogaNodeDirty {
       let overflow = YGNodeStyleGetOverflow(yogaNode.ref)
-      view.clipsToBounds = overflow == .hidden
+      styledContent.clipsToBounds = overflow == .hidden
     }
   }
 
@@ -260,7 +266,7 @@ public extension View where Self: HybridViewSpec {
 
   func appendChild(child: any HybridViewSpec) throws {
     let childView = try getAllowedChildView(child: child)
-    view.addSubview(childView)
+    styledContent.addSubview(childView)
     child.parentReference = self
   }
   
@@ -270,7 +276,7 @@ public extension View where Self: HybridViewSpec {
     if child === beforeChild {
       return
     }
-    view.insertSubview(childView, belowSubview: beforeChildView)
+    styledContent.insertSubview(childView, belowSubview: beforeChildView)
     child.parentReference = self
   }
   
