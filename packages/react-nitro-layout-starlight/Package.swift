@@ -24,6 +24,7 @@ let package = Package(
       name: "NitroLayoutStarlight",
       dependencies: [.product(name: "NitroLayout", package: "react-nitro-layout")],
       path: ".",
+      exclude: excludes(in: ".", keeping: sourceManifest.files),
       sources: ["Sources"] + upstream,
       publicHeadersPath: "include",
       cSettings: [
@@ -35,3 +36,25 @@ let package = Package(
   cLanguageStandard: .gnu11,
   cxxLanguageStandard: .cxx20
 )
+
+func excludes(in path: String, keeping sources: [String]) -> [String] {
+  var parents: Set<String> = [""]
+  for source in sources {
+    var components = source.split(separator: "/").dropLast()
+    while !components.isEmpty {
+      parents.insert(components.joined(separator: "/"))
+      components = components.dropLast()
+    }
+  }
+  let root = URL(fileURLWithPath: Context.packageDirectory).appendingPathComponent(path)
+  return parents.sorted().flatMap { parent in
+    let entries =
+      (try? FileManager.default.contentsOfDirectory(
+        atPath: root.appendingPathComponent(parent).path)) ?? []
+    return entries.sorted().compactMap { entry in
+      let entryPath = parent.isEmpty ? entry : "\(parent)/\(entry)"
+      return entry.hasPrefix(".") || sources.contains(entryPath) || parents.contains(entryPath)
+        ? nil : entryPath
+    }
+  }
+}
