@@ -3,7 +3,7 @@ import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
 import { Drift } from './drift'
 import { createCommand, Hero } from './hero'
-import { cheetahLinesCopyTop, cheetahLinesLow, cheetahLinesPlacement } from './hero-art'
+import { cheetahLinesCopyTop, cheetahLinesLow, cheetahLinesPlacement, cheetahLinesVideo } from './hero-art'
 import { OneFrame } from './how-it-works'
 import { ArrowIcon } from './icons'
 import styles from './site.module.css'
@@ -19,6 +19,7 @@ export function LandingPage() {
         headingLevel="h1"
         artPlacement={cheetahLinesPlacement}
         copyTop={cheetahLinesCopyTop}
+        video={cheetahLinesVideo}
       />
       <OneFrame marker="legend" id="how-it-works" />
       <Why />

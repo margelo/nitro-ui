@@ -26,6 +26,7 @@ export function HeroIdeas() {
           </IdeaStrip>
           <Hero art={idea.art} heroStyle={idea.heroStyle} headingLevel="p" artPlacement={idea.artPlacement} centered={idea.centered}
             copyTop={idea.copyTop}
+            video={idea.video}
           />
         </div>
       ))}

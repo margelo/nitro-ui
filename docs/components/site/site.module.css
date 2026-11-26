@@ -397,6 +397,43 @@
   border-color: color-mix(in srgb, var(--on-dark-fg) 30%, transparent);
 }
 
+/*
+  A black-and-white video tinted like the line art. Light: the video screens
+  over orange, so black stays orange and white goes white, then the page colour
+  multiplies over it, so white turns cream. Dark: the video is inverted and
+  multiplies over orange, so the lines turn orange on black, then the page colour
+  screens over it, so black turns the dark page.
+*/
+.tintedVideo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--accent);
+}
+.tintedVideo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  mix-blend-mode: screen;
+}
+.tintPaper {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  mix-blend-mode: multiply;
+}
+:global(.dark) .tintedVideo video {
+  filter: invert(1);
+  mix-blend-mode: multiply;
+}
+:global(.dark) .tintPaper {
+  mix-blend-mode: screen;
+}
+
 .dither {
   position: absolute;
   inset: 0;

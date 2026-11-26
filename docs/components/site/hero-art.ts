@@ -18,6 +18,8 @@ export const cheetahLinesLow: DitherArt = { ...cheetahLines, top: 1 }
 export const cheetahLinesPlacement = { top: 150, height: 520 }
 /** Where the copy sits over it: between the default top and centred. */
 export const cheetahLinesCopyTop = 130
+/** The line cheetah animated: the bottom strip of the clip, grey, H.264, about 300 KB for a five-second loop. */
+export const cheetahLinesVideo = '/video/cheetah-lines.mp4'
 
 /** A cheetah running through streaks of white lines under grey mountains. */
 const cheetahMountainsSrc = '/art/cheetah-mountains.jpg'
@@ -39,7 +41,19 @@ export const heroIdeas: {
   centered?: boolean
   /** Sets the copy this many pixels from the top. */
   copyTop?: number
+  /** A looping video to play in place of the photo. */
+  video?: string
 }[] = [
+  {
+    number: '11c',
+    name: 'Line cheetah, video',
+    note: 'Idea 11b with the drawing animated: a five-second loop that autoplays muted and is tinted orange like the still. This is the landing page hero.',
+    art: cheetahLinesLow,
+    heroStyle: 'fade',
+    artPlacement: cheetahLinesPlacement,
+    copyTop: cheetahLinesCopyTop,
+    video: cheetahLinesVideo,
+  },
   {
     number: '13',
     name: 'Wave cheetah, tinted',
@@ -91,7 +105,7 @@ export const heroIdeas: {
   {
     number: '11b',
     name: 'Line cheetah, faded',
-    note: 'The same drawing faded into the page under the headline, the cheetah running under the buttons. This is the landing page hero.',
+    note: 'The same drawing faded into the page under the headline, the cheetah running under the buttons.',
     art: cheetahLinesLow,
     heroStyle: 'fade',
     artPlacement: cheetahLinesPlacement,
