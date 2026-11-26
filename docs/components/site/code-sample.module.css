@@ -24,14 +24,14 @@
 
 /* ---------- The code card, line by line ---------- */
 .card {
-  /* Syntax colours: warm for keywords, props and strings, one cool teal so calls stand out. */
-  --syn-key: #c2410c;
-  --syn-fn: #2c6e79;
-  --syn-attr: #9a5a2a;
-  --syn-str: #5f7a1f;
-  --syn-num: #b3261e;
-  --syn-type: #3b2720;
-  --syn-punct: #9a887d;
+  /* Syntax colours from the site palette: orange keywords, brown strings, plain ink for names. */
+  --syn-key: var(--accent-text);
+  --syn-fn: var(--fg);
+  --syn-attr: var(--muted);
+  --syn-str: #9c5a1c;
+  --syn-num: #b8410c;
+  --syn-type: var(--fg);
+  --syn-punct: #b3a396;
   background: var(--card);
   border: 1px solid var(--rule);
   border-radius: 12px;
@@ -39,13 +39,9 @@
   min-width: 0;
 }
 :global(.dark) .card {
-  --syn-key: #ff8a4c;
-  --syn-fn: #6cc3cf;
-  --syn-attr: #e0a46a;
-  --syn-str: #b5cf6b;
-  --syn-num: #ff7a6b;
-  --syn-type: #f3f0e8;
-  --syn-punct: #8d7b70;
+  --syn-str: #e0b07a;
+  --syn-num: #ff9a5c;
+  --syn-punct: #6e5d53;
 }
 .bar {
   display: flex;
@@ -126,6 +122,7 @@
 }
 .f {
   color: var(--syn-fn);
+  font-weight: 600;
 }
 
 /* ---------- The phone, drawn with the docs' iPhone frame ---------- */
@@ -374,13 +371,13 @@
   --strip: rgba(42, 28, 22, 0.9);
   --rule: rgba(243, 240, 232, 0.14);
   --muted: rgba(243, 240, 232, 0.6);
-  --syn-key: #ff8a4c;
-  --syn-fn: #6cc3cf;
-  --syn-attr: #e0a46a;
-  --syn-str: #b5cf6b;
-  --syn-num: #ff7a6b;
+  --syn-key: #ff7a33;
+  --syn-fn: #f3f0e8;
+  --syn-attr: rgba(243, 240, 232, 0.6);
+  --syn-str: #e0b07a;
+  --syn-num: #ff9a5c;
   --syn-type: #f3f0e8;
-  --syn-punct: #8d7b70;
+  --syn-punct: #6e5d53;
   color: #f3f0e8;
   backdrop-filter: blur(6px);
 }
