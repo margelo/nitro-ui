@@ -37,7 +37,13 @@ abstract class HybridViewSpec: HybridObject() {
 
   @get:DoNotStrip
   @get:Keep
-  abstract val yogaNodePtr: Double
+  abstract val layoutNodePtr: Double
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var clipsToBounds: Boolean
 
   @get:DoNotStrip
   @get:Keep

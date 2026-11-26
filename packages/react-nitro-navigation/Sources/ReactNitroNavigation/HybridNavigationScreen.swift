@@ -5,7 +5,7 @@ internal import UIKit
 final class HybridNavigationScreen: HybridNavigationScreenSpec {
   typealias AllowedChildrenType = any View
 
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let viewController: any HybridViewControllerSpec
@@ -57,7 +57,6 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   func afterUpdate() throws {
-    defaultAfterUpdate()
     guard needsTabBarIconUpdate else { return }
     needsTabBarIconUpdate = false
     try updateTabBarIcon()
@@ -127,6 +126,6 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   func setFrame(frame: Frame) throws {
-    // UIKit positions the screen root during transitions; Yoga only positions its children.
+    // UIKit positions the screen root during transitions. The layout engine positions its children.
   }
 }

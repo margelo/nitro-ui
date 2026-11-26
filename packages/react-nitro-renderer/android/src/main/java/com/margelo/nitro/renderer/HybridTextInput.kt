@@ -129,7 +129,7 @@ private constructor(
   }
 
   private fun invalidateLayout() {
-    nativeState.yogaNode.markDirty()
+    nativeState.layoutNode.markDirty()
     val current = layoutListeners.toList()
     for (listener in current) listener.callOnUI()
   }
@@ -174,8 +174,8 @@ private constructor(
       editor.setSingleLine(multiline == false)
       editor.gravity =
         if (multiline) Gravity.TOP or Gravity.START else Gravity.CENTER_VERTICAL or Gravity.START
-      val node = measuredTextNode(editor)
-      val state = ViewState(editor, node)
+      val measure = textMeasure(editor)
+      val state = ViewState(editor, measure)
       return HybridTextInput(editor, multiline, state)
     }
   }

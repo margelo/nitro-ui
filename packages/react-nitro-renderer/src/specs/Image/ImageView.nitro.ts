@@ -16,6 +16,14 @@ export type ResizeMode = 'cover' | 'contain' | 'center' | 'stretch'
 
 export type ImageDecodeSize = 'view' | 'original'
 
+/** Resolved alpha shadow in logical units, with a packed 0xRRGGBBAA color. */
+export type DropShadowOptions = {
+  offsetX: number
+  offsetY: number
+  standardDeviation: number
+  color: number
+}
+
 @Android({
   language: 'kotlin',
   implementedInterfaces: [{ interface: 'NativeImageView', package: 'com.margelo.nitro.renderer' }],
@@ -30,6 +38,9 @@ export type ImageDecodeSize = 'view' | 'original'
 })
 export declare class ImageView extends View {
   public constructor()
+
+  /** Replaces the ordered drop-shadow filter chain. Pass an empty array to clear. */
+  setDropShadows(shadows: DropShadowOptions[]): void
 
   /**
    * Represents the image actually shown in this Image View.

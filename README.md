@@ -5,7 +5,7 @@ React Nitro builds native apps with React. The current alpha supports iOS 16 or 
 - Nitro Core provides JavaScript and native interoperability.
 - React renders native UIKit and Android views.
 - Hermes runs JavaScript and release bytecode.
-- Yoga calculates layout.
+- A build-time layout provider calculates layout. Apps use Lynx Starlight by default and can also link Yoga. [Selecting a provider](packages/react-nitro-layout/README.md)
 - Rolldown bundles application JavaScript.
 
 ## Documentation
@@ -20,7 +20,7 @@ bun run dev
 
 ## Development
 
-Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and Yoga bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
+Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and shared layout bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
 
 `packages/nitro-core/native` is a source-directory link to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
 
@@ -36,7 +36,7 @@ cd 'apps/React Nitro Example/android'
 ```
 
 The host requires JDK 17, SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun.
-It builds the pinned Hermes and Yoga sources and uses Android's native view
+It builds the pinned Hermes sources and selected layout engine and uses Android's native view
 system. Release builds link the React framework into the runtime and compile app code to Hermes bytecode.
 See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
 

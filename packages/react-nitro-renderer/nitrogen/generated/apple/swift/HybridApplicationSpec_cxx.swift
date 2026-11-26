@@ -166,4 +166,11 @@ public final class HybridApplicationSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  // Static properties
+
+  public class func getSupportsShadows_ReactNitroRenderer_Application() -> Bool {
+    let value = HybridApplication.supportsShadows
+    return value
+  }
 }

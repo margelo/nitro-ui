@@ -35,7 +35,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("parent", &JHybridViewSpec::getParent);
       clazz.registerHybridProperty("safeAreaInsets", &JHybridViewSpec::getSafeAreaInsets);
-      clazz.registerHybridProperty("yogaNodePtr", &JHybridViewSpec::getYogaNodePtr);
+      clazz.registerHybridProperty("layoutNodePtr", &JHybridViewSpec::getLayoutNodePtr);
+      clazz.registerHybridProperty("clipsToBounds", &JHybridViewSpec::getClipsToBounds, &JHybridViewSpec::setClipsToBounds);
       clazz.registerHybridProperty("backgroundColor", &JHybridViewSpec::getBackgroundColor);
       clazz.registerHybridProperty("opacity", &JHybridViewSpec::getOpacity, &JHybridViewSpec::setOpacity);
       clazz.registerHybridProperty("borderWidth", &JHybridViewSpec::getBorderWidth, &JHybridViewSpec::setBorderWidth);
@@ -106,10 +107,19 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart);
     return __result;
   }
-  jdouble JHybridViewSpec::getYogaNodePtr() {
-    static const auto __method = CxxPart::getClass()->getMethod<jdouble()>("getYogaNodePtr");
+  jdouble JHybridViewSpec::getLayoutNodePtr() {
+    static const auto __method = CxxPart::getClass()->getMethod<jdouble()>("getLayoutNodePtr");
     auto __result = __method(_javaPart);
     return __result;
+  }
+  jboolean JHybridViewSpec::getClipsToBounds() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getClipsToBounds");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setClipsToBounds(jboolean clipsToBounds) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* clipsToBounds */)>("setClipsToBounds");
+    __method(_javaPart, clipsToBounds);
   }
   jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getBackgroundColor() {
     static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getBackgroundColor");

@@ -1,3 +1,4 @@
+import ReactNitroApp
 import ReactNitroDev
 import ReactNitroRuntime
 import UIKit
@@ -8,6 +9,7 @@ final class AppDelegate: ReactNitroAppDelegate {
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    reactNitroRegisterAppModules()
     registerDevLoader()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }

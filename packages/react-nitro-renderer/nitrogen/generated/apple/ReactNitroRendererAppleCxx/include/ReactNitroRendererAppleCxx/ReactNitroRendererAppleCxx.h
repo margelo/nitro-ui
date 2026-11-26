@@ -53,6 +53,8 @@ namespace ReactNitroRenderer { class AnimationCurve; }
 namespace ReactNitroRenderer { class Point; }
 // Forward declaration of `LinearGradientOptions` to properly resolve imports.
 namespace ReactNitroRenderer { class LinearGradientOptions; }
+// Forward declaration of `BoxShadowOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class BoxShadowOptions; }
 // Forward declaration of `HybridFontsSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridFontsSpec_cxx; }
 namespace swift { class String; }
@@ -96,6 +98,8 @@ namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridIm
 namespace ReactNitroRenderer { class ResizeMode; }
 // Forward declaration of `ImageDecodeSize` to properly resolve imports.
 namespace ReactNitroRenderer { class ImageDecodeSize; }
+// Forward declaration of `DropShadowOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class DropShadowOptions; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `FontWeight` to properly resolve imports.

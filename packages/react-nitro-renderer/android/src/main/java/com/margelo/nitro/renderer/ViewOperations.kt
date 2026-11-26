@@ -5,8 +5,9 @@ import com.margelo.nitro.core.Callback
 interface ViewOperations {
   val parent: HybridViewSpec?
   val safeAreaInsets: EdgeInsets
-  val yogaNodePtr: Double
+  val layoutNodePtr: Double
   val backgroundColor: Double?
+  var clipsToBounds: Boolean
   var opacity: Double
   var borderWidth: Double?
   val borderColor: Double?

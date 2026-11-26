@@ -1,5 +1,6 @@
 import {
   AnimationCurve,
+  Application,
   GestureRecognizerState,
   LongPressGestureRecognizer,
   ScrollView,
@@ -29,6 +30,7 @@ import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
 import { PlatformScreen } from './PlatformScreen';
+import { ShadowsScreen } from './ShadowsScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -42,6 +44,7 @@ type Routes = {
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
+  Shadows: undefined
   MaskedView: undefined
   Platform: undefined
 } & ImageRoutes
@@ -186,6 +189,7 @@ function HomeScreen() {
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
+          {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
@@ -235,6 +239,7 @@ function ExamplesTab() {
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
+          <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />

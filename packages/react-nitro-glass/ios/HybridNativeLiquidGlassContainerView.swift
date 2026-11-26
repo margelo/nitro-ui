@@ -6,7 +6,7 @@ final class HybridNativeLiquidGlassContainerView: HybridNativeLiquidGlassContain
   typealias AllowedChildrenType = any View
 
   let view = UIVisualEffectView(effect: nil)
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 

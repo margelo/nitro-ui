@@ -14,7 +14,7 @@ public final class HybridViewController: HybridViewControllerSpec {
   }
 
   // Created on first access so `viewController.view` isn't loaded at init.
-  // Every read must return the same wrapper so its Yoga node keeps its children.
+  // Every read must return the same wrapper so its layout node keeps its children.
   private lazy var rootView = HybridView(view: viewController.view)
 
   public var view: any HybridViewSpec {

@@ -1,9 +1,11 @@
 import {Networking, RequestMethod, type RequestBody, type RequestOptions, type Response as NativeResponse} from 'react-nitro-networking'
+import {abortReason, fetchCancellation, type FetchAbortSignal, type FetchCancellationGroup} from './AbortController'
 import {Headers, requestHeaderFields, type HeadersInit} from './Headers'
 
 type FetchMethod = NonNullable<RequestOptions['method']> | Lowercase<keyof typeof RequestMethod>
 
 export interface FetchOptions {
+  signal?: FetchAbortSignal | null
   method?: FetchMethod
   headers?: HeadersInit
   body?: RequestBody
@@ -29,7 +31,11 @@ export class FetchResponse {
   private responseHeaders?: Headers
   private used = false
 
-  constructor(private readonly response: NativeResponse, private readonly hasBody: boolean) {}
+  constructor(
+    private readonly response: NativeResponse,
+    private readonly hasBody: boolean,
+    private readonly cancellation?: FetchCancellationGroup,
+  ) {}
 
   get headers(): Headers {
     if (!this.responseHeaders) this.responseHeaders = Headers.fromResponse(this.response.headerEntries)
@@ -45,36 +51,45 @@ export class FetchResponse {
 
   clone(): FetchResponse {
     if (this.used) throw new TypeError('Response body has already been consumed.')
-    return new FetchResponse(this.response, this.hasBody)
+    return new FetchResponse(this.response, this.hasBody, this.cancellation)
   }
 
-  async arrayBuffer() {
-    this.consume()
-    return this.response.arrayBuffer()
+  arrayBuffer() {
+    return this.read(() => this.response.arrayBuffer())
   }
 
-  async text() {
-    this.consume()
-    return this.response.text()
+  text() {
+    return this.read(() => this.response.text())
   }
 
-  async json() {
-    this.consume()
-    return this.response.json()
+  json() {
+    return this.read(() => this.response.json())
   }
 
-  private consume(): void {
-    if (this.used) throw new TypeError('Response body has already been consumed.')
-    this.used = this.hasBody
+  private read<T>(readBody: () => Promise<T>): Promise<T> {
+    try {
+      if (this.used) throw new TypeError('Response body has already been consumed.')
+      this.used = this.hasBody
+      this.cancellation?.throwIfAborted()
+      const body = readBody()
+      return this.cancellation ? this.cancellation.observe(body) : body
+    } catch (error) {
+      return Promise.reject(error)
+    }
   }
 }
 
 export async function fetch(input: string | {readonly href: string}, init?: FetchOptions | null): Promise<FetchResponse> {
+  const signal = init?.signal
+  if (signal?.aborted) throw abortReason(signal)
   const url = typeof input === 'string' ? input : input.href
   const options = init != null ? requestOptions(init) : undefined
-  const response = await Networking.fetch(url, options)
+  const cancellation = signal == null ? undefined : fetchCancellation(signal)
+  const operation = Networking.fetch(url, options, cancellation?.native)
+  const response = cancellation ? await cancellation.observe(operation) : await operation
+  cancellation?.throwIfAborted()
   const status = response.status
   const hasBody = options?.method !== RequestMethod.HEAD && status !== 101 && status !== 103 &&
     status !== 204 && status !== 205 && status !== 304
-  return new FetchResponse(response, hasBody)
+  return new FetchResponse(response, hasBody, cancellation)
 }

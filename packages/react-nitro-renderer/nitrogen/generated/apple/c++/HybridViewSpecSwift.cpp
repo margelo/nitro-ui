@@ -26,8 +26,16 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getSafeAreaInsets();
   }
 
-  double HybridViewSpecSwift::getYogaNodePtr() {
-    return _swiftPart.getYogaNodePtr();
+  double HybridViewSpecSwift::getLayoutNodePtr() {
+    return _swiftPart.getLayoutNodePtr();
+  }
+
+  bool HybridViewSpecSwift::getClipsToBounds() {
+    return _swiftPart.getClipsToBounds();
+  }
+
+  void HybridViewSpecSwift::setClipsToBounds(bool clipsToBounds) {
+    return _swiftPart.setClipsToBounds(clipsToBounds);
   }
 
   swift::Optional<double> HybridViewSpecSwift::getBackgroundColor() {
@@ -207,7 +215,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("parent", &HybridViewSpecSwift::getParent);
       clazz.registerHybridProperty("safeAreaInsets", &HybridViewSpecSwift::getSafeAreaInsets);
-      clazz.registerHybridProperty("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr);
+      clazz.registerHybridProperty("layoutNodePtr", &HybridViewSpecSwift::getLayoutNodePtr);
+      clazz.registerHybridProperty("clipsToBounds", &HybridViewSpecSwift::getClipsToBounds, &HybridViewSpecSwift::setClipsToBounds);
       clazz.registerHybridProperty("backgroundColor", &HybridViewSpecSwift::getBackgroundColor);
       clazz.registerHybridProperty("opacity", &HybridViewSpecSwift::getOpacity, &HybridViewSpecSwift::setOpacity);
       clazz.registerHybridProperty("borderWidth", &HybridViewSpecSwift::getBorderWidth, &HybridViewSpecSwift::setBorderWidth);

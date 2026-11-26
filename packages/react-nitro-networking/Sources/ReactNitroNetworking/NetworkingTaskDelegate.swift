@@ -5,8 +5,15 @@ final class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
   private var crossedOrigin = false
   private(set) var redirected = false
 
-  init(request: URLRequest) {
+  private let cancellation: HybridFetchCancellation?
+
+  init(request: URLRequest, cancellation: HybridFetchCancellation? = nil) {
     originalRequest = request
+    self.cancellation = cancellation
+  }
+
+  func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+    cancellation?.attach(task)
   }
 
   func urlSession(
