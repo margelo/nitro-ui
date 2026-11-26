@@ -6,6 +6,7 @@ final class NativeListCollectionView: UICollectionView {
   private let flowLayout: UICollectionViewFlowLayout
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
   private var anchorId: String?
+  private var anchorAlignment: CGFloat = 0
   private var snapshot: NativeListSnapshot?
   // UIKit can request outgoing identifiers until an animated snapshot finishes.
   private var itemsById: [String: ListItemDescriptor] = [:]
@@ -46,7 +47,8 @@ final class NativeListCollectionView: UICollectionView {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
 
-  func setAnchorItemId(_ id: String?) {
+  func setAnchorItemId(_ id: String?, alignment: CGFloat) {
+    anchorAlignment = alignment
     anchorId = id
     setNeedsLayout()
   }
@@ -67,14 +69,18 @@ final class NativeListCollectionView: UICollectionView {
     let desired: CGFloat
     if isHorizontal {
       extent = contentSize.width - bounds.width
+      let viewport = bounds.width - insets.left - insets.right
+      let shift = (viewport - attributes.frame.width) * anchorAlignment
       if effectiveUserInterfaceLayoutDirection == .rightToLeft {
-        desired = attributes.frame.maxX + insets.right - bounds.width
+        desired = attributes.frame.maxX + insets.right - bounds.width + shift
       } else {
-        desired = attributes.frame.minX - insets.left
+        desired = attributes.frame.minX - insets.left - shift
       }
     } else {
       extent = contentSize.height - bounds.height
-      desired = attributes.frame.minY - insets.top
+      let viewport = bounds.height - insets.top - insets.bottom
+      let shift = (viewport - attributes.frame.height) * anchorAlignment
+      desired = attributes.frame.minY - insets.top - shift
     }
     let maximum = max(0, extent)
     let nonnegative = max(0, desired)

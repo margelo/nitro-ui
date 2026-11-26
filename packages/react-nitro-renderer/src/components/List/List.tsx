@@ -30,11 +30,13 @@ export interface ListProps<Types> extends Omit<ViewProps<ColorValue>, 'children'
    */
   dataSource: ListDataSource<Types>
   /**
-   * Aligns this row with the leading content edge, within the list's scroll range.
-   * May arrive in a later snapshot. Dragging releases the anchor. Changing its
-   * type or key requests a new anchor; removing the prop cancels the request.
+   * Keeps this row aligned in the padded viewport until the user drags.
+   * Alignment runs from 0 (leading edge, the default) to 1 (trailing edge).
+   * 0.5 centers the row. The list clamps the result to its scrollable range.
+   * The row may arrive in a later snapshot. Changing the key, type or alignment
+   * requests a new anchor. Removing the prop cancels it.
    */
-  anchorItem?: Pick<ListItem<Types>, 'type' | 'key'>
+  anchorItem?: Pick<ListItem<Types>, 'type' | 'key'> & { alignment?: number }
   /** Renders each item type using its corresponding payload type. */
   renderers: ListRenderers<Types>
   /**

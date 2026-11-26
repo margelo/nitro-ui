@@ -78,6 +78,11 @@ export function ListScreen() {
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
   const [horizontal, setHorizontal] = useState(false)
+  const [centerRow, setCenterRow] = useState(false)
+  const toggleAnchor = useCallback(() => setCenterRow(value => !value), [])
+  const anchor = centerRow ? { type: 'row' as const, key: '50', alignment: 0.5 } : undefined
+  const anchorLabel = centerRow ? 'Release row 50' : 'Center row 50'
+
   const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
   const resetSource = useCallback(() => {
@@ -187,7 +192,10 @@ export function ListScreen() {
               </Text>
               <MutationButton title={axisLabel} onPress={toggleAxis} />
             </View>
-            <MutationButton title={indicatorLabel} onPress={toggleIndicators} />
+            <View layout={{ flexDirection: 'row' }}>
+              <MutationButton title={indicatorLabel} onPress={toggleIndicators} />
+              <MutationButton title={anchorLabel} onPress={toggleAnchor} />
+            </View>
             <View layout={{ flexDirection: 'row', marginTop: 4 }}>
               <MutationButton title="Insert" onPress={insertRow} />
               <MutationButton title="Update" onPress={updateRow} />
@@ -200,6 +208,7 @@ export function ListScreen() {
             dataSource={dataSource}
             renderers={renderers}
             horizontal={horizontal}
+            anchorItem={anchor}
             showsVerticalScrollIndicator={showIndicators}
             showsHorizontalScrollIndicator={showIndicators}
             estimatedItemSize={horizontal ? 200 : undefined}

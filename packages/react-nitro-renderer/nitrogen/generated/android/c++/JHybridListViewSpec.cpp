@@ -111,9 +111,9 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* size */)>("setEstimatedItemSize");
     __method(_javaPart, CxxPart::getClass(), size);
   }
-  void JHybridListViewSpec::setAnchorItemId(const jni::local_ref<JOptional<jni::JString>>& id) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* id */)>("setAnchorItemId");
-    __method(_javaPart, CxxPart::getClass(), id);
+  void JHybridListViewSpec::setAnchorItemId(const jni::local_ref<JOptional<jni::JString>>& id, const jni::local_ref<JOptional<jni::JDouble>>& alignment) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* id */, jni::alias_ref<JOptional<jni::JDouble>> /* alignment */)>("setAnchorItemId");
+    __method(_javaPart, CxxPart::getClass(), id, alignment);
   }
   void JHybridListViewSpec::setContentPadding(const jni::local_ref<JEdgeInsets>& padding) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEdgeInsets> /* padding */)>("setContentPadding");

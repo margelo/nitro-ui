@@ -38,8 +38,9 @@ final class HybridListView: HybridListViewSpec {
     view.collectionView.setHorizontal(horizontal)
   }
 
-  func setAnchorItemId(id: String?) throws {
-    view.collectionView.setAnchorItemId(id)
+  func setAnchorItemId(id: String?, alignment: Double?) throws {
+    let fraction = CGFloat(alignment ?? 0)
+    view.collectionView.setAnchorItemId(id, alignment: fraction)
   }
 
   func setEstimatedItemSize(size: Double?) throws {

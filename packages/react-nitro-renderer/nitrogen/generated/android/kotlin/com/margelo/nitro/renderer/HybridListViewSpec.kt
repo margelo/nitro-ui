@@ -51,7 +51,7 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
-  abstract fun setAnchorItemId(id: String?): Unit
+  abstract fun setAnchorItemId(id: String?, alignment: Double?): Unit
 
   @DoNotStrip
   @Keep

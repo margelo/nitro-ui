@@ -171,9 +171,9 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
-  public final func setAnchorItemId(id: String?) -> bridge.Result_void {
+  public final func setAnchorItemId(id: String?, alignment: Double?) -> bridge.Result_void {
     do {
-      try __implementation.setAnchorItemId(id: id)
+      try __implementation.setAnchorItemId(id: id, alignment: alignment)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

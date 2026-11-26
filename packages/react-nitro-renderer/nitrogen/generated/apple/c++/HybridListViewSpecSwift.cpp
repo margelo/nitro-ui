@@ -50,8 +50,8 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridListViewSpecSwift::setAnchorItemId(const swift::Optional<swift::String>& id) {
-    auto __result = _swiftPart.setAnchorItemId(id);
+  void HybridListViewSpecSwift::setAnchorItemId(const swift::Optional<swift::String>& id, const swift::Optional<double>& alignment) {
+    auto __result = _swiftPart.setAnchorItemId(id, alignment);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }

@@ -26,6 +26,7 @@ class HybridListView private constructor(
   private var cellRenderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>? = null
   private var items = emptyList<CellItem>()
   private var anchorId: String? = null
+  private var anchorAlignment = 0.0
   private var anchorPosition = RecyclerView.NO_POSITION
   private var pendingSnapshot: PendingSnapshot? = null
   private var snapshotCompletion: Callback<() -> Unit>? = null
@@ -82,7 +83,8 @@ class HybridListView private constructor(
 
   override fun setEstimatedItemSize(size: Double?) = Unit
 
-  override fun setAnchorItemId(id: String?) {
+  override fun setAnchorItemId(id: String?, alignment: Double?) {
+    anchorAlignment = alignment ?: 0.0
     anchorId = id
     updateAnchorPosition()
     scheduleApply()
@@ -93,22 +95,26 @@ class HybridListView private constructor(
     anchorPosition = if (id == null) RecyclerView.NO_POSITION else items.indexOfFirst { it.descriptor.id == id }
   }
 
-  private fun positionAnchor() {
+  private fun positionMeasuredAnchor() {
     if (anchorPosition == RecyclerView.NO_POSITION) return
-    val cell = layoutManager.findViewByPosition(anchorPosition)
-    if (cell != null) {
-      val distance = when {
-        !horizontal -> layoutManager.getDecoratedTop(cell) - recyclerView.paddingTop
-        recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL ->
-          layoutManager.getDecoratedRight(cell) - (recyclerView.width - recyclerView.paddingRight)
-        else -> layoutManager.getDecoratedLeft(cell) - recyclerView.paddingLeft
+    val cell = layoutManager.findViewByPosition(anchorPosition) ?: return
+    if (horizontal) {
+      val viewport = recyclerView.width - recyclerView.paddingLeft - recyclerView.paddingRight
+      val width = layoutManager.getDecoratedMeasuredWidth(cell)
+      val offset = ((viewport - width) * anchorAlignment).roundToInt()
+      val distance = if (recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+        layoutManager.getDecoratedRight(cell) - recyclerView.width + recyclerView.paddingRight + offset
+      } else {
+        layoutManager.getDecoratedLeft(cell) - recyclerView.paddingLeft - offset
       }
-      if (distance == 0) return
-      val direction = if (distance > 0) 1 else -1
-      val canScroll = if (horizontal) recyclerView.canScrollHorizontally(direction) else recyclerView.canScrollVertically(direction)
-      if (!canScroll) return
+      if (distance != 0) recyclerView.scrollBy(distance, 0)
+    } else {
+      val viewport = recyclerView.height - recyclerView.paddingTop - recyclerView.paddingBottom
+      val height = layoutManager.getDecoratedMeasuredHeight(cell)
+      val offset = ((viewport - height) * anchorAlignment).roundToInt()
+      val distance = layoutManager.getDecoratedTop(cell) - recyclerView.paddingTop - offset
+      if (distance != 0) recyclerView.scrollBy(0, distance)
     }
-    layoutManager.scrollToPositionWithOffset(anchorPosition, 0)
   }
 
   override fun setContentPadding(padding: EdgeInsets) {
@@ -199,11 +205,16 @@ class HybridListView private constructor(
       if (snapshot != null) applySnapshotUpdate(snapshot)
       val generation = snapshotGeneration
       if (crossAxisChanged) adapter.notifyItemRangeChanged(0, items.size)
-      if (width > 0 && height > 0) positionAnchor()
+      val hasAnchor = width > 0 && height > 0 && anchorPosition != RecyclerView.NO_POSITION
+      // An offscreen self-sizing cell must be attached before its alignment is known.
+      if (hasAnchor && layoutManager.findViewByPosition(anchorPosition) == null) {
+        layoutManager.scrollToPositionWithOffset(anchorPosition, 0)
+      }
       val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
       recyclerView.measure(widthSpec, heightSpec)
       recyclerView.layout(0, 0, width, height)
+      if (hasAnchor) positionMeasuredAnchor()
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
