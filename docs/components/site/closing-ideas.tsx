@@ -63,7 +63,7 @@ export function ClosingIdeas() {
           <IdeaStrip number={idea.number} name={idea.name}>
             {idea.note}
           </IdeaStrip>
-          <Closing art={idea.art} fade={idea.fade} />
+          <Closing art={idea.art} fade={idea.fade ?? true} />
         </div>
       ))}
     </>

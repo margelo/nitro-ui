@@ -50,9 +50,6 @@ function SiteFooter() {
           <Link className={styles.brand} href="/" aria-label="React Nitro home">
             <Logo />
           </Link>
-          <p className={styles.fine}>
-            Mountain photo by <a href="https://unsplash.com/photos/roZgc7SXXmI">Nathan Anderson</a> on Unsplash.
-          </p>
         </div>
         <FooterColumn title="Docs">
           <Link href="/docs">Introduction</Link>
