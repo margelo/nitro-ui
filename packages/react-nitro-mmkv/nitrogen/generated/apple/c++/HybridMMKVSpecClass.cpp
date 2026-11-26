@@ -11,11 +11,23 @@
 #include <variant>
 #include <optional>
 #include <vector>
-
+#include <NitroStorage/Configuration.hpp>
+#include <utility>
+#include <NitroStorage/HybridMMKV.hpp>
+#include <memory>
+#include <type_traits>
 
 namespace margelo::nitro::storage {
 
-
+  namespace {
+    struct HybridMMKVSpecBindings final {
+      static std::shared_ptr<HybridMMKVSpec> constructor(const std::optional<Configuration>& configuration) {
+        static_assert(std::is_constructible_v<::margelo::nitro::storage::HybridMMKV, decltype(configuration)>,
+                      "MMKV: ::margelo::nitro::storage::HybridMMKV must implement the declared public constructor.");
+        return std::make_shared<::margelo::nitro::storage::HybridMMKV>(std::forward<decltype(configuration)>(configuration));
+      }
+    };
+  }
 
   const std::shared_ptr<const HybridClass>& HybridMMKVSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
@@ -32,6 +44,7 @@ namespace margelo::nitro::storage {
       clazz.registerHybridMethod("getAllKeys", &HybridMMKVSpec::getAllKeys);
       clazz.registerHybridMethod("clearAll", &HybridMMKVSpec::clearAll);
       clazz.registerHybridMethod("trim", &HybridMMKVSpec::trim);
+      clazz.registerHybridConstructor(&HybridMMKVSpecBindings::constructor);
     });
     return hybridClass;
   }

@@ -18,14 +18,14 @@ On Android, `NitroActivity` initializes MMKV before the JavaScript bundle runs.
 If you host the runtime outside `NitroActivity`, call
 `StorageModule.initialize(applicationContext)` before evaluating JavaScript.
 
-Open the default store with `createMMKV()` or pass a stable ID for a separate
+Open the default store with `new MMKV()` or pass a stable ID for a separate
 store. Reopening the same ID reads the same data.
 
 ```ts
-import { createMMKV } from 'react-nitro-mmkv'
+import { MMKV } from 'react-nitro-mmkv'
 
-const storage = createMMKV()
-const cache = createMMKV({ id: 'response-cache' })
+const storage = new MMKV()
+const cache = new MMKV({ id: 'response-cache' })
 
 storage.set('theme', 'dark')
 storage.set('launchCount', 1)

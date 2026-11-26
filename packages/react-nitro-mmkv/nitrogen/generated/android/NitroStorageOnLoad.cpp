@@ -8,13 +8,11 @@
 #include <NitroStorage/private/NitroStorageOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroStorage/HybridMMKVSpec.hpp>
-#include <NitroStorage/HybridMMKVFactorySpec.hpp>
 
 namespace margelo::nitro::storage {
   void registerAllNatives() {
 
 
     HybridClassRegistry::registerHybridClass("storage.MMKV", HybridMMKVSpec::Class::get());
-    HybridClassRegistry::registerHybridClass("storage.MMKVFactory", HybridMMKVFactorySpec::Class::get());
   }
 }
