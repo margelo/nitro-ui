@@ -1,7 +1,7 @@
-import type { ColorValue } from '../../ColorValue'
+import type { ColorValue } from '../ColorValue'
 
-/** A platform refresh indicator attached to a vertical List. */
-export interface ListRefreshControl {
+/** Configures the native pull-to-refresh gesture and indicator. */
+export interface RefreshControl {
   /** Called once when the user pulls far enough from the top and releases. */
   onRefresh: () => void
   /** Keep the indicator visible until the refresh operation finishes. */

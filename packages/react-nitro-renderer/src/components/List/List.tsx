@@ -1,7 +1,7 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
-import type { ListRefreshControl } from './ListRefreshControl'
+import type { RefreshControl } from '../RefreshControl'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
@@ -51,7 +51,7 @@ export interface ListProps<Types> extends Omit<ViewProps<ColorValue>, 'children'
    */
   contentPadding?: Partial<EdgeInsets>
   /** Enables native pull-to-refresh on vertical lists. Removing it disables the gesture. */
-  refreshControl?: ListRefreshControl
+  refreshControl?: RefreshControl
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */

@@ -19,7 +19,7 @@ export type { TextInputChange } from './specs/TextInput/TextInputChange'
 export type { TextInputEdit } from './specs/TextInput/TextInputEdit'
 export * from './components/ScrollView'
 export * from './components/ScrollViewContent'
-export type { ListRefreshControl } from './components/List/ListRefreshControl'
+export type { RefreshControl } from './components/RefreshControl'
 export { List, type ListProps, type ListRenderers } from './components/List/List'
 export {
   createListDataSource,

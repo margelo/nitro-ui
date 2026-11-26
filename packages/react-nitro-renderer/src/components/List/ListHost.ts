@@ -1,4 +1,4 @@
-import type { ListRefreshControl } from './ListRefreshControl'
+import type { RefreshControl } from '../RefreshControl'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
@@ -8,7 +8,7 @@ import { processColor, type ColorValue } from '../../ColorValue'
 
 export type ListHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
   horizontal: boolean
-  refreshControl?: ListRefreshControl
+  refreshControl?: RefreshControl
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
