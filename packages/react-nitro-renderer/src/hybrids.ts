@@ -1,3 +1,4 @@
+export { ActivityIndicator } from './specs/ActivityIndicator.nitro'
 export { Application } from './specs/Application.nitro'
 export { Label } from './specs/Label.nitro'
 export { MaskedView } from './specs/MaskedView.nitro'

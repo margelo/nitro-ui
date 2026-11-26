@@ -1,4 +1,5 @@
 /// <reference path="./assets.d.ts" />
+export { ActivityIndicator, type ActivityIndicatorProps } from './components/ActivityIndicator'
 
 // Initialize runtime globals before renderer modules evaluate.
 export { registerApp } from './registerApp'

@@ -5,14 +5,16 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <ReactNitroRenderer/private/ReactNitroRenderer-Swift-Cxx-Umbrella.hpp>
+#include <ReactNitroRenderer/private/HybridViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
-#include <ReactNitroRenderer/private/HybridAppearanceSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
+#include <ReactNitroRenderer/private/HybridActivityIndicatorSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridAppearanceSpecSwift.hpp>
 
 #include <ReactNitroRenderer/private/ColorSchemeName-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpecSwift.hpp>
-#include <ReactNitroRenderer/private/HybridViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridContainerViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridTextInputSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpecSwift.hpp>
@@ -20,7 +22,6 @@
 #include <ReactNitroRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
 #include <NitroModules/Promise.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
-#include <ReactNitroRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridFontsSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
@@ -58,6 +59,16 @@
 #include <ReactNitroRenderer/private/Size-Swift.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {
+  std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridViewSpecSwift>(::ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridViewSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridAnimatorSpecSwift>(::ReactNitroRenderer::HybridAnimatorSpec_cxx::fromUnsafe(pointer));
   }
@@ -68,13 +79,13 @@ namespace margelo::nitro::renderer::swift_bridge {
     return wrapper->getSwiftPart().toUnsafe();
   }
 
-  std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::renderer::HybridAppearanceSpecSwift>(::ReactNitroRenderer::HybridAppearanceSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>(::ReactNitroRenderer::HybridGestureRecognizerSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridAppearanceSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridAppearanceSpec is not implemented in Swift");
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridGestureRecognizerSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
@@ -94,6 +105,30 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridActivityIndicatorSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridActivityIndicatorSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridActivityIndicatorSpecSwift>(::ReactNitroRenderer::HybridActivityIndicatorSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridActivityIndicatorSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridActivityIndicatorSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridActivityIndicatorSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ActivityIndicator_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridActivityIndicatorSpec_& value) {
+    return value;
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridAppearanceSpecSwift>(::ReactNitroRenderer::HybridAppearanceSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridAppearanceSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridAppearanceSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__ColorSchemeName(const Callback_void___ReactNitroRenderer__ColorSchemeName& callback, const void* NON_NULL param0) noexcept {
@@ -131,16 +166,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridApplicationSpec_(const std::shared_ptr<HybridObject>& value) {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridApplicationSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridApplicationSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
-  }
-
-  std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::renderer::HybridViewSpecSwift>(::ReactNitroRenderer::HybridViewSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridViewSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridViewSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
@@ -239,16 +264,6 @@ namespace margelo::nitro::renderer::swift_bridge {
       }
       return std::move(__result.value());
     });
-  }
-
-  std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>(::ReactNitroRenderer::HybridGestureRecognizerSpec_cxx::fromUnsafe(pointer));
-  }
-
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridGestureRecognizerSpec is not implemented in Swift");
-    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_(void* NON_NULL pointer) {

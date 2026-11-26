@@ -37,12 +37,23 @@
 #endif
 
 
-#include <ReactNitroRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
+#include <ReactNitroRenderer/private/Corner-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftArray.hpp>
+#include <ReactNitroRenderer/private/CornerCurve-Swift.hpp>
+#include <ReactNitroRenderer/private/Point3D-Swift.hpp>
+#include <ReactNitroRenderer/private/Frame-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
+#include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
+#include <ReactNitroRenderer/private/HybridActivityIndicatorSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/ActivityIndicatorSize-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridAppearanceSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/ColorSchemeName-Swift.hpp>
-#include <NitroModules/Callback.hpp>
 #include <ReactNitroRenderer/private/ListenerSubscription-Swift.hpp>
 #include <ReactNitroRenderer/private/ColorSchemeOverride-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpec_cxx-Swift.hpp>
@@ -50,15 +61,6 @@
 #include <ReactNitroRenderer/private/HybridTextInputSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
-#include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
-#include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
-#include <ReactNitroRenderer/private/Corner-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftArray.hpp>
-#include <ReactNitroRenderer/private/CornerCurve-Swift.hpp>
-#include <ReactNitroRenderer/private/Point3D-Swift.hpp>
-#include <ReactNitroRenderer/private/Frame-Swift.hpp>
-#include <ReactNitroRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
-#include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
 #include <ReactNitroRenderer/private/Point-Swift.hpp>
 #include <ReactNitroRenderer/private/LinearGradientOptions-Swift.hpp>
 #include <ReactNitroRenderer/private/BoxShadowOptions-Swift.hpp>

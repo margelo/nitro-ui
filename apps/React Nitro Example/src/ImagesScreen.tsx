@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
-import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'react-nitro-renderer'
+import { ActivityIndicator, Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'react-nitro-renderer'
 import type { ImageLoader } from 'react-nitro-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
@@ -155,6 +155,7 @@ export function ImagesScreen() {
       <ScrollView layout={{ flex: 1 }}>
         <ScrollViewContent layout={{ padding: 16 }}>
           <Text layout={{ marginBottom: 12 }}>Bundled images</Text>
+          {images === undefined && <ActivityIndicator size="large" />}
           {images?.map(item => (
             <ImageExample
               key={item.id}

@@ -13,6 +13,7 @@ target_include_directories(ReactNitroRenderer PRIVATE
 )
 target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/ReactNitroRendererOnLoad.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JActivityIndicatorSize.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAnimationCurve.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBoxShadowOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__.cpp"
@@ -39,6 +40,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFontWeight.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFrame.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JGestureRecognizerState.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridActivityIndicatorSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAnimatorSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAppearanceSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridApplicationSpec.cpp"

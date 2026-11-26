@@ -1,3 +1,5 @@
+import type { ActivityIndicator } from "../specs/ActivityIndicator.nitro";
+import type { ActivityIndicatorProps } from "../components/ActivityIndicator";
 import type { ContainerView } from "../specs/ContainerView.nitro";
 import type { Label } from "../specs/Label.nitro";
 import type { SharedViewProps, ViewProps } from "../components/View";
@@ -16,6 +18,7 @@ import type { MaskedView } from "../specs/MaskedView.nitro";
 
 /** Each host name determines its native view and _public_ props. */
 export interface ViewDefinitionMap {
+  ActivityIndicator: { view: ActivityIndicator; props: ActivityIndicatorProps };
   View: { view: ContainerView; props: ViewProps };
   MaskedView: { view: MaskedView; props: SharedViewProps };
   Text: { view: Label; props: TextProps };

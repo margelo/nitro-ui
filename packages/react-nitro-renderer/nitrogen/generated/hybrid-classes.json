@@ -1,6 +1,20 @@
 {
   "version": 2,
   "classes": {
+    "ActivityIndicator": {
+      "android": {
+        "implementation": {
+          "className": "HybridActivityIndicator"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridActivityIndicator"
+        },
+        "language": "swift"
+      }
+    },
     "Animator": {
       "android": {
         "implementation": {
