@@ -490,7 +490,9 @@
   flex-direction: column;
   gap: 48px;
 }
+/* The heading sits as far below the band's top as the cells sit below the heading. */
 .col.sectionTop {
+  padding-top: 48px;
   padding-bottom: 0;
 }
 .featureHead {
