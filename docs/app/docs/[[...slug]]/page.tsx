@@ -1,3 +1,4 @@
+import { docsOgImageUrl } from '@/components/og/docs-og'
 import { source } from '@/source'
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page'
 import mdxComponents from 'fumadocs-ui/mdx'
@@ -18,8 +19,14 @@ async function getPage({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { data } = await getPage(props)
-  return { title: data.title, description: data.description }
+  const page = await getPage(props)
+  const image = docsOgImageUrl(page.slugs)
+  return {
+    title: page.data.title,
+    description: page.data.description,
+    openGraph: { images: image },
+    twitter: { card: 'summary_large_image', images: image },
+  }
 }
 
 export default async function Page(props: Props) {
