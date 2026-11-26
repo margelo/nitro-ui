@@ -1,5 +1,4 @@
-import { ImageFactory } from "../../../packages/react-nitro-renderer/src/specs/Image/ImageFactory.nitro";
-import { ImageLoader } from "../../../packages/react-nitro-renderer/src/specs/Image/ImageLoader.nitro";
+import { ImageLoader } from "react-nitro-renderer/hybrids";
 
 export function createWebImageLoader(url: string): ImageLoader {
   return new ImageLoader(async () => {
@@ -7,7 +6,6 @@ export function createWebImageLoader(url: string): ImageLoader {
     if (!response.ok) {
       throw new Error(`Failed to load image: HTTP ${response.status}`);
     }
-    const buffer = await response.arrayBuffer();
-    return ImageFactory.loadFromEncodedImageDataAsync(buffer);
+    return response.arrayBuffer();
   });
 }

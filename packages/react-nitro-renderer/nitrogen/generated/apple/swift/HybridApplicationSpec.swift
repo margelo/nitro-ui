@@ -19,7 +19,7 @@ public protocol HybridApplicationSpec_protocol: HybridApplicationSpec_base, Hybr
 
 
   // Static Properties
-
+  static var supportsShadows: Bool { get }
 
   // Static Methods
   static func createView() throws -> (any HybridContainerViewSpec)

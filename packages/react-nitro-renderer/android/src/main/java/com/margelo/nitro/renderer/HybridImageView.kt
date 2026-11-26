@@ -17,6 +17,7 @@ private constructor(private val imageView: VisibleImageView, override val native
   init {
     nativeState.bind(this)
     imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+    imageView.onSizeChange = ::requestSizedImage
     imageView.onVisibility = { next ->
       visible = next
       val current = loader
@@ -24,6 +25,11 @@ private constructor(private val imageView: VisibleImageView, override val native
         if (next) current.requestImage(this) else current.dropImage(this)
       }
     }
+  }
+
+  private fun requestSizedImage() {
+    val current = loader
+    if (visible && decodeSize != ImageDecodeSize.ORIGINAL && resizeMode != ResizeMode.CENTER) current?.requestImage(this)
   }
 
   override var image: Variant_HybridImageSpec_HybridImageLoaderSpec? = null
@@ -35,6 +41,7 @@ private constructor(private val imageView: VisibleImageView, override val native
 
   override var resizeMode: ResizeMode? = null
     set(value) {
+      if (field == value) return
       field = value
       imageView.scaleType =
         when (value) {
@@ -44,6 +51,14 @@ private constructor(private val imageView: VisibleImageView, override val native
           ResizeMode.COVER,
           null -> ImageView.ScaleType.CENTER_CROP
         }
+      if (loader != null && decodeSize != ImageDecodeSize.ORIGINAL) needsUpdate = true
+    }
+
+  override var decodeSize: ImageDecodeSize? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      if (loader != null) needsUpdate = true
     }
 
   override var recyclingKey: String? = null
@@ -53,6 +68,10 @@ private constructor(private val imageView: VisibleImageView, override val native
       clearBeforeLoad = true
       needsUpdate = true
     }
+
+  override fun setDropShadows(shadows: Array<DropShadowOptions>) {
+    imageView.setDropShadows(shadows)
+  }
 
   override fun setLoadedImage(image: HybridImageSpec?) {
     if (image == null) imageView.setImageDrawable(null)
@@ -87,6 +106,7 @@ private constructor(private val imageView: VisibleImageView, override val native
     loader?.dropImage(this)
     loader = null
     image = null
+    imageView.onSizeChange = null
     imageView.onVisibility = null
     imageView.setImageDrawable(null)
     super.dispose()

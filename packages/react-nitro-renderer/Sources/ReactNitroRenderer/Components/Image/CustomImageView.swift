@@ -1,7 +1,61 @@
 internal import UIKit
 
-final class CustomImageView: UIImageView {
+final class CustomImageView: UIImageView, ShadowContentHost {
+  private var shadowChain: ImageShadowChain?
+  var styledContent: UIView { shadowChain?.imageView ?? self }
+
+  override var image: UIImage? {
+    get {
+      if let shadowChain { return shadowChain.imageView.image }
+      return super.image
+    }
+    set {
+      if let shadowChain { shadowChain.imageView.image = newValue }
+      else { super.image = newValue }
+    }
+  }
+
+  override var backgroundColor: UIColor? {
+    get {
+      if let shadowChain { return shadowChain.imageView.backgroundColor }
+      return super.backgroundColor
+    }
+    set {
+      if let shadowChain { shadowChain.imageView.backgroundColor = newValue }
+      else { super.backgroundColor = newValue }
+    }
+  }
+
+  override var contentMode: UIView.ContentMode {
+    didSet { shadowChain?.imageView.contentMode = contentMode }
+  }
+
+  func setDropShadows(_ shadows: [DropShadowOptions]) throws {
+    if let shadowChain, shadowChain.options == shadows { return }
+    if shadowChain == nil && shadows.isEmpty { return }
+    let next: ImageShadowChain?
+    if shadows.isEmpty { next = nil }
+    else { next = try ImageShadowChain(shadows, bounds: bounds) }
+    let currentImage = image
+    let fill = backgroundColor
+    let oldContent = styledContent
+    let newContent: UIView = next?.imageView ?? self
+    transferShadowContentStyle(from: oldContent, to: newContent)
+    shadowChain?.root.removeFromSuperview()
+    shadowChain = next
+    if let next {
+      super.image = nil
+      super.backgroundColor = nil
+      next.imageView.contentMode = contentMode
+      addSubview(next.root)
+      updateShadowRasterizationScale()
+    }
+    image = currentImage
+    backgroundColor = fill
+  }
+
   weak var delegate: (any ViewLifecycleDelegate)?
+  private var attachedSize: CGSize = .zero
   private var attachedTraits: UITraitCollection?
 
   init() {
@@ -14,8 +68,10 @@ final class CustomImageView: UIImageView {
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
+    updateShadowRasterizationScale()
     do {
       if window != nil {
+        attachedSize = bounds.size
         attachedTraits = traitCollection
         try delegate?.willShow()
       } else {
@@ -27,8 +83,20 @@ final class CustomImageView: UIImageView {
     }
   }
 
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    guard window != nil, bounds.size != attachedSize else { return }
+    attachedSize = bounds.size
+    do {
+      try delegate?.layoutSizeDidChange()
+    } catch {
+      UIErrorHandler.report(error)
+    }
+  }
+
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
     super.traitCollectionDidChange(previousTraitCollection)
+    if traitCollection.displayScale != previousTraitCollection?.displayScale { updateShadowRasterizationScale() }
     guard window != nil, let attachedTraits, attachedTraits != traitCollection else { return }
     self.attachedTraits = traitCollection
     do {
@@ -36,5 +104,11 @@ final class CustomImageView: UIImageView {
     } catch {
       UIErrorHandler.report(error)
     }
+  }
+
+  private func updateShadowRasterizationScale() {
+    let scale = traitCollection.displayScale
+    guard let shadowChain, scale > 0 else { return }
+    shadowChain.root.layer.rasterizationScale = scale
   }
 }

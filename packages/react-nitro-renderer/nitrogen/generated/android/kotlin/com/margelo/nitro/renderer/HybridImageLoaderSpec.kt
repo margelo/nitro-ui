@@ -12,6 +12,7 @@ import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
 import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.renderer.HybridImageLoader
 import com.margelo.nitro.core.HybridObject
@@ -74,7 +75,7 @@ abstract class HybridImageLoaderSpec: HybridObject() {
 
     // Static Methods
     /** Creates an instance for JavaScript's `new ImageLoader(...)`. */
-    fun constructor(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: ImageLoaderOptions?): HybridImageLoader
+    fun constructor(load: Callback<() -> Promise<ImageSource>>, options: ImageLoaderOptions?): HybridImageLoader
   }
 
   protected companion object Bridge {
@@ -87,8 +88,8 @@ abstract class HybridImageLoaderSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun constructor_cxx(loadFunc: Callback<() -> Promise<HybridImageSpec>>, options: ImageLoaderOptions?): HybridImageLoaderSpec {
-      return HybridImageLoader.constructor(loadFunc, options)
+    private fun constructor_cxx(load: Callback<() -> Promise<ImageSource>>, options: ImageLoaderOptions?): HybridImageLoaderSpec {
+      return HybridImageLoader.constructor(load, options)
     }
   }
 }

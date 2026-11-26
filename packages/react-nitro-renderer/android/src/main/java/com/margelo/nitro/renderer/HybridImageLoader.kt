@@ -11,14 +11,18 @@ import com.margelo.nitro.core.createMainHandler
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 
+private typealias DecodeImage = (ImageDecodeTarget?) -> HybridImageSpec
+
 class HybridImageLoader
 private constructor(
-  private var load: Callback<() -> Promise<HybridImageSpec>>?,
+  private var load: Callback<() -> Promise<ImageSource>>?,
   private val allowCaching: Boolean,
 ) : HybridImageLoaderSpec(), AutoCloseable {
   private val handler = createMainHandler()
   private val requests = WeakHashMap<HybridImageViewSpec, Any>()
   private var generation = Any()
+  private var source: Promise<DecodeImage>? = null
+  private var cachedTarget: ImageDecodeTarget? = null
   private var cached: HybridImageSpec? = null
   private var loading: Promise<HybridImageSpec>? = null
 
@@ -31,17 +35,63 @@ private constructor(
     if (current === handler.looper) action() else handler.post(action)
   }
 
-  override fun loadImage(): Promise<HybridImageSpec> {
+  private fun loadSource(): Promise<DecodeImage> {
+    source?.let { return it }
     val callback = checkNotNull(load) { "The image loader is disposed." }
-    if (allowCaching) {
+    val input = callback.callSync()
+    val result = Promise<DecodeImage>()
+    if (allowCaching) source = result
+    input.then { value ->
+      try {
+        val decode = decoder(value)
+        result.resolve(decode)
+      } catch (error: Throwable) {
+        result.reject(error)
+      }
+    }
+    input.catch(result::reject)
+    return result
+  }
+
+  private fun decoder(source: ImageSource): DecodeImage {
+    return when (source) {
+      is ImageSource.First -> { _ -> source.value }
+      is ImageSource.Second -> {
+        // Capture JS-owned bytes on the runtime thread before dispatching the decode.
+        val buffer = source.value.getBuffer(true)
+        val decode: DecodeImage = { target ->
+          val bitmap = ImageDecoding.encoded(buffer, target)
+          HybridImage(bitmap)
+        }
+        decode
+      }
+      is ImageSource.Third -> {
+        val context = AndroidHost.context.applicationContext
+        val name = source.value.resourceName
+        { target: ImageDecodeTarget? -> ImageDecoding.resourceImage(context, name, target) }
+      }
+    }
+  }
+
+  override fun loadImage(): Promise<HybridImageSpec> = loadImage(null)
+
+  private fun loadImage(target: ImageDecodeTarget?): Promise<HybridImageSpec> {
+    if (allowCaching && cachedTarget == target) {
       val image = cached
       if (image != null) return Promise.resolved(image)
       val pending = loading
       if (pending != null) return pending
     }
-    val result = callback.callSync()
+    val input = loadSource()
+    val result = Promise.async {
+      val decode = input.await()
+      decode(target)
+    }
     if (allowCaching) {
-      val token = generation
+      val token = Any()
+      generation = token
+      cachedTarget = target
+      cached = null
       loading = result
       result.then { image ->
         onMain {
@@ -51,7 +101,14 @@ private constructor(
           }
         }
       }
-      result.catch { onMain { if (generation === token) loading = null } }
+      result.catch {
+        onMain {
+          if (generation === token) {
+            loading = null
+            source = null
+          }
+        }
+      }
     }
     return result
   }
@@ -60,7 +117,12 @@ private constructor(
     val token = Any()
     requests[forView] = token
     val target = WeakReference(forView)
-    val result = loadImage()
+    val size = if (forView.decodeSize != ImageDecodeSize.ORIGINAL && forView.resizeMode != ResizeMode.CENTER) {
+      val view = forView.nativeState.view
+      if (view.width <= 0 || view.height <= 0) return
+      ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN)
+    } else null
+    val result = loadImage(size)
     result.then { image ->
       onMain {
         RuntimeResources.whenActive {
@@ -91,6 +153,7 @@ private constructor(
     requests.clear()
     cached = null
     loading = null
+    source = null
     load = null
   }
 
@@ -101,11 +164,11 @@ private constructor(
 
   companion object : HybridImageLoaderSpec.Companion {
     override fun constructor(
-      loadFunc: Callback<() -> Promise<HybridImageSpec>>,
+      load: Callback<() -> Promise<ImageSource>>,
       options: ImageLoaderOptions?,
     ): HybridImageLoader {
       val allowCaching = options?.allowCaching ?: true
-      return HybridImageLoader(loadFunc, allowCaching)
+      return HybridImageLoader(load, allowCaching)
     }
   }
 }

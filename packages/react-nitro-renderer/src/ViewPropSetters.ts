@@ -1,14 +1,14 @@
-import { applyYogaProps } from "./YogaPropSetters";
+import { applyLayoutProps } from "./LayoutPropSetters";
 import { applyStyleProps, stylePropSetters } from "./StylePropSetters";
-import type { StyleProps } from "./components/View";
+import type { SharedStyleProps } from "./components/View";
 import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro";
-import type { YogaStyleProps } from "./types/YogaStyleProps";
+import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
 
 export type ViewProps<Background = ColorValue> = {
-  layout?: YogaStyleProps;
-  style?: StyleProps<Background>;
+  layout?: LayoutStyleProps;
+  style?: SharedStyleProps<Background>;
 
   // Gestures:
   gestureRecognizers?: (view: View) => GestureRecognizer[];
@@ -22,7 +22,7 @@ export const viewPropsSetters: {
     previousValue?: ViewProps[propName],
   ) => void
 } = {
-  layout: applyYogaProps,
+  layout: applyLayoutProps,
   style: (view, style, previousStyle) => {
     applyStyleProps(view, style, previousStyle, stylePropSetters);
   },

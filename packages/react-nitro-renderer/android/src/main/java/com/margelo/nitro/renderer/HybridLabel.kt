@@ -21,7 +21,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     if (label.textSize == pixels) return
     label.setTextSize(TypedValue.COMPLEX_UNIT_PX, pixels)
     applyLineHeight()
-    nativeState.yogaNode.markDirty()
+    nativeState.layoutNode.markDirty()
   }
 
   override fun onActivityDetached() {}
@@ -38,7 +38,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       require(value.isFinite() && value > 0) { "fontSize must be positive and finite." }
       field = value
       label.textSize = value.toFloat()
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   private var needsFontUpdate = false
@@ -62,7 +62,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       }
       field = value
       applyLineHeight()
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   override var numberOfLines: Double = 0.0
@@ -72,14 +72,14 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       }
       field = value
       label.maxLines = if (value == 0.0) Int.MAX_VALUE else value.toInt()
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   override var ellipsizeMode: EllipsizeMode = EllipsizeMode.TAIL
     set(value) {
       field = value
       label.ellipsize = if (value == EllipsizeMode.TAIL) TextUtils.TruncateAt.END else null
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   override fun afterUpdate() {
@@ -87,7 +87,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     if (needsFontUpdate) {
       applyFont()
       needsFontUpdate = false
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
     applyLineHeight()
   }
@@ -133,7 +133,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     set(value) {
       if (label.text?.toString() == value) return
       label.text = value
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   companion object : HybridLabelSpec.Companion {
@@ -143,8 +143,8 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       label.textSize = 17f
       label.includeFontPadding = false
       label.ellipsize = TextUtils.TruncateAt.END
-      val node = measuredTextNode(label)
-      val state = ViewState(label, node)
+      val measure = textMeasure(label)
+      val state = ViewState(label, measure)
       return HybridLabel(label, state)
     }
   }

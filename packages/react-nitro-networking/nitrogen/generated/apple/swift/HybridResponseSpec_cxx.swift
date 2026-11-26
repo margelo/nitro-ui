@@ -132,6 +132,11 @@ public final class HybridResponseSpec_cxx {
     return Record_swift__String_swift__String(value)
   }
 
+  public final func getHeaderEntries() -> [ResponseHeader] {
+    let value = __implementation.headerEntries
+    return value
+  }
+
   public final func getStatus() -> Double {
     let value = __implementation.status
     return value

@@ -23,14 +23,16 @@ Use `xcrun simctl list devices booted` to find a running simulator. You can also
 - `ios/` is your permanent Xcode project. Check it into Git. Edit delegates, signing, capabilities, bundle identifiers, versions and targets here. Ordinary app-native Swift code can live alongside `AppDelegate.swift`.
 - `android/` is your permanent Gradle project. Its Activity, manifest, application ID, signing, variants and dependencies belong to the app. It applies the SDK-owned `com.margelo.reactnitro` Gradle plugin.
 - `Modules/` contains local Nitro modules with TypeScript specs, Swift implementations and Kotlin implementations.
-- `app.json` selects the JavaScript entry and optional module locations or native build target.
+- `app.json` selects the JavaScript entry, native build target, module locations and optional native layout provider. Set `layoutEngine` to an installed provider’s package name and rebuild to switch engines. [Layout provider contract](../react-nitro-layout/README.md)
 - `tsconfig.json` extends this package's application configuration.
 
 The CLI creates the initial native projects once through the starter. Preparation never rewrites `ios/`, `android/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
 
 Node package resolution locates the framework's exact npm dependencies, including the pinned upstream `nitro-core`. Each wrapper links its source directories to the installed package and supplies a regular `Package.swift` so SwiftPM can resolve sibling dependencies. There are no mirrored native source trees. Unchanged links and manifests stay in place across preparation, including while Xcode is open. Android Gradle and CMake consume the resolved package paths directly; their generated configuration, registration glue and runtime build output live in `.nitro/android/`. Native source trees are not copied.
 
-## Local native modules
+## Native modules
+
+`react-nitro prepare` links packages declared in the app's `dependencies` and installed `optionalDependencies` when their `nitro.json` specifies `"environment": "bare"`. To use a published module, add it as an app dependency and rebuild. The CLI also discovers local modules under `Modules/*` by default. A workspace module found both ways is linked once.
 
 Generated apps include a `react-nitro-native-code` agent skill for adding native capabilities and custom views. It routes agents to the [instructions shipped with the CLI](skills/react-nitro-native-code/SKILL.md), including how to adapt a module scaffold into a renderer-native view.
 
@@ -58,9 +60,11 @@ const message = greeter.getMessage()
 
 For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `cpp/`, shared with iOS, and under `android/src/main/cpp/` are compiled into the generated module target. Headers go next to the shared sources in `cpp/`, and in `android/src/main/cpp/include/` for Android-only code. A module can also provide `android/react-nitro.cmake` to add sources or link native dependencies to its declared `android.cxxLibName` target.
 
+To run code when a `NitroActivity` is created, implement `com.margelo.reactnitro.runtime.NitroActivityInitializer` on a Kotlin `object`. Set `reactNitro.android.activityInitializer` in the module's `package.json` to its fully qualified name, for example `com.margelo.nitro.storage.StorageModule`. The runtime calls `onCreate(activity: NitroActivity)` on the main thread for each Activity instance, before starting JavaScript or reattaching a retained session. Activity recreation can call the initializer again in the same process.
+
 On iOS, the scaffolded `Package.swift` compiles `cpp/` with the generated C++ when the folder exists.
 
-Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. To use a different location, such as `ios/Modules/Greeter`, move the package, update the app's workspace pattern, and set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
+Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. If you move a workspace dependency, update the app's workspace pattern and run `bun install`. To include local modules by path, set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
 ```json
 {
@@ -104,7 +108,9 @@ bun run typecheck
 bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
+Debug builds bundle JavaScript source. In Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. On Android, Gradle packages the native framework for each target ABI. Application components load from Hermes bytecode.
+
+Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
 
 `prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for image and font imports. For manual bundles, pass `--asset-catalog <directory>` for iOS or `--android-assets-dir <directory>` for Android resource packaging.
 

@@ -1,24 +1,19 @@
-import type { LinearGradientBackground, StyleProps } from "./components/View";
-import type { ContainerView } from "./specs/ContainerView.nitro";
+import type { BoxShadow, LinearGradientBackground, StyleProps, SharedStyleProps } from "./components/View";
+import type { BoxShadowOptions, ContainerView } from "./specs/ContainerView.nitro";
+import type { ImageStyleProps } from "./components/Image/Image";
+import type { DropShadowOptions, ImageView } from "./specs/Image/ImageView.nitro";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
-import { groupPropSetter } from "./PropSetter";
+import { groupPropSetter, type PropSetter } from "./PropSetter";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
-import { processColor, type ColorValue } from "./ColorValue";
+import { processColor } from "./ColorValue";
 
-type SharedStyleKey = Exclude<keyof StyleProps, "background">;
-type StylePropSetter<TView extends View, Background = ColorValue | LinearGradientBackground> = (
-  view: TView,
-  props: StyleProps<Background>,
-  propName: keyof StyleProps,
-  previousProps?: StyleProps<Background>,
-) => void;
+type CommonStyleProps = Omit<SharedStyleProps, "background">;
+const StrictMap: StrictMap<keyof CommonStyleProps, PropSetter<View, CommonStyleProps, PropertyKey>> = Map;
 
-const StrictMap: StrictMap<SharedStyleKey, StylePropSetter<View>> = Map;
+const emptyStyleProps = {};
 
-const emptyStyleProps: StyleProps<never> = {};
-
-const translationPropSetter = groupPropSetter<View, StyleProps>(
+const translationPropSetter = groupPropSetter<View, CommonStyleProps>(
   ["translateX", "translateY", "translateZ"],
   (view, props) => {
     const translateX = props.translateX ?? 0;
@@ -28,7 +23,7 @@ const translationPropSetter = groupPropSetter<View, StyleProps>(
   },
 );
 
-const scalePropSetter = groupPropSetter<View, StyleProps>(
+const scalePropSetter = groupPropSetter<View, CommonStyleProps>(
   ["scale", "scaleX", "scaleY", "scaleZ"],
   (view, props) => {
     const scale = props.scale ?? 1;
@@ -90,12 +85,12 @@ const sharedStylePropSetters = new StrictMap([
   ["scaleZ", scalePropSetter],
 ]);
 
-export const stylePropSetters = new Map<keyof StyleProps, StylePropSetter<View, ColorValue>>(sharedStylePropSetters);
+export const stylePropSetters = new Map<keyof SharedStyleProps, PropSetter<View, SharedStyleProps, PropertyKey>>(sharedStylePropSetters);
 stylePropSetters.set("background", (view, props) => {
   view.setBackgroundColor(props.background === undefined ? undefined : processColor(props.background));
 });
 
-export const containerStylePropSetters = new Map<keyof StyleProps, StylePropSetter<ContainerView>>(
+export const containerStylePropSetters = new Map<keyof StyleProps, PropSetter<ContainerView, StyleProps, PropertyKey>>(
   sharedStylePropSetters,
 );
 containerStylePropSetters.set("background", (view, props, _, previousProps) => {
@@ -112,6 +107,39 @@ containerStylePropSetters.set("background", (view, props, _, previousProps) => {
     }
   }
   view.setBackgroundGradient({ ...background, colors: background.colors.map(processColor) });
+});
+
+function normalizeBoxShadow(shadow: BoxShadow): BoxShadowOptions {
+  const color = processColor(shadow.color);
+  return {
+    offsetX: shadow.offsetX,
+    offsetY: shadow.offsetY,
+    blurRadius: shadow.blurRadius ?? 0,
+    spreadDistance: shadow.spreadDistance ?? 0,
+    color: color,
+    inset: shadow.inset ?? false,
+  };
+}
+
+containerStylePropSetters.set("boxShadow", (view, props) => {
+  const shadows = props.boxShadow?.map(normalizeBoxShadow) ?? [];
+  view.setBoxShadows(shadows);
+});
+
+export const imageStylePropSetters = new Map<keyof ImageStyleProps, PropSetter<ImageView, ImageStyleProps, PropertyKey>>(
+  stylePropSetters,
+);
+imageStylePropSetters.set("filter", (view, props) => {
+  const shadows = props.filter?.map(({ dropShadow }): DropShadowOptions => {
+    const color = processColor(dropShadow.color);
+    return {
+      offsetX: dropShadow.offsetX,
+      offsetY: dropShadow.offsetY,
+      standardDeviation: dropShadow.standardDeviation ?? 0,
+      color: color,
+    };
+  }) ?? [];
+  view.setDropShadows(shadows);
 });
 
 function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearGradientBackground): boolean {
@@ -137,17 +165,17 @@ function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearG
   return arePropArraysEqual(locations, previousLocations);
 }
 
-export function applyStyleProps<TView extends View, Background>(
+export function applyStyleProps<TView extends View, Props extends object>(
   view: TView,
-  props: StyleProps<Background> | undefined,
-  previousProps: StyleProps<Background> | undefined,
-  setters: ReadonlyMap<keyof StyleProps, StylePropSetter<TView, Background>>,
+  props: Props | undefined,
+  previousProps: Props | undefined,
+  setters: ReadonlyMap<keyof Props, PropSetter<TView, Partial<Props>>>,
 ): void {
   if (props === previousProps) {
     return;
   }
-  const nextProps = props ?? emptyStyleProps;
-  let key: keyof StyleProps;
+  const nextProps: Partial<Props> = props ?? emptyStyleProps;
+  let key: keyof Props;
   // A performance benchmark showed that Hermes favored scanning present keys
   // over Object.keys() allocations or checking every supported prop.
   for (key in nextProps) {

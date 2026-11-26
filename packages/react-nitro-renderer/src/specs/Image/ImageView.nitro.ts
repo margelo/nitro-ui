@@ -14,6 +14,16 @@ export * from '#nitro/ImageView'
  */
 export type ResizeMode = 'cover' | 'contain' | 'center' | 'stretch'
 
+export type ImageDecodeSize = 'view' | 'original'
+
+/** Resolved alpha shadow in logical units, with a packed 0xRRGGBBAA color. */
+export type DropShadowOptions = {
+  offsetX: number
+  offsetY: number
+  standardDeviation: number
+  color: number
+}
+
 @Android({
   language: 'kotlin',
   implementedInterfaces: [{ interface: 'NativeImageView', package: 'com.margelo.nitro.renderer' }],
@@ -28,6 +38,9 @@ export type ResizeMode = 'cover' | 'contain' | 'center' | 'stretch'
 })
 export declare class ImageView extends View {
   public constructor()
+
+  /** Replaces the ordered drop-shadow filter chain. Pass an empty array to clear. */
+  setDropShadows(shadows: DropShadowOptions[]): void
 
   /**
    * Represents the image actually shown in this Image View.
@@ -51,6 +64,13 @@ export declare class ImageView extends View {
    * @default 'cover'
    */
   resizeMode?: ResizeMode
+  /**
+   * Decodes eligible bitmap sources for the measured view by default. Choose
+   * `original` for full-resolution display, for example when magnifying the view.
+   * The `center` resize mode always uses the source resolution.
+   * @default 'view'
+   */
+  decodeSize?: ImageDecodeSize
   /**
    * A key that uniquely identifies an Image that should be displayed.
    *

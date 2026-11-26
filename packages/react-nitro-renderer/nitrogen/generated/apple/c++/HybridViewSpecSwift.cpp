@@ -26,8 +26,16 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getSafeAreaInsets();
   }
 
-  double HybridViewSpecSwift::getYogaNodePtr() {
-    return _swiftPart.getYogaNodePtr();
+  double HybridViewSpecSwift::getLayoutNodePtr() {
+    return _swiftPart.getLayoutNodePtr();
+  }
+
+  bool HybridViewSpecSwift::getClipsToBounds() {
+    return _swiftPart.getClipsToBounds();
+  }
+
+  void HybridViewSpecSwift::setClipsToBounds(bool clipsToBounds) {
+    return _swiftPart.setClipsToBounds(clipsToBounds);
   }
 
   swift::Optional<double> HybridViewSpecSwift::getBackgroundColor() {
@@ -98,6 +106,13 @@ namespace margelo::nitro::renderer {
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
     auto __result = _swiftPart.setBackgroundColor(color);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridViewSpecSwift::setHidden(bool hidden) {
+    auto __result = _swiftPart.setHidden(hidden);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -200,7 +215,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("parent", &HybridViewSpecSwift::getParent);
       clazz.registerHybridProperty("safeAreaInsets", &HybridViewSpecSwift::getSafeAreaInsets);
-      clazz.registerHybridProperty("yogaNodePtr", &HybridViewSpecSwift::getYogaNodePtr);
+      clazz.registerHybridProperty("layoutNodePtr", &HybridViewSpecSwift::getLayoutNodePtr);
+      clazz.registerHybridProperty("clipsToBounds", &HybridViewSpecSwift::getClipsToBounds, &HybridViewSpecSwift::setClipsToBounds);
       clazz.registerHybridProperty("backgroundColor", &HybridViewSpecSwift::getBackgroundColor);
       clazz.registerHybridProperty("opacity", &HybridViewSpecSwift::getOpacity, &HybridViewSpecSwift::setOpacity);
       clazz.registerHybridProperty("borderWidth", &HybridViewSpecSwift::getBorderWidth, &HybridViewSpecSwift::setBorderWidth);
@@ -212,6 +228,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &HybridViewSpecSwift::getScale);
       clazz.registerHybridProperty("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled, &HybridViewSpecSwift::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
+      clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);
       clazz.registerHybridMethod("setTranslation", &HybridViewSpecSwift::setTranslation);
       clazz.registerHybridMethod("setScale", &HybridViewSpecSwift::setScale);

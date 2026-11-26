@@ -1,16 +1,17 @@
 import {
   AnimationCurve,
+  Application,
   GestureRecognizerState,
   LongPressGestureRecognizer,
   ScrollView,
   ScrollViewContent,
   TapGestureRecognizer,
-  Text,
   View,
   useSafeAreaInsets,
   type ViewRef,
   type ViewSpec,
 } from "react-nitro-renderer";
+import { Text } from './Text';
 import { useCallback, useLayoutEffect, useRef } from "react";
 import {
   createBottomTabNavigator,
@@ -25,9 +26,11 @@ import { ListScreen } from './ListScreen';
 import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
+import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
 import { PlatformScreen } from './PlatformScreen';
+import { ShadowsScreen } from './ShadowsScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -40,6 +43,8 @@ type Routes = {
   List: undefined
   LinearGradient: undefined
   Colors: undefined
+  Appearance: undefined
+  Shadows: undefined
   MaskedView: undefined
   Platform: undefined
 } & ImageRoutes
@@ -148,8 +153,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
         overflow: 'hidden'
       }}
       style={{
-        // light grey, 8%
-        background: 0x33333314,
+        background: 'rgba(120, 120, 128, 0.16)',
         cornerRadius: 4,
         cornerCurve: 'continuous',
       }}
@@ -184,7 +188,9 @@ function HomeScreen() {
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
+          {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
+          <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
@@ -197,7 +203,7 @@ function HomeScreen() {
 function TypographyTab() {
   return (
     <TypographyStack.Navigator>
-      <TypographyStack.Screen name="Typography" component={TypographyScreen} />
+      <TypographyStack.Screen name="Typography" component={TypographyScreen} options={{ headerShown: false }} />
     </TypographyStack.Navigator>
   );
 }
@@ -232,7 +238,9 @@ function ExamplesTab() {
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
+          <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} />
+          <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />

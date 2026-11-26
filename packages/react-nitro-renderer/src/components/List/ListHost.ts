@@ -2,10 +2,9 @@ import type { EdgeInsets } from '../../specs/EdgeInsets'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import { registerView } from '../../ViewRegistry'
-import type { ViewProps } from '../View'
-import type { ColorValue } from '../../ColorValue'
+import type { SharedViewProps } from '../View'
 
-export type ListHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
+export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>

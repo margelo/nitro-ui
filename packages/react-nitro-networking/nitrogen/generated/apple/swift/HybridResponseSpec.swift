@@ -14,6 +14,7 @@ public protocol HybridResponseSpec_protocol: HybridResponseSpec_base, HybridObje
 
   // Properties
   var headers: Dictionary<String, String> { get }
+  var headerEntries: [ResponseHeader] { get }
   var status: Double { get }
   var ok: Bool { get }
   var statusText: String { get }

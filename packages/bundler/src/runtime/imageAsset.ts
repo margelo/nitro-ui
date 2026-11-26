@@ -1,7 +1,7 @@
-import { ImageFactory, ImageLoader } from 'react-nitro-renderer/hybrids'
+import { ImageLoader } from 'react-nitro-renderer/hybrids'
 import assetName from 'nitro:asset-name'
 
-const load = () => ImageFactory.loadFromResourcesAsync(assetName)
+const load = async () => ({ resourceName: assetName })
 const image = new ImageLoader(load)
 
 export default image

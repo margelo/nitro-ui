@@ -20,10 +20,54 @@ const response = await Networking.fetch('https://example.com/api/items', {
 })
 ```
 
-The runtime's global `fetch` accepts the same options. Requests keep the supplied
-headers on same-origin redirects and reject redirects to a different origin so
-credentials and other caller-supplied headers stay within the original origin.
-Requests with omitted or empty headers follow the platform's redirect behavior.
+To post JSON, pass the serialized text and set its content type.
+
+```ts
+import { Networking, RequestMethod } from 'react-nitro-networking'
+
+const body = JSON.stringify({ text: 'Hello' })
+const response = await Networking.fetch('https://example.com/api/items', {
+  method: RequestMethod.POST,
+  headers: { 'Content-Type': 'application/json' },
+  body: body,
+})
+```
+
+The supported methods are GET (default), HEAD, POST, PUT, PATCH, DELETE, and
+OPTIONS. Both `RequestMethod.POST` and the uppercase literal `'POST'` are
+type-checked. Enum members pass directly to the native bridge as numbers.
+A body on GET or HEAD rejects the promise. Strings use UTF-8 and default to `text/plain;charset=UTF-8`.
+An `ArrayBuffer`, typed array, or `DataView` sends its byte range and defaults
+to `application/octet-stream`.
+
+Apps can also pass `URLSearchParams`, `Blob`, or `FormData` from their web API
+polyfills. Search parameters use URL-encoded form data. A blob uses its MIME
+type. For multipart uploads, Swift and Kotlin assemble the body and set its
+content type. React Native form parts can reference files by URI. The native
+transport reads those files directly.
+
+The runtime's global `fetch` accepts the same body types, a URL object, and request
+headers supplied as `Headers`, a headers polyfill with `get` and `forEach`,
+a record, or pairs. Use `response.headers.get(name)` for a case-insensitive lookup
+and `response.headers.getSetCookie()` for individual cookies. For direct
+`Networking.fetch` calls, `response.headers` is a string record and
+`response.headerEntries` exposes the individual entries.
+
+On Apple platforms, URLSession combines repeated `Set-Cookie` fields. The
+runtime preserves commas in expiration dates and quoted values. An unquoted
+`, name=value` inside a cookie attribute is indistinguishable from a new cookie.
+
+Redirects are followed across origins. A caller-supplied `Authorization` header stays on the original
+origin and is removed once the request leaves it. A 303 after a POST sends a GET
+without the body. A 307 or 308 preserves the method and body.
+
+Pass an `AbortSignal` to global `fetch` to cancel the native request. Several requests can share one signal. Aborting after headers arrive also cancels a pending body read.
+
+```ts
+const controller = new AbortController()
+const response = fetch('https://example.com', { signal: controller.signal })
+controller.abort()
+```
 
 ## WebSockets
 

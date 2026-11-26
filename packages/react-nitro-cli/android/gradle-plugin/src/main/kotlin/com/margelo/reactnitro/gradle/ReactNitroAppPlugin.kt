@@ -3,6 +3,7 @@ package com.margelo.reactnitro.gradle
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.google.gson.Gson
 import java.io.File
 import org.gradle.api.JavaVersion
@@ -15,19 +16,21 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 class ReactNitroAppPlugin : Plugin<Project> {
   override fun apply(project: Project) {
     project.pluginManager.withPlugin("com.android.application") {
-      configure(project)
+      configureApp(project)
+    }
+    project.pluginManager.withPlugin("com.android.library") {
+      configureRuntime(project)
     }
   }
 
-  private fun configure(project: Project) {
+  private fun configDirectory(project: Project): File {
     val configuredPath = project.extensions.extraProperties.get("reactNitroConfigDirectory")
     val configPath = requireNotNull(configuredPath)
-    val configDirectory = project.file(configPath)
-    val configurationFile = File(configDirectory, "packages.json")
-    val reader = configurationFile.reader()
-    val gson = Gson()
-    val config = reader.use { gson.fromJson(it, AppConfiguration::class.java) }
-    val applicationRoot = project.file(config.projectRoot)
+    return project.file(configPath)
+  }
+
+  private fun configureApp(project: Project) {
+    val configDirectory = configDirectory(project)
     val abiProperty = project.providers.gradleProperty("reactNitroAbis")
     val abiList = abiProperty.getOrElse("arm64-v8a,x86_64")
     val abis = abiList.split(',')
@@ -42,31 +45,71 @@ class ReactNitroAppPlugin : Plugin<Project> {
     val components = project.extensions.getByType(ApplicationAndroidComponentsExtension::class.java)
     val selector = components.selector()
     val variants = selector.all()
+    components.onVariants(variants) { variant ->
+      val capitalized = variant.name.replaceFirstChar { it.uppercase() }
+      val apkDirectory = variant.artifacts.get(SingleArtifact.APK)
+      val artifactLoader = variant.artifacts.getBuiltArtifactsLoader()
+      val metadataFile = File(configDirectory, "apks/${variant.name}.json")
+      project.tasks.register("record${capitalized}ReactNitroApk", ReactNitroApk::class.java) { task ->
+        task.dependsOn("assemble${capitalized}")
+        task.inputDirectory.set(apkDirectory)
+        task.loader.set(artifactLoader)
+        task.outputFile.set(metadataFile)
+      }
+    }
+  }
+
+  private fun configureRuntime(project: Project) {
+    val configDirectory = configDirectory(project)
+    val configurationFile = File(configDirectory, "packages.json")
+    val reader = configurationFile.reader()
+    val gson = Gson()
+    val config = reader.use { gson.fromJson(it, AppConfiguration::class.java) }
+    val applicationRoot = project.file(config.projectRoot)
+    val components = project.extensions.getByType(LibraryAndroidComponentsExtension::class.java)
     val cliFile = File(config.cliDirectory, "src/cli.ts")
     val sourceDirectories = config.packages.values.toMutableList()
+    sourceDirectories.add(config.cliDirectory)
+    sourceDirectories.add(config.bundlerDirectory)
     for (module in config.modules) sourceDirectories.add(module.directory)
+    val ancestors = generateSequence(applicationRoot) { it.parentFile }
+    val candidateLocks = ancestors.map { File(it, "bun.lock") }
+    val lockfiles = candidateLocks.filter { it.isFile }
     val fontSource = Spec<FileTreeElement> { entry ->
       val extension = entry.file.extension.lowercase()
       extension == "ttf" || extension == "otf"
     }
 
-    components.onVariants(variants) { variant ->
+    components.onVariants { variant ->
       val capitalized = variant.name.replaceFirstChar { it.uppercase() }
       val production = variant.debuggable == false
       val assetsDirectory = project.layout.buildDirectory.dir("generated/reactNitro/assets/${variant.name}")
       val imagesDirectory = project.layout.buildDirectory.dir("generated/reactNitro/images/${variant.name}")
       val resourcesDirectory = project.layout.buildDirectory.dir("generated/reactNitro/res/${variant.name}")
+      val frameworkSource = project.layout.buildDirectory.file("generated/reactNitro/framework/${variant.name}/ReactNitroFramework.c")
       val bundle = project.tasks.register("bundle${capitalized}JavaScript", ReactNitroBundle::class.java) { task ->
         task.outputDirectory.set(assetsDirectory)
         task.imageDirectory.set(imagesDirectory)
+        if (production) {
+          task.frameworkSource.set(frameworkSource)
+          val hermes = config.packages.getValue("react-nitro-hermes")
+          val hermesc = File(hermes, "bin/hermesc")
+          val shermes = File(hermes, "bin/shermes")
+          task.inputs.files(hermesc, shermes)
+        }
         task.workingDir(applicationRoot)
         task.executable(config.bun)
-        task.inputs.file(cliFile)
+        for (lockfile in lockfiles) {
+          task.inputs.file(lockfile)
+          val patches = File(lockfile.parentFile, "patches")
+          val patchFiles = project.fileTree(patches)
+          task.inputs.files(patchFiles)
+        }
         task.inputs.property("production", production)
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
         val appSources = project.fileTree(applicationRoot) { tree ->
-          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg", "bun.lock")
+          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
           tree.include(fontSource)
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
@@ -86,9 +129,20 @@ class ReactNitroAppPlugin : Plugin<Project> {
             cliFile.absolutePath, "bundle", "--root", applicationRoot.absolutePath,
             "--output", destination.absolutePath, "--android-assets-dir", images.absolutePath, "--platform", "android",
           )
-          if (production) arguments.add("--release")
+          if (production) {
+            val framework = task.frameworkSource.get().asFile
+            arguments.add("--release")
+            arguments.add("--static-framework-output")
+            arguments.add(framework.absolutePath)
+          }
           task.setArgs(arguments)
         }
+      }
+      if (production) {
+        val nativeBuild = checkNotNull(variant.externalNativeBuild)
+        val frameworkArgument = frameworkSource.map { "-DREACT_NITRO_FRAMEWORK_SOURCE=${it.asFile.absolutePath}" }
+        nativeBuild.arguments.add(frameworkArgument)
+        variant.lifecycleTasks.registerPreBuild(bundle)
       }
       val assets = checkNotNull(variant.sources.assets) { "React Nitro requires Android assets." }
       assets.addGeneratedSourceDirectory(bundle) { it.outputDirectory }
@@ -99,15 +153,6 @@ class ReactNitroAppPlugin : Plugin<Project> {
       }
       val resources = checkNotNull(variant.sources.res) { "React Nitro requires Android resources." }
       resources.addGeneratedSourceDirectory(images) { it.outputDirectory }
-      val apkDirectory = variant.artifacts.get(SingleArtifact.APK)
-      val artifactLoader = variant.artifacts.getBuiltArtifactsLoader()
-      val metadataFile = File(configDirectory, "apks/${variant.name}.json")
-      project.tasks.register("record${capitalized}ReactNitroApk", ReactNitroApk::class.java) { task ->
-        task.dependsOn("assemble${capitalized}")
-        task.inputDirectory.set(apkDirectory)
-        task.loader.set(artifactLoader)
-        task.outputFile.set(metadataFile)
-      }
     }
   }
 }
@@ -115,6 +160,7 @@ class ReactNitroAppPlugin : Plugin<Project> {
 private data class AppConfiguration(
   val projectRoot: String,
   val cliDirectory: String,
+  val bundlerDirectory: String,
   val bun: String,
   val packages: Map<String, String>,
   val modules: List<AppModule>,

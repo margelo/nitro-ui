@@ -8,8 +8,9 @@
 #include "MappedFileBuffer.hpp"
 #include "ReactNitroDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
-#include <ReactNitroYoga/InstallHermesBindings.hpp>
+#include <ReactNitroLayout/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
+#include <ReactNitroRuntimeCxx/StaticFramework.h>
 #include <exception>
 #include <hermes/hermes.h>
 #include <jsi/instrumentation.h>
@@ -20,6 +21,12 @@
 #include <ReactNitroNetworking/ReactNitroNetworkingAutolinking.hpp>
 #include <ReactNitroRenderer/ReactNitroRendererAutolinking.hpp>
 #include <ReactNitroNavigation/ReactNitroNavigationAutolinking.hpp>
+
+static constinit SHUnitCreator registeredStaticFramework = nullptr;
+
+void ReactNitroRegisterStaticFramework(SHUnitCreator createUnit) {
+  registeredStaticFramework = createUnit;
+}
 
 namespace margelo::nitro::runtime {
 
@@ -38,10 +45,12 @@ static std::unique_ptr<facebook::hermes::HermesRuntime> createHermesRuntime() {
   return facebook::hermes::makeHermesRuntime(config);
 }
 
-JSRuntime::JSRuntime() : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<ReactNitroDispatcher>(*_runtime)) {
+JSRuntime::JSRuntime()
+    : _runtime(createHermesRuntime()), _dispatcher(std::make_shared<ReactNitroDispatcher>(*_runtime)),
+      _pendingStaticFramework(registeredStaticFramework) {
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      nitro::yoga::installHermesBindings(*_runtime);
+      nitro::layout::installHermesBindings(*_runtime);
       nitro::install(*_runtime, _dispatcher);
     });
 
@@ -67,6 +76,23 @@ JSRuntime::~JSRuntime() {
   }
 }
 
+void JSRuntime::installStaticFramework() {
+  if (_pendingStaticFramework == nullptr) {
+    return;
+  }
+  if (_staticFrameworkError != nullptr) {
+    std::rethrow_exception(_staticFrameworkError);
+  }
+  try {
+    _runtime->evaluateSHUnit(_pendingStaticFramework);
+    _pendingStaticFramework = nullptr;
+  } catch (...) {
+    // A unit can leave partially initialized modules behind if its top-level code throws.
+    _staticFrameworkError = std::current_exception();
+    throw;
+  }
+}
+
 void JSRuntime::handleMemoryPressure() {
   // The dispatcher drops queued work after runtime teardown.
   _dispatcher->runAsync([runtime = _runtime.get()] {
@@ -87,6 +113,7 @@ nitro::Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std
 nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
     return _dispatcher->withJSEntry(*_runtime, [&] {
+      installStaticFramework();
       jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
       return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });
@@ -99,6 +126,7 @@ nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& f
   try {
     auto buffer = loadFile(filePath);
     return _dispatcher->withJSEntry(*_runtime, [&] {
+      installStaticFramework();
       auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
       return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });

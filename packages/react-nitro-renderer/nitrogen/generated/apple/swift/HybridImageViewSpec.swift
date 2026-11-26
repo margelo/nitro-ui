@@ -15,10 +15,11 @@ public protocol HybridImageViewSpec_protocol: HybridImageViewSpec_base, HybridOb
   // Properties
   var image: Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_? { get set }
   var resizeMode: ResizeMode? { get set }
+  var decodeSize: ImageDecodeSize? { get set }
   var recyclingKey: String? { get set }
 
   // Methods
-
+  func setDropShadows(shadows: [DropShadowOptions]) throws -> Void
 
   // Static Properties
 

@@ -19,6 +19,7 @@ try {
       entry: { type: 'string' },
       'asset-catalog': { type: 'string' },
       'android-assets-dir': { type: 'string' },
+      'static-framework-output': { type: 'string' },
       device: { type: 'string' },
       abi: { type: 'string' },
       variant: { type: 'string' },
@@ -38,7 +39,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>]')
+    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
   } else {
     switch (command) {
       case 'start':
@@ -61,6 +62,7 @@ try {
           entry: values.entry,
           assetCatalog: values['asset-catalog'],
           androidAssetsDirectory: values['android-assets-dir'],
+          staticFrameworkOutput: values['static-framework-output'],
           platform: values.platform,
           xcode: values.xcode,
         })

@@ -26,9 +26,11 @@ export {
   type ListDataSourceConfig,
   type ListItem,
 } from './components/List/ListDataSource'
-export * from './getViewYogaNode'
+export * from './getViewLayoutNode'
 export * from './renderRoot'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
+export { useColorScheme } from './hooks/useColorScheme'
+export { Appearance, type ColorSchemeName, type ColorSchemeOverride } from './Appearance'
 export { useRootContext } from './hooks/useRootContext'
 export { RootContext as ViewControllerContext } from './contexts/RootContext'
 export { registerView } from './ViewRegistry'

@@ -2,7 +2,35 @@ internal import NitroModules
 internal import UIKit
 
 final class SplashScreenWindow: UIWindow {
+  /// Posted when the window's interface style changes. The object is the window.
+  static let colorSchemeDidChangeNotification = Notification.Name("ReactNitroColorSchemeDidChange")
+  /// The style set by `Appearance.setColorScheme`, so windows created later use it too.
+  static var userInterfaceStyle = UIUserInterfaceStyle.unspecified
+
   private var splashScreen: (resourceName: String, controller: UIViewController)?
+
+  override init(windowScene: UIWindowScene) {
+    super.init(windowScene: windowScene)
+    overrideUserInterfaceStyle = Self.userInterfaceStyle
+    if #available(iOS 17.0, *) {
+      registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (window: SplashScreenWindow, _: UITraitCollection) in
+        NotificationCenter.default.post(name: Self.colorSchemeDidChangeNotification, object: window)
+      }
+    }
+  }
+
+  required init?(coder: NSCoder) {
+    fatalError("SplashScreenWindow is created in code.")
+  }
+
+  // registerForTraitChanges needs iOS 17, so iOS 16 reports changes here.
+  override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+    super.traitCollectionDidChange(previousTraitCollection)
+    // iOS 27 still calls this deprecated method, and registerForTraitChanges already reports the change.
+    if #available(iOS 17.0, *) { return }
+    guard traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle else { return }
+    NotificationCenter.default.post(name: Self.colorSchemeDidChangeNotification, object: self)
+  }
 
   func showSplashScreen(resourceName: String) throws {
     guard splashScreen?.resourceName != resourceName else { return }

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, View, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
+import { Text } from './Text'
 
 export function TextInputScreen() {
   const insets = useSafeAreaInsets()
