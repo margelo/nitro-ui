@@ -1,7 +1,9 @@
 import {Networking, RequestMethod, type RequestBody, type RequestOptions, type Response as NativeResponse} from 'react-nitro-networking'
+import {fetchCancellation, type AbortSignal} from './AbortController'
 import {Headers, type HeadersInit} from './Headers'
 
 export interface FetchOptions {
+  signal?: AbortSignal | null
   method?: string | RequestMethod
   headers?: HeadersInit
   body?: RequestBody
@@ -32,7 +34,7 @@ function requestOptions(init: FetchOptions): RequestOptions {
 class FetchResponse {
   private responseHeaders?: Headers
 
-  constructor(private readonly response: NativeResponse) {}
+  constructor(private readonly response: NativeResponse, private readonly signal?: AbortSignal | null) {}
 
   get headers(): Headers {
     if (!this.responseHeaders) this.responseHeaders = Headers.fromResponse(this.response.headers)
@@ -45,14 +47,37 @@ class FetchResponse {
   get redirected() { return this.response.redirected }
   get type() { return this.response.type }
   get bodyUsed() { return this.response.bodyUsed }
-  arrayBuffer() { return this.response.arrayBuffer() }
-  text() { return this.response.text() }
-  json() { return this.response.json() }
+  arrayBuffer(): Promise<ArrayBuffer> {
+    if (this.signal?.aborted) return Promise.reject(this.signal.reason)
+    const body = this.response.arrayBuffer()
+    return withAbortReason(body, this.signal)
+  }
+  text(): Promise<string> {
+    if (this.signal?.aborted) return Promise.reject(this.signal.reason)
+    const body = this.response.text()
+    return withAbortReason(body, this.signal)
+  }
+  json() {
+    if (this.signal?.aborted) return Promise.reject(this.signal.reason)
+    const body = this.response.json()
+    return withAbortReason(body, this.signal)
+  }
+}
+
+function withAbortReason<T>(operation: Promise<T>, signal?: AbortSignal | null): Promise<T> {
+  if (signal == null) return operation
+  return operation.catch(error => {
+    signal.throwIfAborted()
+    throw error
+  })
 }
 
 export async function fetch(input: string | {readonly href: string}, init?: FetchOptions): Promise<FetchResponse> {
   const url = typeof input === 'string' ? input : input.href
   const options = init === undefined ? undefined : requestOptions(init)
-  const response = await Networking.fetch(url, options)
-  return new FetchResponse(response)
+  const signal = init?.signal
+  const cancellation = signal == null ? undefined : fetchCancellation(signal)
+  const operation = Networking.fetch(url, options, cancellation)
+  const response = await withAbortReason(operation, signal)
+  return new FetchResponse(response, signal)
 }

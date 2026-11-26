@@ -1,3 +1,4 @@
+import type { FetchCancellation } from './specs/FetchCancellation.nitro'
 import { Networking as NativeNetworking, RequestMethod } from './specs/Networking.nitro'
 import type { Response } from './specs/Response.nitro'
 import { normalizeRequestBody, type RequestBody } from './RequestBody'
@@ -14,8 +15,8 @@ export class Networking {
     throw new TypeError('Networking has no public constructor.')
   }
 
-  static async fetch(url: string, options?: RequestOptions): Promise<Response> {
-    if (options == null) return NativeNetworking.fetch(url)
+  static async fetch(url: string, options?: RequestOptions, cancellation?: FetchCancellation): Promise<Response> {
+    if (options == null) return NativeNetworking.fetch(url, undefined, cancellation)
 
     const input = options.method ?? RequestMethod.GET
     let method: RequestMethod
@@ -27,7 +28,7 @@ export class Networking {
     }
     const body = options.body
     if (body == null) {
-      return NativeNetworking.fetch(url, { method: method, headers: options.headers })
+      return NativeNetworking.fetch(url, { method: method, headers: options.headers }, cancellation)
     }
     if (method === RequestMethod.GET || method === RequestMethod.HEAD) {
       throw new TypeError('GET and HEAD requests cannot have a body.')
@@ -46,6 +47,6 @@ export class Networking {
       body: normalized.body,
       bodyFormData: normalized.bodyFormData,
       headers: headers,
-    })
+    }, cancellation)
   }
 }

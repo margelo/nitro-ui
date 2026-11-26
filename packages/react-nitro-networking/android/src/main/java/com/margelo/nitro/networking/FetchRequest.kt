@@ -36,17 +36,21 @@ internal class FetchRequest(
   @Volatile private var request: UrlRequest? = null
   @Volatile private var bytes: ResponseBytes? = null
 
-  fun start(options: RequestOptions?) {
+  fun start(options: RequestOptions?, cancellation: HybridFetchCancellation?) {
     val method = options?.method ?: RequestMethod.GET
     val body = options?.body
     val form = options?.bodyFormData
     require((body == null && form == null) || (method != RequestMethod.GET && method != RequestMethod.HEAD)) {
       "GET and HEAD requests cannot have a body."
     }
+    RuntimeResources.register(this)
+    if (cancellation != null && !cancellation.attach(this)) {
+      close()
+      return
+    }
     val headers = options?.headers.orEmpty()
     if (form != null) {
       val multipart = MultipartBody(form)
-      RuntimeResources.register(this)
       CronetTransport.start(
         { engine ->
           if (!terminal.get()) {
@@ -79,7 +83,6 @@ internal class FetchRequest(
       headers
     }
     val data = RequestData(method, requestHeaders, upload)
-    RuntimeResources.register(this)
     CronetTransport.start({ engine -> startRequest(engine, url, data) }, ::fail)
   }
 

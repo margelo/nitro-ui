@@ -1,4 +1,5 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
+import type { FetchCancellation } from './FetchCancellation.nitro'
 import type { Response } from './Response.nitro'
 
 export * from '#nitro/Networking'
@@ -48,5 +49,5 @@ export interface RequestOptions {
   },
 })
 export declare class Networking extends HybridObject {
-  static fetch(url: string, options?: RequestOptions): Promise<Response>
+  static fetch(url: string, options?: RequestOptions, cancellation?: FetchCancellation): Promise<Response>
 }

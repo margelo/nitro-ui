@@ -1,4 +1,5 @@
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
+import { AbortController, AbortSignal } from './AbortController'
 import { Headers } from './Headers'
 import { fetch } from './fetch'
 import type {} from './globals'
@@ -41,6 +42,8 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
+globalThis.AbortController = AbortController
+globalThis.AbortSignal = AbortSignal
 globalThis.Headers = Headers
 globalThis.fetch = fetch
 
