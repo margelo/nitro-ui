@@ -114,7 +114,7 @@ function marginPoints(value: number | 'auto' | undefined): number {
 }
 
 function gapPoints(axisGap: number | undefined, gap: number | undefined): number {
-  if (axisGap !== undefined && !Number.isNaN(axisGap)) return axisGap
+  if (axisGap != null && !Number.isNaN(axisGap)) return axisGap
   return gap ?? 0
 }
 
