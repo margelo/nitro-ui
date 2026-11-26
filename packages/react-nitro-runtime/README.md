@@ -8,7 +8,7 @@ In your JavaScript entry point, install the runtime globals before importing app
 import 'react-nitro-runtime'
 ```
 
-Importing the runtime installs performance, timers, animation-frame callbacks, native console logging, fetch, and microtasks. The import also loads TypeScript declarations for those globals. Global installation and console argument formatting are internal to the package.
+Importing the runtime installs performance, timers, animation-frame callbacks, native console logging, URL, URLSearchParams, fetch, and microtasks. The import also loads TypeScript declarations for those globals. On iOS and Android, the URL globals use [Ada](https://github.com/ada-url/ada) through shared C++ Nitro bindings. Global installation and console argument formatting are internal to the package.
 
 For application TypeScript configs, use `"lib": ["ESNext"]` and `"types": []` to exclude browser and automatically included Node/Bun globals. In this repository, extend `config/tsconfig.hermes.json`; keep build tools in a separate TypeScript project with their own environment types.
 

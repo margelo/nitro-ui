@@ -52,7 +52,13 @@ endforeach()
 include("${REACT_NITRO_NETWORKING}/android/CMakeLists.txt")
 target_link_libraries(ReactNitroNavigation ReactNitroRenderer)
 
+set(ADA_URL "${REACT_NITRO_CORE}/third-party/ada")
+target_compile_definitions(ReactNitroCore PRIVATE ADA_INCLUDE_URL_PATTERN=0)
+target_include_directories(ReactNitroCore PRIVATE "${ADA_URL}/include" "${REACT_NITRO_CORE}/Sources/ReactNitroURL/include")
 target_sources(ReactNitroCore PRIVATE
+  "${ADA_URL}/src/ada.cpp"
+  "${REACT_NITRO_CORE}/Sources/ReactNitroURL/HybridNativeURL.cpp"
+  "${REACT_NITRO_CORE}/Sources/ReactNitroURL/HybridNativeURLSearchParams.cpp"
   "${REACT_NITRO_CORE}/android/src/main/cpp/HybridPerformance.cpp"
   "${REACT_NITRO_CORE}/android/src/main/cpp/HybridLogger.cpp"
 )

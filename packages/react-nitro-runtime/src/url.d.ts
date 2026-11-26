@@ -42,13 +42,3 @@ declare var URLSearchParams: {
   readonly prototype: URLSearchParams
   new(init?: string | Iterable<readonly [string, string]> | Record<string, string>): URLSearchParams
 }
-
-declare module 'core-js-pure/actual/url' {
-  const URL: typeof globalThis.URL
-  export default URL
-}
-
-declare module 'core-js-pure/actual/url-search-params' {
-  const URLSearchParams: typeof globalThis.URLSearchParams
-  export default URLSearchParams
-}

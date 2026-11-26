@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, URL } from 'node:url'
 import type { Plugin } from 'rolldown'
 import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'

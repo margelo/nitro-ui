@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { URL } from 'node:url'
 import { build, type OutputChunk, type Plugin } from 'rolldown'
 import { buildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'

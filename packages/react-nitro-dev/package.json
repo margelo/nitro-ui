@@ -8,7 +8,8 @@
     "nitro-core": "catalog:"
   },
   "devDependencies": {
-    "nitrogen": "catalog:"
+    "nitrogen": "catalog:",
+    "react-nitro-runtime": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

@@ -10,3 +10,6 @@
 [submodule "packages/react-nitro-networking/third-party/libwebsockets"]
 	path = packages/react-nitro-networking/third-party/libwebsockets
 	url = https://github.com/warmcat/libwebsockets.git
+[submodule "packages/react-nitro-core/third-party/ada"]
+	path = packages/react-nitro-core/third-party/ada
+	url = https://github.com/ada-url/ada.git

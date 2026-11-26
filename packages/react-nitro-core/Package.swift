@@ -28,6 +28,18 @@ let package = Package(
   ],
   targets: [
     .target(
+      name: "AdaURL",
+      path: "third-party/ada",
+      sources: ["src/ada.cpp"],
+      publicHeadersPath: "include",
+      cxxSettings: [.define("ADA_INCLUDE_URL_PATTERN", to: "0")]
+    ),
+    .target(
+      name: "ReactNitroURL",
+      dependencies: ["AdaURL", .target(name: "\(name)Cxx")] + nitroDependencies,
+      cxxSettings: cxxSettings + [.define("ADA_INCLUDE_URL_PATTERN", to: "0")]
+    ),
+    .target(
       name: "\(name)Cxx",
       dependencies: nitroDependencies,
       path: "\(generated)/shared/c++",
@@ -64,12 +76,13 @@ let package = Package(
     ),
     .target(
       name: "\(name)SwiftBridge",
-      dependencies: [.target(name: name), .target(name: "\(name)AppleCxx")] + nitroDependencies,
+      dependencies: ["ReactNitroURL", .target(name: name), .target(name: "\(name)AppleCxx")] + nitroDependencies,
       path: "\(generated)/apple",
       exclude: excludes(in: "\(generated)/apple", keeping: bridgeSources) + ["c++/include"],
       sources: bridgeSources,
       publicHeadersPath: "c++/include",
       cxxSettings: cxxSettings + [
+        .define("ADA_INCLUDE_URL_PATTERN", to: "0"),
         .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"])
       ]
     ),

@@ -1,5 +1,4 @@
-import URL from 'core-js-pure/actual/url'
-import URLSearchParams from 'core-js-pure/actual/url-search-params'
+import { URL, URLSearchParams } from './webURL'
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
 import { Networking } from 'react-nitro-networking'
 import type {} from './globals'
