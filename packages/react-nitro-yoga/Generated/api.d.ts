@@ -14,6 +14,8 @@ export type YGAlign = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 export type YGFlexDirection = 0 | 1 | 2 | 3;
 export type YGDirection = 0 | 1 | 2;
 export type YGPositionType = 0 | 1 | 2;
+export type YGWrap = 0 | 1 | 2;
+export type YGGutter = 0 | 1 | 2;
 
 export interface API {
   YGNodeNew(): YGNodeRef;
@@ -50,6 +52,8 @@ export interface API {
   YGNodeGetOwner(_node: YGNodeRef): YGNodeRef;
   YGNodeStyleSetPositionType(_node: YGNodeRef, _positionType: YGPositionType): void;
   YGNodeStyleSetPosition(_node: YGNodeRef, _edge: YGEdge, _position: number): void;
+  YGNodeStyleSetFlexWrap(_node: YGNodeRef, _flexWrap: YGWrap): void;
+  YGNodeStyleSetGap(_node: YGNodeRef, _gutter: YGGutter, _gapLength: number): void;
   readonly YGOverflowVisible: 0;
   readonly YGOverflowHidden: 1;
   readonly YGOverflowScroll: 2;
@@ -93,6 +97,12 @@ export interface API {
   readonly YGPositionTypeStatic: 0;
   readonly YGPositionTypeRelative: 1;
   readonly YGPositionTypeAbsolute: 2;
+  readonly YGWrapNoWrap: 0;
+  readonly YGWrapWrap: 1;
+  readonly YGWrapWrapReverse: 2;
+  readonly YGGutterColumn: 0;
+  readonly YGGutterRow: 1;
+  readonly YGGutterAll: 2;
 }
 
 declare global {

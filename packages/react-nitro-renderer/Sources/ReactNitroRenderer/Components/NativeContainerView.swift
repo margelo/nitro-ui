@@ -2,6 +2,10 @@ internal import NitroModules
 internal import UIKit
 
 final class NativeContainerView: UIView {
+  var requestedCornerRadius: CGFloat = 0 {
+    didSet { updateCornerRadius() }
+  }
+
   private var backgroundGradientLayer: CAGradientLayer?
 
   override var backgroundColor: UIColor? {
@@ -72,12 +76,22 @@ final class NativeContainerView: UIView {
 
   override func layoutSubviews() {
     super.layoutSubviews()
+    updateCornerRadius()
     guard let gradientLayer = backgroundGradientLayer else { return }
     guard gradientLayer.frame != bounds else { return }
     CATransaction.begin()
     CATransaction.setDisableActions(true)
     gradientLayer.frame = bounds
     CATransaction.commit()
+  }
+
+  private func updateCornerRadius() {
+    let shortestSide = min(bounds.width, bounds.height)
+    let maximumRadius = shortestSide / 2
+    let effectiveRadius = min(requestedCornerRadius, maximumRadius)
+    guard layer.cornerRadius != effectiveRadius else { return }
+    layer.cornerRadius = effectiveRadius
+    updateBackgroundGradientCorners()
   }
 
   func updateBackgroundGradientCorners() {

@@ -47,11 +47,17 @@ content type. React Native form parts can reference files by URI. The native
 transport reads those files directly.
 
 The runtime's global `fetch` accepts the same body types, a URL object, and request
-headers supplied as `Headers`, a record, or pairs. Use `response.headers.get(name)`
-for a case-insensitive lookup. `Networking.fetch` returns the native string record.
+headers supplied as `Headers`, a headers polyfill with `get` and `forEach`,
+a record, or pairs. Use `response.headers.get(name)` for a case-insensitive lookup
+and `response.headers.getSetCookie()` for individual cookies. For direct
+`Networking.fetch` calls, `response.headers` is a string record and
+`response.headerEntries` exposes the individual entries.
 
-Redirects are followed
-across origins. A caller-supplied `Authorization` header stays on the original
+On Apple platforms, URLSession combines repeated `Set-Cookie` fields. The
+runtime preserves commas in expiration dates and quoted values. An unquoted
+`, name=value` inside a cookie attribute is indistinguishable from a new cookie.
+
+Redirects are followed across origins. A caller-supplied `Authorization` header stays on the original
 origin and is removed once the request leaves it. A 303 after a POST sends a GET
 without the body. A 307 or 308 preserves the method and body.
 

@@ -5,7 +5,8 @@ plugins {
   id("org.jetbrains.kotlin.android")
 }
 
-val configDirectory = file(extra["reactNitroConfigDirectory"])
+val configPath = extra["reactNitroConfigDirectory"] ?: error("Missing reactNitroConfigDirectory.")
+val configDirectory = file(configPath)
 val configurationFile = configDirectory.resolve("packages.json")
 fun readConfiguration(): Map<*, *> {
   val parser = JsonSlurper()

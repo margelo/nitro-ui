@@ -49,6 +49,7 @@
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <ReactNitroNetworking/private/Record_swift__String_swift__String-Swift.hpp>
 #include <ReactNitroNetworking/private/RequestOptions-Swift.hpp>
+#include <ReactNitroNetworking/private/ResponseHeader-Swift.hpp>
 #include <ReactNitroNetworking/private/ResponseType-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftAnyJSON.hpp>
 #include <ReactNitroNetworking/private/HybridWebSocketSpec_cxx-Swift.hpp>

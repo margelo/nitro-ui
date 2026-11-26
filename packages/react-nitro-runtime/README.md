@@ -17,7 +17,7 @@ The declarations describe the APIs currently installed by the runtime:
 - `performance.now()` and `performance.timeOrigin`.
 - `console.log`, `debug`, `info`, `warn`, and `error`.
 - `fetch(url, options?)` accepts a string or URL, request headers and an HTTP method with a text, binary, URL-encoded, or multipart body. See the [networking package](../react-nitro-networking/README.md#fetch) for supported inputs. `response.headers.get(name)` looks up headers case-insensitively. The native transport reads the body when the caller uses `json()`, `text()` or `arrayBuffer()`.
-- `Headers` accepts an existing `Headers`, a string record or name/value pairs. You can set, append, delete and iterate request headers. Response headers are read-only.
+- `Headers` accepts an existing `Headers`, a polyfill with `get` and `forEach`, a string record or name/value pairs. You can set, append, delete and iterate request headers. Response headers are read-only. Use `response.headers.getSetCookie()` to read individual cookies.
 - `setTimeout` and `setInterval` with a callback and a required delay in milliseconds, returning numeric IDs; `clearTimeout` and `clearInterval` accept those IDs.
 - `requestAnimationFrame`, `cancelAnimationFrame`, and `queueMicrotask`.
 

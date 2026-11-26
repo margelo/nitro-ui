@@ -1,8 +1,10 @@
 import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
 import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
 import type { fetch as runtimeFetch } from './fetch'
-
 import type { AbortController as RuntimeAbortController, AbortSignal as RuntimeAbortSignal } from './AbortController'
+
+export type { FetchResponse } from './fetch'
+export type { Headers, HeadersInit } from './Headers'
 
 declare global {
   type AbortController = RuntimeAbortController

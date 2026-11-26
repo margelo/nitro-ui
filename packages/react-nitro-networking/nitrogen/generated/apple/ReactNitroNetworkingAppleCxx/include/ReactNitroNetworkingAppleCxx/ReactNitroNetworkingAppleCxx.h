@@ -33,6 +33,8 @@ namespace swift { template <class T> class Array; }
 namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
 // Forward declaration of `RequestOptions` to properly resolve imports.
 namespace ReactNitroNetworking { class RequestOptions; }
+// Forward declaration of `ResponseHeader` to properly resolve imports.
+namespace ReactNitroNetworking { class ResponseHeader; }
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
 namespace NitroModules { class AnyJSON; }

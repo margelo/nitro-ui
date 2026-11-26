@@ -36,6 +36,7 @@ private constructor(
       override fun handleOnBackPressed() {
         if (screens.size <= 1) return
         val removed = screens.removeAt(screens.lastIndex)
+        removed.onHeaderChanged = null
         removed.nativeState.parentReference = null
         updateScreens()
         val current = listeners.toList()
@@ -123,7 +124,7 @@ private constructor(
     screens.remove(child)
     screens.add(child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateTitle
+    child.onHeaderChanged = ::updateHeader
     updateScreens()
   }
 
@@ -137,7 +138,7 @@ private constructor(
     val index = screens.indexOf(beforeChild)
     screens.add(index, child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateTitle
+    child.onHeaderChanged = ::updateHeader
     updateScreens()
   }
 
@@ -147,12 +148,14 @@ private constructor(
       error("NavigationStack only accepts NavigationScreen children.")
     val removed = screens.remove(child)
     child.nativeState.parentReference = null
-    child.onTitleChanged = null
+    child.onHeaderChanged = null
     if (removed) updateScreens()
   }
 
-  private fun updateTitle() {
-    toolbar.title = screens.lastOrNull()?.title ?: ""
+  private fun updateHeader() {
+    val screen = screens.lastOrNull()
+    toolbar.title = screen?.title ?: ""
+    toolbar.visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
     val canGoBack = screens.size > 1
     back.isEnabled = canGoBack
     if (canGoBack)
@@ -161,7 +164,7 @@ private constructor(
   }
 
   private fun updateScreens() {
-    updateTitle()
+    updateHeader()
     val parent = parentController ?: return
     if (!parent.fragment.isAdded) return
     val manager = parent.fragment.childFragmentManager

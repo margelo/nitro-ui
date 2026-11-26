@@ -1,4 +1,11 @@
-export type HeadersInit = Record<string, string> | Iterable<readonly [string, string]>
+import type { ResponseHeader } from 'react-nitro-networking'
+
+interface HeadersLike {
+  get(name: string): string | null
+  forEach(callback: (value: string, name: string) => void): void
+}
+
+export type HeadersInit = Record<string, string> | Iterable<readonly [string, string]> | HeadersLike
 
 const fieldName = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+$/
 
@@ -19,26 +26,51 @@ function isIterable(init: HeadersInit): init is Iterable<readonly [string, strin
   return Symbol.iterator in init
 }
 
+function isHeadersLike(init: Record<string, string> | HeadersLike): init is HeadersLike {
+  return typeof init.get === 'function' && typeof init.forEach === 'function'
+}
+
+const toRequestFields = Symbol('toRequestFields')
+
+export function requestHeaderFields(init: HeadersInit): Record<string, string> {
+  const headers = init instanceof Headers ? init : new Headers(init)
+  return headers[toRequestFields]()
+}
+
 export class Headers {
   private readonly fields = new Map<string, string[]>()
   private sortedEntries?: [string, string][]
   private immutable = false
+  private containsResponseFields = false
 
   constructor(init?: HeadersInit) {
     if (init === undefined) return
-    if (isIterable(init)) {
+    if (init instanceof Headers) {
+      this.containsResponseFields = init.containsResponseFields
+      for (const [name, values] of init.fields) {
+        const copy = values.slice()
+        this.fields.set(name, copy)
+      }
+    } else if (isIterable(init)) {
       for (const pair of init) {
         if (pair.length !== 2) throw new TypeError('Each header entry must contain a name and a value.')
         this.append(pair[0], pair[1])
       }
+    } else if (isHeadersLike(init)) {
+      init.forEach((value, name) => this.append(name, value))
     } else {
       const entries = Object.entries(init)
       for (const [name, value] of entries) this.append(name, value)
     }
   }
 
-  static fromResponse(fields: Record<string, string>): Headers {
-    const headers = new Headers(fields)
+  static fromResponse(fields: readonly ResponseHeader[]): Headers {
+    const headers = new Headers()
+    for (const { name, value } of fields) {
+      const key = name.toLowerCase()
+      headers.appendValue(key, value)
+    }
+    headers.containsResponseFields = true
     headers.immutable = true
     return headers
   }
@@ -47,10 +79,7 @@ export class Headers {
     this.ensureMutable()
     const key = normalizeName(name)
     const normalized = normalizeValue(value)
-    this.sortedEntries = undefined
-    const values = this.fields.get(key)
-    if (values) values.push(normalized)
-    else this.fields.set(key, [normalized])
+    this.appendValue(key, normalized)
   }
 
   set(name: string, value: string): void {
@@ -108,6 +137,27 @@ export class Headers {
 
   [Symbol.iterator](): IterableIterator<[string, string]> {
     return this.entries()
+  }
+
+  [toRequestFields](): Record<string, string> {
+    const result: Record<string, string> = Object.create(null)
+    for (const [name, values] of this.fields) {
+      if (this.containsResponseFields) {
+        const key = normalizeName(name)
+        const normalized = values.map(normalizeValue)
+        result[key] = normalized.join(', ')
+      } else {
+        result[name] = values.join(', ')
+      }
+    }
+    return result
+  }
+
+  private appendValue(key: string, value: string): void {
+    this.sortedEntries = undefined
+    const values = this.fields.get(key)
+    if (values) values.push(value)
+    else this.fields.set(key, [value])
   }
 
   private getSortedEntries(): [string, string][] {

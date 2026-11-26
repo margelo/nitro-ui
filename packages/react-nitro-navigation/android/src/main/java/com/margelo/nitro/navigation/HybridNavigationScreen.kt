@@ -29,10 +29,16 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
   override var title: String? = null
     set(value) {
       field = value
-      onTitleChanged?.invoke()
+      onHeaderChanged?.invoke()
     }
 
-  internal var onTitleChanged: (() -> Unit)? = null
+  override var headerShown: Boolean = true
+    set(value) {
+      field = value
+      onHeaderChanged?.invoke()
+    }
+
+  internal var onHeaderChanged: (() -> Unit)? = null
 
   override var tabBarImage: TabBarImage? = null
     set(value) {
