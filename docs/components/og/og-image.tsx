@@ -95,7 +95,8 @@ function Copy({ content, palette, titleSize }: { content: OgContent; palette: Pa
 /** The logo: the orange speed lines and the wordmark in the given colour. */
 function Mark({ color, barColor = '#ff5a0b', height = 44 }: { color: string; barColor?: string; height?: number }) {
   return (
-    <svg width={(height * 1226) / 264} height={height} viewBox="0 0 1226 264">
+    // Pulled left a little: the thin speed lines read as starting further in than the text below.
+    <svg width={(height * 1226) / 264} height={height} viewBox="0 0 1226 264" style={{ marginLeft: -5 }}>
       <path d={wordmark} fill={color} />
       {bars.map(([x, y, width]) => (
         <rect key={`${x}:${y}`} x={x} y={y} width={width} height="12.7527" rx="6.37636" fill={barColor} />
