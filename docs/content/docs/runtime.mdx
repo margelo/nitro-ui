@@ -19,11 +19,11 @@ export async function loadNoteText(url: string): Promise<string> {
 }
 ```
 
-**On main** you can pass `{ headers: { Accept: 'application/json' } }` as a second argument. A request carrying headers can follow same-origin redirects. A redirect to a different origin rejects the request so the supplied headers stay with the original host.
+To send request headers, pass `{ headers: { Accept: 'application/json' } }` as a second argument. A request carrying headers can follow same-origin redirects. A redirect to a different origin rejects the request so the supplied headers stay with the original host.
 
 ## Listen to a WebSocket
 
-Use the `WebSocket` export from `react-nitro-networking`. Add the package as a direct app dependency at the same version as your renderer. For the published alpha used in the installation guide, run `bun add --exact react-nitro-networking@0.0.1-alpha.11`.
+Use the `WebSocket` export from `react-nitro-networking`. Add the package as a direct app dependency at the same version as your renderer. For the published alpha used in the installation guide, run `bun add --exact react-nitro-networking@0.0.1-alpha.15`.
 
 The constructor starts connecting. Register listeners when you create the socket and release them when the screen closes. This hook subscribes to a feed of plain-text messages.
 

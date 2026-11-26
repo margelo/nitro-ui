@@ -3,7 +3,7 @@ title: Navigating between screens
 description: Give each screen a route and present it on a native stack.
 ---
 
-`react-nitro-navigation` uses React Navigation's router and presents screens with UIKit navigation controllers on iOS and AndroidX Fragments on Android. Add it as a direct app dependency matching your renderer version. For the starter used in the installation guide, run `bun add --exact react-nitro-navigation@0.0.1-alpha.11`.
+`react-nitro-navigation` uses React Navigation's router and presents screens with UIKit navigation controllers on iOS and AndroidX Fragments on Android. Add it as a direct app dependency matching your renderer version. For the starter used in the installation guide, run `bun add --exact react-nitro-navigation@0.0.1-alpha.15`.
 
 Start with a route map. A route with no parameters has the value `undefined`. For a detail screen, describe the data it needs when opened.
 
@@ -54,7 +54,7 @@ Tap **Open River walk** to push the detail screen. The native back action return
 
 Animate the selected thumbnail into the detail screen and back by matching a native view on each screen. [Shared element transitions](/docs/navigation/shared-element-transitions)
 
-## On main · Bottom tabs
+## Bottom tabs
 
 Use `createBottomTabNavigator` to switch between top-level destinations. Declare a `Tab.Screen` for each destination inside `Tab.Navigator`, under the same `NavigationContainer`. Each tab can contain its own stack. By default a screen first renders when its tab opens. Set `lazy: false` in its options to mount it earlier. The `title`, `tabBarIcon`, and `tabBarBadge` options configure the native tab bar.
 
