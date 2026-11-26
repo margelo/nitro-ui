@@ -4,9 +4,10 @@ import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import { NavigationScreen, type TabBarImage } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
+export function StackScreen({ children, title, headerShown, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
   children: ReactNode
   title: string
+  headerShown: boolean
   sharedElementId: string | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
@@ -19,6 +20,7 @@ export function StackScreen({ children, title, sharedElementId, tabBarImage, tab
       <NativeScreenHost
         screen={screen}
         title={title}
+        headerShown={headerShown}
         sharedElementId={sharedElementId}
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}

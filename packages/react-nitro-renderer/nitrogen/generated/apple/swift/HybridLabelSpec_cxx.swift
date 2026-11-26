@@ -187,6 +187,15 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.lineHeight = lineHeight
   }
 
+  public final func getTextAlign() -> TextAlignment? {
+    let value = __implementation.textAlign
+    return value
+  }
+
+  public final func setTextAlign(textAlign: TextAlignment?) -> Void {
+    __implementation.textAlign = textAlign
+  }
+
   public final func getNumberOfLines() -> Double {
     let value = __implementation.numberOfLines
     return value

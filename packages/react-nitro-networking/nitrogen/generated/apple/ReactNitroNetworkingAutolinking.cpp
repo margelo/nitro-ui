@@ -8,6 +8,7 @@
 #include <ReactNitroNetworking/ReactNitroNetworkingAutolinking.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 
+#include <ReactNitroNetworking/private/HybridFetchCancellationSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridNetworkingSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridResponseSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridWebSocketSpecSwift.hpp>
@@ -17,6 +18,7 @@ namespace margelo::nitro::networking {
     using namespace margelo::nitro;
     using namespace margelo::nitro::networking;
 
+    HybridClassRegistry::registerHybridClass("networking.FetchCancellation", HybridFetchCancellationSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("networking.Networking", HybridNetworkingSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("networking.Response", HybridResponseSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("networking.WebSocket", HybridWebSocketSpecSwift::Class::get());

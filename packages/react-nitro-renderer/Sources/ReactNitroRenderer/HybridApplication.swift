@@ -2,6 +2,8 @@ internal import NitroModules
 internal import UIKit
 
 final class HybridApplication: HybridApplicationSpec {
+  static let supportsShadows = true
+
   static func createView() throws -> any HybridContainerViewSpec {
     return try HybridContainerView()
   }

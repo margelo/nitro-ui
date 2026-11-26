@@ -40,6 +40,15 @@ final class HybridAppearance: HybridAppearanceSpec {
     })
   }
 
+  func setColorScheme(colorScheme: ColorSchemeOverride) throws {
+    let style = UIUserInterfaceStyle(colorScheme)
+    SplashScreenWindow.userInterfaceStyle = style
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    for window in scenes.flatMap(\.windows) {
+      window.overrideUserInterfaceStyle = style
+    }
+  }
+
   private func emit(_ colorScheme: ColorSchemeName) {
     let currentListeners = Array(listeners.values)
     for listener in currentListeners {
@@ -51,5 +60,15 @@ final class HybridAppearance: HybridAppearanceSpec {
 private extension ColorSchemeName {
   init(_ style: UIUserInterfaceStyle) {
     self = style == .dark ? .dark : .light
+  }
+}
+
+private extension UIUserInterfaceStyle {
+  init(_ colorScheme: ColorSchemeOverride) {
+    switch colorScheme {
+    case .light: self = .light
+    case .dark: self = .dark
+    case .auto: self = .unspecified
+    }
   }
 }

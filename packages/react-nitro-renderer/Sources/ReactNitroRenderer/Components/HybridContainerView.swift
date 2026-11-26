@@ -5,9 +5,14 @@ final class HybridContainerView: HybridContainerViewSpec {
   typealias AllowedChildrenType = any View
 
   let view = NativeContainerView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+
+  var cornerRadius: Double {
+    get { view.requestedCornerRadius }
+    set { view.requestedCornerRadius = newValue }
+  }
 
   override init() throws {
     try super.init()
@@ -15,5 +20,9 @@ final class HybridContainerView: HybridContainerViewSpec {
 
   func setBackgroundGradient(gradient: LinearGradientOptions) throws {
     try view.setBackgroundGradient(gradient)
+  }
+
+  func setBoxShadows(shadows: [BoxShadowOptions]) throws {
+    try view.setBoxShadows(shadows)
   }
 }

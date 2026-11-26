@@ -4,6 +4,7 @@ import type { NativeModule } from './nativeModules'
 
 export async function writeAppPackage(root: string, modules: NativeModule[]): Promise<void> {
   const packages = [
+    { wrapper: 'layout-provider', product: 'NitroLayoutProvider' },
     { wrapper: 'react-nitro-runtime', product: 'ReactNitroRuntime' },
     { wrapper: 'react-nitro-renderer', product: 'ReactNitroRenderer' },
     { wrapper: 'react-nitro-networking', product: 'ReactNitroNetworking' },

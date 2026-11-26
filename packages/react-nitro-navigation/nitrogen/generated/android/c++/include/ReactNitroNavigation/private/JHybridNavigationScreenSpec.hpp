@@ -15,6 +15,8 @@
 #include <ReactNitroRenderer/private/JHybridViewControllerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -73,6 +75,8 @@ namespace margelo::nitro::navigation {
   public:
     // Properties
     jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart> getViewController();
+    jboolean getHeaderShown();
+    void setHeaderShown(jboolean headerShown);
     jni::local_ref<JOptional<jni::JString>> getTitle();
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();

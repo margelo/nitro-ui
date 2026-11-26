@@ -1,9 +1,14 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
-import type { createMMKV } from './createMMKV'
 
 export * from '#nitro/MMKV'
 
-/** A synchronous MMKV store opened with {@linkcode createMMKV}. */
+/** Options for opening an {@linkcode MMKV} store. */
+export interface Configuration {
+  /** A nonempty ID. Reopening this ID reads the same data. Defaults to `mmkv.default`. */
+  id?: string
+}
+
+/** A synchronous MMKV store in the app's private data directory. */
 @Android({
   language: 'c++',
   implementation: {
@@ -19,7 +24,8 @@ export * from '#nitro/MMKV'
   },
 })
 export declare class MMKV extends HybridObject {
-  protected constructor()
+  /** Opens a store. Throws if the ID is empty or the store cannot be opened. */
+  public constructor(configuration?: Configuration)
 
   /** The ID used to open this store. */
   readonly id: string

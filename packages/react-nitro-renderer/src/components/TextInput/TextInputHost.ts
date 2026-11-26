@@ -1,11 +1,10 @@
 import { Application } from '../../hybrids'
 import { registerView } from '../../ViewRegistry'
 import { viewPropsSetters } from '../../ViewPropSetters'
-import type { ViewProps } from '../View'
-import type { ColorValue } from '../../ColorValue'
+import type { SharedViewProps } from '../View'
 
 /** Construction and view props for the internal TextInput host. */
-export type TextInputHostProps = Omit<ViewProps<ColorValue>, 'children'> & {
+export type TextInputHostProps = Omit<SharedViewProps, 'children'> & {
   /** The backing view choice, applied at construction. */
   multiline: boolean
   /** The initial text, applied at construction. */

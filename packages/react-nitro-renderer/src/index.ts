@@ -19,6 +19,7 @@ export type { TextInputChange } from './specs/TextInput/TextInputChange'
 export type { TextInputEdit } from './specs/TextInput/TextInputEdit'
 export * from './components/ScrollView'
 export * from './components/ScrollViewContent'
+export type { RefreshControl } from './components/RefreshControl'
 export { List, type ListProps, type ListRenderers } from './components/List/List'
 export {
   createListDataSource,
@@ -26,11 +27,11 @@ export {
   type ListDataSourceConfig,
   type ListItem,
 } from './components/List/ListDataSource'
-export * from './getViewYogaNode'
+export * from './getViewLayoutNode'
 export * from './renderRoot'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
 export { useColorScheme } from './hooks/useColorScheme'
-export { Appearance, type ColorSchemeName } from './Appearance'
+export { Appearance, type ColorSchemeName, type ColorSchemeOverride } from './Appearance'
 export { useRootContext } from './hooks/useRootContext'
 export { RootContext as ViewControllerContext } from './contexts/RootContext'
 export { registerView } from './ViewRegistry'

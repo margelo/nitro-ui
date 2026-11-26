@@ -108,7 +108,7 @@ internal object ImageDecoding {
     resources.getValue(id, value, true)
     val path = value.string?.toString().orEmpty()
     val png = path.endsWith(".png") && !path.endsWith(".9.png")
-    if (png || path.endsWith(".jpg") || path.endsWith(".jpeg")) {
+    if (png || path.endsWith(".jpg") || path.endsWith(".jpeg") || path.endsWith(".webp")) {
       val bitmap = decode(target) { resources.openRawResource(id) }
       return HybridImage(bitmap)
     }

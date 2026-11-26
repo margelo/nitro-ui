@@ -1,6 +1,6 @@
 import { mkdir, readFile, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
-import { linkDirectory, writeChanged } from './files'
+import { linkPath, writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import { packageDirectory } from './packageDirectory'
 import { prepareNitroCore } from './prepareNitroCore'
@@ -23,7 +23,7 @@ export async function linkNativePackages(options: {
         const contents = await readFile(sourcePath, 'utf8')
         await writeChanged(destination, contents)
       } else {
-        await linkDirectory(destination, sourcePath)
+        await linkPath(destination, sourcePath)
       }
     }
   }

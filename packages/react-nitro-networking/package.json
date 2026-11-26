@@ -1,8 +1,10 @@
 {
   "name": "react-nitro-networking",
-  "version": "0.0.1-alpha.15",
+  "version": "0.0.1-alpha.16",
   "dependencies": {
-    "nitro-core": "catalog:"
+    "event-target-shim": "5.0.1",
+    "nitro-core": "catalog:",
+    "web-streams-polyfill": "4.2.0"
   },
   "devDependencies": {
     "nitrogen": "catalog:"
@@ -32,6 +34,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./installNetworkingGlobals": {
+      "types": "./src/globals.d.ts",
+      "default": "./src/installNetworkingGlobals.ts"
+    }
   }
 }

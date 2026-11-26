@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -34,19 +33,18 @@ data class EdgeInsets(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is EdgeInsets) return false
-    return Objects.deepEquals(this.top, other.top)
-      && Objects.deepEquals(this.right, other.right)
-      && Objects.deepEquals(this.bottom, other.bottom)
-      && Objects.deepEquals(this.left, other.left)
+    return this.top.toBits() == other.top.toBits()
+      && this.right.toBits() == other.right.toBits()
+      && this.bottom.toBits() == other.bottom.toBits()
+      && this.left.toBits() == other.left.toBits()
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      top,
-      right,
-      bottom,
-      left
-    ).contentDeepHashCode()
+    var result = this.top.hashCode()
+    result = 31 * result + this.right.hashCode()
+    result = 31 * result + this.bottom.hashCode()
+    result = 31 * result + this.left.hashCode()
+    return result
   }
 
   companion object {

@@ -1,11 +1,10 @@
 {
   "name": "react-nitro-runtime",
-  "version": "0.0.1-alpha.15",
+  "version": "0.0.1-alpha.16",
   "dependencies": {
     "nitro-core": "catalog:",
     "react-nitro-core": "workspace:*",
-    "react-nitro-networking": "workspace:*",
-    "web-streams-polyfill": "4.2.0"
+    "react-nitro-networking": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

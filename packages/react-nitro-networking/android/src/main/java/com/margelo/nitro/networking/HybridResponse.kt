@@ -3,15 +3,32 @@ package com.margelo.nitro.networking
 import com.margelo.nitro.core.AnyJSON
 import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Promise
+import java.util.Locale
 
 class HybridResponse
 internal constructor(
   override val status: Double,
-  override val headers: Map<String, String>,
+  private val rawHeaders: List<Map.Entry<String, String>>,
   override val url: String,
   override val redirected: Boolean,
   private val source: FetchRequest,
 ) : HybridResponseSpec() {
+  override val headerEntries: Array<ResponseHeader>
+    get() = Array(rawHeaders.size) { index ->
+      val field = rawHeaders[index]
+      ResponseHeader(field.key, field.value)
+    }
+
+  override val headers: Map<String, String>
+    get() = buildMap {
+      for ((field, value) in rawHeaders) {
+        val name = field.lowercase(Locale.ROOT)
+        val previous = get(name)
+        val combined = if (previous == null) value else "$previous, $value"
+        put(name, combined)
+      }
+    }
+
   override val ok
     get() = status >= 200 && status < 300
 

@@ -27,7 +27,7 @@ export async function writeChanged(path: string, contents: string): Promise<void
   await writeFile(path, contents)
 }
 
-export async function linkDirectory(path: string, target: string): Promise<void> {
+export async function linkPath(path: string, target: string): Promise<void> {
   const absoluteTarget = resolve(target)
   try {
     const existing = await lstat(path)
@@ -43,5 +43,5 @@ export async function linkDirectory(path: string, target: string): Promise<void>
   }
   const parent = dirname(path)
   await mkdir(parent, { recursive: true })
-  await symlink(absoluteTarget, path, 'dir')
+  await symlink(absoluteTarget, path)
 }

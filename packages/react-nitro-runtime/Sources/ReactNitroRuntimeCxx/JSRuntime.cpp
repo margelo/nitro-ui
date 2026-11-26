@@ -8,7 +8,7 @@
 #include "MappedFileBuffer.hpp"
 #include "ReactNitroDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
-#include <ReactNitroYoga/InstallHermesBindings.hpp>
+#include <ReactNitroLayout/InstallHermesBindings.hpp>
 #include <ReactNitroRuntimeCxx/JSRuntime.hpp>
 #include <ReactNitroRuntimeCxx/StaticFramework.h>
 #include <exception>
@@ -50,7 +50,7 @@ JSRuntime::JSRuntime()
       _pendingStaticFramework(registeredStaticFramework) {
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      nitro::yoga::installHermesBindings(*_runtime);
+      nitro::layout::installHermesBindings(*_runtime);
       nitro::install(*_runtime, _dispatcher);
     });
 

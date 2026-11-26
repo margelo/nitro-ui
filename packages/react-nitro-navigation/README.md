@@ -9,7 +9,7 @@ Uses React Navigation Core and Routers with native stacks backed by UIKit's
   the router; cancelled gestures leave its state unchanged.
 - Stack and screen host components stay in the normal React tree. The native stack
   presents its ordered screen children through the platform's navigation APIs.
-- UIKit positions screen roots during transitions. Their Yoga nodes fill the stack
+- UIKit positions screen roots during transitions. Their layout nodes fill the stack
   and lay out the screen contents. Each screen provides its controller's safe area.
 
 The native implementations, Nitro specs, generated bindings, and Swift package

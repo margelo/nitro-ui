@@ -3,6 +3,11 @@ import type { ResponseType } from '../ResponseType'
 
 export * from '#nitro/Response'
 
+export interface ResponseHeader {
+  name: string
+  value: string
+}
+
 @Android({
   language: 'kotlin',
   implementation: { className: 'HybridResponse' },
@@ -16,6 +21,8 @@ export * from '#nitro/Response'
 export declare class Response extends HybridObject {
   /** Response headers keyed by lowercase name; currently a record, not web Headers. */
   readonly headers: Record<string, string>
+  /** Response header entries, including individual Set-Cookie values. */
+  readonly headerEntries: ResponseHeader[]
   /** HTTP status code, or 0 for a non-HTTP response. */
   readonly status: number
   /** Whether the HTTP status is in the 200–299 range. */

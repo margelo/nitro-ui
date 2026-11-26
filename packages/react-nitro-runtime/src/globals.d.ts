@@ -1,11 +1,10 @@
-import type { ReadableStream as Stream } from 'web-streams-polyfill'
+/// <reference path="./url.d.ts" />
+
 import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
-import type { Networking } from 'react-nitro-networking'
+
+export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'react-nitro-networking/installNetworkingGlobals'
 
 declare global {
-  type ReadableStream<R = unknown> = Stream<R>
-  var ReadableStream: typeof Stream
-
   /** Set by the bundler for development and release builds. */
   const __DEV__: boolean
 
@@ -21,9 +20,6 @@ declare global {
   /** Cancels an interval or timeout by its numeric ID. */
   var clearInterval: Timers['clearInterval']
 
-  /** Fetches a string URL with optional request headers and returns a native response. */
-  var fetch: typeof Networking.fetch
-
   /** Schedules a callback on an upcoming display refresh. Returns a numeric request ID. */
   var requestAnimationFrame: AnimationFrameScheduler['requestAnimationFrame']
   /** Cancels a pending animation frame callback. */
@@ -31,6 +27,8 @@ declare global {
 
   /** Writes formatted values to the native system log. */
   var console: {
+    /** Writes an assertion error when the condition is falsy. */
+    assert(condition?: unknown, ...data: unknown[]): void
     /** Writes an informational message. */
     log(...data: unknown[]): void
     /** Writes a debug message. */

@@ -25,6 +25,7 @@ class MaskedViewGroup(context: Context) : NitroViewGroup(context) {
       super.draw(canvas)
       return
     }
+    if (mask.visibility != View.VISIBLE) return
     val right = width.toFloat()
     val bottom = height.toFloat()
     val contentLayer = canvas.saveLayer(0f, 0f, right, bottom, null)

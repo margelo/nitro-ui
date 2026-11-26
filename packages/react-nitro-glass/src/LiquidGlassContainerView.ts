@@ -1,9 +1,9 @@
-import { registerView, viewPropsSetters, type ColorValue, type ViewProps } from 'react-nitro-renderer'
+import { registerView, viewPropsSetters, type SharedViewProps } from 'react-nitro-renderer'
 import type { LiquidGlassView } from './LiquidGlassView'
 import { NativeLiquidGlassContainerView } from './specs/NativeLiquidGlassContainerView.nitro'
 
 /** Props for a {@link LiquidGlassContainerView}. */
-export interface LiquidGlassContainerViewProps extends ViewProps<ColorValue> {
+export interface LiquidGlassContainerViewProps extends SharedViewProps {
   /** The distance between glass elements at which they begin to merge. Defaults to `0`. */
   spacing?: number
 }

@@ -171,6 +171,15 @@ public final class HybridImageViewSpec_cxx: HybridViewSpec_cxx {
 
   // Methods
 
+  public final func setDropShadows(shadows: [DropShadowOptions]) -> bridge.Result_void {
+    do {
+      try __implementation.setDropShadows(shadows: shadows)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

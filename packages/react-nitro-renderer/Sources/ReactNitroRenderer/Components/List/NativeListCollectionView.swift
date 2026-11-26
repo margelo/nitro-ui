@@ -143,7 +143,7 @@ final class NativeListCollectionView: UICollectionView {
     guard mainAxisChanged else { return }
     guard hasScheduledLayoutInvalidation == false else { return }
     hasScheduledLayoutInvalidation = true
-    // Yoga changes content bounds during React commit; UIKit must size the cells after it returns.
+    // UIKit sizes cells after the React commit updates their bounds.
     DispatchQueue.main.async { [weak self] in
       guard let self else { return }
       self.hasScheduledLayoutInvalidation = false

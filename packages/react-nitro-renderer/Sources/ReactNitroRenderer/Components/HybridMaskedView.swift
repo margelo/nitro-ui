@@ -5,7 +5,7 @@ final class HybridMaskedView: HybridMaskedViewSpec {
   typealias AllowedChildrenType = any View
 
   let view = UIView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   private var children: [UIView] = []

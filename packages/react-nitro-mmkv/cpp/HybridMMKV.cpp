@@ -1,13 +1,39 @@
-#include <NitroStorage/HybridMMKV.hpp>
 #include "MMKVCore.hpp"
+#include <NitroStorage/HybridMMKV.hpp>
 
 #include <stdexcept>
+#include <string_view>
 #include <type_traits>
-#include <utility>
 
 namespace margelo::nitro::storage {
+namespace {
 
-HybridMMKV::HybridMMKV(std::string id, MMKVStore& store) : _id(std::move(id)), _store(store) {}
+  MMKVStore& openStore(const std::string& id) {
+    if (id.empty()) {
+      throw std::invalid_argument("MMKV ID must be a nonempty string.");
+    }
+    initializeMMKVPlatform();
+
+    const auto digest = digestMMKVId(id);
+    constexpr std::string_view hex = "0123456789abcdef";
+    std::string identifier = "react-nitro-storage-";
+    identifier.reserve(identifier.size() + digest.size() * 2);
+    for (const auto byte : digest) {
+      identifier.push_back(hex[byte >> 4]);
+      identifier.push_back(hex[byte & 0x0f]);
+    }
+
+    auto* store = MMKVStore::mmkvWithID(identifier);
+    if (store == nullptr) {
+      throw std::runtime_error("Could not open MMKV.");
+    }
+    return *store;
+  }
+
+} // namespace
+
+HybridMMKV::HybridMMKV(const std::optional<Configuration>& configuration)
+    : _id(configuration && configuration->id ? *configuration->id : "mmkv.default"), _store(openStore(_id)) {}
 
 std::string HybridMMKV::getId() {
   return _id;

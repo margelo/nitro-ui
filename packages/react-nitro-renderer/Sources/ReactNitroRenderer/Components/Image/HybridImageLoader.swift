@@ -18,7 +18,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   private var sourceTask: Task<ImageLoaderSource, Error>?
   private var cached: (target: ImageDecodeTarget?, traits: UITraitCollection, result: any Promise<any HybridImageSpec>)?
   private var cacheToken = ImageRequestToken()
-  private var requestToken = ImageRequestToken()
+  private let requests = NSMapTable<UIImageView, ImageRequestToken>.weakToStrongObjects()
 
   init(load: LoadFunc, options: ImageLoaderOptions?) throws {
     self.load = load
@@ -60,7 +60,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   func dispose() {
     cacheToken = ImageRequestToken()
-    requestToken = ImageRequestToken()
+    requests.removeAllObjects()
     sourceTask = nil
     cached = nil
   }
@@ -120,7 +120,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   @concurrent
   private static func resource(named name: String, traits: UITraitCollection) async throws -> UIImage {
-    guard let image = UIImage(named: name, in: nil, compatibleWith: traits) else {
+    guard let image = BundledImage.load(named: name, traits: traits) else {
       throw RuntimeError("Failed to load image resource \(name).")
     }
     return image
@@ -148,7 +148,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   func requestImage(forView view: any HybridImageViewSpec) throws {
     let imageView = view.view
     let request = ImageRequestToken()
-    requestToken = request
+    requests.setObject(request, forKey: imageView)
 
     var target: ImageDecodeTarget?
     if view.decodeSize != .original && view.resizeMode != .center {
@@ -160,14 +160,14 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     }
     let traits = imageView.traitCollection
     Task { @MainActor [weak self, weak imageView] in
+      let isCurrent = { imageView.map { self?.requests.object(forKey: $0) === request } == true }
       do {
-        guard self?.requestToken === request, let promise = self?.image(for: target, traits: traits) else { return }
+        guard isCurrent(), let promise = self?.image(for: target, traits: traits) else { return }
         let image = try await promise.await()
-        guard self?.requestToken === request else { return }
+        guard isCurrent() else { return }
         imageView?.image = image.uiImage
       } catch {
-        guard let self, self.requestToken === request else { return }
-        guard imageView != nil else { return }
+        guard isCurrent() else { return }
         UIErrorHandler.report(error)
       }
     }
@@ -175,7 +175,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   func dropImage(forView view: any HybridImageViewSpec) throws {
     let imageView = view.view
-    requestToken = ImageRequestToken()
+    requests.removeObject(forKey: imageView)
     imageView.image = nil
   }
 }
