@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { Drift } from './drift'
+import hover from './button-hover.module.css'
 import { GitHubIcon } from './icons'
 import { Logo } from './logo'
 import styles from './site.module.css'
@@ -36,8 +36,7 @@ export function SiteHeader() {
             <GitHubIcon />
             GitHub
           </a>
-          <Link className={`${styles.btn} ${styles.primary} ${styles.small}`} href="/docs/installation">
-            <Drift />
+          <Link className={`${styles.btn} ${styles.primary} ${styles.small} ${hover.filled}`} href="/docs/installation">
             Get started
           </Link>
         </div>

@@ -1,10 +1,10 @@
 import Link from 'next/link'
+import hover from './button-hover.module.css'
 import closing from './closing.module.css'
 import { CodeCard } from './code-sample'
 import sample from './code-sample.module.css'
 import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
-import { Drift } from './drift'
 import { createCommand, Hero } from './hero'
 import { cheetahLinesCopyTop, cheetahLinesLow, cheetahLinesPlacement, cheetahLinesSlowVideo } from './hero-art'
 import { OneFrame } from './how-it-works'
@@ -79,8 +79,7 @@ function CodeSample() {
         <div className={styles.heading}>
           <h2>A native screen in one component</h2>
           <p>A real text field and a live preview of what you type, without touching Swift or Kotlin.</p>
-          <Link className={`${styles.btn} ${styles.outline}`} href="/docs/first-screen">
-            <Drift />
+          <Link className={`${styles.btn} ${styles.outline} ${hover.outlined}`} href="/docs/first-screen">
             Build your first screen
             <ArrowIcon />
           </Link>
@@ -106,8 +105,7 @@ export function Closing({ art = closingArt, fade = true }: { art?: DitherArt; fa
           <h2>Start building</h2>
           <div className={styles.actions}>
             <CopyCommand command={createCommand} />
-            <Link className={`${styles.btn} ${styles.outline} ${styles.borderless}`} href="/docs">
-              <Drift />
+            <Link className={`${styles.btn} ${styles.outline} ${styles.borderless} ${hover.outlined}`} href="/docs">
               Read the docs
             </Link>
           </div>

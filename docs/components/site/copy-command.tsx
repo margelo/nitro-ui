@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Drift } from './drift'
+import hover from './button-hover.module.css'
 import { CheckIcon, CopyIcon } from './icons'
 import styles from './site.module.css'
 
@@ -37,12 +37,11 @@ export function CopyCommand({ command }: { command: string }) {
     <button
       ref={ref}
       type="button"
-      className={`${styles.btn} ${styles.primary} ${styles.command}`}
+      className={`${styles.btn} ${styles.primary} ${styles.command} ${hover.filled}`}
       onClick={copy}
       aria-label={copied ? 'Copied' : 'Copy the create command'}
     >
-      <Drift />
-      <span className={styles.prompt}>$</span>
+      <span className={`${styles.prompt} ${hover.prompt}`}>$</span>
       {command}
       {copied ? <CheckIcon /> : <CopyIcon />}
     </button>

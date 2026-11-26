@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
-import { Drift } from './drift'
+import hover from './button-hover.module.css'
 import { type HeroVideo, TintedVideo } from './tinted-video'
 import styles from './site.module.css'
 
@@ -63,8 +63,7 @@ export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacem
           </p>
           <div className={styles.actions}>
             <CopyCommand command={createCommand} />
-            <Link className={`${styles.btn} ${styles.outline} ${styles.borderless}`} href="/docs">
-              <Drift />
+            <Link className={`${styles.btn} ${styles.outline} ${styles.borderless} ${hover.outlined}`} href="/docs">
               Read the docs
             </Link>
           </div>
