@@ -9,7 +9,7 @@ import { processColor, type ColorValue } from "../ColorValue";
 export type TextProps = Omit<SharedViewProps, "children"> &
   Partial<Pick<Label,
     "text" | "fontSize" | "fontWeight" |
-    "lineHeight" | "numberOfLines" | "ellipsizeMode"
+    "lineHeight" | "textAlign" | "numberOfLines" | "ellipsizeMode"
   >> & {
     /** Text color. Defaults to opaque black. */
     color?: ColorValue;
@@ -37,6 +37,7 @@ export const Text = registerView(
     fontSize(view, value) { view.fontSize = value ?? 17; },
     fontWeight(view, value) { view.fontWeight = value ?? "regular"; },
     font(view, value) { view.font = value; },
+    textAlign(view, value) { view.textAlign = value; },
     lineHeight(view, value) { view.lineHeight = value; },
     numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
     ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },

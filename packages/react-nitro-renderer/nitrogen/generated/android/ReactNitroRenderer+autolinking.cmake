@@ -78,6 +78,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRawPixelData.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JResizeMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSize.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextAlignment.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputChange.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputEdit.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextRange.cpp"

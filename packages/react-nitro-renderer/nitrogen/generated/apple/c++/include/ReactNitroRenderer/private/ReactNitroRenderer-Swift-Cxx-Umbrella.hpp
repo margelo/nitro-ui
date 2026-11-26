@@ -89,6 +89,7 @@
 #include <ReactNitroRenderer/private/DropShadowOptions-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/FontWeight-Swift.hpp>
+#include <ReactNitroRenderer/private/TextAlignment-Swift.hpp>
 #include <ReactNitroRenderer/private/EllipsizeMode-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/ListItemDescriptor-Swift.hpp>

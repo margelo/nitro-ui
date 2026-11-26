@@ -68,6 +68,13 @@ final class HybridLabel: HybridLabelSpec {
   var fontWeight: FontWeight = .regular { didSet { needsTextUpdate = true } }
   var font: String? { didSet { needsTextUpdate = true } }
   var lineHeight: Double? { didSet { needsTextUpdate = true } }
+  var textAlign: TextAlignment? {
+    get { view.paragraphAlignment }
+    set {
+      view.paragraphAlignment = newValue
+      needsTextUpdate = true
+    }
+  }
   var numberOfLines: Double = 0 { didSet { needsTextUpdate = true } }
   var ellipsizeMode: EllipsizeMode = .tail { didSet { needsTextUpdate = true } }
 
@@ -97,6 +104,7 @@ final class HybridLabel: HybridLabelSpec {
     }
     let textColor = UIColor(rgba: rgba)
     let paragraph = NSMutableParagraphStyle()
+    paragraph.alignment = view.resolvedParagraphAlignment
     paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
     if let lineHeight {
       paragraph.minimumLineHeight = lineHeight

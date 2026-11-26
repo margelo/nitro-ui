@@ -6,6 +6,7 @@ import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
 import android.util.TypedValue
+import android.view.View as AndroidView
 import android.widget.TextView
 import kotlin.math.ceil
 
@@ -65,6 +66,19 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       }
       field = value
       updateLineHeight()
+    }
+
+  private val defaultTextAlignment = label.textAlignment
+
+  override var textAlign: TextAlignment? = null
+    set(value) {
+      field = value
+      label.textAlignment = when (value) {
+        TextAlignment.START -> AndroidView.TEXT_ALIGNMENT_VIEW_START
+        TextAlignment.CENTER -> AndroidView.TEXT_ALIGNMENT_CENTER
+        TextAlignment.END -> AndroidView.TEXT_ALIGNMENT_VIEW_END
+        null -> defaultTextAlignment
+      }
     }
 
   override var numberOfLines: Double = 0.0

@@ -106,6 +106,8 @@ namespace ReactNitroRenderer { class DropShadowOptions; }
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `FontWeight` to properly resolve imports.
 namespace ReactNitroRenderer { class FontWeight; }
+// Forward declaration of `TextAlignment` to properly resolve imports.
+namespace ReactNitroRenderer { class TextAlignment; }
 // Forward declaration of `EllipsizeMode` to properly resolve imports.
 namespace ReactNitroRenderer { class EllipsizeMode; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
