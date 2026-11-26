@@ -14,7 +14,7 @@ function cmakeString(value: string): string {
   return dollars.replaceAll(';', '\\;')
 }
 
-export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[]): Promise<void> {
+export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string): Promise<void> {
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
   const names = nativePackages.map((item) => item.name)
@@ -59,6 +59,8 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     const escaped = cmakeString(path)
     configuration.push(`set(${uppercase} "${escaped}")`)
   }
+  const provider = cmakeString(layoutProvider)
+  configuration.push(`set(REACT_NITRO_LAYOUT_PROVIDER "${provider}")`)
   const sourceLines: string[] = []
   const includes: string[] = []
   const registrations: string[] = []

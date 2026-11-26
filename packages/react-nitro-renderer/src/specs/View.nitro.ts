@@ -42,7 +42,7 @@ export declare class View extends HybridObject {
    */
   readonly safeAreaInsets: EdgeInsets
 
-  /** Bit pattern of the native Starlight node pointer, carried in a Hermes number. */
+  /** Bit pattern of the native layout node pointer, carried in a Hermes number. */
   readonly layoutNodePtr: number
 
   /** Clips descendants to this view's bounds when layout.overflow is hidden. */

@@ -2,11 +2,11 @@
 
 ```mermaid
 flowchart TD
-    A["Starlight C header"] -->|ffigen| B["native.ts, FFI wrappers"]
-    B -->|"shermes -emit-c"| C["starlight.c, wrappers translated into C"]
+    A["NitroLayout C header"] -->|ffigen| B["native.ts, FFI wrappers"]
+    B -->|"shermes -emit-c"| C["nitroLayout.c, wrappers translated into C"]
     C -->|"C compiler"| D["Compiled bridge"]
 
-    E["Starlight C++ implementation"] -->|"C++ compiler"| F["Compiled Starlight"]
+    E["Selected layout engine"] -->|"C++ compiler"| F["Compiled provider"]
 
     D --> G["Link into the app with the Hermes runtime"]
     F --> G
@@ -33,12 +33,12 @@ import type { BindingOptions } from "react-nitro-ffigen";
 
 const options = {
   name: "layout",
-  header: "starlight/Layout.h",
-  clangArgs: ["-I", "/absolute/path/to/Starlight/include"],
+  header: "NitroLayout/Layout.h",
+  clangArgs: ["-I", "/absolute/path/to/react-nitro-layout/include"],
   functions: [
-    "SLSetWidth",
-    "SLSolve",
-    "SLApplyLayout",
+    "NLSetWidth",
+    "NLSolve",
+    "NLApplyLayout",
   ],
 } satisfies BindingOptions;
 
@@ -77,11 +77,11 @@ parent process's working directory unchanged.
 Import public types from the generated `api.d.ts` module:
 
 ```ts
-import type { SLNodeRef } from "./generated/api";
+import type { NLNodeRef } from "./generated/api";
 
-function applyLayout(root: SLNodeRef) {
-  globalThis.layout.SLSolve(root, 320, 480);
-  globalThis.layout.SLApplyLayout(root);
+function applyLayout(root: NLNodeRef) {
+  globalThis.layout.NLSolve(root, 320, 480);
+  globalThis.layout.NLApplyLayout(root);
 }
 ```
 
@@ -105,9 +105,9 @@ such as `-fshort-enums` can change that type. Instead, the generated wrapper use
 original enum. For example:
 
 ```c
-static inline void ffigen_starlight_SLSetFlexDirection(
-    SLNodeRef node, int32_t direction) {
-  SLSetFlexDirection(node, (SLFlexDirection)direction);
+static inline void ffigen_nitroLayout_SLSetFlexDirection(
+    NLNodeRef node, int32_t direction) {
+  NLSetFlexDirection(node, (NLFlexDirection)direction);
 }
 ```
 
@@ -143,15 +143,15 @@ packages/react-nitro-hermes/.build/hermes-cmake/bin/shermes \
 
 Compile that C with the generated directory, library headers, and matching Hermes
 headers on the include path. Link it with the native library and Hermes, then
-load it with `evaluateSHUnit(sh_export_layout)`, as the Starlight integration does.
+load it with `evaluateSHUnit(sh_export_layout)`, as the layout integration does.
 
 Import public types from `api.d.ts` in application code. The loaded unit supplies
 the runtime object:
 
 ```ts
-import type { SLNodeRef } from "./generated/api";
-function setWidth(node: SLNodeRef) {
-  globalThis.layout.SLSetWidth(node, 50);
+import type { NLNodeRef } from "./generated/api";
+function setWidth(node: NLNodeRef) {
+  globalThis.layout.NLSetWidth(node, 50);
 }
 ```
 
@@ -173,24 +173,24 @@ integers are not supported. Enums accept their declared values; arbitrary bitmas
 combinations need a future API-specific policy. No struct layout offsets or
 general macro constants are generated.
 
-## Starlight package
+## Layout package
 
 The shared builder in `src/build.ts` checks the generated bindings, builds the
-native CMake target, and emits an exported Static Hermes C unit. The Starlight
-configuration selects functions from `starlight/Layout.h` and builds the
-`Starlight` target from the package root.
+native CMake target, and emits an exported Static Hermes C unit. The layout
+configuration selects functions from `NitroLayout/Layout.h` and builds the
+`NitroLayout` target from the package root.
 
 The workspace postinstall builds the pinned Hermes compiler before generating
 and compiling the bindings. To rebuild with an existing compiler, run
 
 ```sh
-bun run --cwd packages/react-nitro-starlight build
+bun run --cwd packages/react-nitro-layout build
 ```
 
 The package writes the bindings to `Generated/` and the host native library to
-`.build/starlight/libStarlight.a`. Its Swift package exposes the native engine
-as `Starlight` and the Static Hermes unit initializer as `ReactNitroStarlight`.
-[Starlight package](../react-nitro-starlight/README.md)
+`.build/nitroLayout/libNitroLayout.a`. Its Swift package exposes the common ABI
+as `NitroLayout` and the Static Hermes unit initializer as `ReactNitroLayout`.
+[Layout package](../react-nitro-layout/README.md)
 
 ## Checks
 

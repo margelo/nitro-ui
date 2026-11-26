@@ -1,5 +1,5 @@
 internal import UIKit
-internal import Starlight
+internal import NitroLayout
 
 final class NativeListCell: UICollectionViewCell {
   let container: HybridView
@@ -24,17 +24,17 @@ final class NativeListCell: UICollectionViewCell {
     var size = container.view.bounds.size
     if let width {
       let layoutWidth = Float(width)
-      SLSetWidth(node, layoutWidth)
+      NLSetWidth(node, layoutWidth)
       size.width = width
     } else {
-      SLSetWidth(node, .nan)
+      NLSetWidth(node, .nan)
     }
     if let height {
       let layoutHeight = Float(height)
-      SLSetHeight(node, layoutHeight)
+      NLSetHeight(node, layoutHeight)
       size.height = height
     } else {
-      SLSetHeight(node, .nan)
+      NLSetHeight(node, .nan)
     }
     let frame = CGRect(origin: .zero, size: size)
     container.view.frame = frame

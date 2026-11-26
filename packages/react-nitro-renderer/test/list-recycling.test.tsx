@@ -138,16 +138,16 @@ function applyTestFrames(pointer: number) {
 }
 
 const layoutImpl = {
-  SLNullNode() { return 0 },
-  SLNodeFromHandle(pointer: number) { return pointer },
-  SLChildCount(pointer: number) { return nodeFor(pointer).children.length },
-  SLFirstChild(pointer: number) { return nodeFor(pointer).children[0] ?? 0 },
-  SLAppendChild(parent: number, child: number) {
+  NLNullNode() { return 0 },
+  NLNodeFromHandle(pointer: number) { return pointer },
+  NLChildCount(pointer: number) { return nodeFor(pointer).children.length },
+  NLFirstChild(pointer: number) { return nodeFor(pointer).children[0] ?? 0 },
+  NLAppendChild(parent: number, child: number) {
     detachNode(child)
     nodeFor(child).owner = parent
     nodeFor(parent).children.push(child)
   },
-  SLInsertBefore(parent: number, child: number, before: number) {
+  NLInsertBefore(parent: number, child: number, before: number) {
     if (child === before) return
     detachNode(child)
     const children = nodeFor(parent).children
@@ -156,27 +156,27 @@ const layoutImpl = {
     nodeFor(child).owner = parent
     children.splice(index, 0, child)
   },
-  SLRemoveChild(parent: number, child: number) {
+  NLRemoveChild(parent: number, child: number) {
     if (nodeFor(child).owner === parent) detachNode(child)
   },
-  SLSolve() {},
-  SLApplyLayout: applyTestFrames,
+  NLSolve() {},
+  NLApplyLayout: applyTestFrames,
 }
 const layoutMock = new Proxy(layoutImpl, {
   get(target, property): unknown {
     if (property in target) { const value: unknown = Reflect.get(target, property); return value }
-    if (typeof property === 'string' && property.startsWith('SLSet')) return () => {}
+    if (typeof property === 'string' && property.startsWith('NLSet')) return () => {}
     return property
   },
 })
-const originalLayout = Object.getOwnPropertyDescriptor(globalThis, 'starlight')
-Object.defineProperty(globalThis, 'starlight', { value: layoutMock, configurable: true })
+const originalLayout = Object.getOwnPropertyDescriptor(globalThis, 'nitroLayout')
+Object.defineProperty(globalThis, 'nitroLayout', { value: layoutMock, configurable: true })
 
 afterAll(() => {
   if (originalLayout === undefined) {
-    Reflect.deleteProperty(globalThis, 'starlight')
+    Reflect.deleteProperty(globalThis, 'nitroLayout')
   } else {
-    Object.defineProperty(globalThis, 'starlight', originalLayout)
+    Object.defineProperty(globalThis, 'nitroLayout', originalLayout)
   }
 })
 mock.module('../src/hybrids', () => ({

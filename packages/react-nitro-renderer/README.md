@@ -123,7 +123,7 @@ Scale and translation are flat style props:
 
 `scale` defaults to `1` and sets all three axes. `scaleX`, `scaleY`, and `scaleZ`
 override their respective axes. Scaling preserves
-translation and does not change Starlight layout dimensions. Native view refs expose
+translation and does not change layout dimensions. Native view refs expose
 `setScale(x, y, z)` and a readonly `scale` value with `x`, `y`, and `z` fields.
 
 On iOS, exact zero scale values are applied as `0.00001` to avoid a UIKit/Core
@@ -216,7 +216,7 @@ Text defaults to a 17-point system font on iOS, 17sp on Android, regular weight,
 opaque black, and unlimited lines. `numberOfLines={0}` removes the line limit.
 `ellipsizeMode="clip"` clips text instead of adding a trailing ellipsis.
 `lineHeight` uses the same units as `fontSize`. Removing it restores the font's
-natural line spacing. Changes invalidate native text measurement and Starlight layout.
+natural line spacing. Changes invalidate native text measurement and layout.
 
 `fontWeight` accepts `regular`, `medium`, `semibold`, or `bold` for system fonts.
 Non-regular system weights require Android 9 or later.
@@ -320,7 +320,7 @@ equal text updates preserve the native selection and composition.
 
 Inputs default to 44 points high, or 120 for multiline. Override their dimensions
 with `layout`. Overflow defaults to `hidden` to keep text inside the input's
-viewport. Starlight padding is applied to the text area. Unconstrained dimensions
+viewport. Layout padding is applied to the text area. Unconstrained dimensions
 use the native input's fitting size. To hug the text in a row, omit `width` and
 allow shrinking to the row's available space:
 
@@ -347,12 +347,12 @@ to change it; this creates a new native input and resets its editing state.
 `ViewController.addOnSizeChangedListener(listener)` observes native content-size
 changes in points. Read the initial dimensions with `view.getFrame()`; remove the
 returned subscription when finished. React roots and navigation screens use this
-listener to update their Starlight dimensions after resizing.
+listener to update their layout dimensions after resizing.
 
 ## Native renderer
 
 The Swift package exposes the `ReactNitroRenderer` library and depends on the
-local `../nitro-core` and `../react-nitro-starlight` packages. The core package builds
+local `../nitro-core` and `../react-nitro-layout` packages. The core package builds
 native sources copied from the pinned `nitro-core` dependency installed by `bun install`.
 Add Swift sources under
 `Sources/ReactNitroRenderer/` and use `import NitroModules` to access
@@ -394,7 +394,7 @@ Generate native bindings from the TypeScript specs with `bun run specs`.
 
 Android uses native view groups, TextView, ScrollView, and Fragment-backed view
 controllers. Kotlin owns the views; operations cross JNI individually. Native
-animation runs without per-frame JavaScript callbacks. Starlight uses the display
+animation runs without per-frame JavaScript callbacks. The layout engine uses the display
 density to round point dimensions to physical pixels.
 
 Android currently supports one application window per Activity. Uniform scale
@@ -405,7 +405,7 @@ Android TextInput uses native EditText for single-line and multiline editing.
 Text, UTF-16 selection, keyboard composition, focus, and synchronous edit decisions
 use the existing JS API. A custom Editable applies whole-text transformations;
 composition is evaluated only after confirmation. Native measurement includes text
-and placeholders and invalidates Starlight when they change.
+and placeholders and invalidates layout when they change.
 
 Android images use Bitmap for pixel data and native drawables for resources.
 Vector resources stay vector-backed in ImageView; exporting pixels or transforming

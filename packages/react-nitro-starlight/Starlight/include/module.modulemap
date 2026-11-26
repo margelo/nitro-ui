@@ -1,4 +1,0 @@
-module Starlight {
-  header "starlight/Layout.h"
-  export *
-}

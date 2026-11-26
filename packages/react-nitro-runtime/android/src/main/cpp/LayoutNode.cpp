@@ -7,12 +7,12 @@ namespace margelo::nitro::renderer {
 using namespace facebook::jni;
 
 LayoutNode::LayoutNode(float scale, alias_ref<Measure> measure, alias_ref<ViewState> owner)
-    : _measure(make_weak(measure)), _owner(make_weak(owner)), _node(SLCreate(scale)) {
-  SLSetFrameCallback(_node, this, applyFrame);
-  if (measure != nullptr) SLSetMeasureCallback(_node, this, LayoutNode::measure);
+    : _measure(make_weak(measure)), _owner(make_weak(owner)), _node(NLCreate(scale)) {
+  NLSetFrameCallback(_node, this, applyFrame);
+  if (measure != nullptr) NLSetMeasureCallback(_node, this, LayoutNode::measure);
 }
 LayoutNode::~LayoutNode() {
-  SLDestroy(_node);
+  NLDestroy(_node);
 }
 local_ref<LayoutNode::jhybriddata> LayoutNode::initHybrid(alias_ref<jhybridobject>, float scale, alias_ref<Measure> measure,
                                                           alias_ref<ViewState> owner) {
@@ -24,22 +24,22 @@ double LayoutNode::pointerNative() {
   return std::bit_cast<double>(pointer);
 }
 void LayoutNode::markDirtyNative() {
-  SLMarkDirty(_node);
+  NLMarkDirty(_node);
 }
 void LayoutNode::setScaleNative(float scale) {
-  SLSetScale(_node, scale);
+  NLSetScale(_node, scale);
 }
 void LayoutNode::setLayoutConstraintsNative(float width, float height) {
-  SLSetWidth(_node, width);
-  SLSetHeight(_node, height);
+  NLSetWidth(_node, width);
+  NLSetHeight(_node, height);
 }
 void LayoutNode::readInsetsNative(alias_ref<JArrayFloat> values) {
   if (values->size() != 4) throw std::invalid_argument("Expected four layout insets.");
-  const auto insets = SLGetInsets(_node);
+  const auto insets = NLGetInsets(_node);
   const float edges[] = {insets.top, insets.right, insets.bottom, insets.left};
   values->setRegion(0, 4, edges);
 }
-SLSize LayoutNode::measure(void* context, float width, SLConstraintMode widthMode, float height, SLConstraintMode heightMode) {
+NLSize LayoutNode::measure(void* context, float width, NLConstraintMode widthMode, float height, NLConstraintMode heightMode) {
   auto* self = static_cast<LayoutNode*>(context);
   auto callback = self->_measure.lockLocal();
   if (callback == nullptr) throw std::runtime_error("The text measurement owner was released.");

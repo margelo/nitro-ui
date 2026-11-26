@@ -1,6 +1,6 @@
 internal import NitroModules
 internal import UIKit
-internal import Starlight
+internal import NitroLayout
 
 final class HybridLabel: HybridLabelSpec {
   typealias AllowedChildrenType = Never
@@ -15,10 +15,10 @@ final class HybridLabel: HybridLabelSpec {
     view = label
     
     layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
-      let availableWidth = widthMode == SLMeasureUndefined
+      let availableWidth = widthMode == NLMeasureUndefined
         ? CGFloat.greatestFiniteMagnitude
         : CGFloat(width)
-      let availableHeight = heightMode == SLMeasureUndefined
+      let availableHeight = heightMode == NLMeasureUndefined
         ? CGFloat.greatestFiniteMagnitude
         : CGFloat(height)
       let availableSize = CGSize(width: availableWidth, height: availableHeight)
@@ -26,19 +26,19 @@ final class HybridLabel: HybridLabelSpec {
       var measuredWidth = Float(measuredSize.width)
       var measuredHeight = Float(measuredSize.height)
 
-      if widthMode == SLMeasureExactly {
+      if widthMode == NLMeasureExactly {
         measuredWidth = width
-      } else if widthMode == SLMeasureAtMost {
+      } else if widthMode == NLMeasureAtMost {
         measuredWidth = min(measuredWidth, width)
       }
 
-      if heightMode == SLMeasureExactly {
+      if heightMode == NLMeasureExactly {
         measuredHeight = height
-      } else if heightMode == SLMeasureAtMost {
+      } else if heightMode == NLMeasureAtMost {
         measuredHeight = min(measuredHeight, height)
       }
 
-      return SLSize(width: measuredWidth, height: measuredHeight)
+      return NLSize(width: measuredWidth, height: measuredHeight)
     })
     try super.init()
   }
@@ -60,7 +60,7 @@ final class HybridLabel: HybridLabelSpec {
       guard view.text != newValue else { return }
       view.text = newValue
       needsTextUpdate = true
-      SLMarkDirty(layoutNode.ref)
+      NLMarkDirty(layoutNode.ref)
     }
   }
   var color: Double = 0x000000ff { didSet { needsTextUpdate = true } }
@@ -114,7 +114,7 @@ final class HybridLabel: HybridLabelSpec {
     view.numberOfLines = lines
     view.lineBreakMode = paragraph.lineBreakMode
     view.attributedText = attributedText
-    SLMarkDirty(layoutNode.ref)
+    NLMarkDirty(layoutNode.ref)
     needsTextUpdate = false
   }
 }

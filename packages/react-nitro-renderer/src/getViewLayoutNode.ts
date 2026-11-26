@@ -1,6 +1,6 @@
-import type { SLNodeRef } from 'react-nitro-starlight'
+import type { NLNodeRef } from 'react-nitro-layout'
 import type { View } from './specs/View.nitro'
 
-export function getViewLayoutNode(view: View): SLNodeRef {
-  return starlight.SLNodeFromHandle(view.layoutNodePtr)
+export function getViewLayoutNode(view: View): NLNodeRef {
+  return nitroLayout.NLNodeFromHandle(view.layoutNodePtr)
 }

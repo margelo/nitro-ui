@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { linkDirectory, writeChanged } from './files'
+import { linkPath, writeChanged } from './files'
 
 export async function prepareNitroCore(options: {
   directory: string
@@ -10,7 +10,7 @@ export async function prepareNitroCore(options: {
   const { directory, source, manifest } = options
   const nativeSource = join(source, 'native')
   const destination = join(directory, 'native')
-  await linkDirectory(destination, nativeSource)
+  await linkPath(destination, nativeSource)
   if (manifest !== undefined) {
     const contents = await readFile(manifest, 'utf8')
     const path = join(directory, 'Package.swift')

@@ -1,6 +1,6 @@
 #pragma once
 #include <fbjni/fbjni.h>
-#include <starlight/Layout.h>
+#include <NitroLayout/Layout.h>
 
 namespace margelo::nitro::renderer {
 class LayoutNode final : public facebook::jni::HybridClass<LayoutNode> {
@@ -26,10 +26,10 @@ private:
   void setScaleNative(float scale);
   void setLayoutConstraintsNative(float width, float height);
   void readInsetsNative(facebook::jni::alias_ref<facebook::jni::JArrayFloat> values);
-  static SLSize measure(void* context, float width, SLConstraintMode widthMode, float height, SLConstraintMode heightMode);
+  static NLSize measure(void* context, float width, NLConstraintMode widthMode, float height, NLConstraintMode heightMode);
   static void applyFrame(void* context, float x, float y, float width, float height);
   facebook::jni::weak_ref<Measure> _measure;
   facebook::jni::weak_ref<ViewState> _owner;
-  SLNodeRef _node;
+  NLNodeRef _node;
 };
 } // namespace margelo::nitro::renderer

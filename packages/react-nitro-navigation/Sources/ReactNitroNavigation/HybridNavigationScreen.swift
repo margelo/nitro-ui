@@ -115,6 +115,6 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   func setFrame(frame: Frame) throws {
-    // UIKit positions the screen root during transitions; Starlight positions its children.
+    // UIKit positions the screen root during transitions. The layout engine positions its children.
   }
 }

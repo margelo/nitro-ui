@@ -1,7 +1,7 @@
 #include "AndroidRuntime.hpp"
 #include "MappedFileBuffer.hpp"
 #include <NitroModules/InstallNitro.hpp>
-#include <ReactNitroStarlight/InstallHermesBindings.hpp>
+#include <ReactNitroLayout/InstallHermesBindings.hpp>
 #include <ReactNitroNetworking/WebSocketRuntime.hpp>
 #include <jsi/instrumentation.h>
 
@@ -20,7 +20,7 @@ AndroidRuntime::AndroidRuntime() {
   _dispatcher = std::make_shared<AndroidDispatcher>(*_runtime);
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      starlight::installHermesBindings(*_runtime);
+      layout::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
       networking::WebSocketRuntime::install(_dispatcher);
     });

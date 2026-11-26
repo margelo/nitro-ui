@@ -1,7 +1,7 @@
 import createReconciler from "react-reconciler";
 import type {
-  SLNodeRef,
-} from "react-nitro-starlight";
+  NLNodeRef,
+} from "react-nitro-layout";
 
 import type {
   ReactNitroReconcilerHostConfig,
@@ -36,7 +36,7 @@ const reconcilerViewRegistry = viewRegistry as {
 export function createNitroRenderer(rootView: View) {
   let currentUpdatePriority = DefaultEventPriority;
 
-  const mountedViews = new Map<SLNodeRef, View>();
+  const mountedViews = new Map<NLNodeRef, View>();
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
@@ -112,15 +112,15 @@ export function createNitroRenderer(rootView: View) {
       parentInstance.removeChild(child);
       const parentLayoutNode = getViewLayoutNode(parentInstance);
       const childLayoutNode = getViewLayoutNode(child);
-      starlight.SLRemoveChild(parentLayoutNode, childLayoutNode);
+      nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
     },
 
     removeChildFromContainer(container, child) {
       container.rootView.removeChild(child);
       const parentLayoutNode = getViewLayoutNode(container.rootView);
       const childLayoutNode = getViewLayoutNode(child);
-      starlight.SLRemoveChild(parentLayoutNode, childLayoutNode);
-      const childCount = starlight.SLChildCount(parentLayoutNode);
+      nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
+      const childCount = nitroLayout.NLChildCount(parentLayoutNode);
       if (childCount === 0) {
         if (container.rootView !== rootView) {
           performPortalLayout(container);
@@ -142,14 +142,14 @@ export function createNitroRenderer(rootView: View) {
     clearContainer(container) {
       portalRoots.delete(container);
       const rootLayoutNode = getViewLayoutNode(container.rootView);
-      const nullNode = starlight.SLNullNode();
-      let childNode = starlight.SLFirstChild(rootLayoutNode);
+      const nullNode = nitroLayout.NLNullNode();
+      let childNode = nitroLayout.NLFirstChild(rootLayoutNode);
       while (childNode !== nullNode) {
         const child = mountedViews.get(childNode);
         if (child == null) throw new Error("View not found for layout node");
         container.rootView.removeChild(child);
-        starlight.SLRemoveChild(rootLayoutNode, childNode);
-        childNode = starlight.SLFirstChild(rootLayoutNode);
+        nitroLayout.NLRemoveChild(rootLayoutNode, childNode);
+        childNode = nitroLayout.NLFirstChild(rootLayoutNode);
       }
       if (container.rootView !== rootView) {
         performPortalLayout(container);
@@ -291,8 +291,8 @@ export function createNitroRenderer(rootView: View) {
 
   function performPortalLayout(container: ReactRoot) {
     const node = getViewLayoutNode(container.rootView);
-    starlight.SLSolve(node, Number.NaN, Number.NaN);
-    starlight.SLApplyLayout(node);
+    nitroLayout.NLSolve(node, Number.NaN, Number.NaN);
+    nitroLayout.NLApplyLayout(node);
   }
 
   function performLayout() {
@@ -300,10 +300,10 @@ export function createNitroRenderer(rootView: View) {
     const node = getViewLayoutNode(rootView);
     const { width, height } = rootView.getFrame();
     const start = performance.now();
-    starlight.SLSolve(node, width, height);
+    nitroLayout.NLSolve(node, width, height);
     const end = performance.now();
     console.log(`Layout calculation took ${end - start} ms`);
-    starlight.SLApplyLayout(node);
+    nitroLayout.NLApplyLayout(node);
     const applicationEnd = performance.now();
     console.log(`Layout application took ${applicationEnd - end} ms`);
   }
@@ -345,7 +345,7 @@ function appendChild(parent: View, child: View): void {
   const parentLayoutNode = getViewLayoutNode(parent);
   const childLayoutNode = getViewLayoutNode(child);
   parent.appendChild(child);
-  starlight.SLAppendChild(parentLayoutNode, childLayoutNode);
+  nitroLayout.NLAppendChild(parentLayoutNode, childLayoutNode);
 }
 
 function insertBefore(parent: View, child: View, beforeChild: View): void {
@@ -354,7 +354,7 @@ function insertBefore(parent: View, child: View, beforeChild: View): void {
   const childNode = getViewLayoutNode(child);
   const beforeNode = getViewLayoutNode(beforeChild);
   parent.insertBefore(child, beforeChild);
-  starlight.SLInsertBefore(parentNode, childNode, beforeNode);
+  nitroLayout.NLInsertBefore(parentNode, childNode, beforeNode);
 }
 
 const updatePropsOnView = ((

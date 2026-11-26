@@ -25,7 +25,7 @@ For a service, replace the scaffold's greeting API with the required methods, pr
 
 ## Native views
 
-For Android views, follow the matching implementations under `react-nitro-navigation/android/src/main/java/` and `react-nitro-renderer/android/src/main/java/`: implement the generated Kotlin view spec and native view storage contract, preserve Starlight integration, and keep UI work on the main Looper. React host registration is shared between platforms.
+For Android views, follow the matching implementations under `react-nitro-navigation/android/src/main/java/` and `react-nitro-renderer/android/src/main/java/`: implement the generated Kotlin view spec and native view storage contract, preserve layout integration, and keep UI work on the main Looper. React host registration is shared between platforms.
 
 For iOS views, use the installed SDK's implementations as references. Resolve package locations through Node or Bun package resolution; package directories may be nested or hoisted. The CLI depends on `react-nitro-navigation`, whose `NavigationStack` shows a view implemented outside the renderer package:
 
@@ -38,7 +38,7 @@ Adapt those patterns to the local module:
 
 1. Add a matching SDK version of `react-nitro-renderer` to the module's JavaScript dependencies. Add `.package(path: "../react-nitro-renderer")` and `.product(name: "ReactNitroRenderer", package: "react-nitro-renderer")` to its Swift package and shared target dependencies.
 2. Extend the native `View` spec from `react-nitro-renderer/hybrids`. The root renderer's `View` export is a React component. Declare the view-specific props, methods and callbacks, then regenerate bindings.
-3. Implement the generated Swift view spec and inherited renderer view contract. Own the UIKit view and Starlight node, choose supported children, and preserve shared frame, style and gesture behavior. Supply explicit layout dimensions or intrinsic measurement for the component's content.
+3. Implement the generated Swift view spec and inherited renderer view contract. Own the UIKit view and layout node, choose supported children, and preserve shared frame, style and gesture behavior. Supply explicit layout dimensions or intrinsic measurement for the component's content.
 4. Define public React props, augment `ViewDefinitionMap` with a unique host name, and use `registerView` with a native factory and prop setters. Include `viewPropsSetters` for shared layout, style and gestures. Export the component and render it in the app.
 5. Keep hybrid gesture owners in typed stored state. Break callback cycles and release subscriptions on removal or disposal. Preserve callback reuse when merely detaching a reusable view. Validate the relevant mount, update and unmount behavior.
 

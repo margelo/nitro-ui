@@ -14,6 +14,7 @@ const manifestSchema = z.object({
   devDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
   scripts: z.record(z.string(), z.string()).optional(),
+  files: z.array(z.string()).optional(),
   publishConfig: z.object({ tag: z.string() }).passthrough(),
 }).passthrough()
 const rootSchema = z.object({ workspaces: z.object({ catalog: z.record(z.string(), z.string()) }) })
@@ -79,7 +80,7 @@ for (const item of packages) {
   const directoryName = basename(source)
   const destination = join(outputDirectory, directoryName)
   await mkdir(destination, { recursive: true })
-  const files = ['src']
+  const files = manifest.files?.slice() ?? ['src']
   const native = nativePackages.find((entry) => entry.name === manifest.name)
   if (native !== undefined) files.push(...native.files)
   switch (manifest.name) {
@@ -98,7 +99,7 @@ for (const item of packages) {
     case 'react-nitro-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
-    case 'react-nitro-starlight':
+    case 'react-nitro-layout':
       // This package exposes generated declarations rather than a JavaScript entry.
       files.splice(0, 1)
       break

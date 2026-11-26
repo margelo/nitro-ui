@@ -7,3 +7,9 @@
 [submodule "packages/react-nitro-networking/third-party/libwebsockets"]
 	path = packages/react-nitro-networking/third-party/libwebsockets
 	url = https://github.com/warmcat/libwebsockets.git
+[submodule "packages/react-nitro-layout-yoga/yoga"]
+	path = packages/react-nitro-layout-yoga/yoga
+	url = https://github.com/react/yoga.git
+[submodule "packages/react-nitro-layout-starlight/lynx"]
+	path = packages/react-nitro-layout-starlight/lynx
+	url = https://github.com/lynx-family/lynx.git

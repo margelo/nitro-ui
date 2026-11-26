@@ -25,6 +25,7 @@
         "@types/react": "^19.3.0",
         "react-nitro-bundler": "workspace:*",
         "react-nitro-cli": "workspace:*",
+        "react-nitro-layout-yoga": "workspace:*",
       },
     },
     "packages/bundler": {
@@ -79,11 +80,12 @@
         "react-nitro-core": "workspace:*",
         "react-nitro-dev": "workspace:*",
         "react-nitro-hermes": "workspace:*",
+        "react-nitro-layout": "workspace:*",
+        "react-nitro-layout-starlight": "workspace:*",
         "react-nitro-navigation": "workspace:*",
         "react-nitro-networking": "workspace:*",
         "react-nitro-renderer": "workspace:*",
         "react-nitro-runtime": "workspace:*",
-        "react-nitro-starlight": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -141,6 +143,29 @@
         "@types/bun": "^1.4.2",
       },
     },
+    "packages/react-nitro-layout": {
+      "name": "react-nitro-layout",
+      "version": "0.0.1-alpha.10",
+      "devDependencies": {
+        "@types/bun": "^1.4.2",
+        "react-nitro-ffigen": "workspace:*",
+        "react-nitro-hermes": "workspace:*",
+      },
+    },
+    "packages/react-nitro-layout-starlight": {
+      "name": "react-nitro-layout-starlight",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "react-nitro-layout": "workspace:*",
+      },
+    },
+    "packages/react-nitro-layout-yoga": {
+      "name": "react-nitro-layout-yoga",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "react-nitro-layout": "workspace:*",
+      },
+    },
     "packages/react-nitro-mmkv": {
       "name": "react-nitro-mmkv",
       "version": "0.0.1-alpha.10",
@@ -185,8 +210,8 @@
         "@types/react-reconciler": "0.34.1",
         "nitro-core": "catalog:",
         "react": "19.3.0",
+        "react-nitro-layout": "workspace:*",
         "react-nitro-runtime": "workspace:*",
-        "react-nitro-starlight": "workspace:*",
         "react-reconciler": "0.34.0",
       },
       "devDependencies": {
@@ -201,15 +226,6 @@
         "nitro-core": "catalog:",
         "react-nitro-core": "workspace:*",
         "react-nitro-networking": "workspace:*",
-      },
-    },
-    "packages/react-nitro-starlight": {
-      "name": "react-nitro-starlight",
-      "version": "0.0.1-alpha.10",
-      "devDependencies": {
-        "@types/bun": "^1.4.2",
-        "react-nitro-ffigen": "workspace:*",
-        "react-nitro-hermes": "workspace:*",
       },
     },
   },
@@ -456,6 +472,12 @@
 
     "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
 
+    "react-nitro-layout": ["react-nitro-layout@workspace:packages/react-nitro-layout"],
+
+    "react-nitro-layout-starlight": ["react-nitro-layout-starlight@workspace:packages/react-nitro-layout-starlight"],
+
+    "react-nitro-layout-yoga": ["react-nitro-layout-yoga@workspace:packages/react-nitro-layout-yoga"],
+
     "react-nitro-mmkv": ["react-nitro-mmkv@workspace:packages/react-nitro-mmkv"],
 
     "react-nitro-navigation": ["react-nitro-navigation@workspace:packages/react-nitro-navigation"],
@@ -465,8 +487,6 @@
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
-
-    "react-nitro-starlight": ["react-nitro-starlight@workspace:packages/react-nitro-starlight"],
 
     "react-reconciler": ["react-reconciler@0.34.0", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.0" } }, "sha512-eVibvB1fc9j5Qf1KRkiM3GzRPBdjg2P6G6QV2f3P6Eb3OGMxRBhdg2rrUwjbV5JrQaJj8nOa8uajmmJA5tJWjQ=="],
 

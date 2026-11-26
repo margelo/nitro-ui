@@ -9,7 +9,7 @@ let package = Package(
         .library(name: "ReactNitroRuntime", targets: ["ReactNitroRuntime"]),
     ],
     dependencies: [
-        .package(path: "../react-nitro-starlight"),
+        .package(path: "../react-nitro-layout"),
         .package(path: "../react-nitro-hermes"),
         .package(path: "../nitro-core"),
         .package(path: "../react-nitro-core"),
@@ -21,7 +21,7 @@ let package = Package(
         .target(
             name: "ReactNitroRuntimeCxx",
             dependencies: [
-                .product(name: "ReactNitroStarlight", package: "react-nitro-starlight"),
+                .product(name: "ReactNitroLayout", package: "react-nitro-layout"),
                 .product(name: "Hermes", package: "react-nitro-hermes"),
                 .product(name: "NitroModules", package: "nitro-core"),
                 .product(name: "ReactNitroCore", package: "react-nitro-core"),

@@ -1,31 +1,41 @@
-import type { SLAlignment, SLFlexDirection, SLJustification, SLNodeRef } from 'react-nitro-starlight'
+import type { NLAlignment, NLFlexDirection, NLJustification, NLNodeRef } from 'react-nitro-layout'
 import type { View } from './specs/View.nitro'
 import type { LayoutStyleProps } from './types/LayoutStyleProps'
 import { getViewLayoutNode } from './getViewLayoutNode'
 
-const directions = new Map<LayoutStyleProps['flexDirection'], SLFlexDirection>([
-  ['row', starlight.SLRow],
-  ['row-reverse', starlight.SLRowReverse],
-  ['column', starlight.SLColumn],
-  ['column-reverse', starlight.SLColumnReverse],
+const directions = new Map<LayoutStyleProps['flexDirection'], NLFlexDirection>([
+  ['row', nitroLayout.NLRow],
+  ['row-reverse', nitroLayout.NLRowReverse],
+  ['column', nitroLayout.NLColumn],
+  ['column-reverse', nitroLayout.NLColumnReverse],
 ])
-const alignments = new Map<LayoutStyleProps['alignSelf'], SLAlignment>([
-  ['auto', starlight.SLAlignAuto],
-  ['stretch', starlight.SLAlignStretch],
-  ['flex-start', starlight.SLAlignStart],
-  ['flex-end', starlight.SLAlignEnd],
-  ['center', starlight.SLAlignCenter],
-  ['baseline', starlight.SLAlignBaseline],
+const alignments = new Map<LayoutStyleProps['alignSelf'], NLAlignment>([
+  ['auto', nitroLayout.NLAlignAuto],
+  ['stretch', nitroLayout.NLAlignStretch],
+  ['flex-start', nitroLayout.NLAlignStart],
+  ['flex-end', nitroLayout.NLAlignEnd],
+  ['center', nitroLayout.NLAlignCenter],
+  ['baseline', nitroLayout.NLAlignBaseline],
 ])
-const justifications = new Map<LayoutStyleProps['justifyContent'], SLJustification>([
-  ['flex-start', starlight.SLJustifyStart],
-  ['center', starlight.SLJustifyCenter],
-  ['flex-end', starlight.SLJustifyEnd],
-  ['space-between', starlight.SLJustifySpaceBetween],
-  ['space-around', starlight.SLJustifySpaceAround],
-  ['space-evenly', starlight.SLJustifySpaceEvenly],
+const justifications = new Map<LayoutStyleProps['justifyContent'], NLJustification>([
+  ['flex-start', nitroLayout.NLJustifyStart],
+  ['center', nitroLayout.NLJustifyCenter],
+  ['flex-end', nitroLayout.NLJustifyEnd],
+  ['space-between', nitroLayout.NLJustifySpaceBetween],
+  ['space-around', nitroLayout.NLJustifySpaceAround],
+  ['space-evenly', nitroLayout.NLJustifySpaceEvenly],
 ])
 
+const positions = {
+  absolute: nitroLayout.NLAbsolute,
+  relative: nitroLayout.NLRelative,
+  static: nitroLayout.NLStatic,
+}
+const overflows = {
+  visible: nitroLayout.NLOverflowVisible,
+  hidden: nitroLayout.NLOverflowHidden,
+  scroll: nitroLayout.NLOverflowScroll,
+}
 const emptyLayout: LayoutStyleProps = {}
 
 // Mark the physical edges affected by a shorthand once, even when individual
@@ -103,105 +113,109 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   for (key in previous) {
     if (!(key in next) && previous[key] !== undefined) changed |= fields[key]
   }
-  if (changed & Field.Overflow) view.clipsToBounds = next.overflow === 'hidden'
-  if ((changed & ~Field.Overflow) === 0) return
+  if (changed === 0) return
 
   const node = getViewLayoutNode(view)
-  if (changed & Field.Width) starlight.SLSetWidth(node, next.width ?? Number.NaN)
-  if (changed & Field.Height) starlight.SLSetHeight(node, next.height ?? Number.NaN)
+  if (changed & Field.Overflow) {
+    const overflow = next.overflow ?? 'visible'
+    nitroLayout.NLSetOverflow(node, overflows[overflow])
+    view.clipsToBounds = overflow === 'hidden'
+  }
+  if (changed & Field.Width) nitroLayout.NLSetWidth(node, next.width ?? Number.NaN)
+  if (changed & Field.Height) nitroLayout.NLSetHeight(node, next.height ?? Number.NaN)
 
   const flex = next.flex ?? 0
   if (changed & Field.Grow) {
     const grow = next.flexGrow ?? Math.max(0, flex)
-    starlight.SLSetFlexGrow(node, grow)
+    nitroLayout.NLSetFlexGrow(node, grow)
   }
   if (changed & Field.Shrink) {
     const shrink = next.flexShrink ?? Math.max(0, -flex)
-    starlight.SLSetFlexShrink(node, shrink)
+    nitroLayout.NLSetFlexShrink(node, shrink)
   }
   if (changed & Field.Basis) {
     const basis = flex > 0 ? 0 : Number.NaN
-    starlight.SLSetFlexBasis(node, basis)
+    nitroLayout.NLSetFlexBasis(node, basis)
   }
   if (changed & Field.Direction) {
-    const direction = directions.get(next.flexDirection) ?? starlight.SLColumn
-    starlight.SLSetFlexDirection(node, direction)
+    const direction = directions.get(next.flexDirection) ?? nitroLayout.NLColumn
+    nitroLayout.NLSetFlexDirection(node, direction)
   }
   if (changed & Field.Justify) {
-    const justify = justifications.get(next.justifyContent) ?? starlight.SLJustifyStart
-    starlight.SLSetJustifyContent(node, justify)
+    const justify = justifications.get(next.justifyContent) ?? nitroLayout.NLJustifyStart
+    nitroLayout.NLSetJustifyContent(node, justify)
   }
   if (changed & Field.Items) {
-    const items = alignments.get(next.alignItems) ?? starlight.SLAlignStretch
-    starlight.SLSetAlignItems(node, items)
+    const items = alignments.get(next.alignItems) ?? nitroLayout.NLAlignStretch
+    nitroLayout.NLSetAlignItems(node, items)
   }
   if (changed & Field.Self) {
-    const self = alignments.get(next.alignSelf) ?? starlight.SLAlignAuto
-    starlight.SLSetAlignSelf(node, self)
+    const self = alignments.get(next.alignSelf) ?? nitroLayout.NLAlignAuto
+    nitroLayout.NLSetAlignSelf(node, self)
   }
   if (changed & Field.Position) {
-    const position = next.position === 'absolute' ? starlight.SLAbsolute : starlight.SLRelative
-    starlight.SLSetPositionType(node, position)
+    const position = next.position ?? 'relative'
+    nitroLayout.NLSetPositionType(node, positions[position])
   }
   applyEdges(node, next, changed)
   if (changed & Field.Border) {
     const width = next.borderWidth ?? 0
-    starlight.SLSetBorder(node, starlight.SLLeft, width)
-    starlight.SLSetBorder(node, starlight.SLRight, width)
-    starlight.SLSetBorder(node, starlight.SLTop, width)
-    starlight.SLSetBorder(node, starlight.SLBottom, width)
+    nitroLayout.NLSetBorder(node, nitroLayout.NLLeft, width)
+    nitroLayout.NLSetBorder(node, nitroLayout.NLRight, width)
+    nitroLayout.NLSetBorder(node, nitroLayout.NLTop, width)
+    nitroLayout.NLSetBorder(node, nitroLayout.NLBottom, width)
     view.borderWidth = next.borderWidth
   }
 }
 
-function applyEdges(node: SLNodeRef, next: LayoutStyleProps, changed: number) {
+function applyEdges(node: NLNodeRef, next: LayoutStyleProps, changed: number) {
   const relativeOffsets = next.position !== 'static'
   if (changed & (Field.Left | Field.Position)) {
     const left = relativeOffsets ? next.left : undefined
-    starlight.SLSetInset(node, starlight.SLLeft, left ?? Number.NaN)
+    nitroLayout.NLSetInset(node, nitroLayout.NLLeft, left ?? Number.NaN)
   }
   if (changed & (Field.Right | Field.Position)) {
     const right = relativeOffsets ? next.right : undefined
-    starlight.SLSetInset(node, starlight.SLRight, right ?? Number.NaN)
+    nitroLayout.NLSetInset(node, nitroLayout.NLRight, right ?? Number.NaN)
   }
   if (changed & (Field.Top | Field.Position)) {
     const top = relativeOffsets ? next.top : undefined
-    starlight.SLSetInset(node, starlight.SLTop, top ?? Number.NaN)
+    nitroLayout.NLSetInset(node, nitroLayout.NLTop, top ?? Number.NaN)
   }
   if (changed & (Field.Bottom | Field.Position)) {
     const bottom = relativeOffsets ? next.bottom : undefined
-    starlight.SLSetInset(node, starlight.SLBottom, bottom ?? Number.NaN)
+    nitroLayout.NLSetInset(node, nitroLayout.NLBottom, bottom ?? Number.NaN)
   }
   if (changed & Field.MarginLeft) {
     const left = marginPoints(next.marginLeft ?? next.margin)
-    starlight.SLSetMargin(node, starlight.SLLeft, left)
+    nitroLayout.NLSetMargin(node, nitroLayout.NLLeft, left)
   }
   if (changed & Field.MarginRight) {
     const right = marginPoints(next.marginRight ?? next.margin)
-    starlight.SLSetMargin(node, starlight.SLRight, right)
+    nitroLayout.NLSetMargin(node, nitroLayout.NLRight, right)
   }
   if (changed & Field.MarginTop) {
     const top = marginPoints(next.marginTop ?? next.margin)
-    starlight.SLSetMargin(node, starlight.SLTop, top)
+    nitroLayout.NLSetMargin(node, nitroLayout.NLTop, top)
   }
   if (changed & Field.MarginBottom) {
     const bottom = marginPoints(next.marginBottom ?? next.margin)
-    starlight.SLSetMargin(node, starlight.SLBottom, bottom)
+    nitroLayout.NLSetMargin(node, nitroLayout.NLBottom, bottom)
   }
   if (changed & Field.PaddingLeft) {
     const left = next.paddingLeft ?? next.paddingHorizontal ?? next.padding ?? 0
-    starlight.SLSetPadding(node, starlight.SLLeft, left)
+    nitroLayout.NLSetPadding(node, nitroLayout.NLLeft, left)
   }
   if (changed & Field.PaddingRight) {
     const right = next.paddingRight ?? next.paddingHorizontal ?? next.padding ?? 0
-    starlight.SLSetPadding(node, starlight.SLRight, right)
+    nitroLayout.NLSetPadding(node, nitroLayout.NLRight, right)
   }
   if (changed & Field.PaddingTop) {
     const top = next.paddingTop ?? next.paddingVertical ?? next.padding ?? 0
-    starlight.SLSetPadding(node, starlight.SLTop, top)
+    nitroLayout.NLSetPadding(node, nitroLayout.NLTop, top)
   }
   if (changed & Field.PaddingBottom) {
     const bottom = next.paddingBottom ?? next.paddingVertical ?? next.padding ?? 0
-    starlight.SLSetPadding(node, starlight.SLBottom, bottom)
+    nitroLayout.NLSetPadding(node, nitroLayout.NLBottom, bottom)
   }
 }
