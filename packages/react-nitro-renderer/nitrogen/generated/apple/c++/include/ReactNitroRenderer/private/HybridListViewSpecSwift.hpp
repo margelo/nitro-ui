@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
     // Methods
     void setHorizontal(bool horizontal);
+    void setRefreshControl(const Callback<void()>& onRefresh, bool refreshing, double offset, const swift::Optional<double>& tint);
+    void clearRefreshControl();
     void setEstimatedItemSize(const swift::Optional<double>& size);
     void setContentPadding(const ::ReactNitroRenderer::EdgeInsets& padding);
     void applySnapshot(const swift::Array<::ReactNitroRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied);

@@ -13,6 +13,15 @@ namespace ReactNitroRenderer { class HybridAnimatorSpec_cxx; }
 namespace swift { template <class T> class Optional; }
 #endif
 #include <NitroModules/Result.hpp>
+// Forward declaration of `HybridAppearanceSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridAppearanceSpec_cxx; }
+// Forward declaration of `ColorSchemeName` to properly resolve imports.
+namespace ReactNitroRenderer { class ColorSchemeName; }
+#include <NitroModules/Callback.hpp>
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace ReactNitroRenderer { class ListenerSubscription; }
+// Forward declaration of `ColorSchemeOverride` to properly resolve imports.
+namespace ReactNitroRenderer { class ColorSchemeOverride; }
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 // Forward declaration of `HybridContainerViewSpec_cxx` to properly resolve imports.
@@ -23,7 +32,6 @@ namespace ReactNitroRenderer { class HybridTextInputSpec_cxx; }
 namespace ReactNitroRenderer { class HybridWindowSpec_cxx; }
 // Forward declaration of `HybridWindowSceneSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridWindowSceneSpec_cxx; }
-#include <NitroModules/Callback.hpp>
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 // Forward declaration of `EdgeInsets` to properly resolve imports.
@@ -47,6 +55,8 @@ namespace ReactNitroRenderer { class AnimationCurve; }
 namespace ReactNitroRenderer { class Point; }
 // Forward declaration of `LinearGradientOptions` to properly resolve imports.
 namespace ReactNitroRenderer { class LinearGradientOptions; }
+// Forward declaration of `BoxShadowOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class BoxShadowOptions; }
 // Forward declaration of `HybridFontsSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridFontsSpec_cxx; }
 namespace swift { class String; }
@@ -78,14 +88,26 @@ namespace ReactNitroRenderer { class Color; }
 namespace ReactNitroRenderer { class HybridImageLoaderSpec_cxx; }
 // Forward declaration of `HybridImageViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridImageViewSpec_cxx; }
+// Forward declaration of `ImageResource` to properly resolve imports.
+namespace ReactNitroRenderer { class ImageResource; }
+// Forward declaration of `ImageSource_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class ImageSource_cxx; }
+// Forward declaration of `ImageLoaderOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class ImageLoaderOptions; }
 // Forward declaration of `Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridImageLoaderSpec__cxx; }
 // Forward declaration of `ResizeMode` to properly resolve imports.
 namespace ReactNitroRenderer { class ResizeMode; }
+// Forward declaration of `ImageDecodeSize` to properly resolve imports.
+namespace ReactNitroRenderer { class ImageDecodeSize; }
+// Forward declaration of `DropShadowOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class DropShadowOptions; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `FontWeight` to properly resolve imports.
 namespace ReactNitroRenderer { class FontWeight; }
+// Forward declaration of `TextAlignment` to properly resolve imports.
+namespace ReactNitroRenderer { class TextAlignment; }
 // Forward declaration of `EllipsizeMode` to properly resolve imports.
 namespace ReactNitroRenderer { class EllipsizeMode; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
@@ -104,8 +126,6 @@ namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
 namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `TextRange` to properly resolve imports.
 namespace ReactNitroRenderer { class TextRange; }
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace ReactNitroRenderer { class ListenerSubscription; }
 // Forward declaration of `TextInputEdit` to properly resolve imports.
 namespace ReactNitroRenderer { class TextInputEdit; }
 // Forward declaration of `TextInputChange` to properly resolve imports.
@@ -118,6 +138,8 @@ namespace ReactNitroRenderer { class ModifierKey; }
 // Forward declaration of `HybridAnimatorSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridAnimatorSpecSwift; }
 #include <NitroModules/NitroDefines.hpp>
+// Forward declaration of `HybridAppearanceSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridAppearanceSpecSwift; }
 // Forward declaration of `HybridApplicationSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridApplicationSpecSwift; }
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
@@ -174,6 +196,23 @@ namespace margelo::nitro::renderer::swift_bridge {
   // Distinct specializations prevent duplicate Swift metadata across module headers.
   struct ResultTag {};
   using Result_void = Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridAppearanceSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridAppearanceSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAppearanceSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_void = Promise<void>;
+  using Callback_void = Callback<void()>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
+  using Callback_void___ReactNitroRenderer__ColorSchemeName = Callback<void(::ReactNitroRenderer::ColorSchemeName)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__ColorSchemeName(const Callback_void___ReactNitroRenderer__ColorSchemeName& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__ColorSchemeName(const Callback_void___ReactNitroRenderer__ColorSchemeName& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___ReactNitroRenderer__ColorSchemeName(const Callback_void___ReactNitroRenderer__ColorSchemeName& callback, const void* NON_NULL param0);
+  Callback_void___ReactNitroRenderer__ColorSchemeName create_Callback_void___ReactNitroRenderer__ColorSchemeName(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Result_void_ = Result<void*, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridApplicationSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridApplicationSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridApplicationSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridApplicationSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridApplicationSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridApplicationSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridApplicationSpec_& value) {
@@ -229,7 +268,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<::ReactNitroRenderer::HybridWindowSpec_cxx> callAsync_Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx(const Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);
   Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx create_Callback___ReactNitroRenderer__HybridWindowSpec_cxx___ReactNitroRenderer__HybridWindowSceneSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
-  using Result_void_ = Result<void*, margelo::nitro::renderer::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_& value) {
@@ -237,10 +275,6 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(const std::shared_ptr<HybridObject>& value);
-  using Promise_void = Promise<void>;
-  using Callback_void = Callback<void()>;
-  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridFontsSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridFontsSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridFontsSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridFontsSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridFontsSpec_& value) {
@@ -341,13 +375,19 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ImageView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridImageViewSpec_& value);
-  using Promise_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Promise<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>>;
-  using Result_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>;
-  using Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ = Callback<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>()>;
-  Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback) noexcept;
-  Promise<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>> callAsync_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback);
-  void callAndForget_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(const Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_& callback);
-  Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_ create_Callback_Promise___ReactNitroRenderer__HybridImageSpec_cxx_(std::function<Result<Promise<::ReactNitroRenderer::HybridImageSpec_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
+  using Promise___ReactNitroRenderer__ImageSource_cxx = Promise<::ReactNitroRenderer::ImageSource_cxx>;
+  Promise___ReactNitroRenderer__ImageSource_cxx create_Promise___ReactNitroRenderer__ImageSource_cxx();
+  void reject_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, std::exception_ptr error);
+  void listenRejected_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, const void* NON_NULL value);
+  void listen_Promise___ReactNitroRenderer__ImageSource_cxx(const Promise___ReactNitroRenderer__ImageSource_cxx& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_Promise___ReactNitroRenderer__ImageSource_cxx_ = Promise<Promise<::ReactNitroRenderer::ImageSource_cxx>>;
+  using Result_Promise___ReactNitroRenderer__ImageSource_cxx_ = Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>;
+  using Callback_Promise___ReactNitroRenderer__ImageSource_cxx_ = Callback<Promise<::ReactNitroRenderer::ImageSource_cxx>()>;
+  Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(const Callback_Promise___ReactNitroRenderer__ImageSource_cxx_& callback) noexcept;
+  Promise<Promise<::ReactNitroRenderer::ImageSource_cxx>> callAsync_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(const Callback_Promise___ReactNitroRenderer__ImageSource_cxx_& callback);
+  void callAndForget_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(const Callback_Promise___ReactNitroRenderer__ImageSource_cxx_& callback);
+  Callback_Promise___ReactNitroRenderer__ImageSource_cxx_ create_Callback_Promise___ReactNitroRenderer__ImageSource_cxx_(std::function<Result<Promise<::ReactNitroRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridLabelSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridLabelSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridLabelSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridLabelSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_& value) {

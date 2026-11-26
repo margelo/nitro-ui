@@ -1,11 +1,17 @@
 package com.margelo.nitro.renderer
 
+import android.os.Build
+import androidx.annotation.ChecksSdkIntAtLeast
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callSync
 
 class HybridApplication : HybridApplicationSpec() {
   companion object : HybridApplicationSpec.Companion {
     private var root: Callback<(HybridWindowSceneSpec) -> HybridWindowSpec>? = null
+
+    @get:ChecksSdkIntAtLeast(api = 31)
+    override val supportsShadows: Boolean
+      get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     override fun createView(): HybridContainerViewSpec {
       val view = NitroViewGroup(AndroidHost.context)

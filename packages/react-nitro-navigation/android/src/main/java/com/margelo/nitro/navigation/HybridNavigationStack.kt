@@ -6,6 +6,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Toolbar
 import androidx.activity.OnBackPressedCallback
+import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.Lifecycle
@@ -21,7 +22,7 @@ import com.margelo.nitro.renderer.*
 class HybridNavigationStack
 private constructor(
   private val container: LinearLayout,
-  private val toolbar: Toolbar,
+  private var toolbar: Toolbar,
   private val content: FragmentContainerView,
   override val nativeState: ViewState,
 ) : HybridNavigationStackSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
@@ -35,6 +36,7 @@ private constructor(
       override fun handleOnBackPressed() {
         if (screens.size <= 1) return
         val removed = screens.removeAt(screens.lastIndex)
+        removed.onHeaderChanged = null
         removed.nativeState.parentReference = null
         updateScreens()
         val current = listeners.toList()
@@ -53,7 +55,8 @@ private constructor(
         androidx.core.view.WindowInsetsCompat.Type.systemBars() or
           androidx.core.view.WindowInsetsCompat.Type.displayCutout()
       val bars = insets.getInsets(types)
-      view.setPadding(bars.left, bars.top, bars.right, 0)
+      if (toolbar.visibility == View.VISIBLE) view.setPadding(bars.left, bars.top, bars.right, 0)
+      else view.setPadding(0, 0, 0, 0)
       insets
     }
     toolbar.setNavigationOnClickListener { back.handleOnBackPressed() }
@@ -69,7 +72,7 @@ private constructor(
     bindActivity(AndroidHost.activity)
   }
 
-  private fun bindActivity(activity: androidx.fragment.app.FragmentActivity) {
+  private fun bindActivity(activity: FragmentActivity) {
     val parent = parentController ?: return
     val previous = boundFragment
     previous?.lifecycle?.removeObserver(lifecycle)
@@ -80,8 +83,15 @@ private constructor(
     updateScreens()
   }
 
-  override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) =
+  // Switching dark mode recreates the Activity but keeps this stack, so the toolbar is built again from the new theme.
+  override fun onActivityAttached(activity: FragmentActivity) {
+    val replacement = Toolbar(AndroidHost.context)
+    replacement.setNavigationOnClickListener { back.handleOnBackPressed() }
+    container.removeView(toolbar)
+    container.addView(replacement, 0, toolbar.layoutParams)
+    toolbar = replacement
     bindActivity(activity)
+  }
 
   override fun onActivityDetached() {
     boundFragment?.lifecycle?.removeObserver(lifecycle)
@@ -115,7 +125,7 @@ private constructor(
     screens.remove(child)
     screens.add(child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateTitle
+    child.onHeaderChanged = ::updateHeader
     updateScreens()
   }
 
@@ -129,7 +139,7 @@ private constructor(
     val index = screens.indexOf(beforeChild)
     screens.add(index, child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateTitle
+    child.onHeaderChanged = ::updateHeader
     updateScreens()
   }
 
@@ -139,12 +149,18 @@ private constructor(
       error("NavigationStack only accepts NavigationScreen children.")
     val removed = screens.remove(child)
     child.nativeState.parentReference = null
-    child.onTitleChanged = null
+    child.onHeaderChanged = null
     if (removed) updateScreens()
   }
 
-  private fun updateTitle() {
-    toolbar.title = screens.lastOrNull()?.title ?: ""
+  private fun updateHeader() {
+    val screen = screens.lastOrNull()
+    toolbar.title = screen?.title ?: ""
+    val visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
+    if (toolbar.visibility != visibility) {
+      toolbar.visibility = visibility
+      androidx.core.view.ViewCompat.requestApplyInsets(container)
+    }
     val canGoBack = screens.size > 1
     back.isEnabled = canGoBack
     if (canGoBack)
@@ -153,7 +169,7 @@ private constructor(
   }
 
   private fun updateScreens() {
-    updateTitle()
+    updateHeader()
     val parent = parentController ?: return
     if (!parent.fragment.isAdded) return
     val manager = parent.fragment.childFragmentManager

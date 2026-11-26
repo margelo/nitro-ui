@@ -7,6 +7,9 @@
 
 #include <ReactNitroRenderer/private/JHybridContainerViewSpec.hpp>
 #include <ReactNitroRenderer/private/JLinearGradientOptions.hpp>
+#include <ReactNitroRenderer/private/JBoxShadowOptions.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -17,6 +20,7 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridContainerViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("setBackgroundGradient", &JHybridContainerViewSpec::setBackgroundGradient);
+      clazz.registerHybridMethod("setBoxShadows", &JHybridContainerViewSpec::setBoxShadows);
     });
     return hybridClass;
   }
@@ -61,6 +65,10 @@ namespace margelo::nitro::renderer {
   void JHybridContainerViewSpec::setBackgroundGradient(const jni::local_ref<JLinearGradientOptions>& gradient) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JLinearGradientOptions> /* gradient */)>("setBackgroundGradient");
     __method(_javaPart, CxxPart::getClass(), gradient);
+  }
+  void JHybridContainerViewSpec::setBoxShadows(const jni::local_ref<jni::JArrayClass<JBoxShadowOptions>>& shadows) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JBoxShadowOptions>> /* shadows */)>("setBoxShadows");
+    __method(_javaPart, CxxPart::getClass(), shadows);
   }
 
 } // namespace margelo::nitro::renderer

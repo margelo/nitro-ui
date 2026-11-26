@@ -1,5 +1,8 @@
+import { URL, URLSearchParams } from './webURL'
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
-import { Networking } from 'react-nitro-networking'
+import { AbortController, AbortSignal } from './AbortController'
+import { Headers } from './Headers'
+import { fetch } from './fetch'
 import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
@@ -40,7 +43,13 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
-globalThis.fetch = (url, options) => Networking.fetch(url, options)
+globalThis.URL = URL
+globalThis.URLSearchParams = URLSearchParams
+
+globalThis.AbortController = AbortController
+globalThis.AbortSignal = AbortSignal
+globalThis.Headers = Headers
+globalThis.fetch = fetch
 
 const animationFrameScheduler = new AnimationFrameScheduler()
 globalThis.requestAnimationFrame = (callback) => {
@@ -52,6 +61,13 @@ globalThis.cancelAnimationFrame = (handle) => {
 
 globalThis.console = {
   ...globalThis.console,
+  assert: (condition, ...data) => {
+    if (condition) return
+    if (typeof data[0] === 'string') data[0] = `Assertion failed: ${data[0]}`
+    else if (data.length > 0) data.unshift('Assertion failed:')
+    else data.push('Assertion failed')
+    reportConsole('error', data)
+  },
   log: (...data) => Logger.info(formatConsoleArguments(data)),
   debug: (...data) => Logger.debug(formatConsoleArguments(data)),
   info: (...data) => Logger.info(formatConsoleArguments(data)),

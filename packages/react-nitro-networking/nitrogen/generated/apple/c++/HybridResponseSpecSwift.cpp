@@ -22,6 +22,10 @@ namespace margelo::nitro::networking {
     return _swiftPart.getHeaders();
   }
 
+  swift::Array<::ReactNitroNetworking::ResponseHeader> HybridResponseSpecSwift::getHeaderEntries() {
+    return _swiftPart.getHeaderEntries();
+  }
+
   double HybridResponseSpecSwift::getStatus() {
     return _swiftPart.getStatus();
   }
@@ -85,6 +89,7 @@ namespace margelo::nitro::networking {
   const std::shared_ptr<const HybridClass>& HybridResponseSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("headers", &HybridResponseSpecSwift::getHeaders);
+      clazz.registerHybridProperty("headerEntries", &HybridResponseSpecSwift::getHeaderEntries);
       clazz.registerHybridProperty("status", &HybridResponseSpecSwift::getStatus);
       clazz.registerHybridProperty("ok", &HybridResponseSpecSwift::getOk);
       clazz.registerHybridProperty("statusText", &HybridResponseSpecSwift::getStatusText);

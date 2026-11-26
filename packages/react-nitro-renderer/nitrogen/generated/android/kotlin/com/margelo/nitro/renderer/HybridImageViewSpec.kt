@@ -44,10 +44,18 @@ abstract class HybridImageViewSpec: HybridViewSpec(), NativeImageView {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var decodeSize: ImageDecodeSize?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var recyclingKey: String?
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun setDropShadows(shadows: Array<DropShadowOptions>): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

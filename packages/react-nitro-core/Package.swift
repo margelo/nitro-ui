@@ -24,9 +24,22 @@ let package = Package(
     .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"])
   ],
   dependencies: [
-    .package(path: "../nitro-core")
+    .package(path: "../nitro-core"),
+    .package(url: "https://github.com/margelo/simdutf-swift.git", from: "1.1.0", traits: ["UTF8", "UTF16"])
   ],
   targets: [
+    .target(
+      name: "AdaURL",
+      path: "third-party/ada",
+      sources: ["src/ada.cpp"],
+      publicHeadersPath: "include",
+      cxxSettings: [.define("ADA_INCLUDE_URL_PATTERN", to: "0")]
+    ),
+    .target(
+      name: "ReactNitroURL",
+      dependencies: ["AdaURL", .product(name: "SimdUTF", package: "simdutf-swift"), .target(name: "\(name)Cxx")] + nitroDependencies,
+      cxxSettings: cxxSettings + [.define("ADA_INCLUDE_URL_PATTERN", to: "0")]
+    ),
     .target(
       name: "\(name)Cxx",
       dependencies: nitroDependencies,
@@ -64,12 +77,13 @@ let package = Package(
     ),
     .target(
       name: "\(name)SwiftBridge",
-      dependencies: [.target(name: name), .target(name: "\(name)AppleCxx")] + nitroDependencies,
+      dependencies: ["ReactNitroURL", .target(name: name), .target(name: "\(name)AppleCxx")] + nitroDependencies,
       path: "\(generated)/apple",
       exclude: excludes(in: "\(generated)/apple", keeping: bridgeSources) + ["c++/include"],
       sources: bridgeSources,
       publicHeadersPath: "c++/include",
       cxxSettings: cxxSettings + [
+        .define("ADA_INCLUDE_URL_PATTERN", to: "0"),
         .unsafeFlags(["-I${GENERATED_MODULEMAP_DIR}", "-fno-modules"])
       ]
     ),

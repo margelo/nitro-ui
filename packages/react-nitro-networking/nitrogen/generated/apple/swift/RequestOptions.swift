@@ -9,16 +9,37 @@ internal import NitroModules
 internal import CxxStdlib
 
 @_expose(Cxx)
-public struct RequestOptions: Equatable, Hashable, Sendable {
+public struct RequestOptions: Equatable {
+  public let method: RequestMethod?
+  public let body: Variant_ArrayBuffer_String?
+  public let bodyFormData: [FormDataPart]?
   public let headers: Dictionary<String, String>?
 
-  public init(headers: Dictionary<String, String>?) {
+  public init(method: RequestMethod?, body: Variant_ArrayBuffer_String?, bodyFormData: [FormDataPart]?, headers: Dictionary<String, String>?) {
+    self.method = method
+    self.body = body
+    self.bodyFormData = bodyFormData
     self.headers = headers
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ headers: Record_swift__String_swift__String?) -> Self {
-    return Self(headers: headers.map { $0.dictionary })
+  public static func init_cxx(_ method: RequestMethod?, _ body: Variant_ArrayBuffer_String_cxx?, _ bodyFormData: [FormDataPart]?, _ headers: Record_swift__String_swift__String?) -> Self {
+    return Self(method: method, body: body.map { $0.value }, bodyFormData: bodyFormData, headers: headers.map { $0.dictionary })
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getMethod_cxx() -> RequestMethod? {
+    return self.method
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getBody_cxx() -> Variant_ArrayBuffer_String_cxx? {
+    return self.body.map { Variant_ArrayBuffer_String_cxx($0) }
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getBodyFormData_cxx() -> [FormDataPart]? {
+    return self.bodyFormData
   }
 
   @_spi(NitroCxx)

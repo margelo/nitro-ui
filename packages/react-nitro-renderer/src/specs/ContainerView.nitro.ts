@@ -16,6 +16,16 @@ export type LinearGradientOptions = {
   end?: Point
 }
 
+/** Resolved box shadow in logical units, with a packed 0xRRGGBBAA color. */
+export type BoxShadowOptions = {
+  offsetX: number
+  offsetY: number
+  blurRadius: number
+  spreadDistance: number
+  color: number
+  inset: boolean
+}
+
 /** The native container created by {@linkcode Application.createView}. */
 @Android({ language: 'kotlin', implementation: { className: 'HybridView' } })
 @iOS({ language: 'swift', implementation: { className: 'HybridContainerView' } })
@@ -28,4 +38,7 @@ export declare class ContainerView extends View {
    * @throws If the colors, locations, or endpoints are invalid.
    */
   setBackgroundGradient(gradient: LinearGradientOptions): void
+
+  /** Replaces all box shadows. The first is frontmost. Pass an empty array to clear. */
+  setBoxShadows(shadows: BoxShadowOptions[]): void
 }

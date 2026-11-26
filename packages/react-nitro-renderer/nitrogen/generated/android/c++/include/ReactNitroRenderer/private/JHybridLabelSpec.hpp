@@ -19,6 +19,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
+#include <ReactNitroRenderer/private/JTextAlignment.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
 #include <memory>
@@ -83,6 +84,8 @@ namespace margelo::nitro::renderer {
     void setFont(const jni::local_ref<JOptional<jni::JString>>& font);
     jni::local_ref<JOptional<jni::JDouble>> getLineHeight();
     void setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight);
+    jni::local_ref<JOptional<JTextAlignment>> getTextAlign();
+    void setTextAlign(const jni::local_ref<JOptional<JTextAlignment>>& textAlign);
     jdouble getNumberOfLines();
     void setNumberOfLines(jdouble numberOfLines);
     jni::local_ref<JEllipsizeMode> getEllipsizeMode();

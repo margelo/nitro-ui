@@ -7,42 +7,66 @@
 
 #pragma once
 
+// Forward declaration of `HybridFetchCancellationSpec_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class HybridFetchCancellationSpec_cxx; }
+#include <NitroModules/Result.hpp>
 // Forward declaration of `HybridNetworkingSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 // Forward declaration of `HybridResponseSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <NitroModules/Promise.hpp>
 namespace swift { class String; }
-// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
-namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
+// Forward declaration of `RequestMethod` to properly resolve imports.
+namespace ReactNitroNetworking { class RequestMethod; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Optional; }
 #endif
+#include <NitroModules/ArrayBuffer.hpp>
+// Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
+// Forward declaration of `FormDataPart` to properly resolve imports.
+namespace ReactNitroNetworking { class FormDataPart; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Array; }
+#endif
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
+namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
 // Forward declaration of `RequestOptions` to properly resolve imports.
 namespace ReactNitroNetworking { class RequestOptions; }
-#include <NitroModules/Result.hpp>
+// Forward declaration of `ResponseHeader` to properly resolve imports.
+namespace ReactNitroNetworking { class ResponseHeader; }
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
-#include <NitroModules/ArrayBuffer.hpp>
 namespace NitroModules { class AnyJSON; }
 // Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
-// Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 #include <exception>
 #include <NitroModules/HybridObject.hpp>
+// Forward declaration of `HybridFetchCancellationSpecSwift` to properly resolve imports.
+namespace margelo::nitro::networking { class HybridFetchCancellationSpecSwift; }
+#include <NitroModules/NitroDefines.hpp>
 // Forward declaration of `HybridNetworkingSpecSwift` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridNetworkingSpecSwift; }
-#include <NitroModules/NitroDefines.hpp>
 // Forward declaration of `HybridResponseSpecSwift` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridResponseSpecSwift; }
 // Forward declaration of `HybridWebSocketSpecSwift` to properly resolve imports.
 namespace margelo::nitro::networking { class HybridWebSocketSpecSwift; }
 
 namespace margelo::nitro::networking::swift_bridge {
+  using std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_ = std::shared_ptr<margelo::nitro::networking::HybridFetchCancellationSpecSwift>;
+  using std__weak_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_ = std::weak_ptr<margelo::nitro::networking::HybridFetchCancellationSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_ weakify_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(const std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_ create_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(const std::shared_ptr<HybridObject>& value);
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;
+  using Result_void_ = Result<void*, margelo::nitro::networking::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_ = std::shared_ptr<margelo::nitro::networking::HybridNetworkingSpecSwift>;
   using std__weak_ptr_margelo__nitro__networking__HybridNetworkingSpec_ = std::weak_ptr<margelo::nitro::networking::HybridNetworkingSpecSwift>;
   inline std__weak_ptr_margelo__nitro__networking__HybridNetworkingSpec_ weakify_std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_(const std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_& value) {
@@ -63,9 +87,6 @@ namespace margelo::nitro::networking::swift_bridge {
   void listenRejected_Promise___ReactNitroNetworking__HybridResponseSpec_cxx(const Promise___ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___ReactNitroNetworking__HybridResponseSpec_cxx(const Promise___ReactNitroNetworking__HybridResponseSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise___ReactNitroNetworking__HybridResponseSpec_cxx(const Promise___ReactNitroNetworking__HybridResponseSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
-  // Distinct specializations prevent duplicate Swift metadata across module headers.
-  struct ResultTag {};
-  using Result_void = Result<void, margelo::nitro::networking::swift_bridge::ResultTag>;
   using Promise_ArrayBuffer = Promise<ArrayBuffer>;
   using Promise_NitroModules__AnyJSON = Promise<NitroModules::AnyJSON>;
   Promise_NitroModules__AnyJSON create_Promise_NitroModules__AnyJSON();
@@ -98,5 +119,4 @@ namespace margelo::nitro::networking::swift_bridge {
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
   Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
   Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const std::exception_ptr& param0)> closure);
-  using Result_void_ = Result<void*, margelo::nitro::networking::swift_bridge::ResultTag>;
 } // namespace margelo::nitro::networking::swift_bridge

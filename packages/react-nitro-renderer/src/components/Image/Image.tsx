@@ -1,21 +1,41 @@
-import { ImageView } from "../../specs/Image/ImageView.nitro";
+import { ImageView, type DropShadowOptions } from "../../specs/Image/ImageView.nitro";
 import type { View as NativeView } from "../../specs/View.nitro";
 import type { PropertiesOf } from "../../types/PropertiesOf";
 import { viewPropsSetters } from "../../ViewPropSetters";
 import { registerView } from "../../ViewRegistry";
-import type { ViewProps } from "../View";
+import type { SharedStyleProps, SharedViewProps } from "../View";
 import type { ColorValue } from "../../ColorValue";
+import { applyStyleProps, imageStylePropSetters } from "../../StylePropSetters";
 
-export type ImageProps = Omit<ViewProps<ColorValue>, "children"> &
-  PropertiesOf<ImageView, NativeView>;
+/** A shadow cast by the painted alpha, in logical units. */
+export type DropShadow = Pick<DropShadowOptions, "offsetX" | "offsetY"> & {
+  standardDeviation?: number;
+  color: ColorValue;
+};
+
+export type ImageFilterStyle = {
+  /** Each filter acts on the result of the previous filter. Requires Android API 31 or later. */
+  filter?: readonly { dropShadow: DropShadow }[];
+};
+
+export type ImageStyleProps = SharedStyleProps & ImageFilterStyle;
+
+export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
+  PropertiesOf<ImageView, NativeView> & { style?: ImageStyleProps };
 
 export const Image = registerView("Image", () => new ImageView(), {
   ...viewPropsSetters,
+  style(view, style, previousStyle) {
+    applyStyleProps(view, style, previousStyle, imageStylePropSetters);
+  },
   image(view, propValue) {
     view.image = propValue;
   },
   recyclingKey(view, propValue) {
     view.recyclingKey = propValue;
+  },
+  decodeSize(view, propValue) {
+    view.decodeSize = propValue;
   },
   resizeMode(view, propValue) {
     view.resizeMode = propValue;

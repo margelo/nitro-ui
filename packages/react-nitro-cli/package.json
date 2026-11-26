@@ -1,18 +1,19 @@
 {
   "name": "react-nitro-cli",
-  "version": "0.0.1-alpha.10",
+  "version": "0.0.1-alpha.16",
   "dependencies": {
+    "nitro-core": "catalog:",
+    "nitrogen": "catalog:",
     "react-nitro-bundler": "workspace:*",
     "react-nitro-core": "workspace:*",
     "react-nitro-dev": "workspace:*",
     "react-nitro-hermes": "workspace:*",
+    "react-nitro-layout": "workspace:*",
+    "react-nitro-layout-starlight": "workspace:*",
     "react-nitro-navigation": "workspace:*",
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "react-nitro-runtime": "workspace:*",
-    "react-nitro-yoga": "workspace:*",
-    "nitro-core": "catalog:",
-    "nitrogen": "catalog:",
     "zod": "4.6.7"
   },
   "devDependencies": {

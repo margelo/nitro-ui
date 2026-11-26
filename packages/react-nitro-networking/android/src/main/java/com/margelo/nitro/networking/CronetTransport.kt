@@ -36,8 +36,8 @@ internal object CronetTransport {
       )
   }
 
-  fun start(operation: (CronetEngine) -> Unit, failed: (Throwable) -> Unit) {
-    workers.execute {
+  fun start(operation: (CronetEngine) -> Unit, failed: (Throwable) -> Unit, executor: Executor = workers) {
+    executor.execute {
       try {
         val transport = engine.get()
         operation(transport)
