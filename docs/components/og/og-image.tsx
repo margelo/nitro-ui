@@ -10,7 +10,7 @@ import { bars, wordmark } from '@/components/site/logo'
 
 export const ogSize = { width: 1200, height: 630 }
 
-export const ogVariants = ['lines', 'dark', 'split', 'orange', 'ruled'] as const
+export const ogVariants = ['lines', 'dark', 'split', 'orange', 'orangeWhite', 'ruled'] as const
 export type OgVariant = (typeof ogVariants)[number]
 
 export function isOgVariant(value: string): value is OgVariant {
@@ -35,6 +35,7 @@ interface Palette {
 const light: Palette = { bg: '#f3f0e8', fg: '#3b2720', muted: '#7a685e', accent: '#ff5a0b', rule: '#e4d5c8' }
 const dark: Palette = { bg: '#1a120e', fg: '#f3f0e8', muted: '#b3a396', accent: '#ff6a1f', rule: '#3a2a22' }
 const orange: Palette = { bg: '#ff5a0b', fg: '#2a1a13', muted: '#4a2410', accent: '#2a1a13', rule: '#ff7a33' }
+const orangeWhite: Palette = { bg: '#ff5a0b', fg: '#ffffff', muted: '#ffe6d6', accent: '#ffffff', rule: '#ff7a33' }
 
 /** Renders one design as a PNG response. */
 export async function renderOgImage(variant: OgVariant, content: OgContent) {
@@ -46,6 +47,7 @@ const designs: Record<OgVariant, (content: OgContent, art: string | null) => Rea
   lines: (content, art) => <Band content={content} art={art} palette={light} />,
   dark: (content, art) => <Band content={content} art={art} palette={dark} />,
   orange: (content, art) => <Band content={content} art={art} palette={orange} orangeMark />,
+  orangeWhite: (content, art) => <Band content={content} art={art} palette={orangeWhite} orangeMark />,
   split: (content, art) => <Split content={content} art={art} />,
   ruled: (content) => <Ruled content={content} />,
 }
@@ -102,7 +104,7 @@ function Mark({ color, barColor = '#ff5a0b', height = 34 }: { color: string; bar
   )
 }
 
-/** 01, 02 and 04: the copy over a band of line art along the bottom, fading up into the background. */
+/** 01, 02, 04 and 05: the copy over a band of line art along the bottom, fading up into the background. */
 function Band({ content, art, palette, orangeMark = false }: { content: OgContent; art: string | null; palette: Palette; orangeMark?: boolean }) {
   return (
     <div style={{ display: 'flex', width: '100%', height: '100%', background: palette.bg, position: 'relative' }}>
@@ -140,7 +142,7 @@ function Split({ content, art }: { content: OgContent; art: string | null }) {
   )
 }
 
-/** 05: no art, the landing page's ruled column: rules down both sides and across, an orange pixel where they cross. */
+/** 06: no art, the landing page's ruled column: rules down both sides and across, an orange pixel where they cross. */
 function Ruled({ content }: { content: OgContent }) {
   const left = 72
   const right = 1128
@@ -180,6 +182,7 @@ async function loadArt(variant: OgVariant) {
     lines: 'band-light.jpg',
     dark: 'band-dark.jpg',
     orange: 'band-orange.jpg',
+    orangeWhite: 'band-orange.jpg',
     split: 'side-orange.jpg',
     ruled: null,
   }
