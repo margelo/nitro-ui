@@ -12,6 +12,8 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <ReactNitroRenderer/private/JHybridLabelSpecJavaPart.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -19,8 +21,6 @@
 #include <ReactNitroRenderer/private/JLabelSpan.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double.hpp>
@@ -76,6 +76,8 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
+    jboolean getSelectable();
+    void setSelectable(jboolean selectable);
     jni::local_ref<JOptional<jni::JString>> getText();
     void setText(const jni::local_ref<JOptional<jni::JString>>& text);
     jni::local_ref<JOptional<jni::JArrayClass<JLabelSpan>>> getSpans();

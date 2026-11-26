@@ -56,6 +56,8 @@ namespace margelo::nitro::renderer {
     std::string toString() override;
 
     // Properties
+    bool getSelectable();
+    void setSelectable(bool selectable);
     swift::Optional<swift::String> getText();
     void setText(const swift::Optional<swift::String>& text);
     swift::Optional<swift::Array<::ReactNitroRenderer::LabelSpan>> getSpans();

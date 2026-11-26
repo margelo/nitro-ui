@@ -133,6 +133,15 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getSelectable() -> Bool {
+    let value = __implementation.selectable
+    return value
+  }
+
+  public final func setSelectable(selectable: Bool) -> Void {
+    __implementation.selectable = selectable
+  }
+
   public final func getText() -> String? {
     let value = __implementation.text
     return value

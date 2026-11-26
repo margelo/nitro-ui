@@ -5,8 +5,23 @@ extension NSAttributedString.Key {
   static let nitroLinkSpanIndex = Self("ReactNitroRenderer.linkSpanIndex")
 }
 
-final class LabelView: UILabel, UITextViewDelegate {
+final class LabelView: UILabel, UITextViewDelegate, UIGestureRecognizerDelegate {
   private var richContent: UITextView?
+  var allowsRangeSelection = false {
+    didSet {
+      guard !allowsRangeSelection, let textView = richContent else { return }
+      textView.selectedTextRange = nil
+    }
+  }
+
+  func textViewDidChangeSelection(_ textView: UITextView) {
+    guard !allowsRangeSelection, let range = textView.selectedTextRange, !range.isEmpty else { return }
+    textView.selectedTextRange = nil
+  }
+
+  var gestureInteractionEnabled = false {
+    didSet { isUserInteractionEnabled = gestureInteractionEnabled || richContent != nil }
+  }
   var linkHandler: (any Callback<Double, Void>)?
   var contentInsets: UIEdgeInsets = .zero {
     didSet {
@@ -49,9 +64,28 @@ final class LabelView: UILabel, UITextViewDelegate {
     if let richContent {
       richContent.removeFromSuperview()
       self.richContent = nil
+      isUserInteractionEnabled = gestureInteractionEnabled
       isAccessibilityElement = true
     }
     attributedText = text
+  }
+
+  override func addGestureRecognizer(_ recognizer: UIGestureRecognizer) {
+    super.addGestureRecognizer(recognizer)
+    if recognizer is UITapGestureRecognizer && recognizer.delegate == nil {
+      recognizer.delegate = self
+    }
+  }
+
+  override func removeGestureRecognizer(_ recognizer: UIGestureRecognizer) {
+    if recognizer.delegate === self { recognizer.delegate = nil }
+    super.removeGestureRecognizer(recognizer)
+  }
+
+  func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+    guard let paragraph = richContent, let target = other.view,
+          other is UITapGestureRecognizer, target.isDescendant(of: paragraph) else { return false }
+    return true
   }
 
   override func layoutSubviews() {

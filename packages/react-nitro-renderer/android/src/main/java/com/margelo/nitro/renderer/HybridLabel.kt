@@ -3,6 +3,7 @@ package com.margelo.nitro.renderer
 import android.net.Uri
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.method.ArrowKeyMovementMethod
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.TextPaint
@@ -145,6 +146,15 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     onLinkPress = handler
   }
 
+  override var selectable: Boolean
+    get() = label.isTextSelectable
+    set(value) {
+      if (value == selectable) return
+      label.setTextIsSelectable(value)
+      val parts = spans
+      if (parts != null) updateSpans(parts)
+    }
+
   override var text: String? = null
     set(value) {
       if (field == value) return
@@ -157,7 +167,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     set(value) {
       field = value
       if (value == null) {
-        label.movementMethod = null
+        label.movementMethod = if (selectable) ArrowKeyMovementMethod.getInstance() else null
         label.text = text
       } else {
         updateSpans(value)
@@ -208,7 +218,11 @@ private constructor(private val label: TextView, override val nativeState: ViewS
         }
       }
     }
-    label.movementMethod = if (interactive) LinkMovementMethod.getInstance() else null
+    label.movementMethod = when {
+      interactive -> LinkMovementMethod.getInstance()
+      selectable -> ArrowKeyMovementMethod.getInstance()
+      else -> null
+    }
     label.text = result
   }
 

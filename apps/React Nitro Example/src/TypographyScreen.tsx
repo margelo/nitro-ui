@@ -64,10 +64,10 @@ export function TypographyScreen() {
         >
           {expanded ? 'Limit to two lines' : 'Show every line'}
         </Text>
-        <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
+        <Text selectable fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
           {longText}
         </Text>
-        <RichText spans={documentation} font={font} fontSize={20} layout={{ marginTop: 16 }} />
+        <RichText selectable spans={documentation} font={font} fontSize={20} layout={{ marginTop: 16 }} />
       </ScrollViewContent>
     </ScrollView>
   )

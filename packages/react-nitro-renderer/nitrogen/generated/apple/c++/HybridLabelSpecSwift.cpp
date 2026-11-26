@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  bool HybridLabelSpecSwift::getSelectable() {
+    return _swiftPart.getSelectable();
+  }
+
+  void HybridLabelSpecSwift::setSelectable(bool selectable) {
+    return _swiftPart.setSelectable(selectable);
+  }
+
   swift::Optional<swift::String> HybridLabelSpecSwift::getText() {
     return _swiftPart.getText();
   }
@@ -111,6 +119,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridLabelSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("selectable", &HybridLabelSpecSwift::getSelectable, &HybridLabelSpecSwift::setSelectable);
       clazz.registerHybridProperty("text", &HybridLabelSpecSwift::getText, &HybridLabelSpecSwift::setText);
       clazz.registerHybridProperty("spans", &HybridLabelSpecSwift::getSpans, &HybridLabelSpecSwift::setSpans);
       clazz.registerHybridProperty("color", &HybridLabelSpecSwift::getColor, &HybridLabelSpecSwift::setColor);

@@ -13,6 +13,7 @@ public protocol HybridLabelSpec_protocol: HybridLabelSpec_base, HybridObject, Hy
   init() throws
 
   // Properties
+  var selectable: Bool { get set }
   var text: String? { get set }
   var spans: [LabelSpan]? { get set }
   var color: Double { get set }

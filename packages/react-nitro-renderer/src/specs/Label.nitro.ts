@@ -31,6 +31,8 @@ export interface LabelSpan {
 export declare class Label extends View {
   public constructor()
 
+  /** Enables native text selection and its system copy menu. Defaults to false. */
+  selectable: boolean
   text?: string
   spans?: LabelSpan[]
   /** Overrides the system action for links in spans. Clear when the owner unmounts. */

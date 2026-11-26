@@ -6,6 +6,8 @@
 ///
 
 #include <ReactNitroRenderer/private/JHybridLabelSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -13,8 +15,6 @@
 #include <ReactNitroRenderer/private/JLabelSpan.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double.hpp>
@@ -34,6 +34,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridLabelSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("selectable", &JHybridLabelSpec::getSelectable, &JHybridLabelSpec::setSelectable);
       clazz.registerHybridProperty("text", &JHybridLabelSpec::getText, &JHybridLabelSpec::setText);
       clazz.registerHybridProperty("spans", &JHybridLabelSpec::getSpans, &JHybridLabelSpec::setSpans);
       clazz.registerHybridProperty("color", &JHybridLabelSpec::getColor, &JHybridLabelSpec::setColor);
@@ -83,6 +84,15 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
+  jboolean JHybridLabelSpec::getSelectable() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getSelectable");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setSelectable(jboolean selectable) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* selectable */)>("setSelectable");
+    __method(_javaPart, CxxPart::getClass(), selectable);
+  }
   jni::local_ref<JOptional<jni::JString>> JHybridLabelSpec::getText() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getText");
     auto __result = __method(_javaPart, CxxPart::getClass());

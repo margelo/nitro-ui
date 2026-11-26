@@ -2,6 +2,7 @@ package com.margelo.nitro.renderer
 
 import android.view.MotionEvent
 import android.view.View
+import android.widget.TextView
 
 interface AndroidGesture {
   fun onTouch(view: View, event: MotionEvent)
@@ -42,6 +43,14 @@ class GestureDispatcher(private val view: View, recognizers: Array<HybridGesture
 
   override fun onTouch(v: View, event: MotionEvent): Boolean {
     if (!v.isEnabled) return false
+    if (v is TextView && v.isTextSelectable) {
+      val tap = handlers.singleOrNull() as? HybridTapGestureRecognizer
+      if (tap?.numberOfTapsRequired == 1.0 && tap.numberOfTouchesRequired == 1.0) {
+        // View consumes the first UP to take focus. Focus on DOWN so the first tap also clicks.
+        if (event.actionMasked == MotionEvent.ACTION_DOWN && !v.hasFocus()) v.requestFocus()
+        return false
+      }
+    }
     for (handler in handlers) handler.onTouch(v, event)
     return true
   }
@@ -57,8 +66,9 @@ class GestureDispatcher(private val view: View, recognizers: Array<HybridGesture
     if (view is GestureHost) view.observeTouch = null else view.setOnTouchListener(null)
     view.setOnClickListener(null)
     view.setOnLongClickListener(null)
-    view.isClickable = false
-    view.isLongClickable = false
+    val selectable = view is TextView && view.isTextSelectable
+    view.isClickable = selectable
+    view.isLongClickable = selectable
     view.removeOnAttachStateChangeListener(this)
   }
 }

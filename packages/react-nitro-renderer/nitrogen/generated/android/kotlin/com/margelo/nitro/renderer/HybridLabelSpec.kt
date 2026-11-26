@@ -32,6 +32,12 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var selectable: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var text: String?
 
   @get:DoNotStrip

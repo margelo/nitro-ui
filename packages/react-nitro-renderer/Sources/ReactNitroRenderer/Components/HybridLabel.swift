@@ -65,6 +65,12 @@ final class HybridLabel: HybridLabelSpec {
   
   private var needsTextUpdate = true
 
+  var selectable = false { didSet { needsTextUpdate = true } }
+  var isUserInteractionEnabled: Bool {
+    get { view.isUserInteractionEnabled }
+    set { view.gestureInteractionEnabled = newValue }
+  }
+
   var text: String? { didSet { needsTextUpdate = true } }
   var spans: [LabelSpan]? { didSet { needsTextUpdate = true } }
 
@@ -108,7 +114,7 @@ final class HybridLabel: HybridLabelSpec {
     let textColor = UIColor(rgba: rgba)
     let paragraph = NSMutableParagraphStyle()
     let truncation: NSLineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
-    paragraph.lineBreakMode = spans != nil ? .byWordWrapping : truncation
+    paragraph.lineBreakMode = selectable || spans != nil ? .byWordWrapping : truncation
     if let lineHeight {
       paragraph.minimumLineHeight = lineHeight
       paragraph.maximumLineHeight = lineHeight
@@ -118,6 +124,7 @@ final class HybridLabel: HybridLabelSpec {
       .foregroundColor: textColor,
       .paragraphStyle: paragraph,
     ]
+    view.allowsRangeSelection = selectable
     view.font = resolvedFont
     view.textColor = textColor
     view.numberOfLines = lines
@@ -149,7 +156,11 @@ final class HybridLabel: HybridLabelSpec {
     } else {
       let content = text ?? ""
       let string = NSAttributedString(string: content, attributes: attributes)
-      view.showPlainText(string)
+      if selectable {
+        view.showAttributedParagraph(string)
+      } else {
+        view.showPlainText(string)
+      }
     }
     YGNodeMarkDirty(yogaNode.ref)
     needsTextUpdate = false
