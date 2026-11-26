@@ -16,6 +16,9 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Map.hpp>
 #include <NitroModules/JSIConverter+JMap.hpp>
+#include <ReactNitroNetworking/private/JResponseHeader.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroNetworking/private/JResponseType.hpp>
@@ -74,6 +77,7 @@ namespace margelo::nitro::networking {
   public:
     // Properties
     jni::local_ref<jni::JMap<jni::JString, jni::JString>> getHeaders();
+    jni::local_ref<jni::JArrayClass<JResponseHeader>> getHeaderEntries();
     jdouble getStatus();
     jboolean getOk();
     jni::local_ref<jni::JString> getStatusText();

@@ -1,13 +1,15 @@
 import {Networking, RequestMethod, type RequestBody, type RequestOptions, type Response as NativeResponse} from 'react-nitro-networking'
-import {Headers, type HeadersInit} from './Headers'
+import {Headers, requestHeaderFields, type HeadersInit} from './Headers'
+
+type FetchMethod = NonNullable<RequestOptions['method']> | Lowercase<keyof typeof RequestMethod>
 
 export interface FetchOptions {
-  method?: string | RequestMethod
+  method?: FetchMethod
   headers?: HeadersInit
   body?: RequestBody
 }
 
-function requestMethod(value: string | RequestMethod): RequestMethod {
+function requestMethod(value: FetchMethod): RequestMethod {
   if (typeof value === 'number') return value
   const name = value.toUpperCase()
   const method: unknown = Reflect.get(RequestMethod, name)
@@ -18,25 +20,19 @@ function requestMethod(value: string | RequestMethod): RequestMethod {
 function requestOptions(init: FetchOptions): RequestOptions {
   const options: RequestOptions = {}
   if (init.method !== undefined) options.method = requestMethod(init.method)
-  if (init.headers !== undefined) {
-    const headers = init.headers instanceof Headers ? init.headers : new Headers(init.headers)
-    const fields = Object.fromEntries(headers)
-    const cookies = headers.getSetCookie()
-    if (cookies.length > 1) fields['set-cookie'] = cookies.join(', ')
-    options.headers = fields
-  }
+  if (init.headers !== undefined) options.headers = requestHeaderFields(init.headers)
   options.body = init.body
   return options
 }
 
-class FetchResponse {
+export class FetchResponse {
   private responseHeaders?: Headers
   private used = false
 
   constructor(private readonly response: NativeResponse, private readonly hasBody: boolean) {}
 
   get headers(): Headers {
-    if (!this.responseHeaders) this.responseHeaders = Headers.fromResponse(this.response.headers)
+    if (!this.responseHeaders) this.responseHeaders = Headers.fromResponse(this.response.headerEntries)
     return this.responseHeaders
   }
   get ok() { return this.response.ok }
@@ -73,9 +69,9 @@ class FetchResponse {
   }
 }
 
-export async function fetch(input: string | {readonly href: string}, init?: FetchOptions): Promise<FetchResponse> {
+export async function fetch(input: string | {readonly href: string}, init?: FetchOptions | null): Promise<FetchResponse> {
   const url = typeof input === 'string' ? input : input.href
-  const options = init === undefined ? undefined : requestOptions(init)
+  const options = init != null ? requestOptions(init) : undefined
   const response = await Networking.fetch(url, options)
   const status = response.status
   const hasBody = options?.method !== RequestMethod.HEAD && status !== 101 && status !== 103 &&

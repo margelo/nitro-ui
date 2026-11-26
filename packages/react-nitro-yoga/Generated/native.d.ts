@@ -37,6 +37,8 @@ declare global {
     YGNodeGetOwner: (_node: c_ptr) => c_ptr;
     YGNodeStyleSetPositionType: (_node: c_ptr, _positionType: number) => void;
     YGNodeStyleSetPosition: (_node: c_ptr, _edge: number, _position: number) => void;
+    YGNodeStyleSetFlexWrap: (_node: c_ptr, _flexWrap: number) => void;
+    YGNodeStyleSetGap: (_node: c_ptr, _gutter: number, _gapLength: number) => void;
     YGOverflowVisible: number;
     YGOverflowHidden: number;
     YGOverflowScroll: number;
@@ -80,5 +82,11 @@ declare global {
     YGPositionTypeStatic: number;
     YGPositionTypeRelative: number;
     YGPositionTypeAbsolute: number;
+    YGWrapNoWrap: number;
+    YGWrapWrap: number;
+    YGWrapWrapReverse: number;
+    YGGutterColumn: number;
+    YGGutterRow: number;
+    YGGutterAll: number;
   };
 }

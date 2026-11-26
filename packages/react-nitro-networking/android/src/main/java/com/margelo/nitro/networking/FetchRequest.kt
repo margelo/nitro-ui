@@ -151,12 +151,6 @@ internal class FetchRequest(
   override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
     authorizedRequest = null
     metadata.complete(info)
-    val headers = mutableMapOf<String, String>()
-    for (header in info.allHeadersAsList) {
-      val name = header.key.lowercase(Locale.ROOT)
-      val previous = headers[name]
-      headers[name] = if (previous == null) header.value else "$previous, ${header.value}"
-    }
     handler.post {
       if (generation != RuntimeResources.generation || terminal.get()) return@post
       RuntimeResources.whenActive {
@@ -166,7 +160,7 @@ internal class FetchRequest(
           val response =
             HybridResponse(
               info.httpStatusCode.toDouble(),
-              headers,
+              info.allHeadersAsList,
               info.url,
               redirectCount > 0,
               this,

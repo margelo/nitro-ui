@@ -10,6 +10,9 @@
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Map.hpp>
 #include <NitroModules/JSIConverter+JMap.hpp>
+#include <ReactNitroNetworking/private/JResponseHeader.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroNetworking/private/JResponseType.hpp>
@@ -32,6 +35,7 @@ namespace margelo::nitro::networking {
   const std::shared_ptr<const HybridClass>& JHybridResponseSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("headers", &JHybridResponseSpec::getHeaders);
+      clazz.registerHybridProperty("headerEntries", &JHybridResponseSpec::getHeaderEntries);
       clazz.registerHybridProperty("status", &JHybridResponseSpec::getStatus);
       clazz.registerHybridProperty("ok", &JHybridResponseSpec::getOk);
       clazz.registerHybridProperty("statusText", &JHybridResponseSpec::getStatusText);
@@ -82,6 +86,11 @@ namespace margelo::nitro::networking {
   // Properties
   jni::local_ref<jni::JMap<jni::JString, jni::JString>> JHybridResponseSpec::getHeaders() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JMap<jni::JString, jni::JString>>()>("getHeaders");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<jni::JArrayClass<JResponseHeader>> JHybridResponseSpec::getHeaderEntries() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JResponseHeader>>()>("getHeaderEntries");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }

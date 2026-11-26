@@ -14,14 +14,49 @@ final class HybridResponse: HybridResponseSpec {
   private let response: URLResponse
 
   var headers: [String: String] {
-    guard let response = response as? HTTPURLResponse else { return [:] }
-    var headers: [String: String] = [:]
+    var fields: [String: String] = [:]
+    forEachHeader { name, value in fields[name] = value }
+    return fields
+  }
+
+  var headerEntries: [ResponseHeader] {
+    var entries: [ResponseHeader] = []
+    forEachHeader { name, value in
+      if name == "set-cookie" {
+        Self.appendSetCookieEntries(value, to: &entries)
+      } else {
+        let header = ResponseHeader(name: name, value: value)
+        entries.append(header)
+      }
+    }
+    return entries
+  }
+
+  private func forEachHeader(_ visit: (String, String) -> Void) {
+    guard let response = response as? HTTPURLResponse else { return }
     for (name, value) in response.allHeaderFields {
       guard let name = name as? String else { continue }
-      headers[name.lowercased()] = String(describing: value)
+      let key = name.lowercased()
+      let field = String(describing: value)
+      visit(key, field)
     }
-    return headers
   }
+
+  private static func appendSetCookieEntries(_ field: String, to entries: inout [ResponseHeader]) {
+    // Foundation joins Set-Cookie lines. Skip quoted strings and split only before a cookie-name and equals sign.
+    let quotedStringOrSeparator = #/"(?:[^"\\]|\\.)*"|,[ \t]*(?=[!#$%&'*+.\^_`|~0-9A-Za-z-]+[ \t]*=)/#
+    var start = field.startIndex
+    for match in field.matches(of: quotedStringOrSeparator) where field[match.range.lowerBound] == "," {
+      let value = String(field[start..<match.range.lowerBound])
+      let header = ResponseHeader(name: "set-cookie", value: value)
+      entries.append(header)
+      start = match.range.upperBound
+    }
+    let value = String(field[start...])
+    let header = ResponseHeader(name: "set-cookie", value: value)
+    entries.append(header)
+  }
+
   var status: Double { Double((response as? HTTPURLResponse)?.statusCode ?? 0) }
   var ok: Bool { (200..<300).contains(status) }
   var statusText: String { "" }

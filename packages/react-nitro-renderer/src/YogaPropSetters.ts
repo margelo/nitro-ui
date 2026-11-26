@@ -5,6 +5,7 @@ import type {
   YGNodeRef,
   YGOverflow,
   YGPositionType,
+  YGWrap,
 } from "react-nitro-yoga";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
@@ -26,6 +27,12 @@ const flexDirectionMap = new Map<
   ["column-reverse", yoga.YGFlexDirectionColumnReverse],
   ["row", yoga.YGFlexDirectionRow],
   ["row-reverse", yoga.YGFlexDirectionRowReverse],
+]);
+
+const flexWrapMap = new Map<YogaStyleProps["flexWrap"], YGWrap>([
+  ["nowrap", yoga.YGWrapNoWrap],
+  ["wrap", yoga.YGWrapWrap],
+  ["wrap-reverse", yoga.YGWrapWrapReverse],
 ]);
 
 const alignItemsMap = new Map<YogaStyleProps["alignItems"], YGAlign>([
@@ -116,6 +123,34 @@ export const yogaPropSetters = new StrictMap([
       const flexDirection =
         flexDirectionMap.get(props.flexDirection) ?? yoga.YGFlexDirectionColumn;
       yoga.YGNodeStyleSetFlexDirection(yogaNode, flexDirection);
+    },
+  ],
+  [
+    "flexWrap",
+    (yogaNode, props) => {
+      const wrapping = flexWrapMap.get(props.flexWrap) ?? yoga.YGWrapNoWrap;
+      yoga.YGNodeStyleSetFlexWrap(yogaNode, wrapping);
+    },
+  ],
+  [
+    "gap",
+    (yogaNode, props) => {
+      const gap = props.gap ?? yogaUndefined;
+      yoga.YGNodeStyleSetGap(yogaNode, yoga.YGGutterAll, gap);
+    },
+  ],
+  [
+    "rowGap",
+    (yogaNode, props) => {
+      const rowGap = props.rowGap ?? yogaUndefined;
+      yoga.YGNodeStyleSetGap(yogaNode, yoga.YGGutterRow, rowGap);
+    },
+  ],
+  [
+    "columnGap",
+    (yogaNode, props) => {
+      const columnGap = props.columnGap ?? yogaUndefined;
+      yoga.YGNodeStyleSetGap(yogaNode, yoga.YGGutterColumn, columnGap);
     },
   ],
   [

@@ -139,6 +139,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     return value.getCxxWrapper()
   }
 
+  public final func getHeaderShown() -> Bool {
+    let value = __implementation.headerShown
+    return value
+  }
+
+  public final func setHeaderShown(headerShown: Bool) -> Void {
+    __implementation.headerShown = headerShown
+  }
+
   public final func getTitle() -> String? {
     let value = __implementation.title
     return value
