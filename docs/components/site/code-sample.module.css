@@ -400,7 +400,9 @@
 }
 @media (min-width: 900px) {
   .landing {
-    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
+    /* The code column is only as wide as its longest line. */
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 64px;
   }
 }
 .landing > * {
