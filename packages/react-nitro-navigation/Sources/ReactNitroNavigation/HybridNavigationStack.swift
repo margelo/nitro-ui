@@ -35,9 +35,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     navigationController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     view.addSubview(navigationController.view)
     navigationController.didMove(toParent: parentController)
+    delegate.updatePopGestures(in: navigationController)
   }
 
   func removeFromParent() throws {
+    delegate.restorePopGestures()
     navigationController.willMove(toParent: nil)
     navigationController.view.removeFromSuperview()
     navigationController.removeFromParent()
