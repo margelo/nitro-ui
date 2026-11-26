@@ -31,8 +31,9 @@ function requestOptions(init: FetchOptions): RequestOptions {
 
 class FetchResponse {
   private responseHeaders?: Headers
+  private used = false
 
-  constructor(private readonly response: NativeResponse) {}
+  constructor(private readonly response: NativeResponse, private readonly hasBody: boolean) {}
 
   get headers(): Headers {
     if (!this.responseHeaders) this.responseHeaders = Headers.fromResponse(this.response.headers)
@@ -44,15 +45,40 @@ class FetchResponse {
   get url() { return this.response.url }
   get redirected() { return this.response.redirected }
   get type() { return this.response.type }
-  get bodyUsed() { return this.response.bodyUsed }
-  arrayBuffer() { return this.response.arrayBuffer() }
-  text() { return this.response.text() }
-  json() { return this.response.json() }
+  get bodyUsed() { return this.used }
+
+  clone(): FetchResponse {
+    if (this.used) throw new TypeError('Response body has already been consumed.')
+    return new FetchResponse(this.response, this.hasBody)
+  }
+
+  async arrayBuffer() {
+    this.consume()
+    return this.response.arrayBuffer()
+  }
+
+  async text() {
+    this.consume()
+    return this.response.text()
+  }
+
+  async json() {
+    this.consume()
+    return this.response.json()
+  }
+
+  private consume(): void {
+    if (this.used) throw new TypeError('Response body has already been consumed.')
+    this.used = this.hasBody
+  }
 }
 
 export async function fetch(input: string | {readonly href: string}, init?: FetchOptions): Promise<FetchResponse> {
   const url = typeof input === 'string' ? input : input.href
   const options = init === undefined ? undefined : requestOptions(init)
   const response = await Networking.fetch(url, options)
-  return new FetchResponse(response)
+  const status = response.status
+  const hasBody = options?.method !== RequestMethod.HEAD && status !== 101 && status !== 103 &&
+    status !== 204 && status !== 205 && status !== 304
+  return new FetchResponse(response, hasBody)
 }
