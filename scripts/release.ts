@@ -98,6 +98,11 @@ for (const item of packages) {
     case 'react-nitro-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
+    case 'react-nitro-tgfx':
+      files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated', 'THIRD_PARTY_NOTICES.md')
+      // The package's `build` script, which `bun install` runs, downloads these git-ignored directories. Naming them fails the copy when they are missing.
+      files.push('ios/libs', 'android/libs', 'android/libs-vulkan', 'cpp/third_party/tgfx')
+      break
     case 'react-nitro-yoga':
       // This package exposes generated declarations rather than a JavaScript entry.
       files.splice(0, 1)

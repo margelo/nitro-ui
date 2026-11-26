@@ -114,5 +114,9 @@ apps/*/.harness/
 /packages/nitro-core/native
 /packages/react-nitro-cli/native/
 /packages/react-nitro-hermes/bin/
+/packages/react-nitro-tgfx/ios/libs/
+/packages/react-nitro-tgfx/android/libs/
+/packages/react-nitro-tgfx/android/libs-vulkan/
+/packages/react-nitro-tgfx/cpp/third_party/tgfx/
 .release/
 .nitro/

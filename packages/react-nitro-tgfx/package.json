@@ -1,0 +1,40 @@
+{
+  "name": "react-nitro-tgfx",
+  "version": "0.0.1-alpha.10",
+  "dependencies": {
+    "@types/react-reconciler": "0.34.1",
+    "nitro-core": "catalog:",
+    "react": "19.3.0",
+    "react-nitro-renderer": "workspace:*",
+    "react-reconciler": "0.34.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "@types/react": "19.3.0",
+    "nitrogen": "catalog:",
+    "react-nitro-runtime": "workspace:*"
+  },
+  "scripts": {
+    "build": "bun scripts/fetch-prebuilt.ts",
+    "typecheck": "tsc --noEmit && tsc --project scripts/tsconfig.json",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-tgfx"
+  }
+}

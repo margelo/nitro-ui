@@ -1,0 +1,8 @@
+// tgfx renders with Vulkan. `TgfxVulkan=OFF` in gradle.properties selects OpenGL ES instead.
+android.defaultConfig {
+  // ExifInterface is only ever reached through JNI, so R8 would drop it.
+  consumerProguardFiles "${buildscript.sourceFile.parent}/consumer-rules.pro"
+  externalNativeBuild.cmake {
+    arguments "-DTGFX_RN_VULKAN=${project.findProperty('TgfxVulkan') ?: 'ON'}"
+  }
+}

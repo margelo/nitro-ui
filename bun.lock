@@ -203,6 +203,23 @@
         "react-nitro-networking": "workspace:*",
       },
     },
+    "packages/react-nitro-tgfx": {
+      "name": "react-nitro-tgfx",
+      "version": "0.0.1-alpha.10",
+      "dependencies": {
+        "@types/react-reconciler": "0.34.1",
+        "nitro-core": "catalog:",
+        "react": "19.3.0",
+        "react-nitro-renderer": "workspace:*",
+        "react-reconciler": "0.34.0",
+      },
+      "devDependencies": {
+        "@types/bun": "^1.4.2",
+        "@types/react": "19.3.0",
+        "nitrogen": "catalog:",
+        "react-nitro-runtime": "workspace:*",
+      },
+    },
     "packages/react-nitro-yoga": {
       "name": "react-nitro-yoga",
       "version": "0.0.1-alpha.10",
@@ -465,6 +482,8 @@
     "react-nitro-renderer": ["react-nitro-renderer@workspace:packages/react-nitro-renderer"],
 
     "react-nitro-runtime": ["react-nitro-runtime@workspace:packages/react-nitro-runtime"],
+
+    "react-nitro-tgfx": ["react-nitro-tgfx@workspace:packages/react-nitro-tgfx"],
 
     "react-nitro-yoga": ["react-nitro-yoga@workspace:packages/react-nitro-yoga"],
 
