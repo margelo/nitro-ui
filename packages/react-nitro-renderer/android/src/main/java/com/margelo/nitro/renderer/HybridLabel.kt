@@ -1,17 +1,19 @@
 package com.margelo.nitro.renderer
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
 import android.util.TypedValue
+import android.view.Gravity
 import android.view.View as AndroidView
 import android.widget.TextView
 import kotlin.math.ceil
 
 class HybridLabel
-private constructor(private val label: TextView, override val nativeState: ViewState) :
+private constructor(private val label: ParagraphTextView, override val nativeState: ViewState) :
   HybridLabelSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
   init {
     nativeState.bind(this)
@@ -68,18 +70,9 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       updateLineHeight()
     }
 
-  private val defaultTextAlignment = label.textAlignment
-
-  override var textAlign: TextAlignment? = null
-    set(value) {
-      field = value
-      label.textAlignment = when (value) {
-        TextAlignment.START -> AndroidView.TEXT_ALIGNMENT_VIEW_START
-        TextAlignment.CENTER -> AndroidView.TEXT_ALIGNMENT_CENTER
-        TextAlignment.END -> AndroidView.TEXT_ALIGNMENT_VIEW_END
-        null -> defaultTextAlignment
-      }
-    }
+  override var textAlign: TextAlignment?
+    get() = label.paragraphAlignment
+    set(value) { label.paragraphAlignment = value }
 
   override var numberOfLines: Double = 0.0
     set(value) {
@@ -165,7 +158,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
 
   companion object : HybridLabelSpec.Companion {
     override fun constructor(): HybridLabel {
-      val label = TextView(AndroidHost.context)
+      val label = ParagraphTextView(AndroidHost.context)
       label.setTextColor(Color.BLACK)
       label.textSize = 17f
       label.includeFontPadding = false
@@ -174,5 +167,35 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       val state = ViewState(label, measure)
       return HybridLabel(label, state)
     }
+  }
+}
+
+private class ParagraphTextView(context: Context) : TextView(context) {
+  private val defaultGravity = gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
+  private val defaultAlignment = textAlignment
+
+  var paragraphAlignment: TextAlignment? = null
+    set(value) {
+      field = value
+      // TextView resolves textAlignment to GRAVITY in apps without Android RTL support.
+      textAlignment = if (value == null) defaultAlignment else AndroidView.TEXT_ALIGNMENT_GRAVITY
+      updateHorizontalGravity(layoutDirection)
+    }
+
+  override fun onRtlPropertiesChanged(layoutDirection: Int) {
+    super.onRtlPropertiesChanged(layoutDirection)
+    if (paragraphAlignment != null) updateHorizontalGravity(layoutDirection)
+  }
+
+  private fun updateHorizontalGravity(direction: Int) {
+    val rtl = direction == AndroidView.LAYOUT_DIRECTION_RTL
+    val horizontal = when (paragraphAlignment) {
+      TextAlignment.START -> if (rtl) Gravity.RIGHT else Gravity.LEFT
+      TextAlignment.CENTER -> Gravity.CENTER_HORIZONTAL
+      TextAlignment.END -> if (rtl) Gravity.LEFT else Gravity.RIGHT
+      null -> defaultGravity
+    }
+    val aligned = (gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK.inv()) or horizontal
+    if (gravity != aligned) gravity = aligned
   }
 }
