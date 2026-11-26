@@ -82,3 +82,8 @@ body {
   border: none;
   font-size: 0.86em;
 }
+
+/* Code blocks sit flat on the page, with only their rule, like the landing page's code card. */
+#nd-page figure.shiki {
+  box-shadow: none;
+}
