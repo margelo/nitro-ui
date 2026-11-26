@@ -1,5 +1,5 @@
 import { IconArrowRight, IconCheck, IconClone } from 'nucleo-micro-bold'
-import { IconBracketsCurlyFill12, IconCodeFill12, IconFileSparkleFill12 } from 'nucleo-ui-fill-12'
+import { IconBracketsCurlyFill12, IconCodeFill12, IconSparkle2Fill12 } from 'nucleo-ui-fill-12'
 
 // Nucleo Micro Bold icons in their outline style. CSS sets each icon's size. The set has
 // no outline sun, no moon and no brand logos, so those are drawn here on its 20px grid.
@@ -56,7 +56,7 @@ export function GitHubIcon() {
   )
 }
 
-/** The Why cells' icons from Nucleo UI's 12px fill set, at their designed size: braces for TypeScript, JSX tags for React and a sparkling file for skills. */
+/** The Why cells' icons from Nucleo UI's 12px fill set, at their designed size: braces for TypeScript, JSX tags for React and sparkles for skills. */
 export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }) {
   // Inline, so the size wins over the cell's 24px icon rule.
   const size = { width: 12, height: 12 }
@@ -66,5 +66,5 @@ export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }
   if (name === 'react') {
     return <IconCodeFill12 aria-hidden style={size} />
   }
-  return <IconFileSparkleFill12 aria-hidden style={size} />
+  return <IconSparkle2Fill12 aria-hidden style={size} />
 }
