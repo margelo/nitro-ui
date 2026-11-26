@@ -18,12 +18,20 @@ function git(...args: string[]): string {
   return output.trimEnd()
 }
 
+function areaTitle(scope: string | undefined): string {
+  if (scope === undefined) return 'General'
+  if (scope === 'ios') return 'iOS'
+  if (scope === 'cli') return 'CLI'
+  const firstLetter = scope.charAt(0)
+  return firstLetter.toUpperCase() + scope.slice(1)
+}
+
 export async function releaseNotes(version: string) {
   const tag = `v${version}`
   const commit = git('rev-parse', 'HEAD')
   const previous = git('describe', '--tags', '--first-parent', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*-alpha.[0-9]*', '--exclude', tag, commit)
   const history = git('log', '--no-merges', '--format=%H%x00%s%x00%b%x1e', `${previous}..${commit}`)
-  const grouped = new Map<Section, string[]>()
+  const grouped = new Map<Section, Map<string, string[]>>()
   for (const record of history.split('\x1e')) {
     const fields = record.trim()
     const [sha, subject, body] = fields.split('\0')
@@ -40,15 +48,17 @@ export async function releaseNotes(version: string) {
     const summary = description.replace(/ \(#\d+\)$/, '')
     const shortSha = sha.slice(0, 7)
     const link = pr === null ? `[${shortSha}](${url}/commit/${sha})` : `[#${pr[1]}](${url}/pull/${pr[1]})`
-    const reference = scope === undefined ? link : `${scope}, ${link}`
-    const lines = grouped.get(section) ?? []
-    let line = `- ${summary} (${reference})`
+    let line = `- ${summary} (${link})`
     if (detail) {
       const paragraph = detail.replace(/\s+/g, ' ')
       line += `\n  ${paragraph}`
     }
+    const areas = grouped.get(section) ?? new Map<string, string[]>()
+    const area = areaTitle(scope)
+    const lines = areas.get(area) ?? []
     lines.push(line)
-    grouped.set(section, lines)
+    areas.set(area, lines)
+    grouped.set(section, areas)
   }
   const paragraphs = []
   const path = join(import.meta.dir, 'release-notes', `${version}.md`)
@@ -59,10 +69,14 @@ export async function releaseNotes(version: string) {
     paragraphs.push(contents.trim())
   }
   for (const section of sections) {
-    const lines = grouped.get(section)
-    if (lines === undefined) continue
-    const list = lines.join('\n')
-    paragraphs.push(`## ${section}\n\n${list}`)
+    const areas = grouped.get(section)
+    if (areas === undefined) continue
+    paragraphs.push(`## ${section}`)
+    const sortedAreas = [...areas].sort(([left], [right]) => left.localeCompare(right))
+    for (const [area, lines] of sortedAreas) {
+      const list = lines.join('\n')
+      paragraphs.push(`### ${area}\n\n${list}`)
+    }
   }
   paragraphs.push(`[Full changelog](${url}/compare/${previous}...${tag})`)
   const notes = paragraphs.join('\n\n')

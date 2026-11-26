@@ -66,7 +66,7 @@ bun run release --version <next-alpha-version>
 
 The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers, matching host compilers and exact dependency versions. Test the archives in a separate app and land the version bump on `main`.
 
-The GitHub prerelease groups Conventional Commits since the previous alpha tag, including breaking changes marked with `!` or a `BREAKING CHANGE:` footer. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
+The GitHub prerelease groups Conventional Commits since the previous alpha tag by change type, with an area heading for each commit scope. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
 
 ```sh
 git fetch origin --tags
