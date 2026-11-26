@@ -1,5 +1,6 @@
 import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
-import type { Networking } from 'react-nitro-networking'
+import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
+import type { fetch as runtimeFetch } from './fetch'
 
 declare global {
   /** Set by the bundler for development and release builds. */
@@ -17,8 +18,12 @@ declare global {
   /** Cancels an interval or timeout by its numeric ID. */
   var clearInterval: Timers['clearInterval']
 
-  /** Fetches a string URL with an optional method, headers, and body. */
-  var fetch: typeof Networking.fetch
+  type Headers = RuntimeHeaders
+  type HeadersInit = RuntimeHeadersInit
+  var Headers: typeof RuntimeHeaders
+
+  /** Fetches a string or URL with native networking and returns lazily readable response data. */
+  var fetch: typeof runtimeFetch
 
   /** Schedules a callback on an upcoming display refresh. Returns a numeric request ID. */
   var requestAnimationFrame: AnimationFrameScheduler['requestAnimationFrame']

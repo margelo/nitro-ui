@@ -46,7 +46,11 @@ type. For multipart uploads, Swift and Kotlin assemble the body and set its
 content type. React Native form parts can reference files by URI. The native
 transport reads those files directly.
 
-The runtime's global `fetch` accepts the same options. Redirects are followed
+The runtime's global `fetch` accepts the same body types, a URL object, and request
+headers supplied as `Headers`, a record, or pairs. Use `response.headers.get(name)`
+for a case-insensitive lookup. `Networking.fetch` returns the native string record.
+
+Redirects are followed
 across origins. A caller-supplied `Authorization` header stays on the original
 origin and is removed once the request leaves it. A 303 after a POST sends a GET
 without the body. A 307 or 308 preserves the method and body.

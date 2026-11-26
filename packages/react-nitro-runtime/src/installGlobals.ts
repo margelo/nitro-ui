@@ -1,5 +1,6 @@
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
-import { Networking } from 'react-nitro-networking'
+import { Headers } from './Headers'
+import { fetch } from './fetch'
 import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 
@@ -40,7 +41,8 @@ globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
 
-globalThis.fetch = (url, options) => Networking.fetch(url, options)
+globalThis.Headers = Headers
+globalThis.fetch = fetch
 
 const animationFrameScheduler = new AnimationFrameScheduler()
 globalThis.requestAnimationFrame = (callback) => {
