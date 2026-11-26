@@ -27,6 +27,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__vector_double_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColor.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColorSchemeName.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColorSchemeOverride.cpp"

@@ -69,6 +69,24 @@ final class HybridListView: HybridListViewSpec {
     scheduleApply()
   }
 
+  func observeVisibleCells(percent: Double, milliseconds: Double, callback: (any Callback<[Double], Void>)?) throws {
+    guard (0...100).contains(percent), milliseconds.isFinite, milliseconds >= 0 else {
+      throw RuntimeError("Invalid visible item threshold or duration.")
+    }
+    let list = view.collectionView
+    if let observer = list.visibilityObserver, let callback, observer.percent == percent, observer.milliseconds == milliseconds {
+      observer.callback = callback
+      return
+    }
+    list.visibilityObserver?.reset()
+    list.visibilityObserver = nil
+    if let callback {
+      let observer = ListVisibilityObserver(list: list, percent: percent, milliseconds: milliseconds, callback: callback)
+      list.visibilityObserver = observer
+      observer.layoutChanged()
+    }
+  }
+
   func clearDataSource() throws {
     view.collectionView.disconnectRenderer()
     pendingUpdate = .clear

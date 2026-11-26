@@ -28,6 +28,8 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_std__vector_double_.hpp>
+#include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridListViewSpec` to properly resolve imports.
@@ -89,6 +91,7 @@ namespace margelo::nitro::renderer {
     void setEstimatedItemSize(const jni::local_ref<JOptional<jni::JDouble>>& size);
     void setContentPadding(const jni::local_ref<JEdgeInsets>& padding);
     void applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied);
+    void observeVisibleCells(jdouble percent, jdouble milliseconds, const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__vector_double_::JavaPart>>>& callback);
     void clearDataSource();
 
   public:

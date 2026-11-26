@@ -21,6 +21,16 @@ export type ListRenderers<Types> = {
   [Type in keyof Types & string]: (info: { item: ListItem<Types, Type>; index: number }) => ReactNode
 }
 
+/** Native viewport measurements for the list's scroll axis. */
+export interface ListVisibility<Types> {
+  /** Portion of an item that must be inside the viewport, from 0 to 100. */
+  minimumVisiblePercent: number
+  /** Continuous time above the threshold, in milliseconds. */
+  minimumViewTimeMs: number
+  /** Reports items in data-source order once per qualifying visit. Leaving and re-entering starts another visit. */
+  onItemsVisible: (items: readonly ListItem<Types>[]) => void
+}
+
 /** Props for a self-sizing native {@linkcode List}. */
 export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
   /**
@@ -48,6 +58,8 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
    * Missing edges default to zero. Include safe-area insets here if the list extends into them.
    */
   contentPadding?: Partial<EdgeInsets>
+  /** Observe actual visible rows, including cells scrolled into view after recycling. */
+  visibility?: ListVisibility<Types>
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
   showsVerticalScrollIndicator?: boolean
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
@@ -86,7 +98,7 @@ export function List<Types>(props: ListProps<Types>) {
 }
 
 function ListInstance<Types>(props: ListProps<Types>) {
-  const { dataSource, renderers, horizontal = false, layout, ...viewProps } = props
+  const { dataSource, renderers, horizontal = false, layout, visibility, ...viewProps } = props
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a React Nitro root.')
@@ -96,6 +108,31 @@ function ListInstance<Types>(props: ListProps<Types>) {
     return new Map<number, CellSlot<Types>>()
   })
   const [, setRevision] = useState(0)
+  const onItemsVisible = visibility?.onItemsVisible
+  const onVisibleCells = useCallback((cells: number[]) => {
+    if (onItemsVisible === undefined) return
+    const visible: CellSlot<Types>[] = []
+    for (const cell of cells) {
+      const slot = slots.get(cell)
+      if (slot !== undefined) visible.push(slot)
+    }
+    if (visible.length === 0) return
+    visible.sort((left, right) => left.index - right.index)
+    const items = visible.map(slot => slot.entry.item)
+    onItemsVisible(items)
+  }, [onItemsVisible, slots])
+  const minimumVisiblePercent = visibility?.minimumVisiblePercent
+  const minimumViewTimeMs = visibility?.minimumViewTimeMs
+  const observation = useMemo(() => {
+    if (minimumVisiblePercent === undefined || minimumViewTimeMs === undefined) return undefined
+    if (Number.isFinite(minimumVisiblePercent) === false || minimumVisiblePercent < 0 || minimumVisiblePercent > 100) {
+      throw new RangeError('List minimumVisiblePercent must be between 0 and 100.')
+    }
+    if (Number.isFinite(minimumViewTimeMs) === false || minimumViewTimeMs < 0) {
+      throw new RangeError('List minimumViewTimeMs must be finite and non-negative.')
+    }
+    return { percent: minimumVisiblePercent, milliseconds: minimumViewTimeMs, callback: onVisibleCells }
+  }, [minimumVisiblePercent, minimumViewTimeMs, onVisibleCells])
 
   const attachList = useCallback((view: ListView | null) => {
     if (view === null) {
@@ -214,6 +251,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
         {...viewProps}
         ref={attachList}
         horizontal={horizontal}
+        observation={observation}
         layout={{ flex: 1, overflow: 'hidden', ...layout }}
       />
       {portals}

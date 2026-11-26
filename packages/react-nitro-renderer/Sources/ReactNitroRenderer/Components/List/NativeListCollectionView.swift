@@ -3,6 +3,7 @@ internal import NitroModules
 internal import UIKit
 
 final class NativeListCollectionView: UICollectionView {
+  var visibilityObserver: ListVisibilityObserver?
   private let flowLayout: UICollectionViewFlowLayout
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
   private var snapshot: NativeListSnapshot?
@@ -44,7 +45,19 @@ final class NativeListCollectionView: UICollectionView {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
 
+  override func layoutSubviews() {
+    super.layoutSubviews()
+    visibilityObserver?.layoutChanged()
+  }
+
+  override func didMoveToWindow() {
+    super.didMoveToWindow()
+    visibilityObserver?.layoutChanged()
+  }
+
   func disconnectRenderer() {
+    visibilityObserver?.reset()
+    visibilityObserver = nil
     applyGeneration += 1
     cellRenderer = nil
     onApplied = nil

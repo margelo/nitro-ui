@@ -59,6 +59,10 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
+  abstract fun observeVisibleCells(percent: Double, milliseconds: Double, callback: Callback<(cells: DoubleArray) -> Unit>?): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun clearDataSource(): Unit
 
   // Default implementation of `HybridObject.toString()`

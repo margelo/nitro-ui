@@ -65,6 +65,7 @@ namespace margelo::nitro::renderer {
     void setEstimatedItemSize(const swift::Optional<double>& size);
     void setContentPadding(const ::ReactNitroRenderer::EdgeInsets& padding);
     void applySnapshot(const swift::Array<::ReactNitroRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied);
+    void observeVisibleCells(double percent, double milliseconds, const swift::Optional<Callback<void(const swift::Array<double>&)>>& callback);
     void clearDataSource();
     // Constructor
     static ::ReactNitroRenderer::HybridListViewSpec_cxx constructor();

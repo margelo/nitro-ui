@@ -68,6 +68,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::observeVisibleCells(double percent, double milliseconds, const swift::Optional<Callback<void(const swift::Array<double>&)>>& callback) {
+    auto __result = _swiftPart.observeVisibleCells(percent, milliseconds, callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::clearDataSource() {
     auto __result = _swiftPart.clearDataSource();
     if (__result.hasError()) [[unlikely]] {
@@ -93,6 +100,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setEstimatedItemSize", &HybridListViewSpecSwift::setEstimatedItemSize);
       clazz.registerHybridMethod("setContentPadding", &HybridListViewSpecSwift::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);
+      clazz.registerHybridMethod("observeVisibleCells", &HybridListViewSpecSwift::observeVisibleCells);
       clazz.registerHybridMethod("clearDataSource", &HybridListViewSpecSwift::clearDataSource);
       clazz.registerHybridConstructor(&HybridListViewSpecSwift::constructor);
     });

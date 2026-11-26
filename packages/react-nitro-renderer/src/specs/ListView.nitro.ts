@@ -46,6 +46,9 @@ export declare class ListView extends View {
     onApplied: () => void,
   ): void
 
+  /** Reports bindings that meet the viewport threshold continuously for the requested interval. */
+  observeVisibleCells(percent: number, milliseconds: number, callback: ((cells: number[]) => void) | undefined): void
+
   /** Disconnects the borrowed data source and releases its renderer callbacks. */
   clearDataSource(): void
 }

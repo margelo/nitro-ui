@@ -407,6 +407,11 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
   void callAndForget_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);
   Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double create_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3)> closure);
+  using Callback_void_swift__Array_double_ = Callback<void(const swift::Array<double>&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_swift__Array_double_(const Callback_void_swift__Array_double_& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__Array_double_(const Callback_void_swift__Array_double_& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__Array_double_(const Callback_void_swift__Array_double_& callback, const void* NON_NULL param0);
+  Callback_void_swift__Array_double_ create_Callback_void_swift__Array_double_(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridMaskedViewSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridMaskedViewSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_& value) {

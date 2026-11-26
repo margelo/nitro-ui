@@ -21,6 +21,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   func setEstimatedItemSize(size: Double?) throws -> Void
   func setContentPadding(padding: EdgeInsets) throws -> Void
   func applySnapshot(items: [ListItemDescriptor], animated: Bool, renderer: any Callback<(/* cellId */ Double, /* container */ (any HybridViewSpec), /* itemId */ String, /* index */ Double), Void>, onApplied: any Callback<(), Void>) throws -> Void
+  func observeVisibleCells(percent: Double, milliseconds: Double, callback: (any Callback<(/* cells */ [Double]), Void>)?) throws -> Void
   func clearDataSource() throws -> Void
 
   // Static Properties

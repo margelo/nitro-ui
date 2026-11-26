@@ -20,6 +20,7 @@ class HybridListView private constructor(
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
+  private var visibilityObserver: ListVisibilityObserver? = null
   private val adapter = CellAdapter()
   private val itemAnimator = DefaultItemAnimator()
   private val handler = createMainHandler()
@@ -99,7 +100,28 @@ class HybridListView private constructor(
     scheduleApply()
   }
 
+  override fun observeVisibleCells(percent: Double, milliseconds: Double, callback: Callback<(DoubleArray) -> Unit>?) {
+    require(percent in 0.0..100.0 && milliseconds.isFinite() && milliseconds >= 0)
+    val existing = visibilityObserver
+    if (existing != null && callback != null && existing.percent == percent && existing.milliseconds == milliseconds) {
+      existing.callback = callback
+      return
+    }
+    existing?.disconnect()
+    visibilityObserver = null
+    if (callback != null) {
+      val observer = ListVisibilityObserver(recyclerView, horizontal, percent, milliseconds, callback) { holder ->
+        val cell = holder as CellHolder
+        cell.cellId
+      }
+      visibilityObserver = observer
+      observer.layoutChanged()
+    }
+  }
+
   override fun clearDataSource() {
+    visibilityObserver?.disconnect()
+    visibilityObserver = null
     snapshotGeneration += 1
     pendingSnapshot = null
     snapshotCompletion = null
@@ -163,6 +185,7 @@ class HybridListView private constructor(
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
       recyclerView.measure(widthSpec, heightSpec)
       recyclerView.layout(0, 0, width, height)
+      visibilityObserver?.layoutChanged()
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {

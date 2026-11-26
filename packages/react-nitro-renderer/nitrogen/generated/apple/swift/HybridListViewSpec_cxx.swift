@@ -189,6 +189,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func observeVisibleCells(percent: Double, milliseconds: Double, callback: (margelo.nitro.renderer.swift_bridge.Callback_void_swift__Array_double_)?) -> bridge.Result_void {
+    do {
+      try __implementation.observeVisibleCells(percent: percent, milliseconds: milliseconds, callback: callback.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func clearDataSource() -> bridge.Result_void {
     do {
       try __implementation.clearDataSource()

@@ -22,6 +22,8 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_std__vector_double_.hpp>
+#include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -42,6 +44,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("setEstimatedItemSize", &JHybridListViewSpec::setEstimatedItemSize);
       clazz.registerHybridMethod("setContentPadding", &JHybridListViewSpec::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
+      clazz.registerHybridMethod("observeVisibleCells", &JHybridListViewSpec::observeVisibleCells);
       clazz.registerHybridMethod("clearDataSource", &JHybridListViewSpec::clearDataSource);
       clazz.registerHybridConstructor(&JHybridListViewSpec::constructor);
     });
@@ -117,6 +120,10 @@ namespace margelo::nitro::renderer {
   void JHybridListViewSpec::applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JListItemDescriptor>> /* items */, jboolean /* animated */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>> /* renderer */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onApplied */)>("applySnapshot");
     __method(_javaPart, CxxPart::getClass(), items, animated, renderer, onApplied);
+  }
+  void JHybridListViewSpec::observeVisibleCells(jdouble percent, jdouble milliseconds, const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__vector_double_::JavaPart>>>& callback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* percent */, jdouble /* milliseconds */, jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__vector_double_::JavaPart>>> /* callback */)>("observeVisibleCells");
+    __method(_javaPart, CxxPart::getClass(), percent, milliseconds, callback);
   }
   void JHybridListViewSpec::clearDataSource() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("clearDataSource");

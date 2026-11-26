@@ -6,6 +6,7 @@ import type { SharedViewProps } from '../View'
 
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
+  observation?: { percent: number; milliseconds: number; callback: (cells: number[]) => void }
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
@@ -39,6 +40,10 @@ export const ListHost = registerView('ListView', (props) => {
   },
   showsHorizontalScrollIndicator(list, value) {
     list.showsHorizontalScrollIndicator = value ?? true
+  },
+  observation(list, value, previous) {
+    if (value === undefined && previous === undefined) return
+    list.observeVisibleCells(value?.percent ?? 0, value?.milliseconds ?? 0, value?.callback)
   },
   estimatedItemSize(list, value) {
     list.setEstimatedItemSize(value)

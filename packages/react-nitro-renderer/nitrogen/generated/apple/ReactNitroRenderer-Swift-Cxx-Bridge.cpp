@@ -45,6 +45,7 @@
 #include <ReactNitroRenderer/private/HybridLabelSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridListViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <ReactNitroRenderer/private/HybridMaskedViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScreenSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpecSwift.hpp>
@@ -598,6 +599,34 @@ namespace margelo::nitro::renderer::swift_bridge {
         return borrowSwiftValue(param2, [&](const void* param2) {
           return closure(param0, param1, param2, param3);
         });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_swift__Array_double_(const Callback_void_swift__Array_double_& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<swift::Array<double>>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_swift__Array_double_(const Callback_void_swift__Array_double_& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::Array<double>>(param0));
+  }
+
+  void callAndForget_Callback_void_swift__Array_double_(const Callback_void_swift__Array_double_& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::Array<double>>(param0));
+  }
+
+  Callback_void_swift__Array_double_ create_Callback_void_swift__Array_double_(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void_swift__Array_double_::make([closure = std::move(closure)](const swift::Array<double>& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
       });
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
