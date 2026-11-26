@@ -1,5 +1,6 @@
 import type { DitherArt } from './dither'
 import type { HeroStyle } from './hero'
+import type { VideoSources } from './tinted-video'
 
 // The photos the heroes print, each tuned for the tones it prints in. They are
 // from Unsplash, under the Unsplash License; credits are in public/art/README.md.
@@ -18,8 +19,14 @@ export const cheetahLinesLow: DitherArt = { ...cheetahLines, top: 1 }
 export const cheetahLinesPlacement = { top: 150, height: 520 }
 /** Where the copy sits over it: between the default top and centred. */
 export const cheetahLinesCopyTop = 130
-/** The line cheetah animated: the bottom strip of the clip, grey, H.264, about 300 KB for a five-second loop. */
-export const cheetahLinesVideo = '/video/cheetah-lines.mp4'
+/**
+ * The line cheetah animated: the strip of the clip the hero shows, full width and grey.
+ * AV1 for browsers that play it (about 1 MB), H.264 for the rest (about 1.2 MB).
+ */
+export const cheetahLinesVideo: VideoSources = [
+  { src: '/video/cheetah-lines.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
+  { src: '/video/cheetah-lines.mp4', type: 'video/mp4' },
+]
 
 /** A cheetah running through streaks of white lines under grey mountains. */
 const cheetahMountainsSrc = '/art/cheetah-mountains.jpg'
@@ -42,7 +49,7 @@ export const heroIdeas: {
   /** Sets the copy this many pixels from the top. */
   copyTop?: number
   /** A looping video to play in place of the photo. */
-  video?: string
+  video?: VideoSources
 }[] = [
   {
     number: '11c',

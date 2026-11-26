@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
 import { Drift } from './drift'
-import { TintedVideo } from './tinted-video'
+import { TintedVideo, type VideoSources } from './tinted-video'
 import styles from './site.module.css'
 
 export const createCommand = 'bunx create-react-nitro@latest MyApp'
@@ -29,7 +29,7 @@ interface HeroProps {
   /** Sets the copy this many pixels from the band's top instead of the style's default. */
   copyTop?: number
   /** A looping black-and-white video to tint and play in place of the photo. */
-  video?: string
+  video?: VideoSources
 }
 
 /** The page's opening: the headline, one line under it and the ways in, over a dithered photo. */
@@ -45,7 +45,7 @@ export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacem
     <section className={classes.join(' ')} data-hero="">
       <div className={`${styles.col} ${styles.noCross}`}>
         <div className={styles.art} style={artPlacement ? { top: artPlacement.top, height: artPlacement.height } : undefined}>
-          {video ? <TintedVideo src={video} /> : <Dither art={art} />}
+          {video ? <TintedVideo sources={video} /> : <Dither art={art} />}
         </div>
         <svg className={styles.slantLines} aria-hidden>
           <rect
