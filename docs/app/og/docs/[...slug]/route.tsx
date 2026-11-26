@@ -14,5 +14,5 @@ export async function GET(_request: Request, { params }: RouteContext<'/og/docs/
   const { slug } = await params
   const content = docsOgContent(slug)
   if (content === null) notFound()
-  return renderOgImage('lines', content)
+  return renderOgImage(content)
 }
