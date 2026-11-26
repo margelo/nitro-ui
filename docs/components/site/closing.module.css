@@ -1,0 +1,5 @@
+/* The closing section's picture without the fade from the page colour at its top.
+   It beats `.closing .art::after` in site.module.css, whatever order the two files load in. */
+.noFade::after {
+  display: none !important;
+}

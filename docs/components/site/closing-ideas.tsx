@@ -5,7 +5,7 @@ import { IdeaStrip, PlaygroundIntro } from './playground'
 // A temporary page of image ideas for the closing call to action.
 // Delete it and its route once one is picked.
 
-const ideas: { number: string; name: string; note: string; art: DitherArt }[] = [
+const ideas: { number: string; name: string; note: string; art: DitherArt; fade?: boolean }[] = [
   {
     number: '00',
     name: 'Current mountain',
@@ -37,6 +37,13 @@ const ideas: { number: string; name: string; note: string; art: DitherArt }[] = 
     art: { src: '/art/cheetah-lines.jpg', top: 0.2, levels: [0.25, 0.9], ink: true },
   },
   {
+    number: '04B',
+    name: 'Lines only, no fade',
+    note: 'Idea 04 with the lines running all the way to the top of the section instead of fading into the page.',
+    art: { src: '/art/cheetah-lines.jpg', top: 0.2, levels: [0.25, 0.9], ink: true },
+    fade: false,
+  },
+  {
     number: '05',
     name: 'Waves only',
     note: 'The quiet waves from idea 01 without the cheetah: the lightest option.',
@@ -56,7 +63,7 @@ export function ClosingIdeas() {
           <IdeaStrip number={idea.number} name={idea.name}>
             {idea.note}
           </IdeaStrip>
-          <Closing art={idea.art} />
+          <Closing art={idea.art} fade={idea.fade} />
         </div>
       ))}
     </>

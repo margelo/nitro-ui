@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import closing from './closing.module.css'
 import { CodeCard } from './code-sample'
 import sample from './code-sample.module.css'
 import { CopyCommand } from './copy-command'
@@ -89,12 +90,15 @@ function CodeSample() {
   )
 }
 
-/** The closing call to action; `art` swaps its picture for the playground's ideas. */
-export function Closing({ art = closingArt }: { art?: DitherArt }) {
+/**
+ * The closing call to action; `art` swaps its picture for the playground's ideas
+ * and `fade={false}` drops the fade into the page at its top.
+ */
+export function Closing({ art = closingArt, fade = true }: { art?: DitherArt; fade?: boolean }) {
   return (
     <section className={`${styles.band} ${styles.closing}`} id="get-started">
       <div className={styles.col}>
-        <div className={styles.art}>
+        <div className={`${styles.art} ${fade ? '' : closing.noFade}`}>
           <Dither art={art} />
         </div>
         <div className={styles.closingCopy}>
