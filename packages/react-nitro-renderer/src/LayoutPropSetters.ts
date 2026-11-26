@@ -1,4 +1,4 @@
-import type { NLAlignment, NLFlexDirection, NLJustification, NLNodeRef } from 'react-nitro-layout'
+import type { NLAlignment, NLFlexDirection, NLFlexWrap, NLJustification, NLNodeRef } from 'react-nitro-layout'
 import type { View } from './specs/View.nitro'
 import type { LayoutStyleProps } from './types/LayoutStyleProps'
 import { getViewLayoutNode } from './getViewLayoutNode'
@@ -8,6 +8,11 @@ const directions = new Map<LayoutStyleProps['flexDirection'], NLFlexDirection>([
   ['row-reverse', nitroLayout.NLRowReverse],
   ['column', nitroLayout.NLColumn],
   ['column-reverse', nitroLayout.NLColumnReverse],
+])
+const wraps = new Map<LayoutStyleProps['flexWrap'], NLFlexWrap>([
+  ['nowrap', nitroLayout.NLNoWrap],
+  ['wrap', nitroLayout.NLWrap],
+  ['wrap-reverse', nitroLayout.NLWrapReverse],
 ])
 const alignments = new Map<LayoutStyleProps['alignSelf'], NLAlignment>([
   ['auto', nitroLayout.NLAlignAuto],
@@ -65,6 +70,9 @@ const enum Field {
   PaddingBottom = 1 << 21,
   Border = 1 << 22,
   Overflow = 1 << 23,
+  Wrap = 1 << 24,
+  RowGap = 1 << 25,
+  ColumnGap = 1 << 26,
 }
 const fields: Record<keyof LayoutStyleProps, number> = {
   width: Field.Width,
@@ -73,6 +81,10 @@ const fields: Record<keyof LayoutStyleProps, number> = {
   flexGrow: Field.Grow,
   flexShrink: Field.Shrink,
   flexDirection: Field.Direction,
+  flexWrap: Field.Wrap,
+  gap: Field.RowGap | Field.ColumnGap,
+  rowGap: Field.RowGap,
+  columnGap: Field.ColumnGap,
   justifyContent: Field.Justify,
   alignItems: Field.Items,
   alignSelf: Field.Self,
@@ -99,6 +111,11 @@ const fields: Record<keyof LayoutStyleProps, number> = {
 
 function marginPoints(value: number | 'auto' | undefined): number {
   return value === 'auto' ? Number.NaN : value ?? 0
+}
+
+function gapPoints(axisGap: number | undefined, gap: number | undefined): number {
+  if (axisGap !== undefined && !Number.isNaN(axisGap)) return axisGap
+  return gap ?? 0
 }
 
 export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousProps?: LayoutStyleProps): void {
@@ -140,6 +157,18 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   if (changed & Field.Direction) {
     const direction = directions.get(next.flexDirection) ?? nitroLayout.NLColumn
     nitroLayout.NLSetFlexDirection(node, direction)
+  }
+  if (changed & Field.Wrap) {
+    const wrap = wraps.get(next.flexWrap) ?? nitroLayout.NLNoWrap
+    nitroLayout.NLSetFlexWrap(node, wrap)
+  }
+  if (changed & Field.RowGap) {
+    const rowGap = gapPoints(next.rowGap, next.gap)
+    nitroLayout.NLSetRowGap(node, rowGap)
+  }
+  if (changed & Field.ColumnGap) {
+    const columnGap = gapPoints(next.columnGap, next.gap)
+    nitroLayout.NLSetColumnGap(node, columnGap)
   }
   if (changed & Field.Justify) {
     const justify = justifications.get(next.justifyContent) ?? nitroLayout.NLJustifyStart

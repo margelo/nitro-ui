@@ -16,6 +16,20 @@
         "language": "swift"
       }
     },
+    "Appearance": {
+      "android": {
+        "implementation": {
+          "className": "HybridAppearance"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridAppearance"
+        },
+        "language": "swift"
+      }
+    },
     "Application": {
       "android": {
         "implementation": {

@@ -60,6 +60,8 @@ const message = greeter.getMessage()
 
 For Android, optional `Modules/Greeter/android/build.gradle` dependencies are applied to the runtime library, where module Kotlin sources compile. C++ implementations under `cpp/`, shared with iOS, and under `android/src/main/cpp/` are compiled into the generated module target. Headers go next to the shared sources in `cpp/`, and in `android/src/main/cpp/include/` for Android-only code. A module can also provide `android/react-nitro.cmake` to add sources or link native dependencies to its declared `android.cxxLibName` target.
 
+To run code when a `NitroActivity` is created, implement `com.margelo.reactnitro.runtime.NitroActivityInitializer` on a Kotlin `object`. Set `reactNitro.android.activityInitializer` in the module's `package.json` to its fully qualified name, for example `com.margelo.nitro.storage.StorageModule`. The runtime calls `onCreate(activity: NitroActivity)` on the main thread for each Activity instance, before starting JavaScript or reattaching a retained session. Activity recreation can call the initializer again in the same process.
+
 On iOS, the scaffolded `Package.swift` compiles `cpp/` with the generated C++ when the folder exists.
 
 Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. If you move a workspace dependency, update the app's workspace pattern and run `bun install`. To include local modules by path, set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
@@ -106,7 +108,9 @@ bun run typecheck
 bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
+Debug builds bundle JavaScript source. In Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. On Android, Gradle packages the native framework for each target ABI. Application components load from Hermes bytecode.
+
+Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
 
 `prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for image and font imports. For manual bundles, pass `--asset-catalog <directory>` for iOS or `--android-assets-dir <directory>` for Android resource packaging.
 

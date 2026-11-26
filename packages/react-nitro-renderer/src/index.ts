@@ -29,6 +29,8 @@ export {
 export * from './getViewLayoutNode'
 export * from './renderRoot'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
+export { useColorScheme } from './hooks/useColorScheme'
+export { Appearance, type ColorSchemeName } from './Appearance'
 export { useRootContext } from './hooks/useRootContext'
 export { RootContext as ViewControllerContext } from './contexts/RootContext'
 export { registerView } from './ViewRegistry'

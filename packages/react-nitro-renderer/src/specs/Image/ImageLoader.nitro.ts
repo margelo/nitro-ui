@@ -13,8 +13,8 @@ export type ImageSource = Image | ArrayBuffer | ImageResource
 
 export interface ImageLoaderOptions {
   /**
-   * Reuse the loaded image on later requests. On Android this retains the source
-   * and the most recently decoded bitmap, so requesting another size can reuse the bytes.
+   * Reuse the loaded image on later requests. Encoded sources are retained so the loader
+   * can use the same bytes when the view changes size.
    * @default true
    */
   allowCaching?: boolean
@@ -22,7 +22,7 @@ export interface ImageLoaderOptions {
    * On iOS, decode bitmap images for display before returning them. This moves
    * decompression off the main thread so it doesn't delay a scrolling frame.
    * The loader caches only the selected representation when caching is enabled.
-   * Set to false for original pixel values, for example when exporting the image.
+   * Use loadImage() with this option disabled when exporting the original pixels.
    * Android already decodes encoded images when creating the bitmap.
    * @default true
    * @see {@link https://developer.apple.com/documentation/uikit/uiimage/preparefordisplay(completionhandler:)|Apple's asynchronous image preparation}
@@ -43,7 +43,7 @@ export interface ImageLoaderOptions {
 })
 export declare class ImageLoader extends HybridObject {
   /**
-   * Return encoded bytes or a native resource to let Android decode at the view's
+   * Return encoded bytes or a native resource to let the loader decode at the view's
    * pixel size. A callback returning an already-created Image supplies its pixels directly.
    */
   public constructor(load: () => Promise<ImageSource>, options?: ImageLoaderOptions)

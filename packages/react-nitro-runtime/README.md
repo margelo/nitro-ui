@@ -16,7 +16,8 @@ The declarations describe the APIs currently installed by the runtime:
 
 - `performance.now()` and `performance.timeOrigin`.
 - `console.log`, `debug`, `info`, `warn`, and `error`.
-- `fetch(url: string, options?: RequestOptions)` returning the native response from `react-nitro-networking`. The options support request headers. Browser `Request`, `Response`, and `Headers` constructors are not installed.
+- `fetch(url, options?)` accepts a string or URL, request headers and an HTTP method with a text, binary, URL-encoded, or multipart body. See the [networking package](../react-nitro-networking/README.md#fetch) for supported inputs. `response.headers.get(name)` looks up headers case-insensitively. Clone an unread response to consume it independently. Each response reads its body once through `json()`, `text()` or `arrayBuffer()`. The clones share the lazy native byte storage.
+- `Headers` accepts an existing `Headers`, a polyfill with `get` and `forEach`, a string record or name/value pairs. You can set, append, delete and iterate request headers. Response headers are read-only. Use `response.headers.getSetCookie()` to read individual cookies.
 - `setTimeout` and `setInterval` with a callback and a required delay in milliseconds, returning numeric IDs; `clearTimeout` and `clearInterval` accept those IDs.
 - `requestAnimationFrame`, `cancelAnimationFrame`, and `queueMicrotask`.
 
@@ -78,7 +79,8 @@ death starts a new session. Work destined for JavaScript waits while the host is
 detached. Reloading or ending the session closes its native resources.
 
 The example application bundles its JavaScript and image assets through Gradle.
-`./gradlew :app:assembleRelease` uses production React and the matching Hermes
-bytecode compiler. Imported PNG and JPEG variants become native bitmap resources;
+`./gradlew :app:assembleRelease` links the natively compiled React framework
+into `libReactNitroRuntime.so` and packages the app components as Hermes
+bytecode. Imported PNG and JPEG variants become native bitmap resources;
 SVGs are converted to native VectorDrawable resources at build time. The same JS
 entry point runs on iOS and Android.

@@ -141,75 +141,99 @@
 
   const native_17 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetJustifyContent(_node: c_ptr, _justification: c_i32): void { throw 0; },
+    function ffigen_nitroLayout_NLSetFlexWrap(_node: c_ptr, _wrap: c_i32): void { throw 0; },
   );
-  function call_17(_node: c_ptr, _justification: number): void {
-    native_17(_node, _justification);
+  function call_17(_node: c_ptr, _wrap: number): void {
+    native_17(_node, _wrap);
   }
 
   const native_18 = $SHBuiltin.extern_c(
-    { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetAlignItems(_node: c_ptr, _alignment: c_i32): void { throw 0; },
+    { include: "NitroLayout/Layout.h" },
+    function NLSetRowGap(_node: c_ptr, _points: c_float): void { throw 0; },
   );
-  function call_18(_node: c_ptr, _alignment: number): void {
-    native_18(_node, _alignment);
+  function call_18(_node: c_ptr, _points: number): void {
+    native_18(_node, _points);
   }
 
   const native_19 = $SHBuiltin.extern_c(
-    { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetAlignSelf(_node: c_ptr, _alignment: c_i32): void { throw 0; },
+    { include: "NitroLayout/Layout.h" },
+    function NLSetColumnGap(_node: c_ptr, _points: c_float): void { throw 0; },
   );
-  function call_19(_node: c_ptr, _alignment: number): void {
-    native_19(_node, _alignment);
+  function call_19(_node: c_ptr, _points: number): void {
+    native_19(_node, _points);
   }
 
   const native_20 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetPositionType(_node: c_ptr, _type: c_i32): void { throw 0; },
+    function ffigen_nitroLayout_NLSetJustifyContent(_node: c_ptr, _justification: c_i32): void { throw 0; },
   );
-  function call_20(_node: c_ptr, _type: number): void {
-    native_20(_node, _type);
+  function call_20(_node: c_ptr, _justification: number): void {
+    native_20(_node, _justification);
   }
 
   const native_21 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetOverflow(_node: c_ptr, _value: c_i32): void { throw 0; },
+    function ffigen_nitroLayout_NLSetAlignItems(_node: c_ptr, _alignment: c_i32): void { throw 0; },
   );
-  function call_21(_node: c_ptr, _value: number): void {
-    native_21(_node, _value);
+  function call_21(_node: c_ptr, _alignment: number): void {
+    native_21(_node, _alignment);
   }
 
   const native_22 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetInset(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+    function ffigen_nitroLayout_NLSetAlignSelf(_node: c_ptr, _alignment: c_i32): void { throw 0; },
   );
-  function call_22(_node: c_ptr, _edge: number, _points: number): void {
-    native_22(_node, _edge, _points);
+  function call_22(_node: c_ptr, _alignment: number): void {
+    native_22(_node, _alignment);
   }
 
   const native_23 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetMargin(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+    function ffigen_nitroLayout_NLSetPositionType(_node: c_ptr, _type: c_i32): void { throw 0; },
   );
-  function call_23(_node: c_ptr, _edge: number, _points: number): void {
-    native_23(_node, _edge, _points);
+  function call_23(_node: c_ptr, _type: number): void {
+    native_23(_node, _type);
   }
 
   const native_24 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetPadding(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+    function ffigen_nitroLayout_NLSetOverflow(_node: c_ptr, _value: c_i32): void { throw 0; },
   );
-  function call_24(_node: c_ptr, _edge: number, _points: number): void {
-    native_24(_node, _edge, _points);
+  function call_24(_node: c_ptr, _value: number): void {
+    native_24(_node, _value);
   }
 
   const native_25 = $SHBuiltin.extern_c(
     { include: "ffigen_nitroLayout_adapters.h" },
-    function ffigen_nitroLayout_NLSetBorder(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+    function ffigen_nitroLayout_NLSetInset(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
   );
   function call_25(_node: c_ptr, _edge: number, _points: number): void {
     native_25(_node, _edge, _points);
   }
 
-  globalThis.nitroLayout = { NLNullNode: call_0, NLNodeFromHandle: call_1, NLParent: call_2, NLFirstChild: call_3, NLNextSibling: call_4, NLChildCount: call_5, NLAppendChild: call_6, NLInsertBefore: call_7, NLRemoveChild: call_8, NLSolve: call_9, NLApplyLayout: call_10, NLSetWidth: call_11, NLSetHeight: call_12, NLSetFlexGrow: call_13, NLSetFlexShrink: call_14, NLSetFlexBasis: call_15, NLSetFlexDirection: call_16, NLSetJustifyContent: call_17, NLSetAlignItems: call_18, NLSetAlignSelf: call_19, NLSetPositionType: call_20, NLSetOverflow: call_21, NLSetInset: call_22, NLSetMargin: call_23, NLSetPadding: call_24, NLSetBorder: call_25, NLColumn: 0, NLRow: 1, NLRowReverse: 2, NLColumnReverse: 3, NLJustifyStart: 0, NLJustifyCenter: 1, NLJustifyEnd: 2, NLJustifySpaceBetween: 3, NLJustifySpaceAround: 4, NLJustifySpaceEvenly: 5, NLAlignAuto: 0, NLAlignStretch: 1, NLAlignStart: 2, NLAlignEnd: 3, NLAlignCenter: 4, NLAlignBaseline: 5, NLAbsolute: 0, NLRelative: 1, NLStatic: 2, NLOverflowVisible: 0, NLOverflowHidden: 1, NLOverflowScroll: 2, NLLeft: 0, NLRight: 1, NLTop: 2, NLBottom: 3 };
+  const native_26 = $SHBuiltin.extern_c(
+    { include: "ffigen_nitroLayout_adapters.h" },
+    function ffigen_nitroLayout_NLSetMargin(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+  );
+  function call_26(_node: c_ptr, _edge: number, _points: number): void {
+    native_26(_node, _edge, _points);
+  }
+
+  const native_27 = $SHBuiltin.extern_c(
+    { include: "ffigen_nitroLayout_adapters.h" },
+    function ffigen_nitroLayout_NLSetPadding(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+  );
+  function call_27(_node: c_ptr, _edge: number, _points: number): void {
+    native_27(_node, _edge, _points);
+  }
+
+  const native_28 = $SHBuiltin.extern_c(
+    { include: "ffigen_nitroLayout_adapters.h" },
+    function ffigen_nitroLayout_NLSetBorder(_node: c_ptr, _edge: c_i32, _points: c_float): void { throw 0; },
+  );
+  function call_28(_node: c_ptr, _edge: number, _points: number): void {
+    native_28(_node, _edge, _points);
+  }
+
+  globalThis.nitroLayout = { NLNullNode: call_0, NLNodeFromHandle: call_1, NLParent: call_2, NLFirstChild: call_3, NLNextSibling: call_4, NLChildCount: call_5, NLAppendChild: call_6, NLInsertBefore: call_7, NLRemoveChild: call_8, NLSolve: call_9, NLApplyLayout: call_10, NLSetWidth: call_11, NLSetHeight: call_12, NLSetFlexGrow: call_13, NLSetFlexShrink: call_14, NLSetFlexBasis: call_15, NLSetFlexDirection: call_16, NLSetFlexWrap: call_17, NLSetRowGap: call_18, NLSetColumnGap: call_19, NLSetJustifyContent: call_20, NLSetAlignItems: call_21, NLSetAlignSelf: call_22, NLSetPositionType: call_23, NLSetOverflow: call_24, NLSetInset: call_25, NLSetMargin: call_26, NLSetPadding: call_27, NLSetBorder: call_28, NLColumn: 0, NLRow: 1, NLRowReverse: 2, NLColumnReverse: 3, NLNoWrap: 0, NLWrap: 1, NLWrapReverse: 2, NLJustifyStart: 0, NLJustifyCenter: 1, NLJustifyEnd: 2, NLJustifySpaceBetween: 3, NLJustifySpaceAround: 4, NLJustifySpaceEvenly: 5, NLAlignAuto: 0, NLAlignStretch: 1, NLAlignStart: 2, NLAlignEnd: 3, NLAlignCenter: 4, NLAlignBaseline: 5, NLAbsolute: 0, NLRelative: 1, NLStatic: 2, NLOverflowVisible: 0, NLOverflowHidden: 1, NLOverflowScroll: 2, NLLeft: 0, NLRight: 1, NLTop: 2, NLBottom: 3 };
 })();

@@ -3,9 +3,11 @@ import groovy.json.JsonSlurper
 plugins {
   id("com.android.library")
   id("org.jetbrains.kotlin.android")
+  id("com.margelo.reactnitro")
 }
 
-val configDirectory = file(extra["reactNitroConfigDirectory"])
+val configPath = extra["reactNitroConfigDirectory"] ?: error("Missing reactNitroConfigDirectory.")
+val configDirectory = file(configPath)
 val configurationFile = configDirectory.resolve("packages.json")
 fun readConfiguration(): Map<*, *> {
   val parser = JsonSlurper()
@@ -94,6 +96,7 @@ android {
     srcDir(directory.resolve("nitrogen/generated/android/kotlin"))
   }
   sourceSets["main"].java.apply {
+    srcDir(configDirectory.resolve("kotlin"))
     val nitroCore = packageDirectory("nitro-core")
     val nitroSources = nitroCore.resolve("native/android/src/main/java")
     srcDir(nitroSources)

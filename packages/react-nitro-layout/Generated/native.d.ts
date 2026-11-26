@@ -20,6 +20,9 @@ declare global {
     NLSetFlexShrink: (_node: c_ptr, _value: number) => void;
     NLSetFlexBasis: (_node: c_ptr, _points: number) => void;
     NLSetFlexDirection: (_node: c_ptr, _direction: number) => void;
+    NLSetFlexWrap: (_node: c_ptr, _wrap: number) => void;
+    NLSetRowGap: (_node: c_ptr, _points: number) => void;
+    NLSetColumnGap: (_node: c_ptr, _points: number) => void;
     NLSetJustifyContent: (_node: c_ptr, _justification: number) => void;
     NLSetAlignItems: (_node: c_ptr, _alignment: number) => void;
     NLSetAlignSelf: (_node: c_ptr, _alignment: number) => void;
@@ -33,6 +36,9 @@ declare global {
     NLRow: number;
     NLRowReverse: number;
     NLColumnReverse: number;
+    NLNoWrap: number;
+    NLWrap: number;
+    NLWrapReverse: number;
     NLJustifyStart: number;
     NLJustifyCenter: number;
     NLJustifyEnd: number;

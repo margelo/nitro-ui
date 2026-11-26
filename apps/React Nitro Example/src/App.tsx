@@ -25,6 +25,7 @@ import { ListScreen } from './ListScreen';
 import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
+import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
 import { PlatformScreen } from './PlatformScreen';
@@ -40,6 +41,7 @@ type Routes = {
   List: undefined
   LinearGradient: undefined
   Colors: undefined
+  Appearance: undefined
   MaskedView: undefined
   Platform: undefined
 } & ImageRoutes
@@ -185,6 +187,7 @@ function HomeScreen() {
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
+          <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
@@ -197,7 +200,7 @@ function HomeScreen() {
 function TypographyTab() {
   return (
     <TypographyStack.Navigator>
-      <TypographyStack.Screen name="Typography" component={TypographyScreen} />
+      <TypographyStack.Screen name="Typography" component={TypographyScreen} options={{ headerShown: false }} />
     </TypographyStack.Navigator>
   );
 }
@@ -233,6 +236,7 @@ function ExamplesTab() {
           <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="Colors" component={ColorsScreen} />
+          <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />

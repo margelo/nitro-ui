@@ -7,6 +7,11 @@ sl::NLength pointsOrAuto(float value) {
   return std::isnan(value) ? sl::NLength::MakeAutoNLength() : sl::NLength::MakeUnitNLength(value);
 }
 
+sl::NLength gapLength(float points) {
+  const float length = points > 0.f && std::isfinite(points) ? points : 0.f;
+  return sl::NLength::MakeUnitNLength(length);
+}
+
 template <auto setter, typename T>
 void set(NLNode& node, const T& value) {
   if ((node.style.*setter)(value, false))
@@ -14,6 +19,7 @@ void set(NLNode& node, const T& value) {
 }
 
 using Style = sl::LayoutComputedStyle;
+constexpr std::array wrapping = {sl::FlexWrapType::kNowrap, sl::FlexWrapType::kWrap, sl::FlexWrapType::kWrapReverse};
 constexpr std::array insets = {&Style::SetLeft, &Style::SetRight, &Style::SetTop, &Style::SetBottom};
 constexpr std::array margins = {&Style::SetMarginLeft, &Style::SetMarginRight, &Style::SetMarginTop, &Style::SetMarginBottom};
 constexpr std::array padding = {&Style::SetPaddingLeft, &Style::SetPaddingRight, &Style::SetPaddingTop, &Style::SetPaddingBottom};
@@ -60,6 +66,17 @@ void NLSetFlexBasis(NLNodeRef node, float points) {
 }
 void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction) {
   set<&Style::SetFlexDirection>(*node, static_cast<sl::FlexDirectionType>(direction));
+}
+void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap) {
+  set<&Style::SetFlexWrap>(*node, wrapping[wrap]);
+}
+void NLSetRowGap(NLNodeRef node, float points) {
+  const auto gap = gapLength(points);
+  set<&Style::SetRowGap>(*node, gap);
+}
+void NLSetColumnGap(NLNodeRef node, float points) {
+  const auto gap = gapLength(points);
+  set<&Style::SetColumnGap>(*node, gap);
 }
 void NLSetJustifyContent(NLNodeRef node, NLJustification justification) {
   set<&Style::SetJustifyContent>(*node, static_cast<sl::JustifyContentType>(justification));

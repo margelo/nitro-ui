@@ -15,10 +15,14 @@ target_sources(ReactNitroNetworking PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/ReactNitroNetworkingOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/HybridWebSocketSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/HybridWebSocketSpecClass.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JFormDataPart.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNetworkingSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridResponseSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRequestMethod.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRequestOptions.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JResponseHeader.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JResponseType.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_ArrayBuffer_String.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/ListenerSubscription.cpp"
 )
 

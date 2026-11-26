@@ -17,6 +17,17 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     view.backgroundColor = .systemBackground
   }
 
+  var headerShown = true {
+    didSet {
+      let controller = viewController.viewController
+      guard let stack = controller.navigationController, stack.topViewController === controller else { return }
+      stack.setNavigationBarHidden(!headerShown, animated: false)
+      if stack.transitionCoordinator == nil, let delegate = stack.delegate as? NavigationControllerDelegate {
+        delegate.updatePopGestures(in: stack)
+      }
+    }
+  }
+
   var title: String? {
     get { return viewController.viewController.title }
     set { viewController.viewController.title = newValue }

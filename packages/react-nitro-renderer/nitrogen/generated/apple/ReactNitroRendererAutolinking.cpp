@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <ReactNitroRenderer/private/HybridAnimatorSpecSwift.hpp>
+#include <ReactNitroRenderer/private/HybridAppearanceSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridApplicationSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridContainerViewSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridFontsSpecSwift.hpp>
@@ -38,6 +39,7 @@ namespace margelo::nitro::renderer {
     using namespace margelo::nitro::renderer;
 
     HybridClassRegistry::registerHybridClass("renderer.Animator", HybridAnimatorSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Appearance", HybridAppearanceSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Application", HybridApplicationSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ContainerView", HybridContainerViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Fonts", HybridFontsSpecSwift::Class::get());

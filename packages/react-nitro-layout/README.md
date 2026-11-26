@@ -1,6 +1,6 @@
 # React Nitro layout
 
-React Nitro selects one native layout provider when preparing the app. Starlight is the default in this experiment. To use Yoga, install `react-nitro-layout-yoga` as an app dependency and set the package name in `app.json`.
+React Nitro selects one native layout provider when preparing the app. Apps use Lynx Starlight by default. To use Yoga, install `react-nitro-layout-yoga` as an app dependency and set the package name in `app.json`.
 
 ```json
 {
@@ -10,6 +10,8 @@ React Nitro selects one native layout provider when preparing the app. Starlight
 ```
 
 Run `bunx react-nitro prepare` and rebuild the native app. The example already declares Yoga as a development dependency, so you can switch it with the same setting. An explicitly configured package must be installed and export its `package.json`.
+
+If your custom view previously exposed `yogaNodePtr`, update it to expose `layoutNodePtr` from its native layout node. Renderer extensions that used `getViewYogaNode(view)` can call `getViewLayoutNode(view)` and pass the opaque handle to the shared layout API. Rebuild custom native modules with the updated view spec.
 
 ## Provider contract
 

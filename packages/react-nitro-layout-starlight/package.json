@@ -1,6 +1,6 @@
 {
   "name": "react-nitro-layout-starlight",
-  "version": "0.0.1-alpha.10",
+  "version": "0.0.1-alpha.15",
   "description": "Lynx Starlight layout provider for React Nitro.",
   "dependencies": {
     "react-nitro-layout": "workspace:*"

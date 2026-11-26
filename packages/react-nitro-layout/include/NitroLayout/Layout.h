@@ -17,6 +17,7 @@ typedef enum NLConstraintMode {
 
 typedef enum NLEdge { NLLeft, NLRight, NLTop, NLBottom } NLEdge;
 typedef enum NLFlexDirection { NLColumn, NLRow, NLRowReverse, NLColumnReverse } NLFlexDirection;
+typedef enum NLFlexWrap { NLNoWrap, NLWrap, NLWrapReverse } NLFlexWrap;
 typedef enum NLAlignment { NLAlignAuto, NLAlignStretch, NLAlignStart, NLAlignEnd, NLAlignCenter, NLAlignBaseline } NLAlignment;
 typedef enum NLJustification {
   NLJustifyStart,
@@ -79,6 +80,9 @@ void NLSetFlexGrow(NLNodeRef node, float value);
 void NLSetFlexShrink(NLNodeRef node, float value);
 void NLSetFlexBasis(NLNodeRef node, float points);
 void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction);
+void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap);
+void NLSetRowGap(NLNodeRef node, float points);
+void NLSetColumnGap(NLNodeRef node, float points);
 void NLSetJustifyContent(NLNodeRef node, NLJustification justification);
 void NLSetAlignItems(NLNodeRef node, NLAlignment alignment);
 void NLSetAlignSelf(NLNodeRef node, NLAlignment alignment);

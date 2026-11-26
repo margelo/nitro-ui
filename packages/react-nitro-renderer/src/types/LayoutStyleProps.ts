@@ -11,6 +11,10 @@ export interface LayoutStyleProps {
   left?: number;
   flex?: number;
   flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
+  flexWrap?: "nowrap" | "wrap" | "wrap-reverse";
+  gap?: number;
+  rowGap?: number;
+  columnGap?: number;
   flexShrink?: number;
   flexGrow?: number;
   justifyContent?:

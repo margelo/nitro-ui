@@ -29,6 +29,9 @@ namespace {
 static_assert(static_cast<int>(YGMeasureModeUndefined) == NLMeasureUndefined);
 static_assert(static_cast<int>(YGMeasureModeExactly) == NLMeasureExactly);
 static_assert(static_cast<int>(YGMeasureModeAtMost) == NLMeasureAtMost);
+static_assert(static_cast<int>(YGWrapNoWrap) == NLNoWrap);
+static_assert(static_cast<int>(YGWrapWrap) == NLWrap);
+static_assert(static_cast<int>(YGWrapWrapReverse) == NLWrapReverse);
 
 constexpr YGEdge edges[] = {YGEdgeLeft, YGEdgeRight, YGEdgeTop, YGEdgeBottom};
 constexpr YGFlexDirection directions[] = {
@@ -244,6 +247,18 @@ void NLSetFlexBasis(NLNodeRef node, float points) {
 
 void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction) {
   YGNodeStyleSetFlexDirection(&node->yoga, directions[direction]);
+}
+
+void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap) {
+  YGNodeStyleSetFlexWrap(&node->yoga, static_cast<YGWrap>(wrap));
+}
+
+void NLSetRowGap(NLNodeRef node, float points) {
+  YGNodeStyleSetGap(&node->yoga, YGGutterRow, points);
+}
+
+void NLSetColumnGap(NLNodeRef node, float points) {
+  YGNodeStyleSetGap(&node->yoga, YGGutterColumn, points);
 }
 
 void NLSetJustifyContent(NLNodeRef node, NLJustification justification) {

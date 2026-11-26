@@ -3,9 +3,15 @@ import { z } from 'zod'
 import { writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import type { NativeModule } from './nativeModules'
-import { packageDirectory } from './packageDirectory'
+import { packageDirectory, readPackageManifest } from './packageDirectory'
 
 const versionSchema = z.object({ version: z.string() })
+const initializerName = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)+$/, 'Use the fully qualified name of a Kotlin object.')
+const modulePackageSchema = z.object({
+  reactNitro: z.object({
+    android: z.object({ activityInitializer: initializerName.optional() }).optional(),
+  }).optional(),
+})
 
 function cmakeString(value: string): string {
   const slashes = value.replaceAll('\\', '/')
@@ -26,15 +32,39 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const contents: unknown = await manifestFile.json()
   const manifest = versionSchema.parse(contents)
   const androidModules: NativeModule[] = []
+  const initializers: string[] = []
   for (const module of modules) {
     const generated = join(module.directory, 'nitrogen/generated/android', `${module.androidLibrary}+autolinking.cmake`)
     const generatedFile = Bun.file(generated)
     const exists = await generatedFile.exists()
-    if (exists) androidModules.push(module)
+    if (exists === false) continue
+    androidModules.push(module)
+    const packagePath = join(module.directory, 'package.json')
+    const packageContents = await readPackageManifest(packagePath)
+    const modulePackage = modulePackageSchema.parse(packageContents)
+    const initializer = modulePackage.reactNitro?.android?.activityInitializer
+    if (initializer !== undefined) {
+      const segments = initializer.split('.')
+      const escaped = segments.map((segment) => `\`${segment}\``)
+      const qualifiedName = escaped.join('.')
+      initializers.push(`  ${qualifiedName},`)
+    }
   }
+  const initializerLines = [
+    'package com.margelo.reactnitro.runtime',
+    '',
+    'internal val activityInitializers = listOf<NitroActivityInitializer>(',
+    ...initializers,
+    ')',
+  ]
+  const initializerSource = initializerLines.join('\n')
+  const initializerPath = join(directory, 'kotlin/ReactNitroActivityInitializers.kt')
+  await writeChanged(initializerPath, `${initializerSource}\n`)
+  const bundlerDirectory = packageDirectory('react-nitro-bundler', frameworkDirectory)
   const metadata = {
     projectRoot: root,
     cliDirectory: frameworkDirectory,
+    bundlerDirectory: bundlerDirectory,
     bun: process.execPath,
     nitroVersion: manifest.version,
     packages: packages,

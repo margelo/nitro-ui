@@ -20,6 +20,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   override init() throws {
     try super.init()
     navigationController.delegate = delegate
+    delegate.onWillShow = { [weak self] controller, animated in
+      guard let self else { return }
+      guard let screen = screens.first(where: { $0.viewController.viewController === controller }) else { return }
+      navigationController.setNavigationBarHidden(!screen.headerShown, animated: animated)
+    }
     delegate.onDidShow = { [weak self] in self?.didShow() }
   }
 
@@ -30,9 +35,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     navigationController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     view.addSubview(navigationController.view)
     navigationController.didMove(toParent: parentController)
+    delegate.updatePopGestures(in: navigationController)
   }
 
   func removeFromParent() throws {
+    delegate.restorePopGestures()
     navigationController.willMove(toParent: nil)
     navigationController.view.removeFromSuperview()
     navigationController.removeFromParent()

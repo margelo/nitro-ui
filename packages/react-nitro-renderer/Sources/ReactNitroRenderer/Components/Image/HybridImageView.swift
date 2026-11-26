@@ -46,12 +46,17 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     }
   }
 
-  var decodeSize: ImageDecodeSize?
+  var decodeSize: ImageDecodeSize? {
+    didSet {
+      if decodeSize != oldValue { needsImageUpdate = true }
+    }
+  }
 
   var resizeMode: ResizeMode? {
     didSet {
       let mode = resizeMode ?? .cover
       view.contentMode = mode.toUIContentMode()
+      if resizeMode != oldValue && decodeSize != .original { needsImageUpdate = true }
     }
   }
 
@@ -97,8 +102,12 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   func displayTraitsDidChange() throws {
-    guard let loader = imageLoader as? HybridImageLoader, loader.decodeOnLoad else { return }
-    try loader.requestImage(forView: self)
+    try imageLoader?.requestImage(forView: self)
+  }
+
+  func layoutSizeDidChange() throws {
+    guard decodeSize != .original, resizeMode != .center else { return }
+    try imageLoader?.requestImage(forView: self)
   }
 
   func willHide() throws {

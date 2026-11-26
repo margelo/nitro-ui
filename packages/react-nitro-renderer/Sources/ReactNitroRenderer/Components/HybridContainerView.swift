@@ -9,6 +9,11 @@ final class HybridContainerView: HybridContainerViewSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
+  var cornerRadius: Double {
+    get { view.requestedCornerRadius }
+    set { view.requestedCornerRadius = newValue }
+  }
+
   override init() throws {
     try super.init()
   }

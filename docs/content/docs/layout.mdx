@@ -27,11 +27,13 @@ Colors are numbers in `0xRRGGBBAA` order. The last byte controls opacity. For ex
 
 A column lays out children vertically. Set `flexDirection: 'row'` to place them side by side. `justifyContent` positions children along that direction and `alignItems` positions them across it. Give the outer screen `flex: 1` to fill its parent. A child such as a thumbnail can have an explicit `width` and `height` in points.
 
+Set `flexWrap: 'wrap'` on a container to move children onto a new line when they run out of space. The default is `'nowrap'`. Use `'wrap-reverse'` to stack lines in reverse order. Set `gap` in points to space both rows and columns. An explicit `rowGap` or `columnGap` overrides `gap` on that axis.
+
 To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space layout reserved, set `translateX` or `translateY` in `style`.
 
 ## Select a layout engine
 
-Starlight is the default in this experiment. To use Yoga, add `react-nitro-layout-yoga` to your app’s dependencies and set `"layoutEngine": "react-nitro-layout-yoga"` in `app.json`. Run `bunx react-nitro prepare` and rebuild the iOS or Android app. Both engines use the same renderer and layout props. Intrinsic sizing, rounding and absolute positioning inside static ancestors can produce different frames.
+Apps use Lynx Starlight by default. To use Yoga, add `react-nitro-layout-yoga` to your app’s dependencies and set `"layoutEngine": "react-nitro-layout-yoga"` in `app.json`. Run `bunx react-nitro prepare` and rebuild the iOS or Android app. Both engines use the same renderer and layout props. Intrinsic sizing, rounding and absolute positioning inside static ancestors can produce different frames.
 
 ## Keep content inside device edges
 

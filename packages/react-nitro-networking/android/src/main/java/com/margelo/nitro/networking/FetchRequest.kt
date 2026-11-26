@@ -1,5 +1,6 @@
 package com.margelo.nitro.networking
 
+import android.content.ContentResolver
 import android.net.Uri
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.RuntimeResources
@@ -9,15 +10,23 @@ import java.nio.ByteBuffer
 import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import org.chromium.net.CronetEngine
 import org.chromium.net.CronetException
 import org.chromium.net.UrlRequest
 import org.chromium.net.UrlResponseInfo
+import org.chromium.net.apihelpers.RedirectHandlers
+import org.chromium.net.apihelpers.UploadDataProviders
+import org.chromium.net.apihelpers.UrlRequestCallbacks
 
 internal class FetchRequest(
   private val url: String,
-  private val headers: Map<String, String>?,
   private var result: Promise<HybridResponseSpec>?,
+  private val contentResolver: ContentResolver,
 ) : UrlRequest.Callback(), AutoCloseable {
+  private var authorizedRequest: RequestData? = null
+  private var redirectCount = 0
   private val handler = createMainHandler()
   private val generation = RuntimeResources.generation
   private val terminal = AtomicBoolean(false)
@@ -27,29 +36,85 @@ internal class FetchRequest(
   @Volatile private var request: UrlRequest? = null
   @Volatile private var bytes: ResponseBytes? = null
 
-  init {
+  fun start(options: RequestOptions?) {
+    val method = options?.method ?: RequestMethod.GET
+    val body = options?.body
+    val form = options?.bodyFormData
+    require((body == null && form == null) || (method != RequestMethod.GET && method != RequestMethod.HEAD)) {
+      "GET and HEAD requests cannot have a body."
+    }
+    val headers = options?.headers.orEmpty()
+    if (form != null) {
+      val multipart = MultipartBody(form)
+      RuntimeResources.register(this)
+      CronetTransport.start(
+        { engine ->
+          if (!terminal.get()) {
+            val (upload, contentType) = multipart.encode(contentResolver) { uri -> readRemoteFile(engine, uri) }
+            val requestHeaders = headers.filterKeys { !it.equals("Content-Type", ignoreCase = true) }
+            val headersWithBoundary = requestHeaders + ("Content-Type" to contentType)
+            val data = RequestData(method, headersWithBoundary, upload)
+            startRequest(engine, url, data)
+          }
+        },
+        ::fail,
+        Dispatchers.IO.asExecutor(),
+      )
+      return
+    }
+    val upload = when (body) {
+      is Variant_ArrayBuffer_String.First -> {
+        val buffer = body.value.getBuffer(false)
+        val snapshot = ByteArray(buffer.remaining())
+        buffer.get(snapshot)
+        snapshot
+      }
+      is Variant_ArrayBuffer_String.Second -> body.value.toByteArray(Charsets.UTF_8)
+      null -> null
+    }
+    val requestHeaders = if (upload != null && headers.keys.none { it.equals("Content-Type", ignoreCase = true) }) {
+      val contentType = if (body is Variant_ArrayBuffer_String.Second) "text/plain;charset=UTF-8" else "application/octet-stream"
+      headers + ("Content-Type" to contentType)
+    } else {
+      headers
+    }
+    val data = RequestData(method, requestHeaders, upload)
     RuntimeResources.register(this)
+    CronetTransport.start({ engine -> startRequest(engine, url, data) }, ::fail)
   }
 
-  fun start() {
-    CronetTransport.start(
-      { engine ->
-        if (!terminal.get()) {
-          val builder = engine.newUrlRequestBuilder(url, this, CronetTransport.directExecutor)
-          builder.allowDirectExecutor()
-          if (headers != null) {
-            for ((name, value) in headers) {
-              builder.addHeader(name, value)
-            }
-          }
-          val native = builder.build()
-          request = native
-          native.start()
-          if (terminal.get()) native.cancel()
-        }
-      },
-      ::fail,
-    )
+  private fun startRequest(engine: CronetEngine, url: String, data: RequestData) {
+    if (terminal.get()) return
+    if (data.headers.keys.any { it.equals("Authorization", ignoreCase = true) }) authorizedRequest = data
+    val builder = engine.newUrlRequestBuilder(url, this, CronetTransport.directExecutor)
+    builder.allowDirectExecutor()
+    builder.setHttpMethod(data.method.stringValue)
+    for ((name, value) in data.headers) {
+      builder.addHeader(name, value)
+    }
+    if (data.upload != null) {
+      val provider = UploadDataProviders.create(data.upload)
+      builder.setUploadDataProvider(provider, CronetTransport.directExecutor)
+    }
+    val native = builder.build()
+    request = native
+    native.start()
+    if (terminal.get()) native.cancel()
+  }
+
+  private fun readRemoteFile(engine: CronetEngine, uri: String): ByteArray {
+    val redirects = RedirectHandlers.alwaysFollow()
+    val download = UrlRequestCallbacks.forByteArrayBody(redirects)
+    val builder = engine.newUrlRequestBuilder(uri, download.callback, CronetTransport.directExecutor)
+    builder.allowDirectExecutor()
+    val native = builder.build()
+    request = native
+    native.start()
+    if (terminal.get()) native.cancel()
+    val response = download.future.get()
+    val status = response.urlResponseInfo.httpStatusCode
+    if (status !in 200..299) throw IOException("Could not read FormData file (HTTP $status): $uri")
+    return checkNotNull(response.responseBody)
   }
 
   override fun onRedirectReceived(
@@ -57,26 +122,35 @@ internal class FetchRequest(
     info: UrlResponseInfo,
     newLocationUrl: String,
   ) {
-    if (!headers.isNullOrEmpty()) {
+    redirectCount++
+    if (redirectCount > 20) {
+      fail(IOException("Too many redirects."))
+      request.cancel()
+      return
+    }
+    val current = authorizedRequest
+    if (current != null) {
+      val next = current.redirected(info.httpStatusCode)
       val source = originOf(info.url)
       val destination = originOf(newLocationUrl)
       if (source == null || source != destination) {
-        fail(IOException("Requests with headers cannot follow cross-origin redirects."))
+        // Cronet cannot remove an individual request header in followRedirect().
+        val headers = next.headers.filterKeys { !it.equals("Authorization", ignoreCase = true) }
+        val redirected = next.copy(headers = headers)
+        authorizedRequest = null
+        this.request = null
         request.cancel()
+        CronetTransport.start({ engine -> startRequest(engine, newLocationUrl, redirected) }, ::fail)
         return
       }
+      authorizedRequest = next
     }
     request.followRedirect()
   }
 
   override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
+    authorizedRequest = null
     metadata.complete(info)
-    val headers = mutableMapOf<String, String>()
-    for (header in info.allHeadersAsList) {
-      val name = header.key.lowercase(Locale.ROOT)
-      val previous = headers[name]
-      headers[name] = if (previous == null) header.value else "$previous, ${header.value}"
-    }
     handler.post {
       if (generation != RuntimeResources.generation || terminal.get()) return@post
       RuntimeResources.whenActive {
@@ -86,9 +160,9 @@ internal class FetchRequest(
           val response =
             HybridResponse(
               info.httpStatusCode.toDouble(),
-              headers,
+              info.allHeadersAsList,
               info.url,
-              info.urlChain.size > 1,
+              redirectCount > 0,
               this,
             )
           promise.resolve(response)
@@ -145,7 +219,7 @@ internal class FetchRequest(
     fail(error)
 
   override fun onCanceled(request: UrlRequest, info: UrlResponseInfo?) {
-    fail(IOException("The request was canceled."))
+    if (request === this.request) fail(IOException("The request was canceled."))
   }
 
   private fun fail(error: Throwable) {
@@ -163,6 +237,28 @@ internal class FetchRequest(
   override fun close() {
     fail(IOException("The response was closed."))
     request?.cancel()
+  }
+}
+
+private data class RequestData(
+  val method: RequestMethod,
+  val headers: Map<String, String>,
+  val upload: ByteArray?,
+) {
+  fun redirected(status: Int): RequestData {
+    val dropBody = when (status) {
+      301, 302 -> method == RequestMethod.POST
+      303 -> method != RequestMethod.GET && method != RequestMethod.HEAD
+      else -> false
+    }
+    if (!dropBody) return this
+    val redirectedHeaders = headers.filterKeys { name -> name.lowercase(Locale.ROOT) !in requestBodyHeaders }
+    return RequestData(RequestMethod.GET, redirectedHeaders, null)
+  }
+
+  companion object {
+    private val requestBodyHeaders =
+      setOf("content-type", "content-encoding", "content-language", "content-location", "content-length")
   }
 }
 

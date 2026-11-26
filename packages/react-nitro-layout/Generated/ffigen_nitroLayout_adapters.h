@@ -7,6 +7,10 @@ static inline void  ffigen_nitroLayout_NLSetFlexDirection(NLNodeRef _node, int32
   NLSetFlexDirection((NLNodeRef)_node, (NLFlexDirection)_direction);
 }
 
+static inline void  ffigen_nitroLayout_NLSetFlexWrap(NLNodeRef _node, int32_t _wrap) {
+  NLSetFlexWrap((NLNodeRef)_node, (NLFlexWrap)_wrap);
+}
+
 static inline void  ffigen_nitroLayout_NLSetJustifyContent(NLNodeRef _node, int32_t _justification) {
   NLSetJustifyContent((NLNodeRef)_node, (NLJustification)_justification);
 }

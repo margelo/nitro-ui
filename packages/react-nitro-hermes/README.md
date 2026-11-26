@@ -60,9 +60,11 @@ exception and RTTI boundaries between components.
 The package uses C++17, matching this Hermes revision. Internal symbols remain
 visible across SwiftPM's intermediate target links; the final app link can strip
 unused code.
-The generated headers, built-in JavaScript bytecode, and embedded typed-library
-data are checked in, so normal builds only require Xcode. Public headers are
-relative symlinks into the submodule.
+SwiftPM builds Hermes' internal JavaScript, including promises and iterator
+helpers, from the checked-in Static Hermes unit `Generated/internal_unit.c`.
+Android builds the same native unit through upstream CMake. Extension JavaScript
+uses bytecode. The generated headers, extension bytecode, and typed-library data
+are also checked in. Public headers are relative symlinks into the submodule.
 
 The package uses compiler flags to preserve Hermes' aliasing, exception, and RTTI
 requirements. Warning settings use SwiftPM's typed APIs. The remaining unsafe
@@ -71,16 +73,16 @@ later; this package requires 6.4.
 
 After changing the Hermes submodule, review the source lists and build settings
 in `Package.swift` against upstream CMake, update `HERMES_RELEASE_VERSION`, and
-regenerate the configuration headers, built-in bytecode, typed-library data, and
-header links on macOS:
+regenerate the configuration headers, native builtins, extension bytecode,
+typed-library data, and header links on macOS:
 
 ```sh
 brew install cmake ninja
 python3 scripts/generate.py
 ```
 
-The generator requires Python 3.9+ and builds the pinned host `hermesc` to produce
-matching built-in bytecode. It does not modify `Package.swift` or the submodule.
+The generator requires Python 3.9+ and builds the pinned host compilers
+`shermes` and `hermesc`.
 Commit the updated submodule pin, manifest, generated files, and header symlinks
 together.
 
@@ -113,7 +115,9 @@ Both commands use `scripts/build-shermes.ts`, which configures and builds
 `shermes` and `hermesc` in `.build/hermes-cmake/` inside this package. CMake
 and Ninja reuse existing build outputs and rebuild changed inputs. The root
 workspace build then runs the layout package build, which consumes `shermes`.
-`packages/bundler` uses `hermesc` to compile release bundles to bytecode.
+`packages/bundler` uses `hermesc` to compile application bytecode. For Release
+builds it also uses `shermes` to compile React and the renderer to C for Xcode
+or the Android NDK to build and link.
 
 Build tooling can depend on the `react-nitro-hermes` workspace package and import
 its paths without knowing where this package lives in the repository:

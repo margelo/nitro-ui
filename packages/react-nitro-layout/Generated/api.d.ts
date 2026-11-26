@@ -7,6 +7,7 @@ type Pointer<Record extends string, Const extends boolean> = {
 export type NLNodeRef = Pointer<"struct NLNode", false>;
 export type size_t = number;
 export type NLFlexDirection = 0 | 1 | 2 | 3;
+export type NLFlexWrap = 0 | 1 | 2;
 export type NLJustification = 0 | 1 | 2 | 3 | 4 | 5;
 export type NLAlignment = 0 | 1 | 2 | 3 | 4 | 5;
 export type NLPositionType = 0 | 1 | 2;
@@ -31,6 +32,9 @@ export interface API {
   NLSetFlexShrink(_node: NLNodeRef, _value: number): void;
   NLSetFlexBasis(_node: NLNodeRef, _points: number): void;
   NLSetFlexDirection(_node: NLNodeRef, _direction: NLFlexDirection): void;
+  NLSetFlexWrap(_node: NLNodeRef, _wrap: NLFlexWrap): void;
+  NLSetRowGap(_node: NLNodeRef, _points: number): void;
+  NLSetColumnGap(_node: NLNodeRef, _points: number): void;
   NLSetJustifyContent(_node: NLNodeRef, _justification: NLJustification): void;
   NLSetAlignItems(_node: NLNodeRef, _alignment: NLAlignment): void;
   NLSetAlignSelf(_node: NLNodeRef, _alignment: NLAlignment): void;
@@ -44,6 +48,9 @@ export interface API {
   readonly NLRow: 1;
   readonly NLRowReverse: 2;
   readonly NLColumnReverse: 3;
+  readonly NLNoWrap: 0;
+  readonly NLWrap: 1;
+  readonly NLWrapReverse: 2;
   readonly NLJustifyStart: 0;
   readonly NLJustifyCenter: 1;
   readonly NLJustifyEnd: 2;

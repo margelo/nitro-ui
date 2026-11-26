@@ -50,6 +50,24 @@ safe area reports zero. The controller's
 `addOnSafeAreaInsetsChangedListener(listener)` observes its root view. Call
 `remove()` on the returned subscription when it is no longer needed.
 
+## Light and dark mode
+
+`useColorScheme()` returns `'light'` or `'dark'`, following the system setting,
+and re-renders when it changes:
+
+```tsx
+function Card() {
+  const colorScheme = useColorScheme();
+  return <View style={{ background: colorScheme === 'dark' ? 0x1c1c1eff : 0xffffffff }} />;
+}
+```
+
+Outside components, `Appearance.getColorScheme()` returns the same value, and
+`Appearance.addOnColorSchemeChangedListener(listener)` observes changes. Call
+`remove()` on the returned subscription when it is no longer needed. On iOS,
+`getColorScheme()` throws when called before the app's first window is created,
+such as at the top level of a module.
+
 ## Splash screens
 
 The operating system displays the native launch screen before JavaScript starts.

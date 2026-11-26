@@ -7,11 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B8A55E013070000000000002 /* ReactNitroFramework.c in Sources */ = {isa = PBXBuildFile; fileRef = B8A55E023070000000000002 /* ReactNitroFramework.c */; settings = {COMPILER_FLAGS = "-w -fno-modules -DSTATIC_HERMES -DNDEBUG -fno-strict-aliasing -fno-strict-overflow -I\"$(SRCROOT)/../../packages/react-nitro-hermes/Generated/include\" -I\"$(SRCROOT)/../../packages/react-nitro-hermes/hermes/include\" -I\"$(SRCROOT)/../../packages/react-nitro-runtime/Sources/ReactNitroRuntimeCxx/include\""; }; };
 		B8A55E013070000000000001 /* ReactNitroImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B8A55E023070000000000001 /* ReactNitroImages.xcassets */; };
 		B85AAA02305B23CA002C8DF6 /* ReactNitroApp in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* ReactNitroApp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		B8A55E023070000000000002 /* ReactNitroFramework.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ReactNitroFramework.c; sourceTree = DERIVED_FILE_DIR; };
 		B8A55E023070000000000001 /* ReactNitroImages.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = ReactNitroImages.xcassets; sourceTree = DERIVED_FILE_DIR; };
 		B85AA9E8305B1D50002C8DF6 /* React Nitro Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "React Nitro Example.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -50,6 +52,7 @@
 		B85AA9DF305B1D50002C8DF6 = {
 			isa = PBXGroup;
 			children = (
+				B8A55E023070000000000002 /* ReactNitroFramework.c */,
 				B8A55E023070000000000001 /* ReactNitroImages.xcassets */,
 				B85AA9EA305B1D50002C8DF6 /* React Nitro Example */,
 				B85AA9E9305B1D50002C8DF6 /* Products */,
@@ -150,6 +153,7 @@
 			outputFileListPaths = (
 			);
 			outputPaths = (
+				"$(DERIVED_FILE_DIR)/ReactNitroFramework.c",
 				"$(DERIVED_FILE_DIR)/ReactNitroImages.xcassets",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -162,6 +166,7 @@
 		B85AA9E4305B1D50002C8DF6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
+				B8A55E013070000000000002 /* ReactNitroFramework.c in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
