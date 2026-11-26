@@ -48,10 +48,10 @@ export async function releaseNotes(version: string) {
     const summary = description.replace(/ \(#\d+\)$/, '')
     const shortSha = sha.slice(0, 7)
     const link = pr === null ? `[${shortSha}](${url}/commit/${sha})` : `[#${pr[1]}](${url}/pull/${pr[1]})`
-    let line = `- ${summary} (${link})`
+    let line = `  - ${summary} (${link})`
     if (detail) {
       const paragraph = detail.replace(/\s+/g, ' ')
-      line += `\n  ${paragraph}`
+      line += `\n    ${paragraph}`
     }
     const areas = grouped.get(section) ?? new Map<string, string[]>()
     const area = areaTitle(scope)
@@ -60,26 +60,26 @@ export async function releaseNotes(version: string) {
     areas.set(area, lines)
     grouped.set(section, areas)
   }
-  const paragraphs = []
+  const parts = []
   const path = join(import.meta.dir, 'release-notes', `${version}.md`)
   const context = Bun.file(path)
   const exists = await context.exists()
   if (exists) {
     const contents = await context.text()
-    paragraphs.push(contents.trim())
+    parts.push(contents.trim())
   }
   for (const section of sections) {
     const areas = grouped.get(section)
     if (areas === undefined) continue
-    paragraphs.push(`## ${section}`)
+    parts.push(`## ${section}`)
     const sortedAreas = [...areas].sort(([left], [right]) => left.localeCompare(right))
     for (const [area, lines] of sortedAreas) {
-      const list = lines.join('\n')
-      paragraphs.push(`**${area}**\n\n${list}`)
+      parts.push(`- **${area}**`, ...lines)
     }
   }
-  paragraphs.push(`[Full changelog](${url}/compare/${previous}...${tag})`)
-  const notes = paragraphs.join('\n\n')
+  if (parts.length > 0) parts.push('')
+  parts.push(`[Full changelog](${url}/compare/${previous}...${tag})`)
+  const notes = parts.join('\n')
   return { tag: tag, commit: commit, notes: notes }
 }
 
