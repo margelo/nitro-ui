@@ -6,12 +6,17 @@
 ///
 
 #include <ReactNitroNetworking/private/JRequestOptions.hpp>
+#include <ReactNitroNetworking/private/JRequestMethod.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroNetworking/private/JVariant_ArrayBuffer_String.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Map.hpp>
 #include <NitroModules/JSIConverter+JMap.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroModules/PropNameIDCache.hpp>
 #include <NitroModules/JSIHelpers.hpp>
 
@@ -19,11 +24,13 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::networking::JRequestOptions> JSIConverter<jni::local_ref<margelo::nitro::networking::JRequestOptions>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::networking::JRequestOptions::create(JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))));
+    return margelo::nitro::networking::JRequestOptions::create(JSIConverter<jni::local_ref<JOptional<margelo::nitro::networking::JRequestMethod>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::networking::JVariant_ArrayBuffer_String>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))), JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::networking::JRequestOptions>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::networking::JRequestOptions> value) {
     jsi::Object object(runtime);
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "method"), JSIConverter<jni::local_ref<JOptional<margelo::nitro::networking::JRequestMethod>>>::toJSI(runtime, value->getMethod()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "body"), JSIConverter<jni::local_ref<JOptional<margelo::nitro::networking::JVariant_ArrayBuffer_String>>>::toJSI(runtime, value->getBody()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "headers"), JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::toJSI(runtime, value->getHeaders()));
     return object;
   }
@@ -32,7 +39,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers")));
+    return JSIConverter<jni::local_ref<JOptional<margelo::nitro::networking::JRequestMethod>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::networking::JVariant_ArrayBuffer_String>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))) && JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers")));
   }
 
 } // namespace margelo::nitro

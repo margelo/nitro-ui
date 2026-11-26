@@ -10,14 +10,15 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
 import org.chromium.net.CronetException
+import org.chromium.net.UploadDataProviders
 import org.chromium.net.UrlRequest
 import org.chromium.net.UrlResponseInfo
 
 internal class FetchRequest(
   private val url: String,
-  private val headers: Map<String, String>?,
   private var result: Promise<HybridResponseSpec>?,
 ) : UrlRequest.Callback(), AutoCloseable {
+  private var restrictRedirects = false
   private val handler = createMainHandler()
   private val generation = RuntimeResources.generation
   private val terminal = AtomicBoolean(false)
@@ -27,20 +28,41 @@ internal class FetchRequest(
   @Volatile private var request: UrlRequest? = null
   @Volatile private var bytes: ResponseBytes? = null
 
-  init {
+  fun start(options: RequestOptions?) {
+    val method = options?.method ?: RequestMethod.GET
+    val body = options?.body
+    require(body == null || (method != RequestMethod.GET && method != RequestMethod.HEAD)) {
+      "GET and HEAD requests cannot have a body."
+    }
+    val headers = options?.headers.orEmpty()
+    val upload = when (body) {
+      is Variant_ArrayBuffer_String.First -> {
+        val buffer = body.value.getBuffer(false)
+        val snapshot = ByteArray(buffer.remaining())
+        buffer.get(snapshot)
+        snapshot
+      }
+      is Variant_ArrayBuffer_String.Second -> body.value.toByteArray(Charsets.UTF_8)
+      null -> null
+    }
+    val contentType = if (body is Variant_ArrayBuffer_String.Second) "text/plain;charset=UTF-8" else "application/octet-stream"
+    restrictRedirects = headers.isNotEmpty() || upload != null
     RuntimeResources.register(this)
-  }
-
-  fun start() {
     CronetTransport.start(
       { engine ->
         if (!terminal.get()) {
           val builder = engine.newUrlRequestBuilder(url, this, CronetTransport.directExecutor)
           builder.allowDirectExecutor()
-          if (headers != null) {
-            for ((name, value) in headers) {
-              builder.addHeader(name, value)
+          builder.setHttpMethod(method.stringValue)
+          for ((name, value) in headers) {
+            builder.addHeader(name, value)
+          }
+          if (upload != null) {
+            if (headers.keys.none { it.equals("Content-Type", ignoreCase = true) }) {
+              builder.addHeader("Content-Type", contentType)
             }
+            val provider = UploadDataProviders.create(upload)
+            builder.setUploadDataProvider(provider, CronetTransport.directExecutor)
           }
           val native = builder.build()
           request = native
@@ -57,11 +79,11 @@ internal class FetchRequest(
     info: UrlResponseInfo,
     newLocationUrl: String,
   ) {
-    if (!headers.isNullOrEmpty()) {
+    if (restrictRedirects) {
       val source = originOf(info.url)
       val destination = originOf(newLocationUrl)
       if (source == null || source != destination) {
-        fail(IOException("Requests with headers cannot follow cross-origin redirects."))
+        fail(IOException("Requests with headers or a body cannot follow cross-origin redirects."))
         request.cancel()
         return
       }

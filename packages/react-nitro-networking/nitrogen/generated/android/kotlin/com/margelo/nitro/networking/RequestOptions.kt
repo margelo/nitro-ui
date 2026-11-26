@@ -10,7 +10,7 @@ package com.margelo.nitro.networking
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
 import java.util.Objects
-
+import com.margelo.nitro.core.ArrayBuffer
 
 /**
  * Represents the JavaScript object/struct "RequestOptions".
@@ -20,16 +20,26 @@ import java.util.Objects
 data class RequestOptions(
   @DoNotStrip
   @Keep
+  val method: RequestMethod?,
+  @DoNotStrip
+  @Keep
+  val body: Variant_ArrayBuffer_String?,
+  @DoNotStrip
+  @Keep
   val headers: Map<String, String>?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RequestOptions) return false
-    return Objects.deepEquals(this.headers, other.headers)
+    return Objects.deepEquals(this.method, other.method)
+      && Objects.deepEquals(this.body, other.body)
+      && Objects.deepEquals(this.headers, other.headers)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
+      method,
+      body,
       headers
     ).contentDeepHashCode()
   }
@@ -42,8 +52,8 @@ data class RequestOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(headers: Map<String, String>?): RequestOptions {
-      return RequestOptions(headers)
+    private fun fromCpp(method: RequestMethod?, body: Variant_ArrayBuffer_String?, headers: Map<String, String>?): RequestOptions {
+      return RequestOptions(method, body, headers)
     }
   }
 }

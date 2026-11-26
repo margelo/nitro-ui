@@ -13,11 +13,13 @@ namespace margelo::nitro {
 
   ::ReactNitroNetworking::RequestOptions JSIConverter<::ReactNitroNetworking::RequestOptions>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::ReactNitroNetworking::RequestOptions::init_cxx(JSIConverter<swift::Optional<::ReactNitroNetworking::Record_swift__String_swift__String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))));
+    return ::ReactNitroNetworking::RequestOptions::init_cxx(JSIConverter<swift::Optional<::ReactNitroNetworking::RequestMethod>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))), JSIConverter<swift::Optional<::ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))), JSIConverter<swift::Optional<::ReactNitroNetworking::Record_swift__String_swift__String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))));
   }
 
   jsi::Value JSIConverter<::ReactNitroNetworking::RequestOptions>::toJSI(jsi::Runtime& runtime, const ::ReactNitroNetworking::RequestOptions& value) {
     jsi::Object object(runtime);
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "method"), JSIConverter<swift::Optional<::ReactNitroNetworking::RequestMethod>>::toJSI(runtime, value.getMethod_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "body"), JSIConverter<swift::Optional<::ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>>::toJSI(runtime, value.getBody_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "headers"), JSIConverter<swift::Optional<::ReactNitroNetworking::Record_swift__String_swift__String>>::toJSI(runtime, value.getHeaders_cxx()));
     return object;
   }
@@ -26,7 +28,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<::ReactNitroNetworking::Record_swift__String_swift__String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers")));
+    return JSIConverter<swift::Optional<::ReactNitroNetworking::RequestMethod>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "method"))) && JSIConverter<swift::Optional<::ReactNitroNetworking::Variant_ArrayBuffer_String_cxx>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "body"))) && JSIConverter<swift::Optional<::ReactNitroNetworking::Record_swift__String_swift__String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers")));
   }
 
 } // namespace margelo::nitro

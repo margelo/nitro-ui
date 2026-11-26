@@ -20,10 +20,24 @@ const response = await Networking.fetch('https://example.com/api/items', {
 })
 ```
 
-The runtime's global `fetch` accepts the same options. Requests keep the supplied
-headers on same-origin redirects and reject redirects to a different origin so
-credentials and other caller-supplied headers stay within the original origin.
-Requests with omitted or empty headers follow the platform's redirect behavior.
+Pass a method and a UTF-8 string or an `ArrayBuffer` to send a request body:
+
+```ts
+const body = JSON.stringify({ text: 'Hello' })
+const response = await Networking.fetch('https://example.com/api/items', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: body,
+})
+```
+
+The method defaults to GET. GET and HEAD reject a body. Without an explicit
+Content-Type, text uses `text/plain;charset=UTF-8` and bytes use
+`application/octet-stream`.
+
+The runtime's global `fetch` accepts the same options. Requests with headers
+or a body reject cross-origin redirects. Other requests follow the platform's
+redirect behavior.
 
 ## WebSockets
 

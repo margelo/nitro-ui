@@ -3,7 +3,13 @@ import type { Response } from './Response.nitro'
 
 export * from '#nitro/Networking'
 
+export type RequestMethod = 'GET' | 'HEAD' | 'POST' | 'PUT' | 'PATCH' | 'DELETE' | 'OPTIONS'
+
 export interface RequestOptions {
+  /** HTTP method. Defaults to GET. */
+  method?: RequestMethod
+  /** UTF-8 text or raw bytes. GET and HEAD do not accept a body. */
+  body?: string | ArrayBuffer
   /** Additional request headers. A request with headers rejects cross-origin redirects. */
   headers?: Record<string, string>
 }

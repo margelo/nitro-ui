@@ -10,8 +10,8 @@ class HybridNetworking : HybridNetworkingSpec() {
     override fun fetch(url: String, options: RequestOptions?): Promise<HybridResponseSpec> {
       val result = Promise<HybridResponseSpec>()
       try {
-        val operation = FetchRequest(url, options?.headers, result)
-        operation.start()
+        val operation = FetchRequest(url, result)
+        operation.start(options)
       } catch (error: Throwable) {
         result.reject(error)
       }

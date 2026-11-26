@@ -13,25 +13,27 @@ namespace ReactNitroNetworking { class HybridNetworkingSpec_cxx; }
 namespace ReactNitroNetworking { class HybridResponseSpec_cxx; }
 #include <NitroModules/Promise.hpp>
 namespace swift { class String; }
-// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
-namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
+// Forward declaration of `RequestMethod` to properly resolve imports.
+namespace ReactNitroNetworking { class RequestMethod; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Optional; }
 #endif
+#include <NitroModules/ArrayBuffer.hpp>
+// Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
+namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
+namespace ReactNitroNetworking { class Record_swift__String_swift__String; }
 // Forward declaration of `RequestOptions` to properly resolve imports.
 namespace ReactNitroNetworking { class RequestOptions; }
 #include <NitroModules/Result.hpp>
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
-#include <NitroModules/ArrayBuffer.hpp>
 namespace NitroModules { class AnyJSON; }
 // Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroNetworking { class ListenerSubscription; }
-// Forward declaration of `Variant_ArrayBuffer_String_cxx` to properly resolve imports.
-namespace ReactNitroNetworking { class Variant_ArrayBuffer_String_cxx; }
 #include <exception>
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridNetworkingSpecSwift` to properly resolve imports.

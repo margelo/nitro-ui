@@ -9,12 +9,17 @@
 
 #include <fbjni/fbjni.h>
 #include <NitroModules/JSIConverter.hpp>
+#include <ReactNitroNetworking/private/JRequestMethod.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroNetworking/private/JVariant_ArrayBuffer_String.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JNIConverter+ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Map.hpp>
 #include <NitroModules/JSIConverter+JMap.hpp>
-#include <NitroModules/JNIConverter+Optional.hpp>
-#include <NitroModules/JSIConverter+JOptional.hpp>
 
 namespace margelo::nitro::networking {
 
@@ -24,10 +29,20 @@ namespace margelo::nitro::networking {
   struct JRequestOptions final : public jni::JavaClass<JRequestOptions> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/networking/RequestOptions;";
 
-    static jni::local_ref<JRequestOptions> create(jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers) {
+    static jni::local_ref<JRequestOptions> create(jni::alias_ref<JOptional<JRequestMethod>> method, jni::alias_ref<JOptional<JVariant_ArrayBuffer_String>> body, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JRequestOptions(jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>)>("fromCpp");
-      return create(clazz, headers);
+      static const auto create = clazz->getStaticMethod<JRequestOptions(jni::alias_ref<JOptional<JRequestMethod>>, jni::alias_ref<JOptional<JVariant_ArrayBuffer_String>>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>)>("fromCpp");
+      return create(clazz, method, body, headers);
+    }
+
+    jni::local_ref<JOptional<JRequestMethod>> getMethod() const {
+      static const auto field = javaClassStatic()->getField<JOptional<JRequestMethod>>("method");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<JVariant_ArrayBuffer_String>> getBody() const {
+      static const auto field = javaClassStatic()->getField<JOptional<JVariant_ArrayBuffer_String>>("body");
+      return getFieldValue(field);
     }
 
     jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> getHeaders() const {

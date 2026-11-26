@@ -1,12 +1,12 @@
 internal import Foundation
 
 final class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
-  private let headers: [String: String]?
+  private let originalRequest: URLRequest
   private(set) var redirected = false
   private(set) var blockedRedirect = false
 
-  init(headers: [String: String]?) {
-    self.headers = headers
+  init(request: URLRequest) {
+    originalRequest = request
   }
 
   func urlSession(
@@ -17,7 +17,8 @@ final class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
     completionHandler: @escaping (URLRequest?) -> Void
   ) {
     var redirectRequest = request
-    if let headers, !headers.isEmpty {
+    let headers = originalRequest.allHTTPHeaderFields ?? [:]
+    if !headers.isEmpty || originalRequest.httpBody != nil {
       let source = Origin(url: response.url)
       let destination = Origin(url: request.url)
       if source == nil || source != destination {
@@ -26,7 +27,14 @@ final class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
         return
       }
       // URLSession can remove Authorization before delivering the redirect request.
+      let keepsMethod = request.httpMethod == originalRequest.httpMethod
+      if keepsMethod && (response.statusCode == 307 || response.statusCode == 308) {
+        redirectRequest.httpBody = originalRequest.httpBody
+      }
       for (name, value) in headers {
+        if !keepsMethod && ["content-type", "content-length", "content-encoding", "content-language", "content-location"].contains(name.lowercased()) {
+          continue
+        }
         redirectRequest.setValue(value, forHTTPHeaderField: name)
       }
     }
