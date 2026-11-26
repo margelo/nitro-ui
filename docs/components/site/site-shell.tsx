@@ -45,6 +45,8 @@ function SiteFooter() {
           <Link className={styles.brand} href="/" aria-label="React Nitro home">
             <Logo />
           </Link>
+          {/* The year the site was built, so it moves forward with every deploy. */}
+          <p className={styles.fine}>© {new Date().getFullYear()} Margelo &amp; Callstack</p>
         </div>
         <FooterColumn title="Docs">
           <Link href="/docs">Introduction</Link>
