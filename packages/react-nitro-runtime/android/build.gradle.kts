@@ -3,6 +3,7 @@ import groovy.json.JsonSlurper
 plugins {
   id("com.android.library")
   id("org.jetbrains.kotlin.android")
+  id("com.margelo.reactnitro")
 }
 
 val configPath = extra["reactNitroConfigDirectory"] ?: error("Missing reactNitroConfigDirectory.")

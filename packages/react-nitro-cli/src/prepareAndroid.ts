@@ -60,9 +60,11 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const initializerSource = initializerLines.join('\n')
   const initializerPath = join(directory, 'kotlin/ReactNitroActivityInitializers.kt')
   await writeChanged(initializerPath, `${initializerSource}\n`)
+  const bundlerDirectory = packageDirectory('react-nitro-bundler', frameworkDirectory)
   const metadata = {
     projectRoot: root,
     cliDirectory: frameworkDirectory,
+    bundlerDirectory: bundlerDirectory,
     bun: process.execPath,
     nitroVersion: manifest.version,
     packages: packages,

@@ -108,7 +108,7 @@ bun run typecheck
 bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. In iOS Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. Application components load from `main.hbc`. Android Release builds include the framework and application code in the bytecode bundle.
+Debug builds bundle JavaScript source. In Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. On Android, Gradle packages the native framework for each target ABI. Application components load from Hermes bytecode.
 
 Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
 

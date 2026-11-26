@@ -37,7 +37,7 @@ cd 'apps/React Nitro Example/android'
 
 The host requires JDK 17, SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun.
 It builds the pinned Hermes and Yoga sources and uses Android's native view
-system. Release builds compile production JavaScript to Hermes bytecode.
+system. Release builds link the React framework into the runtime and compile app code to Hermes bytecode.
 See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
 
 ## Standalone apps
@@ -50,7 +50,7 @@ bun run start
 
 The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
 
-iOS Release builds compile React and the renderer to native code with Static Hermes. Application components load from Hermes bytecode.
+Release builds compile React and the renderer to native code with Static Hermes. Application components load from Hermes bytecode.
 
 ## Alpha releases
 
