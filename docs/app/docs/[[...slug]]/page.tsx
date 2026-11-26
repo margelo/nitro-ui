@@ -1,5 +1,6 @@
 import { docsOgImageUrl } from '@/components/og/docs-og'
 import { siteDescription, socialMetadata } from '@/components/site/site-config'
+import { DocsStructuredData } from '@/components/site/structured-data'
 import { source } from '@/source'
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layouts/docs/page'
 import mdxComponents from 'fumadocs-ui/mdx'
@@ -42,6 +43,7 @@ export default async function Page(props: Props) {
   const Content = data.body
   return (
     <DocsPage toc={data.toc}>
+      <DocsStructuredData slugs={page.slugs} />
       <DocsTitle>{data.title}</DocsTitle>
       <DocsDescription>{data.description}</DocsDescription>
       <DocsBody>
