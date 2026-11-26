@@ -156,7 +156,7 @@ function Closing() {
           <h2>Start building</h2>
           <div className={styles.actions}>
             <CopyCommand command={createCommand} />
-            <Link className={`${styles.btn} ${styles.outline}`} href="/docs">
+            <Link className={`${styles.btn} ${styles.outline} ${styles.borderless}`} href="/docs">
               <Drift />
               Read the docs
             </Link>

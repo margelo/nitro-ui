@@ -60,7 +60,7 @@ export function Hero({ art, heroStyle, centered = false, headingLevel, artPlacem
           </p>
           <div className={styles.actions}>
             <CopyCommand command={createCommand} />
-            <Link className={`${styles.btn} ${styles.outline}`} href="/docs">
+            <Link className={`${styles.btn} ${styles.outline} ${styles.borderless}`} href="/docs">
               <Drift />
               Read the docs
             </Link>

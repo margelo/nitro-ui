@@ -222,6 +222,10 @@
   color: var(--fg);
   border-color: var(--rule);
 }
+/* An outline button without its rule, like Read the docs next to the command. */
+.outline.borderless {
+  border-color: transparent;
+}
 .ghost {
   background: transparent;
   color: var(--muted);
