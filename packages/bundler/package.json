@@ -9,7 +9,7 @@
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "react-nitro-runtime": "workspace:*",
-    "rolldown": "1.2.9",
+    "rolldown": "1.2.10",
     "react-refresh": "^0.19.0",
     "react-nitro-dev": "workspace:*",
     "shiki": "^4.4.3"
