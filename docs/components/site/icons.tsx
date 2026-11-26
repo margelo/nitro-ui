@@ -56,13 +56,15 @@ export function GitHubIcon() {
   )
 }
 
-/** The Why cells' icons from Nucleo UI's 12px fill set: braces for TypeScript, JSX tags for React and a sparkling file for skills. */
+/** The Why cells' icons from Nucleo UI's 12px fill set, at their designed size: braces for TypeScript, JSX tags for React and a sparkling file for skills. */
 export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }) {
+  // Inline, so the size wins over the cell's 24px icon rule.
+  const size = { width: 12, height: 12 }
   if (name === 'typescript') {
-    return <IconBracketsCurlyFill12 aria-hidden />
+    return <IconBracketsCurlyFill12 aria-hidden style={size} />
   }
   if (name === 'react') {
-    return <IconCodeFill12 aria-hidden />
+    return <IconCodeFill12 aria-hidden style={size} />
   }
-  return <IconFileSparkleFill12 aria-hidden />
+  return <IconFileSparkleFill12 aria-hidden style={size} />
 }
