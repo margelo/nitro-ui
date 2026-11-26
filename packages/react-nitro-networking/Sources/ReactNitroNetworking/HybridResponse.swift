@@ -7,6 +7,7 @@
 
 internal import NitroModules
 internal import Foundation
+internal import os
 
 final class HybridResponse: HybridResponseSpec {
   private let bytes: URLSession.AsyncBytes
@@ -27,31 +28,39 @@ final class HybridResponse: HybridResponseSpec {
   var url: String { response.url?.absoluteString ?? "" }
   let redirected: Bool
   var type: ResponseType { .basic }
-  private(set) var bodyUsed = false
-  
-  private lazy var materializedData = Task<Data, Error> { [bytes, response] in
-    var data = Data()
+  private let bodyTask = OSAllocatedUnfairLock<Task<Data, Error>?>(initialState: nil)
 
-    let expected = response.expectedContentLength
-    if expected > 0 {
-      // Cap initial reservation size at 8MB to not explode memory
-      let reservation = Int(min(expected, 8 * 1024 * 1024))
-      data.reserveCapacity(reservation)
-    }
-
-    for try await byte in bytes {
-      data.append(byte)
-    }
-    return data
+  var bodyUsed: Bool {
+    bodyTask.withLock { $0 != nil }
   }
-  private var data: Data {
-    get async throws {
-      bodyUsed = true
-      let data = try await materializedData.value
+
+  private func makeBodyTask() -> Task<Data, Error> {
+    Task { [bytes, response] in
+      var data = Data()
+      let expected = response.expectedContentLength
+      if expected > 0 {
+        let reservation = Int(min(expected, 8 * 1024 * 1024))
+        data.reserveCapacity(reservation)
+      }
+      for try await byte in bytes {
+        data.append(byte)
+      }
       return data
     }
   }
-  
+
+  private var data: Data {
+    get async throws {
+      let task = bodyTask.withLock { existing in
+        if let existing { return existing }
+        let created = makeBodyTask()
+        existing = created
+        return created
+      }
+      return try await task.value
+    }
+  }
+
   init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) throws {
     self.bytes = bytes
     self.response = response
