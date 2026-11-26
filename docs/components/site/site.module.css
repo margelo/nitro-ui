@@ -596,6 +596,12 @@
   color: var(--muted);
   font-size: 14.5px;
 }
+.lesson svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
 
 /* ---------- Closing ---------- */
 .closing .col {

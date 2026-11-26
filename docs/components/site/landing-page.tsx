@@ -5,7 +5,7 @@ import { Drift } from './drift'
 import { createCommand, Hero } from './hero'
 import { cheetahLinesCopyTop, cheetahLinesLow, cheetahLinesPlacement, cheetahLinesSlowVideo } from './hero-art'
 import { OneFrame } from './how-it-works'
-import { ArrowIcon } from './icons'
+import { ArrowIcon, ReasonIcon } from './icons'
 import styles from './site.module.css'
 
 const closingArt: DitherArt = { src: '/art/hero.jpg', top: 0.55, levels: [0.1, 0.85], gamma: 0.8 }
@@ -32,18 +32,21 @@ export function LandingPage() {
 function Why() {
   const reasons = [
     {
+      icon: 'typescript',
       title: 'TypeScript all the way',
       detail: 'The language coding agents write best, from your screens down to native module specs.',
     },
     {
+      icon: 'react',
       title: 'It is React',
       detail: 'Components, hooks and state work the way people and agents already know them.',
     },
     {
+      icon: 'skills',
       title: 'Skills in every app',
       detail: 'New apps ship agent skills that point to the SDK docs, so even small, fast models get it right.',
     },
-  ]
+  ] satisfies { icon: Parameters<typeof ReasonIcon>[0]['name']; title: string; detail: string }[]
   return (
     <section className={styles.band} id="why">
       <div className={`${styles.col} ${styles.sectionTop}`}>
@@ -53,6 +56,7 @@ function Why() {
         <div className={`${styles.ruled} ${styles.three}`}>
           {reasons.map((reason) => (
             <div key={reason.title} className={styles.lesson}>
+              <ReasonIcon name={reason.icon} />
               <h3>{reason.title}</h3>
               <p>{reason.detail}</p>
             </div>
