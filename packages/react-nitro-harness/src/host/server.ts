@@ -10,6 +10,7 @@ import type { TestFile } from './findTestFiles'
 const errorSchema = z.object({ message: z.string(), stack: z.string() })
 const appMessageSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('hello'), platform: z.string() }),
+  z.object({ type: z.literal('collected'), paths: z.array(z.array(z.string())) }),
   z.object({ type: z.literal('test-start'), path: z.array(z.string()), timeout: z.number() }),
   z.object({
     type: z.literal('test-result'),

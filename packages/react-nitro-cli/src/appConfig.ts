@@ -17,6 +17,13 @@ export const appConfigSchema = z.object({
     debugVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('debug'),
     releaseVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('release'),
   }).prefault({}),
+  harness: z.object({
+    /** Host processes that tests reach at `http://localhost:<port>`, such as a local HTTP test server. */
+    servers: z.array(z.object({
+      command: z.array(z.string().min(1)).min(1),
+      port: z.number().int().min(1).max(65535),
+    })).default([]),
+  }).prefault({}),
 })
 
 export type AppConfig = z.infer<typeof appConfigSchema>

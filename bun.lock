@@ -17,14 +17,18 @@
       "dependencies": {
         "react": "^19.3.0",
         "react-nitro-core": "workspace:*",
+        "react-nitro-mmkv": "workspace:*",
         "react-nitro-navigation": "workspace:*",
+        "react-nitro-networking": "workspace:*",
         "react-nitro-renderer": "workspace:*",
         "react-nitro-runtime": "workspace:*",
       },
       "devDependencies": {
+        "@types/bun": "^1.4.2",
         "@types/react": "^19.3.0",
         "react-nitro-bundler": "workspace:*",
         "react-nitro-cli": "workspace:*",
+        "react-nitro-harness": "workspace:*",
         "react-nitro-layout-yoga": "workspace:*",
       },
     },

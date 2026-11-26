@@ -2,7 +2,7 @@ import {Networking, RequestMethod, type RequestBody, type RequestOptions, type R
 import {abortReason, fetchCancellation, type FetchAbortSignal, type FetchCancellationGroup} from './AbortController'
 import {Headers, requestHeaderFields, type HeadersInit} from './Headers'
 
-type FetchMethod = NonNullable<RequestOptions['method']> | Lowercase<keyof typeof RequestMethod>
+type FetchMethod = NonNullable<RequestOptions['method']> | keyof typeof RequestMethod | Lowercase<keyof typeof RequestMethod>
 
 export interface FetchOptions {
   signal?: FetchAbortSignal | null

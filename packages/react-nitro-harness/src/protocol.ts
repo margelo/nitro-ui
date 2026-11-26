@@ -23,6 +23,9 @@ export type HostMessage = RunMessage | ReloadMessage
 /** Sent once the runtime has connected and can run a file. */
 export type HelloMessage = { type: 'hello'; platform: string }
 
+/** Lists every test in the file once it has loaded, so the host can report tests a crash kept from running. */
+export type CollectedMessage = { type: 'collected'; paths: string[][] }
+
 /** A test started. The host waits up to its timeout before treating the app as stuck. */
 export type TestStartMessage = { type: 'test-start'; path: string[]; timeout: number }
 
@@ -39,4 +42,4 @@ export type ConsoleMessage = { type: 'console'; level: 'log' | 'info' | 'debug' 
 /** Ends a file. `errors` holds failures outside tests, such as import errors and `afterAll` hooks. */
 export type FileDoneMessage = { type: 'file-done'; errors: SerializedError[] }
 
-export type AppMessage = HelloMessage | TestStartMessage | TestResultMessage | ConsoleMessage | FileDoneMessage
+export type AppMessage = HelloMessage | CollectedMessage | TestStartMessage | TestResultMessage | ConsoleMessage | FileDoneMessage

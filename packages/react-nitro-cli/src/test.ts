@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { runHarness } from 'react-nitro-harness/host'
+import { runHarness, type RunSummary } from 'react-nitro-harness/host'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
 import { buildAndroidApp, deviceOutput, findAdb, launcherActivity } from './buildAndroid'
@@ -71,6 +71,46 @@ async function installAndroidApp(adb: string, device: string, apk: string, appli
   await quiet([adb, '-s', device, 'install', '-r', apk], root)
 }
 
+type TestServer = { command: string[]; port: number }
+
+async function isListening(port: number) {
+  try {
+    const socket = await Bun.connect({ hostname: '127.0.0.1', port: port, socket: { data() {} } })
+    socket.end()
+    return true
+  } catch {
+    return false
+  }
+}
+
+// Starts the app's test servers, or reuses one that already listens on its port, and waits until each accepts connections.
+async function startTestServers(servers: TestServer[], root: string) {
+  const processes: Bun.Subprocess[] = []
+  const stop = () => {
+    for (const child of processes) child.kill()
+  }
+  try {
+    for (const server of servers) {
+      if (await isListening(server.port)) {
+        console.log(`Using the server already listening on port ${server.port}.`)
+        continue
+      }
+      const child = Bun.spawn(server.command, { cwd: root, stdin: 'ignore', stdout: 'ignore', stderr: 'inherit' })
+      processes.push(child)
+      const deadline = Date.now() + 30_000
+      while (await isListening(server.port) === false) {
+        if (child.exitCode !== null) throw new Error(`${server.command.join(' ')} exited with status ${child.exitCode} before listening on port ${server.port}.`)
+        if (Date.now() > deadline) throw new Error(`${server.command.join(' ')} did not listen on port ${server.port} within 30 s.`)
+        await Bun.sleep(100)
+      }
+    }
+  } catch (error) {
+    stop()
+    throw error
+  }
+  return stop
+}
+
 /** Builds the Debug app, installs it, and runs `*.harness.ts(x)` files inside it. */
 export async function test(options: {
   root: string
@@ -105,23 +145,31 @@ export async function test(options: {
     await installAndroidApp(adb, device, app.apk, app.applicationId, root)
     const component = await launcherActivity(adb, device, app.applicationId, root)
     launch = async (serverURL, port) => {
-      // The app reaches the server at localhost through the forwarded port.
-      await quiet([adb, '-s', device, 'reverse', `tcp:${port}`, `tcp:${port}`], root)
+      // The app reaches the harness and test servers at localhost through forwarded ports.
+      for (const forwarded of [port, ...config.harness.servers.map((server) => server.port)]) {
+        await quiet([adb, '-s', device, 'reverse', `tcp:${forwarded}`, `tcp:${forwarded}`], root)
+      }
       // -S stops a running instance first, so each launch starts a fresh process.
       await quiet([adb, '-s', device, 'shell', 'am', 'start', '-S', '-W', '-n', component, '--es', 'ReactNitroDevServerURL', serverURL], root)
     }
   }
 
-  const summary = await runHarness({
-    root: root,
-    entry: resolve(root, config.entry),
-    platform: platform,
-    patterns: patterns,
-    ignored: ignored,
-    testNamePattern: options.testNamePattern,
-    testTimeout: testTimeout,
-    launchTimeout: launchTimeout,
-    launch: launch,
-  })
+  const stopServers = await startTestServers(config.harness.servers, root)
+  let summary: RunSummary
+  try {
+    summary = await runHarness({
+      root: root,
+      entry: resolve(root, config.entry),
+      platform: platform,
+      patterns: patterns,
+      ignored: ignored,
+      testNamePattern: options.testNamePattern,
+      testTimeout: testTimeout,
+      launchTimeout: launchTimeout,
+      launch: launch,
+    })
+  } finally {
+    stopServers()
+  }
   if (summary.files.failed > 0) process.exitCode = 1
 }

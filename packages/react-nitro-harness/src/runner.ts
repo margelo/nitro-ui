@@ -4,7 +4,7 @@ import { Platform } from 'react-nitro-core'
 import { DevBundles, DevLoadingView } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'
 import { Application, renderRoot, ViewController, Window } from 'react-nitro-renderer'
-import { finishCollection, resetCollection } from './collect'
+import { finishCollection, listTests, resetCollection } from './collect'
 import { execute, serializeError } from './execute'
 import { formatArguments } from './format'
 import { restoreAllMocks } from './mock'
@@ -76,6 +76,7 @@ export function startHarness(files: Record<string, TestFileLoader>): void {
       return
     }
     finishCollection()
+    await send({ type: 'collected', paths: listTests(root) })
     const errors = await execute(root, {
       testNamePattern: message.testNamePattern === null ? undefined : new RegExp(message.testNamePattern),
       testTimeout: message.testTimeout,

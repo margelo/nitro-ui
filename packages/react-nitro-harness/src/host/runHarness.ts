@@ -82,12 +82,15 @@ async function runFile({ connection, logs }: Connected, file: TestFile, options:
   const start = performance.now()
   const idleTimeout = options.testTimeout + watchdogMargin
   let currentTest: string[] | undefined
+  let collected: string[][] = []
   let testStart = start
   let watchdog = idleTimeout
   connection.send({ type: 'run', file: file.id, testNamePattern: options.testNamePattern ?? null, testTimeout: options.testTimeout })
   for (;;) {
     const message = await connection.next(watchdog)
-    if (message.type === 'test-start') {
+    if (message.type === 'collected') {
+      collected = message.paths
+    } else if (message.type === 'test-start') {
       currentTest = message.path
       testStart = performance.now()
       watchdog = message.timeout + watchdogMargin
@@ -105,10 +108,16 @@ async function runFile({ connection, logs }: Connected, file: TestFile, options:
       const reason = message.type === 'closed'
         ? `The app disconnected${during}. It may have crashed; check the device log.`
         : `The app stopped responding${during} for ${seconds(watchdog)}.`
-      const error = { message: reason, stack: reason }
+      // Tests after the one that stopped the app never ran, so list them instead of dropping them.
+      const reported = new Set(report.results.map((result) => JSON.stringify(result.path)))
+      if (currentTest !== undefined) reported.add(JSON.stringify(currentTest))
+      const notRun = collected.filter((path) => reported.has(JSON.stringify(path)) === false)
+      const suffix = notRun.length === 0 ? '' : ` ${notRun.length} later test${notRun.length === 1 ? '' : 's'} did not run.`
+      const error = { message: reason + suffix, stack: reason + suffix }
       // The test that was running fails; a crash between tests fails the file.
       if (currentTest === undefined) report.errors.push(error)
       else report.results.push({ type: 'test-result', path: currentTest, status: 'failed', duration: performance.now() - testStart, errors: [error] })
+      for (const path of notRun) report.results.push({ type: 'test-result', path: path, status: 'skipped', duration: 0, errors: [] })
       report.crashed = true
       break
     }

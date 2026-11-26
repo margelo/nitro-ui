@@ -40,6 +40,14 @@ export function resetCollection(): SuiteNode {
   return root
 }
 
+/** Returns the full name path of every test under a suite, in order. */
+export function listTests(suite: SuiteNode, path: string[] = []): string[][] {
+  return suite.children.flatMap((child) => {
+    const childPath = [...path, child.name]
+    return child.kind === 'suite' ? listTests(child, childPath) : [childPath]
+  })
+}
+
 /** Rejects new tests and hooks once the file's tests have started. */
 export function finishCollection(): void {
   running = true

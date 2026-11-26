@@ -3,20 +3,26 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "android": "react-nitro android"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test-server",
+    "android": "react-nitro android",
+    "test:ios": "react-nitro test --platform ios",
+    "test:android": "react-nitro test --platform android"
   },
   "dependencies": {
     "react": "^19.3.0",
     "react-nitro-core": "workspace:*",
+    "react-nitro-mmkv": "workspace:*",
     "react-nitro-navigation": "workspace:*",
+    "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "react-nitro-runtime": "workspace:*"
   },
   "devDependencies": {
+    "@types/bun": "^1.4.2",
     "@types/react": "^19.3.0",
     "react-nitro-bundler": "workspace:*",
     "react-nitro-cli": "workspace:*",
+    "react-nitro-harness": "workspace:*",
     "react-nitro-layout-yoga": "workspace:*"
   }
 }

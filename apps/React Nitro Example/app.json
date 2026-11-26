@@ -3,5 +3,13 @@
   "ios": {
     "project": "React Nitro Example.xcodeproj",
     "scheme": "React Nitro Example"
+  },
+  "harness": {
+    "servers": [
+      {
+        "command": ["bun", "test-server/server.ts"],
+        "port": 9876
+      }
+    ]
   }
 }

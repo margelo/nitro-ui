@@ -50,6 +50,20 @@ The command builds the Debug app, installs it, and launches it with the harness 
 
 The command exits with status 1 when a test or file fails.
 
+### Test servers
+
+Tests that need a host server, such as a local HTTP server for networking tests, can list it in `app.json`. The command starts each server before the run, waits until its port accepts connections, and stops it afterwards. A server that already listens on the port is reused. On Android, the port is forwarded with `adb reverse`, so tests on every platform reach it at `http://127.0.0.1:<port>`.
+
+```json
+{
+  "harness": {
+    "servers": [{ "command": ["bun", "test-server/server.ts"], "port": 9876 }]
+  }
+}
+```
+
+The example app's `__tests__` folder uses this for its networking tests.
+
 ## How it works
 
 1. The host bundles every matching test file into one script, with the harness runner as its entry.

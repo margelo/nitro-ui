@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["react-nitro-bundler/client", "react-nitro-runtime"]
   },
-  "include": ["src"]
+  "include": ["src", "__tests__"]
 }
