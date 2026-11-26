@@ -118,7 +118,7 @@ private constructor(
     screens.remove(child)
     screens.add(child)
     child.nativeState.parentReference = this
-    child.onHeaderChanged = ::updateMenu
+    child.onOptionsChanged = ::updateMenu
     child.onTabBarItemChanged = ::updateMenu
     updateMenu()
     updateScreens()
@@ -134,7 +134,7 @@ private constructor(
     val index = screens.indexOf(beforeChild)
     screens.add(index, child)
     child.nativeState.parentReference = this
-    child.onHeaderChanged = ::updateMenu
+    child.onOptionsChanged = ::updateMenu
     child.onTabBarItemChanged = ::updateMenu
     updateMenu()
     updateScreens()
@@ -146,7 +146,7 @@ private constructor(
     }
     screens.remove(child)
     child.nativeState.parentReference = null
-    child.onHeaderChanged = null
+    child.onOptionsChanged = null
     child.onTabBarItemChanged = null
     updateMenu()
     updateScreens()
