@@ -750,3 +750,34 @@
   font-weight: 400;
   letter-spacing: -0.02em;
 }
+
+/* ---------- Newsletter banners (playground) ---------- */
+.banners {
+  max-width: var(--col);
+  margin-inline: auto;
+  padding: 48px max(24px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.bannerCard {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bannerCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 6px;
+}
+.bannerCaption button {
+  margin-left: auto;
+}
+.bannerCanvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}
