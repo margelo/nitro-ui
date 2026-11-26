@@ -1,3 +1,5 @@
+import URL from 'core-js-pure/actual/url'
+import URLSearchParams from 'core-js-pure/actual/url-search-params'
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
 import { Networking } from 'react-nitro-networking'
 import type {} from './globals'
@@ -39,6 +41,9 @@ globalThis.setInterval = (callback, ms) => {
 globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
+
+globalThis.URL = URL
+globalThis.URLSearchParams = URLSearchParams
 
 globalThis.fetch = (url, options) => Networking.fetch(url, options)
 

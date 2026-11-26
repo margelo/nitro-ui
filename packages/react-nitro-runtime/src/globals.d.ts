@@ -1,3 +1,5 @@
+/// <reference path="./url.d.ts" />
+
 import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
 import type { Networking } from 'react-nitro-networking'
 
