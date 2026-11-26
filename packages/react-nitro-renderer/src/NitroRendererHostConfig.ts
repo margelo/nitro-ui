@@ -238,6 +238,9 @@ export function createNitroRenderer(rootView: View) {
     },
     startSuspendingCommit() {},
     suspendInstance() {},
+    suspendOnActiveViewTransition() {
+      // Nitro doesn't track active view transitions yet, so the commit can proceed immediately.
+    },
     waitForCommitToBeReady() {
       return null;
     },
