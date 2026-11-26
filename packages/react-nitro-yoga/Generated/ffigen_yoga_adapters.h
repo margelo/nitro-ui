@@ -50,3 +50,11 @@ static inline void  ffigen_yoga_YGNodeStyleSetPositionType(YGNodeRef _node, int3
 static inline void  ffigen_yoga_YGNodeStyleSetPosition(YGNodeRef _node, int32_t _edge, float _position) {
   YGNodeStyleSetPosition((YGNodeRef)_node, (YGEdge)_edge, (float)_position);
 }
+
+static inline void  ffigen_yoga_YGNodeStyleSetFlexWrap(YGNodeRef _node, int32_t _flexWrap) {
+  YGNodeStyleSetFlexWrap((YGNodeRef)_node, (YGWrap)_flexWrap);
+}
+
+static inline void  ffigen_yoga_YGNodeStyleSetGap(YGNodeRef _node, int32_t _gutter, float _gapLength) {
+  YGNodeStyleSetGap((YGNodeRef)_node, (YGGutter)_gutter, (float)_gapLength);
+}
