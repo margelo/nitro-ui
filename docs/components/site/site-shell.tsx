@@ -1,22 +1,16 @@
-import { Hedvig_Letters_Serif, IBM_Plex_Mono } from 'next/font/google'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { Logo } from './logo'
 import { repositoryUrl, SiteHeader } from './site-header'
 import styles from './site.module.css'
 
-const plexMono = IBM_Plex_Mono({ weight: ['400', '500'], subsets: ['latin'], variable: '--font-plex-mono' })
-const hedvig = Hedvig_Letters_Serif({ subsets: ['latin'], variable: '--font-hedvig' })
-
 /**
- * A marketing page around the docs: the fonts, the slanted-grid patterns the
- * heroes fill with, the header and the footer.
+ * A marketing page around the docs: the slanted-grid patterns the heroes
+ * fill with, the header and the footer. The root layout loads the fonts.
  */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <div className={`${styles.site} ${plexMono.variable} ${hedvig.variable}`}>
-      {/* Switzer comes from Fontshare: its license does not allow committing the font files. */}
-      <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" precedence="default" />
+    <div className={styles.site}>
       <SlantPatterns />
       <SiteHeader />
       <main>{children}</main>
