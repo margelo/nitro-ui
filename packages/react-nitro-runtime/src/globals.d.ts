@@ -2,6 +2,9 @@ import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-c
 import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
 import type { fetch as runtimeFetch } from './fetch'
 
+export type { FetchResponse } from './fetch'
+export type { Headers, HeadersInit } from './Headers'
+
 declare global {
   /** Set by the bundler for development and release builds. */
   const __DEV__: boolean
