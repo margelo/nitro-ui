@@ -212,19 +212,21 @@ if (values.publish) {
   }
 }
 if (values.publish || values.verify) {
-  const unavailable = []
-  for (const item of archives) {
-    const published = await publishedIntegrity(item.name, item.version)
-    if (published === undefined) {
-      unavailable.push(`${item.name}@${item.version}`)
-    } else {
+  const pending = new Set(archives)
+  while (pending.size !== 0) {
+    for (const item of pending) {
+      const published = await publishedIntegrity(item.name, item.version)
+      if (published === undefined) continue
       const integrity = await archiveIntegrity(item.archive)
       if (published !== integrity) throw new Error(`Published contents differ for ${item.name}@${item.version}.`)
+      pending.delete(item)
     }
-  }
-  if (unavailable.length !== 0) {
+    if (pending.size === 0) break
+    const unavailable = Array.from(pending, (item) => `${item.name}@${item.version}`)
     const names = unavailable.join(', ')
-    throw new Error(`npm has not made these versions public yet: ${names}. Check again with bun run release --verify; do not republish the same version.`)
+    if (values.publish === false) throw new Error(`Still awaiting publication on npm: ${names}.`)
+    console.log(`Waiting 30 seconds for npm to make these versions public: ${names}.`)
+    await Bun.sleep(30_000)
   }
   console.log(`Verified all ${archives.length} package versions and their contents on npm.`)
 }

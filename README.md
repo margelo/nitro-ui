@@ -81,4 +81,4 @@ bun run release --publish
 
 The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease. Hermes compiler binaries in these releases target macOS on Apple Silicon.
 
-npm can accept uploads before making them installable. Use `bun run release --verify` to check availability and checksums. Once npm makes the versions available, rerun `bun run release --publish` from the same checkout to finish the GitHub release. The command skips packages whose published checksums match.
+npm can accept uploads before making them installable. The publish command waits for every package to become public, checking pending versions every 30 seconds, then proceeds to GitHub. Use `bun run release --verify` for a single availability and checksum check.
