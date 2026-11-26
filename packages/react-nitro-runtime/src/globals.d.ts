@@ -1,7 +1,11 @@
+import type { ReadableStream as Stream } from 'web-streams-polyfill'
 import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
 import type { Networking } from 'react-nitro-networking'
 
 declare global {
+  type ReadableStream<R = unknown> = Stream<R>
+  var ReadableStream: typeof Stream
+
   /** Set by the bundler for development and release builds. */
   const __DEV__: boolean
 

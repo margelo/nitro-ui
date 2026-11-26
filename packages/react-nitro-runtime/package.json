@@ -4,7 +4,8 @@
   "dependencies": {
     "nitro-core": "catalog:",
     "react-nitro-core": "workspace:*",
-    "react-nitro-networking": "workspace:*"
+    "react-nitro-networking": "workspace:*",
+    "web-streams-polyfill": "4.2.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

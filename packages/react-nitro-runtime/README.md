@@ -14,6 +14,7 @@ For application TypeScript configs, use `"lib": ["ESNext"]` and `"types": []` to
 
 The declarations describe the APIs currently installed by the runtime:
 
+- `ReadableStream` for consuming streams and checking response body types.
 - `performance.now()` and `performance.timeOrigin`.
 - `console.log`, `debug`, `info`, `warn`, and `error`.
 - `fetch(url: string, options?: RequestOptions)` returning the native response from `react-nitro-networking`. The options support request headers. Browser `Request`, `Response`, and `Headers` constructors are not installed.

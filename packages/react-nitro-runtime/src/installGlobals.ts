@@ -1,3 +1,4 @@
+import { ReadableStream } from 'web-streams-polyfill'
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'react-nitro-core'
 import { Networking } from 'react-nitro-networking'
 import type {} from './globals'
@@ -39,6 +40,8 @@ globalThis.setInterval = (callback, ms) => {
 globalThis.clearInterval = (timeoutId) => {
   return timers.clearInterval(timeoutId)
 }
+
+globalThis.ReadableStream = ReadableStream
 
 globalThis.fetch = (url, options) => Networking.fetch(url, options)
 
