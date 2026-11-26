@@ -14,8 +14,10 @@ public protocol HybridViewControllerSpec_protocol: HybridViewControllerSpec_base
 
   // Properties
   var view: (any HybridViewSpec) { get }
+  var keyboardInset: Double { get }
 
   // Methods
+  func addOnKeyboardInsetChangedListener(listener: any Callback<(/* inset */ Double), Void>) throws -> ListenerSubscription
   func addOnSafeAreaInsetsChangedListener(listener: any Callback<(/* insets */ EdgeInsets), Void>) throws -> ListenerSubscription
   func addOnSizeChangedListener(listener: any Callback<(/* size */ Size), Void>) throws -> ListenerSubscription
   func present(other: (any HybridViewControllerSpec), animated: Bool, completion: any Callback<(), Void>) throws -> Void

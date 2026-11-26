@@ -449,6 +449,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std::shared_ptr<HybridObject>& value);
+  using Callback_void_double = Callback<void(double)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0)> closure);
   using Callback_void___ReactNitroRenderer__EdgeInsets = Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__EdgeInsets(const Callback_void___ReactNitroRenderer__EdgeInsets& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void___ReactNitroRenderer__EdgeInsets(const Callback_void___ReactNitroRenderer__EdgeInsets& callback, const void* NON_NULL param0);

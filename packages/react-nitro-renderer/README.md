@@ -50,6 +50,18 @@ safe area reports zero. The controller's
 `addOnSafeAreaInsetsChangedListener(listener)` observes its root view. Call
 `remove()` on the returned subscription when it is no longer needed.
 
+
+`useKeyboardInset()` returns the additional bottom padding a safe-area layout needs
+while a docked software keyboard covers the current controller. Values are in
+points. Its native subscription follows the system keyboard animation and
+excludes the bottom safe area already reserved by the app. An external or
+undocked keyboard leaves the bottom content available.
+
+The platform tracking follows the native Android window-inset animation and
+iOS keyboard-layout-guide techniques in
+[React Native Keyboard Controller 1.22.7](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/1.22.7).
+Its [MIT license](./src/licenses/react-native-keyboard-controller.txt) is included.
+
 ## Light and dark mode
 
 `useColorScheme()` returns `'light'` or `'dark'`, following the system setting,

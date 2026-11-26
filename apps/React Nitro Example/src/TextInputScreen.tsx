@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, View, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, Text, TextInput, View, useKeyboardInset, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
 
 export function TextInputScreen() {
   const insets = useSafeAreaInsets()
+  const keyboardInset = useKeyboardInset()
+  const bottomPadding = insets.bottom + keyboardInset
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState('First line\nSecond line')
   const [status, setStatus] = useState('Ready')
@@ -17,7 +19,7 @@ export function TextInputScreen() {
   }
 
   return (
-    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: bottomPadding }}>
       <ScrollView>
         <ScrollViewContent layout={{ padding: 16 }}>
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>

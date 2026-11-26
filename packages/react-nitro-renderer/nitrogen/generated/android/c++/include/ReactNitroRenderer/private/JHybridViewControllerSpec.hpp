@@ -15,14 +15,15 @@
 #include <ReactNitroRenderer/private/JHybridViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JListenerSubscription.hpp>
-#include <ReactNitroRenderer/private/JCallback_void_EdgeInsets.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_EdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JEdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_Size.hpp>
 #include <ReactNitroRenderer/private/JSize.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
@@ -79,9 +80,11 @@ namespace margelo::nitro::renderer {
   public:
     // Properties
     jni::local_ref<JHybridViewSpecJavaPart> getView();
+    jdouble getKeyboardInset();
 
   public:
     // Methods
+    jni::local_ref<JListenerSubscription> addOnKeyboardInsetChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSafeAreaInsetsChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_EdgeInsets::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnSizeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Size::JavaPart>>& listener);
     void present(const jni::local_ref<JHybridViewControllerSpecJavaPart>& other, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& completion);

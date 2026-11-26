@@ -28,6 +28,7 @@ export {
 } from './components/List/ListDataSource'
 export * from './getViewYogaNode'
 export * from './renderRoot'
+export { useKeyboardInset } from './hooks/useKeyboardInset'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
 export { useColorScheme } from './hooks/useColorScheme'
 export { Appearance, type ColorSchemeName } from './Appearance'
