@@ -11,6 +11,10 @@ const notes: Record<OgVariant, { name: string; note: string }> = {
   dark: { name: 'Dark', note: 'The same layout in the dark theme, orange lines on dark brown.' },
   split: { name: 'Split', note: 'The copy on cream at the left and the orange line art filling the right third.' },
   splitPlain: { name: 'Split, no label', note: 'Idea 03 without the section label above the title.' },
+  splitPlainLong: {
+    name: 'Split, no label, longer text',
+    note: 'Idea 04 with room for three lines of description before it is cut off.',
+  },
   orange: { name: 'Orange', note: 'Solid orange with cream lines along the bottom and dark brown type.' },
   orangeWhite: { name: 'Orange, white type', note: 'The Orange idea with white type and a white logo.' },
   ruled: { name: 'Ruled', note: "No art: the landing page's ruled column, with orange pixels where the rules cross." },

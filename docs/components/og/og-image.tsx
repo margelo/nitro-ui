@@ -10,7 +10,7 @@ import { bars, wordmark } from '@/components/site/logo'
 
 export const ogSize = { width: 1200, height: 630 }
 
-export const ogVariants = ['lines', 'dark', 'split', 'splitPlain', 'orange', 'orangeWhite', 'ruled'] as const
+export const ogVariants = ['lines', 'dark', 'split', 'splitPlain', 'splitPlainLong', 'orange', 'orangeWhite', 'ruled'] as const
 export type OgVariant = (typeof ogVariants)[number]
 
 export function isOgVariant(value: string): value is OgVariant {
@@ -50,6 +50,7 @@ const designs: Record<OgVariant, (content: OgContent, art: string | null) => Rea
   orangeWhite: (content, art) => <Band content={content} art={art} palette={orangeWhite} orangeMark />,
   split: (content, art) => <Split content={content} art={art} />,
   splitPlain: (content, art) => <Split content={content} art={art} eyebrow={false} />,
+  splitPlainLong: (content, art) => <Split content={content} art={art} eyebrow={false} descriptionLines={3} />,
   ruled: (content) => <Ruled content={content} />,
 }
 
@@ -59,11 +60,14 @@ function Copy({
   palette,
   titleSize,
   eyebrow = true,
+  descriptionLines = 2,
 }: {
   content: OgContent
   palette: Palette
   titleSize: number
   eyebrow?: boolean
+  /** How many lines the description may take before it is cut off. */
+  descriptionLines?: number
 }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -96,7 +100,14 @@ function Copy({
       </div>
       {content.description && (
         <div
-          style={{ display: 'block', fontFamily: 'Switzer', fontSize: 28, lineHeight: 1.35, color: palette.muted, lineClamp: 2 }}
+          style={{
+            display: 'block',
+            fontFamily: 'Switzer',
+            fontSize: 28,
+            lineHeight: 1.35,
+            color: palette.muted,
+            lineClamp: descriptionLines,
+          }}
         >
           {content.description}
         </div>
@@ -118,7 +129,7 @@ function Mark({ color, barColor = '#ff5a0b', height = 52 }: { color: string; bar
   )
 }
 
-/** 01, 02, 05 and 06: the copy over a band of line art along the bottom, fading up into the background. */
+/** 01, 02, 06 and 07: the copy over a band of line art along the bottom, fading up into the background. */
 function Band({ content, art, palette, orangeMark = false }: { content: OgContent; art: string | null; palette: Palette; orangeMark?: boolean }) {
   return (
     <div style={{ display: 'flex', width: '100%', height: '100%', background: palette.bg, position: 'relative' }}>
@@ -141,22 +152,41 @@ function Band({ content, art, palette, orangeMark = false }: { content: OgConten
   )
 }
 
-/** 03 and 04: the copy on cream at the left, the orange line art filling the right; 04 drops the section label. */
-function Split({ content, art, eyebrow = true }: { content: OgContent; art: string | null; eyebrow?: boolean }) {
+/**
+ * 03 to 05: the copy on cream at the left, the orange line art filling the right.
+ * 04 drops the section label and 05 also lets the description run to three lines.
+ */
+function Split({
+  content,
+  art,
+  eyebrow = true,
+  descriptionLines = 2,
+}: {
+  content: OgContent
+  art: string | null
+  eyebrow?: boolean
+  descriptionLines?: number
+}) {
   return (
     <div style={{ display: 'flex', width: '100%', height: '100%', background: light.bg }}>
       <div
         style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', padding: '56px 64px', width: 680 }}
       >
         <Mark color={light.fg} />
-        <Copy content={content} palette={light} titleSize={64} eyebrow={eyebrow} />
+        <Copy
+          content={content}
+          palette={light}
+          titleSize={64}
+          eyebrow={eyebrow}
+          descriptionLines={descriptionLines}
+        />
       </div>
       {art && <img src={art} width={520} height={630} alt="" />}
     </div>
   )
 }
 
-/** 07: no art, the landing page's ruled column: rules down both sides and across, an orange pixel where they cross. */
+/** 08: no art, the landing page's ruled column: rules down both sides and across, an orange pixel where they cross. */
 function Ruled({ content }: { content: OgContent }) {
   const left = 72
   const right = 1128
@@ -199,6 +229,7 @@ async function loadArt(variant: OgVariant) {
     orangeWhite: 'band-orange.jpg',
     split: 'side-orange.jpg',
     splitPlain: 'side-orange.jpg',
+    splitPlainLong: 'side-orange.jpg',
     ruled: null,
   }
   const file = files[variant]
