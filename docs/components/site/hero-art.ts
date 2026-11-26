@@ -72,7 +72,7 @@ export const heroIdeas: {
   {
     number: '11c',
     name: 'Line cheetah, video',
-    note: 'Idea 11b with the drawing animated: a five-second loop that autoplays muted and is tinted orange like the still. This is the landing page hero.',
+    note: 'Idea 11b with the drawing animated: a five-second loop that autoplays muted and is tinted orange like the still.',
     art: cheetahLinesLow,
     heroStyle: 'fade',
     artPlacement: cheetahLinesPlacement,
@@ -82,7 +82,7 @@ export const heroIdeas: {
   {
     number: '11d',
     name: 'Line cheetah, video, slow motion',
-    note: 'Idea 11c at half speed, with a generated frame between each original one so the slow motion stays smooth, and sharpened.',
+    note: 'Idea 11c at half speed, with a generated frame between each original one so the slow motion stays smooth, and sharpened. This is the landing page hero.',
     art: cheetahLinesLow,
     heroStyle: 'fade',
     artPlacement: cheetahLinesPlacement,
