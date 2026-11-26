@@ -27,7 +27,7 @@ export interface DitherArt {
   levels?: [black: number, white: number]
   /** A curve on the tones after `levels`; above 1 darkens the middle tones. */
   gamma?: number
-  /** Prints dark parts light and light parts dark. */
+  /** Prints dark parts light and light parts dark; with `ink`, page-coloured lines on orange. */
   invert?: boolean
   /** Crops in past `object-fit: cover`. */
   zoom?: number
@@ -140,7 +140,7 @@ function drawDither(canvas: HTMLCanvasElement, box: HTMLElement, photo: HTMLImag
 /**
  * Line art as ink: each pixel's darkness, stretched by `levels`, becomes that
  * much of the page's orange over the page's background, smoothly rather
- * than in dots.
+ * than in dots. `invert` swaps the two, for lines in the page colour on orange.
  */
 function drawInk(
   canvas: HTMLCanvasElement,
@@ -152,9 +152,11 @@ function drawInk(
   art: DitherArt,
 ) {
   const style = getComputedStyle(box)
-  const ink = cssRgb(style.getPropertyValue('--accent'))
-  const paper = cssRgb(style.getPropertyValue('--bg'))
-  if (!ink || !paper) return
+  const accent = cssRgb(style.getPropertyValue('--accent'))
+  const background = cssRgb(style.getPropertyValue('--bg'))
+  if (!accent || !background) return
+  const ink = art.invert ? background : accent
+  const paper = art.invert ? accent : background
   const [black, white] = art.levels ?? [0.2, 0.8]
   canvas.width = cols
   canvas.height = rows

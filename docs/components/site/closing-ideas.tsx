@@ -44,6 +44,13 @@ const ideas: { number: string; name: string; note: string; art: DitherArt; fade?
     fade: false,
   },
   {
+    number: '04C',
+    name: 'Lines only, on orange',
+    note: 'Idea 04B turned around: the lines in the page colour on a solid orange section.',
+    art: { src: '/art/cheetah-lines.jpg', top: 0.2, levels: [0.25, 0.9], ink: true, invert: true },
+    fade: false,
+  },
+  {
     number: '05',
     name: 'Waves only',
     note: 'The quiet waves from idea 01 without the cheetah: the lightest option.',
