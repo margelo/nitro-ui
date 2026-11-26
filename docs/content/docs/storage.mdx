@@ -7,7 +7,7 @@ React state holds a draft while its screen is mounted. To reopen the same draft 
 
 ## Link the module
 
-Install `react-nitro-mmkv` as a direct app dependency matching your renderer version. For the starter used in the installation guide, run `bun add --exact react-nitro-mmkv@0.0.1-alpha.15`. The starter runs `react-nitro prepare` during installation to discover the module. Rebuild the native app after installation.
+Install `react-nitro-mmkv` as a direct app dependency matching your renderer version. For the starter used in the installation guide, run `bun add --exact react-nitro-mmkv@0.0.1-alpha.16`. The starter runs `react-nitro prepare` during installation to discover the module. Rebuild the native app after installation.
 
 On iOS, the starter registers linked app modules at startup. On Android, `NitroActivity` initializes MMKV before it runs JavaScript. If your app hosts the Android runtime outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` before evaluating JavaScript.
 

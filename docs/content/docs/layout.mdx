@@ -33,7 +33,11 @@ To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To
 
 ## Select a layout engine
 
-Apps use Lynx Starlight by default. To use Yoga, add `react-nitro-layout-yoga` to your app’s dependencies and set `"layoutEngine": "react-nitro-layout-yoga"` in `app.json`. Run `bunx react-nitro prepare` and rebuild the iOS or Android app. Both engines use the same renderer and layout props. Intrinsic sizing, rounding and absolute positioning inside static ancestors can produce different frames.
+Starting in alpha.16, apps use Lynx Starlight by default. Starlight and Yoga use the same renderer and layout props. When upgrading an existing app, check intrinsic sizing, rounding and absolute positioning inside static ancestors, which can produce different frames across engines.
+
+To keep using Yoga, run `bun add --exact react-nitro-layout-yoga@0.0.1-alpha.16` in the app directory. Set `"layoutEngine": "react-nitro-layout-yoga"` in `app.json`, run `bunx react-nitro prepare`, and rebuild the native app.
+
+If you maintain a custom native view that exposes `yogaNodePtr`, expose `layoutNodePtr` from its native layout node. In renderer extensions, replace `getViewYogaNode(view)` with `getViewLayoutNode(view)` and pass the handle to the shared layout API. Rebuild custom native modules against the updated view spec.
 
 ## Keep content inside device edges
 

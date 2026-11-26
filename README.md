@@ -58,18 +58,27 @@ All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their ups
 
 When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
-After building and verifying the source changes, pack the release:
+After building and verifying the source changes, prepare the next alpha.
 
 ```sh
-bun run release
+bun run release --version <next-alpha-version>
 ```
 
-The command creates `.release/*.tgz`, materializes header symlinks, includes native sources and the matching host compilers, and resolves workspace/catalog dependencies to exact published versions. Test these artifacts in a separate app before publishing.
+The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers, matching host compilers and exact dependency versions. Test the archives in a separate app and land the version bump on `main`.
+
+The GitHub prerelease groups Conventional Commits since the previous alpha tag, including breaking changes marked with `!` or a `BREAKING CHANGE:` footer. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
 
 ```sh
-bun run release --version <next-alpha-version> --publish
+git fetch origin --tags
+bun run release --notes
 ```
 
-Publishing requires an npm login as `hannojg`. Packages use the `latest` dist-tag so normal installs and the create command select the current alpha. Already-published versions are immutable; use a new alpha version for changes. Hermes compiler binaries in these releases target macOS on Apple Silicon.
+From a clean checkout of the landed release commit, publish with an npm login as `hannojg` and a GitHub CLI login with release access.
 
-The release command verifies the public registry's package checksums after uploading. npm can accept uploads before making them installable. If a version is still processing, run `bun run release --verify` later to check availability without uploading it again.
+```sh
+bun run release --publish
+```
+
+The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease. Hermes compiler binaries in these releases target macOS on Apple Silicon.
+
+npm can accept uploads before making them installable. Use `bun run release --verify` to check availability and checksums. Once npm makes the versions available, rerun `bun run release --publish` from the same checkout to finish the GitHub release. The command skips packages whose published checksums match.

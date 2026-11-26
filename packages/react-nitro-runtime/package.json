@@ -1,6 +1,6 @@
 {
   "name": "react-nitro-runtime",
-  "version": "0.0.1-alpha.15",
+  "version": "0.0.1-alpha.16",
   "dependencies": {
     "event-target-shim": "5.0.1",
     "nitro-core": "catalog:",
