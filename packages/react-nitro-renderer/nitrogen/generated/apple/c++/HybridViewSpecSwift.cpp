@@ -103,6 +103,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridViewSpecSwift::setHidden(bool hidden) {
+    auto __result = _swiftPart.setHidden(hidden);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridViewSpecSwift::setBorderColor(const swift::Optional<double>& color) {
     auto __result = _swiftPart.setBorderColor(color);
     if (__result.hasError()) [[unlikely]] {
@@ -212,6 +219,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &HybridViewSpecSwift::getScale);
       clazz.registerHybridProperty("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled, &HybridViewSpecSwift::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
+      clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);
       clazz.registerHybridMethod("setTranslation", &HybridViewSpecSwift::setTranslation);
       clazz.registerHybridMethod("setScale", &HybridViewSpecSwift::setScale);

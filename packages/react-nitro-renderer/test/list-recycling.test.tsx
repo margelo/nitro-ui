@@ -70,6 +70,7 @@ class FakeView implements NativeView {
   }
   getFrame() { return this.frame }
   setFrame(value: Frame) { this.frame = value }
+  setHidden(_hidden: boolean) {}
   setBackgroundColor(value?: number) { this.backgroundColor = value }
   setBorderColor(value?: number) { this.borderColor = value }
   setTranslation(x: number, y: number, z: number) { this.translation = { x: x, y: y, z: z } }

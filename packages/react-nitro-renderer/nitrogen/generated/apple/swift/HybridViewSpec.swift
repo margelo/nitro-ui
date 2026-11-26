@@ -29,6 +29,7 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
 
   // Methods
   func setBackgroundColor(color: Double?) throws -> Void
+  func setHidden(hidden: Bool) throws -> Void
   func setBorderColor(color: Double?) throws -> Void
   func setTranslation(x: Double, y: Double, z: Double) throws -> Void
   func setScale(x: Double, y: Double, z: Double) throws -> Void

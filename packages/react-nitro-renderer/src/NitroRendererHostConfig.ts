@@ -187,6 +187,12 @@ export function createNitroRenderer(rootView: View) {
     commitUpdate(instance, type, prevProps, nextProps) {
       updatePropsOnView(instance, type, nextProps, prevProps);
     },
+    hideInstance(instance) {
+      setInstanceHidden(instance, true);
+    },
+    unhideInstance(instance) {
+      setInstanceHidden(instance, false);
+    },
 
     preparePortalMount() {},
 
@@ -386,6 +392,13 @@ export function createNitroRenderer(rootView: View) {
     flushSync: flushSync,
     requestPortalLayout: requestPortalLayout,
   };
+}
+
+function setInstanceHidden(instance: View, hidden: boolean): void {
+  const node = getViewYogaNode(instance);
+  const display = hidden ? yoga.YGDisplayNone : yoga.YGDisplayFlex;
+  yoga.YGNodeStyleSetDisplay(node, display);
+  instance.setHidden(hidden);
 }
 
 function appendChild(parent: View, child: View): void {

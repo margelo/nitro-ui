@@ -49,5 +49,6 @@ export default {
     'YGNodeStyleSetPosition',
     'YGNodeStyleSetFlexWrap',
     'YGNodeStyleSetGap',
+    'YGNodeStyleSetDisplay',
   ],
 } satisfies TargetConfig;

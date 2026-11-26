@@ -68,6 +68,9 @@ export declare class View extends HybridObject {
    */
   opacity: number
 
+  /** Hides or reveals the native subtree while keeping it mounted. */
+  setHidden(hidden: boolean): void
+
   borderWidth?: number
   readonly borderColor?: number
   setBorderColor(color?: number): void

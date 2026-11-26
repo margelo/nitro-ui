@@ -58,3 +58,7 @@ static inline void  ffigen_yoga_YGNodeStyleSetFlexWrap(YGNodeRef _node, int32_t 
 static inline void  ffigen_yoga_YGNodeStyleSetGap(YGNodeRef _node, int32_t _gutter, float _gapLength) {
   YGNodeStyleSetGap((YGNodeRef)_node, (YGGutter)_gutter, (float)_gapLength);
 }
+
+static inline void  ffigen_yoga_YGNodeStyleSetDisplay(YGNodeRef _node, int32_t _display) {
+  YGNodeStyleSetDisplay((YGNodeRef)_node, (YGDisplay)_display);
+}

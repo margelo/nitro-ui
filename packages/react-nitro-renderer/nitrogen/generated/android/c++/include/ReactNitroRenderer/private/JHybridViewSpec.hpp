@@ -94,6 +94,7 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void setBackgroundColor(const jni::local_ref<JOptional<jni::JDouble>>& color);
+    void setHidden(jboolean hidden);
     void setBorderColor(const jni::local_ref<JOptional<jni::JDouble>>& color);
     void setTranslation(jdouble x, jdouble y, jdouble z);
     void setScale(jdouble x, jdouble y, jdouble z);

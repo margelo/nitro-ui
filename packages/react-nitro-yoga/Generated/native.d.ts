@@ -39,6 +39,7 @@ declare global {
     YGNodeStyleSetPosition: (_node: c_ptr, _edge: number, _position: number) => void;
     YGNodeStyleSetFlexWrap: (_node: c_ptr, _flexWrap: number) => void;
     YGNodeStyleSetGap: (_node: c_ptr, _gutter: number, _gapLength: number) => void;
+    YGNodeStyleSetDisplay: (_node: c_ptr, _display: number) => void;
     YGOverflowVisible: number;
     YGOverflowHidden: number;
     YGOverflowScroll: number;
@@ -88,5 +89,9 @@ declare global {
     YGGutterColumn: number;
     YGGutterRow: number;
     YGGutterAll: number;
+    YGDisplayFlex: number;
+    YGDisplayNone: number;
+    YGDisplayContents: number;
+    YGDisplayGrid: number;
   };
 }

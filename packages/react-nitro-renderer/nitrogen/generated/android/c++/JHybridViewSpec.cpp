@@ -47,6 +47,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &JHybridViewSpec::getScale);
       clazz.registerHybridProperty("isUserInteractionEnabled", &JHybridViewSpec::getIsUserInteractionEnabled, &JHybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
+      clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
       clazz.registerHybridMethod("setTranslation", &JHybridViewSpec::setTranslation);
       clazz.registerHybridMethod("setScale", &JHybridViewSpec::setScale);
@@ -189,6 +190,10 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setBackgroundColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* color */)>("setBackgroundColor");
     __method(_javaPart, color);
+  }
+  void JHybridViewSpec::setHidden(jboolean hidden) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* hidden */)>("setHidden");
+    __method(_javaPart, hidden);
   }
   void JHybridViewSpec::setBorderColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* color */)>("setBorderColor");
