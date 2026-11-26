@@ -58,28 +58,31 @@ export function GitHubIcon() {
   )
 }
 
-/** Line icons for the Why cells, drawn on a 24px square in the current colour. */
+/**
+ * Pixel icons for the Why cells, from the Pixelarticons-based set in Figma
+ * (braces, react, sparkles), on a 24px grid in the current colour.
+ */
 export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }) {
   let shapes: ReactNode
   if (name === 'typescript') {
-    // A code file: braces around a cursor line.
-    shapes = <path d="M8 5C6 5 5.5 6 5.5 7.5v2.2C5.5 11 4.8 12 3.5 12c1.3 0 2 1 2 2.3v2.2C5.5 18 6 19 8 19M16 5c2 0 2.5 1 2.5 2.5v2.2c0 1.3.7 2.3 2 2.3-1.3 0-2 1-2 2.3v2.2C18.5 18 18 19 16 19M10 14.5h4" />
-  } else if (name === 'react') {
-    // Three orbits around a core.
     shapes = (
-      <>
-        <ellipse cx="12" cy="12" rx="9" ry="3.6" />
-        <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(60 12 12)" />
-        <ellipse cx="12" cy="12" rx="9" ry="3.6" transform="rotate(120 12 12)" />
-        <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
-      </>
+      <path d="M4 4h6v2H4zM14 4h6v2h-6zM4 18h6v2H4zM14 18h6v2h-6zM4 6h2v5H4zM18 6h2v5h-2zM4 13h2v5H4zM18 13h2v5h-2zM2 11h2v2H2zM20 11h2v2h-2z" />
+    )
+  } else if (name === 'react') {
+    shapes = (
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M11 4V2H7V4H5V6H4V8H3V10H2V14H4V16H5V18H4V20H6V22H12V20H14V22H18V20H20V16H21V14H22V10H21V8H19V4H18V2H12V4H11ZM7 10H4V14H6V12H7V10ZM7 10H8V8H9V6H11V4H7V6H6V8H7V10ZM17 14H16V16H15V18H14V20H18V16H17V14ZM17 14H20V10H18V12H17V14ZM12 18V20H6V18H7V16H10V18H12ZM14 14V16H13V18H12V16H10V14H14ZM10 10V14H8V12H9V10H10ZM10 10H14V14H15V12H16V10H17V8H10V10ZM13 4V6H17V4H13Z"
+      />
     )
   } else {
-    // A spark: a four-point star and a smaller one beside it.
-    shapes = <path d="M10 3.5l1.6 4.4 4.4 1.6-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6L10 3.5ZM17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
+    shapes = (
+      <path d="M11 1h2v4h-2zM11 19h2v4h-2zM9 5h2v4H9zM9 15h2v4H9zM13 5h2v4h-2zM13 15h2v4h-2zM5 9h4v2H5zM15 9h4v2h-4zM1 11h4v2H1zM19 11h4v2h-4zM5 13h4v2H5zM15 13h4v2h-4zM19 1h2v6h-2zM17 3h6v2h-6zM3 17h2v2H3zM1 19h2v2H1zM3 21h2v2H3zM5 19h2v2H5z" />
+    )
   }
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round" aria-hidden>
+    <svg viewBox="0 0 24 24" fill="currentColor" shapeRendering="crispEdges" aria-hidden>
       {shapes}
     </svg>
   )
