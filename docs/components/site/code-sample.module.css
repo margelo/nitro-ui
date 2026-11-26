@@ -26,11 +26,11 @@
 .card {
   /* Syntax colours from the site palette: orange keywords, brown strings, plain ink for names. */
   --syn-key: var(--accent-text);
-  --syn-fn: var(--fg);
+  --syn-fn: #5c3a28;
   --syn-attr: var(--muted);
   --syn-str: #9c5a1c;
   --syn-num: #b8410c;
-  --syn-type: var(--fg);
+  --syn-type: #5c3a28;
   --syn-punct: #b3a396;
   background: var(--card);
   border: 1px solid var(--rule);
@@ -39,6 +39,8 @@
   min-width: 0;
 }
 :global(.dark) .card {
+  --syn-fn: #ecd3b8;
+  --syn-type: #ecd3b8;
   --syn-str: #e0b07a;
   --syn-num: #ff9a5c;
   --syn-punct: #6e5d53;
@@ -108,7 +110,8 @@
 }
 .t {
   color: var(--syn-type);
-  font-weight: 600;
+  /* 500 is the heaviest weight of IBM Plex Mono the site loads, so it renders true rather than faux bold. */
+  font-weight: 500;
 }
 .d,
 .p {
@@ -122,7 +125,7 @@
 }
 .f {
   color: var(--syn-fn);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* ---------- The phone, drawn with the docs' iPhone frame ---------- */
@@ -372,11 +375,11 @@
   --rule: rgba(243, 240, 232, 0.14);
   --muted: rgba(243, 240, 232, 0.6);
   --syn-key: #ff7a33;
-  --syn-fn: #f3f0e8;
+  --syn-fn: #ecd3b8;
   --syn-attr: rgba(243, 240, 232, 0.6);
   --syn-str: #e0b07a;
   --syn-num: #ff9a5c;
-  --syn-type: #f3f0e8;
+  --syn-type: #ecd3b8;
   --syn-punct: #6e5d53;
   color: #f3f0e8;
   backdrop-filter: blur(6px);
