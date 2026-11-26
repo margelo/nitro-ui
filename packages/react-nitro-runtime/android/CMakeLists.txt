@@ -73,6 +73,16 @@ add_library(ReactNitroRuntime SHARED
 )
 target_include_directories(ReactNitroRuntime PRIVATE "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx" "${REACT_NITRO_RUNTIME}/Sources/ReactNitroRuntimeCxx/include" "${REACT_NITRO_YOGA}/yoga")
 target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroYoga ReactNitroCore ReactNitroNetworking ReactNitroRenderer ReactNitroNavigation NitroModules)
+if(REACT_NITRO_FRAMEWORK_SOURCE)
+  set_source_files_properties("${REACT_NITRO_FRAMEWORK_SOURCE}" PROPERTIES
+    GENERATED TRUE
+    COMPILE_DEFINITIONS "STATIC_HERMES;NDEBUG"
+    COMPILE_OPTIONS "-std=gnu11;-fno-strict-aliasing;-fno-strict-overflow"
+    INCLUDE_DIRECTORIES "${REACT_NITRO_HERMES}/hermes/include;${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config"
+  )
+  target_sources(ReactNitroRuntime PRIVATE "${REACT_NITRO_FRAMEWORK_SOURCE}")
+  target_compile_definitions(ReactNitroRuntime PRIVATE REACT_NITRO_STATIC_FRAMEWORK)
+endif()
 if(REACT_NITRO_DEV_TOOLS)
   target_link_libraries(ReactNitroRuntime PRIVATE ReactNitroDev)
   target_compile_definitions(ReactNitroRuntime PRIVATE REACT_NITRO_DEV_TOOLS)

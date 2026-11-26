@@ -22,6 +22,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
       let controller = viewController.viewController
       guard let stack = controller.navigationController, stack.topViewController === controller else { return }
       stack.setNavigationBarHidden(!headerShown, animated: false)
+      if stack.transitionCoordinator == nil, let delegate = stack.delegate as? NavigationControllerDelegate {
+        delegate.updatePopGestures(in: stack)
+      }
     }
   }
 

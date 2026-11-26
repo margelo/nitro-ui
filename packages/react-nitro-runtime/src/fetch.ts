@@ -1,5 +1,5 @@
 import {Networking, RequestMethod, type RequestBody, type RequestOptions, type Response as NativeResponse} from 'react-nitro-networking'
-import {abortReason, fetchCancellation, type FetchAbortSignal} from './AbortController'
+import {abortReason, fetchCancellation, type FetchAbortSignal, type FetchCancellationGroup} from './AbortController'
 import {Headers, requestHeaderFields, type HeadersInit} from './Headers'
 
 type FetchMethod = NonNullable<RequestOptions['method']> | Lowercase<keyof typeof RequestMethod>
@@ -29,8 +29,13 @@ function requestOptions(init: FetchOptions): RequestOptions {
 
 export class FetchResponse {
   private responseHeaders?: Headers
+  private used = false
 
-  constructor(private readonly response: NativeResponse, private readonly signal?: FetchAbortSignal | null) {}
+  constructor(
+    private readonly response: NativeResponse,
+    private readonly hasBody: boolean,
+    private readonly cancellation?: FetchCancellationGroup,
+  ) {}
 
   get headers(): Headers {
     if (!this.responseHeaders) this.responseHeaders = Headers.fromResponse(this.response.headerEntries)
@@ -42,51 +47,36 @@ export class FetchResponse {
   get url() { return this.response.url }
   get redirected() { return this.response.redirected }
   get type() { return this.response.type }
-  get bodyUsed() { return this.response.bodyUsed }
-  arrayBuffer(): Promise<ArrayBuffer> {
-    if (this.signal?.aborted) return Promise.reject(abortReason(this.signal))
-    const body = this.response.arrayBuffer()
-    return withAbortReason(body, this.signal)
+  get bodyUsed() { return this.used }
+
+  clone(): FetchResponse {
+    if (this.used) throw new TypeError('Response body has already been consumed.')
+    return new FetchResponse(this.response, this.hasBody, this.cancellation)
   }
-  text(): Promise<string> {
-    if (this.signal?.aborted) return Promise.reject(abortReason(this.signal))
-    const body = this.response.text()
-    return withAbortReason(body, this.signal)
+
+  arrayBuffer() {
+    return this.read(() => this.response.arrayBuffer())
   }
+
+  text() {
+    return this.read(() => this.response.text())
+  }
+
   json() {
-    if (this.signal?.aborted) return Promise.reject(abortReason(this.signal))
-    const body = this.response.json()
-    return withAbortReason(body, this.signal)
+    return this.read(() => this.response.json())
   }
-}
 
-function withAbortReason<T>(operation: Promise<T>, signal?: FetchAbortSignal | null): Promise<T> {
-  if (signal == null) return operation
-  return new Promise<T>((resolve, reject) => {
-    function onAbort() {
-      if (signal?.aborted) {
-        signal.removeEventListener('abort', onAbort)
-        const reason = abortReason(signal)
-        reject(reason)
-      }
+  private read<T>(readBody: () => Promise<T>): Promise<T> {
+    try {
+      if (this.used) throw new TypeError('Response body has already been consumed.')
+      this.used = this.hasBody
+      this.cancellation?.throwIfAborted()
+      const body = readBody()
+      return this.cancellation ? this.cancellation.observe(body) : body
+    } catch (error) {
+      return Promise.reject(error)
     }
-
-    if (signal.aborted) onAbort()
-    else signal.addEventListener('abort', onAbort)
-    operation.then(value => {
-      if (signal.aborted) onAbort()
-      else {
-        signal.removeEventListener('abort', onAbort)
-        resolve(value)
-      }
-    }, error => {
-      if (signal.aborted) onAbort()
-      else {
-        signal.removeEventListener('abort', onAbort)
-        reject(error)
-      }
-    })
-  })
+  }
 }
 
 export async function fetch(input: string | {readonly href: string}, init?: FetchOptions | null): Promise<FetchResponse> {
@@ -95,8 +85,11 @@ export async function fetch(input: string | {readonly href: string}, init?: Fetc
   const url = typeof input === 'string' ? input : input.href
   const options = init != null ? requestOptions(init) : undefined
   const cancellation = signal == null ? undefined : fetchCancellation(signal)
-  const operation = Networking.fetch(url, options, cancellation)
-  const response = await withAbortReason(operation, signal)
-  if (signal?.aborted) throw abortReason(signal)
-  return new FetchResponse(response, signal)
+  const operation = Networking.fetch(url, options, cancellation?.native)
+  const response = cancellation ? await cancellation.observe(operation) : await operation
+  cancellation?.throwIfAborted()
+  const status = response.status
+  const hasBody = options?.method !== RequestMethod.HEAD && status !== 101 && status !== 103 &&
+    status !== 204 && status !== 205 && status !== 304
+  return new FetchResponse(response, hasBody, cancellation)
 }

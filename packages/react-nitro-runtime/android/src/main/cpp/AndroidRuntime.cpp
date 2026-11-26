@@ -6,6 +6,10 @@
 #include <ReactNitroNetworking/WebSocketRuntime.hpp>
 #include <jsi/instrumentation.h>
 
+#ifdef REACT_NITRO_STATIC_FRAMEWORK
+extern "C" SHUnit* sh_export_nitro_framework(void);
+#endif
+
 namespace margelo::nitro::runtime {
 using namespace facebook::jni;
 AndroidRuntime::AndroidRuntime() {
@@ -24,6 +28,9 @@ AndroidRuntime::AndroidRuntime() {
       yoga::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
       networking::WebSocketRuntime::install(_dispatcher);
+#ifdef REACT_NITRO_STATIC_FRAMEWORK
+      _runtime->evaluateSHUnit(sh_export_nitro_framework);
+#endif
     });
   } catch (...) {
     _dispatcher->invalidate();

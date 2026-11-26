@@ -115,9 +115,9 @@ Both commands use `scripts/build-shermes.ts`, which configures and builds
 `shermes` and `hermesc` in `.build/hermes-cmake/` inside this package. CMake
 and Ninja reuse existing build outputs and rebuild changed inputs. The root
 workspace build then runs the Yoga package build, which consumes `shermes`.
-`packages/bundler` uses `hermesc` to compile application bytecode. For iOS
-Release builds it also uses `shermes` to compile React and the renderer to C
-for Xcode to build and link.
+`packages/bundler` uses `hermesc` to compile application bytecode. For Release
+builds it also uses `shermes` to compile React and the renderer to C for Xcode
+or the Android NDK to build and link.
 
 Build tooling can depend on the `react-nitro-hermes` workspace package and import
 its paths without knowing where this package lives in the repository:

@@ -14,7 +14,7 @@ interface SignalState {
 }
 
 const states = new WeakMap<FetchAbortSignal, SignalState>()
-const cancellations = new WeakMap<FetchAbortSignal, FetchCancellation>()
+const cancellations = new WeakMap<FetchAbortSignal, FetchCancellationGroup>()
 const constructionKey = Symbol('AbortSignal')
 
 function stateOf(signal: AbortSignal): SignalState {
@@ -47,13 +47,57 @@ function abort(signal: AbortSignal, reason?: unknown) {
   signal.dispatchEvent({type: 'abort'})
 }
 
+export class FetchCancellationGroup {
+  readonly native = new FetchCancellation()
+  private readonly pending = new Set<(reason: unknown) => void>()
+
+  constructor(private readonly signal: FetchAbortSignal) {}
+
+  throwIfAborted(): void {
+    if (this.signal.aborted) throw abortReason(this.signal)
+  }
+
+  cancel(): void {
+    this.native.cancel()
+    const reason = abortReason(this.signal)
+    for (const reject of this.pending) reject(reason)
+    this.pending.clear()
+  }
+
+  // This also settles fetches that are still waiting for a user-provided Blob.
+  observe<T>(operation: Promise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      if (this.signal.aborted) {
+        const reason = abortReason(this.signal)
+        reject(reason)
+      } else {
+        this.pending.add(reject)
+      }
+
+      operation.then(value => {
+        this.pending.delete(reject)
+        if (this.signal.aborted) {
+          const reason = abortReason(this.signal)
+          reject(reason)
+        } else {
+          resolve(value)
+        }
+      }, error => {
+        this.pending.delete(reject)
+        const reason = this.signal.aborted ? abortReason(this.signal) : error
+        reject(reason)
+      })
+    })
+  }
+}
+
 /** A native request group is allocated only when a fetch uses this signal. */
-export function fetchCancellation(signal: FetchAbortSignal): FetchCancellation {
+export function fetchCancellation(signal: FetchAbortSignal): FetchCancellationGroup {
   if (signal.aborted) throw abortReason(signal)
   const existing = cancellations.get(signal)
   if (existing !== undefined) return existing
 
-  const group = new FetchCancellation()
+  const group = new FetchCancellationGroup(signal)
   if (!states.has(signal)) {
     const onAbort = () => {
       if (!signal.aborted) return
