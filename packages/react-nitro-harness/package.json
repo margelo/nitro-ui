@@ -13,7 +13,7 @@
     "react-nitro-networking": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "react-nitro-runtime": "workspace:*",
-    "rolldown": "1.2.9",
+    "rolldown": "1.3.4",
     "zod": "4.6.7"
   },
   "devDependencies": {

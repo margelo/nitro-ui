@@ -76,8 +76,6 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       devMode: {
         // The app loads our separate dev client before this bundle.
         implement: '',
-        // That client provides the runtime, so Rolldown must not add another copy.
-        skipCommonRuntimeInjection: true,
         // The app requests one full bundle and has no lazy-module endpoint.
         lazy: false,
       },

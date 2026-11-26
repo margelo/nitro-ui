@@ -3,6 +3,7 @@ import type { BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
+import { removeRuntimeImports } from './removeRuntimeImports'
 
 export function buildOptions(entry: string, options: BundleOptions): RolldownOptions {
   const mode = options.mode ?? 'development'
@@ -10,7 +11,7 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   return {
     input: entry,
-    plugins: plugins,
+    plugins: [...plugins, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],
