@@ -6,13 +6,13 @@
 //
 
 import Foundation
-import UIKit
+public import UIKit
 internal import NitroModules
 
-class HybridImage: HybridImageSpec {
-  let uiImage: UIImage
+public class HybridImage: HybridImageSpec {
+  public let uiImage: UIImage
 
-  init(uiImage: UIImage) throws {
+  public init(uiImage: UIImage) throws {
     self.uiImage = uiImage
     try super.init()
   }
