@@ -50,7 +50,7 @@ bun run start
 
 The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
 
-On iOS, `ios.staticFramework` in `app.json` can compile React and the renderer to native code for Release builds. Application components use Hermes bytecode. See the [Static Hermes setup](packages/react-nitro-cli/upgrades/static-framework-ios.md).
+iOS Release builds compile React and the renderer to native code with Static Hermes. Application components load from Hermes bytecode.
 
 ## Alpha releases
 

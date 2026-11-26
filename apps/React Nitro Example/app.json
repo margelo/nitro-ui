@@ -2,7 +2,6 @@
   "name": "ReactNitroExample",
   "ios": {
     "project": "React Nitro Example.xcodeproj",
-    "scheme": "React Nitro Example",
-    "staticFramework": true
+    "scheme": "React Nitro Example"
   }
 }

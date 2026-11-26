@@ -106,9 +106,9 @@ bun run typecheck
 bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. Release builds compile bytecode with the included matching Hermes compiler. Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
+Debug builds bundle JavaScript source. In iOS Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. Application components load from `main.hbc`. Android Release builds include the framework and application code in the bytecode bundle.
 
-Set `ios.staticFramework` to `true` in `app.json` to compile React, its reconciler, and the React Nitro renderer to native code in iOS Release builds. App components load from `main.hbc`. Rebuild the app when the native framework changes. This option defaults to `false`. For an existing Xcode project, follow the [Static Hermes project setup](upgrades/static-framework-ios.md).
+Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
 
 `prepare --clean` regenerates module bindings and clears build output while preserving the native project and stable package links. Xcode builds generate a native asset catalog for image and font imports. For manual bundles, pass `--asset-catalog <directory>` for iOS or `--android-assets-dir <directory>` for Android resource packaging.
 
