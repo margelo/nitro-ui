@@ -1,14 +1,31 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
 import { ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
 import { Text } from './Text'
 
+const initialMessage = 'First line\nSecond line'
+
 export function TextInputScreen() {
+  const navigation = useNavigation<StackNavigationProp<{ TextInput: undefined }>>()
   const insets = useSafeAreaInsets()
   const [name, setName] = useState('HANNO')
-  const [message, setMessage] = useState('First line\nSecond line')
+  const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
   const messageRef = useRef<TextInputRef>(null)
+
+  const changed = message !== initialMessage
+  useLayoutEffect(() => {
+    if (!changed) return
+    const discardMessage = () => {
+      const field = messageRef.current
+      if (field !== null) field.setText(initialMessage)
+      setMessage(initialMessage)
+      setStatus('Discarded message edits')
+    }
+    navigation.setOptions({ onAndroidBackPress: discardMessage })
+    return () => navigation.setOptions({ onAndroidBackPress: undefined })
+  }, [navigation, changed])
 
   let selectionText: string
   if (selection === undefined) {
@@ -78,7 +95,7 @@ export function TextInputScreen() {
           <TextInput
             ref={messageRef}
             multiline
-            defaultValue={"First line\nSecond line"}
+            defaultValue={initialMessage}
             placeholder="Message"
             onTextChanged={(change) => {
               setMessage(change.text)

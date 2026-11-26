@@ -30,6 +30,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setHeaderShown(headerShown);
   }
 
+  swift::Optional<Callback<void()>> HybridNavigationScreenSpecSwift::getOnAndroidBackPress() {
+    return _swiftPart.getOnAndroidBackPress();
+  }
+
+  void HybridNavigationScreenSpecSwift::setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress) {
+    return _swiftPart.setOnAndroidBackPress(onAndroidBackPress);
+  }
+
   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getTitle() {
     return _swiftPart.getTitle();
   }
@@ -86,6 +94,7 @@ namespace margelo::nitro::navigation {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
+      clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);

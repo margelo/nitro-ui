@@ -17,6 +17,11 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     view.backgroundColor = .systemBackground
   }
 
+  var onAndroidBackPress: (any Callback<(), Void>)? {
+    get { nil }
+    set {}
+  }
+
   var headerShown = true {
     didSet {
       let controller = viewController.viewController

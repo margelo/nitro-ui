@@ -47,7 +47,7 @@ function StackNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const headerShown = descriptor.options.headerShown ?? true
     const element = descriptor.render()
-    return <StackScreen key={route.key} title={title} headerShown={headerShown} sharedElementId={descriptor.options.sharedElementId} tabBarImage={undefined} tabBarSFSymbol={undefined} tabBarBadge={undefined}>{element}</StackScreen>
+    return <StackScreen key={route.key} title={title} headerShown={headerShown} onAndroidBackPress={descriptor.options.onAndroidBackPress} sharedElementId={descriptor.options.sharedElementId} tabBarImage={undefined} tabBarSFSymbol={undefined} tabBarBadge={undefined}>{element}</StackScreen>
   })
   const content = <NativeStackHost stack={stack} layout={{ flex: 1 }}>{screens}</NativeStackHost>
   return render(content)
