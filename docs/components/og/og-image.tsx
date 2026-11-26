@@ -93,10 +93,10 @@ function Copy({ content, palette, titleSize }: { content: OgContent; palette: Pa
 }
 
 /** The logo: the orange speed lines and the wordmark in the given colour. */
-function Mark({ color, barColor = '#ff5a0b', height = 44 }: { color: string; barColor?: string; height?: number }) {
+function Mark({ color, barColor = '#ff5a0b', height = 52 }: { color: string; barColor?: string; height?: number }) {
   return (
     // Pulled left a little: the thin speed lines read as starting further in than the text below.
-    <svg width={(height * 1226) / 264} height={height} viewBox="0 0 1226 264" style={{ marginLeft: -5 }}>
+    <svg width={(height * 1226) / 264} height={height} viewBox="0 0 1226 264" style={{ marginLeft: -6 }}>
       <path d={wordmark} fill={color} />
       {bars.map(([x, y, width]) => (
         <rect key={`${x}:${y}`} x={x} y={y} width={width} height="12.7527" rx="6.37636" fill={barColor} />
@@ -167,8 +167,8 @@ function Ruled({ content }: { content: OgContent }) {
       {rule({ left: 0, top: top, width: 1200, height: 1 })}
       {rule({ left: 0, top: bottom, width: 1200, height: 1 })}
       {[dot(left, top), dot(right, top), dot(left, bottom), dot(right, bottom)]}
-      <div style={{ position: 'absolute', left: left + 48, top: 32, display: 'flex' }}>
-        <Mark color={light.fg} height={42} />
+      <div style={{ position: 'absolute', left: left + 48, top: 27, display: 'flex' }}>
+        <Mark color={light.fg} height={50} />
       </div>
       <div style={{ position: 'absolute', left: left + 48, right: 1200 - right + 48, top: top + 56, display: 'flex' }}>
         <Copy content={content} palette={light} titleSize={72} />
