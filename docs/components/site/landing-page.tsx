@@ -89,12 +89,13 @@ function CodeSample() {
   )
 }
 
-function Closing() {
+/** The closing call to action; `art` swaps its picture for the playground's ideas. */
+export function Closing({ art = closingArt }: { art?: DitherArt }) {
   return (
     <section className={`${styles.band} ${styles.closing}`} id="get-started">
       <div className={styles.col}>
         <div className={styles.art}>
-          <Dither art={closingArt} />
+          <Dither art={art} />
         </div>
         <div className={styles.closingCopy}>
           <h2>Start building</h2>
