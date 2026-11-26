@@ -1,0 +1,57 @@
+{
+  "name": "react-nitro-sqlite",
+  "version": "0.0.1-alpha.10",
+  "dependencies": {
+    "nitro-core": "catalog:",
+    "react-nitro-renderer": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^22.20.3",
+    "nitrogen": "catalog:",
+    "react-nitro-runtime": "workspace:*"
+  },
+  "peerDependencies": {
+    "better-sqlite3": "^12.11.1 || ^13.0.3"
+  },
+  "peerDependenciesMeta": {
+    "better-sqlite3": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.mock.json",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "module": "src/index.ts",
+  "types": "src/index.ts",
+  "type": "module",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-sqlite"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./errors": {
+      "types": "./src/errors.ts",
+      "default": "./src/errors.ts"
+    },
+    "./mock": {
+      "types": "./src/mock.ts",
+      "default": "./src/mock.ts"
+    },
+    "./package.json": "./package.json"
+  }
+}

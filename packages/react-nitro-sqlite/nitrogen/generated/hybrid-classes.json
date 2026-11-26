@@ -1,0 +1,53 @@
+{
+  "version": 2,
+  "classes": {
+    "NitroSQLite": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroSQLite",
+          "include": "\"HybridNitroSQLite.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroSQLite",
+          "include": "\"HybridNitroSQLite.hpp\""
+        },
+        "language": "c++"
+      }
+    },
+    "NitroSQLiteOnLoad": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroSQLiteOnLoad",
+          "include": "\"HybridNitroSQLiteOnLoad.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroSQLiteOnLoad",
+          "include": "\"HybridNitroSQLiteOnLoad.hpp\""
+        },
+        "language": "c++"
+      }
+    },
+    "NitroSQLitePreparedStatement": {
+      "android": {
+        "implementation": {
+          "className": "HybridNitroSQLitePreparedStatement",
+          "include": "\"HybridNitroSQLitePreparedStatement.hpp\""
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNitroSQLitePreparedStatement",
+          "include": "\"HybridNitroSQLitePreparedStatement.hpp\""
+        },
+        "language": "c++"
+      }
+    }
+  }
+}

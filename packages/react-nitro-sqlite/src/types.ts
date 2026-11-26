@@ -1,0 +1,344 @@
+import type {
+  NitroSQLiteQueryResult,
+  NitroSQLiteRawQueryResult,
+} from './specs/NitroSQLiteQueryResult.nitro'
+
+/** Options for `open()` and `NitroSQLite.open()`. */
+export interface NitroSQLiteConnectionOptions {
+  /** Database file name. Only one managed connection may use a name at a time. */
+  name: string
+  /** Directory relative to the platform's database directory. */
+  location?: string
+  /**
+   * Choose a connection to the database file. The default connection is addressed
+   * by `name`, so opening it twice throws. Each `independent` connection has its
+   * own native handle and operation queue and can share a file with other connections.
+   * Defaults to `'default'`.
+   */
+  connection?: 'default' | 'independent'
+  /**
+   * Open an existing database without write access. Opening fails if the file does
+   * not exist. A read-only connection cannot write, attach, or delete a database.
+   * Defaults to `false`.
+   */
+  readOnly?: boolean
+  /**
+   * Key for a database built with the licensed SQLite Encryption Extension (SEE).
+   * Supply the same nonempty key on every connection to an encrypted file.
+   * Passing a key to an existing plaintext database throws; it does not encrypt
+   * or migrate that file. A build without SEE rejects any supplied key.
+   * @see [Encryption guide](https://sqlite.margelo.com/docs/guides/encryption)
+   */
+  encryptionKey?: string
+}
+
+/** A managed connection bound to one database name. Do not use it after closing or deleting it. */
+export interface NitroSQLiteConnection {
+  /** Close the connection. Throws if a queued operation is running or pending. */
+  close(): void
+  /** Delete the database file and end this connection. Throws if the connection is busy.
+   * This also closes the native handle if it is open.
+   */
+  delete(): void
+  /** Attach another database under `alias` for queries against this connection.
+   * @param dbNameToAttach File name of the database to attach.
+   * @param alias SQL schema name for the attached database.
+   * @param location Directory relative to the platform database directory.
+   */
+  attach(dbNameToAttach: string, alias: string, location?: string): void
+  /** Detach the database identified by `alias`.
+   * @param alias SQL schema name used when attaching the database.
+   */
+  detach(alias: string): void
+  /** Run a callback in a queued transaction. The callback must use `tx` for database work.
+   * It commits on success and rolls back on error unless explicitly finalized.
+   * A failed commit triggers rollback and rejection unless the callback explicitly rolls back.
+   * If rollback also fails, the error cause is an AggregateError of both failures.
+   * Awaiting another queued operation for this database inside the callback deadlocks.
+   * Synchronous connection methods throw while this transaction is active.
+   * @param transactionCallback Async callback receiving the transaction handle.
+   * @returns The callback's result after the transaction finishes.
+   */
+  transaction: <Result = void>(
+    transactionCallback: (tx: Transaction) => Promise<Result>,
+  ) => Promise<Result>
+  /** Execute one SQL statement synchronously. Throws while the connection is busy. */
+  execute: ExecuteQuery
+  /** Queue one SQL statement and resolve with its result. */
+  executeAsync: ExecuteAsyncQuery
+  /** Execute one SQL statement synchronously, returning rows as arrays of column values. Throws while the connection is busy. */
+  executeRaw: ExecuteRawQuery
+  /** Queue one SQL statement and resolve with rows as arrays of column values. */
+  executeRawAsync: ExecuteRawAsyncQuery
+  /**
+   * Prepare one SQL statement on this connection for repeated execution.
+   * Finalize the returned statement before closing the connection.
+   * @param query SQL statement with optional positional placeholders.
+   */
+  prepare(query: string): PreparedStatement
+  /** Execute commands in one exclusive transaction. Throws while the connection is busy.
+   * @param commands SQL commands and optional parameter sets.
+   * @returns Total affected row count.
+   */
+  executeBatch(commands: BatchQueryCommand[]): BatchQueryResult
+  /** Queue commands in one exclusive transaction.
+   * @param commands SQL commands and optional parameter sets.
+   * @returns A promise of the total affected row count.
+   */
+  executeBatchAsync(commands: BatchQueryCommand[]): Promise<BatchQueryResult>
+  /** Execute one non-empty SQL command per file line in an exclusive transaction.
+   * `location` is a path to the SQL file; multi-line statements are unsupported.
+   * @param location Path to the SQL file.
+   * @returns Number of executed commands and affected rows.
+   * @throws NitroSQLiteError with native category CouldNotLoadFile on an import
+   * failure, including the path, failing SQL/line, and any rollback failure.
+   * Completed commands are discarded when rollback succeeds.
+   */
+  loadFile(location: string): FileLoadResult
+  /** Queue the file import and resolve with its command and row counts.
+   * @param location Path to the SQL file.
+   * @returns A promise of the command and affected row counts.
+   * @throws NitroSQLiteError with native category CouldNotLoadFile, preserving
+   * the original import error and any rollback failure. Rejects asynchronously.
+   */
+  loadFileAsync(location: string): Promise<FileLoadResult>
+  /** Listen for rows that this connection inserts, updates, or deletes.
+   * SQLite reports each change through its update hook. NitroSQLite holds the changes until their
+   * transaction commits, then calls the listener once with all of them, asynchronously on the JS
+   * thread. Rolled-back changes and changes from a failed statement are not reported.
+   * Changes made on other connections, `WITHOUT ROWID` tables, and rows deleted by
+   * `ON CONFLICT REPLACE` are not reported either. Changes undone with `ROLLBACK TO` a savepoint
+   * are still reported when the outer transaction commits.
+   * Closing the connection removes its listeners.
+   * @param listener Receives the committed changes in the order SQLite made them.
+   * @returns A subscription whose `remove()` stops this listener.
+   * @see [Change listeners guide](https://sqlite.margelo.com/docs/guides/change-listeners)
+   */
+  addChangeListener(
+    listener: DatabaseChangeListener,
+  ): DatabaseChangeSubscription
+}
+
+/** Kind of row change reported by SQLite's update hook. */
+export type DatabaseChangeOperation = 'insert' | 'update' | 'delete'
+
+/** One row change committed on a connection. */
+export interface DatabaseChange {
+  /** Whether the row was inserted, updated, or deleted. */
+  operation: DatabaseChangeOperation
+  /** Schema of the changed table: `main`, `temp`, or the alias of an attached database. */
+  database: string
+  /** Name of the changed table. */
+  table: string
+  /** SQLite rowid of the changed row. It equals an `INTEGER PRIMARY KEY` column, but not other primary keys. */
+  rowId: number
+}
+
+/** Receives the row changes of one committed transaction. */
+export type DatabaseChangeListener = (changes: DatabaseChange[]) => void
+
+/** A registered change listener. */
+export interface DatabaseChangeSubscription {
+  /** Stop calling the listener. Repeated calls do nothing. */
+  remove(): void
+}
+
+/** SQLite value categories reported in query column metadata. */
+export enum ColumnType {
+  /** Boolean declaration. */
+  BOOLEAN,
+  /** Floating point declaration. */
+  NUMBER,
+  /** Integer declaration. */
+  INT64,
+  /** Text declaration. */
+  TEXT,
+  /** Blob declaration. */
+  ARRAY_BUFFER,
+  /** Missing or unrecognized declaration. */
+  NULL_VALUE,
+}
+
+/** SQL value. `undefined` binds as SQL NULL; result rows return `null`. */
+export type SQLiteValue =
+  | boolean
+  | number
+  | string
+  | ArrayBuffer
+  | null
+  | undefined
+
+/** Positional values for SQL placeholders.
+ * Omitted placeholders bind as SQL NULL; an exact count is not required.
+ * Extra values and other binding failures throw or reject with the one-based
+ * parameter index and SQLite error code/text, without including parameter values.
+ * This applies to regular, batch, and prepared statement execution.
+ */
+export type SQLiteQueryParams = SQLiteValue[]
+
+/** A row keyed by result column names. */
+export type QueryResultRow = Record<string, SQLiteValue>
+
+/** Query result with a row adapter for TypeORM-style consumers. */
+export type QueryResult<Row extends QueryResultRow = QueryResultRow> =
+  NitroSQLiteQueryResult & {
+    /** Query rows in a TypeORM-compatible collection. */
+    rows: NitroSQLiteQueryResultRows<Row>
+  }
+
+/** Indexable view of query rows. */
+export type NitroSQLiteQueryResultRows<
+  Row extends Record<string, SQLiteValue> = Record<string, SQLiteValue>,
+> = {
+  /** All returned rows. */
+  _array: Row[]
+
+  /** Number of returned rows. */
+  length: number
+
+  /** Get a row by zero-based index; returns `undefined` when out of range.
+   * @param idx Row index.
+   */
+  item: (idx: number) => Row | undefined
+}
+
+/** Execute one SQL statement synchronously and return its typed rows.
+ * @param query SQL statement with optional positional placeholders.
+ * @param params Values bound to the placeholders.
+ */
+export type ExecuteQuery = <Row extends QueryResultRow = QueryResultRow>(
+  query: string,
+  params?: SQLiteQueryParams,
+) => QueryResult<Row>
+
+/** Queue one SQL statement and resolve with its typed rows.
+ * @param query SQL statement with optional positional placeholders.
+ * @param params Values bound to the placeholders.
+ */
+export type ExecuteAsyncQuery = <Row extends QueryResultRow = QueryResultRow>(
+  query: string,
+  params?: SQLiteQueryParams,
+) => Promise<QueryResult<Row>>
+
+/** Execute one SQL statement synchronously and return rows as arrays of column values.
+ * Repeated column names are kept, in the order of `columnNames`.
+ * @param query SQL statement with optional positional placeholders.
+ * @param params Values bound to the placeholders.
+ */
+export type ExecuteRawQuery = (
+  query: string,
+  params?: SQLiteQueryParams,
+) => NitroSQLiteRawQueryResult
+
+/** Queue one SQL statement and resolve with rows as arrays of column values.
+ * @param query SQL statement with optional positional placeholders.
+ * @param params Values bound to the placeholders.
+ */
+export type ExecuteRawAsyncQuery = (
+  query: string,
+  params?: SQLiteQueryParams,
+) => Promise<NitroSQLiteRawQueryResult>
+
+/**
+ * A reusable SQL statement bound to the connection that prepared it. Each
+ * execution resets the statement and its bindings before applying new values.
+ * Finalize it before closing the connection.
+ */
+export interface PreparedStatement {
+  /** Whether `finalize()` has released the native statement. */
+  readonly isFinalized: boolean
+  /** Execute on the calling thread. Throws if the statement is finalized, its connection is closed, or the managed connection is busy. */
+  execute: ExecutePreparedStatement
+  /** Queue execution on a background thread and resolve with the query result. */
+  executeAsync: ExecutePreparedStatementAsync
+  /** Execute on the calling thread like `execute`, returning rows as arrays of column values. */
+  executeRaw: ExecuteRawPreparedStatement
+  /** Queue execution like `executeAsync` and resolve with rows as arrays of column values. */
+  executeRawAsync: ExecuteRawPreparedStatementAsync
+  /** Release the native statement. Calling this more than once is safe. */
+  finalize(): void
+}
+
+/**
+ * Execute a prepared statement with optional positional values and return typed rows.
+ * Each call replaces the previous parameter bindings.
+ * @param params Values bound to the statement's positional placeholders.
+ */
+export type ExecutePreparedStatement = <
+  Row extends QueryResultRow = QueryResultRow,
+>(
+  params?: SQLiteQueryParams,
+) => QueryResult<Row>
+
+/**
+ * Queue a prepared statement execution and resolve with typed rows. Calls on the
+ * same managed connection run in queue order.
+ * @param params Values bound to the statement's positional placeholders.
+ */
+export type ExecutePreparedStatementAsync = <
+  Row extends QueryResultRow = QueryResultRow,
+>(
+  params?: SQLiteQueryParams,
+) => Promise<QueryResult<Row>>
+
+/**
+ * Execute a prepared statement and return rows as arrays of column values.
+ * Each call replaces the previous parameter bindings.
+ * @param params Values bound to the statement's positional placeholders.
+ */
+export type ExecuteRawPreparedStatement = (
+  params?: SQLiteQueryParams,
+) => NitroSQLiteRawQueryResult
+
+/**
+ * Queue a prepared statement execution and resolve with rows as arrays of column values.
+ * @param params Values bound to the statement's positional placeholders.
+ */
+export type ExecuteRawPreparedStatementAsync = (
+  params?: SQLiteQueryParams,
+) => Promise<NitroSQLiteRawQueryResult>
+
+/** Handle valid only while its transaction callback is active. */
+export interface Transaction {
+  /** Commit now. Marks completion only after SQLite accepts COMMIT.
+   * On failure, only rollback remains available and the wrapper rejects unless
+   * the callback explicitly rolls back. Throws while async queries are pending.
+   */
+  commit(): NitroSQLiteQueryResult
+  /** Roll back now, including after a failed commit.
+   * Marks completion only after SQLite accepts ROLLBACK. A failed rollback
+   * rejects the transaction promise even if caught by the callback.
+   * Throws while async queries are pending or after successful finalization.
+   */
+  rollback(): NitroSQLiteQueryResult
+  /** Execute within this transaction on the calling thread. */
+  execute: ExecuteQuery
+  /** Execute within this transaction on a background thread. */
+  executeAsync: ExecuteAsyncQuery
+  /** Execute within this transaction on the calling thread, returning rows as arrays of column values. */
+  executeRaw: ExecuteRawQuery
+  /** Execute within this transaction on a background thread, returning rows as arrays of column values. */
+  executeRawAsync: ExecuteRawAsyncQuery
+}
+
+/** One command in a batch. A nested `params` array repeats the query for each parameter set. */
+export interface BatchQueryCommand {
+  /** SQL statement to execute. */
+  query: string
+  /** One parameter set, or several sets for repeated execution.
+   * An empty array skips the command. Omit this field to execute once without bindings.
+   */
+  params?: SQLiteQueryParams | SQLiteQueryParams[]
+}
+
+/** Result of a committed SQL batch. Errors are thrown rather than returned here. */
+export interface BatchQueryResult {
+  /** Total number of rows changed by the batch. */
+  rowsAffected?: number
+}
+
+/** Result of importing a SQL file in one transaction. */
+export interface FileLoadResult extends BatchQueryResult {
+  /** Number of non-empty lines executed as SQL commands. */
+  commands?: number
+}
