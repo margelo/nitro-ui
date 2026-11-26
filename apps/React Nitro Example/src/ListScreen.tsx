@@ -79,6 +79,8 @@ export function ListScreen() {
   const [showFewerItems, setShowFewerItems] = useState(false)
   const [expandedRows, setExpandedRows] = useState(false)
   const [horizontal, setHorizontal] = useState(false)
+  const [snapPages, setSnapPages] = useState(false)
+  const [page, setPage] = useState(0)
   const [showIndicators, setShowIndicators] = useState<boolean | undefined>(undefined)
   const [dataSource, setDataSource] = useState(createExampleDataSource)
   const resetSource = useCallback(() => {
@@ -111,7 +113,8 @@ export function ListScreen() {
   const rowCountLabel = showFewerItems ? 'Show 1,000 rows' : 'Show 100 rows'
   const expansionLabel = expandedRows ? 'Collapse rows' : 'Expand rows'
   const axisLabel = horizontal ? 'Scroll vertically' : 'Scroll horizontally'
-  const sizeLabel = horizontal ? 'automatic item widths' : 'automatic row heights'
+  let sizeLabel = 'automatic row heights'
+  if (horizontal) sizeLabel = snapPages ? 'viewport-wide pages' : 'automatic item widths'
   const indicatorLabel = showIndicators === false ? 'Show indicators' : 'Hide indicators'
   const bottomPadding = horizontal ? 16 : insets.bottom + 16
 
@@ -162,6 +165,13 @@ export function ListScreen() {
         >
           <View layout={{ padding: 16 }}>
             <Text>{`${snapshot.entries.length} rows · ${sizeLabel}`}</Text>
+            {horizontal && <View layout={{ flexDirection: 'row', alignItems: 'center' }}>
+              <MutationButton title={snapPages ? 'Disable paging' : 'Enable paging'} onPress={() => setSnapPages(!snapPages)} />
+              {snapPages && <MutationButton title={`Next page (${page + 1})`} onPress={() => {
+                const lastPage = Math.max(0, dataSource.itemCount - 1)
+                setPage(Math.min(page + 1, lastPage))
+              }} />}
+            </View>}
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}
@@ -201,6 +211,7 @@ export function ListScreen() {
             dataSource={dataSource}
             renderers={renderers}
             horizontal={horizontal}
+            paging={horizontal && snapPages ? { index: page, onPageSelected: setPage } : undefined}
             showsVerticalScrollIndicator={showIndicators}
             showsHorizontalScrollIndicator={showIndicators}
             estimatedItemSize={horizontal ? 200 : undefined}

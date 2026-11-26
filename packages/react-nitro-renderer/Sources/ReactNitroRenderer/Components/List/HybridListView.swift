@@ -38,6 +38,20 @@ final class HybridListView: HybridListViewSpec {
     view.collectionView.setHorizontal(horizontal)
   }
 
+  func setPaging(index: Double, onPageSelected: any Callback<Double, Void>) throws {
+    let collection = view.collectionView
+    guard collection.isHorizontal, let page = Int(exactly: index), page >= 0 else {
+      throw RuntimeError("Horizontal list paging requires a non-negative integer page index.")
+    }
+    collection.setPaging(index: page, onSelected: onPageSelected)
+    scheduleApply()
+  }
+
+  func clearPaging() throws {
+    view.collectionView.clearPaging()
+    scheduleApply()
+  }
+
   func setEstimatedItemSize(size: Double?) throws {
     let estimate = size ?? Self.defaultEstimatedItemSize
     guard estimatedItemSize != estimate else { return }
@@ -70,6 +84,7 @@ final class HybridListView: HybridListViewSpec {
   }
 
   func clearDataSource() throws {
+    view.collectionView.clearPaging()
     view.collectionView.disconnectRenderer()
     pendingUpdate = .clear
     scheduleApply()

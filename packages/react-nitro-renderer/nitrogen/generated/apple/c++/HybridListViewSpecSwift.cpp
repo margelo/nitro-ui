@@ -43,6 +43,22 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridListViewSpecSwift::setPaging(double index, const Callback<void(double)>& onPageSelected) {
+    auto __result = ([&](const void* onPageSelected) {
+      return _swiftPart.setPaging(index, onPageSelected);
+    })(std::addressof(onPageSelected));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridListViewSpecSwift::clearPaging() {
+    auto __result = _swiftPart.clearPaging();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::setEstimatedItemSize(const swift::Optional<double>& size) {
     auto __result = _swiftPart.setEstimatedItemSize(size);
     if (__result.hasError()) [[unlikely]] {
@@ -90,6 +106,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridListViewSpecSwift::getShowsVerticalScrollIndicator, &HybridListViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridListViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridListViewSpecSwift::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &HybridListViewSpecSwift::setHorizontal);
+      clazz.registerHybridMethod("setPaging", &HybridListViewSpecSwift::setPaging);
+      clazz.registerHybridMethod("clearPaging", &HybridListViewSpecSwift::clearPaging);
       clazz.registerHybridMethod("setEstimatedItemSize", &HybridListViewSpecSwift::setEstimatedItemSize);
       clazz.registerHybridMethod("setContentPadding", &HybridListViewSpecSwift::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &HybridListViewSpecSwift::applySnapshot);

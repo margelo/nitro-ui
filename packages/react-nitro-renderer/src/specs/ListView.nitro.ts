@@ -26,6 +26,10 @@ export declare class ListView extends View {
 
   /** Sets the scrolling axis before the first snapshot is applied. */
   setHorizontal(horizontal: boolean): void
+  /** Fits horizontal items to the viewport and selects a zero-based page. */
+  setPaging(index: number, onPageSelected: (index: number) => void): void
+  /** Releases the page listener and restores free scrolling. */
+  clearPaging(): void
 
   setEstimatedItemSize(size: number | undefined): void
 

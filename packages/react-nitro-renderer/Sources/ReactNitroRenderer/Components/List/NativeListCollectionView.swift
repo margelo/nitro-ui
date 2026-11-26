@@ -3,7 +3,9 @@ internal import NitroModules
 internal import UIKit
 
 final class NativeListCollectionView: UICollectionView {
-  private let flowLayout: UICollectionViewFlowLayout
+  private let flowLayout: NativeListFlowLayout
+  private var paging: ListPaging?
+  private var pageWidth: CGFloat?
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
   private var snapshot: NativeListSnapshot?
   // UIKit can request outgoing identifiers until an animated snapshot finishes.
@@ -20,7 +22,7 @@ final class NativeListCollectionView: UICollectionView {
   private(set) var crossAxisSize: CGFloat = 0
 
   init() {
-    let layout = UICollectionViewFlowLayout()
+    let layout = NativeListFlowLayout()
     layout.minimumLineSpacing = 0
     layout.minimumInteritemSpacing = 0
     flowLayout = layout
@@ -44,6 +46,19 @@ final class NativeListCollectionView: UICollectionView {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
 
+  func setPaging(index: Int, onSelected: any Callback<Double, Void>) {
+    let pages = paging ?? ListPaging(list: self)
+    paging = pages
+    flowLayout.mirrorsPages = true
+    pages.update(index: index, onSelected: onSelected)
+  }
+
+  func clearPaging() {
+    paging?.close()
+    paging = nil
+    flowLayout.mirrorsPages = false
+  }
+
   func disconnectRenderer() {
     applyGeneration += 1
     cellRenderer = nil
@@ -57,21 +72,37 @@ final class NativeListCollectionView: UICollectionView {
       ? frame.height - contentPadding.top - contentPadding.bottom
       : frame.width - contentPadding.left - contentPadding.right
     let nextCrossAxisSize = max(0, availableSize)
-    let crossAxisChanged = crossAxisSize != nextCrossAxisSize
-    crossAxisSize = nextCrossAxisSize
-    if flowLayout.sectionInset != contentPadding {
-      flowLayout.sectionInset = contentPadding
+    var viewport = frame
+    var insets = contentPadding
+    var nextPageWidth: CGFloat?
+    if paging != nil {
+      let width = max(0, frame.width - contentPadding.left - contentPadding.right)
+      viewport.origin.x += contentPadding.left
+      viewport.size.width = width
+      insets.left = 0
+      insets.right = 0
+      nextPageWidth = width
     }
-    let previousEstimate = flowLayout.estimatedItemSize
-    if crossAxisChanged || previousEstimate != .zero {
+    let crossAxisChanged = crossAxisSize != nextCrossAxisSize || nextPageWidth != pageWidth
+    pageWidth = nextPageWidth
+    crossAxisSize = nextCrossAxisSize
+    if flowLayout.sectionInset != insets {
+      flowLayout.sectionInset = insets
+    }
+    if let nextPageWidth {
+      // A programmatic selection needs the final frame of an offscreen page after rotation.
+      let size = CGSize(width: nextPageWidth, height: crossAxisSize)
+      if flowLayout.estimatedItemSize != .zero { flowLayout.estimatedItemSize = .zero }
+      if flowLayout.itemSize != size { flowLayout.itemSize = size }
+    } else if crossAxisChanged || flowLayout.estimatedItemSize != .zero {
       let estimate = isHorizontal
         ? CGSize(width: estimatedItemSize, height: crossAxisSize)
         : CGSize(width: crossAxisSize, height: estimatedItemSize)
-      if estimate != previousEstimate {
+      if flowLayout.estimatedItemSize != estimate {
         flowLayout.estimatedItemSize = estimate
       }
     }
-    self.frame = frame
+    self.frame = viewport
     return crossAxisChanged
   }
 
@@ -124,6 +155,7 @@ final class NativeListCollectionView: UICollectionView {
       self?.snapshotApplied(generation: generation)
     }
     layoutIfNeeded()
+    paging?.applyLayout()
   }
 
   func updateContentLayout(crossAxisChanged: Bool) {
@@ -135,6 +167,7 @@ final class NativeListCollectionView: UICollectionView {
       flowLayout.invalidateLayout()
     }
     layoutIfNeeded()
+    paging?.applyLayout()
   }
 
   func contentSizeChanged(in cell: NativeListCell, from previousSize: CGSize, to size: CGSize) {
@@ -190,7 +223,8 @@ final class NativeListCollectionView: UICollectionView {
     guard let item = itemsById[itemId] else { return }
     bindingCell = cell
     defer { bindingCell = nil }
-    var width = item.width
+    let resolvedPageWidth = pageWidth.map { Double($0) }
+    var width = resolvedPageWidth ?? item.width
     var height = item.height
     if isHorizontal {
       height = height ?? Double(crossAxisSize)

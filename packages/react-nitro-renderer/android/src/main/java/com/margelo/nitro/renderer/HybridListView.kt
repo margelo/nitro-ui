@@ -20,6 +20,8 @@ class HybridListView private constructor(
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
+  private var paging: ListPaging? = null
+  private var pageWidth: Double? = null
   private val adapter = CellAdapter()
   private val itemAnimator = DefaultItemAnimator()
   private val handler = createMainHandler()
@@ -71,6 +73,22 @@ class HybridListView private constructor(
     layoutManager.orientation = orientation
   }
 
+  override fun setPaging(index: Double, onPageSelected: Callback<(Double) -> Unit>) {
+    val position = index.toInt()
+    require(horizontal && index >= 0 && position.toDouble() == index) { "Horizontal list paging requires a non-negative integer page index." }
+    val pages = paging ?: ListPaging(recyclerView, layoutManager)
+    paging = pages
+    pages.update(position, onPageSelected)
+    scheduleApply()
+  }
+
+  override fun clearPaging() {
+    val pages = paging ?: return
+    pages.close()
+    paging = null
+    scheduleApply()
+  }
+
   override fun setEstimatedItemSize(size: Double?) = Unit
 
   override fun setContentPadding(padding: EdgeInsets) {
@@ -100,6 +118,7 @@ class HybridListView private constructor(
   }
 
   override fun clearDataSource() {
+    clearPaging()
     snapshotGeneration += 1
     pendingSnapshot = null
     snapshotCompletion = null
@@ -152,7 +171,10 @@ class HybridListView private constructor(
         width.toDouble() - recyclerView.paddingLeft - recyclerView.paddingRight
       }
       val crossAxisSize = crossAxisPixels.coerceAtLeast(0.0) / density
-      val crossAxisChanged = appliedCrossAxisSize != crossAxisSize
+      val usableWidth = (width - recyclerView.paddingLeft - recyclerView.paddingRight).coerceAtLeast(0)
+      val nextPageWidth = if (paging != null) usableWidth / density else null
+      val crossAxisChanged = appliedCrossAxisSize != crossAxisSize || pageWidth != nextPageWidth
+      pageWidth = nextPageWidth
       appliedCrossAxisSize = crossAxisSize
       val snapshot = pendingSnapshot
       pendingSnapshot = null
@@ -161,6 +183,7 @@ class HybridListView private constructor(
       if (crossAxisChanged) adapter.notifyItemRangeChanged(0, items.size)
       val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
+      paging?.applyLayout(usableWidth, items.size)
       recyclerView.measure(widthSpec, heightSpec)
       recyclerView.layout(0, 0, width, height)
       if (snapshot != null) {
@@ -276,7 +299,7 @@ class HybridListView private constructor(
       val content = holder.container.nativeState
       val availableWidth = if (horizontal) null else appliedCrossAxisSize
       val availableHeight = if (horizontal) appliedCrossAxisSize else null
-      val width = descriptor.width ?: availableWidth
+      val width = pageWidth ?: descriptor.width ?: availableWidth
       val height = descriptor.height ?: availableHeight
       val layoutWidth = width?.toFloat() ?: Float.NaN
       val layoutHeight = height?.toFloat() ?: Float.NaN

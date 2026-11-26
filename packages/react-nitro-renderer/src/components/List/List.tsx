@@ -1,3 +1,4 @@
+import type { ListPaging } from './ListPaging'
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
@@ -38,6 +39,12 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
    */
   horizontal?: boolean
   /**
+   * Enables native one-page snapping on horizontal lists. Each item occupies the viewport
+   * between the leading and trailing contentPadding, overriding its explicit width.
+   * Removing paging restores normal item sizing and scrolling.
+   */
+  paging?: ListPaging
+  /**
    * Initial size of an unmeasured item along the scroll axis, in points.
    * Supply a positive, finite number. iOS defaults to 44 points.
    * This hint is used by iOS Flow Layout.
@@ -73,6 +80,11 @@ function ListCell<Types>({ entry, index, renderers }: {
 
 /** A recycling native list driven by stable, typed data-source snapshots. */
 export function List<Types>(props: ListProps<Types>) {
+  if (props.paging !== undefined) {
+    if (props.horizontal !== true) throw new RangeError('List paging requires a horizontal list.')
+    const index = props.paging.index
+    if (Number.isSafeInteger(index) === false || index < 0) throw new RangeError('List page index must be a non-negative integer.')
+  }
   const estimate = props.estimatedItemSize
   if (estimate !== undefined && (Number.isFinite(estimate) === false || estimate <= 0)) {
     throw new RangeError('List estimatedItemSize must be a positive, finite number.')

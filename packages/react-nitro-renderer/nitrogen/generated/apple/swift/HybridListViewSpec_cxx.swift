@@ -162,6 +162,24 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func setPaging(index: Double, onPageSelected: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      try __implementation.setPaging(index: index, onPageSelected: onPageSelected.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_double.self))
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func clearPaging() -> bridge.Result_void {
+    do {
+      try __implementation.clearPaging()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func setEstimatedItemSize(size: Double?) -> bridge.Result_void {
     do {
       try __implementation.setEstimatedItemSize(size: size)

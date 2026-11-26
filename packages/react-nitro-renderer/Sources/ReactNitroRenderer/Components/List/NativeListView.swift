@@ -2,6 +2,7 @@ internal import UIKit
 
 final class NativeListView: UIView {
   let collectionView = NativeListCollectionView()
+  private var previousBounds: CGRect?
   var onLayoutNeeded: (() -> Void)?
 
   init() {
@@ -15,7 +16,8 @@ final class NativeListView: UIView {
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    guard collectionView.frame != bounds else { return }
+    guard previousBounds != bounds else { return }
+    previousBounds = bounds
     onLayoutNeeded?()
   }
 }

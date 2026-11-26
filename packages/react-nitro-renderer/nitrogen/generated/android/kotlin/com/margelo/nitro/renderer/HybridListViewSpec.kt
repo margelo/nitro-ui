@@ -47,6 +47,14 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
+  abstract fun setPaging(index: Double, onPageSelected: Callback<(index: Double) -> Unit>): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun clearPaging(): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun setEstimatedItemSize(size: Double?): Unit
 
   @DoNotStrip

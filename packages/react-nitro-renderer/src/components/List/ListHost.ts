@@ -1,3 +1,4 @@
+import type { ListPaging } from './ListPaging'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
@@ -6,6 +7,7 @@ import type { SharedViewProps } from '../View'
 
 export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   horizontal: boolean
+  paging?: ListPaging
   estimatedItemSize?: number
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
@@ -18,6 +20,14 @@ export const ListHost = registerView('ListView', (props) => {
   return list
 }, {
   ...viewPropsSetters,
+  paging(list, value, previous) {
+    if (value === undefined) {
+      if (previous !== undefined) list.clearPaging()
+      return
+    }
+    if (previous?.index === value.index && previous.onPageSelected === value.onPageSelected) return
+    list.setPaging(value.index, value.onPageSelected)
+  },
   contentPadding(list, value, previous) {
     const top = value?.top ?? 0
     const right = value?.right ?? 0
