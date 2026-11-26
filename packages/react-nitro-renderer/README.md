@@ -155,7 +155,7 @@ and [immediate disappearance when animating to zero](https://stackoverflow.com/q
 
 ## Bundled images
 
-Import an SVG, PNG, JPG, or JPEG from JavaScript and pass it directly to `Image`:
+Import an SVG, PNG, JPEG, or WebP from JavaScript and pass it directly to `Image`:
 
 ```tsx
 import { Image } from "react-nitro-renderer";
@@ -176,6 +176,8 @@ variants. Import `icon.png`; the bundler collects the matching variants into one
 native image resource. A file without a suffix is 1x. An explicit `@1x` file is
 also supported, but cannot coexist with an unsuffixed file for the same image.
 If only higher-density files exist, import one of those files directly.
+On iOS, WebP variants are stored as data assets and decoded by UIKit at the
+selected display scale. Android uses its standard density-specific drawables.
 
 Pass `--asset-catalog <output.xcassets>` to the bundler and add that generated
 catalog to the app target's resources. Run the bundling script before the Sources
@@ -435,6 +437,6 @@ unsupported-operation errors on Android. Android rotations materialize their
 pixels, and raw pixel export returns CPU-backed RGBA or RGBX data.
 
 Imported images are packaged through the bundler's `--android-assets-dir` output.
-PNG and JPEG variants become native bitmap resources. SVGs use the Android SDK's
+PNG, JPEG, and WebP variants become native bitmap resources. SVGs use the Android SDK's
 VectorDrawable converter; features it cannot represent fail the Android build.
 No runtime SVG parser is needed.

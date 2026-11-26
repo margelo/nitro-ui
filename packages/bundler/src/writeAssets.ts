@@ -40,17 +40,15 @@ export async function writeAssetCatalog(directory: string, assets: Iterable<Nati
   await writeFile(catalogPath, catalog)
   for (const asset of assets) {
     if (asset.kind === 'font') {
-      const dataset = join(directory, `${asset.name}.dataset`)
-      await mkdir(dataset)
-      const filename = `font.${asset.format}`
-      const path = join(dataset, filename)
-      await writeFile(path, asset.data)
-      const contents = JSON.stringify({
-        data: [{ filename: filename, idiom: 'universal' }],
-        info: info,
-      })
-      const contentsPath = join(dataset, 'Contents.json')
-      await writeFile(contentsPath, contents)
+      await writeDataAsset(directory, asset.name, `font.${asset.format}`, asset.data)
+      continue
+    }
+    if (asset.kind === 'bitmap' && asset.format === 'webp') {
+      // actool cannot compile a WebP image set or select scales within a data set.
+      for (const variant of asset.variants) {
+        const name = `${asset.name}_${variant.scale}x`
+        await writeDataAsset(directory, name, 'image.webp', variant.data)
+      }
       continue
     }
 
@@ -78,4 +76,17 @@ export async function writeAssetCatalog(directory: string, assets: Iterable<Nati
     const contentsPath = join(imageset, 'Contents.json')
     await writeFile(contentsPath, contents)
   }
+}
+
+async function writeDataAsset(directory: string, name: string, filename: string, bytes: Buffer): Promise<void> {
+  const dataset = join(directory, `${name}.dataset`)
+  await mkdir(dataset)
+  const path = join(dataset, filename)
+  await writeFile(path, bytes)
+  const contents = JSON.stringify({
+    data: [{ filename: filename, idiom: 'universal' }],
+    info: { author: 'xcode', version: 1 },
+  })
+  const contentsPath = join(dataset, 'Contents.json')
+  await writeFile(contentsPath, contents)
 }

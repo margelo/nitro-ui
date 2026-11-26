@@ -10,7 +10,7 @@ import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
 
 /** Assets the dev server sends to the app instead of packaging them. */
 export interface DevServerAssets {
-  /** Filled with every imported PNG and JPEG, keyed by name, for the dev server's `/assets/<name>`. */
+  /** Filled with every imported bitmap family, keyed by name, for the dev server's `/assets/<name>`. */
   images: Map<string, Extract<ImageAsset, { kind: 'bitmap' }>>
 }
 

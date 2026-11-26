@@ -120,7 +120,7 @@ final class HybridImageLoader: HybridImageLoaderSpec {
 
   @concurrent
   private static func resource(named name: String, traits: UITraitCollection) async throws -> UIImage {
-    guard let image = UIImage(named: name, in: nil, compatibleWith: traits) else {
+    guard let image = BundledImage.load(named: name, traits: traits) else {
       throw RuntimeError("Failed to load image resource \(name).")
     }
     return image

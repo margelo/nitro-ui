@@ -185,7 +185,7 @@ const server = serve<Client>({
       // The app loads it at scale 1, so the smallest file shows at the right size.
       const variant = image.variants[0]
       if (variant === undefined) throw new Error(`Image ${name} has no files.`)
-      const contentType = image.format === 'png' ? 'image/png' : 'image/jpeg'
+      const contentType = image.format === 'jpg' ? 'image/jpeg' : `image/${image.format}`
       return new Response(variant.data, { headers: { 'Content-Type': contentType } })
     }
 
