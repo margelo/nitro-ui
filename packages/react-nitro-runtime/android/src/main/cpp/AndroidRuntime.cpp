@@ -1,8 +1,7 @@
 #include "AndroidRuntime.hpp"
 #include "MappedFileBuffer.hpp"
-#include "YogaNode.hpp"
 #include <NitroModules/InstallNitro.hpp>
-#include <ReactNitroYoga/InstallHermesBindings.hpp>
+#include <ReactNitroLayout/InstallHermesBindings.hpp>
 #include <ReactNitroNetworking/WebSocketRuntime.hpp>
 #include <jsi/instrumentation.h>
 
@@ -25,7 +24,7 @@ AndroidRuntime::AndroidRuntime() {
   _dispatcher = std::make_shared<AndroidDispatcher>(*_runtime);
   try {
     _dispatcher->withJSEntry(*_runtime, [&] {
-      yoga::installHermesBindings(*_runtime);
+      layout::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
       networking::WebSocketRuntime::install(_dispatcher);
 #ifdef REACT_NITRO_STATIC_FRAMEWORK
@@ -51,9 +50,6 @@ std::string AndroidRuntime::evaluateFileNative(const std::string& path, const st
     return result.toString(*_runtime).utf8(*_runtime);
   });
 }
-void AndroidRuntime::setDisplayScaleNative(double scale) {
-  renderer::YogaNode::setPointScaleFactor(scale);
-}
 void AndroidRuntime::setActiveNative(bool active) {
   _dispatcher->setActive(active);
 }
@@ -64,7 +60,6 @@ void AndroidRuntime::registerNatives() {
   registerHybrid({makeNativeMethod("initHybrid", AndroidRuntime::initHybrid),
                   makeNativeMethod("evaluateFileNative", AndroidRuntime::evaluateFileNative),
                   makeNativeMethod("setActiveNative", AndroidRuntime::setActiveNative),
-                  makeNativeMethod("handleMemoryPressureNative", AndroidRuntime::handleMemoryPressureNative),
-                  makeNativeMethod("setDisplayScaleNative", AndroidRuntime::setDisplayScaleNative)});
+                  makeNativeMethod("handleMemoryPressureNative", AndroidRuntime::handleMemoryPressureNative)});
 }
 } // namespace margelo::nitro::runtime

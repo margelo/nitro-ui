@@ -324,9 +324,9 @@ class HybridListView private constructor(
       val availableHeight = if (horizontal) appliedCrossAxisSize else null
       val width = descriptor.width ?: availableWidth
       val height = descriptor.height ?: availableHeight
-      val yogaWidth = width?.toFloat() ?: Float.NaN
-      val yogaHeight = height?.toFloat() ?: Float.NaN
-      content.yogaNode.setLayoutConstraints(yogaWidth, yogaHeight)
+      val layoutWidth = width?.toFloat() ?: Float.NaN
+      val layoutHeight = height?.toFloat() ?: Float.NaN
+      content.layoutNode.setLayoutConstraints(layoutWidth, layoutHeight)
       val frameWidth = width ?: content.layoutFrame.width
       val frameHeight = height ?: content.layoutFrame.height
       val frame = Frame(0.0, 0.0, frameWidth, frameHeight)

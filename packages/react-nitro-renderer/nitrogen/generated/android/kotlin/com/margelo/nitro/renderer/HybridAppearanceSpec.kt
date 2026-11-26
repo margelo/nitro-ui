@@ -39,6 +39,10 @@ abstract class HybridAppearanceSpec: HybridObject() {
   @Keep
   abstract fun addOnColorSchemeChangedListener(listener: Callback<(colorScheme: ColorSchemeName) -> Unit>): ListenerSubscription
 
+  @DoNotStrip
+  @Keep
+  abstract fun setColorScheme(colorScheme: ColorSchemeOverride): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject Appearance]"

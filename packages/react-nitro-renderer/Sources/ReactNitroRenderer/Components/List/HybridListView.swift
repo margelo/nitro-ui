@@ -6,7 +6,7 @@ final class HybridListView: HybridListViewSpec {
   typealias AllowedChildrenType = Never
 
   let view = NativeListView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 

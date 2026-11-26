@@ -16,6 +16,7 @@
 #include <ReactNitroRenderer/private/JListenerSubscription.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_ColorSchemeName.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <ReactNitroRenderer/private/JColorSchemeOverride.hpp>
 #include <ReactNitroRenderer/private/JHybridAppearanceSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -72,6 +73,7 @@ namespace margelo::nitro::renderer {
     // Methods
     jni::local_ref<JColorSchemeName> getColorScheme();
     jni::local_ref<JListenerSubscription> addOnColorSchemeChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_ColorSchemeName::JavaPart>>& listener);
+    void setColorScheme(const jni::local_ref<JColorSchemeOverride>& colorScheme);
 
   public:
     // Constructor and static members

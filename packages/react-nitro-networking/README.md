@@ -61,6 +61,14 @@ Redirects are followed across origins. A caller-supplied `Authorization` header 
 origin and is removed once the request leaves it. A 303 after a POST sends a GET
 without the body. A 307 or 308 preserves the method and body.
 
+Pass an `AbortSignal` to global `fetch` to cancel the native request. Several requests can share one signal. Aborting after headers arrive also cancels a pending body read.
+
+```ts
+const controller = new AbortController()
+const response = fetch('https://example.com', { signal: controller.signal })
+controller.abort()
+```
+
 ## WebSockets
 
 `new WebSocket(url)` starts connecting immediately. Each socket supports text and

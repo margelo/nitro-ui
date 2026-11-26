@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
-import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, Text, View, useSafeAreaInsets, type ImageProps } from 'react-nitro-renderer'
+import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'react-nitro-renderer'
 import type { ImageLoader } from 'react-nitro-renderer/hybrids'
+import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
 import landscape from './assets/images/landscape.png'
 import landscapeJpg from './assets/images/landscape.jpg'
@@ -80,14 +81,14 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
       image={image}
       resizeMode={resizeMode}
       layout={{ width: 128, height: 128, overflow: 'hidden' }}
-      style={{ background: 0xe3e6efff, cornerRadius: 4 }}
+      style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
     />
   )
 
   return (
     <View
       layout={{ flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 }}
-      style={{ background: 0xf3f4f8ff, cornerRadius: 8 }}
+      style={{ background: 'rgba(120, 120, 128, 0.08)', cornerRadius: 8 }}
       gestureRecognizers={onTap ? makeGesture : undefined}
     >
       {imageId ? <SharedElement id={imageId}>{thumbnail}</SharedElement> : thumbnail}
@@ -114,7 +115,7 @@ export function ImageDetailScreen({ route }: { route: { params: ImageRoutes['Ima
           image={item.image}
           resizeMode="contain"
           layout={{ height: 320, overflow: 'hidden' }}
-          style={{ background: 0xe3e6efff, cornerRadius: 4 }}
+          style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
         />
       </SharedElement>
       <Text layout={{ marginTop: 16 }}>{item.title}</Text>
@@ -173,7 +174,7 @@ export function ImagesScreen() {
             <Text layout={{ marginTop: 8 }}>Both previews share one image. Hide and show them to test reuse.</Text>
             <View
               layout={{ padding: 12, marginTop: 12, alignSelf: 'flex-start' }}
-              style={{ background: 0xe3e6efff, cornerRadius: 6 }}
+              style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 6 }}
               gestureRecognizers={togglePreviews}
             >
               <Text>{toggleLabel}</Text>

@@ -1,7 +1,7 @@
-import { Appearance as NativeAppearance, type ColorSchemeName } from './specs/Appearance.nitro'
+import { Appearance as NativeAppearance, type ColorSchemeName, type ColorSchemeOverride } from './specs/Appearance.nitro'
 import type { ListenerSubscription } from './specs/ListenerSubscription'
 
-export type { ColorSchemeName }
+export type { ColorSchemeName, ColorSchemeOverride }
 
 const nativeAppearance = new NativeAppearance()
 
@@ -21,5 +21,13 @@ export const Appearance = {
    */
   addOnColorSchemeChangedListener(listener: (colorScheme: ColorSchemeName) => void): ListenerSubscription {
     return nativeAppearance.addOnColorSchemeChangedListener(listener)
+  },
+
+  /**
+   * Forces a light or dark interface, or follows the system setting again with `'auto'`.
+   * The choice lasts until the app process ends.
+   */
+  setColorScheme(colorScheme: ColorSchemeOverride): void {
+    nativeAppearance.setColorScheme(colorScheme)
   },
 }

@@ -2,11 +2,11 @@ import { Label } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
 import type { FontAsset } from "../types/FontAsset";
-import type { ViewProps } from "./View";
+import type { SharedViewProps } from "./View";
 import { processColor, type ColorValue } from "../ColorValue";
 
 /** Content and typography options for {@linkcode Text}. */
-export type TextProps = Omit<ViewProps<ColorValue>, "children"> &
+export type TextProps = Omit<SharedViewProps, "children"> &
   Partial<Pick<Label,
     "text" | "fontSize" | "fontWeight" |
     "lineHeight" | "numberOfLines" | "ellipsizeMode"

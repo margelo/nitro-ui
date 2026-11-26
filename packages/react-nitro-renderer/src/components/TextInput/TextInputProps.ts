@@ -2,11 +2,10 @@ import type { RefAttributes } from 'react'
 import type { TextInput } from '../../specs/TextInput/TextInput.nitro'
 import type { TextInputChange } from '../../specs/TextInput/TextInputChange'
 import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
-import type { ViewProps } from '../View'
-import type { ColorValue } from '../../ColorValue'
+import type { SharedViewProps } from '../View'
 
 /** Props for the TextInput component. The ref exposes the native {@linkcode TextInput}. */
-export type TextInputProps = Omit<ViewProps<ColorValue>, 'children'> & RefAttributes<TextInput> & {
+export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<TextInput> & {
   /** Accepts newlines and scrolls vertically. Cannot change without a new React key. @default false */
   multiline?: boolean
   /** The text displayed while empty. */

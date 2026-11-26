@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { nativePackages } from '../packages/react-nitro-cli/src/nativePackages'
 import { run } from '../packages/react-nitro-cli/src/run'
+import { checkGitHubRelease, checkReleaseSource, publishGitHubRelease, releaseNotes } from './releaseGitHub'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 
 const manifestSchema = z.object({
@@ -14,6 +15,7 @@ const manifestSchema = z.object({
   devDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
   scripts: z.record(z.string(), z.string()).optional(),
+  files: z.array(z.string()).optional(),
   publishConfig: z.object({ tag: z.string() }).passthrough(),
 }).passthrough()
 const rootSchema = z.object({ workspaces: z.object({ catalog: z.record(z.string(), z.string()) }) })
@@ -27,8 +29,11 @@ const { values } = parseArgs({
     version: { type: 'string' },
     publish: { type: 'boolean', default: false },
     verify: { type: 'boolean', default: false },
+    notes: { type: 'boolean', default: false },
   },
 })
+if (values.publish && values.version !== undefined) throw new Error('Prepare the version with --version, land the release commit, then run with --publish.')
+if (values.notes && (values.publish || values.verify || values.version !== undefined)) throw new Error('Use --notes on its own to preview the current version.')
 const rootManifestPath = join(root, 'package.json')
 const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
@@ -59,7 +64,16 @@ for (const name of packageDirectories) {
 if (values.version !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
 const packageVersions = packages.map((item) => item.manifest.version)
 const releaseVersions = new Set(packageVersions)
-if (releaseVersions.size !== 1) throw new Error('All React Nitro packages must have the same release version.')
+const [releaseVersion] = releaseVersions
+if (releaseVersion === undefined || releaseVersions.size !== 1) throw new Error('All React Nitro packages must have the same release version.')
+if (values.notes) {
+  const release = await releaseNotes(releaseVersion)
+  console.log(release.notes)
+  process.exit(0)
+}
+if (values.publish) await checkReleaseSource()
+const release = values.publish ? await releaseNotes(releaseVersion) : undefined
+const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit)
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
 const packageDocs = []
@@ -79,7 +93,7 @@ for (const item of packages) {
   const directoryName = basename(source)
   const destination = join(outputDirectory, directoryName)
   await mkdir(destination, { recursive: true })
-  const files = ['src']
+  const files = manifest.files?.slice() ?? ['src']
   const native = nativePackages.find((entry) => entry.name === manifest.name)
   if (native !== undefined) files.push(...native.files)
   switch (manifest.name) {
@@ -98,7 +112,7 @@ for (const item of packages) {
     case 'react-nitro-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
-    case 'react-nitro-yoga':
+    case 'react-nitro-layout':
       // This package exposes generated declarations rather than a JavaScript entry.
       files.splice(0, 1)
       break
@@ -198,19 +212,28 @@ if (values.publish) {
   }
 }
 if (values.publish || values.verify) {
-  const unavailable = []
-  for (const item of archives) {
-    const published = await publishedIntegrity(item.name, item.version)
-    if (published === undefined) {
-      unavailable.push(`${item.name}@${item.version}`)
-    } else {
+  const pending = new Set(archives)
+  while (pending.size !== 0) {
+    for (const item of pending) {
+      const published = await publishedIntegrity(item.name, item.version)
+      if (published === undefined) continue
       const integrity = await archiveIntegrity(item.archive)
       if (published !== integrity) throw new Error(`Published contents differ for ${item.name}@${item.version}.`)
+      pending.delete(item)
     }
-  }
-  if (unavailable.length !== 0) {
+    if (pending.size === 0) break
+    const unavailable = Array.from(pending, (item) => `${item.name}@${item.version}`)
     const names = unavailable.join(', ')
-    throw new Error(`npm has not made these versions public yet: ${names}. Check again with bun run release --verify; do not republish the same version.`)
+    if (values.publish === false) throw new Error(`Still awaiting publication on npm: ${names}.`)
+    console.log(`Waiting 30 seconds for npm to make these versions public: ${names}.`)
+    await Bun.sleep(30_000)
   }
   console.log(`Verified all ${archives.length} package versions and their contents on npm.`)
+}
+if (release !== undefined) {
+  if (alreadyReleased) {
+    console.log(`GitHub prerelease ${release.tag} is already published.`)
+  } else {
+    await publishGitHubRelease(release.tag, release.commit, release.notes, outputDirectory)
+  }
 }

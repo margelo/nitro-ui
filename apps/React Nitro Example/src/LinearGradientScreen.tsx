@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
-import { TapGestureRecognizer, Text, View, useSafeAreaInsets, type StyleProps } from 'react-nitro-renderer'
+import { TapGestureRecognizer, View, useSafeAreaInsets, type StyleProps } from 'react-nitro-renderer'
+import { Text } from './Text'
 
 type PreviewMode = 'horizontal' | 'vertical' | 'solid' | 'clear'
 
@@ -67,7 +68,7 @@ export function LinearGradientScreen() {
           style={preview.style}
           gestureRecognizers={cycleBackground}
         >
-          <Text>{preview.label}</Text>
+          <Text color="black">{preview.label}</Text>
         </View>
       </View>
     </View>

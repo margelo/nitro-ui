@@ -58,7 +58,9 @@ namespace margelo::nitro::renderer {
     // Properties
     swift::Optional<::ReactNitroRenderer::HybridViewSpec_cxx> getParent();
     ::ReactNitroRenderer::EdgeInsets getSafeAreaInsets();
-    double getYogaNodePtr();
+    double getLayoutNodePtr();
+    bool getClipsToBounds();
+    void setClipsToBounds(bool clipsToBounds);
     swift::Optional<double> getBackgroundColor();
     double getOpacity();
     void setOpacity(double opacity);
@@ -77,6 +79,7 @@ namespace margelo::nitro::renderer {
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
+    void setHidden(bool hidden);
     void setBorderColor(const swift::Optional<double>& color);
     void setTranslation(double x, double y, double z);
     void setScale(double x, double y, double z);

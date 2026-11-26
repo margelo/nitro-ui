@@ -54,8 +54,15 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  // Static properties
+
+  bool HybridApplicationSpecSwift::getSupportsShadows() {
+    return ::ReactNitroRenderer::HybridApplicationSpec_cxx::getSupportsShadows_ReactNitroRenderer_Application();
+  }
+
   const std::shared_ptr<const HybridClass>& HybridApplicationSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerStaticHybridProperty("supportsShadows", &HybridApplicationSpecSwift::getSupportsShadows);
       clazz.registerStaticHybridMethod("createView", &HybridApplicationSpecSwift::createView);
       clazz.registerStaticHybridMethod("createTextInput", &HybridApplicationSpecSwift::createTextInput);
       clazz.registerStaticHybridMethod("registerRoot", &HybridApplicationSpecSwift::registerRoot);

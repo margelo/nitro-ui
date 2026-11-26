@@ -143,4 +143,13 @@ public final class HybridContainerViewSpec_cxx: HybridViewSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public final func setBoxShadows(shadows: [BoxShadowOptions]) -> bridge.Result_void {
+    do {
+      try __implementation.setBoxShadows(shadows: shadows)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

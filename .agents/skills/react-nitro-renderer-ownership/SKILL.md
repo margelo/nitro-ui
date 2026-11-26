@@ -3,7 +3,7 @@ name: react-nitro-renderer-ownership
 description: Apply react-nitro's ownership rules when editing renderer or navigation hybrid views, gesture recognizers, native callbacks, or mount and unmount cleanup.
 ---
 
-- Distinguish the hybrid view, hybrid gesture recognizer, and underlying UIKit objects. Mounted React host instances are retained by React and `yogaNodeToViewMap`; a gesture owner being destroyed does not imply its mounted hybrid view was collected.
+- Distinguish the hybrid view, hybrid gesture recognizer, and underlying UIKit objects. Mounted React host instances are retained by React and `mountedViews`; a gesture owner being destroyed does not imply its mounted hybrid view was collected.
 - Retain each attached hybrid gesture object in ordinary typed state on its hybrid view. Retaining only its `UIGestureRecognizer` loses the object that owns the callback: UIKit does not retain the recognizer's target.
 - Express ownership through stored properties. Do not use Objective-C associated objects, global side tables, or JavaScript demo references to compensate for missing native ownership.
 - Keep shared behavior in `View` and explicit storage in every conforming implementation, including navigation views. A reverse reference from a gesture to its owning hybrid view must be weak.

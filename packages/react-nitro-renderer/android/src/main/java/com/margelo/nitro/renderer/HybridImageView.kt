@@ -69,6 +69,10 @@ private constructor(private val imageView: VisibleImageView, override val native
       needsUpdate = true
     }
 
+  override fun setDropShadows(shadows: Array<DropShadowOptions>) {
+    imageView.setDropShadows(shadows)
+  }
+
   override fun setLoadedImage(image: HybridImageSpec?) {
     if (image == null) imageView.setImageDrawable(null)
     else {

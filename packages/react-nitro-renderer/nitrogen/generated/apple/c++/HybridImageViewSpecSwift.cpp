@@ -52,6 +52,13 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  void HybridImageViewSpecSwift::setDropShadows(const swift::Array<::ReactNitroRenderer::DropShadowOptions>& shadows) {
+    auto __result = _swiftPart.setDropShadows(shadows);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridImageViewSpec_cxx HybridImageViewSpecSwift::constructor() {
@@ -68,6 +75,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("resizeMode", &HybridImageViewSpecSwift::getResizeMode, &HybridImageViewSpecSwift::setResizeMode);
       clazz.registerHybridProperty("decodeSize", &HybridImageViewSpecSwift::getDecodeSize, &HybridImageViewSpecSwift::setDecodeSize);
       clazz.registerHybridProperty("recyclingKey", &HybridImageViewSpecSwift::getRecyclingKey, &HybridImageViewSpecSwift::setRecyclingKey);
+      clazz.registerHybridMethod("setDropShadows", &HybridImageViewSpecSwift::setDropShadows);
       clazz.registerHybridConstructor(&HybridImageViewSpecSwift::constructor);
     });
     return hybridClass;

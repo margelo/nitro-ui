@@ -34,6 +34,10 @@ abstract class HybridContainerViewSpec: HybridViewSpec() {
   @Keep
   abstract fun setBackgroundGradient(gradient: LinearGradientOptions): Unit
 
+  @DoNotStrip
+  @Keep
+  abstract fun setBoxShadows(shadows: Array<BoxShadowOptions>): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject ContainerView]"

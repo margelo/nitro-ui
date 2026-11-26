@@ -7,7 +7,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   typealias AllowedChildrenType = HybridNavigationScreen
 
   let view = UIView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 

@@ -6,12 +6,12 @@
 ///
 
 #include <ReactNitroRenderer/private/JHybridApplicationSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JHybridContainerViewSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <ReactNitroRenderer/private/JHybridTextInputSpec.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JHybridWindowSpec.hpp>
@@ -43,12 +43,19 @@ namespace margelo::nitro::renderer {
     __method(JHybridApplicationSpec::JavaPart::javaClassStatic());
   }
 
+  jboolean JHybridApplicationSpec::getSupportsShadows() {
+    static const auto __method = JHybridApplicationSpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean()>("getSupportsShadows_cxx");
+    auto __result = __method(JHybridApplicationSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridApplicationSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("createView", &JHybridApplicationSpec::createView);
       clazz.registerStaticHybridMethod("createTextInput", &JHybridApplicationSpec::createTextInput);
       clazz.registerStaticHybridMethod("registerRoot", &JHybridApplicationSpec::registerRoot);
       clazz.registerStaticHybridMethod("reloadRuntime", &JHybridApplicationSpec::reloadRuntime);
+      clazz.registerStaticHybridProperty("supportsShadows", &JHybridApplicationSpec::getSupportsShadows);
     });
     return hybridClass;
   }
