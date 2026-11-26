@@ -75,7 +75,7 @@ export async function releaseNotes(version: string) {
     const sortedAreas = [...areas].sort(([left], [right]) => left.localeCompare(right))
     for (const [area, lines] of sortedAreas) {
       const list = lines.join('\n')
-      paragraphs.push(`### ${area}\n\n${list}`)
+      paragraphs.push(`**${area}**\n\n${list}`)
     }
   }
   paragraphs.push(`[Full changelog](${url}/compare/${previous}...${tag})`)
