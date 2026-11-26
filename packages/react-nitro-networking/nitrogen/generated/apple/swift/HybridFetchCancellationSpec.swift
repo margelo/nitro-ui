@@ -13,7 +13,7 @@ public protocol HybridFetchCancellationSpec_protocol: HybridFetchCancellationSpe
   init() throws
 
   // Properties
-
+  var cancelled: Bool { get }
 
   // Methods
   func cancel() throws -> Void

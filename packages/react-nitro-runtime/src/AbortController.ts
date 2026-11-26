@@ -1,13 +1,20 @@
 import EventTarget, {type Event} from 'event-target-shim'
 import {FetchCancellation} from 'react-nitro-networking'
 
+export interface FetchAbortSignal {
+  readonly aborted: boolean
+  readonly reason?: unknown
+  addEventListener(type: 'abort', listener: () => void): void
+  removeEventListener(type: 'abort', listener: () => void): void
+}
+
 interface SignalState {
   aborted: boolean
   reason: unknown
-  cancellation?: FetchCancellation
 }
 
-const states = new WeakMap<AbortSignal, SignalState>()
+const states = new WeakMap<FetchAbortSignal, SignalState>()
+const cancellations = new WeakMap<FetchAbortSignal, FetchCancellation>()
 const constructionKey = Symbol('AbortSignal')
 
 function stateOf(signal: AbortSignal): SignalState {
@@ -22,20 +29,56 @@ function namedError(name: string, message: string): Error {
   return error
 }
 
+function reasonOrAbortError(reason: unknown): unknown {
+  return reason === undefined ? namedError('AbortError', 'The operation was aborted.') : reason
+}
+
+export function abortReason(signal: FetchAbortSignal): unknown {
+  return reasonOrAbortError(signal.reason)
+}
+
 function abort(signal: AbortSignal, reason?: unknown) {
   const state = stateOf(signal)
   if (state.aborted) return
   state.aborted = true
-  state.reason = reason === undefined ? namedError('AbortError', 'The operation was aborted.') : reason
-  state.cancellation?.cancel()
+  state.reason = reasonOrAbortError(reason)
+  const cancellation = cancellations.get(signal)
+  cancellation?.cancel()
   signal.dispatchEvent({type: 'abort'})
 }
 
 /** A native request group is allocated only when a fetch uses this signal. */
-export function fetchCancellation(signal: AbortSignal): FetchCancellation {
-  signal.throwIfAborted()
-  const state = stateOf(signal)
-  return state.cancellation ??= new FetchCancellation()
+export function fetchCancellation(signal: FetchAbortSignal): FetchCancellation {
+  if (signal.aborted) throw abortReason(signal)
+  const existing = cancellations.get(signal)
+  if (existing !== undefined) return existing
+
+  const group = new FetchCancellation()
+  if (!states.has(signal)) {
+    const onAbort = () => {
+      if (!signal.aborted) return
+      signal.removeEventListener('abort', onAbort)
+      group.cancel()
+    }
+    signal.addEventListener('abort', onAbort)
+  }
+  cancellations.set(signal, group)
+  return group
+}
+
+// The native timers accept a signed 32-bit millisecond delay.
+const maxTimerDelay = 2 ** 31 - 1
+
+function scheduleTimeout(signal: AbortSignal, remaining: number): void {
+  const delay = Math.min(remaining, maxTimerDelay)
+  setTimeout(() => {
+    if (remaining > delay) {
+      scheduleTimeout(signal, remaining - delay)
+      return
+    }
+    const error = namedError('TimeoutError', 'The operation timed out.')
+    abort(signal, error)
+  }, delay)
 }
 
 const AbortEventTarget = EventTarget<{abort: Event}, {onabort: Event}>('abort')
@@ -60,10 +103,7 @@ export class AbortSignal extends AbortEventTarget {
   static timeout(milliseconds: number): AbortSignal {
     if (!Number.isSafeInteger(milliseconds) || milliseconds < 0) throw new RangeError('Timeout must be a nonnegative integer.')
     const signal = new AbortSignal(constructionKey)
-    setTimeout(() => {
-      const error = namedError('TimeoutError', 'The operation timed out.')
-      abort(signal, error)
-    }, milliseconds)
+    scheduleTimeout(signal, milliseconds)
     return signal
   }
 }

@@ -1,7 +1,7 @@
 import type { FetchCancellation } from './specs/FetchCancellation.nitro'
 import { Networking as NativeNetworking, RequestMethod } from './specs/Networking.nitro'
 import type { Response } from './specs/Response.nitro'
-import { normalizeRequestBody, type RequestBody } from './RequestBody'
+import { normalizeRequestBody, type NormalizedRequestBody, type RequestBody } from './RequestBody'
 
 export interface RequestOptions {
   /** An HTTP method enum member or its uppercase name. Defaults to GET. */
@@ -36,7 +36,13 @@ export class Networking {
 
     const headers = { ...options.headers }
     const result = normalizeRequestBody(body)
-    const normalized = result instanceof Promise ? await result : result
+    let normalized: NormalizedRequestBody
+    if (result instanceof Promise) {
+      normalized = await result
+      if (cancellation?.cancelled) throw new Error('The fetch was cancelled.')
+    } else {
+      normalized = result
+    }
     if (normalized.contentType !== undefined) {
       const names = Object.keys(headers)
       const hasContentType = names.some(name => name.toLowerCase() === 'content-type')

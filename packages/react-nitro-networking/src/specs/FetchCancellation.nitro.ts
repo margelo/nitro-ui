@@ -7,5 +7,6 @@ export * from '#nitro/FetchCancellation'
 @iOS({ language: 'swift', implementation: { className: 'HybridFetchCancellation' } })
 export declare class FetchCancellation extends HybridObject {
   public constructor()
+  readonly cancelled: boolean
   cancel(): void
 }

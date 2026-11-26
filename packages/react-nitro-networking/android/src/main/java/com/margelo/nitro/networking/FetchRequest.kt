@@ -26,6 +26,7 @@ internal class FetchRequest(
   private val contentResolver: ContentResolver,
 ) : UrlRequest.Callback(), AutoCloseable {
   private var authorizedRequest: RequestData? = null
+  private var cancellation: HybridFetchCancellation? = null
   private var redirectCount = 0
   private val handler = createMainHandler()
   private val generation = RuntimeResources.generation
@@ -48,6 +49,7 @@ internal class FetchRequest(
       close()
       return
     }
+    this.cancellation = cancellation
     val headers = options?.headers.orEmpty()
     if (form != null) {
       val multipart = MultipartBody(form)
@@ -158,8 +160,8 @@ internal class FetchRequest(
       if (generation != RuntimeResources.generation || terminal.get()) return@post
       RuntimeResources.whenActive {
         val promise = result
-        result = null
         if (promise != null && !terminal.get()) {
+          result = null
           val response =
             HybridResponse(
               info.httpStatusCode.toDouble(),
@@ -215,7 +217,7 @@ internal class FetchRequest(
       body.completeExceptionally(error)
     }
     bytes = null
-    handler.post { RuntimeResources.unregister(this) }
+    handler.post { unregister() }
   }
 
   override fun onFailed(request: UrlRequest, info: UrlResponseInfo?, error: CronetException) =
@@ -227,18 +229,29 @@ internal class FetchRequest(
 
   private fun fail(error: Throwable) {
     if (!terminal.compareAndSet(false, true)) return
+    reject(error)
+  }
+
+  private fun reject(error: Throwable) {
     metadata.completeExceptionally(error)
     body.completeExceptionally(error)
     handler.post {
-      RuntimeResources.unregister(this)
+      unregister()
       val promise = result
       result = null
       if (generation == RuntimeResources.generation) promise?.reject(error)
     }
   }
 
+  private fun unregister() {
+    cancellation?.detach(this)
+    cancellation = null
+    RuntimeResources.unregister(this)
+  }
+
   override fun close() {
-    fail(IOException("The response was closed."))
+    if (!terminal.compareAndSet(false, true)) return
+    reject(IOException("The response was closed."))
     request?.cancel()
   }
 }

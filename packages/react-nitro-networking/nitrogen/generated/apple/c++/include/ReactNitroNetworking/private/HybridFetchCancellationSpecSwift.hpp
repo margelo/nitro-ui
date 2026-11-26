@@ -56,6 +56,7 @@ namespace margelo::nitro::networking {
     std::string toString() override;
 
     // Properties
+    bool getCancelled();
     // Methods
     void cancel();
     // Constructor

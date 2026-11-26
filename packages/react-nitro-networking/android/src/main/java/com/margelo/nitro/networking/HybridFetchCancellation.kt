@@ -4,13 +4,20 @@ import java.util.WeakHashMap
 
 class HybridFetchCancellation : HybridFetchCancellationSpec() {
   private val requests = WeakHashMap<FetchRequest, Unit>()
-  private var cancelled = false
+  @get:Synchronized
+  override var cancelled = false
+    private set
 
   @Synchronized
   internal fun attach(request: FetchRequest): Boolean {
     if (cancelled) return false
     requests[request] = Unit
     return true
+  }
+
+  @Synchronized
+  internal fun detach(request: FetchRequest) {
+    requests.remove(request)
   }
 
   override fun cancel() {

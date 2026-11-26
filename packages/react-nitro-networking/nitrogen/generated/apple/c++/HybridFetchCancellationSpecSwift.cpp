@@ -18,6 +18,10 @@ namespace margelo::nitro::networking {
 
   // Properties
 
+  bool HybridFetchCancellationSpecSwift::getCancelled() {
+    return _swiftPart.getCancelled();
+  }
+
   // Methods
 
   void HybridFetchCancellationSpecSwift::cancel() {
@@ -39,6 +43,7 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const HybridClass>& HybridFetchCancellationSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("cancelled", &HybridFetchCancellationSpecSwift::getCancelled);
       clazz.registerHybridMethod("cancel", &HybridFetchCancellationSpecSwift::cancel);
       clazz.registerHybridConstructor(&HybridFetchCancellationSpecSwift::constructor);
     });

@@ -127,6 +127,11 @@ public final class HybridFetchCancellationSpec_cxx {
 
   // Properties
 
+  public final func getCancelled() -> Bool {
+    let value = __implementation.cancelled
+    return value
+  }
+
   // Methods
 
   public final func cancel() -> bridge.Result_void {

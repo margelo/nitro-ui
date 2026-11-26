@@ -6,6 +6,8 @@
 ///
 
 #include <ReactNitroNetworking/private/JHybridFetchCancellationSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -21,6 +23,7 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const HybridClass>& JHybridFetchCancellationSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("cancelled", &JHybridFetchCancellationSpec::getCancelled);
       clazz.registerHybridMethod("cancel", &JHybridFetchCancellationSpec::cancel);
       clazz.registerHybridConstructor(&JHybridFetchCancellationSpec::constructor);
     });
@@ -61,7 +64,11 @@ namespace margelo::nitro::networking {
   }
 
   // Properties
-
+  jboolean JHybridFetchCancellationSpec::getCancelled() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getCancelled");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
   void JHybridFetchCancellationSpec::cancel() {

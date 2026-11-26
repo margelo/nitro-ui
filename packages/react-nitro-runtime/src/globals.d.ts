@@ -3,6 +3,7 @@ import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } fro
 import type { fetch as runtimeFetch } from './fetch'
 import type { AbortController as RuntimeAbortController, AbortSignal as RuntimeAbortSignal } from './AbortController'
 
+export type { AbortController, AbortSignal, FetchAbortSignal } from './AbortController'
 export type { FetchResponse } from './fetch'
 export type { Headers, HeadersInit } from './Headers'
 
@@ -41,6 +42,8 @@ declare global {
 
   /** Writes formatted values to the native system log. */
   var console: {
+    /** Writes an assertion error when the condition is falsy. */
+    assert(condition?: unknown, ...data: unknown[]): void
     /** Writes an informational message. */
     log(...data: unknown[]): void
     /** Writes a debug message. */

@@ -27,7 +27,9 @@ import com.margelo.nitro.core.HybridObject
 )
 abstract class HybridFetchCancellationSpec: HybridObject() {
   // Properties
-
+  @get:DoNotStrip
+  @get:Keep
+  abstract val cancelled: Boolean
 
   // Methods
   @DoNotStrip

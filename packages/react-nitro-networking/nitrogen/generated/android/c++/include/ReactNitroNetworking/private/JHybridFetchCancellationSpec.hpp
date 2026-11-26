@@ -12,6 +12,8 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <ReactNitroNetworking/private/JHybridFetchCancellationSpecJavaPart.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroNetworking/private/JHybridFetchCancellationSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -62,7 +64,7 @@ namespace margelo::nitro::networking {
 
   public:
     // Properties
-
+    jboolean getCancelled();
 
   public:
     // Methods
