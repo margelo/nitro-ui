@@ -3,8 +3,33 @@ import type { Response } from './Response.nitro'
 
 export * from '#nitro/Networking'
 
+export enum RequestMethod {
+  GET,
+  HEAD,
+  POST,
+  PUT,
+  PATCH,
+  DELETE,
+  OPTIONS,
+}
+
+/** Multipart field names and filenames are escaped for Content-Disposition before crossing the bridge. */
+export interface FormDataPart {
+  name: string
+  value?: string
+  fileUri?: string
+  bytes?: ArrayBuffer
+  fileName?: string
+  mimeType?: string
+}
+
 export interface RequestOptions {
-  /** Additional request headers. A request with headers rejects cross-origin redirects. */
+  /** HTTP method. Defaults to GET. */
+  method?: RequestMethod
+  /** UTF-8 text or raw bytes. GET and HEAD do not accept a body. */
+  body?: string | ArrayBuffer
+  bodyFormData?: FormDataPart[]
+  /** Additional request headers. */
   headers?: Record<string, string>
 }
 

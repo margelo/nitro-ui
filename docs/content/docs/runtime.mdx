@@ -19,7 +19,18 @@ export async function loadNoteText(url: string): Promise<string> {
 }
 ```
 
-To send request headers, pass `{ headers: { Accept: 'application/json' } }` as a second argument. A request carrying headers can follow same-origin redirects. A redirect to a different origin rejects the request so the supplied headers stay with the original host.
+To send request headers, pass `{ headers: { Accept: 'application/json' } }` as a second argument. In `0.0.1-alpha.15`, a request carrying headers rejects a cross-origin redirect.
+
+On main, you can also pass an uppercase HTTP method and a request body. The `RequestMethod` enum from `react-nitro-networking` works here too. Redirects can cross origins. A caller-supplied `Authorization` header is removed when the origin changes.
+
+```ts
+const body = JSON.stringify({ text: 'Hello' })
+const response = await fetch(url, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: body,
+})
+```
 
 ## Listen to a WebSocket
 
