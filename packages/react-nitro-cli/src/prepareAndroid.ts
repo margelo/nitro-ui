@@ -1,4 +1,5 @@
 import { join } from 'node:path'
+import { hermesBinDirectory } from 'react-nitro-hermes'
 import { z } from 'zod'
 import { writeChanged } from './files'
 import { nativePackages } from './nativePackages'
@@ -66,6 +67,7 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     cliDirectory: frameworkDirectory,
     bundlerDirectory: bundlerDirectory,
     bun: process.execPath,
+    hermesBinDirectory: hermesBinDirectory,
     nitroVersion: manifest.version,
     packages: packages,
     modules: androidModules,
@@ -89,6 +91,8 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     const escaped = cmakeString(path)
     configuration.push(`set(${uppercase} "${escaped}")`)
   }
+  const hostCompilers = cmakeString(hermesBinDirectory)
+  configuration.push(`set(REACT_NITRO_HERMES_BIN "${hostCompilers}")`)
   const provider = cmakeString(layoutProvider)
   configuration.push(`set(REACT_NITRO_LAYOUT_PROVIDER "${provider}")`)
   const sourceLines: string[] = []

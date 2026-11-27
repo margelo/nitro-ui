@@ -1,6 +1,6 @@
 # React Nitro
 
-React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. The starter includes permanent iOS and Android projects.
+React Nitro builds native apps with React. Build iOS apps on Apple Silicon with Bun and Xcode 27, and Android apps on Apple Silicon or x86-64 Linux. The starter includes permanent iOS and Android projects.
 
 - Nitro Core provides JavaScript and native interoperability.
 - React renders native UIKit and Android views.
@@ -20,7 +20,7 @@ bun run dev
 
 ## Development
 
-Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and shared layout bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
+Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and shared layout bindings. Development requires Bun, CMake, Ninja, and Clang. Building for iOS also requires Xcode 27.
 
 `packages/nitro-core/native` is a source-directory link to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
 
@@ -58,7 +58,14 @@ All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their ups
 
 When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
-After building and verifying the source changes, prepare the next alpha.
+Before packing an alpha on an Apple Silicon Mac, run `bun install` to build the macOS compilers. Download the Linux compilers from a successful **Example app** workflow run that built the same Hermes revision. The tar archive preserves executable permissions.
+
+```sh
+gh run download <run-id> --name hermes-linux-x64 --dir packages/react-nitro-hermes/.build
+tar -xzf packages/react-nitro-hermes/.build/hermes-linux-x64.tar.gz -C packages/react-nitro-hermes/bin
+```
+
+Then prepare the next alpha.
 
 ```sh
 bun run release --version <next-alpha-version>
@@ -79,6 +86,6 @@ From a clean checkout of the landed release commit, publish with an npm login as
 bun run release --publish
 ```
 
-The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease. Hermes compiler binaries in these releases target macOS on Apple Silicon.
+The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease.
 
 npm can accept uploads before making them installable. The publish command waits for every package to become public, checking pending versions every 30 seconds, then proceeds to GitHub. Use `bun run release --verify` for a single availability and checksum check.

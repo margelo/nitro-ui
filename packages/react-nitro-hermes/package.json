@@ -24,9 +24,11 @@
     "directory": "packages/react-nitro-hermes"
   },
   "os": [
-    "darwin"
+    "darwin",
+    "linux"
   ],
   "cpu": [
-    "arm64"
+    "arm64",
+    "x64"
   ]
 }

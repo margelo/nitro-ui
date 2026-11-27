@@ -63,8 +63,12 @@ jobs:
     name: Build Android
     needs: changes
     if: needs.changes.outputs.android == 'true'
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
+    env:
+      CC: clang
+      CXX: clang++
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,6 +78,10 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
 
       - name: Install Android build tools
         run: |
@@ -89,6 +97,15 @@ jobs:
       - name: Build Debug APK
         working-directory: apps/React Nitro Example
         run: bun run android --build-only
+
+      - name: Archive Linux host compilers
+        run: tar -czf "$RUNNER_TEMP/hermes-linux-x64.tar.gz" -C packages/react-nitro-hermes/bin linux-x64
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: hermes-linux-x64
+          path: ${{ runner.temp }}/hermes-linux-x64.tar.gz
+          if-no-files-found: error
 
       - name: Stage APK and harness metadata
         if: needs.changes.outputs.harness == 'true'

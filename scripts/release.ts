@@ -1,4 +1,5 @@
-import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
@@ -103,9 +104,19 @@ for (const item of packages) {
     case 'create-react-nitro':
       files.push('template')
       break
-    case 'react-nitro-hermes':
-      files.push('bin')
+    case 'react-nitro-hermes': {
+      const expectedRevision = execFileSync('git', ['rev-parse', 'HEAD:packages/react-nitro-hermes/hermes'], { cwd: root, encoding: 'utf8' })
+      for (const host of ['darwin-arm64', 'linux-x64']) {
+        const bin = join('bin', host)
+        const revisionPath = join(source, bin, 'revision')
+        const revision = await readFile(revisionPath, 'utf8')
+        if (revision !== expectedRevision) throw new Error(`The ${host} compilers were built from a different Hermes revision. Rebuild them before packing.`)
+        const shermes = join(bin, 'shermes')
+        const hermesc = join(bin, 'hermesc')
+        files.push(shermes, hermesc)
+      }
       break
+    }
     case 'react-nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
