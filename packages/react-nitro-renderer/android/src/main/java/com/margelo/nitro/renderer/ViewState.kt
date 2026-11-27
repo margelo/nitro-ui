@@ -253,7 +253,16 @@ class ViewState(
     val height = pixelHeight.coerceAtLeast(0)
     val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
     val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
-    view.measure(widthSpec, heightSpec)
+    // Layout applies a parent's frame before its children's, and each changed child measures itself
+    // next, so a group would only measure its children at their previous frames here. The
+    // requestLayout below still measures them in the next layout pass.
+    val group = view as? NitroViewGroup
+    group?.measuresChildren = false
+    try {
+      view.measure(widthSpec, heightSpec)
+    } finally {
+      group?.measuresChildren = true
+    }
     view.layout(left, top, left + width, top + height)
     if (textInsets != null) {
       layoutNode.readInsets(textInsets)

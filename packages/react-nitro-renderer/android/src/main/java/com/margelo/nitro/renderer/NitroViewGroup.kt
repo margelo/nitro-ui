@@ -118,6 +118,9 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
     clipToPadding = false
   }
 
+  /** False while [ViewState.setFrame] measures this group before its changed children receive frames. */
+  internal var measuresChildren = true
+
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
     val state = tag as ViewState
     val desiredWidth = state.layoutFrame.width
@@ -132,6 +135,7 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
         (desiredHeight * density).roundToInt()
       else MeasureSpec.getSize(heightMeasureSpec)
     setMeasuredDimension(width, height)
+    if (!measuresChildren) return
     for (index in 0 until childCount) {
       val child = getChildAt(index)
       val state = child.tag as ViewState
