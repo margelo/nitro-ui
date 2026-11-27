@@ -47,7 +47,7 @@ jobs:
       - name: Test compiler package
         if: github.event_name == 'pull_request'
         run: |
-          output=$(mktemp -d)
+          output=$(mktemp -d "$RUNNER_TEMP/hermes.XXXXXX")
           bun scripts/hermesCompilers.ts --pack "$output"
           tar -xzf "$output"/*.tgz -C "$output"
           echo 'print(42)' > "$output/test.js"
