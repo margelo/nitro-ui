@@ -253,7 +253,13 @@ class ViewState(
     val height = pixelHeight.coerceAtLeast(0)
     val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
     val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
-    view.measure(widthSpec, heightSpec)
+    val group = view as? NitroViewGroup
+    group?.measuresChildren = false
+    try {
+      view.measure(widthSpec, heightSpec)
+    } finally {
+      group?.measuresChildren = true
+    }
     view.layout(left, top, left + width, top + height)
     if (textInsets != null) {
       layoutNode.readInsets(textInsets)

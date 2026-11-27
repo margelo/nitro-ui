@@ -5,7 +5,7 @@
     "@types/bun": "^1.4.2"
   },
   "scripts": {
-    "build": "bun scripts/build-shermes.ts",
+    "build": "bun ../../scripts/hermesCompilers.ts",
     "typecheck": "tsc --project tsconfig.json"
   },
   "publishConfig": {
@@ -24,9 +24,15 @@
     "directory": "packages/react-nitro-hermes"
   },
   "os": [
-    "darwin"
+    "darwin",
+    "linux"
   ],
   "cpu": [
-    "arm64"
-  ]
+    "arm64",
+    "x64"
+  ],
+  "optionalDependencies": {
+    "react-nitro-hermes-darwin-arm64": "workspace:*",
+    "react-nitro-hermes-linux-x64": "workspace:*"
+  }
 }

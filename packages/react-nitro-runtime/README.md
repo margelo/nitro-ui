@@ -64,7 +64,7 @@ main Looper; the clock, logging, and layout bindings stay in C++.
 Install JavaScript dependencies, initialize the Git submodules with
 `git submodule update --init --recursive`, and use JDK 17,
 Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun. From
-`apps/React Nitro Example/android`, build the library with:
+`apps/example/android`, build the library with:
 
 ```sh
 ./gradlew :runtime:assembleDebug

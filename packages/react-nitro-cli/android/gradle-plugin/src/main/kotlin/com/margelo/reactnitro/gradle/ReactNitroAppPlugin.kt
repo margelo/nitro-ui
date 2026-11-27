@@ -92,9 +92,8 @@ class ReactNitroAppPlugin : Plugin<Project> {
         task.imageDirectory.set(imagesDirectory)
         if (production) {
           task.frameworkSource.set(frameworkSource)
-          val hermes = config.packages.getValue("react-nitro-hermes")
-          val hermesc = File(hermes, "bin/hermesc")
-          val shermes = File(hermes, "bin/shermes")
+          val hermesc = File(config.hermesBinDirectory, "hermesc")
+          val shermes = File(config.hermesBinDirectory, "shermes")
           task.inputs.files(hermesc, shermes)
         }
         task.workingDir(applicationRoot)
@@ -162,6 +161,7 @@ private data class AppConfiguration(
   val cliDirectory: String,
   val bundlerDirectory: String,
   val bun: String,
+  val hermesBinDirectory: String,
   val packages: Map<String, String>,
   val modules: List<AppModule>,
 )

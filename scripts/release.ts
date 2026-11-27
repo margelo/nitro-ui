@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { nativePackages } from '../packages/react-nitro-cli/src/nativePackages'
 import { run } from '../packages/react-nitro-cli/src/run'
 import { checkGitHubRelease, checkReleaseSource, publishGitHubRelease, releaseNotes } from './releaseGitHub'
+import { compilerVersion, hostCompilers } from './hermesCompilers'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 
 const manifestSchema = z.object({
@@ -13,6 +14,7 @@ const manifestSchema = z.object({
   description: z.string().optional(),
   dependencies: z.record(z.string(), z.string()).optional(),
   devDependencies: z.record(z.string(), z.string()).optional(),
+  optionalDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
   scripts: z.record(z.string(), z.string()).optional(),
   files: z.array(z.string()).optional(),
@@ -76,6 +78,11 @@ const release = values.publish ? await releaseNotes(releaseVersion) : undefined
 const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit)
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
+const hostVersion = await compilerVersion()
+const linuxCompilers = 'react-nitro-hermes-linux-x64'
+const macCompilers = 'react-nitro-hermes-darwin-arm64'
+versions.set(linuxCompilers, hostVersion)
+versions.set(macCompilers, hostVersion)
 const packageDocs = []
 for (const { manifest, readme } of packages) {
   if (readme === undefined) continue
@@ -102,9 +109,6 @@ for (const item of packages) {
       break
     case 'create-react-nitro':
       files.push('template')
-      break
-    case 'react-nitro-hermes':
-      files.push('bin')
       break
     case 'react-nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
@@ -176,7 +180,7 @@ for (const item of packages) {
     await writeFile(index, `# React Nitro package READMEs\n\n${entries}\n`)
     files.push('package-docs.md')
   }
-  for (const dependencies of [manifest.dependencies, manifest.peerDependencies]) {
+  for (const dependencies of [manifest.dependencies, manifest.peerDependencies, manifest.optionalDependencies]) {
     if (dependencies === undefined) continue
     for (const [name, range] of Object.entries(dependencies)) {
       if (range === 'workspace:*') {
@@ -209,6 +213,14 @@ if (values.publish) {
   const username = await response.text()
   const status = await identity.exited
   if (status !== 0 || username.trim() !== 'hannojg') throw new Error('Sign in to npm as hannojg before publishing.')
+  if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Publish the SDK from an Apple Silicon Mac.')
+  const linux = await publishedIntegrity(linuxCompilers, hostVersion)
+  if (linux === undefined) throw new Error(`Approve the Linux CI stage for ${linuxCompilers}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+  await hostCompilers(hostVersion, 'publish')
+  while (await publishedIntegrity(macCompilers, hostVersion) === undefined) {
+    console.log(`Waiting for npm to make ${macCompilers}@${hostVersion} available.`)
+    await Bun.sleep(30_000)
+  }
   for (const item of archives) {
     const published = await publishedIntegrity(item.name, item.version)
     if (published !== undefined) {
@@ -219,6 +231,12 @@ if (values.publish) {
     }
     console.log(`Publishing ${item.name}`)
     await run(['npm', 'publish', item.archive, '--access', 'public', '--tag', item.tag, '--loglevel', 'warn'], root)
+  }
+}
+if (values.verify) {
+  for (const name of [linuxCompilers, macCompilers]) {
+    const available = await publishedIntegrity(name, hostVersion)
+    if (available === undefined) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
   }
 }
 if (values.publish || values.verify) {

@@ -100,20 +100,15 @@ Recompile any persisted Hermes bytecode with the matching compiler as well.
 
 ## Verification
 
-The package's `build` script compiles the pinned Static Hermes compiler for
-generating native FFI units. The root `bun install` runs it through the existing
-`postinstall` and workspace `build` commands. Initialize the Hermes submodule
-and install CMake, Ninja, and Clang before installing dependencies.
-
-To rebuild only the compiler, run this from the repository root:
+The root `bun install` prepares the two executables for the current host. It reuses the matching
+workspace binaries or installs the published compiler package. For a new Hermes version, it builds
+the compilers from the pinned submodule with CMake, Ninja, and Clang. To run that step by itself:
 
 ```sh
 bun run --cwd packages/react-nitro-hermes build
 ```
 
-Both commands use `scripts/build-shermes.ts`, which configures and builds
-`shermes` and `hermesc` in `.build/hermes-cmake/` inside this package. CMake
-and Ninja reuse existing build outputs and rebuild changed inputs. The root
+The build writes `shermes` and `hermesc` to `compilers/<host>/bin/`. The root
 workspace build then runs the layout package build, which consumes `shermes`.
 `packages/bundler` uses `hermesc` to compile application bytecode. For Release
 builds it also uses `shermes` to compile React and the renderer to C for Xcode
@@ -157,7 +152,7 @@ From the repository root, build the example app:
 
 ```sh
 xcodebuild \
-  -project 'apps/React Nitro Example/React Nitro Example.xcodeproj' \
+  -project 'apps/example/React Nitro Example.xcodeproj' \
   -scheme 'React Nitro Example' \
   -configuration Debug \
   -destination 'generic/platform=iOS Simulator' \

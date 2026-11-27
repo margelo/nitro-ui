@@ -1,6 +1,6 @@
 # React Nitro
 
-React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. The starter includes permanent iOS and Android projects.
+React Nitro builds native apps with React. Build iOS apps on Apple Silicon with Bun and Xcode 27, and Android apps on Apple Silicon or x86-64 Linux. The starter includes permanent iOS and Android projects.
 
 - Nitro Core provides JavaScript and native interoperability.
 - React renders native UIKit and Android views.
@@ -20,7 +20,7 @@ bun run dev
 
 ## Development
 
-Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and shared layout bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
+Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and shared layout bindings. Development requires Bun, CMake, Ninja, and Clang. Building for iOS also requires Xcode 27.
 
 `packages/nitro-core/native` is a source-directory link to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
 
@@ -28,10 +28,10 @@ The root `package.json` defines matching `nitro-core` and `nitrogen` versions in
 
 ### Android example
 
-Open `apps/React Nitro Example/android` in Android Studio, or build it with:
+Open `apps/example/android` in Android Studio, or build it with:
 
 ```sh
-cd 'apps/React Nitro Example/android'
+cd 'apps/example/android'
 ./gradlew :app:assembleDebug
 ```
 
@@ -54,17 +54,31 @@ Release builds compile React and the renderer to native code with Static Hermes.
 
 ## Alpha releases
 
-All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
+The SDK packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
 
 When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
-After building and verifying the source changes, prepare the next alpha.
+The host compilers ship in `react-nitro-hermes-linux-x64` and `react-nitro-hermes-darwin-arm64`.
+Their versions are derived from the Hermes submodule commit and compiler build recipe. The SDK pins both
+as optional dependencies so the package manager installs the pair of executables for the build machine.
+
+After a Hermes update lands on `main`, the **Linux Hermes compilers** workflow builds the Linux package on
+the CX23 and submits it with `npm stage publish`. The stage-only `HERMES_LINUX_NPM_TOKEN` is restricted to
+the runner's IPv4 address. Assign the `hermes-npm-stage` runner label only after its outbound IPv4
+is on that token's allowlist. Android builds use their own runner label. A retry skips versions already staged or published. A maintainer reviews the
+exact version in npm's **Staged Packages** tab and approves it with 2FA. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+
+On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux version is publicly
+installable, publishes the matching Mac package if needed, then publishes the SDK. Ordinary SDK releases
+reuse the existing compiler versions.
+
+Prepare the next alpha on the Mac:
 
 ```sh
 bun run release --version <next-alpha-version>
 ```
 
-The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers, matching host compilers and exact dependency versions. Test the archives in a separate app and land the version bump on `main`.
+The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers and exact dependency versions, including the host compiler packages. Test the archives in a separate app and land the version bump on `main`.
 
 The GitHub prerelease groups Conventional Commits since the previous alpha tag by change type, with a bold area label for each commit scope. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
 
@@ -79,6 +93,6 @@ From a clean checkout of the landed release commit, publish with an npm login as
 bun run release --publish
 ```
 
-The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease. Hermes compiler binaries in these releases target macOS on Apple Silicon.
+The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease.
 
 npm can accept uploads before making them installable. The publish command waits for every package to become public, checking pending versions every 30 seconds, then proceeds to GitHub. Use `bun run release --verify` for a single availability and checksum check.

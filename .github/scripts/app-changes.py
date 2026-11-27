@@ -5,7 +5,7 @@ import subprocess
 from pathlib import PurePosixPath
 
 
-EXAMPLE = PurePosixPath("apps/React Nitro Example")
+EXAMPLE = PurePosixPath("apps/example")
 IOS_APP = EXAMPLE / "React Nitro Example"
 IOS_PROJECT = EXAMPLE / "React Nitro Example.xcodeproj"
 
