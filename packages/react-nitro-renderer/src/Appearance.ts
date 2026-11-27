@@ -28,6 +28,42 @@ export const Appearance = {
    * The choice lasts until the app process ends.
    */
   setColorScheme(colorScheme: ColorSchemeOverride): void {
+    taskColorScheme = undefined
     nativeAppearance.setColorScheme(colorScheme)
   },
+}
+
+// Components using useColorScheme read the scheme several times per render and subscribe as they
+// mount. The native value changes only between JavaScript tasks or through setColorScheme, so they
+// share one read per task and one native listener.
+let taskColorScheme: ColorSchemeName | undefined
+const colorSchemeSubscribers = new Set<() => void>()
+let colorSchemeSubscription: ListenerSubscription | undefined
+
+function clearTaskColorScheme(): void {
+  taskColorScheme = undefined
+}
+
+/** Returns the color scheme, reading it from native once per JavaScript task. */
+export function getTaskColorScheme(): ColorSchemeName {
+  if (taskColorScheme === undefined) {
+    taskColorScheme = nativeAppearance.getColorScheme()
+    queueMicrotask(clearTaskColorScheme)
+  }
+  return taskColorScheme
+}
+
+/** Calls {@linkcode onChange} when the color scheme changes, sharing one native listener. */
+export function subscribeToColorScheme(onChange: () => void): () => void {
+  colorSchemeSubscription ??= nativeAppearance.addOnColorSchemeChangedListener(() => {
+    clearTaskColorScheme()
+    for (const subscriber of [...colorSchemeSubscribers]) subscriber()
+  })
+  colorSchemeSubscribers.add(onChange)
+  return () => {
+    colorSchemeSubscribers.delete(onChange)
+    if (colorSchemeSubscribers.size > 0) return
+    colorSchemeSubscription?.remove()
+    colorSchemeSubscription = undefined
+  }
 }
