@@ -118,7 +118,6 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
     clipToPadding = false
   }
 
-  /** False while [ViewState.setFrame] measures this group before its changed children receive frames. */
   internal var measuresChildren = true
 
   override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
