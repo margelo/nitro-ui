@@ -52,9 +52,10 @@ final class HybridNetworking: HybridNetworkingSpec {
         request.httpBody = body
         request.setValue(contentType, forHTTPHeaderField: "Content-Type")
       }
-      let delegate = NetworkingTaskDelegate(request: request, cancellation: group)
-      let (bytes, response) = try await session.bytes(for: request, delegate: delegate)
-      return try HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
+      let delegate = ResponseBodyDelegate(request: request, cancellation: group)
+      let task = session.dataTask(with: request)
+      let response = try await delegate.start(task)
+      return try HybridResponse(task: task, body: delegate, response: response, redirected: delegate.redirected)
     }
   }
 }

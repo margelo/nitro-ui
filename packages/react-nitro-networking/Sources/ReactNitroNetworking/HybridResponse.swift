@@ -10,7 +10,8 @@ internal import Foundation
 internal import os
 
 final class HybridResponse: HybridResponseSpec {
-  private let bytes: URLSession.AsyncBytes
+  private let task: URLSessionDataTask
+  private let body: ResponseBodyDelegate
   private let response: URLResponse
 
   var headers: [String: String] {
@@ -70,18 +71,7 @@ final class HybridResponse: HybridResponseSpec {
   }
 
   private func makeBodyTask() -> Task<Data, Error> {
-    Task { [bytes, response] in
-      var data = Data()
-      let expected = response.expectedContentLength
-      if expected > 0 {
-        let reservation = Int(min(expected, 8 * 1024 * 1024))
-        data.reserveCapacity(reservation)
-      }
-      for try await byte in bytes {
-        data.append(byte)
-      }
-      return data
-    }
+    Task { [body] in try await body.body }
   }
 
   private var data: Data {
@@ -96,11 +86,17 @@ final class HybridResponse: HybridResponseSpec {
     }
   }
 
-  init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) throws {
-    self.bytes = bytes
+  init(task: URLSessionDataTask, body: ResponseBodyDelegate, response: URLResponse, redirected: Bool) throws {
+    self.task = task
+    self.body = body
     self.response = response
     self.redirected = redirected
     try super.init()
+  }
+
+  deinit {
+    // Nothing can read the body anymore, so stop downloading it.
+    task.cancel()
   }
   
   func arrayBuffer() -> any Promise<ArrayBuffer> {
