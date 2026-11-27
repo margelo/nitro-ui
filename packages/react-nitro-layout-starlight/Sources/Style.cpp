@@ -3,13 +3,17 @@
 #include <cmath>
 
 namespace {
-sl::NLength pointsOrAuto(float value) {
-  return std::isnan(value) ? sl::NLength::MakeAutoNLength() : sl::NLength::MakeUnitNLength(value);
+sl::NLength layoutLength(float value, NLLengthUnit unit) {
+  return unit == NLPercent ? sl::NLength::MakePercentageNLength(value) : sl::NLength::MakeUnitNLength(value);
 }
 
-sl::NLength gapLength(float points) {
-  const float length = points > 0.f && std::isfinite(points) ? points : 0.f;
-  return sl::NLength::MakeUnitNLength(length);
+sl::NLength lengthOrAuto(float value, NLLengthUnit unit) {
+  return std::isnan(value) ? sl::NLength::MakeAutoNLength() : layoutLength(value, unit);
+}
+
+sl::NLength gapLength(float value, NLLengthUnit unit) {
+  const float length = value > 0.f && std::isfinite(value) ? value : 0.f;
+  return layoutLength(length, unit);
 }
 
 template <auto setter, typename T>
@@ -19,9 +23,9 @@ void set(NLNode& node, const T& value, bool reset = false) {
 }
 
 template <auto setter>
-void setSizeBound(NLNode& node, float points) {
-  const bool reset = !std::isfinite(points);
-  const auto length = sl::NLength::MakeUnitNLength(points);
+void setSizeBound(NLNode& node, float value, NLLengthUnit unit) {
+  const bool reset = !std::isfinite(value);
+  const auto length = layoutLength(value, unit);
   set<setter>(node, length, reset);
 }
 
@@ -53,39 +57,35 @@ static_assert(NLAbsolute == static_cast<int>(sl::PositionType::kAbsolute));
 static_assert(NLRelative == static_cast<int>(sl::PositionType::kRelative));
 } // namespace
 
-void NLSetWidth(NLNodeRef node, float points) {
-  const auto length = pointsOrAuto(points);
+void NLSetWidth(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto length = lengthOrAuto(value, unit);
   set<&Style::SetWidth>(*node, length);
 }
 void NLNode::updateHeight() {
   const auto* container = static_cast<NLNode*>(ParentLayoutObject());
-  const bool fitsContent = std::isnan(height) && container != nullptr && container->scrolls;
-  const auto length = fitsContent ? sl::NLength::MakeMaxContentNLength() : pointsOrAuto(height);
+  const bool fitsContent = height.IsAuto() && container != nullptr && container->scrolls;
+  const auto length = fitsContent ? sl::NLength::MakeMaxContentNLength() : height;
   set<&Style::SetHeight>(*this, length);
 }
-void NLSetHeight(NLNodeRef node, float points) {
-  node->height = points;
+void NLSetHeight(NLNodeRef node, float value, NLLengthUnit unit) {
+  node->height = lengthOrAuto(value, unit);
   node->updateHeight();
 }
 void NLSetAspectRatio(NLNodeRef node, float ratio) {
   const bool reset = std::isnan(ratio);
   set<&Style::SetAspectRatio>(*node, ratio, reset);
 }
-void NLSetMinWidth(NLNodeRef node, float points) {
-  setSizeBound<&Style::SetMinWidth>(*node, points);
+void NLSetMinWidth(NLNodeRef node, float value, NLLengthUnit unit) {
+  setSizeBound<&Style::SetMinWidth>(*node, value, unit);
 }
-void NLSetMaxWidth(NLNodeRef node, float points) {
-  setSizeBound<&Style::SetMaxWidth>(*node, points);
+void NLSetMaxWidth(NLNodeRef node, float value, NLLengthUnit unit) {
+  setSizeBound<&Style::SetMaxWidth>(*node, value, unit);
 }
-void NLSetMaxWidthPercent(NLNodeRef node, float percent) {
-  const auto length = sl::NLength::MakePercentageNLength(percent);
-  set<&Style::SetMaxWidth>(*node, length);
+void NLSetMinHeight(NLNodeRef node, float value, NLLengthUnit unit) {
+  setSizeBound<&Style::SetMinHeight>(*node, value, unit);
 }
-void NLSetMinHeight(NLNodeRef node, float points) {
-  setSizeBound<&Style::SetMinHeight>(*node, points);
-}
-void NLSetMaxHeight(NLNodeRef node, float points) {
-  setSizeBound<&Style::SetMaxHeight>(*node, points);
+void NLSetMaxHeight(NLNodeRef node, float value, NLLengthUnit unit) {
+  setSizeBound<&Style::SetMaxHeight>(*node, value, unit);
 }
 void NLSetFlexGrow(NLNodeRef node, float value) {
   set<&Style::SetFlexGrow>(*node, value);
@@ -94,7 +94,7 @@ void NLSetFlexShrink(NLNodeRef node, float value) {
   set<&Style::SetFlexShrink>(*node, value);
 }
 void NLSetFlexBasis(NLNodeRef node, float points) {
-  const auto length = pointsOrAuto(points);
+  const auto length = lengthOrAuto(points, NLPoint);
   set<&Style::SetFlexBasis>(*node, length);
 }
 void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction) {
@@ -103,12 +103,12 @@ void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction) {
 void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap) {
   set<&Style::SetFlexWrap>(*node, wrapping[wrap]);
 }
-void NLSetRowGap(NLNodeRef node, float points) {
-  const auto gap = gapLength(points);
+void NLSetRowGap(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto gap = gapLength(value, unit);
   set<&Style::SetRowGap>(*node, gap);
 }
-void NLSetColumnGap(NLNodeRef node, float points) {
-  const auto gap = gapLength(points);
+void NLSetColumnGap(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto gap = gapLength(value, unit);
   set<&Style::SetColumnGap>(*node, gap);
 }
 void NLSetJustifyContent(NLNodeRef node, NLJustification justification) {
@@ -138,18 +138,18 @@ void NLSetOverflow(NLNodeRef node, NLOverflow overflow) {
     static_cast<NLNode*>(child)->updateHeight();
 }
 
-void NLSetInset(NLNodeRef node, NLEdge edge, float points) {
-  const auto length = pointsOrAuto(points);
+void NLSetInset(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
+  const auto length = lengthOrAuto(value, unit);
   if ((node->style.*insets[edge])(length, false))
     node->MarkDirty();
 }
-void NLSetMargin(NLNodeRef node, NLEdge edge, float points) {
-  const auto length = pointsOrAuto(points);
+void NLSetMargin(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
+  const auto length = lengthOrAuto(value, unit);
   if ((node->style.*margins[edge])(length, false))
     node->MarkDirty();
 }
-void NLSetPadding(NLNodeRef node, NLEdge edge, float points) {
-  const auto length = sl::NLength::MakeUnitNLength(points);
+void NLSetPadding(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
+  const auto length = layoutLength(value, unit);
   if ((node->style.*padding[edge])(length, false))
     node->MarkDirty();
 }

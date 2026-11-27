@@ -45,7 +45,6 @@ export default {
     'NLSetHidden',
     'NLSetMinWidth',
     'NLSetMaxWidth',
-    'NLSetMaxWidthPercent',
     'NLSetMinHeight',
     'NLSetMaxHeight',
     'NLSetAspectRatio',

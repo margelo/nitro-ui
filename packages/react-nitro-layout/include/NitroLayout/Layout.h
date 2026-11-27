@@ -15,6 +15,8 @@ typedef enum NLConstraintMode {
   NLMeasureAtMost = 2,
 } NLConstraintMode;
 
+// With NLPercent, a value of 50 means 50%.
+typedef enum NLLengthUnit { NLPoint, NLPercent } NLLengthUnit;
 typedef enum NLEdge { NLLeft, NLRight, NLTop, NLBottom } NLEdge;
 typedef enum NLFlexDirection { NLColumn, NLRow, NLRowReverse, NLColumnReverse } NLFlexDirection;
 typedef enum NLFlexWrap { NLNoWrap, NLWrap, NLWrapReverse } NLFlexWrap;
@@ -74,32 +76,31 @@ void NLSolve(NLNodeRef root, float width, float height);
 void NLApplyLayout(NLNodeRef root);
 
 // Dimensions, flex basis, insets and margins take NaN for auto.
-void NLSetWidth(NLNodeRef node, float points);
-void NLSetHeight(NLNodeRef node, float points);
-// NaN clears a minimum or maximum size constraint.
+void NLSetWidth(NLNodeRef node, float value, NLLengthUnit unit);
+void NLSetHeight(NLNodeRef node, float value, NLLengthUnit unit);
 // Width divided by height. NaN removes the ratio.
 void NLSetAspectRatio(NLNodeRef node, float ratio);
-void NLSetMinWidth(NLNodeRef node, float points);
-void NLSetMaxWidth(NLNodeRef node, float points);
-void NLSetMaxWidthPercent(NLNodeRef node, float percent);
-void NLSetMinHeight(NLNodeRef node, float points);
-void NLSetMaxHeight(NLNodeRef node, float points);
+// NaN clears a minimum or maximum size constraint.
+void NLSetMinWidth(NLNodeRef node, float value, NLLengthUnit unit);
+void NLSetMaxWidth(NLNodeRef node, float value, NLLengthUnit unit);
+void NLSetMinHeight(NLNodeRef node, float value, NLLengthUnit unit);
+void NLSetMaxHeight(NLNodeRef node, float value, NLLengthUnit unit);
 void NLSetFlexGrow(NLNodeRef node, float value);
 void NLSetFlexShrink(NLNodeRef node, float value);
 void NLSetFlexBasis(NLNodeRef node, float points);
 void NLSetFlexDirection(NLNodeRef node, NLFlexDirection direction);
 void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap);
-void NLSetRowGap(NLNodeRef node, float points);
-void NLSetColumnGap(NLNodeRef node, float points);
+void NLSetRowGap(NLNodeRef node, float value, NLLengthUnit unit);
+void NLSetColumnGap(NLNodeRef node, float value, NLLengthUnit unit);
 void NLSetJustifyContent(NLNodeRef node, NLJustification justification);
 void NLSetAlignItems(NLNodeRef node, NLAlignment alignment);
 void NLSetAlignSelf(NLNodeRef node, NLAlignment alignment);
 void NLSetPositionType(NLNodeRef node, NLPositionType type);
 void NLSetHidden(NLNodeRef node, bool hidden);
 void NLSetOverflow(NLNodeRef node, NLOverflow value);
-void NLSetInset(NLNodeRef node, NLEdge edge, float points);
-void NLSetMargin(NLNodeRef node, NLEdge edge, float points);
-void NLSetPadding(NLNodeRef node, NLEdge edge, float points);
+void NLSetInset(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit);
+void NLSetMargin(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit);
+void NLSetPadding(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit);
 void NLSetBorder(NLNodeRef node, NLEdge edge, float points);
 
 #if defined(__ELF__)

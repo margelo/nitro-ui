@@ -30,8 +30,8 @@ void LayoutNode::setScaleNative(float scale) {
   NLSetScale(_node, scale);
 }
 void LayoutNode::setLayoutConstraintsNative(float width, float height) {
-  NLSetWidth(_node, width);
-  NLSetHeight(_node, height);
+  NLSetWidth(_node, width, NLPoint);
+  NLSetHeight(_node, height, NLPoint);
 }
 void LayoutNode::readInsetsNative(alias_ref<JArrayFloat> values) {
   if (values->size() != 4) throw std::invalid_argument("Expected four layout insets.");

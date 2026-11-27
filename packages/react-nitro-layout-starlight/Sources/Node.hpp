@@ -2,7 +2,6 @@
 
 #include "core/renderer/starlight/layout/layout_object.h"
 #include <NitroLayout/Layout.h>
-#include <cmath>
 
 namespace sl = lynx::starlight;
 
@@ -18,7 +17,7 @@ struct NLNode final : sl::LayoutObject {
   void updateHeight();
 
   sl::LayoutComputedStyle style;
-  float height = NAN;
+  sl::NLength height = sl::NLength::MakeAutoNLength();
   bool scrolls = false;
   NLMeasureCallback measure = nullptr;
   void* measureContext = nullptr;

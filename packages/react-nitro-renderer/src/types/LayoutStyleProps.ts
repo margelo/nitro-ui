@@ -1,20 +1,22 @@
+export type LayoutLength = number | `${number}%`;
+
 export interface LayoutStyleProps {
   /** Defaults to relative. Absolute positioning removes the view from flex flow. */
   position?: "static" | "relative" | "absolute";
-  /** Top offset in points. Removing it clears the offset. */
-  top?: number;
-  /** Right offset in points. Removing it clears the offset. */
-  right?: number;
-  /** Bottom offset in points. Removing it clears the offset. */
-  bottom?: number;
-  /** Left offset in points. Removing it clears the offset. */
-  left?: number;
+  /** Top offset in points or percent. Removing it clears the offset. */
+  top?: LayoutLength;
+  /** Right offset in points or percent. Removing it clears the offset. */
+  right?: LayoutLength;
+  /** Bottom offset in points or percent. Removing it clears the offset. */
+  bottom?: LayoutLength;
+  /** Left offset in points or percent. Removing it clears the offset. */
+  left?: LayoutLength;
   flex?: number;
   flexDirection?: "column" | "column-reverse" | "row" | "row-reverse";
   flexWrap?: "nowrap" | "wrap" | "wrap-reverse";
-  gap?: number;
-  rowGap?: number;
-  columnGap?: number;
+  gap?: LayoutLength;
+  rowGap?: LayoutLength;
+  columnGap?: LayoutLength;
   flexShrink?: number;
   flexGrow?: number;
   justifyContent?:
@@ -32,29 +34,29 @@ export interface LayoutStyleProps {
     | "center"
     | "stretch"
     | "baseline";
-  width?: number;
-  height?: number;
+  width?: LayoutLength;
+  height?: LayoutLength;
   /** Width divided by height when one dimension is automatic. */
   aspectRatio?: number;
-  minWidth?: number;
+  minWidth?: LayoutLength;
   /** A point limit or a percentage of the containing block's width. */
-  maxWidth?: number | `${number}%`;
-  minHeight?: number;
-  maxHeight?: number;
-  margin?: "auto" | number;
-  marginHorizontal?: "auto" | number;
-  marginVertical?: "auto" | number;
-  marginTop?: "auto" | number;
-  marginBottom?: "auto" | number;
-  marginLeft?: "auto" | number;
-  marginRight?: "auto" | number;
-  padding?: number;
-  paddingTop?: number;
-  paddingBottom?: number;
-  paddingLeft?: number;
-  paddingRight?: number;
-  paddingHorizontal?: number;
-  paddingVertical?: number;
+  maxWidth?: LayoutLength;
+  minHeight?: LayoutLength;
+  maxHeight?: LayoutLength;
+  margin?: "auto" | LayoutLength;
+  marginHorizontal?: "auto" | LayoutLength;
+  marginVertical?: "auto" | LayoutLength;
+  marginTop?: "auto" | LayoutLength;
+  marginBottom?: "auto" | LayoutLength;
+  marginLeft?: "auto" | LayoutLength;
+  marginRight?: "auto" | LayoutLength;
+  padding?: LayoutLength;
+  paddingTop?: LayoutLength;
+  paddingBottom?: LayoutLength;
+  paddingLeft?: LayoutLength;
+  paddingRight?: LayoutLength;
+  paddingHorizontal?: LayoutLength;
+  paddingVertical?: LayoutLength;
   overflow?: "visible" | "hidden" | "scroll";
   borderWidth?: number;
 }

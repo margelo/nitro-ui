@@ -24,17 +24,17 @@ final class NativeListCell: UICollectionViewCell {
     var size = container.view.bounds.size
     if let width {
       let layoutWidth = Float(width)
-      NLSetWidth(node, layoutWidth)
+      NLSetWidth(node, layoutWidth, NLPoint)
       size.width = width
     } else {
-      NLSetWidth(node, .nan)
+      NLSetWidth(node, .nan, NLPoint)
     }
     if let height {
       let layoutHeight = Float(height)
-      NLSetHeight(node, layoutHeight)
+      NLSetHeight(node, layoutHeight, NLPoint)
       size.height = height
     } else {
-      NLSetHeight(node, .nan)
+      NLSetHeight(node, .nan, NLPoint)
     }
     let frame = CGRect(origin: .zero, size: size)
     container.view.frame = frame

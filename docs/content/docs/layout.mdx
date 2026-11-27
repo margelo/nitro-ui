@@ -25,9 +25,11 @@ Colors are numbers in `0xRRGGBBAA` order. The last byte controls opacity. For ex
 
 ## Size and align children
 
-A column lays out children vertically. Set `flexDirection: 'row'` to place them side by side. `justifyContent` positions children along that direction and `alignItems` positions them across it. Give the outer screen `flex: 1` to fill its parent. A child such as a thumbnail can have an explicit `width` and `height` in points.
+A column lays out children vertically. Set `flexDirection: 'row'` to place them side by side. `justifyContent` positions children along that direction and `alignItems` positions them across it. Give the outer screen `flex: 1` to fill its parent.
 
-Set `flexWrap: 'wrap'` on a container to move children onto a new line when they run out of space. The default is `'nowrap'`. Use `'wrap-reverse'` to stack lines in reverse order. Set `gap` in points to space both rows and columns. An explicit `rowGap` or `columnGap` overrides `gap` on that axis.
+Sizes, min/max sizes, margins, padding, edge offsets, and gaps accept points or percentage strings. For example, `maxWidth: '70%'` caps the child at 140 points in a 200-point parent and 224 points when the parent widens to 320.
+
+Set `flexWrap: 'wrap'` on a container to move children onto a new line when they run out of space. The default is `'nowrap'`. Use `'wrap-reverse'` to stack lines in reverse order. Set `gap` to space both rows and columns. An explicit `rowGap` or `columnGap` overrides `gap` on that axis.
 
 To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space layout reserved, set `translateX` or `translateY` in `style`.
 

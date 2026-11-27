@@ -1,6 +1,6 @@
-import type { NLAlignment, NLFlexDirection, NLFlexWrap, NLJustification, NLNodeRef } from 'react-nitro-layout'
+import type { NLAlignment, NLEdge, NLFlexDirection, NLFlexWrap, NLJustification, NLNodeRef } from 'react-nitro-layout'
 import type { View } from './specs/View.nitro'
-import type { LayoutStyleProps } from './types/LayoutStyleProps'
+import type { LayoutLength, LayoutStyleProps } from './types/LayoutStyleProps'
 import { getViewLayoutNode } from './getViewLayoutNode'
 
 const directions = new Map<LayoutStyleProps['flexDirection'], NLFlexDirection>([
@@ -121,11 +121,38 @@ const fields: Record<keyof LayoutStyleProps, number> = {
   overflow: Field.Overflow,
 }
 
-function marginPoints(value: number | 'auto' | undefined): number {
+function parsePercent(value: `${number}%`): number {
+  const numeric = value.slice(0, -1)
+  const percent = Number(numeric)
+  if (!value.endsWith('%') || numeric.trim() === '' || !Number.isFinite(percent)) {
+    throw new TypeError(`Invalid layout percentage: ${value}`)
+  }
+  return percent
+}
+
+function setLength(node: NLNodeRef, value: LayoutLength, setter: typeof nitroLayout.NLSetWidth): void {
+  if (typeof value === 'number') {
+    setter(node, value, nitroLayout.NLPoint)
+  } else {
+    const percent = parsePercent(value)
+    setter(node, percent, nitroLayout.NLPercent)
+  }
+}
+
+function setEdgeLength(node: NLNodeRef, edge: NLEdge, value: LayoutLength, setter: typeof nitroLayout.NLSetInset): void {
+  if (typeof value === 'number') {
+    setter(node, edge, value, nitroLayout.NLPoint)
+  } else {
+    const percent = parsePercent(value)
+    setter(node, edge, percent, nitroLayout.NLPercent)
+  }
+}
+
+function marginLength(value: LayoutLength | 'auto' | undefined): LayoutLength {
   return value === 'auto' ? Number.NaN : value ?? 0
 }
 
-function gapPoints(axisGap: number | undefined, gap: number | undefined): number {
+function gapLength(axisGap: LayoutLength | undefined, gap: LayoutLength | undefined): LayoutLength {
   if (axisGap != null && !Number.isNaN(axisGap)) return axisGap
   return gap ?? 0
 }
@@ -150,25 +177,13 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
     nitroLayout.NLSetOverflow(node, overflows[overflow])
     view.clipsToBounds = overflow !== 'visible'
   }
-  if (changed & Field.Width) nitroLayout.NLSetWidth(node, next.width ?? Number.NaN)
-  if (changed & Field.Height) nitroLayout.NLSetHeight(node, next.height ?? Number.NaN)
+  if (changed & Field.Width) setLength(node, next.width ?? Number.NaN, nitroLayout.NLSetWidth)
+  if (changed & Field.Height) setLength(node, next.height ?? Number.NaN, nitroLayout.NLSetHeight)
   if (changed & Field.AspectRatio) nitroLayout.NLSetAspectRatio(node, next.aspectRatio ?? Number.NaN)
-  if (changed & Field.MinWidth) nitroLayout.NLSetMinWidth(node, next.minWidth ?? Number.NaN)
-  if (changed & Field.MaxWidth) {
-    const maxWidth = next.maxWidth
-    if (typeof maxWidth === 'string') {
-      const value = maxWidth.slice(0, -1)
-      const percent = Number(value)
-      if (!maxWidth.endsWith('%') || value.trim() === '' || !Number.isFinite(percent)) {
-        throw new TypeError(`Invalid maxWidth percentage: ${maxWidth}`)
-      }
-      nitroLayout.NLSetMaxWidthPercent(node, percent)
-    } else {
-      nitroLayout.NLSetMaxWidth(node, maxWidth ?? Number.NaN)
-    }
-  }
-  if (changed & Field.MinHeight) nitroLayout.NLSetMinHeight(node, next.minHeight ?? Number.NaN)
-  if (changed & Field.MaxHeight) nitroLayout.NLSetMaxHeight(node, next.maxHeight ?? Number.NaN)
+  if (changed & Field.MinWidth) setLength(node, next.minWidth ?? Number.NaN, nitroLayout.NLSetMinWidth)
+  if (changed & Field.MaxWidth) setLength(node, next.maxWidth ?? Number.NaN, nitroLayout.NLSetMaxWidth)
+  if (changed & Field.MinHeight) setLength(node, next.minHeight ?? Number.NaN, nitroLayout.NLSetMinHeight)
+  if (changed & Field.MaxHeight) setLength(node, next.maxHeight ?? Number.NaN, nitroLayout.NLSetMaxHeight)
 
   const flex = next.flex ?? 0
   if (changed & Field.Grow) {
@@ -192,12 +207,12 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
     nitroLayout.NLSetFlexWrap(node, wrap)
   }
   if (changed & Field.RowGap) {
-    const rowGap = gapPoints(next.rowGap, next.gap)
-    nitroLayout.NLSetRowGap(node, rowGap)
+    const rowGap = gapLength(next.rowGap, next.gap)
+    setLength(node, rowGap, nitroLayout.NLSetRowGap)
   }
   if (changed & Field.ColumnGap) {
-    const columnGap = gapPoints(next.columnGap, next.gap)
-    nitroLayout.NLSetColumnGap(node, columnGap)
+    const columnGap = gapLength(next.columnGap, next.gap)
+    setLength(node, columnGap, nitroLayout.NLSetColumnGap)
   }
   if (changed & Field.Justify) {
     const justify = justifications.get(next.justifyContent) ?? nitroLayout.NLJustifyStart
@@ -230,50 +245,50 @@ function applyEdges(node: NLNodeRef, next: LayoutStyleProps, changed: number) {
   const relativeOffsets = next.position !== 'static'
   if (changed & (Field.Left | Field.Position)) {
     const left = relativeOffsets ? next.left : undefined
-    nitroLayout.NLSetInset(node, nitroLayout.NLLeft, left ?? Number.NaN)
+    setEdgeLength(node, nitroLayout.NLLeft, left ?? Number.NaN, nitroLayout.NLSetInset)
   }
   if (changed & (Field.Right | Field.Position)) {
     const right = relativeOffsets ? next.right : undefined
-    nitroLayout.NLSetInset(node, nitroLayout.NLRight, right ?? Number.NaN)
+    setEdgeLength(node, nitroLayout.NLRight, right ?? Number.NaN, nitroLayout.NLSetInset)
   }
   if (changed & (Field.Top | Field.Position)) {
     const top = relativeOffsets ? next.top : undefined
-    nitroLayout.NLSetInset(node, nitroLayout.NLTop, top ?? Number.NaN)
+    setEdgeLength(node, nitroLayout.NLTop, top ?? Number.NaN, nitroLayout.NLSetInset)
   }
   if (changed & (Field.Bottom | Field.Position)) {
     const bottom = relativeOffsets ? next.bottom : undefined
-    nitroLayout.NLSetInset(node, nitroLayout.NLBottom, bottom ?? Number.NaN)
+    setEdgeLength(node, nitroLayout.NLBottom, bottom ?? Number.NaN, nitroLayout.NLSetInset)
   }
   if (changed & Field.MarginLeft) {
-    const left = marginPoints(next.marginLeft ?? next.marginHorizontal ?? next.margin)
-    nitroLayout.NLSetMargin(node, nitroLayout.NLLeft, left)
+    const left = marginLength(next.marginLeft ?? next.marginHorizontal ?? next.margin)
+    setEdgeLength(node, nitroLayout.NLLeft, left, nitroLayout.NLSetMargin)
   }
   if (changed & Field.MarginRight) {
-    const right = marginPoints(next.marginRight ?? next.marginHorizontal ?? next.margin)
-    nitroLayout.NLSetMargin(node, nitroLayout.NLRight, right)
+    const right = marginLength(next.marginRight ?? next.marginHorizontal ?? next.margin)
+    setEdgeLength(node, nitroLayout.NLRight, right, nitroLayout.NLSetMargin)
   }
   if (changed & Field.MarginTop) {
-    const top = marginPoints(next.marginTop ?? next.marginVertical ?? next.margin)
-    nitroLayout.NLSetMargin(node, nitroLayout.NLTop, top)
+    const top = marginLength(next.marginTop ?? next.marginVertical ?? next.margin)
+    setEdgeLength(node, nitroLayout.NLTop, top, nitroLayout.NLSetMargin)
   }
   if (changed & Field.MarginBottom) {
-    const bottom = marginPoints(next.marginBottom ?? next.marginVertical ?? next.margin)
-    nitroLayout.NLSetMargin(node, nitroLayout.NLBottom, bottom)
+    const bottom = marginLength(next.marginBottom ?? next.marginVertical ?? next.margin)
+    setEdgeLength(node, nitroLayout.NLBottom, bottom, nitroLayout.NLSetMargin)
   }
   if (changed & Field.PaddingLeft) {
     const left = next.paddingLeft ?? next.paddingHorizontal ?? next.padding ?? 0
-    nitroLayout.NLSetPadding(node, nitroLayout.NLLeft, left)
+    setEdgeLength(node, nitroLayout.NLLeft, left, nitroLayout.NLSetPadding)
   }
   if (changed & Field.PaddingRight) {
     const right = next.paddingRight ?? next.paddingHorizontal ?? next.padding ?? 0
-    nitroLayout.NLSetPadding(node, nitroLayout.NLRight, right)
+    setEdgeLength(node, nitroLayout.NLRight, right, nitroLayout.NLSetPadding)
   }
   if (changed & Field.PaddingTop) {
     const top = next.paddingTop ?? next.paddingVertical ?? next.padding ?? 0
-    nitroLayout.NLSetPadding(node, nitroLayout.NLTop, top)
+    setEdgeLength(node, nitroLayout.NLTop, top, nitroLayout.NLSetPadding)
   }
   if (changed & Field.PaddingBottom) {
     const bottom = next.paddingBottom ?? next.paddingVertical ?? next.padding ?? 0
-    nitroLayout.NLSetPadding(node, nitroLayout.NLBottom, bottom)
+    setEdgeLength(node, nitroLayout.NLBottom, bottom, nitroLayout.NLSetPadding)
   }
 }

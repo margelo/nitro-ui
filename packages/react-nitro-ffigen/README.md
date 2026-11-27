@@ -151,7 +151,7 @@ the runtime object:
 ```ts
 import type { NLNodeRef } from "./generated/api";
 function setWidth(node: NLNodeRef) {
-  globalThis.layout.NLSetWidth(node, 50);
+  globalThis.layout.NLSetWidth(node, 50, globalThis.layout.NLPoint);
 }
 ```
 

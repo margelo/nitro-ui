@@ -21,6 +21,7 @@ struct NLNode final {
   void* measureContext = nullptr;
   NLFrameCallback applyFrame = nullptr;
   void* frameContext = nullptr;
+  NLInsets appliedInsets{};
   NLFrame applied{0.f, 0.f, NAN, NAN};
 };
 
@@ -47,17 +48,9 @@ NLNode* viewNode(const yoga::Node* node) {
   return static_cast<NLNode*>(node->getContext());
 }
 
-template <auto getter, auto setter>
-void setContentInset(NLNode& node, NLEdge edge, float points) {
-  const auto physicalEdge = yoga::scopedEnum(edges[edge]);
-  const auto length = yoga::StyleLength::points(points);
-  auto& style = node.yoga.style();
-  if ((style.*getter)(physicalEdge) == length)
-    return;
-  (style.*setter)(physicalEdge, length);
-  // Native text views refresh their content insets when applying the frame.
-  node.applied.width = NAN;
-  node.yoga.markDirtyAndPropagate();
+template <typename Setter>
+Setter lengthSetter(NLLengthUnit unit, Setter points, Setter percent) {
+  return unit == NLPercent ? percent : points;
 }
 
 YGSize measureView(YGNodeConstRef node, float width, YGMeasureMode widthMode, float height, YGMeasureMode heightMode) {
@@ -80,8 +73,14 @@ void apply(NLNode& node, const NLNode& root) {
     }
     // Yoga also sets hasNewLayout when a cached child participates in a parent solve.
     const auto& last = node.applied;
-    if (frame.x != last.x || frame.y != last.y || frame.width != last.width || frame.height != last.height) {
+    const auto insets = NLGetInsets(&node);
+    const auto& lastInsets = node.appliedInsets;
+    // Percentage padding can change after a parent resize even if this frame stays the same.
+    const bool insetsChanged = insets.left != lastInsets.left || insets.right != lastInsets.right ||
+                               insets.top != lastInsets.top || insets.bottom != lastInsets.bottom;
+    if (insetsChanged || frame.x != last.x || frame.y != last.y || frame.width != last.width || frame.height != last.height) {
       node.applied = frame;
+      node.appliedInsets = insets;
       node.applyFrame(node.frameContext, frame.x, frame.y, frame.width, frame.height);
     }
   }
@@ -216,42 +215,46 @@ void NLApplyLayout(NLNodeRef root) {
   apply(*root, *root);
 }
 
-void NLSetWidth(NLNodeRef node, float points) {
-  if (std::isnan(points))
+void NLSetWidth(NLNodeRef node, float value, NLLengthUnit unit) {
+  if (std::isnan(value)) {
     YGNodeStyleSetWidthAuto(&node->yoga);
-  else
-    YGNodeStyleSetWidth(&node->yoga, points);
+    return;
+  }
+  const auto setter = lengthSetter(unit, YGNodeStyleSetWidth, YGNodeStyleSetWidthPercent);
+  setter(&node->yoga, value);
 }
 
-void NLSetHeight(NLNodeRef node, float points) {
-  if (std::isnan(points))
+void NLSetHeight(NLNodeRef node, float value, NLLengthUnit unit) {
+  if (std::isnan(value)) {
     YGNodeStyleSetHeightAuto(&node->yoga);
-  else
-    YGNodeStyleSetHeight(&node->yoga, points);
+    return;
+  }
+  const auto setter = lengthSetter(unit, YGNodeStyleSetHeight, YGNodeStyleSetHeightPercent);
+  setter(&node->yoga, value);
 }
 
 void NLSetAspectRatio(NLNodeRef node, float ratio) {
   YGNodeStyleSetAspectRatio(&node->yoga, ratio);
 }
 
-void NLSetMinWidth(NLNodeRef node, float points) {
-  YGNodeStyleSetMinWidth(&node->yoga, points);
+void NLSetMinWidth(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetMinWidth, YGNodeStyleSetMinWidthPercent);
+  setter(&node->yoga, value);
 }
 
-void NLSetMaxWidth(NLNodeRef node, float points) {
-  YGNodeStyleSetMaxWidth(&node->yoga, points);
+void NLSetMaxWidth(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetMaxWidth, YGNodeStyleSetMaxWidthPercent);
+  setter(&node->yoga, value);
 }
 
-void NLSetMaxWidthPercent(NLNodeRef node, float percent) {
-  YGNodeStyleSetMaxWidthPercent(&node->yoga, percent);
+void NLSetMinHeight(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetMinHeight, YGNodeStyleSetMinHeightPercent);
+  setter(&node->yoga, value);
 }
 
-void NLSetMinHeight(NLNodeRef node, float points) {
-  YGNodeStyleSetMinHeight(&node->yoga, points);
-}
-
-void NLSetMaxHeight(NLNodeRef node, float points) {
-  YGNodeStyleSetMaxHeight(&node->yoga, points);
+void NLSetMaxHeight(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetMaxHeight, YGNodeStyleSetMaxHeightPercent);
+  setter(&node->yoga, value);
 }
 
 void NLSetFlexGrow(NLNodeRef node, float value) {
@@ -277,12 +280,14 @@ void NLSetFlexWrap(NLNodeRef node, NLFlexWrap wrap) {
   YGNodeStyleSetFlexWrap(&node->yoga, static_cast<YGWrap>(wrap));
 }
 
-void NLSetRowGap(NLNodeRef node, float points) {
-  YGNodeStyleSetGap(&node->yoga, YGGutterRow, points);
+void NLSetRowGap(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetGap, YGNodeStyleSetGapPercent);
+  setter(&node->yoga, YGGutterRow, value);
 }
 
-void NLSetColumnGap(NLNodeRef node, float points) {
-  YGNodeStyleSetGap(&node->yoga, YGGutterColumn, points);
+void NLSetColumnGap(NLNodeRef node, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetGap, YGNodeStyleSetGapPercent);
+  setter(&node->yoga, YGGutterColumn, value);
 }
 
 void NLSetJustifyContent(NLNodeRef node, NLJustification justification) {
@@ -310,24 +315,29 @@ void NLSetOverflow(NLNodeRef node, NLOverflow value) {
   YGNodeStyleSetOverflow(&node->yoga, overflow[value]);
 }
 
-void NLSetInset(NLNodeRef node, NLEdge edge, float points) {
-  if (std::isnan(points))
+void NLSetInset(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
+  if (std::isnan(value)) {
     YGNodeStyleSetPositionAuto(&node->yoga, edges[edge]);
-  else
-    YGNodeStyleSetPosition(&node->yoga, edges[edge], points);
+    return;
+  }
+  const auto setter = lengthSetter(unit, YGNodeStyleSetPosition, YGNodeStyleSetPositionPercent);
+  setter(&node->yoga, edges[edge], value);
 }
 
-void NLSetMargin(NLNodeRef node, NLEdge edge, float points) {
-  if (std::isnan(points))
+void NLSetMargin(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
+  if (std::isnan(value)) {
     YGNodeStyleSetMarginAuto(&node->yoga, edges[edge]);
-  else
-    YGNodeStyleSetMargin(&node->yoga, edges[edge], points);
+    return;
+  }
+  const auto setter = lengthSetter(unit, YGNodeStyleSetMargin, YGNodeStyleSetMarginPercent);
+  setter(&node->yoga, edges[edge], value);
 }
 
-void NLSetPadding(NLNodeRef node, NLEdge edge, float points) {
-  setContentInset<&yoga::Style::padding, &yoga::Style::setPadding>(*node, edge, points);
+void NLSetPadding(NLNodeRef node, NLEdge edge, float value, NLLengthUnit unit) {
+  const auto setter = lengthSetter(unit, YGNodeStyleSetPadding, YGNodeStyleSetPaddingPercent);
+  setter(&node->yoga, edges[edge], value);
 }
 
 void NLSetBorder(NLNodeRef node, NLEdge edge, float points) {
-  setContentInset<&yoga::Style::border, &yoga::Style::setBorder>(*node, edge, points);
+  YGNodeStyleSetBorder(&node->yoga, edges[edge], points);
 }

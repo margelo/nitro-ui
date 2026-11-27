@@ -3,12 +3,28 @@
 #include <stdint.h>
 #include <NitroLayout/Layout.h>
 
+static inline void  ffigen_nitroLayout_NLSetWidth(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetWidth((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
+}
+
+static inline void  ffigen_nitroLayout_NLSetHeight(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetHeight((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
+}
+
 static inline void  ffigen_nitroLayout_NLSetFlexDirection(NLNodeRef _node, int32_t _direction) {
   NLSetFlexDirection((NLNodeRef)_node, (NLFlexDirection)_direction);
 }
 
 static inline void  ffigen_nitroLayout_NLSetFlexWrap(NLNodeRef _node, int32_t _wrap) {
   NLSetFlexWrap((NLNodeRef)_node, (NLFlexWrap)_wrap);
+}
+
+static inline void  ffigen_nitroLayout_NLSetRowGap(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetRowGap((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
+}
+
+static inline void  ffigen_nitroLayout_NLSetColumnGap(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetColumnGap((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
 }
 
 static inline void  ffigen_nitroLayout_NLSetJustifyContent(NLNodeRef _node, int32_t _justification) {
@@ -31,18 +47,34 @@ static inline void  ffigen_nitroLayout_NLSetOverflow(NLNodeRef _node, int32_t _v
   NLSetOverflow((NLNodeRef)_node, (NLOverflow)_value);
 }
 
-static inline void  ffigen_nitroLayout_NLSetInset(NLNodeRef _node, int32_t _edge, float _points) {
-  NLSetInset((NLNodeRef)_node, (NLEdge)_edge, (float)_points);
+static inline void  ffigen_nitroLayout_NLSetInset(NLNodeRef _node, int32_t _edge, float _value, int32_t _unit) {
+  NLSetInset((NLNodeRef)_node, (NLEdge)_edge, (float)_value, (NLLengthUnit)_unit);
 }
 
-static inline void  ffigen_nitroLayout_NLSetMargin(NLNodeRef _node, int32_t _edge, float _points) {
-  NLSetMargin((NLNodeRef)_node, (NLEdge)_edge, (float)_points);
+static inline void  ffigen_nitroLayout_NLSetMargin(NLNodeRef _node, int32_t _edge, float _value, int32_t _unit) {
+  NLSetMargin((NLNodeRef)_node, (NLEdge)_edge, (float)_value, (NLLengthUnit)_unit);
 }
 
-static inline void  ffigen_nitroLayout_NLSetPadding(NLNodeRef _node, int32_t _edge, float _points) {
-  NLSetPadding((NLNodeRef)_node, (NLEdge)_edge, (float)_points);
+static inline void  ffigen_nitroLayout_NLSetPadding(NLNodeRef _node, int32_t _edge, float _value, int32_t _unit) {
+  NLSetPadding((NLNodeRef)_node, (NLEdge)_edge, (float)_value, (NLLengthUnit)_unit);
 }
 
 static inline void  ffigen_nitroLayout_NLSetBorder(NLNodeRef _node, int32_t _edge, float _points) {
   NLSetBorder((NLNodeRef)_node, (NLEdge)_edge, (float)_points);
+}
+
+static inline void  ffigen_nitroLayout_NLSetMinWidth(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetMinWidth((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
+}
+
+static inline void  ffigen_nitroLayout_NLSetMaxWidth(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetMaxWidth((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
+}
+
+static inline void  ffigen_nitroLayout_NLSetMinHeight(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetMinHeight((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
+}
+
+static inline void  ffigen_nitroLayout_NLSetMaxHeight(NLNodeRef _node, float _value, int32_t _unit) {
+  NLSetMaxHeight((NLNodeRef)_node, (float)_value, (NLLengthUnit)_unit);
 }
