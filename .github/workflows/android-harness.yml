@@ -1,0 +1,54 @@
+name: Android harness
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-harness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  harness:
+    runs-on: xcode-27
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Install Android build tools
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'platforms;android-36' 'ndk;29.0.14206865' 'cmake;3.22.1'
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install dependencies and build host tools
+        run: bun install --frozen-lockfile
+
+      - name: Build Debug APK
+        working-directory: apps/React Nitro Example
+        run: bun run android --build-only
+
+      - name: Run functional tests on ADC
+        uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
+        with:
+          api-key: ${{ secrets.ADC_API_KEY }}
+          name: React Nitro harness ${{ github.run_id }}-${{ github.run_attempt }}
+          command: |
+            cd 'apps/React Nitro Example'
+            bun run test:android --skip-build --device "$ANDROID_SERIAL"
