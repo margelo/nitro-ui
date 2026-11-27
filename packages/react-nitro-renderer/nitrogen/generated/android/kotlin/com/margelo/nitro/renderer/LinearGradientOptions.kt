@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -34,19 +33,18 @@ data class LinearGradientOptions(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is LinearGradientOptions) return false
-    return Objects.deepEquals(this.colors, other.colors)
-      && Objects.deepEquals(this.locations, other.locations)
-      && Objects.deepEquals(this.start, other.start)
-      && Objects.deepEquals(this.end, other.end)
+    return this.colors.contentEquals(other.colors)
+      && (this.locations == null && other.locations == null || this.locations != null && other.locations != null && this.locations.contentEquals(other.locations))
+      && (this.start == null && other.start == null || this.start != null && other.start != null && this.start == other.start)
+      && (this.end == null && other.end == null || this.end != null && other.end != null && this.end == other.end)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      colors,
-      locations,
-      start,
-      end
-    ).contentDeepHashCode()
+    var result = this.colors.contentHashCode()
+    result = 31 * result + (if (this.locations != null) this.locations.contentHashCode() else 0)
+    result = 31 * result + (if (this.start != null) this.start.hashCode() else 0)
+    result = 31 * result + (if (this.end != null) this.end.hashCode() else 0)
+    return result
   }
 
   companion object {

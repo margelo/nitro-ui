@@ -17,6 +17,9 @@ export * from '#nitro/Application'
   },
 })
 export declare class Application extends HybridObject {
+  /** Whether box shadows and drop-shadow filters are available on this platform. */
+  static readonly supportsShadows: boolean
+
   /** Creates an ordinary container view. */
   static createView(): ContainerView
 

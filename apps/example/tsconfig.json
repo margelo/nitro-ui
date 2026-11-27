@@ -1,0 +1,7 @@
+{
+  "extends": "../../config/tsconfig.hermes.json",
+  "compilerOptions": {
+    "types": ["react-nitro-bundler/client", "react-nitro-runtime"]
+  },
+  "include": ["src", "__tests__"]
+}

@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
-import { readAppConfig } from './appConfig'
+import { readAppConfig, type AppConfig } from './appConfig'
 import { prepare } from './prepare'
 import { run } from './run'
 
@@ -14,28 +14,18 @@ const buildSettingsSchema = z.array(z.object({
   }),
 }))
 
-export async function buildIOS(options: {
-  root: string
-  release: boolean
-  device: string | undefined
-  buildOnly: boolean
-}): Promise<void> {
-  const { root, release, device, buildOnly } = options
-  if (buildOnly === false && device === undefined) throw new Error('Specify --device <simulator UDID>, or use --build-only.')
-  await prepare(root, false)
+/** A built simulator app. */
+export type IOSApp = { path: string; bundleIdentifier: string }
+
+/**
+ * Builds the app for a simulator, or with `build: false` only locates the last build, and returns its bundle.
+ */
+export async function buildIOSApp(options: { root: string; release: boolean; device: string; build: boolean }): Promise<IOSApp> {
+  const { root, release, device, build } = options
+  if (build) await prepare(root, false)
   const config = await readAppConfig(root)
-  const project = resolve(root, config.ios.project)
-  const derivedData = join(root, '.nitro/build')
-  const configuration = release ? 'Release' : 'Debug'
-  let destination = 'generic/platform=iOS Simulator'
-  if (device !== undefined) destination = `platform=iOS Simulator,id=${device}`
-  const arguments_ = [
-    'xcodebuild', '-project', project, '-scheme', config.ios.scheme,
-    '-configuration', configuration, '-destination', destination,
-    '-derivedDataPath', derivedData, 'CODE_SIGNING_ALLOWED=NO',
-  ]
-  await run([...arguments_, 'build'], root)
-  if (buildOnly || device === undefined) return
+  const arguments_ = xcodebuildArguments(root, config, release, `platform=iOS Simulator,id=${device}`)
+  if (build) await run([...arguments_, 'build'], root)
   const query = Bun.spawn([...arguments_, '-showBuildSettings', '-json', '-quiet'], { cwd: root, stdout: 'pipe', stderr: 'inherit' })
   const response = new Response(query.stdout)
   const contents: unknown = await response.json()
@@ -51,6 +41,34 @@ export async function buildIOS(options: {
   const bundleIdentifier = app.buildSettings.PRODUCT_BUNDLE_IDENTIFIER
   if (bundleIdentifier === undefined) throw new Error('The application target has no PRODUCT_BUNDLE_IDENTIFIER.')
   const path = join(app.buildSettings.TARGET_BUILD_DIR, app.buildSettings.FULL_PRODUCT_NAME)
-  await run(['xcrun', 'simctl', 'install', device, path], root)
-  await run(['xcrun', 'simctl', 'launch', device, bundleIdentifier], root)
+  if (await Bun.file(join(path, 'Info.plist')).exists() === false) throw new Error(`No build at ${path}. Build the app first.`)
+  return { path: path, bundleIdentifier: bundleIdentifier }
+}
+
+function xcodebuildArguments(root: string, config: AppConfig, release: boolean, destination: string) {
+  return [
+    'xcodebuild', '-project', resolve(root, config.ios.project), '-scheme', config.ios.scheme,
+    '-configuration', release ? 'Release' : 'Debug', '-destination', destination,
+    '-derivedDataPath', join(root, '.nitro/build'), 'CODE_SIGNING_ALLOWED=NO',
+  ]
+}
+
+export async function buildIOS(options: {
+  root: string
+  release: boolean
+  device: string | undefined
+  buildOnly: boolean
+}): Promise<void> {
+  const { root, release, device, buildOnly } = options
+  if (buildOnly === false && device === undefined) throw new Error('Specify --device <simulator UDID>, or use --build-only.')
+  if (buildOnly || device === undefined) {
+    await prepare(root, false)
+    const config = await readAppConfig(root)
+    const destination = device === undefined ? 'generic/platform=iOS Simulator' : `platform=iOS Simulator,id=${device}`
+    await run([...xcodebuildArguments(root, config, release, destination), 'build'], root)
+    return
+  }
+  const app = await buildIOSApp({ root: root, release: release, device: device, build: true })
+  await run(['xcrun', 'simctl', 'install', device, app.path], root)
+  await run(['xcrun', 'simctl', 'launch', device, app.bundleIdentifier], root)
 }

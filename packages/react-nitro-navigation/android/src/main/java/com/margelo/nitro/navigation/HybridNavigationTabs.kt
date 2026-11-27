@@ -118,7 +118,7 @@ private constructor(
     screens.remove(child)
     screens.add(child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateMenu
+    child.onOptionsChanged = ::updateMenu
     child.onTabBarItemChanged = ::updateMenu
     updateMenu()
     updateScreens()
@@ -134,7 +134,7 @@ private constructor(
     val index = screens.indexOf(beforeChild)
     screens.add(index, child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateMenu
+    child.onOptionsChanged = ::updateMenu
     child.onTabBarItemChanged = ::updateMenu
     updateMenu()
     updateScreens()
@@ -146,7 +146,7 @@ private constructor(
     }
     screens.remove(child)
     child.nativeState.parentReference = null
-    child.onTitleChanged = null
+    child.onOptionsChanged = null
     child.onTabBarItemChanged = null
     updateMenu()
     updateScreens()
@@ -163,10 +163,15 @@ private constructor(
   }
 
   private fun updateMenu() {
-    bar.menu.clear()
+    val menu = bar.menu
+    // Adding or removing an item inflates every item view again, so keep the existing items
+    // (item IDs are tab indices) and only update their title, icon and badge.
+    for (index in menu.size() - 1 downTo screens.size) menu.removeItem(index)
     for ((index, screen) in screens.withIndex()) {
-      val item = bar.menu.add(Menu.NONE, index, index, screen.title ?: "")
-      item.icon = screen.tabBarIconDrawable
+      val title = screen.title ?: ""
+      val item = menu.findItem(index) ?: menu.add(Menu.NONE, index, index, title)
+      if (item.title != title) item.title = title
+      if (item.icon !== screen.tabBarIconDrawable) item.icon = screen.tabBarIconDrawable
       updateBadge(index, screen.tabBarBadge)
     }
     updateBarSelection()

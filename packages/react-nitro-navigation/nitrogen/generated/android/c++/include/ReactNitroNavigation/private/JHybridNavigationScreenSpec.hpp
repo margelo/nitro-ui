@@ -15,10 +15,14 @@
 #include <ReactNitroRenderer/private/JHybridViewControllerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroNavigation/private/JCallback_void.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <ReactNitroNavigation/private/JTabBarImage.hpp>
 #include <ReactNitroRenderer/private/JHybridImageSpecJavaPart.hpp>
 #include <ReactNitroRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
@@ -73,6 +77,10 @@ namespace margelo::nitro::navigation {
   public:
     // Properties
     jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart> getViewController();
+    jboolean getHeaderShown();
+    void setHeaderShown(jboolean headerShown);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> getOnAndroidBackPress();
+    void setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress);
     jni::local_ref<JOptional<jni::JString>> getTitle();
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();

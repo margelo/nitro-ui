@@ -27,9 +27,17 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridContainerViewSpecSwift::setBoxShadows(const swift::Array<::ReactNitroRenderer::BoxShadowOptions>& shadows) {
+    auto __result = _swiftPart.setBoxShadows(shadows);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   const std::shared_ptr<const HybridClass>& HybridContainerViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridMethod("setBackgroundGradient", &HybridContainerViewSpecSwift::setBackgroundGradient);
+      clazz.registerHybridMethod("setBoxShadows", &HybridContainerViewSpecSwift::setBoxShadows);
     });
     return hybridClass;
   }

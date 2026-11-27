@@ -139,6 +139,24 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     return value.getCxxWrapper()
   }
 
+  public final func getHeaderShown() -> Bool {
+    let value = __implementation.headerShown
+    return value
+  }
+
+  public final func setHeaderShown(headerShown: Bool) -> Void {
+    __implementation.headerShown = headerShown
+  }
+
+  public final func getOnAndroidBackPress() -> (margelo.nitro.navigation.swift_bridge.Callback_void)? {
+    let value = __implementation.onAndroidBackPress
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnAndroidBackPress(onAndroidBackPress: (margelo.nitro.navigation.swift_bridge.Callback_void)?) -> Void {
+    __implementation.onAndroidBackPress = onAndroidBackPress.map { $0 }
+  }
+
   public final func getTitle() -> String? {
     let value = __implementation.title
     return value

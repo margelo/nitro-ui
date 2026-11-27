@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import com.google.android.material.color.MaterialColors
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.GlobalErrorHandler
 import com.margelo.nitro.core.RuntimeResources
@@ -26,13 +27,25 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   override var sharedElementId: String? = null
 
+  override var onAndroidBackPress: Callback<() -> Unit>? = null
+    set(value) {
+      field = value
+      onOptionsChanged?.invoke()
+    }
+
   override var title: String? = null
     set(value) {
       field = value
-      onTitleChanged?.invoke()
+      onOptionsChanged?.invoke()
     }
 
-  internal var onTitleChanged: (() -> Unit)? = null
+  override var headerShown: Boolean = true
+    set(value) {
+      field = value
+      onOptionsChanged?.invoke()
+    }
+
+  internal var onOptionsChanged: (() -> Unit)? = null
 
   override var tabBarImage: TabBarImage? = null
     set(value) {

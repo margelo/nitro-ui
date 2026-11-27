@@ -59,6 +59,7 @@ namespace margelo::nitro::renderer {
     // Methods
     ::ReactNitroRenderer::ColorSchemeName getColorScheme();
     ::ReactNitroRenderer::ListenerSubscription addOnColorSchemeChangedListener(const Callback<void(::ReactNitroRenderer::ColorSchemeName)>& listener);
+    void setColorScheme(::ReactNitroRenderer::ColorSchemeOverride colorScheme);
     // Constructor
     static ::ReactNitroRenderer::HybridAppearanceSpec_cxx constructor();
 

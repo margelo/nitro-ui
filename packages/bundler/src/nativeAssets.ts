@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { extname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, URL } from 'node:url'
 import type { Plugin } from 'rolldown'
 import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
@@ -10,7 +10,7 @@ import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
 
 /** Assets the dev server sends to the app instead of packaging them. */
 export interface DevServerAssets {
-  /** Filled with every imported PNG and JPEG, keyed by name, for the dev server's `/assets/<name>`. */
+  /** Filled with every imported bitmap family, keyed by name, for the dev server's `/assets/<name>`. */
   images: Map<string, Extract<ImageAsset, { kind: 'bitmap' }>>
 }
 

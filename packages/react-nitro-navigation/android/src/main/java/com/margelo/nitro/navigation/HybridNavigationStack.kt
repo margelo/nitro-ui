@@ -34,16 +34,30 @@ private constructor(
   private val back =
     object : OnBackPressedCallback(false) {
       override fun handleOnBackPressed() {
-        if (screens.size <= 1) return
-        val removed = screens.removeAt(screens.lastIndex)
-        removed.nativeState.parentReference = null
-        updateScreens()
-        val current = listeners.toList()
-        for (listener in current) listener.callOnUI(1.0)
+        val handler = screens.lastOrNull()?.onAndroidBackPress
+        if (handler == null) {
+          popTopScreen()
+        } else {
+          handler.callOnUI()
+        }
       }
     }
+  private fun popTopScreen() {
+    if (screens.size <= 1) return
+    val removed = screens.removeAt(screens.lastIndex)
+    removed.onOptionsChanged = null
+    removed.nativeState.parentReference = null
+    updateScreens()
+    val current = listeners.toList()
+    for (listener in current) listener.callOnUI(1.0)
+  }
+
   private val lifecycle = LifecycleEventObserver { _, event ->
-    if (event == Lifecycle.Event.ON_START || event == Lifecycle.Event.ON_RESUME) updateScreens()
+    when (event) {
+      Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> updateScreens()
+      Lifecycle.Event.ON_PAUSE -> back.isEnabled = false
+      else -> Unit
+    }
   }
 
   init {
@@ -54,10 +68,11 @@ private constructor(
         androidx.core.view.WindowInsetsCompat.Type.systemBars() or
           androidx.core.view.WindowInsetsCompat.Type.displayCutout()
       val bars = insets.getInsets(types)
-      view.setPadding(bars.left, bars.top, bars.right, 0)
+      if (toolbar.visibility == View.VISIBLE) view.setPadding(bars.left, bars.top, bars.right, 0)
+      else view.setPadding(0, 0, 0, 0)
       insets
     }
-    toolbar.setNavigationOnClickListener { back.handleOnBackPressed() }
+    toolbar.setNavigationOnClickListener { popTopScreen() }
   }
 
   override fun attachTo(parent: HybridViewControllerSpec) {
@@ -84,7 +99,7 @@ private constructor(
   // Switching dark mode recreates the Activity but keeps this stack, so the toolbar is built again from the new theme.
   override fun onActivityAttached(activity: FragmentActivity) {
     val replacement = Toolbar(AndroidHost.context)
-    replacement.setNavigationOnClickListener { back.handleOnBackPressed() }
+    replacement.setNavigationOnClickListener { popTopScreen() }
     container.removeView(toolbar)
     container.addView(replacement, 0, toolbar.layoutParams)
     toolbar = replacement
@@ -123,7 +138,7 @@ private constructor(
     screens.remove(child)
     screens.add(child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateTitle
+    child.onOptionsChanged = ::updateHeader
     updateScreens()
   }
 
@@ -137,7 +152,7 @@ private constructor(
     val index = screens.indexOf(beforeChild)
     screens.add(index, child)
     child.nativeState.parentReference = this
-    child.onTitleChanged = ::updateTitle
+    child.onOptionsChanged = ::updateHeader
     updateScreens()
   }
 
@@ -147,21 +162,28 @@ private constructor(
       error("NavigationStack only accepts NavigationScreen children.")
     val removed = screens.remove(child)
     child.nativeState.parentReference = null
-    child.onTitleChanged = null
+    child.onOptionsChanged = null
     if (removed) updateScreens()
   }
 
-  private fun updateTitle() {
-    toolbar.title = screens.lastOrNull()?.title ?: ""
+  private fun updateHeader() {
+    val screen = screens.lastOrNull()
+    toolbar.title = screen?.title ?: ""
+    val visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
+    if (toolbar.visibility != visibility) {
+      toolbar.visibility = visibility
+      androidx.core.view.ViewCompat.requestApplyInsets(container)
+    }
     val canGoBack = screens.size > 1
-    back.isEnabled = canGoBack
+    val resumed = boundFragment?.lifecycle?.currentState == Lifecycle.State.RESUMED
+    back.isEnabled = resumed && (canGoBack || screen?.onAndroidBackPress != null)
     if (canGoBack)
       toolbar.setNavigationIcon(com.margelo.reactnitro.runtime.R.drawable.nitro_arrow_back)
     else toolbar.navigationIcon = null
   }
 
   private fun updateScreens() {
-    updateTitle()
+    updateHeader()
     val parent = parentController ?: return
     if (!parent.fragment.isAdded) return
     val manager = parent.fragment.childFragmentManager

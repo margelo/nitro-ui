@@ -16,22 +16,6 @@
         },
         "language": "c++"
       }
-    },
-    "MMKVFactory": {
-      "android": {
-        "implementation": {
-          "className": "HybridMMKVFactory",
-          "include": "<NitroStorage/HybridMMKVFactory.hpp>"
-        },
-        "language": "c++"
-      },
-      "apple": {
-        "implementation": {
-          "className": "HybridMMKVFactory",
-          "include": "<NitroStorage/HybridMMKVFactory.hpp>"
-        },
-        "language": "c++"
-      }
     }
   }
 }

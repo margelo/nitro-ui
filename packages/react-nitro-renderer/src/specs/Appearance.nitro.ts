@@ -4,6 +4,7 @@ import type { ListenerSubscription } from './ListenerSubscription'
 export * from '#nitro/Appearance'
 
 export type ColorSchemeName = 'light' | 'dark'
+export type ColorSchemeOverride = ColorSchemeName | 'auto'
 
 /** Reports whether the app uses a light or dark interface. */
 @Android({
@@ -29,4 +30,6 @@ export declare class Appearance extends HybridObject {
    * Remove the returned subscription when observation is no longer needed.
    */
   addOnColorSchemeChangedListener(listener: (colorScheme: ColorSchemeName) => void): ListenerSubscription
+  /** Forces a light or dark interface, or follows the system setting again with `'auto'`. */
+  setColorScheme(colorScheme: ColorSchemeOverride): void
 }

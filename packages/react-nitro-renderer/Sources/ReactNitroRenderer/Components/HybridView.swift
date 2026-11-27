@@ -4,7 +4,7 @@ internal import UIKit
 final class HybridView: HybridViewSpec {
   typealias AllowedChildrenType = any View
 
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   

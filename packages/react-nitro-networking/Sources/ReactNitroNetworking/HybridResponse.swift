@@ -7,56 +7,96 @@
 
 internal import NitroModules
 internal import Foundation
+internal import os
 
 final class HybridResponse: HybridResponseSpec {
-  private let bytes: URLSession.AsyncBytes
+  private let task: URLSessionDataTask
+  private let body: ResponseBodyDelegate
   private let response: URLResponse
 
   var headers: [String: String] {
-    guard let response = response as? HTTPURLResponse else { return [:] }
-    var headers: [String: String] = [:]
+    var fields: [String: String] = [:]
+    forEachHeader { name, value in fields[name] = value }
+    return fields
+  }
+
+  var headerEntries: [ResponseHeader] {
+    var entries: [ResponseHeader] = []
+    forEachHeader { name, value in
+      if name == "set-cookie" {
+        Self.appendSetCookieEntries(value, to: &entries)
+      } else {
+        let header = ResponseHeader(name: name, value: value)
+        entries.append(header)
+      }
+    }
+    return entries
+  }
+
+  private func forEachHeader(_ visit: (String, String) -> Void) {
+    guard let response = response as? HTTPURLResponse else { return }
     for (name, value) in response.allHeaderFields {
       guard let name = name as? String else { continue }
-      headers[name.lowercased()] = String(describing: value)
+      let key = name.lowercased()
+      let field = String(describing: value)
+      visit(key, field)
     }
-    return headers
   }
+
+  private static func appendSetCookieEntries(_ field: String, to entries: inout [ResponseHeader]) {
+    // Foundation joins Set-Cookie lines. Skip quoted strings and split only before a cookie-name and equals sign.
+    let quotedStringOrSeparator = #/"(?:[^"\\]|\\.)*"|,[ \t]*(?=[!#$%&'*+.\^_`|~0-9A-Za-z-]+[ \t]*=)/#
+    var start = field.startIndex
+    for match in field.matches(of: quotedStringOrSeparator) where field[match.range.lowerBound] == "," {
+      let value = String(field[start..<match.range.lowerBound])
+      let header = ResponseHeader(name: "set-cookie", value: value)
+      entries.append(header)
+      start = match.range.upperBound
+    }
+    let value = String(field[start...])
+    let header = ResponseHeader(name: "set-cookie", value: value)
+    entries.append(header)
+  }
+
   var status: Double { Double((response as? HTTPURLResponse)?.statusCode ?? 0) }
   var ok: Bool { (200..<300).contains(status) }
   var statusText: String { "" }
   var url: String { response.url?.absoluteString ?? "" }
   let redirected: Bool
   var type: ResponseType { .basic }
-  private(set) var bodyUsed = false
-  
-  private lazy var materializedData = Task<Data, Error> { [bytes, response] in
-    var data = Data()
+  private let bodyTask = OSAllocatedUnfairLock<Task<Data, Error>?>(initialState: nil)
 
-    let expected = response.expectedContentLength
-    if expected > 0 {
-      // Cap initial reservation size at 8MB to not explode memory
-      let reservation = Int(min(expected, 8 * 1024 * 1024))
-      data.reserveCapacity(reservation)
-    }
-
-    for try await byte in bytes {
-      data.append(byte)
-    }
-    return data
+  var bodyUsed: Bool {
+    bodyTask.withLock { $0 != nil }
   }
+
+  private func makeBodyTask() -> Task<Data, Error> {
+    Task { [body] in try await body.body }
+  }
+
   private var data: Data {
     get async throws {
-      bodyUsed = true
-      let data = try await materializedData.value
-      return data
+      let task = bodyTask.withLock { existing in
+        if let existing { return existing }
+        let created = makeBodyTask()
+        existing = created
+        return created
+      }
+      return try await task.value
     }
   }
-  
-  init(bytes: URLSession.AsyncBytes, response: URLResponse, redirected: Bool) throws {
-    self.bytes = bytes
+
+  init(task: URLSessionDataTask, body: ResponseBodyDelegate, response: URLResponse, redirected: Bool) throws {
+    self.task = task
+    self.body = body
     self.response = response
     self.redirected = redirected
     try super.init()
+  }
+
+  deinit {
+    // Nothing can read the body anymore, so stop downloading it.
+    task.cancel()
   }
   
   func arrayBuffer() -> any Promise<ArrayBuffer> {

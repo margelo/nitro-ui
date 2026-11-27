@@ -7,6 +7,10 @@ final class Launcher: NSObject {
   static let shared = Launcher()
   private static let lastServerURLKey = "ReactNitroDev.lastServerURL"
   private static let lastServerNameKey = "ReactNitroDev.lastServerName"
+  /// A server passed at launch, as in `simctl launch <device> <bundle> -ReactNitroDevServerURL <url>`.
+  /// Test tools use it to open their own server without the list. Only launch arguments set it.
+  static let launchServerURL = UserDefaults.standard
+    .volatileDomain(forName: UserDefaults.argumentDomain)["ReactNitroDevServerURL"] as? String
 
   private var window: UIWindow?
   private var onOpen: ((String, Bool) -> Void)?
@@ -30,6 +34,11 @@ final class Launcher: NSObject {
       DevSession.shared.pendingServer = nil
       attemptedURL = pendingServer.url
       onOpen(pendingServer.url, pendingServer.useSavedBundle)
+      return
+    }
+    if restoreLastServer, let url = Self.launchServerURL {
+      attemptedURL = url
+      onOpen(url, false)
       return
     }
     let savedBundles = SavedBundles.list()

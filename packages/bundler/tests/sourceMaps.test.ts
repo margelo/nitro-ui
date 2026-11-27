@@ -33,11 +33,11 @@ test('maps initial bundles and HMR patches to their own original TS source', asy
       load(id) { return id === '\0test-jsx' ? 'export const jsxDEV = () => null' : null },
     }],
     preserveEntrySignatures: false,
-    experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
+    experimental: { devMode: { implement: '', lazy: false } },
   }, {
-    file: 'app.js', format: 'iife', codeSplitting: false, sourcemap: 'hidden',
+    file: 'app.js', format: 'esm', codeSplitting: false, sourcemap: 'hidden',
   }, {
-    watch: { skipWrite: true, usePolling: true, pollInterval: 50 },
+    watch: { skipWrite: true, watcher: { usePolling: true, pollInterval: 50 } },
     onOutput(result) {
       if (result instanceof Error) return output.reject(result)
       const chunk = result.output[0]

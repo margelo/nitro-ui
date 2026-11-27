@@ -13,6 +13,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JFontWeight.hpp>
+#include <ReactNitroRenderer/private/JTextAlignment.hpp>
 #include <ReactNitroRenderer/private/JEllipsizeMode.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -35,6 +36,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("fontWeight", &JHybridLabelSpec::getFontWeight, &JHybridLabelSpec::setFontWeight);
       clazz.registerHybridProperty("font", &JHybridLabelSpec::getFont, &JHybridLabelSpec::setFont);
       clazz.registerHybridProperty("lineHeight", &JHybridLabelSpec::getLineHeight, &JHybridLabelSpec::setLineHeight);
+      clazz.registerHybridProperty("textAlign", &JHybridLabelSpec::getTextAlign, &JHybridLabelSpec::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
       clazz.registerHybridConstructor(&JHybridLabelSpec::constructor);
@@ -129,6 +131,15 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setLineHeight(const jni::local_ref<JOptional<jni::JDouble>>& lineHeight) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* lineHeight */)>("setLineHeight");
     __method(_javaPart, CxxPart::getClass(), lineHeight);
+  }
+  jni::local_ref<JOptional<JTextAlignment>> JHybridLabelSpec::getTextAlign() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTextAlignment>>()>("getTextAlign");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLabelSpec::setTextAlign(const jni::local_ref<JOptional<JTextAlignment>>& textAlign) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JTextAlignment>> /* textAlign */)>("setTextAlign");
+    __method(_javaPart, CxxPart::getClass(), textAlign);
   }
   jdouble JHybridLabelSpec::getNumberOfLines() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getNumberOfLines");

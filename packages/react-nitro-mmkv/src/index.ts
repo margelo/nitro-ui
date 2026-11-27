@@ -1,2 +1,1 @@
-export { createMMKV, type Configuration } from './createMMKV'
-export type { MMKV } from './MMKV.nitro'
+export { MMKV, type Configuration } from './MMKV.nitro'

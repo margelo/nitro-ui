@@ -67,6 +67,12 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var textAlign: TextAlignment?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var numberOfLines: Double
 
   @get:DoNotStrip

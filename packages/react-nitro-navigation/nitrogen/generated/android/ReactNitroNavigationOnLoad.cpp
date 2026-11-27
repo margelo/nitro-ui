@@ -8,18 +8,18 @@
 #include <ReactNitroNavigation/private/ReactNitroNavigationOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationScreenSpec.hpp>
+#include <ReactNitroNavigation/private/JCallback_void.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationSharedElementSpec.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationStackSpec.hpp>
-#include <ReactNitroNavigation/private/JCallback_void.hpp>
 #include <ReactNitroNavigation/private/JCallback_void_double.hpp>
 #include <ReactNitroNavigation/private/JHybridNavigationTabsSpec.hpp>
 
 namespace margelo::nitro::navigation {
   void registerAllNatives() {
     margelo::nitro::navigation::JHybridNavigationScreenSpec::CxxPart::registerNatives();
+    margelo::nitro::navigation::JCallback_void::registerNatives();
     margelo::nitro::navigation::JHybridNavigationSharedElementSpec::CxxPart::registerNatives();
     margelo::nitro::navigation::JHybridNavigationStackSpec::CxxPart::registerNatives();
-    margelo::nitro::navigation::JCallback_void::registerNatives();
     margelo::nitro::navigation::JCallback_void_double::registerNatives();
     margelo::nitro::navigation::JHybridNavigationTabsSpec::CxxPart::registerNatives();
 

@@ -8,17 +8,18 @@ import type { GestureRecognizer } from '../src/specs/Gestures/GestureRecognizer.
 import type { ListItemDescriptor, ListView as NativeListView } from '../src/specs/ListView.nitro'
 import type { ListItem } from '../src/components/List/ListDataSource'
 
-interface YogaNode {
+interface LayoutNode {
+  view: FakeView
   children: number[]
   owner?: number
 }
 let nextNode = 1
-const nodes = new Map<number, YogaNode>()
+const nodes = new Map<number, LayoutNode>()
 const created: FakeView[] = []
 
-function nodeFor(pointer: number): YogaNode {
+function nodeFor(pointer: number): LayoutNode {
   const node = nodes.get(pointer)
-  if (node === undefined) throw new Error(`Unknown test Yoga node: ${pointer}`)
+  if (node === undefined) throw new Error(`Unknown test layout node: ${pointer}`)
   return node
 }
 
@@ -28,7 +29,8 @@ function fakeView(view: NativeView | undefined): FakeView {
 }
 
 class FakeView implements NativeView {
-  readonly yogaNodePtr = nextNode++
+  clipsToBounds = false
+  readonly layoutNodePtr = nextNode++
   frame: Frame = { x: 0, y: 0, width: 320, height: 60 }
   parent?: FakeView
   children: FakeView[] = []
@@ -46,7 +48,7 @@ class FakeView implements NativeView {
   isUserInteractionEnabled = true
 
   constructor(readonly kind: string) {
-    nodes.set(this.yogaNodePtr, { children: [] })
+    nodes.set(this.layoutNodePtr, { view: this, children: [] })
     created.push(this)
   }
   appendChild(value: NativeView) {
@@ -70,6 +72,7 @@ class FakeView implements NativeView {
   }
   getFrame() { return this.frame }
   setFrame(value: Frame) { this.frame = value }
+  setHidden(_hidden: boolean) {}
   setBackgroundColor(value?: number) { this.backgroundColor = value }
   setBorderColor(value?: number) { this.borderColor = value }
   setTranslation(x: number, y: number, z: number) { this.translation = { x: x, y: y, z: z } }
@@ -86,7 +89,7 @@ class FakeLabel extends FakeView {
   constructor() { super('text') }
 }
 
-class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource'> {
+class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setRefreshControl'> {
   showsVerticalScrollIndicator = true
   showsHorizontalScrollIndicator = true
   descriptors: ListItemDescriptor[] = []
@@ -116,54 +119,68 @@ class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapsh
     this.cells.set(cellId, { content: content, itemId: item.id })
     render(cellId, content, item.id, index)
   }
+  refreshCallback: (() => void) | undefined
+  setRefreshControl(onRefresh: () => void) { this.refreshCallback = onRefresh }
+  clearRefreshControl() { this.refreshCallback = undefined }
   clearDataSource() {
     this.renderCell = undefined
     this.cells.clear()
   }
 }
 
-const yogaImpl = {
-  YGNodeGetChildCount(pointer: number) { const node = nodeFor(pointer); return node.children.length },
-  YGNodeGetChild(pointer: number, index: number) { const node = nodeFor(pointer); return node.children[index] },
-  YGNodeGetOwner(pointer: number) { const node = nodeFor(pointer); return node.owner },
-  YGNodeInsertChild(pointer: number, childPointer: number, index: number) {
-    const node = nodeFor(pointer)
-    const child = nodeFor(childPointer)
-    if (child.owner !== undefined) throw new Error('Yoga child already has an owner')
-    child.owner = pointer
-    node.children.splice(index, 0, childPointer)
-  },
-  YGNodeRemoveChild(pointer: number, childPointer: number) {
-    const node = nodeFor(pointer)
-    const child = nodeFor(childPointer)
-    node.children = node.children.filter(value => value !== childPointer)
-    child.owner = undefined
-  },
-  YGNodeGetHasNewLayout() { return true },
-  YGNodeSetHasNewLayout() {},
-  YGNodeCalculateLayout() {},
-  YGNodeLayoutGetWidth() { return 320 },
-  YGNodeLayoutGetHeight() { return 60 },
-  YGNodeLayoutGetLeft() { return 0 },
-  YGNodeLayoutGetTop() { return 0 },
+function detachNode(pointer: number) {
+  const child = nodeFor(pointer)
+  if (child.owner === undefined) return
+  const parent = nodeFor(child.owner)
+  parent.children = parent.children.filter(value => value !== pointer)
+  child.owner = undefined
 }
-const yogaMock = new Proxy(yogaImpl, {
+function applyTestFrames(pointer: number) {
+  const node = nodeFor(pointer)
+  node.view.setFrame({ x: 0, y: 0, width: 320, height: 60 })
+  for (const child of node.children) applyTestFrames(child)
+}
+
+const layoutImpl = {
+  NLNullNode() { return 0 },
+  NLNodeFromHandle(pointer: number) { return pointer },
+  NLChildCount(pointer: number) { return nodeFor(pointer).children.length },
+  NLFirstChild(pointer: number) { return nodeFor(pointer).children[0] ?? 0 },
+  NLAppendChild(parent: number, child: number) {
+    detachNode(child)
+    nodeFor(child).owner = parent
+    nodeFor(parent).children.push(child)
+  },
+  NLInsertBefore(parent: number, child: number, before: number) {
+    if (child === before) return
+    detachNode(child)
+    const children = nodeFor(parent).children
+    const index = children.indexOf(before)
+    if (index < 0) throw new Error('Missing reference child')
+    nodeFor(child).owner = parent
+    children.splice(index, 0, child)
+  },
+  NLRemoveChild(parent: number, child: number) {
+    if (nodeFor(child).owner === parent) detachNode(child)
+  },
+  NLSolve() {},
+  NLApplyLayout: applyTestFrames,
+}
+const layoutMock = new Proxy(layoutImpl, {
   get(target, property): unknown {
     if (property in target) { const value: unknown = Reflect.get(target, property); return value }
-    if (typeof property === 'string' && property.startsWith('YGNodeStyleSet')) {
-      return () => {}
-    }
+    if (typeof property === 'string' && property.startsWith('NLSet')) return () => {}
     return property
   },
 })
-const originalYoga = Object.getOwnPropertyDescriptor(globalThis, 'yoga')
-Object.defineProperty(globalThis, 'yoga', { value: yogaMock, configurable: true })
+const originalLayout = Object.getOwnPropertyDescriptor(globalThis, 'nitroLayout')
+Object.defineProperty(globalThis, 'nitroLayout', { value: layoutMock, configurable: true })
 
 afterAll(() => {
-  if (originalYoga === undefined) {
-    Reflect.deleteProperty(globalThis, 'yoga')
+  if (originalLayout === undefined) {
+    Reflect.deleteProperty(globalThis, 'nitroLayout')
   } else {
-    Object.defineProperty(globalThis, 'yoga', originalYoga)
+    Object.defineProperty(globalThis, 'nitroLayout', originalLayout)
   }
 })
 mock.module('../src/hybrids', () => ({

@@ -19,6 +19,10 @@ export declare class NavigationScreen extends View {
   public constructor()
   /** The controller hosting this screen's children. */
   readonly viewController: ViewController
+  /** Whether the stack shows its navigation bar for this screen. */
+  headerShown: boolean
+  /** Called instead of the default stack action when Android delivers system Back to this screen. */
+  onAndroidBackPress?: () => void
   /** The native navigation bar title. */
   title: string | undefined
   /** Identifies the view pair used when entering and leaving this screen. */

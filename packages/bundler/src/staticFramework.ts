@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { URL } from 'node:url'
 import { build, type OutputChunk, type Plugin } from 'rolldown'
 import { buildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'
@@ -74,7 +75,7 @@ export async function splitStaticFramework(entry: string, options: BundleOptions
     chunks.set(output.fileName, output)
     if (output.isEntry) entryChunk = output
   }
-  if (entryChunk === undefined) throw new Error('The iOS release bundle is missing its entry chunk.')
+  if (entryChunk === undefined) throw new Error('The release bundle is missing its entry chunk.')
 
   const native = collectNativeChunks(chunks, roots)
   const allChunks = Array.from(chunks.values())
@@ -101,7 +102,7 @@ function start(factories, entry) {
     framework: `(function () {\n${frameworkCode}\nglobalThis.__reactNitroFramework = { id: ${id}, start: start }\n})()\n`,
     app: `${assignExports}(function () {
   const framework = globalThis.__reactNitroFramework
-  if (framework?.id !== ${id}) throw new Error('Rebuild the iOS app and its bytecode with the same native framework.')
+  if (framework?.id !== ${id}) throw new Error('Rebuild the app and its bytecode with the same native framework.')
   ${returnExports}framework.start({${appFactories}}, ${entryId})
 })()\n`,
   }

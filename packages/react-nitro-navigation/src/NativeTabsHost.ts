@@ -1,7 +1,7 @@
-import { registerView, viewPropsSetters, type ColorValue, type ViewProps } from 'react-nitro-renderer'
+import { registerView, viewPropsSetters, type SharedViewProps } from 'react-nitro-renderer'
 import type { NavigationTabs } from './specs/NavigationTabs.nitro'
 
-interface NativeTabsHostProps extends ViewProps<ColorValue> {
+interface NativeTabsHostProps extends SharedViewProps {
   tabs: NavigationTabs
   selectedIndex: number
 }
