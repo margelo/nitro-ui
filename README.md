@@ -62,11 +62,14 @@ The host compilers ship in `react-nitro-hermes-linux-x64` and `react-nitro-herme
 Their versions are derived from the Hermes submodule commit and compiler build recipe. The SDK pins both
 as optional dependencies so the package manager installs the pair of executables for the build machine.
 
-After a Hermes update lands on `main`, the **Linux Hermes compilers** workflow publishes the new
-Linux package from the CX23. Configure its `HERMES_LINUX_NPM_TOKEN` Actions secret with npm publish access
-to that package. The workflow can also be dispatched on `main` to retry. On an Apple Silicon Mac,
-`bun run release --publish` checks the Linux version is available, publishes the matching Mac package if
-needed, then publishes the SDK. Ordinary SDK releases reuse the existing compiler versions.
+After a Hermes update lands on `main`, the **Linux Hermes compilers** workflow builds the Linux package on
+the CX23 and submits it with `npm stage publish`. The stage-only `HERMES_LINUX_NPM_TOKEN` is restricted to
+the runner's IPv4 address. A retry skips versions already staged or published. A maintainer reviews the
+exact version in npm's **Staged Packages** tab and approves it with 2FA. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
+
+On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux version is publicly
+installable, publishes the matching Mac package if needed, then publishes the SDK. Ordinary SDK releases
+reuse the existing compiler versions.
 
 Prepare the next alpha on the Mac:
 

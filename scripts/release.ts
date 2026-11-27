@@ -215,8 +215,8 @@ if (values.publish) {
   if (status !== 0 || username.trim() !== 'hannojg') throw new Error('Sign in to npm as hannojg before publishing.')
   if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Publish the SDK from an Apple Silicon Mac.')
   const linux = await publishedIntegrity(linuxCompilers, hostVersion)
-  if (linux === undefined) throw new Error(`Await the Linux Hermes CI publish of ${linuxCompilers}@${hostVersion} before releasing the SDK.`)
-  await hostCompilers(hostVersion, true)
+  if (linux === undefined) throw new Error(`Approve the Linux CI stage for ${linuxCompilers}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+  await hostCompilers(hostVersion, 'publish')
   while (await publishedIntegrity(macCompilers, hostVersion) === undefined) {
     console.log(`Waiting for npm to make ${macCompilers}@${hostVersion} available.`)
     await Bun.sleep(30_000)

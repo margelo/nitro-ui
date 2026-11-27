@@ -43,19 +43,25 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
+      - name: Install npm with staging support
+        run: |
+          npm install --prefix "$RUNNER_TEMP/npm-stage" --ignore-scripts --no-audit --no-fund npm@11.21.3
+          echo "$RUNNER_TEMP/npm-stage/node_modules/.bin" >> "$GITHUB_PATH"
       - run: bun install --frozen-lockfile --ignore-scripts
       - name: Test compiler package
         if: github.event_name == 'pull_request'
         run: |
           output=$(mktemp -d "$RUNNER_TEMP/hermes.XXXXXX")
           bun scripts/hermesCompilers.ts --pack "$output"
+          npm stage publish "$output"/*.tgz --dry-run --tag latest --access public --ignore-scripts
           tar -xzf "$output"/*.tgz -C "$output"
           echo 'print(42)' > "$output/test.js"
           "$output/package/bin/hermesc" -emit-binary -out "$output/test.hbc" "$output/test.js"
           "$output/package/bin/shermes" -emit-c -o "$output/test.c" "$output/test.js"
           test -s "$output/test.hbc" && test -s "$output/test.c"
-      - name: Publish new compiler version
+      - name: Stage new Linux compiler version for approval
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        run: bun scripts/hermesCompilers.ts --publish
+        run: bun scripts/hermesCompilers.ts --stage
         env:
+          NODE_OPTIONS: --dns-result-order=ipv4first --no-network-family-autoselection
           NODE_AUTH_TOKEN: ${{ secrets.HERMES_LINUX_NPM_TOKEN }}

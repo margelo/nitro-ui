@@ -63,9 +63,24 @@ async function prepare(version: string, name: string, bin: string, temporary: st
   await writeFile(marker, version)
 }
 
-export async function hostCompilers(version: string, publish: boolean, packDirectory?: string) {
+const stagedVersions = z.array(z.object({ packageName: z.string(), version: z.string() }))
+
+function isStaged(name: string, version: string) {
+  const result = execFileSync('npm', ['stage', 'list', name, '--json', '--registry=https://registry.npmjs.org'], {
+    cwd: tmpdir(),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  const json: unknown = JSON.parse(result)
+  const stages = stagedVersions.parse(json)
+  return stages.some(stage => stage.packageName === name && stage.version === version)
+}
+
+export async function hostCompilers(version: string, mode: 'prepare' | 'stage' | 'publish', packDirectory?: string) {
   const host = `${process.platform}-${process.arch}`
   if (host !== 'darwin-arm64' && host !== 'linux-x64') throw new Error(`Unsupported Hermes compiler host: ${host}`)
+  if (mode === 'stage' && host !== 'linux-x64') throw new Error('Stage the Linux compilers from the x64 CI runner.')
+  if (mode === 'publish' && host !== 'darwin-arm64') throw new Error('Publish the Mac compilers from an Apple Silicon Mac.')
   const directory = join(root, 'compilers', host)
   const name = `react-nitro-hermes-${host}`
   const bin = join(directory, 'bin')
@@ -78,17 +93,21 @@ export async function hostCompilers(version: string, publish: boolean, packDirec
   const shermesFile = Bun.file(shermes)
   const hermescFile = Bun.file(hermesc)
   const ready = previous === version && await shermesFile.exists() && await hermescFile.exists()
-  if (ready && publish === false && packDirectory === undefined) return
+  if (ready && mode === 'prepare' && packDirectory === undefined) return
   const published = await publishedIntegrity(name, version)
-  if (publish && published !== undefined) {
+  if (mode !== 'prepare' && published !== undefined) {
     console.log(`Already published ${name}@${version}`)
+    return
+  }
+  if (mode === 'stage' && isStaged(name, version)) {
+    console.log(`Already staged ${name}@${version}; awaiting maintainer approval on npm.`)
     return
   }
   const prefix = join(tmpdir(), 'react-nitro-hermes-')
   const temporary = await mkdtemp(prefix)
   try {
     if (ready === false) await prepare(version, name, bin, temporary, published)
-    if (publish === false && packDirectory === undefined) return
+    if (mode === 'prepare' && packDirectory === undefined) return
     const manifestPath = join(directory, 'package.json')
     const manifestFile = Bun.file(manifestPath)
     const contents: unknown = await manifestFile.json()
@@ -111,15 +130,29 @@ export async function hostCompilers(version: string, publish: boolean, packDirec
       await mkdir(packDirectory, { recursive: true })
       await run(['npm', 'pack', '--pack-destination', packDirectory, '--ignore-scripts'], pkg)
     }
-    if (publish) await run(['npm', 'publish', '--tag', 'latest', '--access', 'public', '--registry=https://registry.npmjs.org', '--ignore-scripts'], pkg)
+    const flags = ['--tag', 'latest', '--access', 'public', '--registry=https://registry.npmjs.org', '--ignore-scripts']
+    if (mode === 'publish') await run(['npm', 'publish', ...flags], pkg)
+    if (mode === 'stage') {
+      try {
+        await run(['npm', 'stage', 'publish', ...flags], pkg)
+      } catch (error) {
+        const approved = await publishedIntegrity(name, version)
+        if (approved !== undefined) return
+        if (isStaged(name, version) === false) throw error
+      }
+      console.log(`Approve ${name}@${version} with 2FA in npm's Staged Packages tab before releasing the SDK.`)
+    }
   } finally {
     await rm(temporary, { recursive: true, force: true })
   }
 }
 
 if (import.meta.main) {
-  const { values } = parseArgs({ options: { publish: { type: 'boolean', default: false }, pack: { type: 'string' } } })
+  const { values } = parseArgs({ options: { publish: { type: 'boolean', default: false }, stage: { type: 'boolean', default: false }, pack: { type: 'string' } } })
   const version = await compilerVersion()
   const destination = values.pack === undefined ? undefined : resolve(values.pack)
-  await hostCompilers(version, values.publish, destination)
+  if (values.stage && values.publish) throw new Error('Choose either --stage or --publish.')
+  if (values.stage) await hostCompilers(version, 'stage')
+  else if (values.publish) await hostCompilers(version, 'publish')
+  else await hostCompilers(version, 'prepare', destination)
 }
