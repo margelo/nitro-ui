@@ -7,6 +7,7 @@ import com.facebook.soloader.nativeloader.NativeLoader
 import com.facebook.soloader.nativeloader.SystemDelegate
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.networking.HybridNetworking
+import kotlin.concurrent.thread
 
 /** A Hermes runtime confined to Android's main Looper. Close it when its session ends. */
 class JSRuntime(context: Context) : AutoCloseable {
@@ -62,9 +63,25 @@ class JSRuntime(context: Context) : AutoCloseable {
 
   companion object {
     init {
-      val delegate = SystemDelegate()
-      NativeLoader.initIfUninitialized(delegate)
-      System.loadLibrary("ReactNitroRuntime")
+      RuntimeLibrary.load()
     }
+  }
+}
+
+/** Loads the native runtime once. A failed load is retried, so the runtime's creator sees its error. */
+internal object RuntimeLibrary {
+  private val library = lazy {
+    NativeLoader.initIfUninitialized(SystemDelegate())
+    System.loadLibrary("ReactNitroRuntime")
+  }
+
+  fun load() = library.value
+
+  /** Starts loading the library in the background, so creating the first runtime does not wait for it. */
+  fun preload() {
+    if (library.isInitialized()) return
+    // NativeLoader initialization is not thread-safe, so only the library load leaves this thread.
+    NativeLoader.initIfUninitialized(SystemDelegate())
+    thread(name = "ReactNitroLibrary") { runCatching { library.value } }
   }
 }
