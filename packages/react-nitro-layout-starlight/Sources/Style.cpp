@@ -77,6 +77,10 @@ void NLSetMinWidth(NLNodeRef node, float points) {
 void NLSetMaxWidth(NLNodeRef node, float points) {
   setSizeBound<&Style::SetMaxWidth>(*node, points);
 }
+void NLSetMaxWidthPercent(NLNodeRef node, float percent) {
+  const auto length = sl::NLength::MakePercentageNLength(percent);
+  set<&Style::SetMaxWidth>(*node, length);
+}
 void NLSetMinHeight(NLNodeRef node, float points) {
   setSizeBound<&Style::SetMinHeight>(*node, points);
 }

@@ -154,7 +154,19 @@ export function applyLayoutProps(view: View, props?: LayoutStyleProps, previousP
   if (changed & Field.Height) nitroLayout.NLSetHeight(node, next.height ?? Number.NaN)
   if (changed & Field.AspectRatio) nitroLayout.NLSetAspectRatio(node, next.aspectRatio ?? Number.NaN)
   if (changed & Field.MinWidth) nitroLayout.NLSetMinWidth(node, next.minWidth ?? Number.NaN)
-  if (changed & Field.MaxWidth) nitroLayout.NLSetMaxWidth(node, next.maxWidth ?? Number.NaN)
+  if (changed & Field.MaxWidth) {
+    const maxWidth = next.maxWidth
+    if (typeof maxWidth === 'string') {
+      const value = maxWidth.slice(0, -1)
+      const percent = Number(value)
+      if (!maxWidth.endsWith('%') || value.trim() === '' || !Number.isFinite(percent)) {
+        throw new TypeError(`Invalid maxWidth percentage: ${maxWidth}`)
+      }
+      nitroLayout.NLSetMaxWidthPercent(node, percent)
+    } else {
+      nitroLayout.NLSetMaxWidth(node, maxWidth ?? Number.NaN)
+    }
+  }
   if (changed & Field.MinHeight) nitroLayout.NLSetMinHeight(node, next.minHeight ?? Number.NaN)
   if (changed & Field.MaxHeight) nitroLayout.NLSetMaxHeight(node, next.maxHeight ?? Number.NaN)
 

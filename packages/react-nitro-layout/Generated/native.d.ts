@@ -35,6 +35,7 @@ declare global {
     NLSetHidden: (_node: c_ptr, _hidden: boolean) => void;
     NLSetMinWidth: (_node: c_ptr, _points: number) => void;
     NLSetMaxWidth: (_node: c_ptr, _points: number) => void;
+    NLSetMaxWidthPercent: (_node: c_ptr, _percent: number) => void;
     NLSetMinHeight: (_node: c_ptr, _points: number) => void;
     NLSetMaxHeight: (_node: c_ptr, _points: number) => void;
     NLSetAspectRatio: (_node: c_ptr, _ratio: number) => void;

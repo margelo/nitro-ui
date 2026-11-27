@@ -80,7 +80,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <Image
       image={image}
       resizeMode={resizeMode}
-      layout={{ width: 128, height: 128, overflow: 'hidden' }}
+      layout={{ width: 128, maxWidth: '45%', aspectRatio: 1, overflow: 'hidden' }}
       style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
     />
   )

@@ -37,7 +37,8 @@ export interface LayoutStyleProps {
   /** Width divided by height when one dimension is automatic. */
   aspectRatio?: number;
   minWidth?: number;
-  maxWidth?: number;
+  /** A point limit or a percentage of the containing block's width. */
+  maxWidth?: number | `${number}%`;
   minHeight?: number;
   maxHeight?: number;
   margin?: "auto" | number;

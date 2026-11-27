@@ -242,6 +242,10 @@ void NLSetMaxWidth(NLNodeRef node, float points) {
   YGNodeStyleSetMaxWidth(&node->yoga, points);
 }
 
+void NLSetMaxWidthPercent(NLNodeRef node, float percent) {
+  YGNodeStyleSetMaxWidthPercent(&node->yoga, percent);
+}
+
 void NLSetMinHeight(NLNodeRef node, float points) {
   YGNodeStyleSetMinHeight(&node->yoga, points);
 }

@@ -81,6 +81,7 @@ void NLSetHeight(NLNodeRef node, float points);
 void NLSetAspectRatio(NLNodeRef node, float ratio);
 void NLSetMinWidth(NLNodeRef node, float points);
 void NLSetMaxWidth(NLNodeRef node, float points);
+void NLSetMaxWidthPercent(NLNodeRef node, float percent);
 void NLSetMinHeight(NLNodeRef node, float points);
 void NLSetMaxHeight(NLNodeRef node, float points);
 void NLSetFlexGrow(NLNodeRef node, float value);
