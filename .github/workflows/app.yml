@@ -18,7 +18,7 @@ env:
 
 jobs:
   changes:
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: [self-hosted, linux, ARM64, hetzner-cax11]
     outputs:
       android: ${{ steps.select.outputs.android }}
       ios: ${{ steps.select.outputs.ios }}
@@ -40,7 +40,7 @@ jobs:
   ios:
     name: Build iOS
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: vars.ENABLE_IOS_BUILD == 'true' && needs.changes.outputs.ios == 'true'
     runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 120
     steps:
@@ -113,7 +113,7 @@ jobs:
     name: Android functional tests (ADC)
     needs: [changes, android]
     if: needs.changes.outputs.harness == 'true'
-    runs-on: [self-hosted, macOS, ARM64]
+    runs-on: [self-hosted, linux, ARM64, hetzner-cax11]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -132,8 +132,10 @@ jobs:
           name: harness-apk
           path: apps/React Nitro Example/.nitro/android/apks
 
-      - name: Add adb to PATH
-        run: echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - name: Install Android Debug Bridge
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y adb
 
       - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
         with:
