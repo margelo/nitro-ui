@@ -64,7 +64,8 @@ as optional dependencies so the package manager installs the pair of executables
 
 After a Hermes update lands on `main`, the **Linux Hermes compilers** workflow builds the Linux package on
 the CX23 and submits it with `npm stage publish`. The stage-only `HERMES_LINUX_NPM_TOKEN` is restricted to
-the runner's IPv4 address. A retry skips versions already staged or published. A maintainer reviews the
+the runner's IPv4 address. Assign the `hermes-npm-stage` runner label only after its outbound IPv4
+is on that token's allowlist. Android builds use their own runner label. A retry skips versions already staged or published. A maintainer reviews the
 exact version in npm's **Staged Packages** tab and approves it with 2FA. [npm staged publishing](https://docs.npmjs.com/staged-publishing/)
 
 On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux version is publicly
