@@ -63,12 +63,12 @@ jobs:
     name: Build Android
     needs: changes
     if: needs.changes.outputs.android == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
     timeout-minutes: 120
     env:
       CC: clang
       CXX: clang++
-      CMAKE_BUILD_PARALLEL_LEVEL: 4
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
     steps:
       - uses: actions/checkout@v7
         with:
