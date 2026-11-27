@@ -1,0 +1,56 @@
+name: Test
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/test.yml'
+      - 'config/**'
+      - 'packages/react-nitro-hermes/**'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/package.json'
+      - '**/tsconfig*.json'
+      - 'bun.lock'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/test.yml'
+      - 'config/**'
+      - 'packages/react-nitro-hermes/**'
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/package.json'
+      - '**/tsconfig*.json'
+      - 'bun.lock'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUN_VERSION: 1.4.4
+
+jobs:
+  test:
+    name: Typecheck and test
+    # Installing builds the Hermes compilers for macOS, and the bundler tests run them.
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile
+
+      - run: bun run typecheck
+
+      - run: bun run test

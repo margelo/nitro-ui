@@ -15,6 +15,7 @@
     "postinstall": "bun run prepare-native && bun run build",
     "build": "bun run --filter './packages/*' --if-present build",
     "typecheck": "bun run --filter './packages/*' --filter './apps/*' --if-present typecheck && tsc --project scripts/tsconfig.json",
+    "test": "bun run --filter './packages/*' --if-present test",
     "dev": "bun run packages/react-nitro-cli/src/cli.ts start --root \"apps/React Nitro Example\"",
     "specs": "bun run --filter './packages/*' --if-present specs",
     "prepare-native": "bun scripts/prepare-native.ts",
