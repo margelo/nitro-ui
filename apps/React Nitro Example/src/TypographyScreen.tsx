@@ -43,9 +43,12 @@ export function TypographyScreen() {
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>The same text using the system font</Text>
         <Text fontSize={28} lineHeight={36}>{preview}</Text>
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, with an ellipsis</Text>
-        <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="tail">
-          {longText}
-        </Text>
+        <View layout={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="tail" layout={{ maxWidth: '70%' }}>
+            Alexandra from the Community Garden
+          </Text>
+          <Text fontSize={14} color="gray">2h</Text>
+        </View>
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>One line, clipped</Text>
         <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="clip">
           {longText}
