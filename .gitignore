@@ -113,6 +113,6 @@ apps/*/.harness/
 # Native sources and release artifacts prepared from installed dependencies
 /packages/nitro-core/native
 /packages/react-nitro-cli/native/
-/packages/react-nitro-hermes/bin/
+/packages/react-nitro-hermes/compilers/*/bin/
 .release/
 .nitro/

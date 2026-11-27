@@ -1,5 +1,4 @@
 import { join } from 'node:path'
-import { hermesBinDirectory } from 'react-nitro-hermes'
 import { z } from 'zod'
 import { writeChanged } from './files'
 import { nativePackages } from './nativePackages'
@@ -22,6 +21,7 @@ function cmakeString(value: string): string {
 }
 
 export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string): Promise<void> {
+  const { hermesBinDirectory } = await import('react-nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
   const names = nativePackages.map((item) => item.name)

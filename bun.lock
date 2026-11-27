@@ -168,6 +168,18 @@
       "devDependencies": {
         "@types/bun": "^1.4.2",
       },
+      "optionalDependencies": {
+        "react-nitro-hermes-darwin-arm64": "workspace:*",
+        "react-nitro-hermes-linux-x64": "workspace:*",
+      },
+    },
+    "packages/react-nitro-hermes/compilers/darwin-arm64": {
+      "name": "react-nitro-hermes-darwin-arm64",
+      "version": "0.0.0",
+    },
+    "packages/react-nitro-hermes/compilers/linux-x64": {
+      "name": "react-nitro-hermes-linux-x64",
+      "version": "0.0.0",
     },
     "packages/react-nitro-layout": {
       "name": "react-nitro-layout",
@@ -505,6 +517,10 @@
     "react-nitro-harness": ["react-nitro-harness@workspace:packages/react-nitro-harness"],
 
     "react-nitro-hermes": ["react-nitro-hermes@workspace:packages/react-nitro-hermes"],
+
+    "react-nitro-hermes-darwin-arm64": ["react-nitro-hermes-darwin-arm64@workspace:packages/react-nitro-hermes/compilers/darwin-arm64"],
+
+    "react-nitro-hermes-linux-x64": ["react-nitro-hermes-linux-x64@workspace:packages/react-nitro-hermes/compilers/linux-x64"],
 
     "react-nitro-layout": ["react-nitro-layout@workspace:packages/react-nitro-layout"],
 

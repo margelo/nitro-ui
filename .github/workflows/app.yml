@@ -98,15 +98,6 @@ jobs:
         working-directory: apps/example
         run: bun run android --build-only
 
-      - name: Archive Linux host compilers
-        run: tar -czf "$RUNNER_TEMP/hermes-linux-x64.tar.gz" -C packages/react-nitro-hermes/bin linux-x64
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: hermes-linux-x64
-          path: ${{ runner.temp }}/hermes-linux-x64.tar.gz
-          if-no-files-found: error
-
       - name: Stage APK and harness metadata
         if: needs.changes.outputs.harness == 'true'
         working-directory: apps/example

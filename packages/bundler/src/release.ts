@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs'
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { spawn } from 'bun'
-import { hermescPath, shermesPath } from 'react-nitro-hermes'
 import { bundle, type BundleOptions } from './bundle'
 import type { BundlePlatform } from './inlinePlatform'
 import { splitStaticFramework } from './staticFramework'
@@ -31,6 +30,7 @@ async function compile(compiler: string, flags: string[], directory: string) {
 }
 
 async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
+  const { hermescPath, shermesPath } = await import('react-nitro-hermes')
   const parent = dirname(file)
   await mkdir(parent, { recursive: true })
   const prefix = join(parent, '.bundle-')

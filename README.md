@@ -54,24 +54,27 @@ Release builds compile React and the renderer to native code with Static Hermes.
 
 ## Alpha releases
 
-All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
+The SDK packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
 
 When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
-Before packing an alpha on an Apple Silicon Mac, run `bun install` to build the macOS compilers. Download the Linux compilers from a successful **Example app** workflow run that built the same Hermes revision. The tar archive preserves executable permissions.
+The host compilers ship in `react-nitro-hermes-linux-x64` and `react-nitro-hermes-darwin-arm64`.
+Their versions are derived from the Hermes submodule commit and compiler build recipe. The SDK pins both
+as optional dependencies so the package manager installs the pair of executables for the build machine.
 
-```sh
-gh run download <run-id> --name hermes-linux-x64 --dir packages/react-nitro-hermes/.build
-tar -xzf packages/react-nitro-hermes/.build/hermes-linux-x64.tar.gz -C packages/react-nitro-hermes/bin
-```
+After a Hermes update lands on `main`, the **Linux Hermes compilers** workflow publishes the new
+Linux package from the CX23. Configure its `HERMES_LINUX_NPM_TOKEN` Actions secret with npm publish access
+to that package. The workflow can also be dispatched on `main` to retry. On an Apple Silicon Mac,
+`bun run release --publish` checks the Linux version is available, publishes the matching Mac package if
+needed, then publishes the SDK. Ordinary SDK releases reuse the existing compiler versions.
 
-Then prepare the next alpha.
+Prepare the next alpha on the Mac:
 
 ```sh
 bun run release --version <next-alpha-version>
 ```
 
-The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers, matching host compilers and exact dependency versions. Test the archives in a separate app and land the version bump on `main`.
+The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers and exact dependency versions, including the host compiler packages. Test the archives in a separate app and land the version bump on `main`.
 
 The GitHub prerelease groups Conventional Commits since the previous alpha tag by change type, with a bold area label for each commit scope. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
 

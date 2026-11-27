@@ -1,0 +1,61 @@
+name: Linux Hermes compilers
+
+on:
+  push:
+    branches: [main]
+    paths: &compiler-inputs
+      - packages/react-nitro-hermes/hermes
+      - packages/react-nitro-hermes/scripts/build-shermes.ts
+      - packages/react-nitro-hermes/compilers/*/package.json
+      - scripts/hermesCompilers.ts
+      - .github/workflows/hermes-linux.yml
+  pull_request:
+    paths: *compiler-inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-linux-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compilers:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    timeout-minutes: 60
+    env:
+      CC: clang
+      CXX: clang++
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - run: git submodule update --init --depth 1 packages/react-nitro-hermes/hermes
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Test compiler package
+        if: github.event_name == 'pull_request'
+        run: |
+          output=$(mktemp -d)
+          bun scripts/hermesCompilers.ts --pack "$output"
+          tar -xzf "$output"/*.tgz -C "$output"
+          echo 'print(42)' > "$output/test.js"
+          "$output/package/bin/hermesc" -emit-binary -out "$output/test.hbc" "$output/test.js"
+          "$output/package/bin/shermes" -emit-c -o "$output/test.c" "$output/test.js"
+          test -s "$output/test.hbc" && test -s "$output/test.c"
+      - name: Publish new compiler version
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: bun scripts/hermesCompilers.ts --publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.HERMES_LINUX_NPM_TOKEN }}
