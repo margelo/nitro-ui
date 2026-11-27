@@ -56,7 +56,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - name: Build Debug simulator app
-        working-directory: apps/React Nitro Example
+        working-directory: apps/example
         run: bun run react-nitro ios --build-only
 
   android:
@@ -95,7 +95,7 @@ jobs:
       - run: bun install --frozen-lockfile
 
       - name: Build Debug APK
-        working-directory: apps/React Nitro Example
+        working-directory: apps/example
         run: bun run android --build-only
 
       - name: Archive Linux host compilers
@@ -109,7 +109,7 @@ jobs:
 
       - name: Stage APK and harness metadata
         if: needs.changes.outputs.harness == 'true'
-        working-directory: apps/React Nitro Example
+        working-directory: apps/example
         run: |
           metadata=.nitro/android/apks/debug.json
           apk=$(jq -er '.elements | select(length == 1) | .[0].outputFile' "$metadata")
@@ -147,7 +147,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: harness-apk
-          path: apps/React Nitro Example/.nitro/android/apks
+          path: apps/example/.nitro/android/apks
 
       - name: Install Android Debug Bridge
         run: |
@@ -159,5 +159,5 @@ jobs:
           api-key: ${{ secrets.ADC_API_KEY }}
           name: React Nitro harness ${{ github.run_id }}-${{ github.run_attempt }}
           command: |
-            cd 'apps/React Nitro Example'
+            cd 'apps/example'
             bun run test:android --skip-build --device "$ANDROID_SERIAL"

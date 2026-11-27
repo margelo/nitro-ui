@@ -157,7 +157,7 @@ From the repository root, build the example app:
 
 ```sh
 xcodebuild \
-  -project 'apps/React Nitro Example/React Nitro Example.xcodeproj' \
+  -project 'apps/example/React Nitro Example.xcodeproj' \
   -scheme 'React Nitro Example' \
   -configuration Debug \
   -destination 'generic/platform=iOS Simulator' \

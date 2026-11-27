@@ -28,10 +28,10 @@ The root `package.json` defines matching `nitro-core` and `nitrogen` versions in
 
 ### Android example
 
-Open `apps/React Nitro Example/android` in Android Studio, or build it with:
+Open `apps/example/android` in Android Studio, or build it with:
 
 ```sh
-cd 'apps/React Nitro Example/android'
+cd 'apps/example/android'
 ./gradlew :app:assembleDebug
 ```
 

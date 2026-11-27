@@ -108,7 +108,7 @@ apps/*/.harness/
 .claude/settings.local.json
 
 # Generated example JavaScript bundle
-/apps/React Nitro Example/React Nitro Example/main.js
+/apps/example/React Nitro Example/main.js
 
 # Native sources and release artifacts prepared from installed dependencies
 /packages/nitro-core/native

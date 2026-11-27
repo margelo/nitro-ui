@@ -12,7 +12,7 @@
         "zod": "4.6.7",
       },
     },
-    "apps/React Nitro Example": {
+    "apps/example": {
       "name": "react-nitro-example",
       "dependencies": {
         "react": "^19.3.0",
@@ -496,7 +496,7 @@
 
     "react-nitro-dev": ["react-nitro-dev@workspace:packages/react-nitro-dev"],
 
-    "react-nitro-example": ["react-nitro-example@workspace:apps/React Nitro Example"],
+    "react-nitro-example": ["react-nitro-example@workspace:apps/example"],
 
     "react-nitro-ffigen": ["react-nitro-ffigen@workspace:packages/react-nitro-ffigen"],
 
