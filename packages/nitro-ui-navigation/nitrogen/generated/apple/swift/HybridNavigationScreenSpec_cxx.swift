@@ -148,6 +148,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.headerShown = headerShown
   }
 
+  public final func getPresentation() -> ScreenPresentation {
+    let value = __implementation.presentation
+    return value
+  }
+
+  public final func setPresentation(presentation: ScreenPresentation) -> Void {
+    __implementation.presentation = presentation
+  }
+
   public final func getOnAndroidBackPress() -> (margelo.nitro.navigation.swift_bridge.Callback_void)? {
     let value = __implementation.onAndroidBackPress
     return value.map { $0.toCpp() }

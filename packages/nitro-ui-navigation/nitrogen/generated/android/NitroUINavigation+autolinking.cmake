@@ -20,6 +20,7 @@ target_sources(NitroUINavigation PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationStackSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNavigationTabsSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JScreenPresentation.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabBarImage.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroUINavigationCxxModule.cpp"
 )

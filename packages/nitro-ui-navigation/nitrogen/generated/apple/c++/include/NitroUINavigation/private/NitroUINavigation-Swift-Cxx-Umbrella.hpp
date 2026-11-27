@@ -49,6 +49,7 @@
 #include <NitroModules/Result.hpp>
 #include <NitroUINavigation/private/HybridNavigationScreenSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
+#include <NitroUINavigation/private/ScreenPresentation-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>

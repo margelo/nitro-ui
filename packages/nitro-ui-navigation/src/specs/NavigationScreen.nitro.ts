@@ -6,6 +6,9 @@ export * from '#nitro/NavigationScreen'
 /** An image shown in the native tab bar. */
 export type TabBarImage = Image | ImageLoader
 
+/** How a stack shows a screen: pushed onto it, or presented as a sheet over the screens below. */
+export type ScreenPresentation = 'card' | 'modal'
+
 /** A React host view whose native placement is managed by the stack controller. */
 @Android({
   language: 'kotlin',
@@ -21,6 +24,8 @@ export declare class NavigationScreen extends View {
   readonly viewController: ViewController
   /** Whether the stack shows its navigation bar for this screen. */
   headerShown: boolean
+  /** How the stack shows this screen. */
+  presentation: ScreenPresentation
   /** Called instead of the default stack action when Android delivers system Back to this screen. */
   onAndroidBackPress?: () => void
   /** The native navigation bar title. */

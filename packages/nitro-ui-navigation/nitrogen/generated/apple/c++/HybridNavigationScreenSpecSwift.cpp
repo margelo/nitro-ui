@@ -30,6 +30,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setHeaderShown(headerShown);
   }
 
+  ::NitroUINavigation::ScreenPresentation HybridNavigationScreenSpecSwift::getPresentation() {
+    return _swiftPart.getPresentation();
+  }
+
+  void HybridNavigationScreenSpecSwift::setPresentation(::NitroUINavigation::ScreenPresentation presentation) {
+    return _swiftPart.setPresentation(presentation);
+  }
+
   swift::Optional<Callback<void()>> HybridNavigationScreenSpecSwift::getOnAndroidBackPress() {
     return _swiftPart.getOnAndroidBackPress();
   }
@@ -102,6 +110,7 @@ namespace margelo::nitro::navigation {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
+      clazz.registerHybridProperty("presentation", &HybridNavigationScreenSpecSwift::getPresentation, &HybridNavigationScreenSpecSwift::setPresentation);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
       clazz.registerHybridProperty("headerTintColor", &HybridNavigationScreenSpecSwift::getHeaderTintColor, &HybridNavigationScreenSpecSwift::setHeaderTintColor);

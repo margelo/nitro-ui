@@ -33,6 +33,8 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
+  var presentation: ScreenPresentation = .card
+
   var title: String? {
     get { return viewController.viewController.title }
     set { viewController.viewController.title = newValue }

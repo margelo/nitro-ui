@@ -16,6 +16,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   // Properties
   var viewController: (any HybridViewControllerSpec) { get }
   var headerShown: Bool { get set }
+  var presentation: ScreenPresentation { get set }
   var onAndroidBackPress: (any Callback<(), Void>)? { get set }
   var title: String? { get set }
   var headerTintColor: Double? { get set }

@@ -13,7 +13,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 
   private let navigationController = UINavigationController()
   private let delegate = NavigationControllerDelegate()
+  private let modalDelegate = ModalPresentationDelegate()
   private var screens: [HybridNavigationScreen] = []
+  // Each presented modal sits in its own navigation controller, which shows its title bar.
+  private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
+  private var isClosingModals = false
   private var expectedCount = 0
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
 
@@ -27,6 +31,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       updateBarTint(for: controller)
     }
     delegate.onDidShow = { [weak self] in self?.didShow() }
+    modalDelegate.onDidDismiss = { [weak self] controller in self?.didDismissModal(controller) }
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
@@ -115,10 +120,58 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   private func updateControllers() {
-    let controllers = screens.map { $0.viewController.viewController }
+    // The first screen is always pushed, so a modal always has a screen to cover.
+    let cards = screens.filter { $0 === screens.first || $0.presentation == .card }
+    let controllers = cards.map { $0.viewController.viewController }
     expectedCount = controllers.count
     let animated = navigationController.view.window != nil
     navigationController.setViewControllers(controllers, animated: animated)
+    updateModals(animated: animated)
+  }
+
+  private func updateModals(animated: Bool) {
+    // UIKit can't open a sheet while one is closing, so changes that come in meanwhile run once it's closed.
+    if isClosingModals { return }
+    let modals = screens.filter { $0 !== screens.first && $0.presentation == .modal }
+    // Sheets stack, so only the open ones that match from the bottom can stay.
+    var kept = 0
+    for modal in presentedModals {
+      if kept == modals.count || modal.screen !== modals[kept] { break }
+      kept += 1
+    }
+    guard kept < presentedModals.count else {
+      present(Array(modals.dropFirst(kept)), animated: animated)
+      return
+    }
+    // Closing a sheet also closes every sheet above it.
+    let presenter = kept == 0 ? navigationController : presentedModals[kept - 1].controller
+    presentedModals.removeLast(presentedModals.count - kept)
+    isClosingModals = true
+    presenter.dismiss(animated: animated) {
+      self.isClosingModals = false
+      self.updateModals(animated: animated)
+    }
+  }
+
+  private func present(_ added: [HybridNavigationScreen], animated: Bool) {
+    for screen in added {
+      let controller = UINavigationController(rootViewController: screen.viewController.viewController)
+      controller.setNavigationBarHidden(!screen.headerShown, animated: false)
+      controller.presentationController?.delegate = modalDelegate
+      let presenter = presentedModals.last?.controller ?? navigationController
+      presenter.present(controller, animated: animated && screen === added.last)
+      presentedModals.append((screen, controller))
+    }
+  }
+
+  private func didDismissModal(_ controller: UIViewController) {
+    let index = presentedModals.firstIndex(where: { $0.controller === controller })!
+    let position = screens.firstIndex(where: { $0 === presentedModals[index].screen })!
+    presentedModals.removeLast(presentedModals.count - index)
+    let removed = Array(screens.dropFirst(position))
+    for screen in removed { screen.parentReference = nil }
+    screens.removeLast(removed.count)
+    notifyPop(removed.count)
   }
 
   private func didShow() {
@@ -126,6 +179,10 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     let removedCount = expectedCount - count
     expectedCount = count
     guard removedCount > 0 else { return }
+    notifyPop(removedCount)
+  }
+
+  private func notifyPop(_ removedCount: Int) {
     let currentListeners = Array(listeners.values)
     let removedCountValue = Double(removedCount)
     for listener in currentListeners {

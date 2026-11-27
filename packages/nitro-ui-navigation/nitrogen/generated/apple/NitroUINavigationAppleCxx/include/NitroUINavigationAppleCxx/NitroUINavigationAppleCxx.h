@@ -40,6 +40,8 @@ namespace NitroUIRenderer { class AnimationCurve; }
 namespace NitroUINavigation { class HybridNavigationScreenSpec_cxx; }
 // Forward declaration of `HybridViewControllerSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridViewControllerSpec_cxx; }
+// Forward declaration of `ScreenPresentation` to properly resolve imports.
+namespace NitroUINavigation { class ScreenPresentation; }
 namespace swift { class String; }
 // Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageSpec_cxx; }

@@ -59,6 +59,8 @@ namespace margelo::nitro::navigation {
     ::NitroUIRenderer::HybridViewControllerSpec_cxx getViewController();
     bool getHeaderShown();
     void setHeaderShown(bool headerShown);
+    ::NitroUINavigation::ScreenPresentation getPresentation();
+    void setPresentation(::NitroUINavigation::ScreenPresentation presentation);
     swift::Optional<Callback<void()>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress);
     swift::Optional<swift::String> getTitle();

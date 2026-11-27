@@ -1,11 +1,12 @@
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
-import type { NavigationScreen, TabBarImage } from './specs/NavigationScreen.nitro'
+import type { NavigationScreen, ScreenPresentation, TabBarImage } from './specs/NavigationScreen.nitro'
 
 interface NativeScreenHostProps extends SharedViewProps {
   screen: NavigationScreen
   title: string
   headerShown: boolean
   headerTintColor: ColorValue | undefined
+  presentation: ScreenPresentation
   sharedElementId: string | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
@@ -21,6 +22,7 @@ declare module 'nitro-ui-renderer' {
 export const NativeScreenHost = registerView('NavigationScreen', (props) => props.screen, {
   ...viewPropsSetters,
   headerShown: (screen, shown) => { screen.headerShown = shown },
+  presentation: (screen, presentation) => { screen.presentation = presentation },
   title: (screen, title) => { screen.title = title },
   headerTintColor: (screen, color) => { screen.headerTintColor = color === undefined ? undefined : processColor(color) },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
