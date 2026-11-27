@@ -136,7 +136,8 @@ same check.
 Compile it using the pinned Hermes compiler:
 
 ```sh
-packages/react-nitro-hermes/.build/hermes-cmake/bin/shermes \
+compiler=$(bun -p 'require("./packages/react-nitro-hermes/src").shermesPath')
+"$compiler" \
   -typed -parse-flow -O -emit-c -exported-unit=layout \
   -o generated/layout.c generated/native.ts
 ```
