@@ -55,7 +55,16 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
           lastUp = event.eventTime
           if (taps.toDouble() == numberOfTapsRequired) {
             state = GestureRecognizerState.ENDED
-            onTap?.callOnUI(this)
+            val callback = onTap
+            if (callback != null) {
+              var ancestor = view.parent
+              while (ancestor is View) {
+                val state = ancestor.tag as? ViewState
+                state?.cancelTaps()
+                ancestor = ancestor.parent
+              }
+              callback.callOnUI(this)
+            }
             taps = 0
           }
         }

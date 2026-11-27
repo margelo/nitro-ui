@@ -52,6 +52,10 @@ class GestureDispatcher(private val view: View, recognizers: Array<HybridGesture
     for (handler in handlers) handler.cancel()
   }
 
+  fun cancelTaps() {
+    for (handler in handlers) if (handler is HybridTapGestureRecognizer) handler.cancel()
+  }
+
   fun detach() {
     for (handler in handlers) handler.cancel()
     if (view is GestureHost) view.observeTouch = null else view.setOnTouchListener(null)

@@ -103,9 +103,7 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
-    observeTouch?.invoke(event)
-    val handled = super.dispatchTouchEvent(event)
-    return handled || observeTouch != null
+    return dispatchWithGestures(event) { super.dispatchTouchEvent(event) }
   }
 
   override fun onTouchEvent(event: MotionEvent): Boolean {

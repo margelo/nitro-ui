@@ -329,6 +329,10 @@ class ViewState(
       view.isEnabled = value
     }
 
+  fun cancelTaps() {
+    gestures?.cancelTaps()
+  }
+
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
     gestures = gestureRecognizers?.let { GestureDispatcher(view, it) }
