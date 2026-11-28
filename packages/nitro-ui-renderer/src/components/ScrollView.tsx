@@ -17,6 +17,11 @@ export interface ScrollViewProps extends SharedViewProps {
    * Use `never` when the content already pads for the safe area. Android ignores it.
    */
   contentInsetAdjustmentBehavior?: ContentInsetAdjustmentBehavior;
+  /**
+   * Lets this view scroll before a scrolling parent, such as a modal sheet, takes over the drag.
+   * Android only. iOS ignores it. Defaults to false.
+   */
+  isNestedScrollingEnabled?: boolean;
 }
 
 const ScrollViewHostComponent = registerView(
@@ -32,6 +37,9 @@ const ScrollViewHostComponent = registerView(
     },
     contentInsetAdjustmentBehavior(view, propValue) {
       view.contentInsetAdjustmentBehavior = propValue ?? "automatic";
+    },
+    isNestedScrollingEnabled(view, propValue) {
+      view.isNestedScrollingEnabled = propValue;
     },
   },
 );

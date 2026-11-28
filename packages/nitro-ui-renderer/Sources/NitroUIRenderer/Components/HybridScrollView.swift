@@ -39,4 +39,7 @@ final class HybridScrollView: HybridScrollViewSpec {
       }
     }
   }
+
+  // Only Android uses this.
+  var isNestedScrollingEnabled: Bool?
 }
