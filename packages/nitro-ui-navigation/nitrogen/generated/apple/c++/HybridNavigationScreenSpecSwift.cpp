@@ -94,6 +94,38 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBadge(tabBarBadge);
   }
 
+  swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
+    return _swiftPart.getSheetAllowedDetents();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents) {
+    return _swiftPart.setSheetAllowedDetents(sheetAllowedDetents);
+  }
+
+  swift::Optional<double> HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex() {
+    return _swiftPart.getSheetInitialDetentIndex();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex(const swift::Optional<double>& sheetInitialDetentIndex) {
+    return _swiftPart.setSheetInitialDetentIndex(sheetInitialDetentIndex);
+  }
+
+  swift::Optional<bool> HybridNavigationScreenSpecSwift::getSheetGrabberVisible() {
+    return _swiftPart.getSheetGrabberVisible();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible) {
+    return _swiftPart.setSheetGrabberVisible(sheetGrabberVisible);
+  }
+
+  swift::Optional<double> HybridNavigationScreenSpecSwift::getSheetCornerRadius() {
+    return _swiftPart.getSheetCornerRadius();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetCornerRadius(const swift::Optional<double>& sheetCornerRadius) {
+    return _swiftPart.setSheetCornerRadius(sheetCornerRadius);
+  }
+
   // Methods
 
   // Constructor
@@ -118,6 +150,10 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
+      clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
+      clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
+      clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
+      clazz.registerHybridProperty("sheetCornerRadius", &HybridNavigationScreenSpecSwift::getSheetCornerRadius, &HybridNavigationScreenSpecSwift::setSheetCornerRadius);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
     });
     return hybridClass;

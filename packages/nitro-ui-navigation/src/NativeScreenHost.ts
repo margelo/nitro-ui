@@ -8,6 +8,10 @@ interface NativeScreenHostProps extends SharedViewProps {
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
   sharedElementId: string | undefined
+  sheetAllowedDetents: number[] | undefined
+  sheetInitialDetentIndex: number | undefined
+  sheetGrabberVisible: boolean | undefined
+  sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
@@ -26,6 +30,10 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   title: (screen, title) => { screen.title = title },
   headerTintColor: (screen, color) => { screen.headerTintColor = color === undefined ? undefined : processColor(color) },
   sharedElementId: (screen, id) => { screen.sharedElementId = id },
+  sheetAllowedDetents: (screen, detents) => { screen.sheetAllowedDetents = detents },
+  sheetInitialDetentIndex: (screen, index) => { screen.sheetInitialDetentIndex = index },
+  sheetGrabberVisible: (screen, visible) => { screen.sheetGrabberVisible = visible },
+  sheetCornerRadius: (screen, radius) => { screen.sheetCornerRadius = radius },
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
   tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
   tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },

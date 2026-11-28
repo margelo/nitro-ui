@@ -75,6 +75,14 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const swift::Optional<swift::String>& tabBarSFSymbol);
     swift::Optional<swift::String> getTabBarBadge();
     void setTabBarBadge(const swift::Optional<swift::String>& tabBarBadge);
+    swift::Optional<swift::Array<double>> getSheetAllowedDetents();
+    void setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents);
+    swift::Optional<double> getSheetInitialDetentIndex();
+    void setSheetInitialDetentIndex(const swift::Optional<double>& sheetInitialDetentIndex);
+    swift::Optional<bool> getSheetGrabberVisible();
+    void setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible);
+    swift::Optional<double> getSheetCornerRadius();
+    void setSheetCornerRadius(const swift::Optional<double>& sheetCornerRadius);
     // Methods
     // Constructor
     static ::NitroUINavigation::HybridNavigationScreenSpec_cxx constructor();

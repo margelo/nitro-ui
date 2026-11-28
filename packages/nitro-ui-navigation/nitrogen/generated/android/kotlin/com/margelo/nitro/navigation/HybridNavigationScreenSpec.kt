@@ -90,6 +90,30 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   @set:Keep
   abstract var tabBarBadge: String?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetAllowedDetents: DoubleArray?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetInitialDetentIndex: Double?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetGrabberVisible: Boolean?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var sheetCornerRadius: Double?
+
   // Methods
 
 

@@ -47,8 +47,11 @@ function StackNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const headerShown = descriptor.options.headerShown ?? true
     const presentation = descriptor.options.presentation ?? 'card'
+    const { sheetAllowedDetents, sheetGrabberVisible, sheetCornerRadius } = descriptor.options
+    // Native code only takes numbers, so 'last' is sent as -1.
+    const sheetInitialDetentIndex = descriptor.options.sheetInitialDetentIndex === 'last' ? -1 : descriptor.options.sheetInitialDetentIndex
     const element = descriptor.render()
-    return <StackScreen key={route.key} title={title} headerShown={headerShown} headerTintColor={descriptor.options.headerTintColor} presentation={presentation} onAndroidBackPress={descriptor.options.onAndroidBackPress} sharedElementId={descriptor.options.sharedElementId} tabBarImage={undefined} tabBarSFSymbol={undefined} tabBarBadge={undefined}>{element}</StackScreen>
+    return <StackScreen key={route.key} title={title} headerShown={headerShown} headerTintColor={descriptor.options.headerTintColor} presentation={presentation} onAndroidBackPress={descriptor.options.onAndroidBackPress} sharedElementId={descriptor.options.sharedElementId} sheetAllowedDetents={sheetAllowedDetents} sheetInitialDetentIndex={sheetInitialDetentIndex} sheetGrabberVisible={sheetGrabberVisible} sheetCornerRadius={sheetCornerRadius} tabBarImage={undefined} tabBarSFSymbol={undefined} tabBarBadge={undefined}>{element}</StackScreen>
   })
   const content = <NativeStackHost stack={stack} layout={{ flex: 1 }}>{screens}</NativeStackHost>
   return render(content)

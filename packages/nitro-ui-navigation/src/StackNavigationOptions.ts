@@ -17,4 +17,12 @@ export interface StackNavigationOptions {
   presentation?: ScreenPresentation
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
   sharedElementId?: string
+  /** Heights a `modal` sheet can rest at, as fractions of the screen height above 0 and at most 1, from lowest to highest. Android allows at most 3. Unset or empty, it defaults to full height on iOS, and half then full height on Android. */
+  sheetAllowedDetents?: number[]
+  /** The height a `modal` sheet opens at: an index into `sheetAllowedDetents`, or `'last'` for the highest. Defaults to the lowest height. */
+  sheetInitialDetentIndex?: number | 'last'
+  /** Whether a `modal` sheet shows a grabber at its top edge. Defaults to hidden on iOS and shown on Android. */
+  sheetGrabberVisible?: boolean
+  /** The corner radius of a `modal` sheet's top corners. Defaults to the platform's own. */
+  sheetCornerRadius?: number
 }

@@ -4,7 +4,7 @@ import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import { NavigationScreen, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title, headerShown, headerTintColor, presentation, onAndroidBackPress, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
+export function StackScreen({ children, title, headerShown, headerTintColor, presentation, onAndroidBackPress, sharedElementId, sheetAllowedDetents, sheetInitialDetentIndex, sheetGrabberVisible, sheetCornerRadius, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
   children: ReactNode
   title: string
   headerShown: boolean
@@ -12,6 +12,10 @@ export function StackScreen({ children, title, headerShown, headerTintColor, pre
   presentation: ScreenPresentation
   onAndroidBackPress?: () => void
   sharedElementId: string | undefined
+  sheetAllowedDetents: number[] | undefined
+  sheetInitialDetentIndex: number | undefined
+  sheetGrabberVisible: boolean | undefined
+  sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
@@ -32,6 +36,10 @@ export function StackScreen({ children, title, headerShown, headerTintColor, pre
         headerTintColor={headerTintColor}
         presentation={presentation}
         sharedElementId={sharedElementId}
+        sheetAllowedDetents={sheetAllowedDetents}
+        sheetInitialDetentIndex={sheetInitialDetentIndex}
+        sheetGrabberVisible={sheetGrabberVisible}
+        sheetCornerRadius={sheetCornerRadius}
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}

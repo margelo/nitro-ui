@@ -21,6 +21,8 @@
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <memory>
 
 namespace margelo::nitro::navigation {
@@ -45,6 +47,10 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &JHybridNavigationScreenSpec::getTabBarBadge, &JHybridNavigationScreenSpec::setTabBarBadge);
+      clazz.registerHybridProperty("sheetAllowedDetents", &JHybridNavigationScreenSpec::getSheetAllowedDetents, &JHybridNavigationScreenSpec::setSheetAllowedDetents);
+      clazz.registerHybridProperty("sheetInitialDetentIndex", &JHybridNavigationScreenSpec::getSheetInitialDetentIndex, &JHybridNavigationScreenSpec::setSheetInitialDetentIndex);
+      clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
+      clazz.registerHybridProperty("sheetCornerRadius", &JHybridNavigationScreenSpec::getSheetCornerRadius, &JHybridNavigationScreenSpec::setSheetCornerRadius);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
     });
     return hybridClass;
@@ -169,6 +175,42 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* tabBarBadge */)>("setTabBarBadge");
     __method(_javaPart, CxxPart::getClass(), tabBarBadge);
+  }
+  jni::local_ref<JOptional<jni::JArrayDouble>> JHybridNavigationScreenSpec::getSheetAllowedDetents() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JArrayDouble>>()>("getSheetAllowedDetents");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setSheetAllowedDetents(const jni::local_ref<JOptional<jni::JArrayDouble>>& sheetAllowedDetents) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JArrayDouble>> /* sheetAllowedDetents */)>("setSheetAllowedDetents");
+    __method(_javaPart, CxxPart::getClass(), sheetAllowedDetents);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridNavigationScreenSpec::getSheetInitialDetentIndex() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getSheetInitialDetentIndex");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setSheetInitialDetentIndex(const jni::local_ref<JOptional<jni::JDouble>>& sheetInitialDetentIndex) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* sheetInitialDetentIndex */)>("setSheetInitialDetentIndex");
+    __method(_javaPart, CxxPart::getClass(), sheetInitialDetentIndex);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridNavigationScreenSpec::getSheetGrabberVisible() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getSheetGrabberVisible");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setSheetGrabberVisible(const jni::local_ref<JOptional<jni::JBoolean>>& sheetGrabberVisible) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* sheetGrabberVisible */)>("setSheetGrabberVisible");
+    __method(_javaPart, CxxPart::getClass(), sheetGrabberVisible);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridNavigationScreenSpec::getSheetCornerRadius() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getSheetCornerRadius");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setSheetCornerRadius(const jni::local_ref<JOptional<jni::JDouble>>& sheetCornerRadius) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* sheetCornerRadius */)>("setSheetCornerRadius");
+    __method(_javaPart, CxxPart::getClass(), sheetCornerRadius);
   }
 
   // Methods

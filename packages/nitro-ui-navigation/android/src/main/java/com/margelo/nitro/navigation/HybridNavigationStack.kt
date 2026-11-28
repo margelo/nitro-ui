@@ -207,7 +207,10 @@ private constructor(
       toolbar.setNavigationIcon(com.margelo.nitroui.runtime.R.drawable.nitro_arrow_back)
       if (tint != null) toolbar.navigationIcon?.mutate()?.setTint(tint)
     } else toolbar.navigationIcon = null
-    for (sheet in presentedModals) sheet.updateHeader()
+    for (sheet in presentedModals) {
+      sheet.updateHeader()
+      sheet.updateSheet()
+    }
   }
 
   // A span colors the title only while a screen sets a tint, so the toolbar's own title color stays the default.

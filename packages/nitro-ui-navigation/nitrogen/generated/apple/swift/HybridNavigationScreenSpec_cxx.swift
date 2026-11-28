@@ -220,6 +220,42 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.tabBarBadge = tabBarBadge
   }
 
+  public final func getSheetAllowedDetents() -> [Double]? {
+    let value = __implementation.sheetAllowedDetents
+    return value
+  }
+
+  public final func setSheetAllowedDetents(sheetAllowedDetents: [Double]?) -> Void {
+    __implementation.sheetAllowedDetents = sheetAllowedDetents
+  }
+
+  public final func getSheetInitialDetentIndex() -> Double? {
+    let value = __implementation.sheetInitialDetentIndex
+    return value
+  }
+
+  public final func setSheetInitialDetentIndex(sheetInitialDetentIndex: Double?) -> Void {
+    __implementation.sheetInitialDetentIndex = sheetInitialDetentIndex
+  }
+
+  public final func getSheetGrabberVisible() -> Bool? {
+    let value = __implementation.sheetGrabberVisible
+    return value
+  }
+
+  public final func setSheetGrabberVisible(sheetGrabberVisible: Bool?) -> Void {
+    __implementation.sheetGrabberVisible = sheetGrabberVisible
+  }
+
+  public final func getSheetCornerRadius() -> Double? {
+    let value = __implementation.sheetCornerRadius
+    return value
+  }
+
+  public final func setSheetCornerRadius(sheetCornerRadius: Double?) -> Void {
+    __implementation.sheetCornerRadius = sheetCornerRadius
+  }
+
   // Methods
 
   // Constructor

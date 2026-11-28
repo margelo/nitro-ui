@@ -46,6 +46,7 @@ type Routes = {
   Platform: undefined
   Modal: undefined
   NestedModal: undefined
+  SheetOptions: undefined
 } & ImageRoutes
 
 type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
@@ -170,6 +171,7 @@ function HomeScreen() {
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
+          <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -221,6 +223,18 @@ function ExamplesTab() {
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
+          <Stack.Screen
+            name="SheetOptions"
+            component={ModalScreen}
+            options={{
+              title: 'Sheet options',
+              presentation: 'modal',
+              sheetAllowedDetents: [0.3, 0.6, 1],
+              sheetInitialDetentIndex: 1,
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 16,
+            }}
+          />
         </Stack.Navigator>
   );
 }

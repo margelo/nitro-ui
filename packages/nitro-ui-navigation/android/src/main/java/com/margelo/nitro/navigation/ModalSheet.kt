@@ -14,20 +14,26 @@ import androidx.activity.OnBackPressedCallback
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.doOnNextLayout
 import androidx.fragment.app.FragmentContainerView
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.bottomsheet.BottomSheetDragHandleView
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.shape.CornerFamily
 import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.shape.ShapeAppearanceModel
 import com.margelo.nitro.core.callOnUI
 
 class ModalSheet : BottomSheetDialogFragment() {
   lateinit var screen: HybridNavigationScreen
   lateinit var onUserDismiss: () -> Unit
+  private lateinit var handle: BottomSheetDragHandleView
   private lateinit var toolbar: Toolbar
   private lateinit var content: FragmentContainerView
+  private var defaultShape: ShapeAppearanceModel? = null
   private val back =
     object : OnBackPressedCallback(false) {
       override fun handleOnBackPressed() {
@@ -51,7 +57,7 @@ class ModalSheet : BottomSheetDialogFragment() {
     val context = requireContext()
     val root = LinearLayout(context)
     root.orientation = LinearLayout.VERTICAL
-    val handle = BottomSheetDragHandleView(context)
+    handle = BottomSheetDragHandleView(context)
     val handleLayout = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
     handleLayout.gravity = Gravity.CENTER_HORIZONTAL
     root.addView(handle, handleLayout)
@@ -88,11 +94,6 @@ class ModalSheet : BottomSheetDialogFragment() {
     val dialog = requireDialog() as BottomSheetDialog
     val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
     sheet.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-    // The sheet opens halfway, and the user drags it up to fill the screen.
-    // Material adds the navigation bar's height on top, so it's taken off here to stop at exactly half.
-    val window = requireActivity().window.decorView
-    val navigationBar = ViewCompat.getRootWindowInsets(window)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
-    dialog.behavior.peekHeight = window.height / 2 - navigationBar.bottom
     dialog.behavior.setShouldRemoveExpandedCorners(false)
     // The screen inside paints the page color, so the sheet uses it too and looks like one surface.
     // The sheet also sits flat, because Material lightens a raised sheet's color in dark mode.
@@ -103,6 +104,68 @@ class ModalSheet : BottomSheetDialogFragment() {
       background.elevation = 0f
       it.elevation = 0f
     }
+    updateSheet()
+    dialog.behavior.state = openingState()
+  }
+
+  /** Applies the screen's sheet heights, grabber and corners. */
+  fun updateSheet() {
+    val dialog = requireDialog() as BottomSheetDialog
+    val behavior = dialog.behavior
+    val window = requireActivity().window.decorView
+    val detents = screen.sheetDetents
+    val heights = detents.map { (window.height * it).toInt() }
+    // Material adds the navigation bar's height to the lowest stop, so it's taken off here to stop where asked.
+    val navigationBar = ViewCompat.getRootWindowInsets(window)!!.getInsets(WindowInsetsCompat.Type.navigationBars())
+    val lowest = heights.first() - navigationBar.bottom
+    behavior.maxHeight = heights.last()
+    when (heights.size) {
+      1 -> {
+        behavior.isFitToContents = true
+        behavior.skipCollapsed = true
+      }
+      2 -> {
+        behavior.isFitToContents = true
+        behavior.skipCollapsed = false
+        behavior.peekHeight = lowest
+      }
+      else -> {
+        behavior.isFitToContents = false
+        behavior.skipCollapsed = false
+        behavior.peekHeight = lowest
+        behavior.halfExpandedRatio = detents[1].toFloat()
+        behavior.expandedOffset = window.height - heights[2]
+      }
+    }
+    handle.visibility = if (screen.sheetGrabberVisible ?: true) View.VISIBLE else View.GONE
+    val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)!!
+    sheet.doOnLayout { updateCorners(it.background as MaterialShapeDrawable) }
+  }
+
+  private fun openingState(): Int {
+    val count = screen.sheetDetents.size
+    val index = screen.sheetInitialDetentIndex?.toInt() ?: 0
+    val position = if (index == -1) count - 1 else index
+    return when (position) {
+      count - 1 -> BottomSheetBehavior.STATE_EXPANDED
+      0 -> BottomSheetBehavior.STATE_COLLAPSED
+      else -> BottomSheetBehavior.STATE_HALF_EXPANDED
+    }
+  }
+
+  private fun updateCorners(background: MaterialShapeDrawable) {
+    // Material's own corners are kept, so clearing the option brings them back.
+    val default = defaultShape ?: background.shapeAppearanceModel.also { defaultShape = it }
+    val radius = screen.sheetCornerRadius
+    if (radius == null) {
+      background.shapeAppearanceModel = default
+      return
+    }
+    val pixels = (radius * resources.displayMetrics.density).toFloat()
+    background.shapeAppearanceModel = default.toBuilder()
+      .setTopLeftCorner(CornerFamily.ROUNDED, pixels)
+      .setTopRightCorner(CornerFamily.ROUNDED, pixels)
+      .build()
   }
 
   // Android only calls this when the user drags the sheet down, taps outside it, or presses Back, not when our code closes it.
