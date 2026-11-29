@@ -1,4 +1,5 @@
 internal import NitroModules
+internal import UIKit
 
 struct NativeListSnapshot {
   let items: [ListItemDescriptor]
@@ -20,5 +21,18 @@ struct NativeListSnapshot {
     self.items = items
     self.itemsById = itemsById
     self.indices = indices
+  }
+
+  func appendSections(to snapshot: inout NSDiffableDataSourceSnapshot<Int, String>, sectionSize: Int) {
+    let lastIndex = max(0, items.count - 1)
+    let lastSection = lastIndex / sectionSize
+    let sections = Array(0...lastSection)
+    snapshot.appendSections(sections)
+    for section in sections {
+      let start = section * sectionSize
+      let end = min(start + sectionSize, items.count)
+      let identifiers = items[start..<end].map(\.id)
+      snapshot.appendItems(identifiers, toSection: section)
+    }
   }
 }

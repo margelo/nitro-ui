@@ -2,7 +2,9 @@ internal import Dispatch
 internal import NitroModules
 internal import UIKit
 
-final class NativeListCollectionView: UICollectionView {
+final class NativeListCollectionView: UICollectionView, UICollectionViewDelegateFlowLayout {
+  // Flow layout recomputes a section when a self-sizing row replaces its estimated height.
+  private static let rowsPerSection = 128
   private let flowLayout: UICollectionViewFlowLayout
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
   private var snapshot: NativeListSnapshot?
@@ -27,6 +29,7 @@ final class NativeListCollectionView: UICollectionView {
     super.init(frame: .zero, collectionViewLayout: layout)
     backgroundColor = .clear
     contentInsetAdjustmentBehavior = .never
+    delegate = self
     diffableDataSource = UICollectionViewDiffableDataSource<Int, String>(collectionView: self) { [weak self] _, indexPath, itemId in
       return self?.makeCell(at: indexPath, itemId: itemId)
     }
@@ -42,6 +45,14 @@ final class NativeListCollectionView: UICollectionView {
 
   func setHorizontal(_ horizontal: Bool) {
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
+  }
+
+  func collectionView(_ collectionView: UICollectionView, layout: UICollectionViewLayout, insetForSectionAt section: Int) -> UIEdgeInsets {
+    var insets = flowLayout.sectionInset
+    guard isHorizontal == false else { return insets }
+    if section > 0 { insets.top = 0 }
+    if section + 1 < collectionView.numberOfSections { insets.bottom = 0 }
+    return insets
   }
 
   func disconnectRenderer() {
@@ -79,7 +90,6 @@ final class NativeListCollectionView: UICollectionView {
     applyGeneration += 1
     let generation = applyGeneration
     var nativeSnapshot = NSDiffableDataSourceSnapshot<Int, String>()
-    nativeSnapshot.appendSections([0])
     let animated: Bool
     switch update {
     case .snapshot(let target, let shouldAnimate, let renderer, let completion):
@@ -103,14 +113,15 @@ final class NativeListCollectionView: UICollectionView {
         indices[item.id] = target.indices[item.id]
         renderableIds.insert(item.id)
       }
-      let identifiers = target.items.map { $0.id }
-      nativeSnapshot.appendItems(identifiers)
+      let sectionSize = isHorizontal ? max(1, target.items.count) : Self.rowsPerSection
+      target.appendSections(to: &nativeSnapshot, sectionSize: sectionSize)
       nativeSnapshot.reconfigureItems(reconfiguredIds)
       snapshot = target
       cellRenderer = renderer
       onApplied = completion
       animated = shouldAnimate
     case .clear:
+      nativeSnapshot.appendSections([0])
       snapshot = nil
       cellRenderer = nil
       onApplied = nil
