@@ -40,8 +40,11 @@ import android.view.animation.DecelerateInterpolator
 import androidx.core.view.WindowCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.drawToBitmap
+import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.margelo.nitro.renderer.AndroidHost
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -73,6 +76,8 @@ internal object ReloadAnimation {
   private var decor: View? = null
   private var snapshot: Drawable? = null
   private var surface: ReloadSurface? = null
+  // Creating the overlay's window and OpenGL context delays a reload, so they stay alive, hidden, between reloads.
+  private var overlay: ReloadSurface? = null
   private var glow: GlowDrawable? = null
   private var lifecycle: Lifecycle? = null
   // The dialog belongs to the Activity, so it has to close before the Activity is destroyed, for example by a rotation.
@@ -114,7 +119,9 @@ internal object ReloadAnimation {
       container.getLocationInWindow(location)
       val label = LabelDrawable(style)
       label.setBounds(0, 0, decor.width, decor.height)
-      surface = ReloadSurface(activity, bitmap, location[0].toFloat(), location[1].toFloat(), radius, label)
+      val surface = overlay(activity)
+      surface.show(bitmap, location[0].toFloat(), location[1].toFloat(), radius, label)
+      this.surface = surface
       return
     }
 
@@ -215,7 +222,7 @@ internal object ReloadAnimation {
     animator = null
     pulse?.cancel()
     pulse = null
-    surface?.close()
+    surface?.hide()
     surface = null
     val container = container
     if (container != null) {
@@ -234,6 +241,22 @@ internal object ReloadAnimation {
     finishing = false
   }
 
+  /** The Activity's overlay, which closes with the Activity. */
+  private fun overlay(activity: FragmentActivity): ReloadSurface {
+    val current = overlay
+    if (current != null && current.activity === activity) return current
+    current?.dispose()
+    val created = ReloadSurface(activity)
+    overlay = created
+    activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+      override fun onDestroy(owner: LifecycleOwner) {
+        if (overlay === created) overlay = null
+        created.dispose()
+      }
+    })
+    return created
+  }
+
   /** Android reports the screen's corner radius from Android 12. */
   private fun displayCornerRadius(view: View): Float {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return 0f
@@ -242,15 +265,11 @@ internal object ReloadAnimation {
   }
 }
 
-/** Draws the reload entrance on its own thread, so it keeps animating while the new bundle runs on the main thread. */
-private class ReloadSurface(
-  activity: Activity,
-  private val snapshot: Bitmap,
-  private val left: Float,
-  private val top: Float,
-  private val radius: Float,
-  private val label: LabelDrawable,
-) : SurfaceHolder.Callback, Choreographer.FrameCallback {
+/**
+ * Draws the reload entrance on its own thread, so it keeps animating while the new bundle runs on the main thread.
+ * Its window, thread and OpenGL context are reused by later reloads, so call [dispose] when its Activity ends.
+ */
+private class ReloadSurface(val activity: Activity) : SurfaceHolder.Callback, Choreographer.FrameCallback {
   private val thread = HandlerThread("ReloadAnimation")
   private val handler: Handler
   private val main = Handler(Looper.getMainLooper())
@@ -259,10 +278,13 @@ private class ReloadSurface(
   private val exitInterpolator = AccelerateDecelerateInterpolator()
   // Only the render thread uses these.
   private var renderer: ReloadRenderer? = null
+  private var content: Content? = null
   private var start = -1L
   /** How far the app has shrunk, from 0 to 1. */
   private var progress = 0f
   private var exit: Exit? = null
+
+  private class Content(val snapshot: Bitmap, val left: Float, val top: Float, val radius: Float, val label: LabelDrawable)
 
   private class Exit(val snapshot: Bitmap, val onEnd: () -> Unit) {
     var from = 0f
@@ -286,29 +308,56 @@ private class ReloadSurface(
     window.statusBarColor = Color.TRANSPARENT
     window.navigationBarColor = Color.TRANSPARENT
     window.setWindowAnimations(0)
+  }
+
+  /** Shrinks this snapshot of the old app until [exit]. */
+  fun show(snapshot: Bitmap, left: Float, top: Float, radius: Float, label: LabelDrawable) {
+    val content = Content(snapshot, left, top, radius, label)
+    handler.post {
+      this.content = content
+      exit = null
+      start = -1L
+      progress = 0f
+      // The surface survives a hide that is followed by a show before the next frame.
+      if (renderer?.isAttached == true) startEntrance()
+    }
     dialog.show()
   }
 
   override fun surfaceCreated(holder: SurfaceHolder) {
     handler.post {
-      renderer = ReloadRenderer(holder.surface, snapshot, left, top, radius, label)
+      val renderer = renderer ?: ReloadRenderer().also { renderer = it }
+      renderer.attach(holder.surface)
       // The new app can be ready before the dialog's surface exists.
-      if (exit != null) startExit() else Choreographer.getInstance().postFrameCallback(this)
+      if (exit != null) startExit() else if (content != null) startEntrance()
     }
+  }
+
+  private fun startEntrance() {
+    val content = checkNotNull(content)
+    checkNotNull(renderer).setContent(content.snapshot, content.left, content.top, content.radius, content.label)
+    Choreographer.getInstance().removeFrameCallback(this)
+    Choreographer.getInstance().postFrameCallback(this)
   }
 
   /** Replaces the old app's snapshot with the new app's and grows it back to full size, then calls onEnd on the main thread. */
   fun exit(snapshot: Bitmap, onEnd: () -> Unit) {
     handler.post {
       exit = Exit(snapshot, onEnd)
-      if (renderer != null) startExit()
+      if (renderer?.isAttached == true && content != null) startExit()
     }
   }
 
   private fun startExit() {
     val exit = checkNotNull(exit)
+    val renderer = checkNotNull(renderer)
+    // A surface created during the exit has no textures yet.
+    if (renderer.hasContent == false) {
+      val content = checkNotNull(content)
+      renderer.setContent(content.snapshot, content.left, content.top, content.radius, content.label)
+    }
     exit.from = progress
-    checkNotNull(renderer).replaceSnapshot(exit.snapshot)
+    renderer.replaceSnapshot(exit.snapshot)
     Choreographer.getInstance().removeFrameCallback(this)
     Choreographer.getInstance().postFrameCallback(this)
   }
@@ -320,20 +369,20 @@ private class ReloadSurface(
     val stopped = CountDownLatch(1)
     val posted = handler.post {
       Choreographer.getInstance().removeFrameCallback(this)
-      checkNotNull(renderer).release()
-      renderer = null
+      renderer?.detach()
       stopped.countDown()
     }
     if (posted) stopped.await()
   }
 
   override fun doFrame(frameTimeNanos: Long) {
+    val renderer = renderer ?: return
     val exit = exit
     if (exit != null) {
       if (exit.start < 0) exit.start = frameTimeNanos
-      val linear = min(1f, (frameTimeNanos - exit.start) / 300_000_000f)
-      checkNotNull(renderer).draw(exit.from * (1 - exitInterpolator.getInterpolation(linear)))
-      // The last frame shows the new app at full size, so closing the surface reveals the same picture.
+      val linear = min(1f, (frameTimeNanos - exit.start) / EXIT_NANOS)
+      renderer.draw(exit.from * (1 - exitInterpolator.getInterpolation(linear)))
+      // The last frame shows the new app at full size, so hiding the surface reveals the same picture.
       if (linear < 1f) Choreographer.getInstance().postFrameCallback(this) else main.post(exit.onEnd)
       return
     }
@@ -341,40 +390,62 @@ private class ReloadSurface(
     val linear = min(1f, (frameTimeNanos - start) / 350_000_000f)
     val progress = interpolator.getInterpolation(linear)
     this.progress = progress
-    checkNotNull(renderer).draw(progress)
+    renderer.draw(progress)
     // The last frame stays on screen until the live app takes over.
     if (linear < 1f) Choreographer.getInstance().postFrameCallback(this)
   }
 
-  fun close() {
+  /** Hides the window until the next reload. */
+  fun hide() {
+    handler.post {
+      Choreographer.getInstance().removeFrameCallback(this)
+      content = null
+      exit = null
+    }
+    dialog.hide()
+  }
+
+  fun dispose() {
+    // Dismissing destroys the surface, which detaches the renderer first.
     dialog.dismiss()
+    handler.post {
+      renderer?.release()
+      renderer = null
+    }
     thread.quitSafely()
+  }
+
+  companion object {
+    // Shorter than iOS, because Android has to capture and upload the new app's snapshot before it starts.
+    const val EXIT_NANOS = 200_000_000f
   }
 }
 
 /** Draws the scaled snapshot and the label with OpenGL ES 2.0. Only the render thread uses it. */
-private class ReloadRenderer(
-  surface: Surface,
-  snapshot: Bitmap,
-  private val left: Float,
-  private val top: Float,
-  private val radius: Float,
-  label: LabelDrawable,
-) {
+private class ReloadRenderer {
   private val display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY)
+  private val config: EGLConfig
   private val context: EGLContext
-  private val eglSurface: EGLSurface
-  private val position: Int
-  private val textureCoordinate: Int
-  private val opacity: Int
-  private var snapshotTexture: Int
-  private var snapshotWidth = snapshot.width.toFloat()
-  private var snapshotHeight = snapshot.height.toFloat()
-  private val labelTexture: Int
-  private val labelWidth = label.bounds.width().toFloat()
-  private val labelTop = floor(label.lineTop)
-  private val labelBottom = ceil(label.lineBottom)
+  private var eglSurface = EGL14.EGL_NO_SURFACE
+  private var program = 0
+  private var position = 0
+  private var textureCoordinate = 0
+  private var opacity = 0
+  private var viewport = 0
+  private var snapshotTexture = 0
+  private var labelTexture = 0
+  private var left = 0f
+  private var top = 0f
+  private var radius = 0f
+  private var snapshotWidth = 0f
+  private var snapshotHeight = 0f
+  private var labelWidth = 0f
+  private var labelTop = 0f
+  private var labelBottom = 0f
   private val quad = ByteBuffer.allocateDirect(16 * Float.SIZE_BYTES).order(ByteOrder.nativeOrder()).asFloatBuffer()
+
+  val isAttached get() = eglSurface != EGL14.EGL_NO_SURFACE
+  val hasContent get() = snapshotTexture != 0
 
   init {
     val version = IntArray(2)
@@ -392,32 +463,51 @@ private class ReloadRenderer(
     val count = IntArray(1)
     val chosen = EGL14.eglChooseConfig(display, attributes, 0, configs, 0, 1, count, 0)
     check(chosen && count[0] == 1) { "Could not find an RGBA 8888 EGL config." }
-    val config = configs[0]
+    config = checkNotNull(configs[0])
     val contextAttributes = intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 2, EGL14.EGL_NONE)
     context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, contextAttributes, 0)
     check(context != EGL14.EGL_NO_CONTEXT) { "Could not create an EGL context." }
+  }
+
+  /** Draws into this surface until [detach]. The program outlives the surface, so it compiles only once. */
+  fun attach(surface: Surface) {
     eglSurface = EGL14.eglCreateWindowSurface(display, config, surface, intArrayOf(EGL14.EGL_NONE), 0)
     check(eglSurface != EGL14.EGL_NO_SURFACE) { "Could not create an EGL surface." }
     check(EGL14.eglMakeCurrent(display, eglSurface, eglSurface, context)) { "Could not make the EGL context current." }
+    if (program == 0) {
+      program = createProgram()
+      position = GLES20.glGetAttribLocation(program, "position")
+      textureCoordinate = GLES20.glGetAttribLocation(program, "textureCoordinate")
+      opacity = GLES20.glGetUniformLocation(program, "opacity")
+      viewport = GLES20.glGetUniformLocation(program, "viewport")
+      GLES20.glUseProgram(program)
+      GLES20.glEnableVertexAttribArray(position)
+      GLES20.glEnableVertexAttribArray(textureCoordinate)
+      // Bitmaps hold premultiplied colors.
+      GLES20.glEnable(GLES20.GL_BLEND)
+      GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
+      GLES20.glClearColor(0f, 0f, 0f, 1f)
+    }
     val width = IntArray(1)
     val height = IntArray(1)
     EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_WIDTH, width, 0)
     EGL14.eglQuerySurface(display, eglSurface, EGL14.EGL_HEIGHT, height, 0)
+    GLES20.glViewport(0, 0, width[0], height[0])
+    GLES20.glUniform2f(viewport, width[0].toFloat(), height[0].toFloat())
+  }
 
-    val program = createProgram()
-    GLES20.glUseProgram(program)
-    position = GLES20.glGetAttribLocation(program, "position")
-    textureCoordinate = GLES20.glGetAttribLocation(program, "textureCoordinate")
-    opacity = GLES20.glGetUniformLocation(program, "opacity")
-    GLES20.glUniform2f(GLES20.glGetUniformLocation(program, "viewport"), width[0].toFloat(), height[0].toFloat())
-    GLES20.glEnableVertexAttribArray(position)
-    GLES20.glEnableVertexAttribArray(textureCoordinate)
-    // Bitmaps hold premultiplied colors.
-    GLES20.glEnable(GLES20.GL_BLEND)
-    GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA)
-    GLES20.glClearColor(0f, 0f, 0f, 1f)
-
-    snapshotTexture = createTexture(rounded(snapshot, radius))
+  /** Draws this snapshot and label from now on. The snapshot stays valid, because the app's window shows it too. */
+  fun setContent(snapshot: Bitmap, left: Float, top: Float, radius: Float, label: LabelDrawable) {
+    deleteTextures()
+    this.left = left
+    this.top = top
+    this.radius = radius
+    snapshotWidth = snapshot.width.toFloat()
+    snapshotHeight = snapshot.height.toFloat()
+    snapshotTexture = createTexture(rounded(snapshot))
+    labelWidth = label.bounds.width().toFloat()
+    labelTop = floor(label.lineTop)
+    labelBottom = ceil(label.lineBottom)
     val line = Bitmap.createBitmap(labelWidth.toInt(), (labelBottom - labelTop).toInt(), Bitmap.Config.ARGB_8888)
     val canvas = Canvas(line)
     canvas.translate(0f, -labelTop)
@@ -425,13 +515,12 @@ private class ReloadRenderer(
     labelTexture = createTexture(line)
   }
 
-  /** Draws this snapshot from now on, and frees it. */
+  /** Draws this snapshot from now on. */
   fun replaceSnapshot(snapshot: Bitmap) {
     GLES20.glDeleteTextures(1, intArrayOf(snapshotTexture), 0)
     snapshotWidth = snapshot.width.toFloat()
     snapshotHeight = snapshot.height.toFloat()
-    snapshotTexture = createTexture(rounded(snapshot, radius))
-    snapshot.recycle()
+    snapshotTexture = createTexture(rounded(snapshot))
   }
 
   fun draw(progress: Float) {
@@ -446,12 +535,27 @@ private class ReloadRenderer(
     check(EGL14.eglSwapBuffers(display, eglSurface)) { "Could not show the reload frame." }
   }
 
-  fun release() {
+  /** Frees the surface and the textures. The context and program stay for the next surface. */
+  fun detach() {
+    if (isAttached == false) return
+    deleteTextures()
     EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
     EGL14.eglDestroySurface(display, eglSurface)
+    eglSurface = EGL14.EGL_NO_SURFACE
+  }
+
+  fun release() {
+    detach()
     EGL14.eglDestroyContext(display, context)
     EGL14.eglReleaseThread()
     EGL14.eglTerminate(display)
+  }
+
+  private fun deleteTextures() {
+    val textures = intArrayOf(snapshotTexture, labelTexture).filter { it != 0 }.toIntArray()
+    if (textures.isNotEmpty()) GLES20.glDeleteTextures(textures.size, textures, 0)
+    snapshotTexture = 0
+    labelTexture = 0
   }
 
   private fun drawQuad(texture: Int, left: Float, top: Float, right: Float, bottom: Float, alpha: Float) {
@@ -485,7 +589,7 @@ private class ReloadRenderer(
   }
 
   /** The snapshot with the screen's rounded corners, which shrink with it. */
-  private fun rounded(snapshot: Bitmap, radius: Float): Bitmap {
+  private fun rounded(snapshot: Bitmap): Bitmap {
     val rounded = Bitmap.createBitmap(snapshot.width, snapshot.height, Bitmap.Config.ARGB_8888)
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     paint.shader = BitmapShader(snapshot, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
