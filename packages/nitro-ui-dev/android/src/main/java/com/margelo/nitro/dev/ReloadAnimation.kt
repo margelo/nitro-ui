@@ -139,6 +139,11 @@ internal object ReloadAnimation {
   }
 
   fun hide() {
+    // A hot update blocks the main thread, which animates the glow, so a finished update fades nothing in or out.
+    if (mode == ReloadMode.REFRESH && finishing == false && glow?.alpha == 0) {
+      cancel()
+      return
+    }
     hideRequested = true
     if (animator == null) finish()
   }
