@@ -105,7 +105,10 @@ object DevSession {
     try {
       val status = connection.responseCode
       val body = if (status < 400) connection.inputStream else connection.errorStream
-      body.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+      // The old runtime can still map the previous file, so the download replaces it only once complete.
+      val partial = file.resolveSibling("${file.name}.download")
+      body.use { input -> partial.outputStream().use { output -> input.copyTo(output) } }
+      if (partial.renameTo(file) == false) throw IOException("Could not save ${file.name}.")
       return status
     } finally {
       connection.disconnect()

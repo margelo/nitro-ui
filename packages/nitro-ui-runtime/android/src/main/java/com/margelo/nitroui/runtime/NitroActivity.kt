@@ -55,6 +55,7 @@ open class NitroActivity : AppCompatActivity() {
   }
 
   private fun startBundled() {
+    session.close()
     val source = filesDir.resolve(bundleAsset)
     assets.open(bundleAsset).use { input ->
       source.outputStream().use { output -> input.copyTo(output) }
@@ -80,7 +81,7 @@ open class NitroActivity : AppCompatActivity() {
       transaction.remove(fragment)
       transaction.commitNow()
     }
-    session.close()
+    // Starting closes the old runtime, after a Debug app has started downloading its next scripts.
     start()
   }
 
