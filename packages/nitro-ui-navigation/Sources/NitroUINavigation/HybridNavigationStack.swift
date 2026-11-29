@@ -24,6 +24,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       guard let self else { return }
       guard let screen = screens.first(where: { $0.viewController.viewController === controller }) else { return }
       navigationController.setNavigationBarHidden(!screen.headerShown, animated: animated)
+      updateBarTint(for: controller)
     }
     delegate.onDidShow = { [weak self] in self?.didShow() }
   }
@@ -82,6 +83,35 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       self?.listeners.removeValue(forKey: id)
     }
     return ListenerSubscription(remove: remove)
+  }
+
+  private func updateBarTint(for controller: UIViewController) {
+    applyBarTint(for: controller)
+    // A cancelled back swipe keeps the previous screen on top.
+    navigationController.transitionCoordinator?.notifyWhenInteractionChanges { [weak self] context in
+      guard context.isCancelled, let self, let previous = context.viewController(forKey: .from) else { return }
+      applyBarTint(for: previous)
+    }
+  }
+
+  /// Applies a screen's header tint after it changes, if that screen is on top.
+  func headerTintChanged(in controller: UIViewController) {
+    guard navigationController.topViewController === controller else { return }
+    applyBarTint(for: controller)
+  }
+
+  private func applyBarTint(for controller: UIViewController) {
+    let tint = screens.first { $0.viewController.viewController === controller }?.headerTint
+    navigationController.navigationBar.tintColor = tint
+    // From iOS 26 the back button ignores the bar's tint and uses the tint of the back item of the screen below.
+    guard #available(iOS 26, *) else { return }
+    let controllers = navigationController.viewControllers
+    guard let index = controllers.firstIndex(of: controller), index > 0 else { return }
+    let item = controllers[index - 1].navigationItem
+    if tint == nil && item.backBarButtonItem == nil { return }
+    let back = item.backBarButtonItem ?? UIBarButtonItem()
+    back.tintColor = tint
+    item.backBarButtonItem = back
   }
 
   private func updateControllers() {

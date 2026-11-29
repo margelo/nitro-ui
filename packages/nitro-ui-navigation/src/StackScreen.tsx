@@ -1,13 +1,14 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react'
-import { ViewControllerContext } from 'nitro-ui-renderer'
+import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import { NavigationScreen, type TabBarImage } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title, headerShown, onAndroidBackPress, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
+export function StackScreen({ children, title, headerShown, headerTintColor, onAndroidBackPress, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
   children: ReactNode
   title: string
   headerShown: boolean
+  headerTintColor: ColorValue | undefined
   onAndroidBackPress?: () => void
   sharedElementId: string | undefined
   tabBarImage: TabBarImage | undefined
@@ -27,6 +28,7 @@ export function StackScreen({ children, title, headerShown, onAndroidBackPress, 
         screen={screen}
         title={title}
         headerShown={headerShown}
+        headerTintColor={headerTintColor}
         sharedElementId={sharedElementId}
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}

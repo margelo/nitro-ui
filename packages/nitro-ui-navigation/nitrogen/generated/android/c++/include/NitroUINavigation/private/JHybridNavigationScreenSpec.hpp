@@ -83,6 +83,8 @@ namespace margelo::nitro::navigation {
     void setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress);
     jni::local_ref<JOptional<jni::JString>> getTitle();
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
+    jni::local_ref<JOptional<jni::JDouble>> getHeaderTintColor();
+    void setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();
     void setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId);
     jni::local_ref<JOptional<JTabBarImage>> getTabBarImage();

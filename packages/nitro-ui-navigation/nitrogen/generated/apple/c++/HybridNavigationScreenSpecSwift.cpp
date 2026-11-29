@@ -46,6 +46,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTitle(title);
   }
 
+  swift::Optional<double> HybridNavigationScreenSpecSwift::getHeaderTintColor() {
+    return _swiftPart.getHeaderTintColor();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderTintColor(const swift::Optional<double>& headerTintColor) {
+    return _swiftPart.setHeaderTintColor(headerTintColor);
+  }
+
   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getSharedElementId() {
     return _swiftPart.getSharedElementId();
   }
@@ -96,6 +104,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
+      clazz.registerHybridProperty("headerTintColor", &HybridNavigationScreenSpecSwift::getHeaderTintColor, &HybridNavigationScreenSpecSwift::setHeaderTintColor);
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);

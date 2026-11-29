@@ -168,7 +168,8 @@ private constructor(
 
   private fun updateHeader() {
     val screen = screens.lastOrNull()
-    toolbar.title = screen?.title ?: ""
+    val tint = screen?.headerTintArgb
+    toolbar.title = headerTitle(screen?.title ?: "", tint)
     val visibility = if (screen?.headerShown == false) View.GONE else View.VISIBLE
     if (toolbar.visibility != visibility) {
       toolbar.visibility = visibility
@@ -177,9 +178,19 @@ private constructor(
     val canGoBack = screens.size > 1
     val resumed = boundFragment?.lifecycle?.currentState == Lifecycle.State.RESUMED
     back.isEnabled = resumed && (canGoBack || screen?.onAndroidBackPress != null)
-    if (canGoBack)
+    if (canGoBack) {
       toolbar.setNavigationIcon(com.margelo.nitroui.runtime.R.drawable.nitro_arrow_back)
-    else toolbar.navigationIcon = null
+      if (tint != null) toolbar.navigationIcon?.mutate()?.setTint(tint)
+    } else toolbar.navigationIcon = null
+  }
+
+  // A span colors the title only while a screen sets a tint, so the toolbar's own title color stays the default.
+  private fun headerTitle(title: String, tint: Int?): CharSequence {
+    if (tint == null) return title
+    val styled = android.text.SpannableString(title)
+    val span = android.text.style.ForegroundColorSpan(tint)
+    styled.setSpan(span, 0, title.length, android.text.Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+    return styled
   }
 
   private fun updateScreens() {

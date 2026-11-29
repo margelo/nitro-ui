@@ -63,6 +63,8 @@ namespace margelo::nitro::navigation {
     void setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress);
     swift::Optional<swift::String> getTitle();
     void setTitle(const swift::Optional<swift::String>& title);
+    swift::Optional<double> getHeaderTintColor();
+    void setHeaderTintColor(const swift::Optional<double>& headerTintColor);
     swift::Optional<swift::String> getSharedElementId();
     void setSharedElementId(const swift::Optional<swift::String>& sharedElementId);
     swift::Optional<::NitroUINavigation::TabBarImage_cxx> getTabBarImage();

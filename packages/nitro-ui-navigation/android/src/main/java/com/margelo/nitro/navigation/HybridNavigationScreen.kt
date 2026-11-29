@@ -39,6 +39,16 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       onOptionsChanged?.invoke()
     }
 
+  override var headerTintColor: Double? = null
+    set(value) {
+      headerTintArgb = value?.let(ViewState::colorToArgb)
+      field = value
+      onOptionsChanged?.invoke()
+    }
+
+  internal var headerTintArgb: Int? = null
+    private set
+
   override var headerShown: Boolean = true
     set(value) {
       field = value
