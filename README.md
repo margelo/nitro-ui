@@ -40,6 +40,12 @@ It builds the pinned Hermes sources and selected layout engine and uses Android'
 system. Release builds link the React framework into the runtime and compile app code to Hermes bytecode.
 See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
 
+### Sharing files between CI jobs
+
+The Hetzner x64 runners can share builds, logs, and other files through a private S3-compatible bucket on the Coolify management server. The AWS CLI is installed on both runners. Use the repository variables `CI_S3_ENDPOINT_URL` and `CI_S3_BUCKET`, the region `garage`, and the repository secrets `CI_S3_ACCESS_KEY_ID` and `CI_S3_SECRET_ACCESS_KEY`. The endpoint is local to each runner and connects to the storage server over SSH.
+
+Store short-lived files under `runs/<run-id>/<run-attempt>/<artifact-name>/`. Objects under `runs/` expire after one day. Pass the upload URI to downstream jobs as a job output so a retried consumer reads the files from the successful producer. See the [example app workflow](.github/workflows/app.yml).
+
 ## Standalone apps
 
 ```sh

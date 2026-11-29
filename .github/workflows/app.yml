@@ -61,6 +61,8 @@ jobs:
 
   android:
     name: Build Android
+    outputs:
+      artifact_uri: ${{ steps.upload.outputs.uri }}
     needs: changes
     if: needs.changes.outputs.android == 'true'
     runs-on: [self-hosted, linux, X64, hetzner-cx23]
@@ -108,14 +110,19 @@ jobs:
           cp "$apk" "$RUNNER_TEMP/harness-apk/app.apk"
           jq '.elements[0].outputFile = ".nitro/android/apks/app.apk"' "$metadata" > "$RUNNER_TEMP/harness-apk/debug.json"
 
-      - uses: actions/upload-artifact@v7
+      - name: Upload harness files to CI storage
+        id: upload
         if: needs.changes.outputs.harness == 'true'
-        with:
-          name: harness-apk
-          path: ${{ runner.temp }}/harness-apk/
-          if-no-files-found: error
-          retention-days: 1
-          compression-level: 0
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CI_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: garage
+          AWS_ENDPOINT_URL_S3: ${{ vars.CI_S3_ENDPOINT_URL }}
+          CI_S3_BUCKET: ${{ vars.CI_S3_BUCKET }}
+        run: |
+          uri="s3://$CI_S3_BUCKET/runs/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/harness-apk/"
+          aws s3 cp "$RUNNER_TEMP/harness-apk/" "$uri" --recursive --only-show-errors
+          echo "uri=$uri" >> "$GITHUB_OUTPUT"
 
   harness:
     name: Android functional tests (ADC)
@@ -135,10 +142,14 @@ jobs:
       - name: Install harness dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - uses: actions/download-artifact@v8
-        with:
-          name: harness-apk
-          path: apps/example/.nitro/android/apks
+      - name: Download harness files from CI storage
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.CI_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: garage
+          AWS_ENDPOINT_URL_S3: ${{ vars.CI_S3_ENDPOINT_URL }}
+          ARTIFACT_URI: ${{ needs.android.outputs.artifact_uri }}
+        run: aws s3 cp "$ARTIFACT_URI" apps/example/.nitro/android/apks/ --recursive --only-show-errors
 
       - name: Install Android Debug Bridge
         run: |
