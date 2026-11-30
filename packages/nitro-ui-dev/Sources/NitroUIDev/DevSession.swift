@@ -83,8 +83,8 @@ public final class DevSession {
             ErrorSheet.shared.show(error.localizedDescription, title: "Bundle Error")
             return
           }
-          // A launch server belongs to a tool, such as a test run, so its bundle stays out of the saved list.
-          guard serverURL != Launcher.launchServerURL else {
+          // A test run's server is the harness's own, so its bundle stays out of the saved list.
+          guard serverURL != Launcher.testServerURL else {
             DevBundleLoader.discard(load)
             return
           }

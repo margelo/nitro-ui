@@ -135,8 +135,8 @@ export async function test(options: {
     const app = await buildIOSApp({ root: root, release: false, device: device, build: build })
     await quiet(['xcrun', 'simctl', 'install', device, app.path], root)
     launch = async (serverURL) => {
-      // The dev launcher opens a server passed as this launch argument instead of showing its list.
-      await quiet(['xcrun', 'simctl', 'launch', '--terminate-running-process', device, app.bundleIdentifier, '-NitroUIDevServerURL', serverURL], root)
+      // The dev launcher opens a server passed as this launch argument instead of showing its list, and saves nothing for a test run.
+      await quiet(['xcrun', 'simctl', 'launch', '--terminate-running-process', device, app.bundleIdentifier, '-NitroUIDevServerURL', serverURL, '-NitroUITestRun', 'YES'], root)
     }
   } else {
     const adb = findAdb()
@@ -150,7 +150,7 @@ export async function test(options: {
         await quiet([adb, '-s', device, 'reverse', `tcp:${forwarded}`, `tcp:${forwarded}`], root)
       }
       // -S stops a running instance first, so each launch starts a fresh process.
-      await quiet([adb, '-s', device, 'shell', 'am', 'start', '-S', '-W', '-n', component, '--es', 'NitroUIDevServerURL', serverURL], root)
+      await quiet([adb, '-s', device, 'shell', 'am', 'start', '-S', '-W', '-n', component, '--es', 'NitroUIDevServerURL', serverURL, '--ez', 'NitroUITestRun', 'true'], root)
     }
   }
 
