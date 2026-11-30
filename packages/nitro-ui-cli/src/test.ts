@@ -160,6 +160,7 @@ export async function test(options: {
     summary = await runHarness({
       root: root,
       entry: resolve(root, config.entry),
+      reactCompiler: config.reactCompiler,
       platform: platform,
       patterns: patterns,
       ignored: ignored,
