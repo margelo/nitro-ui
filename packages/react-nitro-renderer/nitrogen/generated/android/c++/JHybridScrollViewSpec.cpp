@@ -6,6 +6,8 @@
 ///
 
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -21,6 +23,8 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridScrollViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridScrollViewSpec::getShowsVerticalScrollIndicator, &JHybridScrollViewSpec::setShowsVerticalScrollIndicator);
+      clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridScrollViewSpec::getShowsHorizontalScrollIndicator, &JHybridScrollViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridConstructor(&JHybridScrollViewSpec::constructor);
     });
     return hybridClass;
@@ -60,7 +64,24 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
-
+  jboolean JHybridScrollViewSpec::getShowsVerticalScrollIndicator() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsVerticalScrollIndicator");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showsVerticalScrollIndicator */)>("setShowsVerticalScrollIndicator");
+    __method(_javaPart, CxxPart::getClass(), showsVerticalScrollIndicator);
+  }
+  jboolean JHybridScrollViewSpec::getShowsHorizontalScrollIndicator() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsHorizontalScrollIndicator");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showsHorizontalScrollIndicator */)>("setShowsHorizontalScrollIndicator");
+    __method(_javaPart, CxxPart::getClass(), showsHorizontalScrollIndicator);
+  }
 
   // Methods
 

@@ -6,6 +6,14 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
     nativeState.bind(this)
   }
 
+  override var showsVerticalScrollIndicator: Boolean
+    get() = nativeState.view.isVerticalScrollBarEnabled
+    set(value) { nativeState.view.isVerticalScrollBarEnabled = value }
+
+  override var showsHorizontalScrollIndicator: Boolean
+    get() = nativeState.view.isHorizontalScrollBarEnabled
+    set(value) { nativeState.view.isHorizontalScrollBarEnabled = value }
+
   override fun appendChild(child: HybridViewSpec) {
     require(child is HybridScrollViewContent) { "ScrollView only accepts ScrollViewContent." }
     nativeState.appendChild(child)

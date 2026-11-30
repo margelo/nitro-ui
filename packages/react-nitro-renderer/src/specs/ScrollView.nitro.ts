@@ -15,4 +15,10 @@ export * from '#nitro/ScrollView'
 })
 export declare class ScrollView extends View {
   public constructor()
+
+  /** Whether the vertical scroll indicator can be shown. Defaults to true. */
+  showsVerticalScrollIndicator: boolean
+
+  /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
+  showsHorizontalScrollIndicator: boolean
 }

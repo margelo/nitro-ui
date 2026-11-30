@@ -13,7 +13,8 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
   init() throws
 
   // Properties
-
+  var showsVerticalScrollIndicator: Bool { get set }
+  var showsHorizontalScrollIndicator: Bool { get set }
 
   // Methods
 

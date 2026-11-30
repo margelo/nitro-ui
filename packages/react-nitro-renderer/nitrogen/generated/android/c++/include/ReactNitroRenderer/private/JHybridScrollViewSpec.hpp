@@ -12,6 +12,8 @@
 #include <fbjni/fbjni.h>
 #include <stdexcept>
 #include <ReactNitroRenderer/private/JHybridScrollViewSpecJavaPart.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -63,7 +65,10 @@ namespace margelo::nitro::renderer {
 
   public:
     // Properties
-
+    jboolean getShowsVerticalScrollIndicator();
+    void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
+    jboolean getShowsHorizontalScrollIndicator();
+    void setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator);
 
   public:
     // Methods

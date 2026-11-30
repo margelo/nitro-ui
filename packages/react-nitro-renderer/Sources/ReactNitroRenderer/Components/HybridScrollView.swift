@@ -18,4 +18,14 @@ final class HybridScrollView: HybridScrollViewSpec {
   let layoutNode: LayoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+
+  var showsVerticalScrollIndicator: Bool {
+    get { view.showsVerticalScrollIndicator }
+    set { view.showsVerticalScrollIndicator = newValue }
+  }
+
+  var showsHorizontalScrollIndicator: Bool {
+    get { view.showsHorizontalScrollIndicator }
+    set { view.showsHorizontalScrollIndicator = newValue }
+  }
 }

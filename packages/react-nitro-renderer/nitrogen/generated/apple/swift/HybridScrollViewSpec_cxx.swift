@@ -133,6 +133,24 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
 
   // Properties
 
+  public final func getShowsVerticalScrollIndicator() -> Bool {
+    let value = __implementation.showsVerticalScrollIndicator
+    return value
+  }
+
+  public final func setShowsVerticalScrollIndicator(showsVerticalScrollIndicator: Bool) -> Void {
+    __implementation.showsVerticalScrollIndicator = showsVerticalScrollIndicator
+  }
+
+  public final func getShowsHorizontalScrollIndicator() -> Bool {
+    let value = __implementation.showsHorizontalScrollIndicator
+    return value
+  }
+
+  public final func setShowsHorizontalScrollIndicator(showsHorizontalScrollIndicator: Bool) -> Void {
+    __implementation.showsHorizontalScrollIndicator = showsHorizontalScrollIndicator
+  }
+
   // Methods
 
   // Constructor

@@ -4,12 +4,25 @@ import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
 import type { SharedViewProps } from "./View";
 
-export interface ScrollViewProps extends SharedViewProps {}
+export interface ScrollViewProps extends SharedViewProps {
+  /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
+  showsVerticalScrollIndicator?: boolean;
+  /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
+  showsHorizontalScrollIndicator?: boolean;
+}
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",
   () => new ScrollViewHybrid(),
-  { ...viewPropsSetters },
+  {
+    ...viewPropsSetters,
+    showsVerticalScrollIndicator(view, propValue) {
+      view.showsVerticalScrollIndicator = propValue ?? true;
+    },
+    showsHorizontalScrollIndicator(view, propValue) {
+      view.showsHorizontalScrollIndicator = propValue ?? true;
+    },
+  },
 );
 
 const defaultLayout: LayoutStyleProps = {

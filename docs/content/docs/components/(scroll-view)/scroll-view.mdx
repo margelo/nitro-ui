@@ -33,4 +33,14 @@ export function NoteBody({ paragraphs }: { paragraphs: Paragraph[] }) {
 
 Place a header or toolbar beside the `ScrollView` in the outer layout to keep it fixed. Put it inside `ScrollViewContent` if it should scroll away with the page.
 
+## Hide the scroll indicators
+
+Both scroll indicators show by default. Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to `false` to hide one, for example on a short page where the indicator only adds noise.
+
+```tsx
+<ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
+  <ScrollViewContent layout={{ padding: 20 }}>{children}</ScrollViewContent>
+</ScrollView>
+```
+
 Use this layout for an article, form, or short collection where you want every child in the view tree. For a long feed, give `List` its own bounded viewport so its native host can recycle rows. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)

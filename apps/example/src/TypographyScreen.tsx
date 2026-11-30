@@ -24,7 +24,7 @@ export function TypographyScreen() {
   }, [])
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <ScrollViewContent layout={{ padding: 20 }}>
         <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
