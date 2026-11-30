@@ -16,6 +16,7 @@ interface ViewOperations {
   var cornerCurve: CornerCurve
   val translation: Point3D
   val scale: Point3D
+  val rotation: Double
   var isUserInteractionEnabled: Boolean
 
   fun setBackgroundColor(color: Double?)
@@ -27,6 +28,8 @@ interface ViewOperations {
   fun setTranslation(x: Double, y: Double, z: Double)
 
   fun setScale(x: Double, y: Double, z: Double)
+
+  fun setRotation(degrees: Double)
 
   fun getFrame(): Frame
 

@@ -75,6 +75,7 @@ namespace margelo::nitro::renderer {
     void setCornerCurve(::ReactNitroRenderer::CornerCurve cornerCurve);
     ::ReactNitroRenderer::Point3D getTranslation();
     ::ReactNitroRenderer::Point3D getScale();
+    double getRotation();
     bool getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(bool isUserInteractionEnabled);
     // Methods
@@ -83,6 +84,7 @@ namespace margelo::nitro::renderer {
     void setBorderColor(const swift::Optional<double>& color);
     void setTranslation(double x, double y, double z);
     void setScale(double x, double y, double z);
+    void setRotation(double degrees);
     ::ReactNitroRenderer::Frame getFrame();
     void setFrame(const ::ReactNitroRenderer::Frame& frame);
     void appendChild(const ::ReactNitroRenderer::HybridViewSpec_cxx& child);

@@ -36,6 +36,7 @@ const scalePropSetter = groupPropSetter<View, CommonStyleProps>(
 
 export const DEFAULTS = {
   opacity: 1,
+  rotate: 0,
   cornerRadius: 0,
   cornerCurve: "circular",
 } as const;
@@ -83,6 +84,12 @@ const sharedStylePropSetters = new StrictMap([
   ["scaleX", scalePropSetter],
   ["scaleY", scalePropSetter],
   ["scaleZ", scalePropSetter],
+  [
+    "rotate",
+    (view, props) => {
+      view.setRotation(props.rotate ?? DEFAULTS.rotate);
+    },
+  ],
 ]);
 
 export const stylePropSetters = new Map<keyof SharedStyleProps, PropSetter<View, SharedStyleProps, PropertyKey>>(sharedStylePropSetters);

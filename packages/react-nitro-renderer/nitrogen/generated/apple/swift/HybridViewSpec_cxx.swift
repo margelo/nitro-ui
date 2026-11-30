@@ -214,6 +214,11 @@ open class HybridViewSpec_cxx {
     return value
   }
 
+  public final func getRotation() -> Double {
+    let value = __implementation.rotation
+    return value
+  }
+
   public final func getIsUserInteractionEnabled() -> Bool {
     let value = __implementation.isUserInteractionEnabled
     return value
@@ -264,6 +269,15 @@ open class HybridViewSpec_cxx {
   public final func setScale(x: Double, y: Double, z: Double) -> bridge.Result_void {
     do {
       try __implementation.setScale(x: x, y: y, z: z)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setRotation(degrees: Double) -> bridge.Result_void {
+    do {
+      try __implementation.setRotation(degrees: degrees)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

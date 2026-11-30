@@ -169,11 +169,16 @@ public extension View {
     view.layer.transform = transform
   }
 
+  // Scale and rotation share the transform's upper 3x3 matrix, so they go through Core Animation's transform key
+  // paths, which decompose the matrix and keep the other component.
+  private func transformComponent(_ keyPath: String) -> Double {
+    (view.layer.value(forKeyPath: keyPath) as? NSNumber)?.doubleValue ?? 0
+  }
+
   var scale: Point3D {
-    let transform = view.layer.transform
-    let x = Double(transform.m11)
-    let y = Double(transform.m22)
-    let z = Double(transform.m33)
+    let x = transformComponent("transform.scale.x")
+    let y = transformComponent("transform.scale.y")
+    let z = transformComponent("transform.scale.z")
     return Point3D(x: x, y: y, z: z)
   }
 
@@ -185,15 +190,40 @@ public extension View {
     // Reports: https://stackoverflow.com/questions/25964224/cgaffinetransformscale-not-working-with-zero-scale
     // https://stackoverflow.com/questions/75793513/uiview-animation-downscale-instantly-hides-the-view
     let zeroScaleReplacement = 0.00001
-    var transform = view.layer.transform
-    transform.m11 = CGFloat(x == 0 ? zeroScaleReplacement : x)
-    transform.m22 = CGFloat(y == 0 ? zeroScaleReplacement : y)
-    transform.m33 = CGFloat(z == 0 ? zeroScaleReplacement : z)
-    let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
-    if isUnchanged {
+    let next = Point3D(x: x == 0 ? zeroScaleReplacement : x,
+                       y: y == 0 ? zeroScaleReplacement : y,
+                       z: z == 0 ? zeroScaleReplacement : z)
+    let current = scale
+    if current.x == next.x && current.y == next.y && current.z == next.z {
       return
     }
-    view.layer.transform = transform
+    var transform = view.layer.transform
+    if transformComponent("transform.rotation.z") == 0 {
+      transform.m11 = CGFloat(next.x)
+      transform.m22 = CGFloat(next.y)
+      transform.m33 = CGFloat(next.z)
+      view.layer.transform = transform
+      return
+    }
+    let layer = view.layer
+    layer.setValue(next.x, forKeyPath: "transform.scale.x")
+    layer.setValue(next.y, forKeyPath: "transform.scale.y")
+    layer.setValue(next.z, forKeyPath: "transform.scale.z")
+  }
+
+  var rotation: Double {
+    transformComponent("transform.rotation.z") * 180 / .pi
+  }
+
+  func setRotation(degrees: Double) throws {
+    guard degrees.isFinite else {
+      throw RuntimeError("Invalid rotation \(degrees): expected a finite number.")
+    }
+    let radians = degrees.truncatingRemainder(dividingBy: 360) * .pi / 180
+    if abs(transformComponent("transform.rotation.z") - atan2(sin(radians), cos(radians))) < 1e-9 {
+      return
+    }
+    view.layer.setValue(radians, forKeyPath: "transform.rotation.z")
   }
 
   func getFrame() -> Frame {

@@ -23,6 +23,11 @@ export type ScaleStyleProps = {
   scaleZ?: number;
 };
 
+export type RotationStyleProps = {
+  /** Clockwise rotation around the view's center, in degrees. Layout keeps the unrotated frame. */
+  rotate?: number;
+};
+
 /** A linear gradient used as a {@linkcode View} background. */
 export type LinearGradientBackground = Omit<LinearGradientOptions, "colors"> & {
   /** Identifies a linear gradient. */
@@ -34,7 +39,8 @@ export type LinearGradientBackground = Omit<LinearGradientOptions, "colors"> & {
 export type SharedStyleProps<Background = ColorValue> =
   Partial<Pick<ViewSpec, "opacity" | "cornerRadius" | "maskedCorners" | "cornerCurve">> &
   TranslationStyleProps &
-  ScaleStyleProps & {
+  ScaleStyleProps &
+  RotationStyleProps & {
     borderColor?: ColorValue;
     /** A background fill. Omit to clear the fill. */
     background?: Background;

@@ -45,6 +45,7 @@ class FakeView implements NativeView {
   safeAreaInsets = { top: 0, right: 0, bottom: 0, left: 0 }
   translation = { x: 0, y: 0, z: 0 }
   scale = { x: 1, y: 1, z: 1 }
+  rotation = 0
   isUserInteractionEnabled = true
 
   constructor(readonly kind: string) {
@@ -77,6 +78,7 @@ class FakeView implements NativeView {
   setBorderColor(value?: number) { this.borderColor = value }
   setTranslation(x: number, y: number, z: number) { this.translation = { x: x, y: y, z: z } }
   setScale(x: number, y: number, z: number) { this.scale = { x: x, y: y, z: z } }
+  setRotation(degrees: number) { this.rotation = degrees }
   setGestureRecognizers(_recognizers?: GestureRecognizer[]) {}
   afterUpdate() {}
   animate(): never { throw new Error('Animations are outside this renderer test') }

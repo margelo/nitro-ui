@@ -231,6 +231,15 @@ class ViewState(
     view.scaleY = y.toFloat()
   }
 
+  override val rotation: Double
+    get() = view.rotation.toDouble()
+
+  override fun setRotation(degrees: Double) {
+    HybridAnimator.record(this)
+    require(degrees.isFinite()) { "Rotation must be a finite number." }
+    view.rotation = degrees.toFloat()
+  }
+
   override fun getFrame(): Frame {
     val scale = density.toDouble()
     return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)

@@ -3,7 +3,7 @@ import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, Vi
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'
-type Property = 'opacity' | 'scale' | 'translation' | 'background' | 'cornerRadius' | 'borderColor'
+type Property = 'opacity' | 'scale' | 'translation' | 'rotation' | 'background' | 'cornerRadius' | 'borderColor'
 type Changed = Record<Property, boolean>
 
 const orange = 0xffa500ff
@@ -12,6 +12,7 @@ const properties: readonly { property: Property; label: string }[] = [
   { property: 'opacity', label: 'Opacity' },
   { property: 'scale', label: 'Scale' },
   { property: 'translation', label: 'Translate' },
+  { property: 'rotation', label: 'Rotate' },
   { property: 'background', label: 'Background' },
   { property: 'cornerRadius', label: 'Corner radius' },
   { property: 'borderColor', label: 'Border color' },
@@ -20,6 +21,7 @@ const unchanged: Changed = {
   opacity: false,
   scale: false,
   translation: false,
+  rotation: false,
   background: false,
   cornerRadius: false,
   borderColor: false,
@@ -37,6 +39,9 @@ function apply(view: ViewRef, property: Property, changed: boolean) {
     }
     case 'translation':
       view.setTranslation(changed ? 80 : 0, 0, 0)
+      return
+    case 'rotation':
+      view.setRotation(changed ? 135 : 0)
       return
     case 'background':
       view.setBackgroundColor(changed ? blue : orange)

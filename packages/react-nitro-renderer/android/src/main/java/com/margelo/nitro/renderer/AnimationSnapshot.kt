@@ -10,6 +10,7 @@ internal data class AnimationSnapshot(
   val z: Float,
   val scaleX: Float,
   val scaleY: Float,
+  val rotation: Float,
   val frame: Frame,
   val backgroundColor: Double?,
   val borderColor: Double?,
@@ -24,6 +25,7 @@ internal data class AnimationSnapshot(
     view.translationZ = interpolate(z, end.z, fraction)
     view.scaleX = interpolate(scaleX, end.scaleX, fraction)
     view.scaleY = interpolate(scaleY, end.scaleY, fraction)
+    view.rotation = interpolate(rotation, end.rotation, fraction)
     if (frame != end.frame) {
       val density = state.density
       val x = interpolate(frame.x, end.frame.x, fraction)
@@ -69,6 +71,7 @@ internal data class AnimationSnapshot(
         view.translationZ,
         view.scaleX,
         view.scaleY,
+        view.rotation,
         state.layoutFrame,
         state.backgroundColor,
         state.borderColor,

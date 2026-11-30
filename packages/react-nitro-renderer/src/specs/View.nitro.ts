@@ -95,6 +95,14 @@ export declare class View extends HybridObject {
   /** Applied scale factors, including the zero substitution described in `setScale`. */
   readonly scale: Point3D
 
+  /**
+   * Rotates the view clockwise around its center by `degrees`, without changing its layout,
+   * translation, or scale. iOS animates between two angles along the shorter direction.
+   */
+  setRotation(degrees: number): void
+  /** Applied rotation in degrees. iOS reports an equivalent angle between -180 and 180. */
+  readonly rotation: number
+
   getFrame(): Frame
   setFrame(frame: Frame): void
   

@@ -90,6 +90,7 @@ namespace margelo::nitro::renderer {
     void setCornerCurve(const jni::local_ref<JCornerCurve>& cornerCurve);
     jni::local_ref<JPoint3D> getTranslation();
     jni::local_ref<JPoint3D> getScale();
+    jdouble getRotation();
     jboolean getIsUserInteractionEnabled();
     void setIsUserInteractionEnabled(jboolean isUserInteractionEnabled);
 
@@ -100,6 +101,7 @@ namespace margelo::nitro::renderer {
     void setBorderColor(const jni::local_ref<JOptional<jni::JDouble>>& color);
     void setTranslation(jdouble x, jdouble y, jdouble z);
     void setScale(jdouble x, jdouble y, jdouble z);
+    void setRotation(jdouble degrees);
     jni::local_ref<JFrame> getFrame();
     void setFrame(const jni::local_ref<JFrame>& frame);
     void appendChild(const jni::local_ref<JHybridViewSpecJavaPart>& child);
