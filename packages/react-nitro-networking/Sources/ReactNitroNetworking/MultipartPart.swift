@@ -31,7 +31,7 @@ enum MultipartPart {
     self = .file(name: part.name, filename: filename, mimeType: mimeType, source: source)
   }
 
-  static func encode(_ parts: [Self], session: URLSession) async throws -> (Data, String) {
+  static func encode(_ parts: [Self], session: URLSession, cancellation: HybridFetchCancellation?) async throws -> (Data, String) {
     let id = UUID()
     let boundary = "NitroFetch-\(id.uuidString)"
     var body = Data()
@@ -48,7 +48,7 @@ enum MultipartPart {
         case .bytes(let data):
           body.append(data)
         case .uri(let uri):
-          let data = try await readFile(uri, session: session)
+          let data = try await readFile(uri, session: session, cancellation: cancellation)
           body.append(data)
         }
       }
@@ -58,7 +58,7 @@ enum MultipartPart {
     return (body, "multipart/form-data; boundary=\(boundary)")
   }
 
-  private static func readFile(_ uri: String, session: URLSession) async throws -> Data {
+  private static func readFile(_ uri: String, session: URLSession, cancellation: HybridFetchCancellation?) async throws -> Data {
     if uri.hasPrefix("/") {
       let url = URL(fileURLWithPath: uri)
       return try Data(contentsOf: url)
@@ -67,7 +67,9 @@ enum MultipartPart {
     if url.isFileURL { return try Data(contentsOf: url) }
     let scheme = url.scheme?.lowercased()
     guard scheme == "http" || scheme == "https" else { throw RuntimeError("Unsupported FormData file URI: \(uri)") }
-    let (data, response) = try await session.data(from: url)
+    let request = URLRequest(url: url)
+    let delegate = NetworkingTaskDelegate(request: request, cancellation: cancellation)
+    let (data, response) = try await session.data(for: request, delegate: delegate)
     guard let http = response as? HTTPURLResponse else { throw RuntimeError("Missing HTTP response for FormData file: \(uri)") }
     guard (200..<300).contains(http.statusCode) else {
       throw RuntimeError("Could not read FormData file (HTTP \(http.statusCode)): \(uri)")

@@ -20,7 +20,8 @@ function cmakeString(value: string): string {
   return dollars.replaceAll(';', '\\;')
 }
 
-export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[]): Promise<void> {
+export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string): Promise<void> {
+  const { hermesBinDirectory } = await import('react-nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
   const names = nativePackages.map((item) => item.name)
@@ -60,10 +61,13 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const initializerSource = initializerLines.join('\n')
   const initializerPath = join(directory, 'kotlin/ReactNitroActivityInitializers.kt')
   await writeChanged(initializerPath, `${initializerSource}\n`)
+  const bundlerDirectory = packageDirectory('react-nitro-bundler', frameworkDirectory)
   const metadata = {
     projectRoot: root,
     cliDirectory: frameworkDirectory,
+    bundlerDirectory: bundlerDirectory,
     bun: process.execPath,
+    hermesBinDirectory: hermesBinDirectory,
     nitroVersion: manifest.version,
     packages: packages,
     modules: androidModules,
@@ -87,6 +91,10 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     const escaped = cmakeString(path)
     configuration.push(`set(${uppercase} "${escaped}")`)
   }
+  const hostCompilers = cmakeString(hermesBinDirectory)
+  configuration.push(`set(REACT_NITRO_HERMES_BIN "${hostCompilers}")`)
+  const provider = cmakeString(layoutProvider)
+  configuration.push(`set(REACT_NITRO_LAYOUT_PROVIDER "${provider}")`)
   const sourceLines: string[] = []
   const includes: string[] = []
   const registrations: string[] = []

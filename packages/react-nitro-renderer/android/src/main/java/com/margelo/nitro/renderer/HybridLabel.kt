@@ -1,13 +1,19 @@
 package com.margelo.nitro.renderer
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.SpannableString
+import android.text.Spanned
 import android.text.TextUtils
 import android.util.TypedValue
+import android.view.Gravity
+import android.view.View as AndroidView
 import android.widget.TextView
+import kotlin.math.ceil
 
 class HybridLabel
-private constructor(private val label: TextView, override val nativeState: ViewState) :
+private constructor(private val label: ParagraphTextView, override val nativeState: ViewState) :
   HybridLabelSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
   init {
     nativeState.bind(this)
@@ -18,10 +24,10 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     val metrics = label.resources.displayMetrics
     val size = fontSize.toFloat()
     val pixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
+    updateLineHeight()
     if (label.textSize == pixels) return
     label.setTextSize(TypedValue.COMPLEX_UNIT_PX, pixels)
-    applyLineHeight()
-    nativeState.yogaNode.markDirty()
+    nativeState.layoutNode.markDirty()
   }
 
   override fun onActivityDetached() {}
@@ -38,7 +44,7 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       require(value.isFinite() && value > 0) { "fontSize must be positive and finite." }
       field = value
       label.textSize = value.toFloat()
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   private var needsFontUpdate = false
@@ -61,9 +67,12 @@ private constructor(private val label: TextView, override val nativeState: ViewS
         require(value.isFinite() && value > 0) { "lineHeight must be positive and finite." }
       }
       field = value
-      applyLineHeight()
-      nativeState.yogaNode.markDirty()
+      updateLineHeight()
     }
+
+  override var textAlign: TextAlignment?
+    get() = label.paragraphAlignment
+    set(value) { label.paragraphAlignment = value }
 
   override var numberOfLines: Double = 0.0
     set(value) {
@@ -72,14 +81,14 @@ private constructor(private val label: TextView, override val nativeState: ViewS
       }
       field = value
       label.maxLines = if (value == 0.0) Int.MAX_VALUE else value.toInt()
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   override var ellipsizeMode: EllipsizeMode = EllipsizeMode.TAIL
     set(value) {
       field = value
       label.ellipsize = if (value == EllipsizeMode.TAIL) TextUtils.TruncateAt.END else null
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
 
   override fun afterUpdate() {
@@ -87,9 +96,8 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     if (needsFontUpdate) {
       applyFont()
       needsFontUpdate = false
-      nativeState.yogaNode.markDirty()
+      nativeState.layoutNode.markDirty()
     }
-    applyLineHeight()
   }
 
   private fun applyFont() {
@@ -114,38 +122,80 @@ private constructor(private val label: TextView, override val nativeState: ViewS
     label.typeface = Typeface.create(Typeface.DEFAULT, weight, false)
   }
 
-  private fun applyLineHeight() {
+  private var heightSpan: TextLineHeightSpan? = null
+
+  private fun updateLineHeight() {
     val height = lineHeight
-    if (height == null) {
-      label.setLineSpacing(0f, 1f)
-    } else {
+    val pixels = if (height == null) null else {
       val metrics = label.resources.displayMetrics
-      val size = height.toFloat()
-      val pixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, size, metrics)
-      val intrinsicHeight = label.paint.fontMetricsInt
-      val spacing = pixels - (intrinsicHeight.descent - intrinsicHeight.ascent)
-      label.setLineSpacing(spacing, 1f)
+      val scaled = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, height.toFloat(), metrics)
+      ceil(scaled).toInt()
     }
+    if (heightSpan?.pixels == pixels) return
+    heightSpan = pixels?.let(::TextLineHeightSpan)
+    setContent(text)
+    nativeState.layoutNode.markDirty()
+  }
+
+  private fun setContent(value: String?) {
+    val span = heightSpan
+    if (value == null || span == null) {
+      label.text = value
+      return
+    }
+    val content = SpannableString(value)
+    content.setSpan(span, 0, content.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+    label.text = content
   }
 
   override var text: String?
     get() = label.text?.toString()
     set(value) {
       if (label.text?.toString() == value) return
-      label.text = value
-      nativeState.yogaNode.markDirty()
+      setContent(value)
+      nativeState.layoutNode.markDirty()
     }
 
   companion object : HybridLabelSpec.Companion {
     override fun constructor(): HybridLabel {
-      val label = TextView(AndroidHost.context)
+      val label = ParagraphTextView(AndroidHost.context)
       label.setTextColor(Color.BLACK)
       label.textSize = 17f
       label.includeFontPadding = false
       label.ellipsize = TextUtils.TruncateAt.END
-      val node = measuredTextNode(label)
-      val state = ViewState(label, node)
+      val measure = textMeasure(label)
+      val state = ViewState(label, measure)
       return HybridLabel(label, state)
     }
+  }
+}
+
+private class ParagraphTextView(context: Context) : TextView(context) {
+  private val defaultGravity = gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK
+  private val defaultAlignment = textAlignment
+
+  var paragraphAlignment: TextAlignment? = null
+    set(value) {
+      field = value
+      // TextView resolves textAlignment to GRAVITY in apps without Android RTL support.
+      textAlignment = if (value == null) defaultAlignment else AndroidView.TEXT_ALIGNMENT_GRAVITY
+      updateHorizontalGravity(layoutDirection)
+    }
+
+  override fun onRtlPropertiesChanged(layoutDirection: Int) {
+    super.onRtlPropertiesChanged(layoutDirection)
+    if (paragraphAlignment != null) updateHorizontalGravity(layoutDirection)
+  }
+
+  private fun updateHorizontalGravity(direction: Int) {
+    val rtl = direction == AndroidView.LAYOUT_DIRECTION_RTL
+    val horizontal = when (paragraphAlignment) {
+      TextAlignment.START -> if (rtl) Gravity.RIGHT else Gravity.LEFT
+      TextAlignment.CENTER -> Gravity.CENTER_HORIZONTAL
+      TextAlignment.END -> if (rtl) Gravity.LEFT else Gravity.RIGHT
+      null -> defaultGravity
+    }
+    val aligned = (gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK.inv()) or horizontal
+    if (gravity != aligned) gravity = aligned
   }
 }

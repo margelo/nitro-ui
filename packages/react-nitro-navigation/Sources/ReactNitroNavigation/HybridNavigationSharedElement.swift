@@ -6,7 +6,7 @@ final class HybridNavigationSharedElement: HybridNavigationSharedElementSpec {
   typealias AllowedChildrenType = any View
 
   let view = NavigationSharedElementView(frame: .zero)
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 

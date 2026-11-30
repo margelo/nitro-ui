@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -28,15 +27,14 @@ data class TextRange(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is TextRange) return false
-    return Objects.deepEquals(this.start, other.start)
-      && Objects.deepEquals(this.end, other.end)
+    return this.start.toBits() == other.start.toBits()
+      && this.end.toBits() == other.end.toBits()
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      start,
-      end
-    ).contentDeepHashCode()
+    var result = this.start.hashCode()
+    result = 31 * result + this.end.hashCode()
+    return result
   }
 
   companion object {

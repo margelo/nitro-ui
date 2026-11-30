@@ -25,6 +25,8 @@
 #include <NitroModules/JAnyJSON.hpp>
 #include <NitroModules/JNIConverter+AnyJSON.hpp>
 #include <NitroModules/JSIConverter+JAnyJSON.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 
 namespace margelo::nitro::networking {
 
@@ -46,6 +48,8 @@ namespace margelo::nitro::networking {
       clazz.registerHybridMethod("arrayBuffer", &JHybridResponseSpec::arrayBuffer);
       clazz.registerHybridMethod("json", &JHybridResponseSpec::json);
       clazz.registerHybridMethod("text", &JHybridResponseSpec::text);
+      clazz.registerHybridMethod("readBodyChunk", &JHybridResponseSpec::readBodyChunk);
+      clazz.registerHybridMethod("cancelBody", &JHybridResponseSpec::cancelBody);
     });
     return hybridClass;
   }
@@ -145,6 +149,15 @@ namespace margelo::nitro::networking {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>()>("text");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
+  }
+  jni::local_ref<JTypedPromise<jni::local_ref<JOptional<JArrayBuffer::JavaPart>>>> JHybridResponseSpec::readBodyChunk() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<jni::local_ref<JOptional<JArrayBuffer::JavaPart>>>>()>("readBodyChunk");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridResponseSpec::cancelBody() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("cancelBody");
+    __method(_javaPart, CxxPart::getClass());
   }
 
 } // namespace margelo::nitro::networking

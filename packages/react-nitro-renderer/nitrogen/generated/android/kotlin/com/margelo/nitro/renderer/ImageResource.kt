@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -25,13 +24,11 @@ data class ImageResource(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is ImageResource) return false
-    return Objects.deepEquals(this.resourceName, other.resourceName)
+    return this.resourceName == other.resourceName
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      resourceName
-    ).contentDeepHashCode()
+    return this.resourceName.hashCode()
   }
 
   companion object {

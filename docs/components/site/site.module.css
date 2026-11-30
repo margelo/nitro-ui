@@ -1,0 +1,783 @@
+/*
+  The marketing site around the docs: the performance-saas site's ruled column (one
+  72rem column, rules down both sides, a pixel where rules cross) in React Nitro's
+  cream, brown and orange, with the logo's slanted grid in place of the square one.
+  Tokens live on .site, and Fumadocs' .dark class on <html> switches them.
+*/
+.site {
+  --bg: #f3f0e8;
+  --fg: #3b2720;
+  --muted: #7a685e;
+  --rule: #e4d5c8;
+  --slant: rgba(255, 90, 11, 0.32);
+  --card: #faf8f3;
+  --strip: #ebe5da;
+  --accent: #ff5a0b;
+  --accent-text: #d94a00;
+  --btn: #3b2720;
+  --btn-fg: #f3f0e8;
+  --tok-key: #d94a00;
+  --tok-str: #7c6a1e;
+  --tok-type: #3b2720;
+  --tok-dim: #9a887d;
+  --dither: #3b2720 #b8410c #ff5a0b #f7c9ae #f3f0e8;
+  --on-dark-fg: #f3f0e8;
+  --on-dark-muted: rgba(243, 240, 232, 0.78);
+  --on-dark-ink: #2a1a13;
+  --on-dark-slant: rgba(243, 240, 232, 0.2);
+  --font-sans: 'Switzer', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-code: var(--font-plex-mono), ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-display: var(--font-hedvig), Georgia, 'Times New Roman', serif;
+  --col: 72rem;
+
+  flex: 1;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+:global(.dark) .site {
+  --bg: #1a120e;
+  --fg: #f3f0e8;
+  --muted: #b3a396;
+  --rule: #3a2a22;
+  --slant: rgba(255, 106, 31, 0.28);
+  --card: #22180f;
+  --strip: #2b1f18;
+  --accent: #ff6a1f;
+  --accent-text: #ff7a33;
+  --btn: #f3f0e8;
+  --btn-fg: #2a1a13;
+  --tok-key: #ff8a4c;
+  --tok-str: #d8c27a;
+  --tok-type: #f3f0e8;
+  --tok-dim: #8d7b70;
+  --dither: #120b08 #3b2720 #a8400f #ff5a0b #1a120e;
+}
+
+/* Element defaults under :where(), so any class on the element wins over them. */
+:where(.site) a {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.site) h1,
+:where(.site) h2,
+:where(.site) h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+:where(.site) p {
+  margin: 0;
+  text-wrap: pretty;
+}
+:where(.site) code,
+:where(.site) pre {
+  font-family: var(--font-code);
+}
+.site :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.label {
+  font-family: var(--font-code);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px;
+}
+
+/* ---------- The ruled column ---------- */
+.band {
+  border-bottom: 1px solid var(--rule);
+}
+.col {
+  position: relative;
+  max-width: var(--col);
+  margin-inline: auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+  padding-block: 64px;
+}
+@media (min-width: 768px) {
+  .col {
+    border-inline: 1px solid var(--rule);
+    padding-left: max(48px, env(safe-area-inset-left, 0px));
+    padding-right: max(48px, env(safe-area-inset-right, 0px));
+    padding-block: 96px;
+  }
+  /* A pixel where the rules cross: both rules stop short and one orange dot fills the gap. */
+  .col::before,
+  .col::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    width: 9px;
+    height: 9px;
+    z-index: 5;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--accent), var(--accent)) center / 3px 3px no-repeat,
+      linear-gradient(var(--bg), var(--bg)) center / 9px 1px no-repeat,
+      linear-gradient(var(--bg), var(--bg)) center / 1px 9px no-repeat;
+  }
+  .col::before {
+    left: -5px;
+  }
+  .col::after {
+    right: -5px;
+  }
+  .noCross::before,
+  .noCross::after {
+    display: none;
+  }
+}
+.flush {
+  padding-block: 0;
+}
+@media (min-width: 768px) {
+  .flush {
+    padding-block: 0;
+  }
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 40;
+  border-bottom: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+.header .col {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 56px;
+  padding-block: 0;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(14px, env(safe-area-inset-right, 0px));
+}
+.header .col::before,
+.header .col::after {
+  top: auto;
+  bottom: -5px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.045em;
+}
+.brand svg {
+  height: 28px;
+  width: auto;
+  display: block;
+  /* The mark sits high in the logo's box, so nudge it down to sit level with the header's buttons. */
+  transform: translateY(2px);
+}
+.headerActions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font: 600 15px/1 var(--font-sans);
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.small {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13.5px;
+  border-radius: 7px;
+}
+.primary {
+  background: var(--btn);
+  color: var(--btn-fg);
+}
+.outline {
+  background: var(--bg);
+  color: var(--fg);
+  border-color: var(--rule);
+}
+/* An outline button without its rule, like Read the docs next to the command. */
+.outline.borderless {
+  border-color: transparent;
+}
+.ghost {
+  background: transparent;
+  color: var(--muted);
+}
+.ghost:hover {
+  color: var(--fg);
+}
+/* A square button holding one icon, like the theme toggle. */
+.iconOnly {
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+.moonIcon,
+.sunIcon {
+  display: flex;
+}
+.sunIcon,
+:global(.dark) .moonIcon {
+  display: none;
+}
+:global(.dark) .sunIcon {
+  display: flex;
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.drift {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.command {
+  font: 500 14px/1 var(--font-code);
+  letter-spacing: 0;
+}
+.prompt {
+  color: var(--accent);
+}
+@media (max-width: 767px) {
+  .command {
+    font-size: 12.5px;
+    padding: 0 12px;
+    gap: 6px;
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- Hero ---------- */
+.hero .col {
+  height: 600px;
+  padding-block: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.art {
+  position: absolute;
+}
+.hero .art {
+  inset: 150px 0 auto 0;
+  height: 620px;
+}
+@media (max-width: 767px) {
+  .hero .art {
+    top: 210px;
+    height: 520px;
+  }
+}
+.hero .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--bg) 0%, var(--bg) 18%, color-mix(in srgb, var(--bg) 0%, transparent) 55%);
+}
+.slantLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Full strength only near the top, fading out to nothing at the bottom. */
+  mask-image: linear-gradient(to bottom, #000 10%, transparent 100%);
+}
+.slantPattern path {
+  stroke: var(--slant);
+}
+.slantLightPattern path {
+  stroke: var(--on-dark-slant);
+}
+.heroCopy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding-top: 96px;
+  max-width: 100%;
+}
+.headline {
+  max-width: 19ch;
+  font-size: clamp(44px, 7.4vw, 76px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.055em;
+}
+.lede {
+  max-width: 36rem;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+@media (max-width: 767px) {
+  .hero .col {
+    height: 560px;
+  }
+  .heroCopy {
+    padding-top: 48px;
+  }
+  .lede {
+    font-size: 16.5px;
+  }
+}
+
+/* Copy centred top to bottom in the band. */
+.centered .col {
+  justify-content: center;
+}
+.centered .heroCopy {
+  padding-top: 0;
+}
+
+/* The photo fills the whole band with no fade, and the slanted grid runs to the bottom. */
+.full .art {
+  inset: 0;
+  height: auto;
+}
+.full .art::after {
+  display: none;
+}
+
+/* A dark photo: light type, light grid lines, buttons turned around. */
+.onDark .heroCopy {
+  color: var(--on-dark-fg);
+}
+.onDark .lede {
+  color: var(--on-dark-muted);
+}
+.onDark .primary {
+  background: var(--on-dark-fg);
+  color: var(--on-dark-ink);
+}
+.onDark .outline {
+  background: color-mix(in srgb, var(--on-dark-ink) 55%, transparent);
+  color: var(--on-dark-fg);
+  border-color: color-mix(in srgb, var(--on-dark-fg) 30%, transparent);
+}
+
+/*
+  A black-and-white video tinted like the line art. Light: the video screens
+  over orange, so black stays orange and white goes white, then the page colour
+  multiplies over it, so white turns cream. Dark: the video is inverted and
+  multiplies over orange, so the lines turn orange on black, then the page colour
+  screens over it, so black turns the dark page.
+*/
+.tintedVideo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--accent);
+}
+.tintedVideo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  mix-blend-mode: screen;
+}
+.tintPaper {
+  position: absolute;
+  inset: 0;
+  background: var(--bg);
+  mix-blend-mode: multiply;
+}
+:global(.dark) .tintedVideo video {
+  filter: invert(1);
+  mix-blend-mode: multiply;
+}
+:global(.dark) .tintPaper {
+  mix-blend-mode: screen;
+}
+
+.dither {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* ---------- Sections ---------- */
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 40rem;
+}
+.heading h2,
+.featureHead h2 {
+  font-size: clamp(30px, 3.6vw, 38px);
+  line-height: 1.08;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+.heading p,
+.featureHead p {
+  color: var(--muted);
+  font-size: 17px;
+}
+.heading .btn {
+  align-self: flex-start;
+  margin-top: 12px;
+}
+.heading p code {
+  font-size: 0.86em;
+  color: var(--fg);
+  background: var(--strip);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.outcome {
+  display: grid;
+  gap: 48px;
+  align-items: center;
+}
+@media (min-width: 900px) {
+  .outcome {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.outcome > * {
+  min-width: 0;
+}
+.sectionTop {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+/* The heading sits as far below the band's top as the cells sit below the heading. */
+.col.sectionTop {
+  padding-top: 48px;
+  padding-bottom: 0;
+}
+.featureHead {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 1024px) {
+  .featureHead {
+    grid-template-columns: 2fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+}
+
+/* ---------- Cards and code ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+}
+.bar {
+  display: flex;
+  height: 40px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--strip);
+}
+.barTitle {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: var(--muted);
+}
+.code {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font-size: 12.5px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+.k {
+  color: var(--tok-key);
+}
+.s {
+  color: var(--tok-str);
+}
+.t {
+  color: var(--tok-type);
+  font-weight: 500;
+}
+.d {
+  color: var(--tok-dim);
+}
+
+/* ---------- Ruled grid ---------- */
+.ruled {
+  display: grid;
+  gap: 1px;
+  background: var(--rule);
+  border-top: 1px solid var(--rule);
+  margin-inline: -24px;
+}
+.ruled > * {
+  background: var(--bg);
+  padding: 40px 24px;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .two,
+  .three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 768px) {
+  .ruled {
+    margin-inline: -48px;
+  }
+  .ruled > * {
+    padding: 40px 48px;
+  }
+}
+@media (min-width: 1024px) {
+  .three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.lesson {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.lesson h3 {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.lesson p {
+  color: var(--muted);
+  font-size: 14.5px;
+}
+.lesson svg {
+  width: 24px;
+  height: 24px;
+  margin-bottom: 6px;
+  color: var(--accent);
+}
+
+/* ---------- Closing ---------- */
+.closing .col {
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+}
+.closing .art {
+  inset: 0;
+}
+.closing .art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--bg) 0%, var(--bg) 30%, color-mix(in srgb, var(--bg) 0%, transparent) 85%);
+}
+.closingCopy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  transform: translateY(-24px);
+}
+.closing h2 {
+  font-size: clamp(36px, 5vw, 48px);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+}
+
+/* ---------- Footer ---------- */
+.footer .col {
+  display: grid;
+  gap: 40px;
+  padding-block: 48px;
+}
+@media (min-width: 640px) {
+  .footer .col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .footer .col {
+    grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  }
+}
+.footer h2 {
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+.footer ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+.footer ul a {
+  color: var(--muted);
+}
+.footer ul a:hover {
+  color: var(--fg);
+}
+.fine {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 12px;
+  max-width: 28ch;
+}
+.fine a {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+
+/* ---------- Hero image ideas, like performance-saas's playground pages ---------- */
+.intro .col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.intro h1 {
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.intro p {
+  color: var(--muted);
+  max-width: 38rem;
+}
+.back {
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 14px;
+}
+.idea .col {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 4px;
+  padding-block: 24px;
+}
+@media (min-width: 768px) {
+  .idea .col {
+    padding-block: 32px;
+  }
+}
+.ideaNumber {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ideaName {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.ideaNote {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 60rem;
+}
+.ideaNote a {
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 3px;
+}
+
+/*
+  Headings in Hedvig Letters Serif, which has one weight, so they drop the sans
+  headings' heavy weight and tight tracking. Last in the file and two deep, so it
+  wins over each section's own heading rule.
+*/
+.site h1,
+.site h2,
+.site .headline {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- Newsletter banners (playground) ---------- */
+.banners {
+  max-width: var(--col);
+  margin-inline: auto;
+  padding: 48px max(24px, env(safe-area-inset-left, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 64px;
+}
+.bannerCard {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.bannerCaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 16px;
+  row-gap: 6px;
+}
+.bannerCaption button {
+  margin-left: auto;
+}
+.bannerCanvas {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule);
+}

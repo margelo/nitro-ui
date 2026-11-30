@@ -61,7 +61,7 @@ final class HybridImageFactory: HybridImageFactorySpec {
    * Load Image from resources
    */
   static func loadFromResources(name: String) throws -> any HybridImageSpec {
-    guard let uiImage = UIImage(named: name) else {
+    guard let uiImage = BundledImage.load(named: name, traits: .current) else {
       throw RuntimeError("Image \"\(name)\" cannot be found in main resource bundle!")
     }
     return try HybridImage(uiImage: uiImage)
@@ -72,7 +72,7 @@ final class HybridImageFactory: HybridImageFactorySpec {
     }
   }
   static func hasResource(name: String) throws -> Bool {
-    return UIImage(named: name) != nil
+    return BundledImage.load(named: name, traits: .current) != nil
   }
 
   /**

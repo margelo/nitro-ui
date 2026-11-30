@@ -79,6 +79,14 @@ abstract class HybridResponseSpec: HybridObject() {
   @Keep
   abstract fun text(): Promise<String>
 
+  @DoNotStrip
+  @Keep
+  abstract fun readBodyChunk(): Promise<ArrayBuffer?>
+
+  @DoNotStrip
+  @Keep
+  abstract fun cancelBody(): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject Response]"

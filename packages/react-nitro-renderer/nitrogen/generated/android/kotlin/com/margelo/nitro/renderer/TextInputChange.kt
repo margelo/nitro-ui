@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -31,17 +30,16 @@ data class TextInputChange(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is TextInputChange) return false
-    return Objects.deepEquals(this.text, other.text)
-      && Objects.deepEquals(this.selectedTextRange, other.selectedTextRange)
-      && Objects.deepEquals(this.markedTextRange, other.markedTextRange)
+    return this.text == other.text
+      && (this.selectedTextRange == null && other.selectedTextRange == null || this.selectedTextRange != null && other.selectedTextRange != null && this.selectedTextRange == other.selectedTextRange)
+      && (this.markedTextRange == null && other.markedTextRange == null || this.markedTextRange != null && other.markedTextRange != null && this.markedTextRange == other.markedTextRange)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      text,
-      selectedTextRange,
-      markedTextRange
-    ).contentDeepHashCode()
+    var result = this.text.hashCode()
+    result = 31 * result + (if (this.selectedTextRange != null) this.selectedTextRange.hashCode() else 0)
+    result = 31 * result + (if (this.markedTextRange != null) this.markedTextRange.hashCode() else 0)
+    return result
   }
 
   companion object {

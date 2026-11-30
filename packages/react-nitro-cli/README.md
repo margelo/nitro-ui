@@ -1,6 +1,6 @@
 # React Nitro CLI
 
-Prepare, build, and run React Nitro apps. Application components and `registerApp` come from `react-nitro-renderer`. Package releases currently require an Apple Silicon Mac and Bun. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
+Prepare, build, and run React Nitro apps. Application components and `registerApp` come from `react-nitro-renderer`. Install Bun on an Apple Silicon Mac or an x86-64 Linux host. Linux supports Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
 
 ```sh
 bunx create-react-nitro@latest MyApp
@@ -23,7 +23,7 @@ Use `xcrun simctl list devices booted` to find a running simulator. You can also
 - `ios/` is your permanent Xcode project. Check it into Git. Edit delegates, signing, capabilities, bundle identifiers, versions and targets here. Ordinary app-native Swift code can live alongside `AppDelegate.swift`.
 - `android/` is your permanent Gradle project. Its Activity, manifest, application ID, signing, variants and dependencies belong to the app. It applies the SDK-owned `com.margelo.reactnitro` Gradle plugin.
 - `Modules/` contains local Nitro modules with TypeScript specs, Swift implementations and Kotlin implementations.
-- `app.json` selects the JavaScript entry and optional module locations or native build target.
+- `app.json` selects the JavaScript entry, native build target, module locations and optional native layout provider. Set `layoutEngine` to an installed provider’s package name and rebuild to switch engines. [Layout provider contract](../react-nitro-layout/README.md)
 - `tsconfig.json` extends this package's application configuration.
 
 The CLI creates the initial native projects once through the starter. Preparation never rewrites `ios/`, `android/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
@@ -108,7 +108,7 @@ bun run typecheck
 bun run react-nitro prepare --clean
 ```
 
-Debug builds bundle JavaScript source. In iOS Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. Application components load from `main.hbc`. Android Release builds include the framework and application code in the bytecode bundle.
+Debug builds bundle JavaScript source. In Release builds, Static Hermes compiles React, its reconciler, and the React Nitro renderer to native code. On Android, Gradle packages the native framework for each target ABI. Application components load from Hermes bytecode.
 
 Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need no CMake, Ninja or framework FFI generation. Android uses the SDK's CMake and NDK to compile the packaged native sources, and the included Hermes host compilers. It does not rebuild host compilers from source. Local module bindings use the Nitrogen dependency included with the CLI.
 
@@ -117,3 +117,13 @@ Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need
 Debug builds load JavaScript from the dev server started by `bun run start`, with Fast Refresh. Import navigation from `react-nitro-navigation`; the CLI exports build tools only.
 
 Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.
+
+## Tests
+
+```sh
+bun add -d react-nitro-harness
+bunx react-nitro test --platform ios
+bunx react-nitro test --platform android -t 'Storage'
+```
+
+`react-nitro test` builds and installs the Debug app, then runs `*.harness.ts(x)` files inside it on a simulator or emulator. See [react-nitro-harness](../react-nitro-harness/README.md).

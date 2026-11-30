@@ -14,6 +14,7 @@
 #include <variant>
 #include <optional>
 #include <vector>
+#include <NitroStorage/Configuration.hpp>
 
 namespace margelo::nitro::storage {
 

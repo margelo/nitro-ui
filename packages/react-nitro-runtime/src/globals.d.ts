@@ -1,9 +1,8 @@
-import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
-import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
-import type { fetch as runtimeFetch } from './fetch'
+/// <reference path="./url.d.ts" />
 
-export type { FetchResponse } from './fetch'
-export type { Headers, HeadersInit } from './Headers'
+import type { AnimationFrameScheduler, Performance, Timers } from 'react-nitro-core'
+
+export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'react-nitro-networking/installNetworkingGlobals'
 
 declare global {
   /** Set by the bundler for development and release builds. */
@@ -21,13 +20,6 @@ declare global {
   /** Cancels an interval or timeout by its numeric ID. */
   var clearInterval: Timers['clearInterval']
 
-  type Headers = RuntimeHeaders
-  type HeadersInit = RuntimeHeadersInit
-  var Headers: typeof RuntimeHeaders
-
-  /** Fetches a string or URL with native networking and returns lazily readable response data. */
-  var fetch: typeof runtimeFetch
-
   /** Schedules a callback on an upcoming display refresh. Returns a numeric request ID. */
   var requestAnimationFrame: AnimationFrameScheduler['requestAnimationFrame']
   /** Cancels a pending animation frame callback. */
@@ -35,6 +27,8 @@ declare global {
 
   /** Writes formatted values to the native system log. */
   var console: {
+    /** Writes an assertion error when the condition is falsy. */
+    assert(condition?: unknown, ...data: unknown[]): void
     /** Writes an informational message. */
     log(...data: unknown[]): void
     /** Writes a debug message. */
@@ -45,6 +39,22 @@ declare global {
     warn(...data: unknown[]): void
     /** Writes an error message. */
     error(...data: unknown[]): void
+  }
+
+  /** Native UTF-8 and UTF-16 decoder provided by Hermes. Pass `{ stream: true }` while decoding chunks. */
+  class TextDecoder {
+    constructor(label?: string, options?: { fatal?: boolean; ignoreBOM?: boolean })
+    readonly encoding: 'utf-8' | 'utf-16le' | 'utf-16be'
+    readonly fatal: boolean
+    readonly ignoreBOM: boolean
+    decode(input?: ArrayBuffer | ArrayBufferView, options?: { stream?: boolean }): string
+  }
+
+  /** Native UTF-8 encoder provided by Hermes. */
+  class TextEncoder {
+    readonly encoding: 'utf-8'
+    encode(input?: string): Uint8Array<ArrayBuffer>
+    encodeInto(source: string, destination: Uint8Array): { read: number; written: number }
   }
 
   /** Schedules a callback on the Hermes job queue. */

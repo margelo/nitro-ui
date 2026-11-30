@@ -67,6 +67,7 @@ namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 namespace margelo::nitro::navigation { class HybridNavigationScreenSpecSwift; }
 // Forward declaration of `HybridViewControllerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpecSwift; }
+#include <NitroModules/Promise.hpp>
 // Forward declaration of `HybridImageSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridImageSpecSwift; }
 // Forward declaration of `HybridImageLoaderSpecSwift` to properly resolve imports.
@@ -75,7 +76,6 @@ namespace margelo::nitro::renderer { class HybridImageLoaderSpecSwift; }
 namespace margelo::nitro::navigation { class HybridNavigationSharedElementSpecSwift; }
 // Forward declaration of `HybridNavigationStackSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationStackSpecSwift; }
-#include <NitroModules/Promise.hpp>
 // Forward declaration of `HybridNavigationTabsSpecSwift` to properly resolve imports.
 namespace margelo::nitro::navigation { class HybridNavigationTabsSpecSwift; }
 
@@ -116,6 +116,13 @@ namespace margelo::nitro::navigation::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_void = Promise<void>;
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_void = Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>;
+  using Callback_void = Callback<void()>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>()> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_& value) {
@@ -130,8 +137,6 @@ namespace margelo::nitro::navigation::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std::shared_ptr<HybridObject>& value);
-  // Distinct specializations prevent duplicate Swift metadata across module headers.
-  struct ResultTag {};
   using Result_void_ = Result<void*, margelo::nitro::navigation::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ = std::shared_ptr<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>;
   using std__weak_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ = std::weak_ptr<margelo::nitro::navigation::HybridNavigationSharedElementSpecSwift>;
@@ -149,11 +154,6 @@ namespace margelo::nitro::navigation::swift_bridge {
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NavigationStack_to_View(const std__shared_ptr_margelo__nitro__navigation__HybridNavigationStackSpec_& value);
-  using Promise_void = Promise<void>;
-  using Result_void = Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>;
-  using Callback_void = Callback<void()>;
-  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>()> closure);
   using Callback_void_double = Callback<void(double)>;
   Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
   Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(double param0)> closure);

@@ -1,10 +1,10 @@
-import { processColor, registerView, viewPropsSetters, type ColorValue, type ViewProps } from 'react-nitro-renderer'
+import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'react-nitro-renderer'
 import type { LiquidGlassColorScheme } from './specs/LiquidGlassColorScheme'
 import type { LiquidGlassEffect } from './specs/LiquidGlassEffect'
 import { NativeLiquidGlassView } from './specs/NativeLiquidGlassView.nitro'
 
 /** Props for a {@link LiquidGlassView}. */
-export interface LiquidGlassViewProps extends ViewProps<ColorValue> {
+export interface LiquidGlassViewProps extends SharedViewProps {
   /** Makes the glass respond to touches: it grows and shimmers. Defaults to `false`. */
   interactive?: boolean
   /** The variant of the glass material. Defaults to `'regular'`. */

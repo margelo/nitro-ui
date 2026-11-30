@@ -23,6 +23,10 @@ export declare class ViewController extends HybridObject {
   public constructor()
 
   readonly view: View
+  /** Bottom safe-area content covered by the docked software keyboard, in points. */
+  readonly keyboardInset: number
+  /** Observes the current inset during keyboard movement, including interactive dismissal. */
+  addOnKeyboardInsetChangedListener(listener: (inset: number) => void): ListenerSubscription
   /**
    * Observes changes to this controller's root {@linkcode View.safeAreaInsets}.
    * Remove the returned subscription when observation is no longer needed.

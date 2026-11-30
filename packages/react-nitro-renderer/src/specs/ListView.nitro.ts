@@ -27,6 +27,10 @@ export declare class ListView extends View {
   /** Sets the scrolling axis before the first snapshot is applied. */
   setHorizontal(horizontal: boolean): void
 
+  /** Configures the vertical pull gesture and its native indicator. */
+  setRefreshControl(onRefresh: () => void, refreshing: boolean, offset: number, tint: number | undefined): void
+  clearRefreshControl(): void
+
   setEstimatedItemSize(size: number | undefined): void
 
   /** Aligns the snapshot identifier with the leading edge until the user drags. */

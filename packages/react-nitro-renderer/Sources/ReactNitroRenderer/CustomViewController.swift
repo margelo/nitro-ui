@@ -5,10 +5,20 @@ final class CustomViewController: UIViewController {
   private var onKeyPressedListeners: [UIKeyCommand: () -> Void] = [:]
   private let safeAreaInsetsListeners = SafeAreaInsetsListeners()
   private let sizeListeners = SizeListeners()
+  private var keyboardObserver: KeyboardInsets?
+
+  var keyboard: KeyboardInsets {
+    if let keyboardObserver { return keyboardObserver }
+    let observer = KeyboardInsets(root: view)
+    keyboardObserver = observer
+    return observer
+  }
+
   private var previousSize: CGSize?
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
+    keyboardObserver?.emit()
     let nativeSize = view.bounds.size
     guard previousSize != nativeSize else { return }
     previousSize = nativeSize

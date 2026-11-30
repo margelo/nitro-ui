@@ -18,6 +18,8 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
 
   // Methods
   func setHorizontal(horizontal: Bool) throws -> Void
+  func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws -> Void
+  func clearRefreshControl() throws -> Void
   func setEstimatedItemSize(size: Double?) throws -> Void
   func setAnchorItemId(id: String?) throws -> Void
   func setContentPadding(padding: EdgeInsets) throws -> Void

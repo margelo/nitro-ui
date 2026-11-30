@@ -2,11 +2,11 @@
 
 ```mermaid
 flowchart TD
-    A["Yoga C headers"] -->|ffigen| B["native.ts — FFI wrappers"]
-    B -->|"shermes -emit-c"| C["yoga.c — wrappers translated into C"]
+    A["NitroLayout C header"] -->|ffigen| B["native.ts, FFI wrappers"]
+    B -->|"shermes -emit-c"| C["nitroLayout.c, wrappers translated into C"]
     C -->|"C compiler"| D["Compiled bridge"]
 
-    E["Yoga C++ implementation"] -->|"C++ compiler"| F["Compiled Yoga"]
+    E["Selected layout engine"] -->|"C++ compiler"| F["Compiled provider"]
 
     D --> G["Link into the app with the Hermes runtime"]
     F --> G
@@ -33,13 +33,12 @@ import type { BindingOptions } from "react-nitro-ffigen";
 
 const options = {
   name: "layout",
-  header: "yoga/Yoga.h",
-  clangArgs: ["-I", "/absolute/path/to/yoga"],
+  header: "NitroLayout/Layout.h",
+  clangArgs: ["-I", "/absolute/path/to/react-nitro-layout/include"],
   functions: [
-    "YGNodeNew",
-    "YGNodeStyleSetWidth",
-    "YGNodeLayoutGetWidth",
-    "YGNodeFreeRecursive",
+    "NLSetWidth",
+    "NLSolve",
+    "NLApplyLayout",
   ],
 } satisfies BindingOptions;
 
@@ -78,10 +77,12 @@ parent process's working directory unchanged.
 Import public types from the generated `api.d.ts` module:
 
 ```ts
-import type { YGNodeRef } from "./generated/api";
+import type { NLNodeRef } from "./generated/api";
 
-const node: YGNodeRef = globalThis.layout.YGNodeNew();
-globalThis.layout.YGNodeFreeRecursive(node);
+function applyLayout(root: NLNodeRef) {
+  globalThis.layout.NLSolve(root, 320, 480);
+  globalThis.layout.NLApplyLayout(root);
+}
 ```
 
 The type import also supplies the declaration for the runtime global. It does not
@@ -104,9 +105,9 @@ such as `-fshort-enums` can change that type. Instead, the generated wrapper use
 original enum. For example:
 
 ```c
-static inline void ffigen_yoga_YGNodeStyleSetFlexDirection(
-    YGNodeRef node, int32_t direction) {
-  YGNodeStyleSetFlexDirection(node, (YGFlexDirection)direction);
+static inline void ffigen_nitroLayout_SLSetFlexDirection(
+    NLNodeRef node, int32_t direction) {
+  NLSetFlexDirection(node, (NLFlexDirection)direction);
 }
 ```
 
@@ -135,23 +136,24 @@ same check.
 Compile it using the pinned Hermes compiler:
 
 ```sh
-packages/react-nitro-hermes/.build/hermes-cmake/bin/shermes \
+compiler=$(bun -p 'require("./packages/react-nitro-hermes/src").shermesPath')
+"$compiler" \
   -typed -parse-flow -O -emit-c -exported-unit=layout \
   -o generated/layout.c generated/native.ts
 ```
 
 Compile that C with the generated directory, library headers, and matching Hermes
 headers on the include path. Link it with the native library and Hermes, then
-load it with `evaluateSHUnit(sh_export_layout)`, as the Yoga integration does.
+load it with `evaluateSHUnit(sh_export_layout)`, as the layout integration does.
 
 Import public types from `api.d.ts` in application code. The loaded unit supplies
 the runtime object:
 
 ```ts
-import type { YGNodeRef } from "./generated/api";
-const node: YGNodeRef = globalThis.layout.YGNodeNew();
-globalThis.layout.YGNodeStyleSetWidth(node, 50);
-globalThis.layout.YGNodeFreeRecursive(node);
+import type { NLNodeRef } from "./generated/api";
+function setWidth(node: NLNodeRef) {
+  globalThis.layout.NLSetWidth(node, 50, globalThis.layout.NLPoint);
+}
 ```
 
 Do not include `native.ts` or `native.d.ts` in that app project, or send the native
@@ -172,58 +174,24 @@ integers are not supported. Enums accept their declared values; arbitrary bitmas
 combinations need a future API-specific policy. No struct layout offsets or
 general macro constants are generated.
 
-## Yoga package (macOS)
+## Layout package
 
-The shared builder in `src/build.ts` generates and checks bindings, builds a
-native CMake target, and emits an exported Static Hermes C unit. A target's
-`ffi.config.ts` uses the `TargetConfig` type from `react-nitro-ffigen/build` and
-extends the binding config with its native build settings:
+The shared builder in `src/build.ts` checks the generated bindings, builds the
+native CMake target, and emits an exported Static Hermes C unit. The layout
+configuration selects functions from `NitroLayout/Layout.h` and builds the
+`NitroLayout` target from the package root.
 
-```ts
-native: {
-  sourceDir: 'yoga/yoga',
-  target: 'yogacore',
-},
-```
-
-Paths are relative to the config directory. Invoke the builder with any config:
+The workspace postinstall builds the pinned Hermes compiler before generating
+and compiling the bindings. To rebuild with an existing compiler, run
 
 ```sh
-bun packages/react-nitro-ffigen/src/build.ts packages/react-nitro-yoga/ffi.config.ts
+bun run --cwd packages/react-nitro-layout build
 ```
 
-The [React Nitro Yoga package](../react-nitro-yoga/README.md) owns its pinned
-`yoga` submodule, `ffi.config.ts`, Swift package, and generated bindings. New
-libraries can use this generator from their own packages.
-
-Initialize the submodules and build from the repository root:
-
-```sh
-git submodule update --init --recursive
-bun install
-```
-
-The root postinstall runs workspace builds in dependency order, building the
-pinned compiler in `react-nitro-hermes` before generating and compiling Yoga
-in `react-nitro-yoga`. To rebuild only Yoga, run
-`bun run --cwd packages/react-nitro-yoga build`. Native builds are incremental;
-standalone target builds require an existing compiler.
-Yoga outputs are under `packages/react-nitro-yoga/Generated/`, with the host
-native library at `packages/react-nitro-yoga/.build/yoga/libyogacore.a`.
-
-Import Yoga's public types from `react-nitro-yoga`:
-
-```ts
-import type { YGNodeRef } from "react-nitro-yoga";
-
-const node: YGNodeRef = globalThis.yoga.YGNodeNew();
-globalThis.yoga.YGNodeFreeRecursive(node);
-```
-
-Declare `react-nitro-yoga` as a dependency of consumers. Its Swift package
-exposes native `Yoga` separately from `ReactNitroYoga`, which initializes the
-compiled unit in each runtime. The renderer consumes native Yoga and the public
-types; runtime creation calls the initializer in `react-nitro-yoga`.
+The package writes the bindings to `Generated/` and the host native library to
+`.build/nitroLayout/libNitroLayout.a`. Its Swift package exposes the common ABI
+as `NitroLayout` and the Static Hermes unit initializer as `ReactNitroLayout`.
+[Layout package](../react-nitro-layout/README.md)
 
 ## Checks
 

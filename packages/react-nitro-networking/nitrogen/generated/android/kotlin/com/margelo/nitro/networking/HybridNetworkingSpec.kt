@@ -62,7 +62,7 @@ abstract class HybridNetworkingSpec: HybridObject() {
 
 
     // Static Methods
-    fun fetch(url: String, options: RequestOptions?): Promise<HybridResponseSpec>
+    fun fetch(url: String, options: RequestOptions?, cancellation: HybridFetchCancellationSpec?): Promise<HybridResponseSpec>
   }
 
   protected companion object Bridge {
@@ -75,8 +75,8 @@ abstract class HybridNetworkingSpec: HybridObject() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun fetch_cxx(url: String, options: RequestOptions?): Promise<HybridResponseSpec> {
-      return HybridNetworking.fetch(url, options)
+    private fun fetch_cxx(url: String, options: RequestOptions?, cancellation: HybridFetchCancellationSpec?): Promise<HybridResponseSpec> {
+      return HybridNetworking.fetch(url, options, cancellation)
     }
   }
 }

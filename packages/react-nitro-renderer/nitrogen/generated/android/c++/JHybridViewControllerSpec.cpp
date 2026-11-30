@@ -9,14 +9,15 @@
 #include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JListenerSubscription.hpp>
-#include <ReactNitroRenderer/private/JCallback_void_EdgeInsets.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_EdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JEdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_Size.hpp>
 #include <ReactNitroRenderer/private/JSize.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
@@ -38,6 +39,8 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& JHybridViewControllerSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &JHybridViewControllerSpec::getView);
+      clazz.registerHybridProperty("keyboardInset", &JHybridViewControllerSpec::getKeyboardInset);
+      clazz.registerHybridMethod("addOnKeyboardInsetChangedListener", &JHybridViewControllerSpec::addOnKeyboardInsetChangedListener);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &JHybridViewControllerSpec::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("addOnSizeChangedListener", &JHybridViewControllerSpec::addOnSizeChangedListener);
       clazz.registerHybridMethod("present", &JHybridViewControllerSpec::present);
@@ -87,8 +90,18 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
+  jdouble JHybridViewControllerSpec::getKeyboardInset() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getKeyboardInset");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
 
   // Methods
+  jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnKeyboardInsetChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double::JavaPart>> /* listener */)>("addOnKeyboardInsetChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
   jni::local_ref<JListenerSubscription> JHybridViewControllerSpec::addOnSafeAreaInsetsChangedListener(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_EdgeInsets::JavaPart>>& listener) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_EdgeInsets::JavaPart>> /* listener */)>("addOnSafeAreaInsetsChangedListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);

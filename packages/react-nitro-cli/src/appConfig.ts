@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 export const appConfigSchema = z.object({
   name: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/),
+  layoutEngine: z.string().min(1).optional(),
   entry: z.string().min(1).default('src/index.tsx'),
   modules: z.array(z.string().min(1)).default(['Modules/*']),
   ios: z.object({
@@ -15,6 +16,13 @@ export const appConfigSchema = z.object({
     module: z.string().regex(/^[A-Za-z][A-Za-z0-9_:]*$/).default('app'),
     debugVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('debug'),
     releaseVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('release'),
+  }).prefault({}),
+  harness: z.object({
+    /** Host processes that tests reach at `http://localhost:<port>`, such as a local HTTP test server. */
+    servers: z.array(z.object({
+      command: z.array(z.string().min(1)).min(1),
+      port: z.number().int().min(1).max(65535),
+    })).default([]),
   }).prefault({}),
 })
 

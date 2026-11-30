@@ -8,6 +8,8 @@
 #include <ReactNitroRenderer/private/JHybridListViewSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JCallback_void.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
@@ -17,11 +19,9 @@
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 #include <ReactNitroRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
-#include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -39,6 +39,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridListViewSpec::getShowsVerticalScrollIndicator, &JHybridListViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
+      clazz.registerHybridMethod("setRefreshControl", &JHybridListViewSpec::setRefreshControl);
+      clazz.registerHybridMethod("clearRefreshControl", &JHybridListViewSpec::clearRefreshControl);
       clazz.registerHybridMethod("setEstimatedItemSize", &JHybridListViewSpec::setEstimatedItemSize);
       clazz.registerHybridMethod("setAnchorItemId", &JHybridListViewSpec::setAnchorItemId);
       clazz.registerHybridMethod("setContentPadding", &JHybridListViewSpec::setContentPadding);
@@ -106,6 +108,14 @@ namespace margelo::nitro::renderer {
   void JHybridListViewSpec::setHorizontal(jboolean horizontal) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* horizontal */)>("setHorizontal");
     __method(_javaPart, CxxPart::getClass(), horizontal);
+  }
+  void JHybridListViewSpec::setRefreshControl(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onRefresh, jboolean refreshing, jdouble offset, const jni::local_ref<JOptional<jni::JDouble>>& tint) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onRefresh */, jboolean /* refreshing */, jdouble /* offset */, jni::alias_ref<JOptional<jni::JDouble>> /* tint */)>("setRefreshControl");
+    __method(_javaPart, CxxPart::getClass(), onRefresh, refreshing, offset, tint);
+  }
+  void JHybridListViewSpec::clearRefreshControl() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("clearRefreshControl");
+    __method(_javaPart, CxxPart::getClass());
   }
   void JHybridListViewSpec::setEstimatedItemSize(const jni::local_ref<JOptional<jni::JDouble>>& size) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* size */)>("setEstimatedItemSize");

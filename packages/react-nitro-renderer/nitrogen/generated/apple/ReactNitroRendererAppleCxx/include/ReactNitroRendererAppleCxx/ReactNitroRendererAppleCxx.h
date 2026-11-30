@@ -20,6 +20,8 @@ namespace ReactNitroRenderer { class ColorSchemeName; }
 #include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace ReactNitroRenderer { class ListenerSubscription; }
+// Forward declaration of `ColorSchemeOverride` to properly resolve imports.
+namespace ReactNitroRenderer { class ColorSchemeOverride; }
 // Forward declaration of `HybridApplicationSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridApplicationSpec_cxx; }
 // Forward declaration of `HybridContainerViewSpec_cxx` to properly resolve imports.
@@ -53,6 +55,8 @@ namespace ReactNitroRenderer { class AnimationCurve; }
 namespace ReactNitroRenderer { class Point; }
 // Forward declaration of `LinearGradientOptions` to properly resolve imports.
 namespace ReactNitroRenderer { class LinearGradientOptions; }
+// Forward declaration of `BoxShadowOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class BoxShadowOptions; }
 // Forward declaration of `HybridFontsSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridFontsSpec_cxx; }
 namespace swift { class String; }
@@ -96,10 +100,14 @@ namespace ReactNitroRenderer { class Variant__any_HybridImageSpec___any_HybridIm
 namespace ReactNitroRenderer { class ResizeMode; }
 // Forward declaration of `ImageDecodeSize` to properly resolve imports.
 namespace ReactNitroRenderer { class ImageDecodeSize; }
+// Forward declaration of `DropShadowOptions` to properly resolve imports.
+namespace ReactNitroRenderer { class DropShadowOptions; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `FontWeight` to properly resolve imports.
 namespace ReactNitroRenderer { class FontWeight; }
+// Forward declaration of `TextAlignment` to properly resolve imports.
+namespace ReactNitroRenderer { class TextAlignment; }
 // Forward declaration of `EllipsizeMode` to properly resolve imports.
 namespace ReactNitroRenderer { class EllipsizeMode; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
@@ -449,6 +457,9 @@ namespace margelo::nitro::renderer::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridViewControllerSpec_(const std::shared_ptr<HybridObject>& value);
+  using Callback_void_double = Callback<void(double)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double(const Callback_void_double& callback, double param0) noexcept;
+  Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(double param0)> closure);
   using Callback_void___ReactNitroRenderer__EdgeInsets = Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__EdgeInsets(const Callback_void___ReactNitroRenderer__EdgeInsets& callback, const void* NON_NULL param0) noexcept;
   Promise<void> callAsync_Callback_void___ReactNitroRenderer__EdgeInsets(const Callback_void___ReactNitroRenderer__EdgeInsets& callback, const void* NON_NULL param0);

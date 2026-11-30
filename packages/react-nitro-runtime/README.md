@@ -8,15 +8,18 @@ In your JavaScript entry point, install the runtime globals before importing app
 import 'react-nitro-runtime'
 ```
 
-Importing the runtime installs performance, timers, animation-frame callbacks, native console logging, fetch, and microtasks. The import also loads TypeScript declarations for those globals. Global installation and console argument formatting are internal to the package.
+Importing the runtime installs performance, timers, animation-frame callbacks, native console logging, URL, URLSearchParams, fetch, and microtasks. The import also loads TypeScript declarations for those globals. On iOS and Android, the URL globals use [Ada](https://github.com/ada-url/ada) through shared C++ Nitro bindings. Global installation and console argument formatting are internal to the package.
 
 For application TypeScript configs, use `"lib": ["ESNext"]` and `"types": []` to exclude browser and automatically included Node/Bun globals. In this repository, extend `config/tsconfig.hermes.json`; keep build tools in a separate TypeScript project with their own environment types.
 
 The declarations describe the APIs currently installed by the runtime:
 
+- `ReadableStream` for consuming streams and checking response body types.
 - `performance.now()` and `performance.timeOrigin`.
-- `console.log`, `debug`, `info`, `warn`, and `error`.
-- `fetch(url, options?)` accepts a string or URL, request headers and an HTTP method with a text, binary, URL-encoded, or multipart body. See the [networking package](../react-nitro-networking/README.md#fetch) for supported inputs. `response.headers.get(name)` looks up headers case-insensitively. The native transport reads the body when the caller uses `json()`, `text()` or `arrayBuffer()`.
+- `console.log`, `debug`, `info`, `warn`, `error`, and `assert`.
+- `URL` and `URLSearchParams` for resolving relative URLs and reading or editing query parameters. `URL.canParse()` and `URL.parse()` support validation without exceptions.
+- `fetch(url, options?)` accepts a string or URL, request headers and an HTTP method with a text, binary, URL-encoded, or multipart body. See the [networking package](../react-nitro-networking/README.md#fetch) for supported inputs. `response.headers.get(name)` looks up headers case-insensitively. Clone an unread response to consume it independently. Each response reads its body once through `json()`, `text()` or `arrayBuffer()`. The clones share the lazy native byte storage.
+- Pass an `AbortSignal` from the runtime, a browser, or a compatible polyfill to `fetch(url, { signal })`. Aborting rejects pending fetches and body reads with the signal’s reason, including reads on response clones. If a Blob is still preparing, aborting prevents the upload. Use `AbortSignal.timeout(ms)` to set a deadline.
 - `Headers` accepts an existing `Headers`, a polyfill with `get` and `forEach`, a string record or name/value pairs. You can set, append, delete and iterate request headers. Response headers are read-only. Use `response.headers.getSetCookie()` to read individual cookies.
 - `setTimeout` and `setInterval` with a callback and a required delay in milliseconds, returning numeric IDs; `clearTimeout` and `clearInterval` accept those IDs.
 - `requestAnimationFrame`, `cancelAnimationFrame`, and `queueMicrotask`.
@@ -53,15 +56,15 @@ Our Swift targets use `-Xfrontend -clang-header-expose-decls=has-expose-attr-or-
 
 ## Android runtime
 
-The standalone Android library builds the pinned Hermes, Yoga, Nitro Core, and
+The standalone Android library builds the pinned Hermes, the selected layout engine, Nitro Core, and
 generated bindings without React Native. It includes the native clock, logging,
 timers, animation frames, microtasks, fetch, and WebSockets. JavaScript runs on the
-main Looper; the clock, logging, and Yoga bindings stay in C++.
+main Looper; the clock, logging, and layout bindings stay in C++.
 
 Install JavaScript dependencies, initialize the Git submodules with
 `git submodule update --init --recursive`, and use JDK 17,
 Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun. From
-`apps/React Nitro Example/android`, build the library with:
+`apps/example/android`, build the library with:
 
 ```sh
 ./gradlew :runtime:assembleDebug
@@ -79,7 +82,8 @@ death starts a new session. Work destined for JavaScript waits while the host is
 detached. Reloading or ending the session closes its native resources.
 
 The example application bundles its JavaScript and image assets through Gradle.
-`./gradlew :app:assembleRelease` uses production React and the matching Hermes
-bytecode compiler. Imported PNG and JPEG variants become native bitmap resources;
+`./gradlew :app:assembleRelease` links the natively compiled React framework
+into `libReactNitroRuntime.so` and packages the app components as Hermes
+bytecode. Imported PNG and JPEG variants become native bitmap resources;
 SVGs are converted to native VectorDrawable resources at build time. The same JS
 entry point runs on iOS and Android.

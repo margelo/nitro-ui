@@ -7,4 +7,4 @@ export interface ImageVariant {
 
 export type ImageAsset =
   | { kind: 'vector'; name: string; data: Buffer }
-  | { kind: 'bitmap'; name: string; format: 'png' | 'jpg'; variants: ImageVariant[] }
+  | { kind: 'bitmap'; name: string; format: 'png' | 'jpg' | 'webp'; variants: ImageVariant[] }

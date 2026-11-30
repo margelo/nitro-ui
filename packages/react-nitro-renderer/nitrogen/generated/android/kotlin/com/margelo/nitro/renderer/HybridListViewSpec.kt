@@ -47,6 +47,14 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
+  abstract fun setRefreshControl(onRefresh: Callback<() -> Unit>, refreshing: Boolean, offset: Double, tint: Double?): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun clearRefreshControl(): Unit
+
+  @DoNotStrip
+  @Keep
   abstract fun setEstimatedItemSize(size: Double?): Unit
 
   @DoNotStrip

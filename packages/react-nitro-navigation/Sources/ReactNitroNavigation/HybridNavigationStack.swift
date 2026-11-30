@@ -7,7 +7,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   typealias AllowedChildrenType = HybridNavigationScreen
 
   let view = UIView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
@@ -35,9 +35,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     navigationController.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
     view.addSubview(navigationController.view)
     navigationController.didMove(toParent: parentController)
+    delegate.updatePopGestures(in: navigationController)
   }
 
   func removeFromParent() throws {
+    delegate.restorePopGestures()
     navigationController.willMove(toParent: nil)
     navigationController.view.removeFromSuperview()
     navigationController.removeFromParent()

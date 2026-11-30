@@ -5,6 +5,7 @@ import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
+import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
@@ -60,7 +61,7 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), refreshPlugin],
+    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],
@@ -75,8 +76,6 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       devMode: {
         // The app loads our separate dev client before this bundle.
         implement: '',
-        // That client provides the runtime, so Rolldown must not add another copy.
-        skipCommonRuntimeInjection: true,
         // The app requests one full bundle and has no lazy-module endpoint.
         lazy: false,
       },
@@ -185,7 +184,7 @@ const server = serve<Client>({
       // The app loads it at scale 1, so the smallest file shows at the right size.
       const variant = image.variants[0]
       if (variant === undefined) throw new Error(`Image ${name} has no files.`)
-      const contentType = image.format === 'png' ? 'image/png' : 'image/jpeg'
+      const contentType = image.format === 'jpg' ? 'image/jpeg' : `image/${image.format}`
       return new Response(variant.data, { headers: { 'Content-Type': contentType } })
     }
 

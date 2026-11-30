@@ -1,13 +1,13 @@
 {
   "name": "react-nitro-renderer",
-  "version": "0.0.1-alpha.15",
+  "version": "0.0.1-alpha.17",
   "dependencies": {
+    "@types/react-reconciler": "0.34.1",
     "nitro-core": "catalog:",
     "react": "19.3.0",
-    "react-nitro-yoga": "workspace:*",
+    "react-nitro-layout": "workspace:*",
     "react-nitro-runtime": "workspace:*",
-    "react-reconciler": "0.34.0",
-    "@types/react-reconciler": "0.34.1"
+    "react-reconciler": "0.34.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

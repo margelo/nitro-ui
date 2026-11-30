@@ -57,7 +57,9 @@ namespace margelo::nitro::renderer {
 
     // Properties
     ::ReactNitroRenderer::HybridViewSpec_cxx getView();
+    double getKeyboardInset();
     // Methods
+    ::ReactNitroRenderer::ListenerSubscription addOnKeyboardInsetChangedListener(const Callback<void(double)>& listener);
     ::ReactNitroRenderer::ListenerSubscription addOnSafeAreaInsetsChangedListener(const Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>& listener);
     ::ReactNitroRenderer::ListenerSubscription addOnSizeChangedListener(const Callback<void(const ::ReactNitroRenderer::Size&)>& listener);
     void present(const ::ReactNitroRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion);

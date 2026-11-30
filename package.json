@@ -4,18 +4,19 @@
   "workspaces": {
     "packages": [
       "packages/*",
+      "packages/react-nitro-hermes/compilers/*",
       "apps/*"
     ],
     "catalog": {
-      "nitro-core": "1.0.0-alpha.nightly.120.g33ef045b96c0",
-      "nitrogen": "1.0.0-alpha.nightly.120.g33ef045b96c0"
+      "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
+      "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
     }
   },
   "scripts": {
     "postinstall": "bun run prepare-native && bun run build",
     "build": "bun run --filter './packages/*' --if-present build",
     "typecheck": "bun run --filter './packages/*' --filter './apps/*' --if-present typecheck && tsc --project scripts/tsconfig.json",
-    "dev": "bun run packages/react-nitro-cli/src/cli.ts start --root \"apps/React Nitro Example\"",
+    "dev": "bun run packages/react-nitro-cli/src/cli.ts start --root \"apps/example\"",
     "specs": "bun run --filter './packages/*' --if-present specs",
     "prepare-native": "bun scripts/prepare-native.ts",
     "release": "bun scripts/release.ts"

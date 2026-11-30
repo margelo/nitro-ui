@@ -9,7 +9,6 @@ package com.margelo.nitro.networking
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.ArrayBuffer
 
 /**
@@ -34,19 +33,18 @@ data class RequestOptions(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is RequestOptions) return false
-    return Objects.deepEquals(this.method, other.method)
-      && Objects.deepEquals(this.body, other.body)
-      && Objects.deepEquals(this.bodyFormData, other.bodyFormData)
-      && Objects.deepEquals(this.headers, other.headers)
+    return (this.method == null && other.method == null || this.method != null && other.method != null && this.method == other.method)
+      && (this.body == null && other.body == null || this.body != null && other.body != null && this.body == other.body)
+      && (this.bodyFormData == null && other.bodyFormData == null || this.bodyFormData != null && other.bodyFormData != null && this.bodyFormData.contentDeepEquals(other.bodyFormData))
+      && (this.headers == null && other.headers == null || this.headers != null && other.headers != null && this.headers == other.headers)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      method,
-      body,
-      bodyFormData,
-      headers
-    ).contentDeepHashCode()
+    var result = (if (this.method != null) this.method.hashCode() else 0)
+    result = 31 * result + (if (this.body != null) this.body.hashCode() else 0)
+    result = 31 * result + (if (this.bodyFormData != null) this.bodyFormData.contentDeepHashCode() else 0)
+    result = 31 * result + (if (this.headers != null) this.headers.hashCode() else 0)
+    return result
   }
 
   companion object {

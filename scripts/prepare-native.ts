@@ -2,7 +2,7 @@ import { cp, mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { prepareNitroCore } from '../packages/react-nitro-cli/src/prepareNitroCore'
 import { packageDirectory } from '../packages/react-nitro-cli/src/packageDirectory'
-import { prepareAndroid } from '../packages/react-nitro-cli/src/prepareAndroid'
+import { prepare } from '../packages/react-nitro-cli/src/prepare'
 
 const nitroCore = resolve(import.meta.dir, '../packages/nitro-core')
 const root = resolve(import.meta.dir, '..')
@@ -13,6 +13,5 @@ await mkdir(assets, { recursive: true })
 const manifest = resolve(nitroCore, 'Package.swift')
 const destination = resolve(assets, 'Package.swift')
 await cp(manifest, destination)
-const example = resolve(root, 'apps/React Nitro Example')
-const cli = resolve(root, 'packages/react-nitro-cli')
-await prepareAndroid(example, cli, [])
+const example = resolve(root, 'apps/example')
+await prepare(example, false)

@@ -34,6 +34,8 @@
 #endif
 
 
+#include <ReactNitroNetworking/private/HybridFetchCancellationSpec_cxx-Swift.hpp>
+#include <NitroModules/Result.hpp>
 #include <ReactNitroNetworking/private/HybridNetworkingSpec_cxx-Swift.hpp>
 #include <ReactNitroNetworking/private/HybridResponseSpec_cxx-Swift.hpp>
 #include <NitroModules/Promise.hpp>
@@ -47,10 +49,10 @@
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <ReactNitroNetworking/private/Record_swift__String_swift__String-Swift.hpp>
 #include <ReactNitroNetworking/private/RequestOptions-Swift.hpp>
-#include <NitroModules/Result.hpp>
 #include <ReactNitroNetworking/private/ResponseHeader-Swift.hpp>
 #include <ReactNitroNetworking/private/ResponseType-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftAnyJSON.hpp>
+#include <ReactNitroNetworking/private/SwiftContainer_swift__Optional_ArrayBuffer_-Swift.hpp>
 #include <ReactNitroNetworking/private/HybridWebSocketSpec_cxx-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <ReactNitroNetworking/private/ListenerSubscription-Swift.hpp>

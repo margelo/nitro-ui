@@ -41,6 +41,7 @@
 #include <ReactNitroRenderer/private/JCallback_std__string_TextInputEdit.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_TextInputChange.hpp>
 #include <ReactNitroRenderer/private/JHybridViewControllerSpec.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_double.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_EdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JCallback_void_Size.hpp>
 
@@ -80,6 +81,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JCallback_std__string_TextInputEdit::registerNatives();
     margelo::nitro::renderer::JCallback_void_TextInputChange::registerNatives();
     margelo::nitro::renderer::JHybridViewControllerSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JCallback_void_double::registerNatives();
     margelo::nitro::renderer::JCallback_void_EdgeInsets::registerNatives();
     margelo::nitro::renderer::JCallback_void_Size::registerNatives();
 

@@ -22,7 +22,23 @@ namespace margelo::nitro::renderer {
     return _swiftPart.getView();
   }
 
+  double HybridViewControllerSpecSwift::getKeyboardInset() {
+    return _swiftPart.getKeyboardInset();
+  }
+
   // Methods
+
+  ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnKeyboardInsetChangedListener(const Callback<void(double)>& listener) {
+    auto __result = ([&](const void* listener) {
+      return receiveSwiftResult<::ReactNitroRenderer::ListenerSubscription>([&](const void* __onResult) {
+        return _swiftPart.addOnKeyboardInsetChangedListener(listener, __onResult);
+      });
+    })(std::addressof(listener));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
 
   ::ReactNitroRenderer::ListenerSubscription HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener(const Callback<void(const ::ReactNitroRenderer::EdgeInsets&)>& listener) {
     auto __result = ([&](const void* listener) {
@@ -91,6 +107,8 @@ namespace margelo::nitro::renderer {
   const std::shared_ptr<const HybridClass>& HybridViewControllerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("view", &HybridViewControllerSpecSwift::getView);
+      clazz.registerHybridProperty("keyboardInset", &HybridViewControllerSpecSwift::getKeyboardInset);
+      clazz.registerHybridMethod("addOnKeyboardInsetChangedListener", &HybridViewControllerSpecSwift::addOnKeyboardInsetChangedListener);
       clazz.registerHybridMethod("addOnSafeAreaInsetsChangedListener", &HybridViewControllerSpecSwift::addOnSafeAreaInsetsChangedListener);
       clazz.registerHybridMethod("addOnSizeChangedListener", &HybridViewControllerSpecSwift::addOnSizeChangedListener);
       clazz.registerHybridMethod("present", &HybridViewControllerSpecSwift::present);

@@ -9,7 +9,6 @@ package com.margelo.nitro.networking
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -28,15 +27,14 @@ data class ResponseHeader(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is ResponseHeader) return false
-    return Objects.deepEquals(this.name, other.name)
-      && Objects.deepEquals(this.value, other.value)
+    return this.name == other.name
+      && this.value == other.value
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      name,
-      value
-    ).contentDeepHashCode()
+    var result = this.name.hashCode()
+    result = 31 * result + this.value.hashCode()
+    return result
   }
 
   companion object {

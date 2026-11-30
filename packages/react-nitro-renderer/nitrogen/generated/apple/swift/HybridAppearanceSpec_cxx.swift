@@ -154,6 +154,15 @@ public final class HybridAppearanceSpec_cxx {
     }
   }
 
+  public final func setColorScheme(colorScheme: ColorSchemeOverride) -> bridge.Result_void {
+    do {
+      try __implementation.setColorScheme(colorScheme: colorScheme)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

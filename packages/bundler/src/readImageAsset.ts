@@ -3,10 +3,17 @@ import { readFile, readdir } from 'node:fs/promises'
 import { basename, dirname, extname, join } from 'node:path'
 import type { ImageAsset, ImageScale, ImageVariant } from './ImageAsset'
 
+const bitmapFormats: Record<string, 'png' | 'jpg' | 'webp' | undefined> = {
+  '.png': 'png',
+  '.jpg': 'jpg',
+  '.jpeg': 'jpg',
+  '.webp': 'webp',
+}
+
 export function isImageAsset(path: string): boolean {
   const extension = extname(path)
   const format = extension.toLowerCase()
-  return format === '.svg' || format === '.png' || format === '.jpg' || format === '.jpeg'
+  return format === '.svg' || bitmapFormats[format] !== undefined
 }
 
 export async function readImageAsset(path: string, watch: (path: string) => void): Promise<ImageAsset> {
@@ -22,6 +29,8 @@ export async function readImageAsset(path: string, watch: (path: string) => void
     return { kind: 'vector', name: `nitro_image_${digest}`, data: data }
   }
 
+  const bitmapFormat = bitmapFormats[format]
+  if (bitmapFormat === undefined) throw new Error(`Unsupported bitmap format: ${extension}`)
   const directory = dirname(path)
   const filename = basename(path, extension)
   const stem = filename.replace(/@[123]x$/, '')
@@ -40,12 +49,12 @@ export async function readImageAsset(path: string, watch: (path: string) => void
       variants.push({ scale: scale, data: data })
     }
   }
-  const bitmapFormat = format === '.png' ? 'png' : 'jpg'
   hash.update(bitmapFormat)
   for (const variant of variants) {
     hash.update(`${variant.scale}:${variant.data.length}:`)
     hash.update(variant.data)
   }
   const digest = hash.digest('hex')
-  return { kind: 'bitmap', name: `nitro_image_${digest}`, format: bitmapFormat, variants: variants }
+  const prefix = bitmapFormat === 'webp' ? 'nitro_webp_' : 'nitro_image_'
+  return { kind: 'bitmap', name: prefix + digest, format: bitmapFormat, variants: variants }
 }

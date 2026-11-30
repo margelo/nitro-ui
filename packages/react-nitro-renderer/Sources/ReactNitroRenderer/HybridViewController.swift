@@ -14,11 +14,25 @@ public final class HybridViewController: HybridViewControllerSpec {
   }
 
   // Created on first access so `viewController.view` isn't loaded at init.
-  // Every read must return the same wrapper so its Yoga node keeps its children.
+  // Every read must return the same wrapper so its layout node keeps its children.
   private lazy var rootView = HybridView(view: viewController.view)
 
   public var view: any HybridViewSpec {
     return rootView
+  }
+
+  public var keyboardInset: Double {
+    return controller.keyboard.inset
+  }
+
+  public func addOnKeyboardInsetChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
+    return controller.keyboard.add { inset in
+      do {
+        try listener.callSync(inset)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
   }
 
   public func addOnSizeChangedListener(listener: any Callback<Size, Void>) throws -> ListenerSubscription {

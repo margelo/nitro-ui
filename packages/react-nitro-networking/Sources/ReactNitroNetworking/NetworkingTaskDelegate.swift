@@ -1,12 +1,19 @@
 internal import Foundation
 
-final class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
+class NetworkingTaskDelegate: NSObject, URLSessionTaskDelegate {
   private let originalRequest: URLRequest
   private var crossedOrigin = false
   private(set) var redirected = false
 
-  init(request: URLRequest) {
+  let cancellation: HybridFetchCancellation?
+
+  init(request: URLRequest, cancellation: HybridFetchCancellation? = nil) {
     originalRequest = request
+    self.cancellation = cancellation
+  }
+
+  func urlSession(_ session: URLSession, didCreateTask task: URLSessionTask) {
+    cancellation?.attach(task)
   }
 
   func urlSession(

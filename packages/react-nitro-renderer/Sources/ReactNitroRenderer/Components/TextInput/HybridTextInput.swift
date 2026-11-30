@@ -1,13 +1,13 @@
 internal import Foundation
 internal import NitroModules
 internal import UIKit
-internal import yoga
+internal import NitroLayout
 
 final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInputSpec {
   typealias AllowedChildrenType = Never
 
   let view: InputView
-  let yogaNode: YGNode
+  let layoutNode: LayoutNode
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let multiline: Bool
@@ -24,7 +24,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   init(view: InputView, multiline: Bool) throws {
     self.view = view
     self.multiline = multiline
-    yogaNode = view.makeMeasuredYogaNode()
+    layoutNode = view.makeMeasuredLayoutNode()
     lastChange = Self.getChange(for: view)
     try super.init()
     view.font = .systemFont(ofSize: 17)
@@ -155,19 +155,9 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   }
 
   func setFrame(frame: Frame) throws {
-    let top = contentInset(for: .top)
-    let left = contentInset(for: .left)
-    let bottom = contentInset(for: .bottom)
-    let right = contentInset(for: .right)
-    view.contentInsets = UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
+    view.contentInsets = layoutNode.contentInsets
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
     view.center = CGPoint(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2)
-  }
-
-  private func contentInset(for edge: YGEdge) -> CGFloat {
-    let border = YGNodeLayoutGetBorder(yogaNode.ref, edge)
-    let padding = YGNodeLayoutGetPadding(yogaNode.ref, edge)
-    return CGFloat(border + padding)
   }
 
   func addOnTextChangedListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {
@@ -189,7 +179,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   }
 
   private func invalidateLayout() {
-    YGNodeMarkDirty(yogaNode.ref)
+    NLMarkDirty(layoutNode.ref)
     let currentListeners = Array(layoutListeners.values)
     for listener in currentListeners {
       do {
