@@ -18,7 +18,15 @@ set(HERMES_BUILD_SHARED_JSI ON CACHE BOOL "" FORCE)
 set(HERMES_IS_ANDROID ON CACHE BOOL "" FORCE)
 set(HERMES_SLOW_DEBUG OFF CACHE BOOL "" FORCE)
 set(IMPORT_HOST_COMPILERS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
+# Debug apps still need a fast engine. Asserts stay on to catch JSI misuse.
+# The flags only apply to Hermes, so they are restored after its directory.
+set(REACT_NITRO_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
+set(REACT_NITRO_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
+string(APPEND CMAKE_C_FLAGS_DEBUG " -O2")
+string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O2")
 add_subdirectory("${REACT_NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
+set(CMAKE_C_FLAGS_DEBUG "${REACT_NITRO_C_FLAGS_DEBUG}")
+set(CMAKE_CXX_FLAGS_DEBUG "${REACT_NITRO_CXX_FLAGS_DEBUG}")
 
 add_subdirectory("${REACT_NITRO_LAYOUT}" layout EXCLUDE_FROM_ALL)
 add_subdirectory("${REACT_NITRO_LAYOUT_PROVIDER}" layout-provider EXCLUDE_FROM_ALL)

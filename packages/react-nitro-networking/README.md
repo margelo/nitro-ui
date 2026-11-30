@@ -71,6 +71,33 @@ const response = fetch('https://example.com', { signal: controller.signal })
 controller.abort()
 ```
 
+### Streaming
+
+`response.body` is a `ReadableStream` of `Uint8Array` chunks. Each read resolves with every byte received since the previous read, so chunks arrive while the response is still downloading. Use it for server-sent events, token streams, and large downloads.
+
+```ts
+const response = await fetch('https://example.com/events')
+if (response.body === null) throw new Error('The response has no body.')
+const reader = response.body.getReader()
+const decoder = new TextDecoder()
+while (true) {
+  const { done, value } = await reader.read()
+  if (done) break
+  console.log(decoder.decode(value, { stream: true }))
+}
+```
+
+`TextDecoder` and `TextEncoder` are native Hermes globals. Pass `{ stream: true }` so a character split across chunks decodes once its last byte arrives.
+
+While a reader falls behind, Android stops reading at 1 MiB of unread data and Apple platforms suspend the URLSession task, which can still deliver data it already queued.
+
+Streaming uses the same native request as `text()`, `json()`, and `arrayBuffer()`. The first body method decides how the body is read: streamed chunks are not retained, so the other body methods reject after streaming starts, and the stream errors after one of them was called. A cloned response reads the whole body once, so every clone receives all of it. Cancelling the reader or aborting the signal cancels the native request. Without a `fetch` wrapper, call `readBodyChunk()` on a `Networking.fetch` response until it resolves `undefined`.
+
+Platform differences:
+
+- On Apple platforms, URLSession holds back the first 512 bytes of a `text/plain` response to sniff its type. Servers that stream plain text should send `X-Content-Type-Options: nosniff`, or use a type such as `text/event-stream` or `application/x-ndjson`.
+- On Apple platforms, a chunked body cut off by a closed connection ends the stream normally. Android errors the stream.
+
 ## WebSockets
 
 `new WebSocket(url)` starts connecting immediately. Each socket supports text and

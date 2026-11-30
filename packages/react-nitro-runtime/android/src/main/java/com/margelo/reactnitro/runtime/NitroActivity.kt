@@ -30,9 +30,11 @@ open class NitroActivity : AppCompatActivity() {
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
     session = ViewModelProvider(this)[NitroSession::class.java]
+    // With no bundle on the way, a Debug build shows the dev launcher or an error, and the splash screen would cover it.
     splashScreen.setKeepOnScreenCondition {
       val window = session.window
-      window == null || window.shouldKeepSplashScreen()
+      if (window == null) BuildConfig.DEBUG == false || DevServerStart.isLoading
+      else window.shouldKeepSplashScreen()
     }
     val container = FragmentContainerView(this)
     container.id = View.generateViewId()

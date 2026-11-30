@@ -80,6 +80,23 @@ internal constructor(
     }
   }
 
+  override fun readBodyChunk(): Promise<ArrayBuffer?> {
+    bodyUsed = true
+    val promise = Promise<ArrayBuffer?>()
+    try {
+      source.readChunk { result ->
+        result.fold({ chunk -> promise.resolve(chunk?.let(ArrayBuffer::wrap)) }, promise::reject)
+      }
+    } catch (error: Throwable) {
+      promise.reject(error)
+    }
+    return promise
+  }
+
+  override fun cancelBody() {
+    source.close()
+  }
+
   @Suppress("deprecation")
   protected fun finalize() {
     source.close()

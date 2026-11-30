@@ -66,6 +66,12 @@ export class FetchCancellationGroup {
     this.pending.clear()
   }
 
+  /** Calls `listener` with the abort reason once, unless removed first. */
+  onAbort(listener: (reason: unknown) => void): () => void {
+    this.pending.add(listener)
+    return () => this.pending.delete(listener)
+  }
+
   // This also settles fetches that are still waiting for a user-provided Blob.
   observe<T>(operation: Promise<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {

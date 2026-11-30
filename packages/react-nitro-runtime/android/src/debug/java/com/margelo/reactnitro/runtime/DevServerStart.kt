@@ -16,6 +16,9 @@ internal object DevServerStart {
   // A download that finished while its Activity was being recreated.
   private var finished: Result<DevBundleLoad>? = null
 
+  /** Whether a bundle is downloading. Until the app has a window, anything else means the launcher or an error is on screen. */
+  val isLoading: Boolean get() = waiting != null
+
   fun start(activity: NitroActivity) {
     val result = finished
     if (result != null) {

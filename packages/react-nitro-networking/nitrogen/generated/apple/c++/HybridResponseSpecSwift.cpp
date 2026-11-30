@@ -86,6 +86,23 @@ namespace margelo::nitro::networking {
     return std::move(__result.value());
   }
 
+  Promise<::ReactNitroNetworking::SwiftContainer_swift__Optional_ArrayBuffer_> HybridResponseSpecSwift::readBodyChunk() {
+    auto __result = withCxxResult<Promise<::ReactNitroNetworking::SwiftContainer_swift__Optional_ArrayBuffer_>>([&](void* __outResult) {
+      return _swiftPart.readBodyChunk(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridResponseSpecSwift::cancelBody() {
+    auto __result = _swiftPart.cancelBody();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   const std::shared_ptr<const HybridClass>& HybridResponseSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("headers", &HybridResponseSpecSwift::getHeaders);
@@ -100,6 +117,8 @@ namespace margelo::nitro::networking {
       clazz.registerHybridMethod("arrayBuffer", &HybridResponseSpecSwift::arrayBuffer);
       clazz.registerHybridMethod("json", &HybridResponseSpecSwift::json);
       clazz.registerHybridMethod("text", &HybridResponseSpecSwift::text);
+      clazz.registerHybridMethod("readBodyChunk", &HybridResponseSpecSwift::readBodyChunk);
+      clazz.registerHybridMethod("cancelBody", &HybridResponseSpecSwift::cancelBody);
     });
     return hybridClass;
   }
