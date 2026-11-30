@@ -97,6 +97,7 @@ Platform differences:
 
 - On Apple platforms, URLSession holds back the first 512 bytes of a `text/plain` response to sniff its type. Servers that stream plain text should send `X-Content-Type-Options: nosniff`, or use a type such as `text/event-stream` or `application/x-ndjson`.
 - On Apple platforms, a chunked body cut off by a closed connection ends the stream normally. Android errors the stream.
+- On Android, cancelling an HTTP/1.1 body between two reads can let Cronet drain up to 16 KB or 5 seconds of it to reuse the connection. HTTP/2 and QUIC streams are reset immediately.
 
 ## WebSockets
 
