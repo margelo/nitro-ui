@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path'
+import { devServerPort } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
 import { prepare } from './prepare'
@@ -107,5 +108,12 @@ export async function buildAndroid(options: {
   const adb = findAdb()
   if (launchOnly === false) await run([adb, '-s', device, 'install', '-r', app.apk], root)
   const component = await launcherActivity(adb, device, app.applicationId, root)
-  await run([adb, '-s', device, 'shell', 'am', 'start', '-W', '-n', component], root)
+  const launch = [adb, '-s', device, 'shell', 'am', 'start', '-W', '-n', component]
+  if (release === false) {
+    // Debug builds load JavaScript from the dev server, which the app reaches at localhost through this forwarded port.
+    await run([adb, '-s', device, 'reverse', `tcp:${devServerPort}`, `tcp:${devServerPort}`], root)
+    // The dev launcher opens this server instead of showing its list.
+    launch.push('--es', 'NitroUIDevServerURL', `http://localhost:${devServerPort}`)
+  }
+  await run(launch, root)
 }

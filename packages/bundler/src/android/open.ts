@@ -2,7 +2,6 @@ import { spawn } from 'bun'
 import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
-import { devServerPort } from '../config'
 import { run } from '../run'
 
 let session: AbortController | undefined
@@ -26,8 +25,6 @@ async function startAndroid(entry: string, signal: AbortSignal, build: boolean) 
   const [device] = devices
   const serial = device?.[0]
   if (serial == null) throw new Error('Connect an Android device or start an emulator first.')
-  // The app's "This computer (USB)" server reaches the dev server through this.
-  await run([adb, '-s', serial, 'reverse', `tcp:${devServerPort}`, `tcp:${devServerPort}`], { signal })
   const model = (await run([adb, '-s', serial, 'shell', 'getprop', 'ro.product.model'], { signal })).trim()
 
   const root = dirname(dirname(resolve(entry)))
