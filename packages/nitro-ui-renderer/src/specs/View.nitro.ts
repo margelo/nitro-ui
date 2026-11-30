@@ -107,6 +107,7 @@ export declare class View extends HybridObject {
   /**
    * The view's frame in its window's coordinates, in points. It includes the transforms of the view and its
    * ancestors and the scroll offsets of scroll views, so a scaled or rotated view returns its bounding box.
+   * During an animation it returns where the view is on screen at that moment.
    * A view that isn't in a window is measured relative to its topmost ancestor.
    */
   getFrameInWindow(): Frame

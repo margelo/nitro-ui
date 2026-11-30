@@ -236,7 +236,13 @@ public extension View {
   }
 
   func getFrameInWindow() -> Frame {
-    let rect = view.convert(view.bounds, to: nil)
+    // An animation sets the model layers to their final values right away. The presentation layers hold what is on
+    // screen now, which matches Android, where animators update the view properties every frame.
+    var root = view.layer
+    while let parent = root.superlayer { root = parent }
+    let layer = view.layer.presentation() ?? view.layer
+    let target = root.presentation() ?? root
+    let rect = layer.convert(layer.bounds, to: target)
     return Frame(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height)
   }
 

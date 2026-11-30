@@ -70,7 +70,7 @@ A navigation screen gets the insets for its own controller. Read them where you 
 
 ## Read where a view is on screen
 
-`getFrame()` returns a view's frame in its parent. To place a popover or tooltip next to a view, call `getFrameInWindow()` on its ref instead. The frame is in the window's coordinates, in points, and includes scroll offsets and the `translate`, `scale` and `rotate` of the view and its ancestors. A rotated view returns its bounding box.
+`getFrame()` returns a view's frame in its parent. To place a popover or tooltip next to a view, call `getFrameInWindow()` on its ref instead. The frame is in the window's coordinates, in points, and includes scroll offsets and the `translate`, `scale` and `rotate` of the view and its ancestors. A rotated view returns its bounding box, and a view that is animating returns where it is on screen at that moment.
 
 ```tsx
 import { useRef } from 'react'
