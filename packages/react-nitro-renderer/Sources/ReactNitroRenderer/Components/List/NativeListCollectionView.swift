@@ -2,7 +2,7 @@ internal import Dispatch
 internal import NitroModules
 internal import UIKit
 
-final class NativeListCollectionView: UICollectionView {
+final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate {
   private let flowLayout: UICollectionViewFlowLayout
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
   private var anchorId: String?
@@ -28,7 +28,7 @@ final class NativeListCollectionView: UICollectionView {
     super.init(frame: .zero, collectionViewLayout: layout)
     backgroundColor = .clear
     contentInsetAdjustmentBehavior = .never
-    panGestureRecognizer.addTarget(self, action: #selector(releaseAnchorOnDrag))
+    delegate = self
     diffableDataSource = UICollectionViewDiffableDataSource<Int, String>(collectionView: self) { [weak self] _, indexPath, itemId in
       return self?.makeCell(at: indexPath, itemId: itemId)
     }
@@ -51,12 +51,18 @@ final class NativeListCollectionView: UICollectionView {
     setNeedsLayout()
   }
 
-  @objc private func releaseAnchorOnDrag() {
-    if panGestureRecognizer.state == .began {
-      anchorId = nil
-    }
+  func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
+    anchorId = nil
   }
 
+  func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
+    anchorId = nil
+    return true
+  }
+
+  // A cell can resize after its snapshot has finished applying. If it precedes the anchor,
+  // the anchor's frame can move without another snapshot. Read the frame after UIKit lays out
+  // the cells so the anchor stays aligned through those later size changes.
   override func layoutSubviews() {
     super.layoutSubviews()
     guard let anchorId, bounds.width > 0, bounds.height > 0,
