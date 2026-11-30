@@ -20,6 +20,13 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  void HybridScrollViewSpecSwift::setOnScroll(const swift::Optional<Callback<void(const ::ReactNitroRenderer::ScrollEvent&)>>& callback) {
+    auto __result = _swiftPart.setOnScroll(callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridScrollViewSpec_cxx HybridScrollViewSpecSwift::constructor() {
@@ -32,6 +39,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridScrollViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("setOnScroll", &HybridScrollViewSpecSwift::setOnScroll);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });
     return hybridClass;

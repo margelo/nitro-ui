@@ -14,10 +14,12 @@
 #include <ReactNitroRenderer/private/JHybridListViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <ReactNitroRenderer/private/JCallback_void.hpp>
+#include <ReactNitroRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <ReactNitroRenderer/private/JScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <ReactNitroRenderer/private/JCallback_void.hpp>
 #include <ReactNitroRenderer/private/JEdgeInsets.hpp>
 #include <ReactNitroRenderer/private/JListItemDescriptor.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
@@ -85,6 +87,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
+    void setOnScroll(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>>& callback);
     void setHorizontal(jboolean horizontal);
     void setRefreshControl(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onRefresh, jboolean refreshing, jdouble offset, const jni::local_ref<JOptional<jni::JDouble>>& tint);
     void clearRefreshControl();

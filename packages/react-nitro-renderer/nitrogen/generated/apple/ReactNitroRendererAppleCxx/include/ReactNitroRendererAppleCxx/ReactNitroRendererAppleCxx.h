@@ -112,6 +112,8 @@ namespace ReactNitroRenderer { class TextAlignment; }
 namespace ReactNitroRenderer { class EllipsizeMode; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridListViewSpec_cxx; }
+// Forward declaration of `ScrollEvent` to properly resolve imports.
+namespace ReactNitroRenderer { class ScrollEvent; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.
 namespace ReactNitroRenderer { class ListItemDescriptor; }
 // Forward declaration of `HybridMaskedViewSpec_cxx` to properly resolve imports.
@@ -404,6 +406,11 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ListView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridListViewSpec_& value);
+  using Callback_void___ReactNitroRenderer__ScrollEvent = Callback<void(const ::ReactNitroRenderer::ScrollEvent&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void___ReactNitroRenderer__ScrollEvent(const Callback_void___ReactNitroRenderer__ScrollEvent& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___ReactNitroRenderer__ScrollEvent(const Callback_void___ReactNitroRenderer__ScrollEvent& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___ReactNitroRenderer__ScrollEvent(const Callback_void___ReactNitroRenderer__ScrollEvent& callback, const void* NON_NULL param0);
+  Callback_void___ReactNitroRenderer__ScrollEvent create_Callback_void___ReactNitroRenderer__ScrollEvent(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double = Callback<void(double, const ::ReactNitroRenderer::HybridViewSpec_cxx&, const swift::String&, double)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3) noexcept;
   Promise<void> callAsync_Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double(const Callback_void_double___ReactNitroRenderer__HybridViewSpec_cxx_swift__String_double& callback, double param0, const void* NON_NULL param1, const void* NON_NULL param2, double param3);

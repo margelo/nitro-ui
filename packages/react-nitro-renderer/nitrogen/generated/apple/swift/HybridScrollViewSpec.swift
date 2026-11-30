@@ -16,7 +16,7 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
 
 
   // Methods
-
+  func setOnScroll(callback: (any Callback<(/* event */ ScrollEvent), Void>)?) throws -> Void
 
   // Static Properties
 

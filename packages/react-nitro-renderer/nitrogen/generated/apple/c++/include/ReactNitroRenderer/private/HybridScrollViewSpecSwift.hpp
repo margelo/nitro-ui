@@ -57,6 +57,7 @@ namespace margelo::nitro::renderer {
 
     // Properties
     // Methods
+    void setOnScroll(const swift::Optional<Callback<void(const ::ReactNitroRenderer::ScrollEvent&)>>& callback);
     // Constructor
     static ::ReactNitroRenderer::HybridScrollViewSpec_cxx constructor();
 

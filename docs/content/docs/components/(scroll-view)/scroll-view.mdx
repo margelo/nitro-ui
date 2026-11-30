@@ -33,4 +33,6 @@ export function NoteBody({ paragraphs }: { paragraphs: Paragraph[] }) {
 
 Place a header or toolbar beside the `ScrollView` in the outer layout to keep it fixed. Put it inside `ScrollViewContent` if it should scroll away with the page.
 
+Pass an optional `onScroll` callback to read the viewport position as it moves. Its `ScrollEvent` contains `contentOffset.x` and `contentOffset.y` in logical points. UIKit can report negative offsets during a bounce.
+
 Use this layout for an article, form, or short collection where you want every child in the view tree. For a long feed, give `List` its own bounded viewport so its native host can recycle rows. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)

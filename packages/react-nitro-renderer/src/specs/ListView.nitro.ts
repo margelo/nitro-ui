@@ -1,5 +1,6 @@
 import { Android, iOS } from 'nitro-core'
 import type { EdgeInsets } from './EdgeInsets'
+import type { ScrollEvent } from './ScrollEvent'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ListView'
@@ -23,6 +24,8 @@ export interface ListItemDescriptor {
 })
 export declare class ListView extends View {
   public constructor()
+
+  setOnScroll(callback: ((event: ScrollEvent) => void) | undefined): void
 
   /** Sets the scrolling axis before the first snapshot is applied. */
   setHorizontal(horizontal: boolean): void

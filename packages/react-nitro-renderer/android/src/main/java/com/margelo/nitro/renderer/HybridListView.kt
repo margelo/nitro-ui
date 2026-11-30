@@ -22,6 +22,9 @@ class HybridListView private constructor(
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
+  private var onScroll: Callback<(ScrollEvent) -> Unit>? = null
+  private var offsetX = 0L
+  private var offsetY = 0L
   private var refreshLayout: SwipeRefreshLayout? = null
   private var refreshOffset: Int? = null
   private val adapter = CellAdapter()
@@ -49,6 +52,11 @@ class HybridListView private constructor(
     nativeState.bind(this)
     RuntimeResources.register(this)
     recyclerView.layoutManager = layoutManager
+    recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+      override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
+        updateScrollOffset(dx, dy)
+      }
+    })
     recyclerView.clipToPadding = false
     recyclerView.isVerticalScrollBarEnabled = true
     recyclerView.isHorizontalScrollBarEnabled = true
@@ -69,6 +77,36 @@ class HybridListView private constructor(
   override var showsHorizontalScrollIndicator: Boolean
     get() = recyclerView.isHorizontalScrollBarEnabled
     set(value) { recyclerView.isHorizontalScrollBarEnabled = value }
+
+  override fun setOnScroll(callback: Callback<(ScrollEvent) -> Unit>?) {
+    onScroll = callback
+  }
+
+  private fun updateScrollOffset(dx: Int, dy: Int) {
+    // RecyclerView's scrollbar metrics estimate distance from the visible rows' average size.
+    // Keep the consumed pixels even while unsubscribed, and use item zero to reconcile relayouts.
+    var x = offsetX + dx
+    var y = offsetY + dy
+    val first = layoutManager.getChildAt(0)
+    if (first == null) {
+      x = 0
+      y = 0
+    } else if (layoutManager.getPosition(first) == 0) {
+      if (horizontal) {
+        x = if (recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+          recyclerView.width.toLong() - recyclerView.paddingRight - first.right
+        } else {
+          recyclerView.paddingLeft.toLong() - first.left
+        }
+      } else {
+        y = recyclerView.paddingTop.toLong() - first.top
+      }
+    }
+    if (x == offsetX && y == offsetY) return
+    offsetX = x
+    offsetY = y
+    onScroll?.reportScroll(x, y, nativeState.density)
+  }
 
   override fun setHorizontal(horizontal: Boolean) {
     val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
@@ -208,6 +246,7 @@ class HybridListView private constructor(
       val content = refreshLayout ?: recyclerView
       content.measure(widthSpec, heightSpec)
       content.layout(0, 0, width, height)
+      updateScrollOffset(0, 0)
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
@@ -281,6 +320,7 @@ class HybridListView private constructor(
   override fun close() {
     if (isClosed) return
     isClosed = true
+    onScroll = null
     shell.onLayoutRequested = null
     clearRefreshControl()
     clearDataSource()
