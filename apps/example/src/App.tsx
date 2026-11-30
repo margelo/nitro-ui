@@ -5,14 +5,12 @@ import {
   LongPressGestureRecognizer,
   ScrollView,
   ScrollViewContent,
-  TapGestureRecognizer,
   View,
   useSafeAreaInsets,
-  type ViewRef,
   type ViewSpec,
 } from "react-nitro-renderer";
 import { Text } from './Text';
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -26,6 +24,7 @@ import { ListScreen } from './ListScreen';
 import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
+import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
@@ -37,7 +36,6 @@ import textIcon from './assets/icons/text.svg';
 type Routes = {
   Home: undefined
   Animations: undefined
-  Spring: undefined
   TextInput: undefined
   Typography: undefined
   List: undefined
@@ -53,67 +51,6 @@ const Stack = createStackNavigator<Routes>();
 const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined }>();
 const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
-function AnimationsScreen() {
-  const navigation = useNavigation<StackNavigationProp<Routes>>();
-  return (
-    <ScrollView
-      layout={{
-        flex: 1,
-      }}
-    >
-      <ScrollViewContent>
-        <Item text="Spring Animation" onTap={() => navigation.push('Spring')} />
-      </ScrollViewContent>
-    </ScrollView>
-  );
-}
-function SpringAnimationScreen() {
-  const ref = useRef<ViewRef>(null);
-  const navigation = useNavigation<StackNavigationProp<Routes>>();
-
-  return (
-    <View
-      layout={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <View
-        ref={ref}
-        layout={{
-          height: 100,
-          width: 100,
-        }}
-        style={{
-          // orange in 0xRRGGBBAA
-          background: 0xffa500ff,
-        }}
-      />
-      <Text
-        gestureRecognizers={() => {
-          const gesture = new TapGestureRecognizer();
-          gesture.onTap = () => {
-            const view = ref.current;
-            if (!view) return;
-
-            const animator = view.animateSpring(0.4, 0.8, () => {
-              const exit = view.opacity === 1;
-              view.opacity = exit ? 0 : 1;
-              const scale = exit ? 0 : 1;
-              view.setScale(scale, scale, scale);
-            });
-            animator.startAnimation();
-          };
-          return [gesture];
-        }}
-      >
-        Animate!
-      </Text>
-      <Item text="Go back" onTap={() => navigation.goBack()} />
-    </View>
-  );
-}
 
 function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   const gesture = useCallback((view: ViewSpec) => {
@@ -236,7 +173,6 @@ function ExamplesTab() {
           />
           <Stack.Screen name="Typography" component={TypographyScreen} />
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
-          <Stack.Screen name="Spring" component={SpringAnimationScreen} options={{ title: 'Spring Animation' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} />
