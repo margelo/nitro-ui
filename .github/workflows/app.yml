@@ -96,8 +96,17 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      - name: Set up Android compiler cache
+        uses: mozilla-actions/sccache-action@fc920bf0ec8de6ee65d409111f7ec508035751ba # v0.0.11
+        with:
+          version: v0.20.1
+
       - name: Build Debug APK
         working-directory: apps/example
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: sccache
+          CMAKE_CXX_COMPILER_LAUNCHER: sccache
+          SCCACHE_GHA_ENABLED: 'true'
         run: bun run android --build-only
 
       - name: Stage APK and harness metadata
