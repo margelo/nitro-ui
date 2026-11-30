@@ -105,6 +105,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
       return
     }
     const list = view
+    const warnedTypes = __DEV__ ? new Set<string>() : undefined
     let connected = true
     let applying = false
     let appliedEntries: readonly ListDataSourceEntry<Types>[] = []
@@ -140,6 +141,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (entry === undefined) {
           throw new Error(`Native List requested an item outside its snapshot: ${itemId}`)
         }
+        const start = __DEV__ ? performance.now() : 0
         renderer.flushSync(() => {
           const existing = slots.get(cellId)
           if (existing === undefined) {
@@ -158,6 +160,19 @@ function ListInstance<Types>(props: ListProps<Types>) {
           }
           setRevision((revision) => revision + 1)
         })
+        if (__DEV__ && warnedTypes !== undefined) {
+          const elapsed = performance.now() - start
+          const type = entry.item.type
+          if (elapsed > 1000 / 120 && !warnedTypes.has(type)) {
+            warnedTypes.add(type)
+            const duration = elapsed.toFixed(1)
+            console.warn(
+              `[List] Binding row type "${type}" at index ${index} took ${duration} ms on the UI thread. ` +
+              'A frame at 120 Hz is 8.3 ms. Profile the row render and commit in a Release build, ' +
+              'and move repeated work out of the row render.',
+            )
+          }
+        }
       }, () => {
         if (connected === false) {
           return
