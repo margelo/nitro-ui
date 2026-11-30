@@ -41,6 +41,22 @@ declare global {
     error(...data: unknown[]): void
   }
 
+  /** Native UTF-8 and UTF-16 decoder provided by Hermes. Pass `{ stream: true }` while decoding chunks. */
+  class TextDecoder {
+    constructor(label?: string, options?: { fatal?: boolean; ignoreBOM?: boolean })
+    readonly encoding: 'utf-8' | 'utf-16le' | 'utf-16be'
+    readonly fatal: boolean
+    readonly ignoreBOM: boolean
+    decode(input?: ArrayBuffer | ArrayBufferView, options?: { stream?: boolean }): string
+  }
+
+  /** Native UTF-8 encoder provided by Hermes. */
+  class TextEncoder {
+    readonly encoding: 'utf-8'
+    encode(input?: string): Uint8Array<ArrayBuffer>
+    encodeInto(source: string, destination: Uint8Array): { read: number; written: number }
+  }
+
   /** Schedules a callback on the Hermes job queue. */
   var queueMicrotask: (callback: () => void) => void
 

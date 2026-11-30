@@ -16,7 +16,11 @@ final class ResponseBodyDelegate: NetworkingTaskDelegate, URLSessionDataDelegate
     var buffered = false
     var streaming = false
     var chunkReader: ChunkReader?
+    var suspended: URLSessionDataTask?
   }
+
+  /// Streaming suspends the task once this much is waiting for JavaScript.
+  private static let streamBufferLimit = 1024 * 1024
 
   // Callbacks run on the session's delegate queue. Readers meet them under this lock.
   private let state = OSAllocatedUnfairLock(initialState: State())
@@ -52,9 +56,12 @@ final class ResponseBodyDelegate: NetworkingTaskDelegate, URLSessionDataDelegate
   func readChunk(_ reply: @escaping ChunkReader) {
     let result = state.withLock { state -> Result<Data?, Error>? in
       if state.buffered { return .failure(RuntimeError("The response body has already been read.")) }
+      if !state.streaming, case .success = state.result { state.result = .success(Data()) }
       state.streaming = true
       if state.chunkReader != nil { return .failure(RuntimeError("The response body is already being read.")) }
       if !state.body.isEmpty {
+        state.suspended?.resume()
+        state.suspended = nil
         defer { state.body = Data() }
         return .success(state.body)
       }
@@ -67,6 +74,10 @@ final class ResponseBodyDelegate: NetworkingTaskDelegate, URLSessionDataDelegate
       }
     }
     if let result { reply(result) }
+  }
+
+  var isStreaming: Bool {
+    state.withLock { $0.streaming }
   }
 
   func urlSession(
@@ -89,6 +100,11 @@ final class ResponseBodyDelegate: NetworkingTaskDelegate, URLSessionDataDelegate
     let reader = state.withLock { state in
       guard let reader = state.chunkReader else {
         state.body.append(data)
+        if state.streaming && state.suspended == nil && state.body.count >= Self.streamBufferLimit {
+          // Suspends under the lock so a concurrent readChunk cannot resume it first.
+          dataTask.suspend()
+          state.suspended = dataTask
+        }
         return nil as ChunkReader?
       }
       state.chunkReader = nil
@@ -105,6 +121,7 @@ final class ResponseBodyDelegate: NetworkingTaskDelegate, URLSessionDataDelegate
       state.head = nil
       state.readers = []
       state.chunkReader = nil
+      state.suspended = nil
       state.result = result
       return finished
     }

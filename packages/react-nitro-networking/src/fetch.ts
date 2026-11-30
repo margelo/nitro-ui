@@ -28,15 +28,21 @@ function requestOptions(init: FetchOptions): RequestOptions {
   return options
 }
 
+interface SharedBody {
+  /** Clones share one native body, so they read it whole instead of streaming it. */
+  cloned: boolean
+}
+
 export class FetchResponse {
   private responseHeaders?: Headers
   private stream?: ReadableStream<Uint8Array>
-  private used = false
+  private consumed?: 'bulk' | 'stream'
 
   constructor(
     private readonly response: NativeResponse,
     private readonly hasBody: boolean,
     private readonly cancellation?: FetchCancellationGroup,
+    private readonly shared: SharedBody = {cloned: false},
   ) {}
 
   get headers(): Headers {
@@ -49,7 +55,7 @@ export class FetchResponse {
   get url() { return this.response.url }
   get redirected() { return this.response.redirected }
   get type() { return this.response.type }
-  get bodyUsed() { return this.used }
+  get bodyUsed() { return this.consumed !== undefined }
 
   /** Streams the body in the chunks it arrives in. Reading it consumes the body. */
   get body(): ReadableStream<Uint8Array> | null {
@@ -59,8 +65,9 @@ export class FetchResponse {
   }
 
   clone(): FetchResponse {
-    if (this.used || this.stream?.locked) throw new TypeError('Response body has already been consumed.')
-    return new FetchResponse(this.response, this.hasBody, this.cancellation)
+    if (this.consumed !== undefined || this.stream?.locked) throw new TypeError('Response body has already been consumed.')
+    this.shared.cloned = true
+    return new FetchResponse(this.response, this.hasBody, this.cancellation, this.shared)
   }
 
   arrayBuffer() {
@@ -76,23 +83,43 @@ export class FetchResponse {
   }
 
   private createStream(): ReadableStream<Uint8Array> {
+    let removeAbortListener: (() => void) | undefined
+    const observe = <T>(operation: Promise<T>) => this.cancellation ? this.cancellation.observe(operation) : operation
     return new ReadableStream<Uint8Array>({
-      pull: async (controller) => {
-        this.used = true
-        this.cancellation?.throwIfAborted()
-        const read = this.response.readBodyChunk()
-        const chunk = await (this.cancellation ? this.cancellation.observe(read) : read)
-        if (chunk === undefined) controller.close()
-        else controller.enqueue(new Uint8Array(chunk))
+      start: (controller) => {
+        removeAbortListener = this.cancellation?.onAbort((reason) => controller.error(reason))
       },
-      cancel: () => this.response.cancelBody(),
+      pull: async (controller) => {
+        if (this.consumed === 'bulk') throw new TypeError('Response body has already been consumed.')
+        this.consumed = 'stream'
+        this.cancellation?.throwIfAborted()
+        let chunk: ArrayBuffer | undefined
+        if (this.shared.cloned) {
+          const whole = await observe(this.response.arrayBuffer())
+          if (whole.byteLength > 0) controller.enqueue(new Uint8Array(whole))
+        } else {
+          chunk = await observe(this.response.readBodyChunk())
+        }
+        if (chunk === undefined) {
+          removeAbortListener?.()
+          controller.close()
+        } else {
+          controller.enqueue(new Uint8Array(chunk))
+        }
+      },
+      cancel: () => {
+        removeAbortListener?.()
+        if (this.consumed === 'bulk') return
+        this.consumed = 'stream'
+        if (!this.shared.cloned) this.response.cancelBody()
+      },
     }, {highWaterMark: 0})
   }
 
   private read<T>(readBody: () => Promise<T>): Promise<T> {
     try {
-      if (this.used || this.stream?.locked) throw new TypeError('Response body has already been consumed.')
-      this.used = this.hasBody
+      if (this.consumed !== undefined || this.stream?.locked) throw new TypeError('Response body has already been consumed.')
+      if (this.hasBody) this.consumed = 'bulk'
       this.cancellation?.throwIfAborted()
       const body = readBody()
       return this.cancellation ? this.cancellation.observe(body) : body

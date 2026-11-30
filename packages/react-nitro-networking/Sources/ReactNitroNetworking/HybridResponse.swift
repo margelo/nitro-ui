@@ -67,7 +67,7 @@ final class HybridResponse: HybridResponseSpec {
   private let bodyTask = OSAllocatedUnfairLock<Task<Data, Error>?>(initialState: nil)
 
   var bodyUsed: Bool {
-    bodyTask.withLock { $0 != nil }
+    bodyTask.withLock { $0 != nil } || body.isStreaming
   }
 
   private func makeBodyTask() -> Task<Data, Error> {

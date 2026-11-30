@@ -13,7 +13,8 @@ internal class ResponseBytes private constructor(
   private var buffer = ByteBuffer.allocateDirect(capacity)
   private val scratch by lazy { ByteBuffer.allocateDirect(SCRATCH_SIZE) }
 
-  val isEmpty get() = buffer.position() == 0
+  val size get() = buffer.position()
+  val isEmpty get() = size == 0
 
   // Streamed bytes are taken while Cronet reads, so Cronet only writes into the scratch buffer.
   fun readTarget(): ByteBuffer = if (!streaming && buffer.hasRemaining()) buffer else scratch
@@ -39,9 +40,17 @@ internal class ResponseBytes private constructor(
 
   fun finish(): ByteBuffer = trimmed().asReadOnlyBuffer()
 
-  /** Hands out the bytes read so far and starts an empty buffer. */
+  /** Hands out the bytes read so far, sized exactly, and starts an empty buffer. */
   fun take(): ByteBuffer {
+    val size = buffer.position()
     buffer.flip()
+    if (buffer.capacity() - size > size / 2) {
+      val chunk = ByteBuffer.allocateDirect(size)
+      chunk.put(buffer)
+      chunk.flip()
+      buffer.clear()
+      return chunk
+    }
     val chunk = buffer.slice()
     buffer = ByteBuffer.allocateDirect(SCRATCH_SIZE)
     return chunk
