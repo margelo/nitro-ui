@@ -14,6 +14,9 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
     get() = nativeState.view.isHorizontalScrollBarEnabled
     set(value) { nativeState.view.isHorizontalScrollBarEnabled = value }
 
+  // Android does not add system insets to a scroll view's content.
+  override var contentInsetAdjustmentBehavior = ContentInsetAdjustmentBehavior.AUTOMATIC
+
   override fun appendChild(child: HybridViewSpec) {
     require(child is HybridScrollViewContent) { "ScrollView only accepts ScrollViewContent." }
     nativeState.appendChild(child)

@@ -3,6 +3,15 @@ import type { View } from './View.nitro'
 
 export * from '#nitro/ScrollView'
 
+/**
+ * How iOS adds safe-area insets to the scrollable area, matching `UIScrollView.ContentInsetAdjustmentBehavior`.
+ * - `automatic`: Like `scrollableAxes`, but also adjusts the top and bottom inside a navigation controller.
+ * - `scrollableAxes`: Adjusts the edges of axes that scroll.
+ * - `never`: Never adjusts the insets.
+ * - `always`: Always includes the safe-area insets.
+ */
+export type ContentInsetAdjustmentBehavior = 'automatic' | 'scrollableAxes' | 'never' | 'always'
+
 @Android({
   language: 'kotlin',
   implementation: { className: 'HybridScrollView' },
@@ -21,4 +30,7 @@ export declare class ScrollView extends View {
 
   /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
   showsHorizontalScrollIndicator: boolean
+
+  /** How iOS adds safe-area insets to the scrollable area. Defaults to `automatic`. Android ignores it. */
+  contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior
 }

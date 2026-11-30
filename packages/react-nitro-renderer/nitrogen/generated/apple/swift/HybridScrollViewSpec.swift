@@ -15,6 +15,7 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
   // Properties
   var showsVerticalScrollIndicator: Bool { get set }
   var showsHorizontalScrollIndicator: Bool { get set }
+  var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior { get set }
 
   // Methods
 

@@ -28,4 +28,15 @@ final class HybridScrollView: HybridScrollViewSpec {
     get { view.showsHorizontalScrollIndicator }
     set { view.showsHorizontalScrollIndicator = newValue }
   }
+
+  var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior = .automatic {
+    didSet {
+      switch contentInsetAdjustmentBehavior {
+      case .automatic: view.contentInsetAdjustmentBehavior = .automatic
+      case .scrollableaxes: view.contentInsetAdjustmentBehavior = .scrollableAxes
+      case .never: view.contentInsetAdjustmentBehavior = .never
+      case .always: view.contentInsetAdjustmentBehavior = .always
+      }
+    }
+  }
 }

@@ -43,4 +43,18 @@ Both scroll indicators show by default. Set `showsVerticalScrollIndicator` or `s
 </ScrollView>
 ```
 
+## Pad for the safe area yourself
+
+On iOS the scroll view adds safe-area insets to its scrollable area, like `UIScrollView`'s `automatic` behavior. Inside a navigation stack this includes the space under the navigation bar. If the content already pads for the safe area, set `contentInsetAdjustmentBehavior` to `never` so the space is not added twice. Android ignores the prop.
+
+```tsx
+const insets = useSafeAreaInsets()
+
+<ScrollView layout={{ flex: 1 }} contentInsetAdjustmentBehavior="never">
+  <ScrollViewContent layout={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
+    {children}
+  </ScrollViewContent>
+</ScrollView>
+```
+
 Use this layout for an article, form, or short collection where you want every child in the view tree. For a long feed, give `List` its own bounded viewport so its native host can recycle rows. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)

@@ -25,8 +25,8 @@ export function ColorsScreen() {
   const insets = useSafeAreaInsets()
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
-      <ScrollViewContent layout={{ padding: 20, paddingBottom: insets.bottom + 20 }}>
+    <ScrollView layout={{ flex: 1 }} contentInsetAdjustmentBehavior="never">
+      <ScrollViewContent layout={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: insets.bottom + 20 }}>
         <Text fontSize={13} color="gray">Colors accept 0xRRGGBBAA numbers or CSS color strings.</Text>
         {solidColors.map(({ label, color }) => (
           <Swatch key={label} label={`background: ${label}`}>

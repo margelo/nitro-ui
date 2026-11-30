@@ -122,6 +122,8 @@ namespace ReactNitroRenderer { class HybridScreenSpec_cxx; }
 namespace ReactNitroRenderer { class Size; }
 // Forward declaration of `HybridScrollViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScrollViewSpec_cxx; }
+// Forward declaration of `ContentInsetAdjustmentBehavior` to properly resolve imports.
+namespace ReactNitroRenderer { class ContentInsetAdjustmentBehavior; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `TextRange` to properly resolve imports.

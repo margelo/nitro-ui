@@ -8,6 +8,7 @@
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -25,6 +26,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridScrollViewSpec::getShowsVerticalScrollIndicator, &JHybridScrollViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridScrollViewSpec::getShowsHorizontalScrollIndicator, &JHybridScrollViewSpec::setShowsHorizontalScrollIndicator);
+      clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &JHybridScrollViewSpec::getContentInsetAdjustmentBehavior, &JHybridScrollViewSpec::setContentInsetAdjustmentBehavior);
       clazz.registerHybridConstructor(&JHybridScrollViewSpec::constructor);
     });
     return hybridClass;
@@ -81,6 +83,15 @@ namespace margelo::nitro::renderer {
   void JHybridScrollViewSpec::setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showsHorizontalScrollIndicator */)>("setShowsHorizontalScrollIndicator");
     __method(_javaPart, CxxPart::getClass(), showsHorizontalScrollIndicator);
+  }
+  jni::local_ref<JContentInsetAdjustmentBehavior> JHybridScrollViewSpec::getContentInsetAdjustmentBehavior() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JContentInsetAdjustmentBehavior>()>("getContentInsetAdjustmentBehavior");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JContentInsetAdjustmentBehavior> /* contentInsetAdjustmentBehavior */)>("setContentInsetAdjustmentBehavior");
+    __method(_javaPart, CxxPart::getClass(), contentInsetAdjustmentBehavior);
   }
 
   // Methods

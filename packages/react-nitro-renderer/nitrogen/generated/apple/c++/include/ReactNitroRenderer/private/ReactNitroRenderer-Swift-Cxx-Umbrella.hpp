@@ -97,6 +97,7 @@
 #include <ReactNitroRenderer/private/HybridScreenSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/Size-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/ContentInsetAdjustmentBehavior-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridScrollViewContentSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/TextRange-Swift.hpp>
 #include <ReactNitroRenderer/private/TextInputEdit-Swift.hpp>

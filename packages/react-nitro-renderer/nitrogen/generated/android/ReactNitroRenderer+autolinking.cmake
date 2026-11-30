@@ -31,6 +31,7 @@ target_sources(ReactNitroRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColor.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColorSchemeName.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JColorSchemeOverride.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JContentInsetAdjustmentBehavior.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCorner.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCornerCurve.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDropShadowOptions.cpp"

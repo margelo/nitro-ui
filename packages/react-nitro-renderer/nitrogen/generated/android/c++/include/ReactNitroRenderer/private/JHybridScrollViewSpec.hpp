@@ -14,6 +14,7 @@
 #include <ReactNitroRenderer/private/JHybridScrollViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <ReactNitroRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <ReactNitroRenderer/private/JHybridScrollViewSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -69,6 +70,8 @@ namespace margelo::nitro::renderer {
     void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
     jboolean getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator);
+    jni::local_ref<JContentInsetAdjustmentBehavior> getContentInsetAdjustmentBehavior();
+    void setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior);
 
   public:
     // Methods

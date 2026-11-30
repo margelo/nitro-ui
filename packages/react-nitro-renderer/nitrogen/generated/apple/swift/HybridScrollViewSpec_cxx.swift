@@ -151,6 +151,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.showsHorizontalScrollIndicator = showsHorizontalScrollIndicator
   }
 
+  public final func getContentInsetAdjustmentBehavior() -> ContentInsetAdjustmentBehavior {
+    let value = __implementation.contentInsetAdjustmentBehavior
+    return value
+  }
+
+  public final func setContentInsetAdjustmentBehavior(contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior) -> Void {
+    __implementation.contentInsetAdjustmentBehavior = contentInsetAdjustmentBehavior
+  }
+
   // Methods
 
   // Constructor

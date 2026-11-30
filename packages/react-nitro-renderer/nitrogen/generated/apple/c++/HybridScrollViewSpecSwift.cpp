@@ -34,6 +34,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setShowsHorizontalScrollIndicator(showsHorizontalScrollIndicator);
   }
 
+  ::ReactNitroRenderer::ContentInsetAdjustmentBehavior HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior() {
+    return _swiftPart.getContentInsetAdjustmentBehavior();
+  }
+
+  void HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior(::ReactNitroRenderer::ContentInsetAdjustmentBehavior contentInsetAdjustmentBehavior) {
+    return _swiftPart.setContentInsetAdjustmentBehavior(contentInsetAdjustmentBehavior);
+  }
+
   // Methods
 
   // Constructor
@@ -50,6 +58,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridScrollViewSpecSwift::getShowsVerticalScrollIndicator, &HybridScrollViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridScrollViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridScrollViewSpecSwift::setShowsHorizontalScrollIndicator);
+      clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });
     return hybridClass;

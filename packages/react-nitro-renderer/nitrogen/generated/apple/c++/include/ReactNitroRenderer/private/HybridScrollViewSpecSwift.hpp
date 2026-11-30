@@ -60,6 +60,8 @@ namespace margelo::nitro::renderer {
     void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
     bool getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
+    ::ReactNitroRenderer::ContentInsetAdjustmentBehavior getContentInsetAdjustmentBehavior();
+    void setContentInsetAdjustmentBehavior(::ReactNitroRenderer::ContentInsetAdjustmentBehavior contentInsetAdjustmentBehavior);
     // Methods
     // Constructor
     static ::ReactNitroRenderer::HybridScrollViewSpec_cxx constructor();
