@@ -69,6 +69,8 @@ namespace margelo::nitro::networking {
     Promise<ArrayBuffer> arrayBuffer();
     Promise<NitroModules::AnyJSON> json();
     Promise<swift::String> text();
+    Promise<::ReactNitroNetworking::SwiftContainer_swift__Optional_ArrayBuffer_> readBodyChunk();
+    void cancelBody();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

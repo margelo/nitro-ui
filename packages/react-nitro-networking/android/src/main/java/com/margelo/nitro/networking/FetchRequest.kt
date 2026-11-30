@@ -34,6 +34,11 @@ internal class FetchRequest(
   private val reading = AtomicBoolean(false)
   private val metadata = CompletableDeferred<UrlResponseInfo>()
   private val body = CompletableDeferred<ByteBuffer>()
+  private val lock = Any()
+  private var chunkReader: ((Result<ByteBuffer?>) -> Unit)? = null
+  private var streamEnd: Result<ByteBuffer?>? = null
+  @Volatile private var responseInfo: UrlResponseInfo? = null
+  @Volatile private var streaming = false
   @Volatile private var request: UrlRequest? = null
   @Volatile private var bytes: ResponseBytes? = null
 
@@ -155,6 +160,7 @@ internal class FetchRequest(
 
   override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
     authorizedRequest = null
+    responseInfo = info
     metadata.complete(info)
     handler.post {
       if (generation != RuntimeResources.generation || terminal.get()) return@post
@@ -177,30 +183,61 @@ internal class FetchRequest(
   }
 
   suspend fun readBody(): ByteBuffer {
-    val info = metadata.await()
-    if (reading.compareAndSet(false, true) && !terminal.get()) {
-      try {
-        val storage = ResponseBytes.forResponse(info)
-        bytes = storage
-        val target = storage.readTarget()
-        val native = checkNotNull(request)
-        native.read(target)
-      } catch (error: Throwable) {
-        fail(error)
-        request?.cancel()
-      }
-    }
+    startReading(metadata.await(), streaming = false)
+    check(!streaming) { "The response body is being streamed." }
     val cached = body.await()
     return cached.asReadOnlyBuffer()
+  }
+
+  /** Replies with the bytes received since the previous call, or null once the body ends. Streamed bytes are not retained. */
+  fun readChunk(reply: (Result<ByteBuffer?>) -> Unit) {
+    startReading(checkNotNull(responseInfo), streaming = true)
+    check(streaming) { "The response body has already been read." }
+    val result = synchronized(lock) {
+      val storage = bytes
+      when {
+        storage != null && !storage.isEmpty -> Result.success(storage.take())
+        streamEnd != null -> streamEnd
+        chunkReader != null -> Result.failure(IllegalStateException("The response body is already being read."))
+        else -> {
+          chunkReader = reply
+          null
+        }
+      }
+    }
+    if (result != null) reply(result)
+  }
+
+  private fun startReading(info: UrlResponseInfo, streaming: Boolean) {
+    if (!reading.compareAndSet(false, true)) return
+    this.streaming = streaming
+    if (terminal.get()) return
+    try {
+      val storage = ResponseBytes.forResponse(info, streaming)
+      bytes = storage
+      checkNotNull(request).read(storage.readTarget())
+    } catch (error: Throwable) {
+      fail(error)
+      request?.cancel()
+    }
   }
 
   override fun onReadCompleted(request: UrlRequest, info: UrlResponseInfo, byteBuffer: ByteBuffer) {
     if (terminal.get()) return
     try {
       val storage = checkNotNull(bytes)
-      storage.didRead(byteBuffer)
-      val target = storage.readTarget()
-      request.read(target)
+      var chunk: ByteBuffer? = null
+      val reader = synchronized(lock) {
+        storage.didRead(byteBuffer)
+        val reader = chunkReader
+        if (reader != null && !storage.isEmpty) {
+          chunkReader = null
+          chunk = storage.take()
+        }
+        reader.takeIf { chunk != null }
+      }
+      reader?.invoke(Result.success(chunk))
+      request.read(storage.readTarget())
     } catch (error: Throwable) {
       fail(error)
       request.cancel()
@@ -211,13 +248,22 @@ internal class FetchRequest(
     if (!terminal.compareAndSet(false, true)) return
     try {
       val storage = checkNotNull(bytes)
-      val buffer = storage.finish()
-      body.complete(buffer)
+      body.complete(if (streaming) EMPTY_BODY else storage.finish())
     } catch (error: Throwable) {
       body.completeExceptionally(error)
     }
-    bytes = null
+    if (!streaming) bytes = null
+    // A waiting reader means everything received was already handed out.
+    endStream(Result.success(null))
     handler.post { unregister() }
+  }
+
+  private fun endStream(end: Result<ByteBuffer?>) {
+    val reader = synchronized(lock) {
+      streamEnd = end
+      chunkReader.also { chunkReader = null }
+    }
+    reader?.invoke(end)
   }
 
   override fun onFailed(request: UrlRequest, info: UrlResponseInfo?, error: CronetException) =
@@ -235,6 +281,7 @@ internal class FetchRequest(
   private fun reject(error: Throwable) {
     metadata.completeExceptionally(error)
     body.completeExceptionally(error)
+    endStream(Result.failure(error))
     handler.post {
       unregister()
       val promise = result
@@ -255,6 +302,8 @@ internal class FetchRequest(
     request?.cancel()
   }
 }
+
+private val EMPTY_BODY: ByteBuffer = ByteBuffer.allocateDirect(0)
 
 private data class RequestData(
   val method: RequestMethod,

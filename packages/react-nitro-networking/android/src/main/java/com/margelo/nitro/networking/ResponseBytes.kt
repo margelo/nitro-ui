@@ -5,11 +5,18 @@ import java.nio.ByteBuffer
 import org.chromium.net.UrlResponseInfo
 
 /** Cronet reads into the final buffer while it has room, without an intermediate copy. */
-internal class ResponseBytes private constructor(capacity: Int, private val declared: Long) {
+internal class ResponseBytes private constructor(
+  capacity: Int,
+  private val declared: Long,
+  private val streaming: Boolean = false,
+) {
   private var buffer = ByteBuffer.allocateDirect(capacity)
-  private val scratch by lazy { ByteBuffer.allocateDirect(64 * 1024) }
+  private val scratch by lazy { ByteBuffer.allocateDirect(SCRATCH_SIZE) }
 
-  fun readTarget(): ByteBuffer = if (buffer.hasRemaining()) buffer else scratch
+  val isEmpty get() = buffer.position() == 0
+
+  // Streamed bytes are taken while Cronet reads, so Cronet only writes into the scratch buffer.
+  fun readTarget(): ByteBuffer = if (!streaming && buffer.hasRemaining()) buffer else scratch
 
   fun didRead(target: ByteBuffer) {
     if (target === buffer) return
@@ -30,23 +37,35 @@ internal class ResponseBytes private constructor(capacity: Int, private val decl
     target.clear()
   }
 
-  fun finish(): ByteBuffer {
+  fun finish(): ByteBuffer = trimmed().asReadOnlyBuffer()
+
+  /** Hands out the bytes read so far and starts an empty buffer. */
+  fun take(): ByteBuffer {
+    buffer.flip()
+    val chunk = buffer.slice()
+    buffer = ByteBuffer.allocateDirect(SCRATCH_SIZE)
+    return chunk
+  }
+
+  private fun trimmed(): ByteBuffer {
     val size = buffer.position()
     buffer.flip()
     if (buffer.capacity() - size > size / 2) {
       val trimmed = ByteBuffer.allocateDirect(size)
       trimmed.put(buffer)
       trimmed.flip()
-      return trimmed.asReadOnlyBuffer()
+      return trimmed
     }
-    return buffer.asReadOnlyBuffer()
+    return buffer
   }
 
   companion object {
     private const val MAX_SIZE = Int.MAX_VALUE - 8
     private const val MAX_PRESIZE = 32L * 1024 * 1024
+    private const val SCRATCH_SIZE = 64 * 1024
 
-    fun forResponse(info: UrlResponseInfo): ResponseBytes {
+    fun forResponse(info: UrlResponseInfo, streaming: Boolean): ResponseBytes {
+      if (streaming) return ResponseBytes(SCRATCH_SIZE, -1, streaming = true)
       val status = info.httpStatusCode
       if (status == 204 || status == 205 || status == 304) return ResponseBytes(0, 0)
       var declared = -1L
@@ -67,7 +86,7 @@ internal class ResponseBytes private constructor(capacity: Int, private val decl
         val capacity = declared.toInt()
         return ResponseBytes(capacity, declared)
       }
-      return ResponseBytes(64 * 1024, declared)
+      return ResponseBytes(SCRATCH_SIZE, declared)
     }
   }
 }

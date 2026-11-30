@@ -116,6 +116,22 @@ final class HybridResponse: HybridResponseSpec {
     }
   }
   
+  func readBodyChunk() -> any Promise<ArrayBuffer?> {
+    let promise: any Promise<ArrayBuffer?> = .pending()
+    body.readChunk { result in
+      do {
+        promise.resolve(result: try result.get().map { try ArrayBuffer.copy(data: $0) })
+      } catch {
+        promise.reject(error: error)
+      }
+    }
+    return promise
+  }
+
+  func cancelBody() {
+    task.cancel()
+  }
+
   func text() -> any Promise<String> {
     return .async {
       let data = try await self.data

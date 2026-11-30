@@ -1,6 +1,7 @@
 import {Networking, RequestMethod, type RequestBody, type RequestOptions, type Response as NativeResponse} from './index'
 import {abortReason, fetchCancellation, type FetchAbortSignal, type FetchCancellationGroup} from './AbortController'
 import {Headers, requestHeaderFields, type HeadersInit} from './Headers'
+import {ReadableStream} from 'web-streams-polyfill'
 
 type FetchMethod = NonNullable<RequestOptions['method']> | keyof typeof RequestMethod | Lowercase<keyof typeof RequestMethod>
 
@@ -29,6 +30,7 @@ function requestOptions(init: FetchOptions): RequestOptions {
 
 export class FetchResponse {
   private responseHeaders?: Headers
+  private stream?: ReadableStream<Uint8Array>
   private used = false
 
   constructor(
@@ -49,8 +51,15 @@ export class FetchResponse {
   get type() { return this.response.type }
   get bodyUsed() { return this.used }
 
+  /** Streams the body in the chunks it arrives in. Reading it consumes the body. */
+  get body(): ReadableStream<Uint8Array> | null {
+    if (!this.hasBody) return null
+    if (this.stream === undefined) this.stream = this.createStream()
+    return this.stream
+  }
+
   clone(): FetchResponse {
-    if (this.used) throw new TypeError('Response body has already been consumed.')
+    if (this.used || this.stream?.locked) throw new TypeError('Response body has already been consumed.')
     return new FetchResponse(this.response, this.hasBody, this.cancellation)
   }
 
@@ -66,9 +75,23 @@ export class FetchResponse {
     return this.read(() => this.response.json())
   }
 
+  private createStream(): ReadableStream<Uint8Array> {
+    return new ReadableStream<Uint8Array>({
+      pull: async (controller) => {
+        this.used = true
+        this.cancellation?.throwIfAborted()
+        const read = this.response.readBodyChunk()
+        const chunk = await (this.cancellation ? this.cancellation.observe(read) : read)
+        if (chunk === undefined) controller.close()
+        else controller.enqueue(new Uint8Array(chunk))
+      },
+      cancel: () => this.response.cancelBody(),
+    }, {highWaterMark: 0})
+  }
+
   private read<T>(readBody: () => Promise<T>): Promise<T> {
     try {
-      if (this.used) throw new TypeError('Response body has already been consumed.')
+      if (this.used || this.stream?.locked) throw new TypeError('Response body has already been consumed.')
       this.used = this.hasBody
       this.cancellation?.throwIfAborted()
       const body = readBody()

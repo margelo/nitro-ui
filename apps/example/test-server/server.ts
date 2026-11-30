@@ -88,6 +88,23 @@ function textBody(url: URL) {
   return new Response(body, { headers: headers })
 }
 
+// Sends `count` lines of `size` bytes, `interval` milliseconds apart.
+function drip(request: Request, url: URL) {
+  const count = Number.parseInt(url.searchParams.get('count') ?? '5', 10)
+  const interval = Number.parseInt(url.searchParams.get('interval') ?? '100', 10)
+  const size = Math.max(1, Number.parseInt(url.searchParams.get('size') ?? '16', 10))
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      for (let index = 0; index < count && !request.signal.aborted; index++) {
+        if (index > 0) await Bun.sleep(interval)
+        controller.enqueue(Buffer.from(`${String(index).padStart(size - 1, '0')}\n`))
+      }
+      controller.close()
+    },
+  })
+  return new Response(stream, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } })
+}
+
 function delayed(request: Request, url: URL, seconds: number) {
   return new Promise<Response>((resolve) => {
     const timer = setTimeout(() => resolve(Response.json(baseInfo(request, url))), seconds * 1000)
@@ -130,6 +147,7 @@ const server = Bun.serve<SocketData>({
       return new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
     }
     if (path === '/text') return textBody(url)
+    if (path === '/drip') return drip(request, url)
     if (path === '/not-modified') return new Response(null, { status: 304, headers: { 'Content-Length': '1000000' } })
     if (first === 'delay') return delayed(request, url, Math.min(60, Math.max(0, Number.parseInt(second ?? '0', 10) || 0)))
     return new Response('Not found', { status: 404 })

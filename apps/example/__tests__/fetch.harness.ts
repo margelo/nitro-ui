@@ -3,8 +3,8 @@
 // See THIRD_PARTY_LICENSES.md.
 //
 // Left out because react-nitro-networking does not have these features: prefetching, worklets,
-// streaming bodies, XMLHttpRequest, the HTTP cache, redirect and timeout options, request
-// priorities, FormData bodies, and the raw NitroFetch client.
+// XMLHttpRequest, the HTTP cache, redirect and timeout options, request priorities, FormData
+// bodies, and the raw NitroFetch client. Streaming bodies are covered in streaming.harness.ts.
 import { describe, expect, it } from 'react-nitro-harness'
 import { BASE, rejectionOf } from './testServer'
 

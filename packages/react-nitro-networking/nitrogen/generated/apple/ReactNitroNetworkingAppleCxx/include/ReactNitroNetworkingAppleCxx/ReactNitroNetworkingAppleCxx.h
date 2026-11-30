@@ -38,6 +38,8 @@ namespace ReactNitroNetworking { class ResponseHeader; }
 // Forward declaration of `ResponseType` to properly resolve imports.
 namespace ReactNitroNetworking { class ResponseType; }
 namespace NitroModules { class AnyJSON; }
+// Forward declaration of `SwiftContainer_swift__Optional_ArrayBuffer_` to properly resolve imports.
+namespace ReactNitroNetworking { class SwiftContainer_swift__Optional_ArrayBuffer_; }
 // Forward declaration of `HybridWebSocketSpec_cxx` to properly resolve imports.
 namespace ReactNitroNetworking { class HybridWebSocketSpec_cxx; }
 #include <NitroModules/Callback.hpp>
@@ -100,6 +102,12 @@ namespace margelo::nitro::networking::swift_bridge {
   void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value);
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_ = Promise<::ReactNitroNetworking::SwiftContainer_swift__Optional_ArrayBuffer_>;
+  Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_ create_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_();
+  void reject_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::exception_ptr error);
+  void listenRejected_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, const void* NON_NULL value);
+  void listen_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const void* NON_NULL)> listener);
   using std__shared_ptr_margelo__nitro__networking__HybridWebSocketSpec_ = std::shared_ptr<margelo::nitro::networking::HybridWebSocketSpecSwift>;
   using std__weak_ptr_margelo__nitro__networking__HybridWebSocketSpec_ = std::weak_ptr<margelo::nitro::networking::HybridWebSocketSpecSwift>;
   inline std__weak_ptr_margelo__nitro__networking__HybridWebSocketSpec_ weakify_std__shared_ptr_margelo__nitro__networking__HybridWebSocketSpec_(const std__shared_ptr_margelo__nitro__networking__HybridWebSocketSpec_& value) {

@@ -71,6 +71,22 @@ const response = fetch('https://example.com', { signal: controller.signal })
 controller.abort()
 ```
 
+### Streaming
+
+`response.body` is a `ReadableStream` of `Uint8Array` chunks. Each read resolves with every byte received since the previous read, so chunks arrive while the response is still downloading. Use it for server-sent events, token streams, and large downloads.
+
+```ts
+const response = await fetch('https://example.com/events')
+const reader = response.body.getReader()
+while (true) {
+  const { done, value } = await reader.read()
+  if (done) break
+  console.log(value.byteLength)
+}
+```
+
+Streaming uses the same native request as `text()`, `json()`, and `arrayBuffer()`. The first body method decides how the body is read: streamed chunks are not retained, so the other body methods reject after streaming starts, and the stream errors after one of them was called. Cancelling the reader or aborting the signal cancels the native request. Without a `fetch` wrapper, call `readBodyChunk()` on a `Networking.fetch` response until it resolves `undefined`.
+
 ## WebSockets
 
 `new WebSocket(url)` starts connecting immediately. Each socket supports text and

@@ -31,6 +31,8 @@
 #include <NitroModules/JAnyJSON.hpp>
 #include <NitroModules/JNIConverter+AnyJSON.hpp>
 #include <NitroModules/JSIConverter+JAnyJSON.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 
 namespace margelo::nitro::networking {
 
@@ -91,6 +93,8 @@ namespace margelo::nitro::networking {
     jni::local_ref<JTypedPromise<jni::local_ref<JArrayBuffer::JavaPart>>> arrayBuffer();
     jni::local_ref<JTypedPromise<jni::local_ref<JAnyJSON>>> json();
     jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> text();
+    jni::local_ref<JTypedPromise<jni::local_ref<JOptional<JArrayBuffer::JavaPart>>>> readBodyChunk();
+    void cancelBody();
 
   public:
     // Constructor and static members
