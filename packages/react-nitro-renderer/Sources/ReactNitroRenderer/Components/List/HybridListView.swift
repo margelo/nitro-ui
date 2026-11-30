@@ -6,13 +6,14 @@ final class HybridListView: HybridListViewSpec {
   typealias AllowedChildrenType = Never
 
   let view = NativeListView()
-  let yogaNode = YGNode()
+  let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
   private static let defaultEstimatedItemSize = 44.0
   private var estimatedItemSize = defaultEstimatedItemSize
   private var contentPadding = UIEdgeInsets.zero
+  private var onRefresh: (any Callback<(), Void>)?
   private var pendingUpdate: NativeListUpdate?
   private var pendingFrame: Frame?
   private var isApplyScheduled = false
@@ -41,6 +42,50 @@ final class HybridListView: HybridListViewSpec {
   func setAnchorItemId(id: String?, alignment: Double?) throws {
     let fraction = CGFloat(alignment ?? 0)
     view.collectionView.setAnchorItemId(id, alignment: fraction)
+  }
+
+  func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws {
+    let list = view.collectionView
+    guard list.isHorizontal == false else { return }
+    guard offset.isFinite else { throw RuntimeError("List refresh indicator offset must be finite.") }
+    self.onRefresh = onRefresh
+    let control: UIRefreshControl
+    if let current = list.refreshControl {
+      control = current
+    } else {
+      control = UIRefreshControl()
+      let pull = UIAction { [weak self] _ in
+        do {
+          try self?.onRefresh?.callSync(())
+        } catch {
+          UIErrorHandler.report(error)
+        }
+      }
+      control.addAction(pull, for: .valueChanged)
+      list.alwaysBounceVertical = true
+      list.refreshControl = control
+    }
+    control.bounds.origin.y = -offset
+    if let tint {
+      guard let rgba = UInt32(exactly: tint) else { throw RuntimeError("Invalid refresh indicator color.") }
+      control.tintColor = UIColor(rgba: rgba)
+    } else {
+      control.tintColor = nil
+    }
+    if refreshing && control.isRefreshing == false {
+      control.beginRefreshing()
+    } else if refreshing == false && control.isRefreshing {
+      control.endRefreshing()
+    }
+  }
+
+  func clearRefreshControl() throws {
+    onRefresh = nil
+    let list = view.collectionView
+    guard let control = list.refreshControl else { return }
+    control.endRefreshing()
+    list.refreshControl = nil
+    list.alwaysBounceVertical = false
   }
 
   func setEstimatedItemSize(size: Double?) throws {

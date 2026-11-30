@@ -32,7 +32,15 @@ abstract class HybridViewControllerSpec: HybridObject() {
   @get:Keep
   abstract val view: HybridViewSpec
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val keyboardInset: Double
+
   // Methods
+  @DoNotStrip
+  @Keep
+  abstract fun addOnKeyboardInsetChangedListener(listener: Callback<(inset: Double) -> Unit>): ListenerSubscription
+
   @DoNotStrip
   @Keep
   abstract fun addOnSafeAreaInsetsChangedListener(listener: Callback<(insets: EdgeInsets) -> Unit>): ListenerSubscription

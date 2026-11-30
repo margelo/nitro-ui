@@ -2,6 +2,7 @@ package com.margelo.nitro.renderer
 
 import android.view.KeyEvent
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.FragmentContainerView
 import com.margelo.nitro.core.Callback
@@ -13,6 +14,7 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
     private set
 
   private val nativeView = NitroViewGroup(AndroidHost.context)
+  private val keyboard = KeyboardInsets(nativeView)
   val rootState = ViewState(nativeView)
   override val view: HybridViewSpec = HybridView(rootState)
   private var lastSafeAreaInsets: EdgeInsets? = null
@@ -50,8 +52,10 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
         for (listener in current) listener.callAndForget(size)
       }
       emitSafeAreaInsets()
+      keyboard.onLayout()
     }
-    nativeView.setOnApplyWindowInsetsListener { _, insets ->
+    ViewCompat.setOnApplyWindowInsetsListener(nativeView) { _, insets ->
+      keyboard.onApply(insets)
       nativeView.requestLayout()
       insets
     }
@@ -84,6 +88,13 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
     fragment = NitroFragment()
     fragment.content = nativeView
     modalContainer = null
+  }
+
+  override val keyboardInset: Double
+    get() = keyboard.inset
+
+  override fun addOnKeyboardInsetChangedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
+    return keyboard.add(listener)
   }
 
   override fun addOnSizeChangedListener(listener: Callback<(Size) -> Unit>): ListenerSubscription {

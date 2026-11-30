@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs'
 import { appendFile, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { spawn } from 'bun'
-import { hermescPath, shermesPath } from 'react-nitro-hermes'
 import { bundle, type BundleOptions } from './bundle'
 import type { BundlePlatform } from './inlinePlatform'
 import { splitStaticFramework } from './staticFramework'
@@ -14,9 +13,10 @@ export function bundleRelease(entry: string, file: string, assetCatalog?: string
   return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform })
 }
 
-/** Emit matching application bytecode and a linkable native framework for an iOS Release build. */
-export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetCatalog: string) {
-  return buildRelease(entry, file, { mode: 'production', platform: 'ios', assetCatalog: assetCatalog }, frameworkSource)
+/** Emit application bytecode and its matching native framework for a Release build. */
+export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios') {
+  const assets = platform === 'ios' ? { assetCatalog: assetsDirectory } : { androidAssetsDirectory: assetsDirectory }
+  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform }, frameworkSource)
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
@@ -30,6 +30,7 @@ async function compile(compiler: string, flags: string[], directory: string) {
 }
 
 async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
+  const { hermescPath, shermesPath } = await import('react-nitro-hermes')
   const parent = dirname(file)
   await mkdir(parent, { recursive: true })
   const prefix = join(parent, '.bundle-')
@@ -46,13 +47,15 @@ async function buildRelease(entry: string, file: string, options: BundleOptions,
       await writeFile(framework, split.framework)
       await writeFile(source, split.app)
       await compile(shermesPath, ['-w', '-emit-c', '-exported-unit=nitro_framework', '-o', 'framework.c', 'framework.js'], directory)
-      await appendFile(unit, `
+      if (options.platform === 'ios') {
+        await appendFile(unit, `
 #include <ReactNitroRuntimeCxx/StaticFramework.h>
 
 __attribute__((constructor)) static void registerReactNitroFramework(void) {
   ReactNitroRegisterStaticFramework(sh_export_nitro_framework);
 }
 `)
+      }
     }
 
     await compile(hermescPath, ['-emit-binary', '-out', 'main.hbc', 'main.js'], directory)

@@ -30,6 +30,38 @@
         "language": "swift"
       }
     },
+    "NativeURL": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeURL",
+          "include": "<ReactNitroCore/HybridNativeURL.hpp>"
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeURL",
+          "include": "<ReactNitroCore/HybridNativeURL.hpp>"
+        },
+        "language": "c++"
+      }
+    },
+    "NativeURLSearchParams": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeURLSearchParams",
+          "include": "<ReactNitroCore/HybridNativeURLSearchParams.hpp>"
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeURLSearchParams",
+          "include": "<ReactNitroCore/HybridNativeURLSearchParams.hpp>"
+        },
+        "language": "c++"
+      }
+    },
     "Performance": {
       "android": {
         "implementation": {

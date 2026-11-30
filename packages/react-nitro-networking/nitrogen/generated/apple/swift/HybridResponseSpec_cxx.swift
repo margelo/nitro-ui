@@ -203,4 +203,23 @@ public final class HybridResponseSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public final func readBodyChunk(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.readBodyChunk()
+      __outResult.initializeMemory(as: margelo.nitro.networking.swift_bridge.Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func cancelBody() -> bridge.Result_void {
+    do {
+      try __implementation.cancelBody()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

@@ -14,11 +14,11 @@ class HybridNetworking : HybridNetworkingSpec() {
       CronetTransport.initialize(application)
     }
 
-    override fun fetch(url: String, options: RequestOptions?): Promise<HybridResponseSpec> {
+    override fun fetch(url: String, options: RequestOptions?, cancellation: HybridFetchCancellationSpec?): Promise<HybridResponseSpec> {
       val result = Promise<HybridResponseSpec>()
       try {
         val operation = FetchRequest(url, result, contentResolver)
-        operation.start(options)
+        operation.start(options, cancellation as HybridFetchCancellation?)
       } catch (error: Throwable) {
         result.reject(error)
       }

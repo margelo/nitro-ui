@@ -7,6 +7,8 @@ export * from '#nitro/Label'
 export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold'
 /** Line-limit truncation modes accepted by {@linkcode Label.ellipsizeMode}. */
 export type EllipsizeMode = 'tail' | 'clip'
+/** Horizontal alignment relative to the view's layout direction. */
+export type TextAlignment = 'start' | 'center' | 'end'
 
 @Android({
   language: 'kotlin',
@@ -36,6 +38,8 @@ export declare class Label extends View {
   font?: string
   /** Positive line spacing in the same units as fontSize. Undefined uses the font's metrics. */
   lineHeight?: number
+  /** Paragraph alignment inside the label. Undefined preserves native text alignment. */
+  textAlign?: TextAlignment
   /** Maximum number of lines. Zero allows unlimited lines. Defaults to zero. */
   numberOfLines: number
   /** Truncation at the line limit. Defaults to tail. */

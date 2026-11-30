@@ -7,8 +7,9 @@
   --ink: var(--color-fd-foreground);
   --paper: var(--color-fd-card);
   --edge: var(--color-fd-border);
-  --accent: #276b62;
-  --string: #935429;
+  /* The landing page's orange and brown, like the docs' code blocks. */
+  --accent: #d94a00;
+  --string: #9c5a1c;
   --gutter: 4.21cqw;
   --stage-height: max(350px, 50cqw);
   --phone-width: 31.05cqw;
@@ -30,8 +31,8 @@
 }
 
 :global(.dark) .stage {
-  --accent: #86cbbb;
-  --string: #e6b287;
+  --accent: #ff7a33;
+  --string: #e0b07a;
   --screen: #0c0c10;
   --status: #fff;
   --titanium-highlight: #5b5c61;
@@ -52,7 +53,7 @@
   border-radius: 11px;
   background: var(--paper);
   color: var(--ink);
-  box-shadow: 0 10px 24px -16px #13231f66;
+  box-shadow: 0 10px 24px -16px #3b272066;
 }
 
 .file {
@@ -62,7 +63,7 @@
   height: 38px;
   border-bottom: 1px solid var(--edge);
   color: var(--color-fd-muted-foreground);
-  font: 500 11px/1 ui-monospace, monospace;
+  font: 500 11px/1 var(--font-mono);
 }
 
 .file::before {
@@ -72,15 +73,16 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #ea796e;
-  box-shadow: 13px 0 #e7b64f, 26px 0 #6eae79;
+  /* The window's three dots in the rule colour, like the landing page's code card. */
+  background: var(--edge);
+  box-shadow: 13px 0 var(--edge), 26px 0 var(--edge);
 }
 
 .code {
   margin: 0;
   padding: 14px 0;
   overflow: hidden;
-  font: clamp(12px, 1.7cqw, 14px)/1.65 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font: clamp(12px, 1.7cqw, 14px)/1.65 var(--font-mono);
 }
 
 .code code {
@@ -129,7 +131,7 @@
 .device > svg {
   display: block;
   pointer-events: none;
-  filter: drop-shadow(0 10px 12px #17251d33);
+  filter: drop-shadow(0 10px 12px #3b272033);
 }
 
 .screen {

@@ -9,7 +9,6 @@ package com.margelo.nitro.networking
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 import com.margelo.nitro.core.ArrayBuffer
 
 /**
@@ -40,23 +39,22 @@ data class FormDataPart(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is FormDataPart) return false
-    return Objects.deepEquals(this.name, other.name)
-      && Objects.deepEquals(this.value, other.value)
-      && Objects.deepEquals(this.fileUri, other.fileUri)
-      && Objects.deepEquals(this.bytes, other.bytes)
-      && Objects.deepEquals(this.fileName, other.fileName)
-      && Objects.deepEquals(this.mimeType, other.mimeType)
+    return this.name == other.name
+      && (this.value == null && other.value == null || this.value != null && other.value != null && this.value == other.value)
+      && (this.fileUri == null && other.fileUri == null || this.fileUri != null && other.fileUri != null && this.fileUri == other.fileUri)
+      && (this.bytes == null && other.bytes == null || this.bytes != null && other.bytes != null && this.bytes == other.bytes)
+      && (this.fileName == null && other.fileName == null || this.fileName != null && other.fileName != null && this.fileName == other.fileName)
+      && (this.mimeType == null && other.mimeType == null || this.mimeType != null && other.mimeType != null && this.mimeType == other.mimeType)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      name,
-      value,
-      fileUri,
-      bytes,
-      fileName,
-      mimeType
-    ).contentDeepHashCode()
+    var result = this.name.hashCode()
+    result = 31 * result + (if (this.value != null) this.value.hashCode() else 0)
+    result = 31 * result + (if (this.fileUri != null) this.fileUri.hashCode() else 0)
+    result = 31 * result + (if (this.bytes != null) this.bytes.hashCode() else 0)
+    result = 31 * result + (if (this.fileName != null) this.fileName.hashCode() else 0)
+    result = 31 * result + (if (this.mimeType != null) this.mimeType.hashCode() else 0)
+    return result
   }
 
   companion object {

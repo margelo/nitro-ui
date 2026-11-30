@@ -27,6 +27,8 @@ public protocol HybridResponseSpec_protocol: HybridResponseSpec_base, HybridObje
   func arrayBuffer() throws -> any Promise<ArrayBuffer>
   func json() throws -> any Promise<AnyJSON>
   func text() throws -> any Promise<String>
+  func readBodyChunk() throws -> any Promise<ArrayBuffer?>
+  func cancelBody() throws -> Void
 
   // Static Properties
 

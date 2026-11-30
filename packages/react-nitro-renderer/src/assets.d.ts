@@ -26,6 +26,13 @@ declare module '*.jpeg' {
   export default image
 }
 
+declare module '*.webp' {
+  import type { ImageLoader } from 'react-nitro-renderer/hybrids'
+
+  const image: ImageLoader
+  export default image
+}
+
 declare module '*.ttf' {
   import type { FontAsset } from 'react-nitro-renderer'
 

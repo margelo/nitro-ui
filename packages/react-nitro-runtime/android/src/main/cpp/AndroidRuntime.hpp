@@ -14,7 +14,6 @@ private:
   friend HybridBase;
   AndroidRuntime();
   static facebook::jni::local_ref<jhybriddata> initHybrid(facebook::jni::alias_ref<jhybridobject>);
-  void setDisplayScaleNative(double scale);
   void setActiveNative(bool active);
   void handleMemoryPressureNative();
   std::string evaluateFileNative(const std::string& path, const std::string& sourceURL);

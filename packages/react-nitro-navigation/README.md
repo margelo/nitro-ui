@@ -9,7 +9,7 @@ Uses React Navigation Core and Routers with native stacks backed by UIKit's
   the router; cancelled gestures leave its state unchanged.
 - Stack and screen host components stay in the normal React tree. The native stack
   presents its ordered screen children through the platform's navigation APIs.
-- UIKit positions screen roots during transitions. Their Yoga nodes fill the stack
+- UIKit positions screen roots during transitions. Their layout nodes fill the stack
   and lay out the screen contents. Each screen provides its controller's safe area.
 
 The native implementations, Nitro specs, generated bindings, and Swift package
@@ -30,3 +30,7 @@ available while the native transition runs.
 
 iOS 18+ uses UIKit's interactive zoom transition. Android uses Fragment
 shared element transitions for the image bounds and transform.
+
+## Android system Back
+
+A stack screen can set `onAndroidBackPress` to handle system Back while it is focused, including at the root of a stack. The keyboard and native dialogs receive Back first. Clearing the option restores the normal stack action. In the example app, edit the multiline message on **Text Input**, dismiss the keyboard, then press Back to discard the edit. The next Back returns to the previous screen.

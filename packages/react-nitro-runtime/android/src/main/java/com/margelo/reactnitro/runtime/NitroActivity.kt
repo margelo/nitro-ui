@@ -3,9 +3,9 @@ package com.margelo.reactnitro.runtime
 import android.content.ComponentCallbacks2
 import android.os.Bundle
 import android.view.View
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnLayout
-import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -14,7 +14,7 @@ import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
-open class NitroActivity : FragmentActivity() {
+open class NitroActivity : AppCompatActivity() {
   internal lateinit var session: NitroSession
   protected open val bundleAsset = "main.js"
   private val reloadOnStart = LifecycleEventObserver { _, event ->
@@ -27,10 +27,14 @@ open class NitroActivity : FragmentActivity() {
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
     for (initializer in activityInitializers) initializer.onCreate(this)
+    // Library loads are serialized, so this starts after the initializers have loaded theirs.
+    RuntimeLibrary.preload()
     session = ViewModelProvider(this)[NitroSession::class.java]
+    // With no bundle on the way, a Debug build shows the dev launcher or an error, and the splash screen would cover it.
     splashScreen.setKeepOnScreenCondition {
       val window = session.window
-      window == null || window.shouldKeepSplashScreen()
+      if (window == null) BuildConfig.DEBUG == false || DevServerStart.isLoading
+      else window.shouldKeepSplashScreen()
     }
     val container = FragmentContainerView(this)
     container.id = View.generateViewId()
@@ -40,7 +44,6 @@ open class NitroActivity : FragmentActivity() {
       val window = session.window
       if (window == null) start()
       else {
-        session.runtime?.updateDisplayScale(this)
         window.makeKeyAndVisible()
         session.runtime?.setActive(true)
       }

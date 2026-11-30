@@ -1,17 +1,31 @@
 import { RootProvider } from 'fumadocs-ui/provider/next'
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
+import { hedvig, plexMono, switzerStylesheet } from '@/components/site/fonts'
+import { siteDescription, siteName, siteUrl } from '@/components/site/site-config'
 import './global.css'
 
 export const metadata: Metadata = {
-  title: { default: 'React Nitro', template: '%s | React Nitro' },
-  description: 'Build native iOS and Android apps with React Nitro.',
+  metadataBase: new URL(siteUrl),
+  title: { default: siteName, template: `%s | ${siteName}` },
+  description: siteDescription,
+  applicationName: siteName,
+}
+
+/** The browser chrome in the page colour, cream or dark brown. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f3f0e8' },
+    { media: '(prefers-color-scheme: dark)', color: '#1a120e' },
+  ],
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // The font variables sit on <html>, where Tailwind's font tokens read them.
+    <html lang="en" className={`${plexMono.variable} ${hedvig.variable}`} suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col">
+        <link rel="stylesheet" href={switzerStylesheet} precedence="default" />
         <RootProvider>{children}</RootProvider>
       </body>
     </html>

@@ -13,6 +13,8 @@
 #include <ReactNitroCore/private/JHybridTimersSpec.hpp>
 #include <ReactNitroCore/private/JCallback_void.hpp>
 #include <ReactNitroCore/HybridLoggerSpec.hpp>
+#include <ReactNitroCore/HybridNativeURLSpec.hpp>
+#include <ReactNitroCore/HybridNativeURLSearchParamsSpec.hpp>
 #include <ReactNitroCore/HybridPerformanceSpec.hpp>
 
 namespace margelo::nitro::core {
@@ -25,6 +27,8 @@ namespace margelo::nitro::core {
 
     HybridClassRegistry::registerHybridClass("core.AnimationFrameScheduler", JHybridAnimationFrameSchedulerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Logger", HybridLoggerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("core.NativeURL", HybridNativeURLSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("core.NativeURLSearchParams", HybridNativeURLSearchParamsSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Performance", HybridPerformanceSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Platform", JHybridPlatformSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Timers", JHybridTimersSpec::Class::get());

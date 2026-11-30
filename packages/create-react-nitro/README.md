@@ -10,7 +10,7 @@ bun run start
 
 Press `i` or `a` in the dev server to build and open the app on iOS or Android. Press `shift+i` or `shift+a` to open the last build without building.
 
-Package releases require an Apple Silicon Mac and Bun. iOS builds use Xcode 27; Android builds use JDK 17, Android SDK 36, NDK 29.0.14206865 and CMake 3.22.1. Use `--no-install` to generate files without installing dependencies. The destination must be empty; its name must start with a letter and contain only letters and numbers.
+Install Bun on an Apple Silicon Mac or an x86-64 Linux host. Linux supports Android builds. iOS builds use Xcode 27; Android builds use JDK 17, Android SDK 36, NDK 29.0.14206865 and CMake 3.22.1. Use `--no-install` to generate files without installing dependencies. The destination must be empty; its name must start with a letter and contain only letters and numbers.
 
 The starter uses `react-nitro-renderer` for components and app registration, and `react-nitro-cli` for native build integration. See [React Nitro CLI](https://www.npmjs.com/package/react-nitro-cli) for app configuration, builds, and upgrades.
 

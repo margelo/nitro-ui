@@ -23,6 +23,8 @@ let hermesCSettings: [CSetting] = [
         "-fno-strict-overflow",
         "-fvisibility=default",
     ]),
+    // Debug apps still need a fast engine. Asserts stay on to catch JSI misuse.
+    .unsafeFlags(["-O2"], .when(configuration: .debug)),
     .disableWarning("shorten-64-to-32"),
     .disableWarning("invalid-offsetof"),
 ]
@@ -45,6 +47,7 @@ let hermesCxxSettings: [CXXSetting] = [
         "-fvisibility=default",
         "-fno-visibility-inlines-hidden",
     ]),
+    .unsafeFlags(["-O2"], .when(configuration: .debug)),
     .disableWarning("nullability-extension"),
     .disableWarning("shorten-64-to-32"),
     .disableWarning("invalid-offsetof"),

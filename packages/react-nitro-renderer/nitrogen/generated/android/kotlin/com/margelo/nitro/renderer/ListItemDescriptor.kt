@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -37,21 +36,20 @@ data class ListItemDescriptor(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is ListItemDescriptor) return false
-    return Objects.deepEquals(this.id, other.id)
-      && Objects.deepEquals(this.type, other.type)
-      && Objects.deepEquals(this.version, other.version)
-      && Objects.deepEquals(this.width, other.width)
-      && Objects.deepEquals(this.height, other.height)
+    return this.id == other.id
+      && this.type == other.type
+      && this.version.toBits() == other.version.toBits()
+      && (this.width == null && other.width == null || this.width != null && other.width != null && this.width.toBits() == other.width.toBits())
+      && (this.height == null && other.height == null || this.height != null && other.height != null && this.height.toBits() == other.height.toBits())
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      id,
-      type,
-      version,
-      width,
-      height
-    ).contentDeepHashCode()
+    var result = this.id.hashCode()
+    result = 31 * result + this.type.hashCode()
+    result = 31 * result + this.version.hashCode()
+    result = 31 * result + (if (this.width != null) this.width.hashCode() else 0)
+    result = 31 * result + (if (this.height != null) this.height.hashCode() else 0)
+    return result
   }
 
   companion object {

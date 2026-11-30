@@ -4,7 +4,7 @@ internal import Foundation
 final class HybridNetworking: HybridNetworkingSpec {
   static let session = URLSession(configuration: .default)
 
-  static func fetch(url: String, options: RequestOptions?) -> any Promise<any HybridResponseSpec> {
+  static func fetch(url: String, options: RequestOptions?, cancellation: (any HybridFetchCancellationSpec)?) throws -> any Promise<any HybridResponseSpec> {
     guard let url = URL(string: url) else {
       let error = RuntimeError("Invalid URL: \"\(url)\"")
       return .rejected(with: error)
@@ -32,6 +32,13 @@ final class HybridNetworking: HybridNetworkingSpec {
         request.setValue(contentType, forHTTPHeaderField: "Content-Type")
       }
     }
+    let group: HybridFetchCancellation?
+    if let cancellation {
+      guard let native = cancellation as? HybridFetchCancellation else { throw RuntimeError("Invalid fetch cancellation object.") }
+      group = native
+    } else {
+      group = nil
+    }
     let multipart: [MultipartPart]?
     do {
       multipart = try options?.bodyFormData?.map(MultipartPart.init)
@@ -41,13 +48,14 @@ final class HybridNetworking: HybridNetworkingSpec {
     return .async { [session, request] in
       var request = request
       if let multipart {
-        let (body, contentType) = try await MultipartPart.encode(multipart, session: session)
+        let (body, contentType) = try await MultipartPart.encode(multipart, session: session, cancellation: group)
         request.httpBody = body
         request.setValue(contentType, forHTTPHeaderField: "Content-Type")
       }
-      let delegate = NetworkingTaskDelegate(request: request)
-      let (bytes, response) = try await session.bytes(for: request, delegate: delegate)
-      return try HybridResponse(bytes: bytes, response: response, redirected: delegate.redirected)
+      let delegate = ResponseBodyDelegate(request: request, cancellation: group)
+      let task = session.dataTask(with: request)
+      let response = try await delegate.start(task)
+      return try HybridResponse(task: task, body: delegate, response: response, redirected: delegate.redirected)
     }
   }
 }

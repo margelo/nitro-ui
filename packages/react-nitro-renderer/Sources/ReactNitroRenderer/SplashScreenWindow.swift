@@ -4,11 +4,14 @@ internal import UIKit
 final class SplashScreenWindow: UIWindow {
   /// Posted when the window's interface style changes. The object is the window.
   static let colorSchemeDidChangeNotification = Notification.Name("ReactNitroColorSchemeDidChange")
+  /// The style set by `Appearance.setColorScheme`, so windows created later use it too.
+  static var userInterfaceStyle = UIUserInterfaceStyle.unspecified
 
   private var splashScreen: (resourceName: String, controller: UIViewController)?
 
   override init(windowScene: UIWindowScene) {
     super.init(windowScene: windowScene)
+    overrideUserInterfaceStyle = Self.userInterfaceStyle
     if #available(iOS 17.0, *) {
       registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (window: SplashScreenWindow, _: UITraitCollection) in
         NotificationCenter.default.post(name: Self.colorSchemeDidChangeNotification, object: window)

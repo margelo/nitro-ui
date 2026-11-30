@@ -7,7 +7,7 @@ Importing the renderer initializes the JavaScript environment used by the app. I
 
 ## Fetch a response
 
-Pass a URL string to `fetch` and check `ok` before reading the body. The response exposes the HTTP status, the final URL, and headers keyed by lowercase name. Use `text()` for text, `json()` for JSON, or `arrayBuffer()` for binary data.
+Pass a URL string to `fetch` and check `ok` before reading the body. The response exposes the HTTP status and final URL. Read a header with `response.headers.get(name)`. Use `text()` for text, `json()` for JSON, or `arrayBuffer()` for binary data. If two consumers need the body, call `response.clone()` before either reads it.
 
 ```ts
 export async function loadNoteText(url: string): Promise<string> {
@@ -19,9 +19,7 @@ export async function loadNoteText(url: string): Promise<string> {
 }
 ```
 
-To send request headers, pass `{ headers: { Accept: 'application/json' } }` as a second argument. In `0.0.1-alpha.15`, a request carrying headers rejects a cross-origin redirect.
-
-On main, you can also pass an uppercase HTTP method and a request body. The `RequestMethod` enum from `react-nitro-networking` works here too. Redirects can cross origins. A caller-supplied `Authorization` header is removed when the origin changes.
+Pass the HTTP method, headers and body in the second argument. The `method` field accepts an uppercase method or a `RequestMethod` value from `react-nitro-networking`. If a redirect crosses origins, the runtime removes any caller-supplied `Authorization` header. Pass an `AbortSignal` in the `signal` field to cancel a request or a pending body read.
 
 ```ts
 const body = JSON.stringify({ text: 'Hello' })
@@ -34,7 +32,7 @@ const response = await fetch(url, {
 
 ## Listen to a WebSocket
 
-Use the `WebSocket` export from `react-nitro-networking`. Add the package as a direct app dependency at the same version as your renderer. For the published alpha used in the installation guide, run `bun add --exact react-nitro-networking@0.0.1-alpha.15`.
+Use the `WebSocket` export from `react-nitro-networking`. Add the package as a direct app dependency at the same version as your renderer. For the published alpha used in the installation guide, run `bun add --exact react-nitro-networking@0.0.1-alpha.17`.
 
 The constructor starts connecting. Register listeners when you create the socket and release them when the screen closes. This hook subscribes to a feed of plain-text messages.
 

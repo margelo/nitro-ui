@@ -68,6 +68,8 @@ namespace margelo::nitro::renderer {
     void setFont(const swift::Optional<swift::String>& font);
     swift::Optional<double> getLineHeight();
     void setLineHeight(const swift::Optional<double>& lineHeight);
+    swift::Optional<::ReactNitroRenderer::TextAlignment> getTextAlign();
+    void setTextAlign(const swift::Optional<::ReactNitroRenderer::TextAlignment>& textAlign);
     double getNumberOfLines();
     void setNumberOfLines(double numberOfLines);
     ::ReactNitroRenderer::EllipsizeMode getEllipsizeMode();

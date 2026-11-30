@@ -11,6 +11,7 @@ export default withMDX({
     return [
       { source: '/docs/images', destination: '/docs/components/image', permanent: true },
       { source: '/docs/lists', destination: '/docs/components/list', permanent: true },
+      { source: '/docs/components', destination: '/docs/components/view', permanent: true },
     ]
   },
 })

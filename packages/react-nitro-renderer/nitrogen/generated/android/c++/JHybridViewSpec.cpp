@@ -35,7 +35,8 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("parent", &JHybridViewSpec::getParent);
       clazz.registerHybridProperty("safeAreaInsets", &JHybridViewSpec::getSafeAreaInsets);
-      clazz.registerHybridProperty("yogaNodePtr", &JHybridViewSpec::getYogaNodePtr);
+      clazz.registerHybridProperty("layoutNodePtr", &JHybridViewSpec::getLayoutNodePtr);
+      clazz.registerHybridProperty("clipsToBounds", &JHybridViewSpec::getClipsToBounds, &JHybridViewSpec::setClipsToBounds);
       clazz.registerHybridProperty("backgroundColor", &JHybridViewSpec::getBackgroundColor);
       clazz.registerHybridProperty("opacity", &JHybridViewSpec::getOpacity, &JHybridViewSpec::setOpacity);
       clazz.registerHybridProperty("borderWidth", &JHybridViewSpec::getBorderWidth, &JHybridViewSpec::setBorderWidth);
@@ -47,6 +48,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &JHybridViewSpec::getScale);
       clazz.registerHybridProperty("isUserInteractionEnabled", &JHybridViewSpec::getIsUserInteractionEnabled, &JHybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
+      clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
       clazz.registerHybridMethod("setTranslation", &JHybridViewSpec::setTranslation);
       clazz.registerHybridMethod("setScale", &JHybridViewSpec::setScale);
@@ -105,10 +107,19 @@ namespace margelo::nitro::renderer {
     auto __result = __method(_javaPart);
     return __result;
   }
-  jdouble JHybridViewSpec::getYogaNodePtr() {
-    static const auto __method = CxxPart::getClass()->getMethod<jdouble()>("getYogaNodePtr");
+  jdouble JHybridViewSpec::getLayoutNodePtr() {
+    static const auto __method = CxxPart::getClass()->getMethod<jdouble()>("getLayoutNodePtr");
     auto __result = __method(_javaPart);
     return __result;
+  }
+  jboolean JHybridViewSpec::getClipsToBounds() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getClipsToBounds");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setClipsToBounds(jboolean clipsToBounds) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* clipsToBounds */)>("setClipsToBounds");
+    __method(_javaPart, clipsToBounds);
   }
   jni::local_ref<JOptional<jni::JDouble>> JHybridViewSpec::getBackgroundColor() {
     static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getBackgroundColor");
@@ -189,6 +200,10 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setBackgroundColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* color */)>("setBackgroundColor");
     __method(_javaPart, color);
+  }
+  void JHybridViewSpec::setHidden(jboolean hidden) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* hidden */)>("setHidden");
+    __method(_javaPart, hidden);
   }
   void JHybridViewSpec::setBorderColor(const jni::local_ref<JOptional<jni::JDouble>>& color) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* color */)>("setBorderColor");

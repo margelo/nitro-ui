@@ -9,7 +9,6 @@ package com.margelo.nitro.renderer
 
 import androidx.annotation.Keep
 import com.facebook.proguard.annotations.DoNotStrip
-import java.util.Objects
 
 
 /**
@@ -28,15 +27,14 @@ data class ImageLoaderOptions(
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is ImageLoaderOptions) return false
-    return Objects.deepEquals(this.allowCaching, other.allowCaching)
-      && Objects.deepEquals(this.decodeOnLoad, other.decodeOnLoad)
+    return (this.allowCaching == null && other.allowCaching == null || this.allowCaching != null && other.allowCaching != null && this.allowCaching == other.allowCaching)
+      && (this.decodeOnLoad == null && other.decodeOnLoad == null || this.decodeOnLoad != null && other.decodeOnLoad != null && this.decodeOnLoad == other.decodeOnLoad)
   }
 
   override fun hashCode(): Int {
-    return arrayOf<Any?>(
-      allowCaching,
-      decodeOnLoad
-    ).contentDeepHashCode()
+    var result = (if (this.allowCaching != null) this.allowCaching.hashCode() else 0)
+    result = 31 * result + (if (this.decodeOnLoad != null) this.decodeOnLoad.hashCode() else 0)
+    return result
   }
 
   companion object {

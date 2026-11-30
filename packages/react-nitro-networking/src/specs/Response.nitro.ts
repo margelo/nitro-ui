@@ -45,4 +45,11 @@ export declare class Response extends HybridObject {
    */
   json(): Promise<AnyJSON>
   text(): Promise<string>
+  /**
+   * Resolves with the bytes received since the previous call, or `undefined` once the body ends.
+   * Streamed bytes are not retained, so other body methods reject after the first call.
+   */
+  readBodyChunk(): Promise<ArrayBuffer | undefined>
+  /** Stops receiving the body. Pending and later reads reject. */
+  cancelBody(): void
 }

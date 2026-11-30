@@ -5,6 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <ReactNitroNetworking/private/ReactNitroNetworking-Swift-Cxx-Umbrella.hpp>
+#include <ReactNitroNetworking/private/HybridFetchCancellationSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridNetworkingSpecSwift.hpp>
 #include <ReactNitroNetworking/private/HybridResponseSpecSwift.hpp>
 
@@ -13,14 +14,26 @@
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftAnyJSON.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <ReactNitroNetworking/private/SwiftContainer_swift__Optional_ArrayBuffer_-Swift.hpp>
 #include <ReactNitroNetworking/private/HybridWebSocketSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
-#include <NitroModules/ArrayBuffer.hpp>
 #include <ReactNitroNetworking/private/Variant_ArrayBuffer_String-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <exception>
 
 namespace margelo::nitro::networking::swift_bridge {
+  std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_ create_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::networking::HybridFetchCancellationSpecSwift>(::ReactNitroNetworking::HybridFetchCancellationSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__networking__HybridFetchCancellationSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::networking::HybridFetchCancellationSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridFetchCancellationSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_ create_std__shared_ptr_margelo__nitro__networking__HybridNetworkingSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::networking::HybridNetworkingSpecSwift>(::ReactNitroNetworking::HybridNetworkingSpec_cxx::fromUnsafe(pointer));
   }
@@ -89,6 +102,24 @@ namespace margelo::nitro::networking::swift_bridge {
 
   void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener) {
     promise.addOnResolvedListener([listener = std::move(listener)](const swift::String& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_ create_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_() { return Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_::pending(); }
+
+  void reject_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::ReactNitroNetworking::SwiftContainer_swift__Optional_ArrayBuffer_>(value));
+  }
+
+  void listen_Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___ReactNitroNetworking__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::ReactNitroNetworking::SwiftContainer_swift__Optional_ArrayBuffer_& value) {
       NitroModules::withSwiftValue(value, [&](const void* pointer) {
         listener(pointer);
       });
