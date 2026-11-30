@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.View
@@ -71,15 +72,20 @@ class ViewState(
       val types = bars or cutouts
       val insets = windowInsets.getInsets(types)
       if (!view.isAttachedToWindow) return EdgeInsets(0.0, 0.0, 0.0, 0.0)
-      val location = IntArray(2)
-      view.getLocationInWindow(location)
-      val root = view.rootView
-      val x = location[0]
-      val y = location[1]
-      val top = maxOf(0, insets.top - y)
-      val left = maxOf(0, insets.left - x)
-      val bottom = maxOf(0, y + view.height - root.height + insets.bottom)
-      val right = maxOf(0, x + view.width - root.width + insets.right)
+      // Where the view is drawn, with its own and every parent's transform applied to its whole frame.
+      val frame = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+      var root = view
+      while (true) {
+        if (!root.matrix.isIdentity) root.matrix.mapRect(frame)
+        frame.offset(root.left.toFloat(), root.top.toFloat())
+        val parent = root.parent as? View ?: break
+        frame.offset(-parent.scrollX.toFloat(), -parent.scrollY.toFloat())
+        root = parent
+      }
+      val top = maxOf(0f, insets.top - maxOf(frame.top, 0f))
+      val left = maxOf(0f, insets.left - maxOf(frame.left, 0f))
+      val bottom = maxOf(0f, minOf(frame.bottom - root.height, 0f) + insets.bottom)
+      val right = maxOf(0f, minOf(frame.right - root.width, 0f) + insets.right)
       val scale = density.toDouble()
       return EdgeInsets(top / scale, right / scale, bottom / scale, left / scale)
     }
