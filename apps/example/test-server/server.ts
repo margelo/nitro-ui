@@ -130,7 +130,6 @@ const server = Bun.serve<SocketData>({
       return new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
     }
     if (path === '/text') return textBody(url)
-    if (path === '/not-modified') return new Response(null, { status: 304, headers: { 'Content-Length': '1000000' } })
     if (first === 'delay') return delayed(request, url, Math.min(60, Math.max(0, Number.parseInt(second ?? '0', 10) || 0)))
     return new Response('Not found', { status: 404 })
   },

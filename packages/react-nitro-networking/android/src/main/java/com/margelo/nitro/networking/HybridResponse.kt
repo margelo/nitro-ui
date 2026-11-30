@@ -3,6 +3,7 @@ package com.margelo.nitro.networking
 import com.margelo.nitro.core.AnyJSON
 import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Promise
+import java.nio.charset.Charset
 import java.util.Locale
 
 class HybridResponse
@@ -45,16 +46,30 @@ internal constructor(
     }
   }
 
-  private suspend fun decodedBody(): String {
+  private suspend fun decodedBody(charset: Charset = Charsets.UTF_8): String {
     val bytes = source.readBody()
-    val decoded = Charsets.UTF_8.decode(bytes)
+    val decoded = charset.decode(bytes)
     val text = decoded.toString()
     return text.removePrefix("\uFEFF")
   }
 
+  /** The charset the Content-Type declares, if the platform supports it. */
+  private val declaredCharset: Charset?
+    get() {
+      val contentType = rawHeaders.lastOrNull { it.key.equals("Content-Type", ignoreCase = true) }?.value ?: return null
+      val parameter = contentType.split(';').drop(1).map { it.trim() }.lastOrNull { it.startsWith("charset=", ignoreCase = true) }
+      val name = parameter?.substringAfter('=')?.trim()?.trim('"') ?: return null
+      return try {
+        Charset.forName(name)
+      } catch (_: IllegalArgumentException) {
+        null
+      }
+    }
+
   override fun text(): Promise<String> {
     bodyUsed = true
-    return Promise.async { decodedBody() }
+    val charset = declaredCharset ?: Charsets.UTF_8
+    return Promise.async { decodedBody(charset) }
   }
 
   override fun json(): Promise<AnyJSON> {

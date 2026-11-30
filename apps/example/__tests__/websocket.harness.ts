@@ -220,7 +220,7 @@ describe('WebSocket - Error Handling', () => {
       })
     }), 15_000, 'error for invalid host')
     expect(settled).toBe(true)
-  })
+  }, 20_000)
 
   it('accepts a bracketed IPv6 host', async () => {
     const message = await withTimeout(new Promise<string>((resolve) => {

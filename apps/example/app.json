@@ -9,6 +9,10 @@
       {
         "command": ["bun", "test-server/server.ts"],
         "port": 9876
+      },
+      {
+        "command": ["bun", "test-server/rawHeaders.ts"],
+        "port": 9877
       }
     ]
   }

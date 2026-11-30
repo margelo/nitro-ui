@@ -31,8 +31,6 @@ internal class FetchRequest(
   private val handler = createMainHandler()
   private val generation = RuntimeResources.generation
   private val terminal = AtomicBoolean(false)
-  private val reading = AtomicBoolean(false)
-  private val metadata = CompletableDeferred<UrlResponseInfo>()
   private val body = CompletableDeferred<ByteBuffer>()
   @Volatile private var request: UrlRequest? = null
   @Volatile private var bytes: ResponseBytes? = null
@@ -155,12 +153,22 @@ internal class FetchRequest(
 
   override fun onResponseStarted(request: UrlRequest, info: UrlResponseInfo) {
     authorizedRequest = null
-    metadata.complete(info)
+    // Reads the body right away, as URLSession does, so an unread body does not hold its pooled connection.
+    try {
+      val storage = ResponseBytes.forResponse(info)
+      bytes = storage
+      request.read(storage.readTarget())
+    } catch (error: Throwable) {
+      fail(error)
+      request.cancel()
+      return
+    }
+    // The body may finish downloading before this runs, so only a rejection, which clears result, cancels it.
     handler.post {
-      if (generation != RuntimeResources.generation || terminal.get()) return@post
+      if (generation != RuntimeResources.generation) return@post
       RuntimeResources.whenActive {
         val promise = result
-        if (promise != null && !terminal.get()) {
+        if (promise != null) {
           result = null
           val response =
             HybridResponse(
@@ -177,19 +185,6 @@ internal class FetchRequest(
   }
 
   suspend fun readBody(): ByteBuffer {
-    val info = metadata.await()
-    if (reading.compareAndSet(false, true) && !terminal.get()) {
-      try {
-        val storage = ResponseBytes.forResponse(info)
-        bytes = storage
-        val target = storage.readTarget()
-        val native = checkNotNull(request)
-        native.read(target)
-      } catch (error: Throwable) {
-        fail(error)
-        request?.cancel()
-      }
-    }
     val cached = body.await()
     return cached.asReadOnlyBuffer()
   }
@@ -233,7 +228,6 @@ internal class FetchRequest(
   }
 
   private fun reject(error: Throwable) {
-    metadata.completeExceptionally(error)
     body.completeExceptionally(error)
     handler.post {
       unregister()

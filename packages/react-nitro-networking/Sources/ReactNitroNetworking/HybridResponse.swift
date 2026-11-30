@@ -116,9 +116,20 @@ final class HybridResponse: HybridResponseSpec {
     }
   }
   
+  /// The charset the Content-Type declares, if the platform supports it.
+  private var declaredEncoding: String.Encoding? {
+    guard let name = response.textEncodingName else { return nil }
+    let encoding = CFStringConvertIANACharSetNameToEncoding(name as CFString)
+    if encoding == kCFStringEncodingInvalidId { return nil }
+    return String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(encoding))
+  }
+
   func text() -> any Promise<String> {
     return .async {
       let data = try await self.data
+      if let encoding = self.declaredEncoding, encoding != .utf8, let text = String(data: data, encoding: encoding) {
+        return text
+      }
       // Fetch decodes UTF-8 with replacement and strips a leading UTF-8 BOM.
       let content = data.starts(with: [0xEF, 0xBB, 0xBF]) ? data.dropFirst(3) : data
       return String(decoding: content, as: UTF8.self)

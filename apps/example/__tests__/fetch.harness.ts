@@ -6,7 +6,7 @@
 // streaming bodies, XMLHttpRequest, the HTTP cache, redirect and timeout options, request
 // priorities, FormData bodies, and the raw NitroFetch client.
 import { describe, expect, it } from 'react-nitro-harness'
-import { BASE, rejectionOf } from './testServer'
+import { BASE, RAW_HEADERS_BASE, rejectionOf } from './testServer'
 
 const blockJsThread = (ms: number) => {
   const until = Date.now() + ms
@@ -241,7 +241,7 @@ describe('Fetch - Response bodies', () => {
   })
 
   it('304 with a Content-Length has an empty body', async () => {
-    const res = await fetch(`${BASE}/not-modified`)
+    const res = await fetch(`${RAW_HEADERS_BASE}/not-modified`)
     expect(res.status).toBe(304)
     expect(res.headers.get('content-length')).toBe('1000000')
     expect((await res.arrayBuffer()).byteLength).toBe(0)

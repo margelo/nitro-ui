@@ -3,6 +3,8 @@
 const port = 9876
 
 export const BASE = `http://127.0.0.1:${port}`
+/** test-server/rawHeaders.ts, for responses whose headers Bun.serve rewrites. */
+export const RAW_HEADERS_BASE = 'http://127.0.0.1:9877'
 export const WS_BASE = `ws://127.0.0.1:${port}`
 
 /** Returns what a promise rejected with. Fails if it resolves. */

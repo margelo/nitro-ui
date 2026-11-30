@@ -125,6 +125,6 @@ network operations when the runtime ends.
 
 HTTP uses the embedded Cronet engine from [react-native-nitro-fetch](https://github.com/margelo/react-native-nitro-fetch), with HTTP/2, QUIC, Brotli, and a shared 50 MiB disk cache. It does not require Google Play Services. The runtime prewarms the engine with the application context.
 
-Fetch resolves when response headers arrive. Body methods start reading on demand, with Cronet writing into direct buffers. Repeated body reads remain supported; `arrayBuffer()` returns an independent copy each time.
+Fetch resolves when response headers arrive. The body downloads right after, with Cronet writing into direct buffers, so an unread body does not hold its connection. Repeated body reads remain supported; `arrayBuffer()` returns an independent copy each time.
 
 Native transport sources, pinned revisions, and license attribution are documented in [third-party/nitro-fetch](third-party/nitro-fetch/README.md).
