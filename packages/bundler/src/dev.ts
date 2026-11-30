@@ -3,8 +3,10 @@ import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
+import { packageResolution } from './buildOptions'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
+import { nativeCrypto } from './nativeCrypto'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
@@ -61,11 +63,9 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
+    plugins: [clientRuntime, nativeCrypto(entry), inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
     platform: 'neutral',
-    resolve: {
-      mainFields: ['module', 'main'],
-    },
+    resolve: packageResolution,
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
