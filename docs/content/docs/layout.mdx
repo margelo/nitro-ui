@@ -67,3 +67,22 @@ export function Header() {
 ```
 
 A navigation screen gets the insets for its own controller. Read them where you lay out that screen so its padding follows changes in the available space.
+
+## Read where a view is on screen
+
+`getFrame()` returns a view's frame in its parent. To place a popover or tooltip next to a view, call `getFrameInWindow()` on its ref instead. The frame is in the window's coordinates, in points, and includes scroll offsets and the `translate`, `scale` and `rotate` of the view and its ancestors. A rotated view returns its bounding box.
+
+```tsx
+import { useRef } from 'react'
+import { View, type ViewRef } from 'nitro-ui-renderer'
+
+export function Anchor() {
+  const anchor = useRef<ViewRef>(null)
+  function showPopover() {
+    const frame = anchor.current?.getFrameInWindow()
+    if (frame === undefined) return
+    // Position the popover below the anchor: frame.y + frame.height
+  }
+  return <View ref={anchor} layout={{ width: 44, height: 44 }} />
+}
+```

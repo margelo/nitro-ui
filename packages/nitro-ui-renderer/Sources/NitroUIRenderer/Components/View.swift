@@ -235,6 +235,11 @@ public extension View {
                  height: size.height)
   }
 
+  func getFrameInWindow() -> Frame {
+    let rect = view.convert(view.bounds, to: nil)
+    return Frame(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height)
+  }
+
   func setFrame(frame: Frame) throws {
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
     view.center = CGPoint(x: frame.x + frame.width / 2,

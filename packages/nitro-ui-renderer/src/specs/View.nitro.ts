@@ -104,6 +104,12 @@ export declare class View extends HybridObject {
   readonly rotation: number
 
   getFrame(): Frame
+  /**
+   * The view's frame in its window's coordinates, in points. It includes the transforms of the view and its
+   * ancestors and the scroll offsets of scroll views, so a scaled or rotated view returns its bounding box.
+   * A view that isn't in a window is measured relative to its topmost ancestor.
+   */
+  getFrameInWindow(): Frame
   setFrame(frame: Frame): void
   
   appendChild(child: View): void;
