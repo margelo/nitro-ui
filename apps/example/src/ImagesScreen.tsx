@@ -4,6 +4,7 @@ import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSa
 import type { ImageLoader } from 'react-nitro-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
+import homeIcon from './assets/icons/home.svg'
 import landscape from './assets/images/landscape.png'
 import landscapeJpg from './assets/images/landscape.jpg'
 import portraitJpeg from './assets/images/portrait.jpeg'
@@ -180,6 +181,12 @@ export function ImagesScreen() {
               <Text>{toggleLabel}</Text>
             </View>
             <SharedImagePreviews visible={showPreviews} />
+          </View>
+
+          <Text layout={{ marginBottom: 12 }}>Tint</Text>
+          <View layout={{ flexDirection: 'row', marginBottom: 24 }}>
+            <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48, marginRight: 12 }} style={{ tintColor: '#ff3b30' }} />
+            <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48 }} style={{ tintColor: '#007aff' }} />
           </View>
 
           <Text layout={{ marginBottom: 12 }}>Remote image</Text>

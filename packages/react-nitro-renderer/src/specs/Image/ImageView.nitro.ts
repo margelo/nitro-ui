@@ -43,6 +43,13 @@ export declare class ImageView extends View {
   setDropShadows(shadows: DropShadowOptions[]): void
 
   /**
+   * Paints every visible pixel of the image in one color and keeps its alpha.
+   * Pass `undefined` to show the image's own colors.
+   * @param color A packed 0xRRGGBBAA color.
+   */
+  setTintColor(color?: number): void
+
+  /**
    * Represents the image actually shown in this Image View.
    * - {@linkcode Image}: Shows a specific in-memory {@linkcode Image}
    * instance. Even when the view goes invisible, the image will still

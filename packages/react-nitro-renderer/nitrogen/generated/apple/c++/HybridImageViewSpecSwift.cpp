@@ -59,6 +59,13 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridImageViewSpecSwift::setTintColor(const swift::Optional<double>& color) {
+    auto __result = _swiftPart.setTintColor(color);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::ReactNitroRenderer::HybridImageViewSpec_cxx HybridImageViewSpecSwift::constructor() {
@@ -76,6 +83,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("decodeSize", &HybridImageViewSpecSwift::getDecodeSize, &HybridImageViewSpecSwift::setDecodeSize);
       clazz.registerHybridProperty("recyclingKey", &HybridImageViewSpecSwift::getRecyclingKey, &HybridImageViewSpecSwift::setRecyclingKey);
       clazz.registerHybridMethod("setDropShadows", &HybridImageViewSpecSwift::setDropShadows);
+      clazz.registerHybridMethod("setTintColor", &HybridImageViewSpecSwift::setTintColor);
       clazz.registerHybridConstructor(&HybridImageViewSpecSwift::constructor);
     });
     return hybridClass;

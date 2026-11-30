@@ -57,6 +57,10 @@ abstract class HybridImageViewSpec: HybridViewSpec(), NativeImageView {
   @Keep
   abstract fun setDropShadows(shadows: Array<DropShadowOptions>): Unit
 
+  @DoNotStrip
+  @Keep
+  abstract fun setTintColor(color: Double?): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject ImageView]"

@@ -4,14 +4,32 @@ final class CustomImageView: UIImageView, ShadowContentHost {
   private var shadowChain: ImageShadowChain?
   var styledContent: UIView { shadowChain?.imageView ?? self }
 
+  // The image as loaded. A tint shows it as a template image instead.
+  private var source: UIImage?
+  var tint: UIColor? {
+    didSet { showImage() }
+  }
+
+  // UIKit reads this getter to draw, so it returns the image as shown.
   override var image: UIImage? {
     get {
       if let shadowChain { return shadowChain.imageView.image }
       return super.image
     }
     set {
-      if let shadowChain { shadowChain.imageView.image = newValue }
-      else { super.image = newValue }
+      source = newValue
+      showImage()
+    }
+  }
+
+  private func showImage() {
+    let shown = tint == nil ? source : source?.withRenderingMode(.alwaysTemplate)
+    if let shadowChain {
+      shadowChain.imageView.image = shown
+      shadowChain.imageView.tintColor = tint
+    } else {
+      super.image = shown
+      super.tintColor = tint
     }
   }
 
@@ -36,7 +54,6 @@ final class CustomImageView: UIImageView, ShadowContentHost {
     let next: ImageShadowChain?
     if shadows.isEmpty { next = nil }
     else { next = try ImageShadowChain(shadows, bounds: bounds) }
-    let currentImage = image
     let fill = backgroundColor
     let oldContent = styledContent
     let newContent: UIView = next?.imageView ?? self
@@ -50,7 +67,7 @@ final class CustomImageView: UIImageView, ShadowContentHost {
       addSubview(next.root)
       updateShadowRasterizationScale()
     }
-    image = currentImage
+    showImage()
     backgroundColor = fill
   }
 

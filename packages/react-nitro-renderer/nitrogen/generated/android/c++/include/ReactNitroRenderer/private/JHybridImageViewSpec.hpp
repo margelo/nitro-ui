@@ -26,6 +26,8 @@
 #include <ReactNitroRenderer/private/JDropShadowOptions.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <ReactNitroRenderer/private/JHybridImageViewSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridImageViewSpec` to properly resolve imports.
@@ -88,6 +90,7 @@ namespace margelo::nitro::renderer {
   public:
     // Methods
     void setDropShadows(const jni::local_ref<jni::JArrayClass<JDropShadowOptions>>& shadows);
+    void setTintColor(const jni::local_ref<JOptional<jni::JDouble>>& color);
 
   public:
     // Constructor and static members

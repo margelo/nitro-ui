@@ -33,6 +33,14 @@ Give the view a frame with `layout`. Its `resizeMode` controls how an image with
 | `center` | Centers the image at its natural size. |
 | `stretch` | Scales each dimension to fill the frame, which can change the aspect ratio. |
 
+## Tint an icon
+
+Set `tintColor` in `style` to paint every visible pixel of the image in one color. Transparent pixels stay transparent, so this suits single-color icons.
+
+```tsx
+<Image image={pin} resizeMode="contain" layout={{ width: 24, height: 24 }} style={{ tintColor: '#007aff' }} />
+```
+
 ## Load images in a recycled cell
 
 The `image` prop accepts a native image or an `ImageLoader`. Passing a loader lets the native view request the image when it becomes visible and drop it when it goes offscreen. Passing an already loaded image keeps it in memory while the view references it. A bundled asset import gives you a loader you can pass directly to each cell.

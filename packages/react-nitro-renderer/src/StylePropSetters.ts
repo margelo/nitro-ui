@@ -142,6 +142,10 @@ imageStylePropSetters.set("filter", (view, props) => {
   view.setDropShadows(shadows);
 });
 
+imageStylePropSetters.set("tintColor", (view, props) => {
+  view.setTintColor(props.tintColor === undefined ? undefined : processColor(props.tintColor));
+});
+
 function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearGradientBackground): boolean {
   const sameDirection = gradient.start?.x === previous.start?.x &&
     gradient.start?.y === previous.start?.y &&

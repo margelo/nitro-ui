@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.graphics.PorterDuff
 import android.widget.ImageView
 
 interface NativeImageView : NativeView {
@@ -71,6 +72,11 @@ private constructor(private val imageView: VisibleImageView, override val native
 
   override fun setDropShadows(shadows: Array<DropShadowOptions>) {
     imageView.setDropShadows(shadows)
+  }
+
+  override fun setTintColor(color: Double?) {
+    if (color == null) imageView.clearColorFilter()
+    else imageView.setColorFilter(ViewState.colorToArgb(color), PorterDuff.Mode.SRC_IN)
   }
 
   override fun setLoadedImage(image: HybridImageSpec?) {

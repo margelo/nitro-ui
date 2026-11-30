@@ -66,6 +66,7 @@ namespace margelo::nitro::renderer {
     void setRecyclingKey(const swift::Optional<swift::String>& recyclingKey);
     // Methods
     void setDropShadows(const swift::Array<::ReactNitroRenderer::DropShadowOptions>& shadows);
+    void setTintColor(const swift::Optional<double>& color);
     // Constructor
     static ::ReactNitroRenderer::HybridImageViewSpec_cxx constructor();
 

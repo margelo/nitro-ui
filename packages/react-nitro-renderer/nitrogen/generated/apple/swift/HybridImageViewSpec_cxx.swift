@@ -180,6 +180,15 @@ public final class HybridImageViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func setTintColor(color: Double?) -> bridge.Result_void {
+    do {
+      try __implementation.setTintColor(color: color)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

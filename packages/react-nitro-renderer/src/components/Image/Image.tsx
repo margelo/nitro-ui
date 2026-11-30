@@ -18,7 +18,10 @@ export type ImageFilterStyle = {
   filter?: readonly { dropShadow: DropShadow }[];
 };
 
-export type ImageStyleProps = SharedStyleProps & ImageFilterStyle;
+export type ImageStyleProps = SharedStyleProps & ImageFilterStyle & {
+  /** Paints every visible pixel of the image in this color and keeps its alpha, for example to color an icon. */
+  tintColor?: ColorValue;
+};
 
 export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
   PropertiesOf<ImageView, NativeView> & { style?: ImageStyleProps };

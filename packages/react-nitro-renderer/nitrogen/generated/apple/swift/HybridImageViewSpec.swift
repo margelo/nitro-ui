@@ -20,6 +20,7 @@ public protocol HybridImageViewSpec_protocol: HybridImageViewSpec_base, HybridOb
 
   // Methods
   func setDropShadows(shadows: [DropShadowOptions]) throws -> Void
+  func setTintColor(color: Double?) throws -> Void
 
   // Static Properties
 
