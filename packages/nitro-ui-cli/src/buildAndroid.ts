@@ -108,7 +108,7 @@ export async function buildAndroid(options: {
   const adb = findAdb()
   if (launchOnly === false) await run([adb, '-s', device, 'install', '-r', app.apk], root)
   const component = await launcherActivity(adb, device, app.applicationId, root)
-  const launch = [adb, '-s', device, 'shell', 'am', 'start', '-W', '-n', component]
+  const launch = [adb, '-s', device, 'shell', 'am', 'start', '-n', component]
   if (release === false) {
     // Debug builds load JavaScript from the dev server, which the app reaches at localhost through this forwarded port.
     await run([adb, '-s', device, 'reverse', `tcp:${devServerPort}`, `tcp:${devServerPort}`], root)

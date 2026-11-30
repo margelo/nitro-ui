@@ -150,7 +150,7 @@ export async function test(options: {
         await quiet([adb, '-s', device, 'reverse', `tcp:${forwarded}`, `tcp:${forwarded}`], root)
       }
       // -S stops a running instance first, so each launch starts a fresh process.
-      await quiet([adb, '-s', device, 'shell', 'am', 'start', '-S', '-W', '-n', component, '--es', 'NitroUIDevServerURL', serverURL, '--ez', 'NitroUITestRun', 'true'], root)
+      await quiet([adb, '-s', device, 'shell', 'am', 'start', '-S', '-n', component, '--es', 'NitroUIDevServerURL', serverURL, '--ez', 'NitroUITestRun', 'true'], root)
     }
   }
 
