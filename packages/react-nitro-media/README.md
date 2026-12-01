@@ -89,6 +89,32 @@ Android can stop a background app at any time unless it runs a foreground servic
 
 Players pause when headphones are unplugged and when a phone call or another app interrupts them. On iOS they resume after an interruption when the system allows it.
 
+## Picture in picture and full screen
+
+Turn on `allowsPictureInPicture` and call methods on the view's ref:
+
+```tsx
+const view = useRef<VideoViewRef>(null)
+
+<VideoView ref={view} player={player} allowsPictureInPicture startsPictureInPictureAutomatically />
+
+view.current?.startPictureInPicture()
+view.current?.enterFullscreen()
+```
+
+`startsPictureInPictureAutomatically` moves a playing video into picture in picture when the user leaves the app. On Android it needs Android 12 or later. A player in picture in picture keeps playing in the background even without `staysActiveInBackground`.
+
+Full screen uses the system player on iOS. On Android it covers the window, hides the system bars, and the back gesture exits.
+
+Picture in picture needs the `audio` background mode on iOS (see above). On Android, the activity needs:
+
+```xml
+<activity
+  android:name=".MainActivity"
+  android:supportsPictureInPicture="true"
+  android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation" />
+```
+
 ## Feeds
 
 For a vertical video feed, reuse a few players instead of creating one per item. `useMediaPlayerPool` creates a fixed set of players and releases them on unmount. It takes the same settings as `useMediaPlayer`, applied to every player. `acquire(key, source)` returns the player that already has `key`, or loads `source` into the least recently used one:

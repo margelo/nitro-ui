@@ -20,6 +20,8 @@
 #include <NitroMedia/private/JVideoContentFit.hpp>
 #include <NitroMedia/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroMedia/private/JHybridNativeVideoViewSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridNativeVideoViewSpec` to properly resolve imports.
@@ -76,10 +78,27 @@ namespace margelo::nitro::media {
     void setContentFit(const jni::local_ref<JVideoContentFit>& contentFit);
     jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> getOnFirstFrameRender();
     void setOnFirstFrameRender(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onFirstFrameRender);
+    jboolean getAllowsPictureInPicture();
+    void setAllowsPictureInPicture(jboolean allowsPictureInPicture);
+    jboolean getStartsPictureInPictureAutomatically();
+    void setStartsPictureInPictureAutomatically(jboolean startsPictureInPictureAutomatically);
+    jboolean getIsPictureInPictureActive();
+    jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> getOnPictureInPictureStart();
+    void setOnPictureInPictureStart(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onPictureInPictureStart);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> getOnPictureInPictureStop();
+    void setOnPictureInPictureStop(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onPictureInPictureStop);
+    jboolean getIsFullscreen();
+    jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> getOnFullscreenEnter();
+    void setOnFullscreenEnter(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onFullscreenEnter);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> getOnFullscreenExit();
+    void setOnFullscreenExit(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onFullscreenExit);
 
   public:
     // Methods
-
+    void startPictureInPicture();
+    void stopPictureInPicture();
+    void enterFullscreen();
+    void exitFullscreen();
 
   public:
     // Constructor and static members

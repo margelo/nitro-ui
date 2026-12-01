@@ -62,7 +62,25 @@ namespace margelo::nitro::media {
     void setContentFit(::NitroMedia::VideoContentFit contentFit);
     swift::Optional<Callback<void()>> getOnFirstFrameRender();
     void setOnFirstFrameRender(const swift::Optional<Callback<void()>>& onFirstFrameRender);
+    bool getAllowsPictureInPicture();
+    void setAllowsPictureInPicture(bool allowsPictureInPicture);
+    bool getStartsPictureInPictureAutomatically();
+    void setStartsPictureInPictureAutomatically(bool startsPictureInPictureAutomatically);
+    bool getIsPictureInPictureActive();
+    swift::Optional<Callback<void()>> getOnPictureInPictureStart();
+    void setOnPictureInPictureStart(const swift::Optional<Callback<void()>>& onPictureInPictureStart);
+    swift::Optional<Callback<void()>> getOnPictureInPictureStop();
+    void setOnPictureInPictureStop(const swift::Optional<Callback<void()>>& onPictureInPictureStop);
+    bool getIsFullscreen();
+    swift::Optional<Callback<void()>> getOnFullscreenEnter();
+    void setOnFullscreenEnter(const swift::Optional<Callback<void()>>& onFullscreenEnter);
+    swift::Optional<Callback<void()>> getOnFullscreenExit();
+    void setOnFullscreenExit(const swift::Optional<Callback<void()>>& onFullscreenExit);
     // Methods
+    void startPictureInPicture();
+    void stopPictureInPicture();
+    void enterFullscreen();
+    void exitFullscreen();
     // Constructor
     static ::NitroMedia::HybridNativeVideoViewSpec_cxx constructor();
 

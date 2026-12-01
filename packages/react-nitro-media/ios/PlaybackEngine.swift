@@ -42,6 +42,7 @@ final class PlaybackEngine {
   private var itemObservations: [NSKeyValueObservation] = []
   private var itemNotifications: [any NSObjectProtocol] = []
   private var timeObserver: Any?
+  private var rateObserver: (any NSObjectProtocol)?
 
   init() {
     publishedState = PlayerState(
@@ -73,6 +74,15 @@ final class PlaybackEngine {
     ]
     timeListeners.onActiveChange = { [weak self] _ in self?.updateTimeObserver() }
     AudioSessionCoordinator.shared.register(self)
+    // The player keeps its rate at the end, so a rate change always comes from a pause or a play.
+    player.actionAtItemEnd = .none
+    rateObserver = NotificationCenter.default.addObserver(
+      forName: AVPlayer.rateDidChangeNotification,
+      object: player,
+      queue: .main
+    ) { [weak self] notification in
+      self?.rateDidChange(notification)
+    }
   }
 
   deinit {
@@ -165,6 +175,12 @@ final class PlaybackEngine {
   var loop = false
 
   var staysActiveInBackground = false
+
+  /// Set by the view while its picture in picture window shows this player.
+  var isInPictureInPicture = false
+
+  /// Picture in picture keeps a player going in the background, like `staysActiveInBackground`.
+  var playsInBackground: Bool { staysActiveInBackground || isInPictureInPicture }
 
   var showNowPlayingNotification = false {
     didSet {
@@ -406,10 +422,12 @@ final class PlaybackEngine {
   private func updateDuration(of item: AVPlayerItem) {
     guard item === player.currentItem else { return }
     let time = item.duration
+    // An item that is still loading also reports an indefinite duration.
+    let live = item.status == .readyToPlay && time.isIndefinite
     let seconds = time.seconds
     let nextDuration = seconds.isFinite ? seconds : 0
-    guard time.isIndefinite != isLive || nextDuration != duration else { return }
-    isLive = time.isIndefinite
+    guard live != isLive || nextDuration != duration else { return }
+    isLive = live
     duration = nextDuration
     stateDidChange()
   }
@@ -432,7 +450,22 @@ final class PlaybackEngine {
       return
     }
     setWantsToPlay(false)
+    player.pause()
     setStatus(.ended)
+  }
+
+  /// AVKit's controls, picture in picture and the system change the rate directly. `isPlaying` follows them.
+  private func rateDidChange(_ notification: Notification) {
+    guard !isReleased else { return }
+    let isRunning = player.rate != 0
+    guard isRunning != wantsToPlay else { return }
+    let reason = notification.userInfo?[AVPlayer.rateDidChangeReasonKey] as? AVPlayer.RateDidChangeReason
+    if !isRunning, reason == .audioSessionInterrupted || reason == .appBackgrounded {
+      pauseTemporarily()
+      return
+    }
+    resumesLater = false
+    setWantsToPlay(isRunning)
   }
 
   private func fail(_ playerError: PlayerError) {
@@ -573,6 +606,10 @@ final class PlaybackEngine {
       observation.invalidate()
     }
     playerObservations = []
+    if let rateObserver {
+      NotificationCenter.default.removeObserver(rateObserver)
+    }
+    rateObserver = nil
     player.pause()
     player.replaceCurrentItem(with: nil)
   }

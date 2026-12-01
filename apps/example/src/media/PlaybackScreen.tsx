@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Platform } from 'react-nitro-core'
 import {
   useMediaPlayer,
@@ -7,6 +7,7 @@ import {
   type MediaSource,
   type PlayerState,
   type VideoContentFit,
+  type VideoViewRef,
 } from 'react-nitro-media'
 import { ScrollView, ScrollViewContent } from 'react-nitro-renderer'
 import { Text } from '../Text'
@@ -63,6 +64,7 @@ export function PlaybackScreen() {
   const [playbackRate, setPlaybackRate] = useState(1)
   const [background, setBackground] = useState(false)
   const [events, setEvents] = useState<string[]>([])
+  const videoView = useRef<VideoViewRef>(null)
   const sample = samples[sampleIndex]
   const player = useMediaPlayer(sample?.source, {
     autoPlay: true,
@@ -73,6 +75,7 @@ export function PlaybackScreen() {
     showNowPlayingNotification: background,
   })
   const { status, error, isPlaying, isBuffering, isLive, videoSize } = usePlayerState(player)
+  const log = (...entries: string[]) => setEvents((logged) => [...entries, ...logged].slice(0, 8))
 
   useEffect(() => {
     const subscription = player.addOnStateChangedListener((state, previous) => {
@@ -86,11 +89,18 @@ export function PlaybackScreen() {
     <ScrollView layout={{ flex: 1 }}>
       <ScrollViewContent layout={{ padding: 16 }}>
         <VideoView
+          ref={videoView}
           player={player}
+          allowsPictureInPicture
+          startsPictureInPictureAutomatically
+          onPictureInPictureStart={() => log('picture in picture started')}
+          onPictureInPictureStop={() => log('picture in picture stopped')}
+          onFullscreenEnter={() => log('full screen entered')}
+          onFullscreenExit={() => log('full screen exited')}
           contentFit={contentFit}
           layout={{ width: '100%', aspectRatio: 16 / 9 }}
           style={{ background: 'black', cornerRadius: 12 }}
-          onFirstFrameRender={() => setEvents((logged) => ['first frame', ...logged].slice(0, 8))}
+          onFirstFrameRender={() => log('first frame')}
         />
         <Text fontSize={15} layout={{ marginTop: 12 }}>
           {`${sample?.name ?? 'No source'} · ${status}${isBuffering ? ' · buffering' : ''}${isLive ? ' · live' : ''}`}
@@ -113,6 +123,10 @@ export function PlaybackScreen() {
           <Button text={muted ? 'Unmute' : 'Mute'} onTap={() => setMuted(!muted)} />
           <Button text={loop ? 'Loop: on' : 'Loop: off'} onTap={() => setLoop(!loop)} />
           <Button text={background ? 'Background: plays' : 'Background: pauses'} onTap={() => setBackground(!background)} />
+        </Row>
+        <Row>
+          <Button text="Picture in picture" onTap={() => videoView.current?.startPictureInPicture()} />
+          <Button text="Full screen" onTap={() => videoView.current?.enterFullscreen()} />
         </Row>
         <Row>
           {rates.map((rate) => (

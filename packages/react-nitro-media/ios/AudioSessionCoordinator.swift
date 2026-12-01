@@ -102,7 +102,7 @@ final class AudioSessionCoordinator {
     case .ended:
       let rawOptions = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
       guard AVAudioSession.InterruptionOptions(rawValue: rawOptions).contains(.shouldResume) else { return }
-      for engine in engines.allObjects where !isInBackground || engine.staysActiveInBackground {
+      for engine in engines.allObjects where !isInBackground || engine.playsInBackground {
         engine.resume()
       }
     @unknown default:
@@ -123,13 +123,27 @@ final class AudioSessionCoordinator {
   private func setInBackground(_ background: Bool) {
     guard background != isInBackground else { return }
     isInBackground = background
-    for engine in engines.allObjects {
-      if engine.staysActiveInBackground {
-        engine.onBackgroundChange?(background)
-      } else if background {
-        engine.pauseTemporarily()
-      } else {
+    guard background else {
+      for engine in engines.allObjects {
+        if engine.staysActiveInBackground {
+          engine.onBackgroundChange?(false)
+        }
         engine.resume()
+      }
+      return
+    }
+    // Waits one run loop turn, so picture in picture that starts automatically
+    // when the app leaves marks its player first.
+    DispatchQueue.main.async { [weak self] in
+      guard let self, self.isInBackground else { return }
+      for engine in self.engines.allObjects {
+        if engine.isInPictureInPicture {
+          continue
+        } else if engine.staysActiveInBackground {
+          engine.onBackgroundChange?(true)
+        } else {
+          engine.pauseTemporarily()
+        }
       }
     }
   }

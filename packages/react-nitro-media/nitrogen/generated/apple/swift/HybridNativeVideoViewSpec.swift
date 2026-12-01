@@ -17,9 +17,20 @@ public protocol HybridNativeVideoViewSpec_protocol: HybridNativeVideoViewSpec_ba
   var player: (any HybridMediaPlayerSpec)? { get set }
   var contentFit: VideoContentFit { get set }
   var onFirstFrameRender: (any Callback<(), Void>)? { get set }
+  var allowsPictureInPicture: Bool { get set }
+  var startsPictureInPictureAutomatically: Bool { get set }
+  var isPictureInPictureActive: Bool { get }
+  var onPictureInPictureStart: (any Callback<(), Void>)? { get set }
+  var onPictureInPictureStop: (any Callback<(), Void>)? { get set }
+  var isFullscreen: Bool { get }
+  var onFullscreenEnter: (any Callback<(), Void>)? { get set }
+  var onFullscreenExit: (any Callback<(), Void>)? { get set }
 
   // Methods
-
+  func startPictureInPicture() throws -> Void
+  func stopPictureInPicture() throws -> Void
+  func enterFullscreen() throws -> Void
+  func exitFullscreen() throws -> Void
 
   // Static Properties
 

@@ -161,7 +161,107 @@ public final class HybridNativeVideoViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.onFirstFrameRender = onFirstFrameRender.map { $0 }
   }
 
+  public final func getAllowsPictureInPicture() -> Bool {
+    let value = __implementation.allowsPictureInPicture
+    return value
+  }
+
+  public final func setAllowsPictureInPicture(allowsPictureInPicture: Bool) -> Void {
+    __implementation.allowsPictureInPicture = allowsPictureInPicture
+  }
+
+  public final func getStartsPictureInPictureAutomatically() -> Bool {
+    let value = __implementation.startsPictureInPictureAutomatically
+    return value
+  }
+
+  public final func setStartsPictureInPictureAutomatically(startsPictureInPictureAutomatically: Bool) -> Void {
+    __implementation.startsPictureInPictureAutomatically = startsPictureInPictureAutomatically
+  }
+
+  public final func getIsPictureInPictureActive() -> Bool {
+    let value = __implementation.isPictureInPictureActive
+    return value
+  }
+
+  public final func getOnPictureInPictureStart() -> (margelo.nitro.media.swift_bridge.Callback_void)? {
+    let value = __implementation.onPictureInPictureStart
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnPictureInPictureStart(onPictureInPictureStart: (margelo.nitro.media.swift_bridge.Callback_void)?) -> Void {
+    __implementation.onPictureInPictureStart = onPictureInPictureStart.map { $0 }
+  }
+
+  public final func getOnPictureInPictureStop() -> (margelo.nitro.media.swift_bridge.Callback_void)? {
+    let value = __implementation.onPictureInPictureStop
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnPictureInPictureStop(onPictureInPictureStop: (margelo.nitro.media.swift_bridge.Callback_void)?) -> Void {
+    __implementation.onPictureInPictureStop = onPictureInPictureStop.map { $0 }
+  }
+
+  public final func getIsFullscreen() -> Bool {
+    let value = __implementation.isFullscreen
+    return value
+  }
+
+  public final func getOnFullscreenEnter() -> (margelo.nitro.media.swift_bridge.Callback_void)? {
+    let value = __implementation.onFullscreenEnter
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnFullscreenEnter(onFullscreenEnter: (margelo.nitro.media.swift_bridge.Callback_void)?) -> Void {
+    __implementation.onFullscreenEnter = onFullscreenEnter.map { $0 }
+  }
+
+  public final func getOnFullscreenExit() -> (margelo.nitro.media.swift_bridge.Callback_void)? {
+    let value = __implementation.onFullscreenExit
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnFullscreenExit(onFullscreenExit: (margelo.nitro.media.swift_bridge.Callback_void)?) -> Void {
+    __implementation.onFullscreenExit = onFullscreenExit.map { $0 }
+  }
+
   // Methods
+
+  public final func startPictureInPicture() -> bridge.Result_void {
+    do {
+      try __implementation.startPictureInPicture()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func stopPictureInPicture() -> bridge.Result_void {
+    do {
+      try __implementation.stopPictureInPicture()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func enterFullscreen() -> bridge.Result_void {
+    do {
+      try __implementation.enterFullscreen()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func exitFullscreen() -> bridge.Result_void {
+    do {
+      try __implementation.exitFullscreen()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   // Constructor
 

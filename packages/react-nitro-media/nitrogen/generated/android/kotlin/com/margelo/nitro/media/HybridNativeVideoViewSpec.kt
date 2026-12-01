@@ -47,8 +47,66 @@ abstract class HybridNativeVideoViewSpec: com.margelo.nitro.renderer.HybridViewS
   @set:Keep
   abstract var onFirstFrameRender: Callback<() -> Unit>?
 
-  // Methods
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var allowsPictureInPicture: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var startsPictureInPictureAutomatically: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  abstract val isPictureInPictureActive: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var onPictureInPictureStart: Callback<() -> Unit>?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var onPictureInPictureStop: Callback<() -> Unit>?
+
+  @get:DoNotStrip
+  @get:Keep
+  abstract val isFullscreen: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var onFullscreenEnter: Callback<() -> Unit>?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var onFullscreenExit: Callback<() -> Unit>?
+
+  // Methods
+  @DoNotStrip
+  @Keep
+  abstract fun startPictureInPicture(): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun stopPictureInPicture(): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun enterFullscreen(): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun exitFullscreen(): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

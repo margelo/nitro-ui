@@ -15,7 +15,7 @@ export type {
   VideoSize,
 } from './specs/MediaSource'
 export type { ListenerSubscription } from './specs/ListenerSubscription'
-export { VideoView, type VideoViewProps } from './VideoView'
+export { VideoView, type VideoViewProps, type VideoViewRef } from './VideoView'
 export { useMediaPlayer, type MediaPlayerOptions, type MediaSourceInput } from './useMediaPlayer'
 export type { MediaPlayerSettings } from './playerSettings'
 export { useCurrentTime, usePlayerState } from './usePlayerState'

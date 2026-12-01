@@ -42,7 +42,91 @@ namespace margelo::nitro::media {
     return _swiftPart.setOnFirstFrameRender(onFirstFrameRender);
   }
 
+  bool HybridNativeVideoViewSpecSwift::getAllowsPictureInPicture() {
+    return _swiftPart.getAllowsPictureInPicture();
+  }
+
+  void HybridNativeVideoViewSpecSwift::setAllowsPictureInPicture(bool allowsPictureInPicture) {
+    return _swiftPart.setAllowsPictureInPicture(allowsPictureInPicture);
+  }
+
+  bool HybridNativeVideoViewSpecSwift::getStartsPictureInPictureAutomatically() {
+    return _swiftPart.getStartsPictureInPictureAutomatically();
+  }
+
+  void HybridNativeVideoViewSpecSwift::setStartsPictureInPictureAutomatically(bool startsPictureInPictureAutomatically) {
+    return _swiftPart.setStartsPictureInPictureAutomatically(startsPictureInPictureAutomatically);
+  }
+
+  bool HybridNativeVideoViewSpecSwift::getIsPictureInPictureActive() {
+    return _swiftPart.getIsPictureInPictureActive();
+  }
+
+  swift::Optional<Callback<void()>> HybridNativeVideoViewSpecSwift::getOnPictureInPictureStart() {
+    return _swiftPart.getOnPictureInPictureStart();
+  }
+
+  void HybridNativeVideoViewSpecSwift::setOnPictureInPictureStart(const swift::Optional<Callback<void()>>& onPictureInPictureStart) {
+    return _swiftPart.setOnPictureInPictureStart(onPictureInPictureStart);
+  }
+
+  swift::Optional<Callback<void()>> HybridNativeVideoViewSpecSwift::getOnPictureInPictureStop() {
+    return _swiftPart.getOnPictureInPictureStop();
+  }
+
+  void HybridNativeVideoViewSpecSwift::setOnPictureInPictureStop(const swift::Optional<Callback<void()>>& onPictureInPictureStop) {
+    return _swiftPart.setOnPictureInPictureStop(onPictureInPictureStop);
+  }
+
+  bool HybridNativeVideoViewSpecSwift::getIsFullscreen() {
+    return _swiftPart.getIsFullscreen();
+  }
+
+  swift::Optional<Callback<void()>> HybridNativeVideoViewSpecSwift::getOnFullscreenEnter() {
+    return _swiftPart.getOnFullscreenEnter();
+  }
+
+  void HybridNativeVideoViewSpecSwift::setOnFullscreenEnter(const swift::Optional<Callback<void()>>& onFullscreenEnter) {
+    return _swiftPart.setOnFullscreenEnter(onFullscreenEnter);
+  }
+
+  swift::Optional<Callback<void()>> HybridNativeVideoViewSpecSwift::getOnFullscreenExit() {
+    return _swiftPart.getOnFullscreenExit();
+  }
+
+  void HybridNativeVideoViewSpecSwift::setOnFullscreenExit(const swift::Optional<Callback<void()>>& onFullscreenExit) {
+    return _swiftPart.setOnFullscreenExit(onFullscreenExit);
+  }
+
   // Methods
+
+  void HybridNativeVideoViewSpecSwift::startPictureInPicture() {
+    auto __result = _swiftPart.startPictureInPicture();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridNativeVideoViewSpecSwift::stopPictureInPicture() {
+    auto __result = _swiftPart.stopPictureInPicture();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridNativeVideoViewSpecSwift::enterFullscreen() {
+    auto __result = _swiftPart.enterFullscreen();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridNativeVideoViewSpecSwift::exitFullscreen() {
+    auto __result = _swiftPart.exitFullscreen();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
 
   // Constructor
 
@@ -59,6 +143,18 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("player", &HybridNativeVideoViewSpecSwift::getPlayer, &HybridNativeVideoViewSpecSwift::setPlayer);
       clazz.registerHybridProperty("contentFit", &HybridNativeVideoViewSpecSwift::getContentFit, &HybridNativeVideoViewSpecSwift::setContentFit);
       clazz.registerHybridProperty("onFirstFrameRender", &HybridNativeVideoViewSpecSwift::getOnFirstFrameRender, &HybridNativeVideoViewSpecSwift::setOnFirstFrameRender);
+      clazz.registerHybridProperty("allowsPictureInPicture", &HybridNativeVideoViewSpecSwift::getAllowsPictureInPicture, &HybridNativeVideoViewSpecSwift::setAllowsPictureInPicture);
+      clazz.registerHybridProperty("startsPictureInPictureAutomatically", &HybridNativeVideoViewSpecSwift::getStartsPictureInPictureAutomatically, &HybridNativeVideoViewSpecSwift::setStartsPictureInPictureAutomatically);
+      clazz.registerHybridProperty("isPictureInPictureActive", &HybridNativeVideoViewSpecSwift::getIsPictureInPictureActive);
+      clazz.registerHybridProperty("onPictureInPictureStart", &HybridNativeVideoViewSpecSwift::getOnPictureInPictureStart, &HybridNativeVideoViewSpecSwift::setOnPictureInPictureStart);
+      clazz.registerHybridProperty("onPictureInPictureStop", &HybridNativeVideoViewSpecSwift::getOnPictureInPictureStop, &HybridNativeVideoViewSpecSwift::setOnPictureInPictureStop);
+      clazz.registerHybridProperty("isFullscreen", &HybridNativeVideoViewSpecSwift::getIsFullscreen);
+      clazz.registerHybridProperty("onFullscreenEnter", &HybridNativeVideoViewSpecSwift::getOnFullscreenEnter, &HybridNativeVideoViewSpecSwift::setOnFullscreenEnter);
+      clazz.registerHybridProperty("onFullscreenExit", &HybridNativeVideoViewSpecSwift::getOnFullscreenExit, &HybridNativeVideoViewSpecSwift::setOnFullscreenExit);
+      clazz.registerHybridMethod("startPictureInPicture", &HybridNativeVideoViewSpecSwift::startPictureInPicture);
+      clazz.registerHybridMethod("stopPictureInPicture", &HybridNativeVideoViewSpecSwift::stopPictureInPicture);
+      clazz.registerHybridMethod("enterFullscreen", &HybridNativeVideoViewSpecSwift::enterFullscreen);
+      clazz.registerHybridMethod("exitFullscreen", &HybridNativeVideoViewSpecSwift::exitFullscreen);
       clazz.registerHybridConstructor(&HybridNativeVideoViewSpecSwift::constructor);
     });
     return hybridClass;

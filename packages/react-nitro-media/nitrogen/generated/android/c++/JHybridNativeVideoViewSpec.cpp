@@ -14,6 +14,8 @@
 #include <NitroMedia/private/JVideoContentFit.hpp>
 #include <NitroMedia/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <memory>
 
 namespace margelo::nitro::media {
@@ -31,6 +33,18 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("player", &JHybridNativeVideoViewSpec::getPlayer, &JHybridNativeVideoViewSpec::setPlayer);
       clazz.registerHybridProperty("contentFit", &JHybridNativeVideoViewSpec::getContentFit, &JHybridNativeVideoViewSpec::setContentFit);
       clazz.registerHybridProperty("onFirstFrameRender", &JHybridNativeVideoViewSpec::getOnFirstFrameRender, &JHybridNativeVideoViewSpec::setOnFirstFrameRender);
+      clazz.registerHybridProperty("allowsPictureInPicture", &JHybridNativeVideoViewSpec::getAllowsPictureInPicture, &JHybridNativeVideoViewSpec::setAllowsPictureInPicture);
+      clazz.registerHybridProperty("startsPictureInPictureAutomatically", &JHybridNativeVideoViewSpec::getStartsPictureInPictureAutomatically, &JHybridNativeVideoViewSpec::setStartsPictureInPictureAutomatically);
+      clazz.registerHybridProperty("isPictureInPictureActive", &JHybridNativeVideoViewSpec::getIsPictureInPictureActive);
+      clazz.registerHybridProperty("onPictureInPictureStart", &JHybridNativeVideoViewSpec::getOnPictureInPictureStart, &JHybridNativeVideoViewSpec::setOnPictureInPictureStart);
+      clazz.registerHybridProperty("onPictureInPictureStop", &JHybridNativeVideoViewSpec::getOnPictureInPictureStop, &JHybridNativeVideoViewSpec::setOnPictureInPictureStop);
+      clazz.registerHybridProperty("isFullscreen", &JHybridNativeVideoViewSpec::getIsFullscreen);
+      clazz.registerHybridProperty("onFullscreenEnter", &JHybridNativeVideoViewSpec::getOnFullscreenEnter, &JHybridNativeVideoViewSpec::setOnFullscreenEnter);
+      clazz.registerHybridProperty("onFullscreenExit", &JHybridNativeVideoViewSpec::getOnFullscreenExit, &JHybridNativeVideoViewSpec::setOnFullscreenExit);
+      clazz.registerHybridMethod("startPictureInPicture", &JHybridNativeVideoViewSpec::startPictureInPicture);
+      clazz.registerHybridMethod("stopPictureInPicture", &JHybridNativeVideoViewSpec::stopPictureInPicture);
+      clazz.registerHybridMethod("enterFullscreen", &JHybridNativeVideoViewSpec::enterFullscreen);
+      clazz.registerHybridMethod("exitFullscreen", &JHybridNativeVideoViewSpec::exitFullscreen);
       clazz.registerHybridConstructor(&JHybridNativeVideoViewSpec::constructor);
     });
     return hybridClass;
@@ -97,8 +111,87 @@ namespace margelo::nitro::media {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> /* onFirstFrameRender */)>("setOnFirstFrameRender");
     __method(_javaPart, CxxPart::getClass(), onFirstFrameRender);
   }
+  jboolean JHybridNativeVideoViewSpec::getAllowsPictureInPicture() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getAllowsPictureInPicture");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeVideoViewSpec::setAllowsPictureInPicture(jboolean allowsPictureInPicture) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* allowsPictureInPicture */)>("setAllowsPictureInPicture");
+    __method(_javaPart, CxxPart::getClass(), allowsPictureInPicture);
+  }
+  jboolean JHybridNativeVideoViewSpec::getStartsPictureInPictureAutomatically() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getStartsPictureInPictureAutomatically");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeVideoViewSpec::setStartsPictureInPictureAutomatically(jboolean startsPictureInPictureAutomatically) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* startsPictureInPictureAutomatically */)>("setStartsPictureInPictureAutomatically");
+    __method(_javaPart, CxxPart::getClass(), startsPictureInPictureAutomatically);
+  }
+  jboolean JHybridNativeVideoViewSpec::getIsPictureInPictureActive() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("isPictureInPictureActive");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> JHybridNativeVideoViewSpec::getOnPictureInPictureStart() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>()>("getOnPictureInPictureStart");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeVideoViewSpec::setOnPictureInPictureStart(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onPictureInPictureStart) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> /* onPictureInPictureStart */)>("setOnPictureInPictureStart");
+    __method(_javaPart, CxxPart::getClass(), onPictureInPictureStart);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> JHybridNativeVideoViewSpec::getOnPictureInPictureStop() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>()>("getOnPictureInPictureStop");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeVideoViewSpec::setOnPictureInPictureStop(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onPictureInPictureStop) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> /* onPictureInPictureStop */)>("setOnPictureInPictureStop");
+    __method(_javaPart, CxxPart::getClass(), onPictureInPictureStop);
+  }
+  jboolean JHybridNativeVideoViewSpec::getIsFullscreen() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("isFullscreen");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> JHybridNativeVideoViewSpec::getOnFullscreenEnter() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>()>("getOnFullscreenEnter");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeVideoViewSpec::setOnFullscreenEnter(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onFullscreenEnter) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> /* onFullscreenEnter */)>("setOnFullscreenEnter");
+    __method(_javaPart, CxxPart::getClass(), onFullscreenEnter);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> JHybridNativeVideoViewSpec::getOnFullscreenExit() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>()>("getOnFullscreenExit");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNativeVideoViewSpec::setOnFullscreenExit(const jni::local_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>>& onFullscreenExit) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::media::JCallback_void::JavaPart>>> /* onFullscreenExit */)>("setOnFullscreenExit");
+    __method(_javaPart, CxxPart::getClass(), onFullscreenExit);
+  }
 
   // Methods
-
+  void JHybridNativeVideoViewSpec::startPictureInPicture() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("startPictureInPicture");
+    __method(_javaPart, CxxPart::getClass());
+  }
+  void JHybridNativeVideoViewSpec::stopPictureInPicture() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("stopPictureInPicture");
+    __method(_javaPart, CxxPart::getClass());
+  }
+  void JHybridNativeVideoViewSpec::enterFullscreen() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("enterFullscreen");
+    __method(_javaPart, CxxPart::getClass());
+  }
+  void JHybridNativeVideoViewSpec::exitFullscreen() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("exitFullscreen");
+    __method(_javaPart, CxxPart::getClass());
+  }
 
 } // namespace margelo::nitro::media
