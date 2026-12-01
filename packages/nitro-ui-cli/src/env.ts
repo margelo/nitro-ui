@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseEnv, publicEnvPrefix, readEnvFiles } from 'nitro-ui-bundler/env'
+import { loadPublicEnv, parseEnv, publicEnvPrefix, readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeChanged } from './files'
 
 /** The declarations for `process.env`, in the app root so the app's tsconfig can include it. */
@@ -46,4 +46,11 @@ export async function writeEnvTypes(root: string): Promise<void> {
     'export {}',
   ]
   await writeChanged(path, `${lines.join('\n')}\n`)
+}
+
+/** Prints the public environment as JSON, for native build tools that cannot parse `.env` files themselves. */
+export function printEnv(root: string, release: boolean, envFile: string | undefined): void {
+  const env = loadPublicEnv(root, release ? 'production' : 'development', envFile)
+  const values = Object.fromEntries(env)
+  console.log(JSON.stringify(values))
 }

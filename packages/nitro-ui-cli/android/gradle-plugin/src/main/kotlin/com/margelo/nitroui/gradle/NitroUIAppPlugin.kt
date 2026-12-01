@@ -3,9 +3,12 @@ package com.margelo.nitroui.gradle
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.variant.ApplicationAndroidComponentsExtension
+import com.android.build.api.variant.BuildConfigField
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import java.io.File
+import java.io.Serializable
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -29,8 +32,18 @@ class NitroUIAppPlugin : Plugin<Project> {
     return project.file(configPath)
   }
 
+  private fun readConfiguration(configDirectory: File): AppConfiguration {
+    val configurationFile = File(configDirectory, "packages.json")
+    val reader = configurationFile.reader()
+    val gson = Gson()
+    return reader.use { gson.fromJson(it, AppConfiguration::class.java) }
+  }
+
   private fun configureApp(project: Project) {
     val configDirectory = configDirectory(project)
+    val config = readConfiguration(configDirectory)
+    val applicationRoot = project.file(config.projectRoot)
+    val cliFile = File(config.cliDirectory, "src/cli.ts")
     val abiProperty = project.providers.gradleProperty("nitroUIAbis")
     val abiList = abiProperty.getOrElse("arm64-v8a,x86_64")
     val abis = abiList.split(',')
@@ -42,11 +55,30 @@ class NitroUIAppPlugin : Plugin<Project> {
     android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
     val kotlin = project.extensions.getByType(KotlinAndroidProjectExtension::class.java)
     kotlin.jvmToolchain(17)
+    // Public `.env` values reach native code as BuildConfig fields and manifest placeholders.
+    android.buildFeatures.buildConfig = true
     val components = project.extensions.getByType(ApplicationAndroidComponentsExtension::class.java)
     val selector = components.selector()
     val variants = selector.all()
     components.onVariants(variants) { variant ->
       val capitalized = variant.name.replaceFirstChar { it.uppercase() }
+      val environment = project.providers.of(NitroUIEnvironment::class.java) { source ->
+        source.parameters.bun.set(config.bun)
+        source.parameters.cli.set(cliFile.absolutePath)
+        source.parameters.root.set(applicationRoot.absolutePath)
+        source.parameters.production.set(variant.debuggable == false)
+        if (config.envFile != null) source.parameters.envFile.set(config.envFile)
+      }
+      // Gson writes JSON string literals, which are also valid Java string literals.
+      val literals = GsonBuilder().disableHtmlEscaping().create()
+      val fields = environment.map { values ->
+        values.mapValues { (_, value) ->
+          val field: BuildConfigField<out Serializable> = BuildConfigField("String", literals.toJson(value), null)
+          field
+        }
+      }
+      variant.buildConfigFields?.putAll(fields)
+      variant.manifestPlaceholders.putAll(environment)
       val apkDirectory = variant.artifacts.get(SingleArtifact.APK)
       val artifactLoader = variant.artifacts.getBuiltArtifactsLoader()
       val metadataFile = File(configDirectory, "apks/${variant.name}.json")
@@ -61,10 +93,7 @@ class NitroUIAppPlugin : Plugin<Project> {
 
   private fun configureRuntime(project: Project) {
     val configDirectory = configDirectory(project)
-    val configurationFile = File(configDirectory, "packages.json")
-    val reader = configurationFile.reader()
-    val gson = Gson()
-    val config = reader.use { gson.fromJson(it, AppConfiguration::class.java) }
+    val config = readConfiguration(configDirectory)
     val applicationRoot = project.file(config.projectRoot)
     val components = project.extensions.getByType(LibraryAndroidComponentsExtension::class.java)
     val cliFile = File(config.cliDirectory, "src/cli.ts")
@@ -107,9 +136,12 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.inputs.property("production", production)
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
+        task.inputs.property("envFile", config.envFile ?: "")
+        if (config.envFile != null) task.inputs.file(config.envFile)
         val appSources = project.fileTree(applicationRoot) { tree ->
           tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
           tree.include(fontSource)
+          tree.include(".env", ".env.*")
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
         task.inputs.files(appSources)
@@ -128,6 +160,10 @@ class NitroUIAppPlugin : Plugin<Project> {
             cliFile.absolutePath, "bundle", "--root", applicationRoot.absolutePath,
             "--output", destination.absolutePath, "--android-assets-dir", images.absolutePath, "--platform", "android",
           )
+          if (config.envFile != null) {
+            arguments.add("--env-file")
+            arguments.add(config.envFile)
+          }
           if (production) {
             val framework = task.frameworkSource.get().asFile
             arguments.add("--release")
@@ -164,6 +200,8 @@ private data class AppConfiguration(
   val hermesBinDirectory: String,
   val packages: Map<String, String>,
   val modules: List<AppModule>,
+  /** Set by `nitro-ui prepare --env-file` to replace the `.env` files in the app root. */
+  val envFile: String?,
 )
 
 private data class AppModule(val directory: String)

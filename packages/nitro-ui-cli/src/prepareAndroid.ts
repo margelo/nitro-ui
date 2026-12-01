@@ -20,7 +20,7 @@ function cmakeString(value: string): string {
   return dollars.replaceAll(';', '\\;')
 }
 
-export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string): Promise<void> {
+export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string, envFile: string | undefined): Promise<void> {
   const { hermesBinDirectory } = await import('nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
@@ -71,6 +71,8 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     nitroVersion: manifest.version,
     packages: packages,
     modules: androidModules,
+    // The Gradle plugin passes this to `nitro-ui env` and `nitro-ui bundle`.
+    envFile: envFile ?? null,
   }
   const serialized = JSON.stringify(metadata, undefined, 2)
   const metadataPath = join(directory, 'packages.json')

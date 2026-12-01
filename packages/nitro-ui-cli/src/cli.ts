@@ -40,12 +40,16 @@ try {
   const envFile = envFileOption === undefined ? undefined : resolve(root, envFileOption)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('nitro-ui start [--env-file <file>]\nnitro-ui prepare [--clean] [--env-file <file>]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]\nEvery command that builds or bundles accepts --env-file <file> in place of the app root\'s .env files.')
+    console.log('nitro-ui start [--env-file <file>]\nnitro-ui prepare [--clean] [--env-file <file>]\nnitro-ui env [--release] [--env-file <file>]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]\nEvery command that builds or bundles accepts --env-file <file> in place of the app root\'s .env files.')
   } else {
     switch (command) {
       case 'start':
         const { start } = await import('./start')
         await start(root, envFile)
+        break
+      case 'env':
+        const { printEnv } = await import('./env')
+        printEnv(root, values.release, envFile)
         break
       case 'prepare':
         const { prepare } = await import('./prepare')
