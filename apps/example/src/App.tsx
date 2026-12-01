@@ -32,6 +32,7 @@ import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { MediaScreen, type MediaRoutes } from './media/MediaScreen';
 import { PlaybackScreen } from './media/PlaybackScreen';
+import { QueueScreen } from './media/QueueScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -185,6 +186,7 @@ function ExamplesTab() {
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Media" component={MediaScreen} />
           <Stack.Screen name="MediaPlayback" component={PlaybackScreen} options={{ title: 'Playback' }} />
+          <Stack.Screen name="MediaQueue" component={QueueScreen} options={{ title: 'Queue' }} />
         </Stack.Navigator>
   );
 }

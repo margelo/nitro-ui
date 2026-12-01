@@ -36,8 +36,12 @@ internal class PlaybackEngine : AutoCloseable {
   val player: ExoPlayer = ExoPlayer.Builder(context).setLooper(Looper.getMainLooper()).build()
   private val handler = Handler(Looper.getMainLooper())
 
-  var source: MediaSource? = null
+  /** The sources this player plays in order. [replace] sets a queue of one. */
+  var queue: Array<MediaSource> = emptyArray()
     private set
+  private var currentIndex = -1
+  val source: MediaSource?
+    get() = queue.getOrNull(currentIndex)
   var status = PlayerStatus.IDLE
     private set
   private var error: PlayerError? = null
@@ -56,7 +60,7 @@ internal class PlaybackEngine : AutoCloseable {
   var onRelease: (() -> Unit)? = null
 
   private var publishedState =
-    PlayerState(PlayerStatus.IDLE, null, false, false, 0.0, false, 1.0, 1.0, false, VideoSize(0.0, 0.0))
+    PlayerState(PlayerStatus.IDLE, null, false, false, 0.0, false, 1.0, 1.0, false, VideoSize(0.0, 0.0), -1.0)
   private var isPublishScheduled = false
   private val publish = Runnable { publishState() }
   private var pendingReady: Promise<Unit>? = null
@@ -133,6 +137,7 @@ internal class PlaybackEngine : AutoCloseable {
         volume,
         muted,
         videoSize,
+        currentIndex.toDouble(),
       )
 
   private val isPlaying: Boolean
@@ -229,13 +234,54 @@ internal class PlaybackEngine : AutoCloseable {
   private val time: PlaybackTime
     get() = PlaybackTime(currentTime, bufferedPosition)
 
+  // Queue
+
+  fun replace(source: MediaSource?) = setQueue(if (source == null) emptyArray() else arrayOf(source), null)
+
+  fun setQueue(queue: Array<MediaSource>, startIndex: Double?) {
+    if (!isUsable()) return
+    val start = if (queue.isEmpty()) -1 else checkedIndex(startIndex ?: 0.0, queue.size)
+    this.queue = queue
+    load(start)
+  }
+
+  fun skipTo(index: Double) {
+    if (!isUsable()) return
+    load(checkedIndex(index, queue.size))
+  }
+
+  fun next() {
+    if (!isUsable() || currentIndex + 1 >= queue.size) return
+    load(currentIndex + 1)
+  }
+
+  /** Seeks to the start when more than 3 seconds have played, like a media remote. Otherwise loads the previous source. */
+  fun previous() {
+    if (currentTime > 3 || currentIndex <= 0) {
+      seekTo(0.0, null)
+      return
+    }
+    if (!isUsable()) return
+    load(currentIndex - 1)
+  }
+
+  private fun load(index: Int) {
+    currentIndex = index
+    loadSource(queue.getOrNull(index))
+  }
+
+  private fun checkedIndex(value: Double, count: Int): Int {
+    require(value == Math.rint(value) && value >= 0 && value < count) {
+      "Index $value is outside the queue of $count sources."
+    }
+    return value.toInt()
+  }
+
   // Source
 
-  fun replace(source: MediaSource?) {
-    if (!isUsable()) return
+  private fun loadSource(source: MediaSource?) {
     pendingReady?.reject(IllegalStateException("The source was replaced before it finished loading."))
     pendingReady = null
-    this.source = source
     error = null
     duration = 0.0
     isLive = false
@@ -300,6 +346,10 @@ internal class PlaybackEngine : AutoCloseable {
   }
 
   private fun didPlayToEnd() {
+    if (currentIndex + 1 < queue.size) {
+      load(currentIndex + 1)
+      return
+    }
     // Media3 keeps playWhenReady at the end. Clearing it matches iOS, where play() starts over.
     player.playWhenReady = false
     setStatus(PlayerStatus.ENDED)

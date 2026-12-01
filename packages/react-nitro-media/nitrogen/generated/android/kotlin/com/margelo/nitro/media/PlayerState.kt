@@ -46,7 +46,10 @@ data class PlayerState(
   val muted: Boolean,
   @DoNotStrip
   @Keep
-  val videoSize: VideoSize
+  val videoSize: VideoSize,
+  @DoNotStrip
+  @Keep
+  val currentIndex: Double
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -61,6 +64,7 @@ data class PlayerState(
       && this.volume.toBits() == other.volume.toBits()
       && this.muted == other.muted
       && this.videoSize == other.videoSize
+      && this.currentIndex.toBits() == other.currentIndex.toBits()
   }
 
   override fun hashCode(): Int {
@@ -74,6 +78,7 @@ data class PlayerState(
     result = 31 * result + this.volume.hashCode()
     result = 31 * result + this.muted.hashCode()
     result = 31 * result + this.videoSize.hashCode()
+    result = 31 * result + this.currentIndex.hashCode()
     return result
   }
 
@@ -85,8 +90,8 @@ data class PlayerState(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(status: PlayerStatus, error: PlayerError?, isPlaying: Boolean, isBuffering: Boolean, duration: Double, isLive: Boolean, playbackRate: Double, volume: Double, muted: Boolean, videoSize: VideoSize): PlayerState {
-      return PlayerState(status, error, isPlaying, isBuffering, duration, isLive, playbackRate, volume, muted, videoSize)
+    private fun fromCpp(status: PlayerStatus, error: PlayerError?, isPlaying: Boolean, isBuffering: Boolean, duration: Double, isLive: Boolean, playbackRate: Double, volume: Double, muted: Boolean, videoSize: VideoSize, currentIndex: Double): PlayerState {
+      return PlayerState(status, error, isPlaying, isBuffering, duration, isLive, playbackRate, volume, muted, videoSize, currentIndex)
     }
   }
 }

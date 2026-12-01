@@ -22,6 +22,10 @@ namespace margelo::nitro::media {
     return _swiftPart.getSource();
   }
 
+  swift::Array<::NitroMedia::MediaSource> HybridMediaPlayerSpecSwift::getQueue() {
+    return _swiftPart.getQueue();
+  }
+
   ::NitroMedia::PlayerState HybridMediaPlayerSpecSwift::getState() {
     return _swiftPart.getState();
   }
@@ -99,6 +103,34 @@ namespace margelo::nitro::media {
       std::rethrow_exception(__result.error());
     }
     return std::move(__result.value());
+  }
+
+  void HybridMediaPlayerSpecSwift::setQueue(const swift::Array<::NitroMedia::MediaSource>& queue, const swift::Optional<double>& startIndex) {
+    auto __result = _swiftPart.setQueue(queue, startIndex);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridMediaPlayerSpecSwift::skipTo(double index) {
+    auto __result = _swiftPart.skipTo(index);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridMediaPlayerSpecSwift::next() {
+    auto __result = _swiftPart.next();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridMediaPlayerSpecSwift::previous() {
+    auto __result = _swiftPart.previous();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
   }
 
   void HybridMediaPlayerSpecSwift::play() {
@@ -180,6 +212,7 @@ namespace margelo::nitro::media {
   const std::shared_ptr<const HybridClass>& HybridMediaPlayerSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("source", &HybridMediaPlayerSpecSwift::getSource);
+      clazz.registerHybridProperty("queue", &HybridMediaPlayerSpecSwift::getQueue);
       clazz.registerHybridProperty("state", &HybridMediaPlayerSpecSwift::getState);
       clazz.registerHybridProperty("currentTime", &HybridMediaPlayerSpecSwift::getCurrentTime);
       clazz.registerHybridProperty("bufferedPosition", &HybridMediaPlayerSpecSwift::getBufferedPosition);
@@ -191,6 +224,10 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("loop", &HybridMediaPlayerSpecSwift::getLoop, &HybridMediaPlayerSpecSwift::setLoop);
       clazz.registerHybridMethod("replace", &HybridMediaPlayerSpecSwift::replace);
       clazz.registerHybridMethod("replaceAsync", &HybridMediaPlayerSpecSwift::replaceAsync);
+      clazz.registerHybridMethod("setQueue", &HybridMediaPlayerSpecSwift::setQueue);
+      clazz.registerHybridMethod("skipTo", &HybridMediaPlayerSpecSwift::skipTo);
+      clazz.registerHybridMethod("next", &HybridMediaPlayerSpecSwift::next);
+      clazz.registerHybridMethod("previous", &HybridMediaPlayerSpecSwift::previous);
       clazz.registerHybridMethod("play", &HybridMediaPlayerSpecSwift::play);
       clazz.registerHybridMethod("pause", &HybridMediaPlayerSpecSwift::pause);
       clazz.registerHybridMethod("seekTo", &HybridMediaPlayerSpecSwift::seekTo);

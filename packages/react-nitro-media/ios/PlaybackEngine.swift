@@ -9,7 +9,10 @@ internal import NitroModules
 final class PlaybackEngine {
   let player = AVPlayer()
 
-  private(set) var source: MediaSource?
+  /// The sources this player plays in order. ``replace(_:)`` sets a queue of one.
+  private(set) var queue: [MediaSource] = []
+  private(set) var currentIndex = -1
+  var source: MediaSource? { queue.indices.contains(currentIndex) ? queue[currentIndex] : nil }
   private(set) var status: PlayerStatus = .idle
   private(set) var error: PlayerError?
   private(set) var isBuffering = false
@@ -46,7 +49,8 @@ final class PlaybackEngine {
       playbackRate: 1,
       volume: 1,
       muted: false,
-      videoSize: VideoSize(width: 0, height: 0)
+      videoSize: VideoSize(width: 0, height: 0),
+      currentIndex: -1
     )
     player.automaticallyWaitsToMinimizeStalling = true
     playerObservations = [
@@ -78,7 +82,8 @@ final class PlaybackEngine {
       playbackRate: playbackRate,
       volume: volume,
       muted: muted,
-      videoSize: videoSize
+      videoSize: videoSize,
+      currentIndex: Double(currentIndex)
     )
   }
 
@@ -181,14 +186,57 @@ final class PlaybackEngine {
     PlaybackTime(currentTime: currentTime, bufferedPosition: bufferedPosition)
   }
 
-  // MARK: Source
+  // MARK: Queue
 
   func replace(_ source: MediaSource?) throws {
+    try setQueue(source.map { [$0] } ?? [], startIndex: nil)
+  }
+
+  func setQueue(_ queue: [MediaSource], startIndex: Double?) throws {
     guard try isUsable() else { return }
+    let start = queue.isEmpty ? -1 : try checkedIndex(startIndex ?? 0, count: queue.count)
+    self.queue = queue
+    load(at: start)
+  }
+
+  func skip(to index: Double) throws {
+    guard try isUsable() else { return }
+    load(at: try checkedIndex(index, count: queue.count))
+  }
+
+  func next() throws {
+    guard try isUsable(), currentIndex + 1 < queue.count else { return }
+    load(at: currentIndex + 1)
+  }
+
+  /// Seeks to the start when more than 3 seconds have played, like a media remote. Otherwise loads the previous source.
+  func previous() throws {
+    if currentTime > 3 || currentIndex <= 0 {
+      try seek(to: 0, tolerance: nil)
+      return
+    }
+    guard try isUsable() else { return }
+    load(at: currentIndex - 1)
+  }
+
+  private func load(at index: Int) {
+    currentIndex = index
+    loadSource(index >= 0 ? queue[index] : nil)
+  }
+
+  private func checkedIndex(_ value: Double, count: Int) throws -> Int {
+    guard value.rounded() == value, value >= 0, value < Double(count) else {
+      throw RuntimeError("Index \(value) is outside the queue of \(count) sources.")
+    }
+    return Int(value)
+  }
+
+  // MARK: Source
+
+  private func loadSource(_ source: MediaSource?) {
     pendingReady?.reject(error: RuntimeError("The source was replaced before it finished loading."))
     pendingReady = nil
     removeItemObservers()
-    self.source = source
     error = nil
     duration = 0
     isLive = false
@@ -339,6 +387,10 @@ final class PlaybackEngine {
     if loop {
       player.seek(to: .zero)
       player.rate = Float(playbackRate)
+      return
+    }
+    if currentIndex + 1 < queue.count {
+      load(at: currentIndex + 1)
       return
     }
     setWantsToPlay(false)

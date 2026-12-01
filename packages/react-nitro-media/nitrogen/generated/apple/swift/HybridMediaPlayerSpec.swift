@@ -14,6 +14,7 @@ public protocol HybridMediaPlayerSpec_protocol: HybridMediaPlayerSpec_base, Hybr
 
   // Properties
   var source: MediaSource? { get }
+  var queue: [MediaSource] { get }
   var state: PlayerState { get }
   var currentTime: Double { get }
   var bufferedPosition: Double { get }
@@ -27,6 +28,10 @@ public protocol HybridMediaPlayerSpec_protocol: HybridMediaPlayerSpec_base, Hybr
   // Methods
   func replace(source: MediaSource?) throws -> Void
   func replaceAsync(source: MediaSource) throws -> any Promise<Void>
+  func setQueue(queue: [MediaSource], startIndex: Double?) throws -> Void
+  func skipTo(index: Double) throws -> Void
+  func next() throws -> Void
+  func previous() throws -> Void
   func play() throws -> Void
   func pause() throws -> Void
   func seekTo(seconds: Double, tolerance: Double?) throws -> Void

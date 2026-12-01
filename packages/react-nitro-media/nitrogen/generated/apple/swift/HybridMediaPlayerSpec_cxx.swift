@@ -133,6 +133,11 @@ public final class HybridMediaPlayerSpec_cxx {
     return value
   }
 
+  public final func getQueue() -> [MediaSource] {
+    let value = __implementation.queue
+    return value
+  }
+
   public final func getState() -> PlayerState {
     let value = __implementation.state
     return value
@@ -217,6 +222,42 @@ public final class HybridMediaPlayerSpec_cxx {
     do {
       let value = try __implementation.replaceAsync(source: source)
       __outResult.initializeMemory(as: margelo.nitro.media.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func setQueue(queue: [MediaSource], startIndex: Double?) -> bridge.Result_void {
+    do {
+      try __implementation.setQueue(queue: queue, startIndex: startIndex)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func skipTo(index: Double) -> bridge.Result_void {
+    do {
+      try __implementation.skipTo(index: index)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func next() -> bridge.Result_void {
+    do {
+      try __implementation.next()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func previous() -> bridge.Result_void {
+    do {
+      try __implementation.previous()
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

@@ -57,6 +57,7 @@ namespace margelo::nitro::media {
 
     // Properties
     swift::Optional<::NitroMedia::MediaSource> getSource();
+    swift::Array<::NitroMedia::MediaSource> getQueue();
     ::NitroMedia::PlayerState getState();
     double getCurrentTime();
     double getBufferedPosition();
@@ -75,6 +76,10 @@ namespace margelo::nitro::media {
     // Methods
     void replace(const swift::Optional<::NitroMedia::MediaSource>& source);
     Promise<void> replaceAsync(const ::NitroMedia::MediaSource& source);
+    void setQueue(const swift::Array<::NitroMedia::MediaSource>& queue, const swift::Optional<double>& startIndex);
+    void skipTo(double index);
+    void next();
+    void previous();
     void play();
     void pause();
     void seekTo(double seconds, const swift::Optional<double>& tolerance);

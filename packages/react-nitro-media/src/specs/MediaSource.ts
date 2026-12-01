@@ -25,7 +25,7 @@ export interface MediaSource {
  * - `idle`: No source.
  * - `loading`: The source is loading and cannot play yet.
  * - `ready`: The source can play.
- * - `ended`: Playback reached the end. `play()` starts again from the beginning.
+ * - `ended`: Playback reached the end of the last source in the queue. `play()` starts it again from the beginning.
  * - `error`: The source failed. Read `error` for details.
  * - `released`: `release()` was called. The player cannot be used again.
  */
@@ -68,6 +68,8 @@ export interface PlayerState {
   volume: number
   muted: boolean
   videoSize: VideoSize
+  /** The index of the current source in the player's `queue`, or `-1` when the queue is empty. */
+  currentIndex: number
 }
 
 /** A player's position. */

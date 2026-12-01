@@ -20,8 +20,9 @@ public struct PlayerState: Equatable, Hashable, Sendable {
   public let volume: Double
   public let muted: Bool
   public let videoSize: VideoSize
+  public let currentIndex: Double
 
-  public init(status: PlayerStatus, error: PlayerError?, isPlaying: Bool, isBuffering: Bool, duration: Double, isLive: Bool, playbackRate: Double, volume: Double, muted: Bool, videoSize: VideoSize) {
+  public init(status: PlayerStatus, error: PlayerError?, isPlaying: Bool, isBuffering: Bool, duration: Double, isLive: Bool, playbackRate: Double, volume: Double, muted: Bool, videoSize: VideoSize, currentIndex: Double) {
     self.status = status
     self.error = error
     self.isPlaying = isPlaying
@@ -32,11 +33,12 @@ public struct PlayerState: Equatable, Hashable, Sendable {
     self.volume = volume
     self.muted = muted
     self.videoSize = videoSize
+    self.currentIndex = currentIndex
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ status: PlayerStatus, _ error: PlayerError?, _ isPlaying: Bool, _ isBuffering: Bool, _ duration: Double, _ isLive: Bool, _ playbackRate: Double, _ volume: Double, _ muted: Bool, _ videoSize: VideoSize) -> Self {
-    return Self(status: status, error: error, isPlaying: isPlaying, isBuffering: isBuffering, duration: duration, isLive: isLive, playbackRate: playbackRate, volume: volume, muted: muted, videoSize: videoSize)
+  public static func init_cxx(_ status: PlayerStatus, _ error: PlayerError?, _ isPlaying: Bool, _ isBuffering: Bool, _ duration: Double, _ isLive: Bool, _ playbackRate: Double, _ volume: Double, _ muted: Bool, _ videoSize: VideoSize, _ currentIndex: Double) -> Self {
+    return Self(status: status, error: error, isPlaying: isPlaying, isBuffering: isBuffering, duration: duration, isLive: isLive, playbackRate: playbackRate, volume: volume, muted: muted, videoSize: videoSize, currentIndex: currentIndex)
   }
 
   @_spi(NitroCxx)
@@ -87,5 +89,10 @@ public struct PlayerState: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getVideoSize_cxx() -> VideoSize {
     return self.videoSize
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getCurrentIndex_cxx() -> Double {
+    return self.currentIndex
   }
 }

@@ -15,6 +15,8 @@
 #include <NitroMedia/private/JMediaSource.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroMedia/private/JPlayerState.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
@@ -76,6 +78,7 @@ namespace margelo::nitro::media {
   public:
     // Properties
     jni::local_ref<JOptional<JMediaSource>> getSource();
+    jni::local_ref<jni::JArrayClass<JMediaSource>> getQueue();
     jni::local_ref<JPlayerState> getState();
     jdouble getCurrentTime();
     jdouble getBufferedPosition();
@@ -96,6 +99,10 @@ namespace margelo::nitro::media {
     // Methods
     void replace(const jni::local_ref<JOptional<JMediaSource>>& source);
     jni::local_ref<JTypedPromise<void>> replaceAsync(const jni::local_ref<JMediaSource>& source);
+    void setQueue(const jni::local_ref<jni::JArrayClass<JMediaSource>>& queue, const jni::local_ref<JOptional<jni::JDouble>>& startIndex);
+    void skipTo(jdouble index);
+    void next();
+    void previous();
     void play();
     void pause();
     void seekTo(jdouble seconds, const jni::local_ref<JOptional<jni::JDouble>>& tolerance);

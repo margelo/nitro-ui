@@ -27,7 +27,7 @@ export * from '#nitro/MediaPlayer'
 export declare class MediaPlayer extends HybridObject {
   public constructor()
 
-  /** The current source, or `undefined` when the player has none. */
+  /** The current source in the queue, or `undefined` when the player has none. */
   readonly source: MediaSource | undefined
   /**
    * Replaces the current source and starts loading it. Pass `undefined` to unload.
@@ -39,6 +39,26 @@ export declare class MediaPlayer extends HybridObject {
    * @throws If the source fails to load, or another source replaces it first.
    */
   replaceAsync(source: MediaSource): Promise<void>
+
+  /**
+   * The sources this player plays in order, moving to the next one when one ends.
+   * `replace()` sets a queue of one. Empty when the player has no source.
+   */
+  readonly queue: MediaSource[]
+  /**
+   * Replaces the queue and loads `queue[startIndex]`. Keeps `isPlaying`, like `replace()`.
+   * @param startIndex Defaults to `0`.
+   */
+  setQueue(queue: MediaSource[], startIndex?: number): void
+  /** Loads `queue[index]` from its start position. */
+  skipTo(index: number): void
+  /** Loads the next source. Does nothing on the last one. */
+  next(): void
+  /**
+   * Seeks to the start when more than 3 seconds have played, like a media remote.
+   * Otherwise loads the previous source.
+   */
+  previous(): void
 
   /** Starts or resumes playback. A loading source starts once it is ready. */
   play(): void

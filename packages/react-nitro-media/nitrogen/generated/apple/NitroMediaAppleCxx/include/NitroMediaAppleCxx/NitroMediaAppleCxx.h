@@ -22,6 +22,9 @@ namespace swift { template <class T> class Optional; }
 namespace NitroMedia { class MediaContentType; }
 // Forward declaration of `MediaSource` to properly resolve imports.
 namespace NitroMedia { class MediaSource; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Array; }
+#endif
 // Forward declaration of `PlayerStatus` to properly resolve imports.
 namespace NitroMedia { class PlayerStatus; }
 // Forward declaration of `PlayerError` to properly resolve imports.
@@ -43,9 +46,6 @@ namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 namespace ReactNitroRenderer { class EdgeInsets; }
 // Forward declaration of `Corner` to properly resolve imports.
 namespace ReactNitroRenderer { class Corner; }
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Array; }
-#endif
 // Forward declaration of `CornerCurve` to properly resolve imports.
 namespace ReactNitroRenderer { class CornerCurve; }
 // Forward declaration of `Point3D` to properly resolve imports.

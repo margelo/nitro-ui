@@ -69,6 +69,17 @@ class HybridMediaPlayer private constructor(
 
   override fun replaceAsync(source: MediaSource) = engine.replaceAsync(source)
 
+  override val queue: Array<MediaSource>
+    get() = engine.queue
+
+  override fun setQueue(queue: Array<MediaSource>, startIndex: Double?) = engine.setQueue(queue, startIndex)
+
+  override fun skipTo(index: Double) = engine.skipTo(index)
+
+  override fun next() = engine.next()
+
+  override fun previous() = engine.previous()
+
   override fun play() = engine.play()
 
   override fun pause() = engine.pause()

@@ -36,6 +36,10 @@ abstract class HybridMediaPlayerSpec: HybridObject(), NativeMediaPlayer {
 
   @get:DoNotStrip
   @get:Keep
+  abstract val queue: Array<MediaSource>
+
+  @get:DoNotStrip
+  @get:Keep
   abstract val state: PlayerState
 
   @get:DoNotStrip
@@ -90,6 +94,22 @@ abstract class HybridMediaPlayerSpec: HybridObject(), NativeMediaPlayer {
   @DoNotStrip
   @Keep
   abstract fun replaceAsync(source: MediaSource): Promise<Unit>
+
+  @DoNotStrip
+  @Keep
+  abstract fun setQueue(queue: Array<MediaSource>, startIndex: Double?): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun skipTo(index: Double): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun next(): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun previous(): Unit
 
   @DoNotStrip
   @Keep

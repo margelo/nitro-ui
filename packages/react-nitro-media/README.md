@@ -25,9 +25,20 @@ export function Clip() {
 
 Control playback with the player's methods, such as `play()`, `pause()` and `seekTo()`. If you create a player with `new MediaPlayer()`, call `release()` yourself when you are done with it.
 
+## Play a queue
+
+Pass an array of sources to play them one after another:
+
+```tsx
+const player = useMediaPlayer(episodes.map((episode) => ({ uri: episode.url })))
+const { currentIndex } = usePlayerState(player)
+```
+
+`next()`, `previous()` and `skipTo(index)` move through the queue, and the player moves to the next source when one ends. `status` becomes `'ended'` after the last one. `previous()` restarts the current source when more than 3 seconds have played, like a media remote. Outside React, call `setQueue(sources)`. `replace(source)` sets a queue of one.
+
 ## Read state
 
-Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted` and `videoSize`. `usePlayerState` re-renders when it changes:
+Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize` and `currentIndex`. `usePlayerState` re-renders when it changes:
 
 ```tsx
 const { status, isPlaying, isBuffering } = usePlayerState(player)

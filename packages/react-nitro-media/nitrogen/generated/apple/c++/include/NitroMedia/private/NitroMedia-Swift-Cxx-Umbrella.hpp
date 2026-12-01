@@ -41,6 +41,7 @@
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroMedia/private/MediaContentType-Swift.hpp>
 #include <NitroMedia/private/MediaSource-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroMedia/private/PlayerStatus-Swift.hpp>
 #include <NitroMedia/private/PlayerError-Swift.hpp>
 #include <NitroMedia/private/VideoSize-Swift.hpp>
@@ -53,7 +54,6 @@
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 #include <ReactNitroRenderer/private/Corner-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <ReactNitroRenderer/private/CornerCurve-Swift.hpp>
 #include <ReactNitroRenderer/private/Point3D-Swift.hpp>
 #include <ReactNitroRenderer/private/Frame-Swift.hpp>

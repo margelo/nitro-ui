@@ -35,6 +35,24 @@ final class HybridMediaPlayer: HybridMediaPlayerSpec {
     return try engine.replaceAsync(source)
   }
 
+  var queue: [MediaSource] { engine.queue }
+
+  func setQueue(queue: [MediaSource], startIndex: Double?) throws {
+    try engine.setQueue(queue, startIndex: startIndex)
+  }
+
+  func skipTo(index: Double) throws {
+    try engine.skip(to: index)
+  }
+
+  func next() throws {
+    try engine.next()
+  }
+
+  func previous() throws {
+    try engine.previous()
+  }
+
   func play() throws {
     try engine.play()
   }

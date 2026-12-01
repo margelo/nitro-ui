@@ -9,6 +9,8 @@
 #include <NitroMedia/private/JMediaSource.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroMedia/private/JPlayerState.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
@@ -35,6 +37,7 @@ namespace margelo::nitro::media {
   const std::shared_ptr<const HybridClass>& JHybridMediaPlayerSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("source", &JHybridMediaPlayerSpec::getSource);
+      clazz.registerHybridProperty("queue", &JHybridMediaPlayerSpec::getQueue);
       clazz.registerHybridProperty("state", &JHybridMediaPlayerSpec::getState);
       clazz.registerHybridProperty("currentTime", &JHybridMediaPlayerSpec::getCurrentTime);
       clazz.registerHybridProperty("bufferedPosition", &JHybridMediaPlayerSpec::getBufferedPosition);
@@ -46,6 +49,10 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("loop", &JHybridMediaPlayerSpec::getLoop, &JHybridMediaPlayerSpec::setLoop);
       clazz.registerHybridMethod("replace", &JHybridMediaPlayerSpec::replace);
       clazz.registerHybridMethod("replaceAsync", &JHybridMediaPlayerSpec::replaceAsync);
+      clazz.registerHybridMethod("setQueue", &JHybridMediaPlayerSpec::setQueue);
+      clazz.registerHybridMethod("skipTo", &JHybridMediaPlayerSpec::skipTo);
+      clazz.registerHybridMethod("next", &JHybridMediaPlayerSpec::next);
+      clazz.registerHybridMethod("previous", &JHybridMediaPlayerSpec::previous);
       clazz.registerHybridMethod("play", &JHybridMediaPlayerSpec::play);
       clazz.registerHybridMethod("pause", &JHybridMediaPlayerSpec::pause);
       clazz.registerHybridMethod("seekTo", &JHybridMediaPlayerSpec::seekTo);
@@ -95,6 +102,11 @@ namespace margelo::nitro::media {
   // Properties
   jni::local_ref<JOptional<JMediaSource>> JHybridMediaPlayerSpec::getSource() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JMediaSource>>()>("getSource");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  jni::local_ref<jni::JArrayClass<JMediaSource>> JHybridMediaPlayerSpec::getQueue() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JMediaSource>>()>("getQueue");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
@@ -177,6 +189,22 @@ namespace margelo::nitro::media {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JMediaSource> /* source */)>("replaceAsync");
     auto __result = __method(_javaPart, CxxPart::getClass(), source);
     return __result;
+  }
+  void JHybridMediaPlayerSpec::setQueue(const jni::local_ref<jni::JArrayClass<JMediaSource>>& queue, const jni::local_ref<JOptional<jni::JDouble>>& startIndex) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JMediaSource>> /* queue */, jni::alias_ref<JOptional<jni::JDouble>> /* startIndex */)>("setQueue");
+    __method(_javaPart, CxxPart::getClass(), queue, startIndex);
+  }
+  void JHybridMediaPlayerSpec::skipTo(jdouble index) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* index */)>("skipTo");
+    __method(_javaPart, CxxPart::getClass(), index);
+  }
+  void JHybridMediaPlayerSpec::next() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("next");
+    __method(_javaPart, CxxPart::getClass());
+  }
+  void JHybridMediaPlayerSpec::previous() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("previous");
+    __method(_javaPart, CxxPart::getClass());
   }
   void JHybridMediaPlayerSpec::play() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("play");

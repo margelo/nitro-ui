@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { MediaPlayer } from './specs/MediaPlayer.nitro'
 import type { MediaSource } from './specs/MediaSource'
 
-/** A source, a URL string as shorthand for `{ uri }`, or `undefined` for no source. */
-export type MediaSourceInput = MediaSource | string | undefined
+/**
+ * What a player plays: a source, a URL string as shorthand for `{ uri }`, a queue of sources,
+ * or `undefined` for nothing.
+ */
+export type MediaSourceInput = MediaSource | string | readonly MediaSource[] | undefined
 
 /**
  * Settings for {@linkcode useMediaPlayer}. Each one is applied when it changes, like a prop.
@@ -38,23 +41,26 @@ function applySettings(player: MediaPlayer, options: MediaPlayerOptions, previou
   }
 }
 
-export function toMediaSource(input: MediaSourceInput): MediaSource | undefined {
-  return typeof input === 'string' ? { uri: input } : input
+function toQueue(input: MediaSourceInput): MediaSource[] {
+  if (input === undefined) return []
+  if (typeof input === 'string') return [{ uri: input }]
+  if (isQueue(input)) return [...input]
+  return [input]
 }
 
-function sourceKey(source: MediaSource | undefined): string {
-  return source === undefined ? '' : JSON.stringify(source)
+function isQueue(input: MediaSource | readonly MediaSource[]): input is readonly MediaSource[] {
+  return Array.isArray(input)
 }
 
-function load(player: MediaPlayer, source: MediaSource | undefined, autoPlay: boolean | undefined): void {
-  player.replace(source)
-  if (source !== undefined && autoPlay === true) player.play()
+function load(player: MediaPlayer, queue: MediaSource[], autoPlay: boolean | undefined): void {
+  player.setQueue(queue)
+  if (queue.length > 0 && autoPlay === true) player.play()
 }
 
-function createPlayer(source: MediaSource | undefined, options: MediaPlayerOptions): MediaPlayer {
+function createPlayer(queue: MediaSource[], options: MediaPlayerOptions): MediaPlayer {
   const player = new MediaPlayer()
   applySettings(player, options, {})
-  load(player, source, options.autoPlay)
+  load(player, queue, options.autoPlay)
   return player
 }
 
@@ -67,7 +73,7 @@ type PlayerHandle = {
  * Creates a {@linkcode MediaPlayer} that lives as long as the calling component,
  * and releases it on unmount.
  *
- * @param source What to play. Changing it replaces the source on the same player.
+ * @param source What to play. Changing it loads the new source or queue on the same player.
  * @param options Settings applied whenever they change.
  *
  * @example
@@ -76,23 +82,23 @@ type PlayerHandle = {
  * return <VideoView player={player} layout={{ width: '100%', aspectRatio: 16 / 9 }} />
  * ```
  */
-export function useMediaPlayer(input: MediaSourceInput, options: MediaPlayerOptions = {}): MediaPlayer {
-  const source = toMediaSource(input)
-  const key = sourceKey(source)
-  const latest = useRef({ source: source, options: options })
-  latest.current = { source: source, options: options }
+export function useMediaPlayer(source: MediaSourceInput, options: MediaPlayerOptions = {}): MediaPlayer {
+  const queue = toQueue(source)
+  const key = JSON.stringify(queue)
+  const latest = useRef({ queue: queue, options: options })
+  latest.current = { queue: queue, options: options }
 
-  const [handle, setHandle] = useState<PlayerHandle>(() => ({ player: createPlayer(source, options), released: false }))
+  const [handle, setHandle] = useState<PlayerHandle>(() => ({ player: createPlayer(queue, options), released: false }))
   const loadedKey = useRef(key)
   const appliedOptions = useRef(options)
 
   useEffect(() => {
     if (handle.released) {
       // A previous cleanup released this player, for example when an effect ran twice.
-      const { source: currentSource, options: currentOptions } = latest.current
-      loadedKey.current = sourceKey(currentSource)
+      const { queue: currentQueue, options: currentOptions } = latest.current
+      loadedKey.current = JSON.stringify(currentQueue)
       appliedOptions.current = currentOptions
-      setHandle({ player: createPlayer(currentSource, currentOptions), released: false })
+      setHandle({ player: createPlayer(currentQueue, currentOptions), released: false })
       return
     }
     return () => {
@@ -110,8 +116,8 @@ export function useMediaPlayer(input: MediaSourceInput, options: MediaPlayerOpti
   useEffect(() => {
     if (handle.released || loadedKey.current === key) return
     loadedKey.current = key
-    const { source: currentSource, options: currentOptions } = latest.current
-    load(handle.player, currentSource, currentOptions.autoPlay)
+    const { queue: currentQueue, options: currentOptions } = latest.current
+    load(handle.player, currentQueue, currentOptions.autoPlay)
   }, [handle, key])
 
   return handle.player
