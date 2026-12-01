@@ -86,6 +86,30 @@ namespace margelo::nitro::media {
     return _swiftPart.setLoop(loop);
   }
 
+  bool HybridMediaPlayerSpecSwift::getStaysActiveInBackground() {
+    return _swiftPart.getStaysActiveInBackground();
+  }
+
+  void HybridMediaPlayerSpecSwift::setStaysActiveInBackground(bool staysActiveInBackground) {
+    return _swiftPart.setStaysActiveInBackground(staysActiveInBackground);
+  }
+
+  bool HybridMediaPlayerSpecSwift::getShowNowPlayingNotification() {
+    return _swiftPart.getShowNowPlayingNotification();
+  }
+
+  void HybridMediaPlayerSpecSwift::setShowNowPlayingNotification(bool showNowPlayingNotification) {
+    return _swiftPart.setShowNowPlayingNotification(showNowPlayingNotification);
+  }
+
+  ::NitroMedia::AudioMixingMode HybridMediaPlayerSpecSwift::getAudioMixingMode() {
+    return _swiftPart.getAudioMixingMode();
+  }
+
+  void HybridMediaPlayerSpecSwift::setAudioMixingMode(::NitroMedia::AudioMixingMode audioMixingMode) {
+    return _swiftPart.setAudioMixingMode(audioMixingMode);
+  }
+
   // Methods
 
   void HybridMediaPlayerSpecSwift::replace(const swift::Optional<::NitroMedia::MediaSource>& source) {
@@ -222,6 +246,9 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("volume", &HybridMediaPlayerSpecSwift::getVolume, &HybridMediaPlayerSpecSwift::setVolume);
       clazz.registerHybridProperty("muted", &HybridMediaPlayerSpecSwift::getMuted, &HybridMediaPlayerSpecSwift::setMuted);
       clazz.registerHybridProperty("loop", &HybridMediaPlayerSpecSwift::getLoop, &HybridMediaPlayerSpecSwift::setLoop);
+      clazz.registerHybridProperty("staysActiveInBackground", &HybridMediaPlayerSpecSwift::getStaysActiveInBackground, &HybridMediaPlayerSpecSwift::setStaysActiveInBackground);
+      clazz.registerHybridProperty("showNowPlayingNotification", &HybridMediaPlayerSpecSwift::getShowNowPlayingNotification, &HybridMediaPlayerSpecSwift::setShowNowPlayingNotification);
+      clazz.registerHybridProperty("audioMixingMode", &HybridMediaPlayerSpecSwift::getAudioMixingMode, &HybridMediaPlayerSpecSwift::setAudioMixingMode);
       clazz.registerHybridMethod("replace", &HybridMediaPlayerSpecSwift::replace);
       clazz.registerHybridMethod("replaceAsync", &HybridMediaPlayerSpecSwift::replaceAsync);
       clazz.registerHybridMethod("setQueue", &HybridMediaPlayerSpecSwift::setQueue);

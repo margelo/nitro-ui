@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { MediaPlayer } from './specs/MediaPlayer.nitro'
-import type { MediaSource } from './specs/MediaSource'
+import type { AudioMixingMode, MediaSource } from './specs/MediaSource'
 
 /**
  * What a player plays: a source, a URL string as shorthand for `{ uri }`, a queue of sources,
@@ -27,6 +27,12 @@ export interface MediaPlayerOptions {
   preservesPitch?: boolean
   /** How often time listeners run while playing, in seconds. Defaults to `0.25`. */
   timeUpdateInterval?: number
+  /** Keeps playing in the background. Defaults to `false`. See `MediaPlayer.staysActiveInBackground`. */
+  staysActiveInBackground?: boolean
+  /** Shows lock screen controls while playing. Defaults to `false`. See `MediaPlayer.showNowPlayingNotification`. */
+  showNowPlayingNotification?: boolean
+  /** Defaults to `'auto'`. */
+  audioMixingMode?: AudioMixingMode
 }
 
 /** Applies the settings that differ from `previous`. Pass `{}` as `previous` for a new player. */
@@ -38,6 +44,15 @@ function applySettings(player: MediaPlayer, options: MediaPlayerOptions, previou
   if (options.preservesPitch !== previous.preservesPitch) player.preservesPitch = options.preservesPitch ?? true
   if (options.timeUpdateInterval !== previous.timeUpdateInterval) {
     player.timeUpdateInterval = options.timeUpdateInterval ?? 0.25
+  }
+  if (options.staysActiveInBackground !== previous.staysActiveInBackground) {
+    player.staysActiveInBackground = options.staysActiveInBackground ?? false
+  }
+  if (options.showNowPlayingNotification !== previous.showNowPlayingNotification) {
+    player.showNowPlayingNotification = options.showNowPlayingNotification ?? false
+  }
+  if (options.audioMixingMode !== previous.audioMixingMode) {
+    player.audioMixingMode = options.audioMixingMode ?? 'auto'
   }
 }
 

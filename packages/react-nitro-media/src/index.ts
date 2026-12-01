@@ -1,7 +1,9 @@
 export { MediaPlayer } from './specs/MediaPlayer.nitro'
 export type { VideoContentFit } from './specs/NativeVideoView.nitro'
 export type {
+  AudioMixingMode,
   MediaContentType,
+  MediaMetadata,
   MediaSource,
   PlaybackTime,
   PlayerError,

@@ -8,6 +8,15 @@
  */
 export type MediaContentType = 'auto' | 'hls' | 'dash' | 'smoothStreaming' | 'progressive'
 
+/** Describes a source on the lock screen and in system media controls. */
+export interface MediaMetadata {
+  title?: string
+  artist?: string
+  albumTitle?: string
+  /** An `https:` or `file:` URL of a square image. */
+  artworkUri?: string
+}
+
 /** Something a player can play: video, audio, or both. */
 export interface MediaSource {
   /** A remote `https:` URL or a local `file:` URL. */
@@ -18,7 +27,19 @@ export interface MediaSource {
   contentType?: MediaContentType
   /** The position in seconds where playback starts. Defaults to `0`. */
   startPosition?: number
+  /** Shown while the player owns the now playing info. See `showNowPlayingNotification`. */
+  metadata?: MediaMetadata
 }
+
+/**
+ * How a player's sound mixes with audio from other apps while it plays.
+ * - `auto`: `doNotMix` while the player is audible, `mixWithOthers` while it is muted or at volume `0`.
+ *   A muted video feed then leaves the user's music playing.
+ * - `mixWithOthers`: Plays alongside other apps.
+ * - `duckOthers`: Plays alongside other apps and lowers their volume.
+ * - `doNotMix`: Pauses or stops audio from other apps.
+ */
+export type AudioMixingMode = 'auto' | 'mixWithOthers' | 'duckOthers' | 'doNotMix'
 
 /**
  * Where a player is in its lifecycle.

@@ -14,6 +14,7 @@
 #include <NitroMedia/private/JPlayerState.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroMedia/private/JAudioMixingMode.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroMedia/private/JListenerSubscription.hpp>
@@ -47,6 +48,9 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("volume", &JHybridMediaPlayerSpec::getVolume, &JHybridMediaPlayerSpec::setVolume);
       clazz.registerHybridProperty("muted", &JHybridMediaPlayerSpec::getMuted, &JHybridMediaPlayerSpec::setMuted);
       clazz.registerHybridProperty("loop", &JHybridMediaPlayerSpec::getLoop, &JHybridMediaPlayerSpec::setLoop);
+      clazz.registerHybridProperty("staysActiveInBackground", &JHybridMediaPlayerSpec::getStaysActiveInBackground, &JHybridMediaPlayerSpec::setStaysActiveInBackground);
+      clazz.registerHybridProperty("showNowPlayingNotification", &JHybridMediaPlayerSpec::getShowNowPlayingNotification, &JHybridMediaPlayerSpec::setShowNowPlayingNotification);
+      clazz.registerHybridProperty("audioMixingMode", &JHybridMediaPlayerSpec::getAudioMixingMode, &JHybridMediaPlayerSpec::setAudioMixingMode);
       clazz.registerHybridMethod("replace", &JHybridMediaPlayerSpec::replace);
       clazz.registerHybridMethod("replaceAsync", &JHybridMediaPlayerSpec::replaceAsync);
       clazz.registerHybridMethod("setQueue", &JHybridMediaPlayerSpec::setQueue);
@@ -178,6 +182,33 @@ namespace margelo::nitro::media {
   void JHybridMediaPlayerSpec::setLoop(jboolean loop) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* loop */)>("setLoop");
     __method(_javaPart, CxxPart::getClass(), loop);
+  }
+  jboolean JHybridMediaPlayerSpec::getStaysActiveInBackground() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getStaysActiveInBackground");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridMediaPlayerSpec::setStaysActiveInBackground(jboolean staysActiveInBackground) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* staysActiveInBackground */)>("setStaysActiveInBackground");
+    __method(_javaPart, CxxPart::getClass(), staysActiveInBackground);
+  }
+  jboolean JHybridMediaPlayerSpec::getShowNowPlayingNotification() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowNowPlayingNotification");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridMediaPlayerSpec::setShowNowPlayingNotification(jboolean showNowPlayingNotification) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showNowPlayingNotification */)>("setShowNowPlayingNotification");
+    __method(_javaPart, CxxPart::getClass(), showNowPlayingNotification);
+  }
+  jni::local_ref<JAudioMixingMode> JHybridMediaPlayerSpec::getAudioMixingMode() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JAudioMixingMode>()>("getAudioMixingMode");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridMediaPlayerSpec::setAudioMixingMode(const jni::local_ref<JAudioMixingMode>& audioMixingMode) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JAudioMixingMode> /* audioMixingMode */)>("setAudioMixingMode");
+    __method(_javaPart, CxxPart::getClass(), audioMixingMode);
   }
 
   // Methods

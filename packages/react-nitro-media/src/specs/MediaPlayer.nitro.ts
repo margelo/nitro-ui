@@ -1,6 +1,6 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { ListenerSubscription } from './ListenerSubscription'
-import type { MediaSource, PlaybackTime, PlayerState } from './MediaSource'
+import type { AudioMixingMode, MediaSource, PlaybackTime, PlayerState } from './MediaSource'
 
 export * from '#nitro/MediaPlayer'
 
@@ -106,4 +106,26 @@ export declare class MediaPlayer extends HybridObject {
   muted: boolean
   /** Restarts from the beginning instead of ending. Defaults to `false`. */
   loop: boolean
+
+  /**
+   * Keeps playing while the app is in the background or the screen is locked. Defaults to `false`.
+   *
+   * When `false`, the player pauses when the app goes to the background and
+   * resumes when the app returns, if it was playing.
+   *
+   * Needs the `audio` background mode on iOS. On Android the system can stop a
+   * background app at any time, so also turn on `showNowPlayingNotification`,
+   * which keeps playback in a foreground service.
+   */
+  staysActiveInBackground: boolean
+  /**
+   * Shows this player on the lock screen and in the system media controls while it plays,
+   * using the source's `metadata`. Defaults to `false`.
+   *
+   * One player owns the now playing info at a time: the last one that started playing with this turned on.
+   * Needs the `audio` background mode on iOS, and `MediaPlaybackService` in the Android manifest.
+   */
+  showNowPlayingNotification: boolean
+  /** Defaults to `'auto'`. */
+  audioMixingMode: AudioMixingMode
 }

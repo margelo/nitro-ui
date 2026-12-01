@@ -28,7 +28,10 @@ data class MediaSource(
   val contentType: MediaContentType?,
   @DoNotStrip
   @Keep
-  val startPosition: Double?
+  val startPosition: Double?,
+  @DoNotStrip
+  @Keep
+  val metadata: MediaMetadata?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -37,6 +40,7 @@ data class MediaSource(
       && (this.headers == null && other.headers == null || this.headers != null && other.headers != null && this.headers == other.headers)
       && (this.contentType == null && other.contentType == null || this.contentType != null && other.contentType != null && this.contentType == other.contentType)
       && (this.startPosition == null && other.startPosition == null || this.startPosition != null && other.startPosition != null && this.startPosition.toBits() == other.startPosition.toBits())
+      && (this.metadata == null && other.metadata == null || this.metadata != null && other.metadata != null && this.metadata == other.metadata)
   }
 
   override fun hashCode(): Int {
@@ -44,6 +48,7 @@ data class MediaSource(
     result = 31 * result + (if (this.headers != null) this.headers.hashCode() else 0)
     result = 31 * result + (if (this.contentType != null) this.contentType.hashCode() else 0)
     result = 31 * result + (if (this.startPosition != null) this.startPosition.hashCode() else 0)
+    result = 31 * result + (if (this.metadata != null) this.metadata.hashCode() else 0)
     return result
   }
 
@@ -55,8 +60,8 @@ data class MediaSource(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(uri: String, headers: Map<String, String>?, contentType: MediaContentType?, startPosition: Double?): MediaSource {
-      return MediaSource(uri, headers, contentType, startPosition)
+    private fun fromCpp(uri: String, headers: Map<String, String>?, contentType: MediaContentType?, startPosition: Double?, metadata: MediaMetadata?): MediaSource {
+      return MediaSource(uri, headers, contentType, startPosition, metadata)
     }
   }
 }

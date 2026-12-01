@@ -36,6 +36,59 @@ const { currentIndex } = usePlayerState(player)
 
 `next()`, `previous()` and `skipTo(index)` move through the queue, and the player moves to the next source when one ends. `status` becomes `'ended'` after the last one. `previous()` restarts the current source when more than 3 seconds have played, like a media remote. Outside React, call `setQueue(sources)`. `replace(source)` sets a queue of one.
 
+## Play in the background
+
+By default a player pauses when the app goes to the background and resumes when it comes back. To keep playing with the screen locked, and to show lock screen controls:
+
+```tsx
+const player = useMediaPlayer(
+  {
+    uri: 'https://example.com/episode.mp3',
+    metadata: { title: 'Episode 12', artist: 'The Show', artworkUri: 'https://example.com/cover.jpg' },
+  },
+  { staysActiveInBackground: true, showNowPlayingNotification: true },
+)
+```
+
+One player owns the lock screen controls at a time: the last one that started playing with `showNowPlayingNotification` on. A queue of several sources gets next and previous track buttons. Other players get 15 second skip buttons.
+
+Both settings need native configuration. Debug builds throw from `play()` when it is missing.
+
+On iOS, add the `audio` background mode to `Info.plist`:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
+On Android, declare the playback service and its permissions in `AndroidManifest.xml`:
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+<application>
+  <service
+    android:name="com.margelo.nitro.media.MediaPlaybackService"
+    android:exported="true"
+    android:foregroundServiceType="mediaPlayback">
+    <intent-filter>
+      <action android:name="androidx.media3.session.MediaSessionService" />
+    </intent-filter>
+  </service>
+</application>
+```
+
+Android can stop a background app at any time unless it runs a foreground service. Turn on `showNowPlayingNotification` with `staysActiveInBackground` so playback runs in `MediaPlaybackService`.
+
+### Mixing with other apps
+
+`audioMixingMode` controls what happens to music from other apps while a player plays. The default, `'auto'`, stops other audio while the player is audible and mixes with it while the player is muted, so a muted video feed leaves the user's music playing. Use `'mixWithOthers'`, `'duckOthers'` or `'doNotMix'` to choose yourself.
+
+Players pause when headphones are unplugged and when a phone call or another app interrupts them. On iOS they resume after an interruption when the system allows it.
+
 ## Read state
 
 Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize` and `currentIndex`. `usePlayerState` re-renders when it changes:

@@ -14,17 +14,19 @@ public struct MediaSource: Equatable, Hashable, Sendable {
   public let headers: Dictionary<String, String>?
   public let contentType: MediaContentType?
   public let startPosition: Double?
+  public let metadata: MediaMetadata?
 
-  public init(uri: String, headers: Dictionary<String, String>?, contentType: MediaContentType?, startPosition: Double?) {
+  public init(uri: String, headers: Dictionary<String, String>?, contentType: MediaContentType?, startPosition: Double?, metadata: MediaMetadata?) {
     self.uri = uri
     self.headers = headers
     self.contentType = contentType
     self.startPosition = startPosition
+    self.metadata = metadata
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ uri: String, _ headers: Record_swift__String_swift__String?, _ contentType: MediaContentType?, _ startPosition: Double?) -> Self {
-    return Self(uri: uri, headers: headers.map { $0.dictionary }, contentType: contentType, startPosition: startPosition)
+  public static func init_cxx(_ uri: String, _ headers: Record_swift__String_swift__String?, _ contentType: MediaContentType?, _ startPosition: Double?, _ metadata: MediaMetadata?) -> Self {
+    return Self(uri: uri, headers: headers.map { $0.dictionary }, contentType: contentType, startPosition: startPosition, metadata: metadata)
   }
 
   @_spi(NitroCxx)
@@ -45,5 +47,10 @@ public struct MediaSource: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getStartPosition_cxx() -> Double? {
     return self.startPosition
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getMetadata_cxx() -> MediaMetadata? {
+    return self.metadata
   }
 }

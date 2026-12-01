@@ -5,6 +5,10 @@ internal import NitroModules
 protocol VideoSurface: AnyObject {
   /// Another view took the player, or the player was released. Stop showing it.
   func playerWasTaken()
+  /// The app entered or left the background while the player stays active there.
+  /// iOS pauses a player shown in a layer while the app is in the background,
+  /// so the view stops showing it until the app returns.
+  func appBackgroundDidChange(_ isInBackground: Bool)
 }
 
 final class HybridMediaPlayer: HybridMediaPlayerSpec {
@@ -17,6 +21,9 @@ final class HybridMediaPlayer: HybridMediaPlayerSpec {
 
   override init() throws {
     try super.init()
+    engine.onBackgroundChange = { [weak self] isInBackground in
+      self?.surface?.appBackgroundDidChange(isInBackground)
+    }
     engine.onRelease = { [weak self] in
       self?.surface?.playerWasTaken()
       self?.surface = nil
@@ -124,6 +131,23 @@ final class HybridMediaPlayer: HybridMediaPlayerSpec {
     set { engine.loop = newValue }
   }
 
+  // MARK: Background
+
+  var staysActiveInBackground: Bool {
+    get { engine.staysActiveInBackground }
+    set { engine.staysActiveInBackground = newValue }
+  }
+
+  var showNowPlayingNotification: Bool {
+    get { engine.showNowPlayingNotification }
+    set { engine.showNowPlayingNotification = newValue }
+  }
+
+  var audioMixingMode: AudioMixingMode {
+    get { engine.audioMixingMode }
+    set { engine.audioMixingMode = newValue }
+  }
+
   // MARK: Views
 
   /// Moves the picture to `view`. The previous view stops showing it.
@@ -134,6 +158,10 @@ final class HybridMediaPlayer: HybridMediaPlayerSpec {
       surface = view
     }
     return true
+  }
+
+  func isShowing(in view: any VideoSurface) -> Bool {
+    surface === view
   }
 
   func detach(from view: any VideoSurface) {

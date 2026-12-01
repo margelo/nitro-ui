@@ -13,6 +13,7 @@ target_include_directories(NitroMedia PRIVATE
 )
 target_sources(NitroMedia PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroMediaOnLoad.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAudioMixingMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_PlaybackTime.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_PlayerState_PlayerState.cpp"
@@ -20,6 +21,7 @@ target_sources(NitroMedia PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNativeVideoViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaContentType.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaMetadata.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaSource.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlaybackTime.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlayerError.cpp"

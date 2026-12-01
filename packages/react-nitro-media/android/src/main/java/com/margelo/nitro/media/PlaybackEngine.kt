@@ -1,11 +1,18 @@
 package com.margelo.nitro.media
 
+import android.content.ComponentName
+import android.content.pm.PackageManager
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import androidx.annotation.OptIn
+import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata as Media3Metadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
@@ -33,8 +40,15 @@ import kotlin.math.roundToInt
 @OptIn(UnstableApi::class)
 internal class PlaybackEngine : AutoCloseable {
   private val context = AndroidHost.context
-  val player: ExoPlayer = ExoPlayer.Builder(context).setLooper(Looper.getMainLooper()).build()
+  private val audioAttributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).build()
+  val player: ExoPlayer =
+    ExoPlayer.Builder(context)
+      .setLooper(Looper.getMainLooper())
+      .setAudioAttributes(audioAttributes, true)
+      .setHandleAudioBecomingNoisy(true)
+      .build()
   private val handler = Handler(Looper.getMainLooper())
+  private val audioManager = context.getSystemService(AudioManager::class.java)
 
   /** The sources this player plays in order. [replace] sets a queue of one. */
   var queue: Array<MediaSource> = emptyArray()
@@ -58,6 +72,16 @@ internal class PlaybackEngine : AutoCloseable {
 
   /** Runs after [release] tears the engine down. */
   var onRelease: (() -> Unit)? = null
+
+  /** Paused because the app went to the background. Resumes when it returns. */
+  private var resumesLater = false
+  private var handlesAudioFocus = true
+  private var duckingRequest: AudioFocusRequest? = null
+  private val visibilityListener: (Boolean) -> Unit = { isInBackground ->
+    if (!staysActiveInBackground) {
+      if (isInBackground) pauseTemporarily() else resume()
+    }
+  }
 
   private var publishedState =
     PlayerState(PlayerStatus.IDLE, null, false, false, 0.0, false, 1.0, 1.0, false, VideoSize(0.0, 0.0), -1.0)
@@ -86,6 +110,7 @@ internal class PlaybackEngine : AutoCloseable {
       }
 
       override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        updateDucking()
         updateBuffering()
         stateDidChange()
       }
@@ -119,6 +144,7 @@ internal class PlaybackEngine : AutoCloseable {
     // The video track turns on when a view shows the player, so audio-only use holds no video decoder.
     setVideoEnabled(false)
     timeListeners.onActiveChange = { updateTicker() }
+    AppVisibility.addListener(visibilityListener)
     RuntimeResources.register(this)
   }
 
@@ -181,6 +207,7 @@ internal class PlaybackEngine : AutoCloseable {
       if (field == clamped) return
       field = clamped
       applyVolume()
+      applyAudioFocus()
       stateDidChange()
     }
 
@@ -189,6 +216,7 @@ internal class PlaybackEngine : AutoCloseable {
       if (field == value) return
       field = value
       applyVolume()
+      applyAudioFocus()
       stateDidChange()
     }
 
@@ -203,6 +231,61 @@ internal class PlaybackEngine : AutoCloseable {
       field = value
       updateTicker()
     }
+
+  var staysActiveInBackground = false
+
+  var showNowPlayingNotification = false
+    set(value) {
+      field = value
+      if (!value) NowPlaying.resign(this) else if (player.playWhenReady) NowPlaying.claim(this)
+    }
+
+  var audioMixingMode = AudioMixingMode.AUTO
+    set(value) {
+      field = value
+      applyAudioFocus()
+    }
+
+  private val isAudible: Boolean
+    get() = !muted && volume > 0
+
+  /**
+   * ExoPlayer requests audio focus, which pauses other apps, only for `doNotMix`
+   * and audible `auto` players. `duckOthers` asks the system to lower other apps instead.
+   */
+  private fun applyAudioFocus() {
+    val handles =
+      when (audioMixingMode) {
+        AudioMixingMode.DONOTMIX -> true
+        AudioMixingMode.AUTO -> isAudible
+        AudioMixingMode.MIXWITHOTHERS,
+        AudioMixingMode.DUCKOTHERS -> false
+      }
+    if (handles != handlesAudioFocus) {
+      handlesAudioFocus = handles
+      player.setAudioAttributes(audioAttributes, handles)
+    }
+    updateDucking()
+  }
+
+  private fun updateDucking() {
+    val wantsDucking =
+      !isReleased && audioMixingMode == AudioMixingMode.DUCKOTHERS && isAudible && player.playWhenReady
+    val current = duckingRequest
+    if (wantsDucking && current == null) {
+      val request =
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+          .setAudioAttributes(
+            android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_MEDIA).build()
+          )
+          .build()
+      audioManager.requestAudioFocus(request)
+      duckingRequest = request
+    } else if (!wantsDucking && current != null) {
+      audioManager.abandonAudioFocusRequest(current)
+      duckingRequest = null
+    }
+  }
 
   private val intervalMillis: Long
     get() = (timeUpdateInterval * 1000).toLong().coerceAtLeast(10)
@@ -249,6 +332,16 @@ internal class PlaybackEngine : AutoCloseable {
     if (!isUsable()) return
     load(checkedIndex(index, queue.size))
   }
+
+  /** Whether the media notification shows next and previous instead of seeking. */
+  val hasQueue: Boolean
+    get() = queue.size > 1
+
+  val hasNext: Boolean
+    get() = currentIndex + 1 < queue.size
+
+  val hasPrevious: Boolean
+    get() = currentIndex > 0
 
   fun next() {
     if (!isUsable() || currentIndex + 1 >= queue.size) return
@@ -305,7 +398,12 @@ internal class PlaybackEngine : AutoCloseable {
         .setAllowCrossProtocolRedirects(true)
         .setDefaultRequestProperties(source.headers ?: emptyMap())
     val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
-    val item = MediaItem.Builder().setUri(uri).setMimeType(mimeType(source.contentType)).build()
+    val item =
+      MediaItem.Builder()
+        .setUri(uri)
+        .setMimeType(mimeType(source.contentType))
+        .setMediaMetadata(mediaMetadata(source.metadata))
+        .build()
     val mediaSource = DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(item)
     val startMillis = ((source.startPosition ?: 0.0) * 1000).toLong().coerceAtLeast(0)
     setStatus(PlayerStatus.LOADING)
@@ -326,6 +424,14 @@ internal class PlaybackEngine : AutoCloseable {
       PlayerStatus.RELEASED -> pendingReady = promise
     }
     return promise
+  }
+
+  private fun mediaMetadata(metadata: MediaMetadata?): Media3Metadata {
+    val builder = Media3Metadata.Builder()
+    if (metadata == null) return builder.build()
+    builder.setTitle(metadata.title).setArtist(metadata.artist).setAlbumTitle(metadata.albumTitle)
+    metadata.artworkUri?.let { builder.setArtworkUri(Uri.parse(it)) }
+    return builder.build()
   }
 
   private fun mimeType(contentType: MediaContentType?): String? =
@@ -407,13 +513,51 @@ internal class PlaybackEngine : AutoCloseable {
 
   fun play() {
     if (!isUsable()) return
+    if (BuildConfig.DEBUG && showNowPlayingNotification) checkNowPlayingConfiguration()
+    resumesLater = false
     if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
     player.play()
+    if (showNowPlayingNotification) NowPlaying.claim(this)
   }
 
   fun pause() {
     if (!isUsable()) return
+    resumesLater = false
     player.pause()
+  }
+
+  /** Pauses for the app going to the background, and resumes on [resume]. */
+  private fun pauseTemporarily() {
+    if (isReleased || !player.playWhenReady) return
+    player.pause()
+    resumesLater = true
+  }
+
+  /** Resumes after [pauseTemporarily], unless the user played or paused since. */
+  private fun resume() {
+    if (isReleased || !resumesLater) return
+    resumesLater = false
+    play()
+  }
+
+  private fun checkNowPlayingConfiguration() {
+    val packageManager = context.packageManager
+    try {
+      packageManager.getServiceInfo(ComponentName(context, MediaPlaybackService::class.java), 0)
+    } catch (_: PackageManager.NameNotFoundException) {
+      throw IllegalStateException(
+        "showNowPlayingNotification needs com.margelo.nitro.media.MediaPlaybackService in AndroidManifest.xml. " +
+          "See the background playback guide in the media docs."
+      )
+    }
+    if (Build.VERSION.SDK_INT >= 34) {
+      val info = packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+      val permission = "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      check(info.requestedPermissions?.contains(permission) == true) {
+        "showNowPlayingNotification needs the $permission permission in AndroidManifest.xml. " +
+          "See the background playback guide in the media docs."
+      }
+    }
   }
 
   fun seekTo(seconds: Double, tolerance: Double?) {
@@ -455,10 +599,14 @@ internal class PlaybackEngine : AutoCloseable {
     pendingReady = null
     handler.removeCallbacks(tick)
     handler.removeCallbacks(publish)
+    resumesLater = false
+    NowPlaying.resign(this)
+    AppVisibility.removeListener(visibilityListener)
+    status = PlayerStatus.RELEASED
+    updateDucking()
     player.removeListener(listener)
     player.release()
     isBuffering = false
-    status = PlayerStatus.RELEASED
     publishState()
     stateListeners.removeAll()
     timeListeners.removeAll()

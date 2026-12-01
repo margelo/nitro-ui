@@ -86,6 +86,24 @@ abstract class HybridMediaPlayerSpec: HybridObject(), NativeMediaPlayer {
   @set:Keep
   abstract var loop: Boolean
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var staysActiveInBackground: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var showNowPlayingNotification: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var audioMixingMode: AudioMixingMode
+
   // Methods
   @DoNotStrip
   @Keep

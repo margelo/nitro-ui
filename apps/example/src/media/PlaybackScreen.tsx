@@ -61,6 +61,7 @@ export function PlaybackScreen() {
   const [loop, setLoop] = useState(false)
   const [muted, setMuted] = useState(false)
   const [playbackRate, setPlaybackRate] = useState(1)
+  const [background, setBackground] = useState(false)
   const [events, setEvents] = useState<string[]>([])
   const sample = samples[sampleIndex]
   const player = useMediaPlayer(sample?.source, {
@@ -68,6 +69,8 @@ export function PlaybackScreen() {
     loop: loop,
     muted: muted,
     playbackRate: playbackRate,
+    staysActiveInBackground: background,
+    showNowPlayingNotification: background,
   })
   const { status, error, isPlaying, isBuffering, isLive, videoSize } = usePlayerState(player)
 
@@ -109,6 +112,7 @@ export function PlaybackScreen() {
         <Row>
           <Button text={muted ? 'Unmute' : 'Mute'} onTap={() => setMuted(!muted)} />
           <Button text={loop ? 'Loop: on' : 'Loop: off'} onTap={() => setLoop(!loop)} />
+          <Button text={background ? 'Background: plays' : 'Background: pauses'} onTap={() => setBackground(!background)} />
         </Row>
         <Row>
           {rates.map((rate) => (

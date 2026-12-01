@@ -11,7 +11,15 @@ type Track = {
 
 const tracks: Track[] = [1, 2, 3].map((number) => ({
   title: `SoundHelix Song ${number}`,
-  source: { uri: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${number}.mp3` },
+  source: {
+    uri: `https://www.soundhelix.com/examples/mp3/SoundHelix-Song-${number}.mp3`,
+    metadata: {
+      title: `SoundHelix Song ${number}`,
+      artist: 'T. Schürger',
+      albumTitle: 'SoundHelix Examples',
+      artworkUri: `https://picsum.photos/seed/nitro-${number}/600`,
+    },
+  },
 }))
 
 const queue = tracks.map((track) => track.source)
@@ -20,7 +28,12 @@ const rates = [1, 1.5, 2]
 export function QueueScreen() {
   const [playbackRate, setPlaybackRate] = useState(1)
   const [events, setEvents] = useState<string[]>([])
-  const player = useMediaPlayer(queue, { playbackRate: playbackRate })
+  // The example app declares the background audio mode and MediaPlaybackService for these.
+  const player = useMediaPlayer(queue, {
+    playbackRate: playbackRate,
+    staysActiveInBackground: true,
+    showNowPlayingNotification: true,
+  })
   const { status, error, isPlaying, isBuffering, currentIndex } = usePlayerState(player)
 
   useEffect(() => {

@@ -147,6 +147,26 @@ class HybridMediaPlayer private constructor(
       engine.loop = value
     }
 
+  // Background
+
+  override var staysActiveInBackground: Boolean
+    get() = engine.staysActiveInBackground
+    set(value) {
+      engine.staysActiveInBackground = value
+    }
+
+  override var showNowPlayingNotification: Boolean
+    get() = engine.showNowPlayingNotification
+    set(value) {
+      engine.showNowPlayingNotification = value
+    }
+
+  override var audioMixingMode: AudioMixingMode
+    get() = engine.audioMixingMode
+    set(value) {
+      engine.audioMixingMode = value
+    }
+
   // Views
 
   /** Moves the picture to [view]. The previous view stops showing it. */

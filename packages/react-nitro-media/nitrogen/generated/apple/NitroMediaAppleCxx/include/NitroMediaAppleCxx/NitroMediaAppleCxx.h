@@ -20,6 +20,8 @@ namespace swift { template <class T> class Optional; }
 #endif
 // Forward declaration of `MediaContentType` to properly resolve imports.
 namespace NitroMedia { class MediaContentType; }
+// Forward declaration of `MediaMetadata` to properly resolve imports.
+namespace NitroMedia { class MediaMetadata; }
 // Forward declaration of `MediaSource` to properly resolve imports.
 namespace NitroMedia { class MediaSource; }
 #ifndef SWIFT_SWIFT_H
@@ -33,6 +35,8 @@ namespace NitroMedia { class PlayerError; }
 namespace NitroMedia { class VideoSize; }
 // Forward declaration of `PlayerState` to properly resolve imports.
 namespace NitroMedia { class PlayerState; }
+// Forward declaration of `AudioMixingMode` to properly resolve imports.
+namespace NitroMedia { class AudioMixingMode; }
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.

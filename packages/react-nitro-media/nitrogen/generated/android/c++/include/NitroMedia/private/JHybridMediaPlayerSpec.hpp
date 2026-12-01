@@ -20,6 +20,7 @@
 #include <NitroMedia/private/JPlayerState.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroMedia/private/JAudioMixingMode.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroMedia/private/JListenerSubscription.hpp>
@@ -94,6 +95,12 @@ namespace margelo::nitro::media {
     void setMuted(jboolean muted);
     jboolean getLoop();
     void setLoop(jboolean loop);
+    jboolean getStaysActiveInBackground();
+    void setStaysActiveInBackground(jboolean staysActiveInBackground);
+    jboolean getShowNowPlayingNotification();
+    void setShowNowPlayingNotification(jboolean showNowPlayingNotification);
+    jni::local_ref<JAudioMixingMode> getAudioMixingMode();
+    void setAudioMixingMode(const jni::local_ref<JAudioMixingMode>& audioMixingMode);
 
   public:
     // Methods

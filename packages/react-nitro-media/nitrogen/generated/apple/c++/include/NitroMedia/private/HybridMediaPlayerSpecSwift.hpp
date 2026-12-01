@@ -73,6 +73,12 @@ namespace margelo::nitro::media {
     void setMuted(bool muted);
     bool getLoop();
     void setLoop(bool loop);
+    bool getStaysActiveInBackground();
+    void setStaysActiveInBackground(bool staysActiveInBackground);
+    bool getShowNowPlayingNotification();
+    void setShowNowPlayingNotification(bool showNowPlayingNotification);
+    ::NitroMedia::AudioMixingMode getAudioMixingMode();
+    void setAudioMixingMode(::NitroMedia::AudioMixingMode audioMixingMode);
     // Methods
     void replace(const swift::Optional<::NitroMedia::MediaSource>& source);
     Promise<void> replaceAsync(const ::NitroMedia::MediaSource& source);

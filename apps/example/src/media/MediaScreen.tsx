@@ -17,7 +17,7 @@ type MediaExample = {
 
 const examples: MediaExample[] = [
   { title: 'Playback', description: 'Sources, controls, state and content fit', route: 'MediaPlayback' },
-  { title: 'Queue', description: 'A playlist of audio tracks with next and previous', route: 'MediaQueue' },
+  { title: 'Queue', description: 'A playlist that keeps playing in the background, with lock screen controls', route: 'MediaQueue' },
 ]
 
 export function MediaScreen() {

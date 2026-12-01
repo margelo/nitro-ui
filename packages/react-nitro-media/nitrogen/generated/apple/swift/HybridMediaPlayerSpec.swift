@@ -24,6 +24,9 @@ public protocol HybridMediaPlayerSpec_protocol: HybridMediaPlayerSpec_base, Hybr
   var volume: Double { get set }
   var muted: Bool { get set }
   var loop: Bool { get set }
+  var staysActiveInBackground: Bool { get set }
+  var showNowPlayingNotification: Bool { get set }
+  var audioMixingMode: AudioMixingMode { get set }
 
   // Methods
   func replace(source: MediaSource?) throws -> Void

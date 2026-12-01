@@ -76,4 +76,9 @@ final class HybridNativeVideoView: HybridNativeVideoViewSpec, VideoSurface {
   func playerWasTaken() {
     view.playerLayer.player = nil
   }
+
+  func appBackgroundDidChange(_ isInBackground: Bool) {
+    guard let player = player as? HybridMediaPlayer, player.isShowing(in: self) else { return }
+    view.playerLayer.player = isInBackground ? nil : player.avPlayer
+  }
 }

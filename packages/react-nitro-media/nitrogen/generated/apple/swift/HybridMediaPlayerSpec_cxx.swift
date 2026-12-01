@@ -207,6 +207,33 @@ public final class HybridMediaPlayerSpec_cxx {
     __implementation.loop = loop
   }
 
+  public final func getStaysActiveInBackground() -> Bool {
+    let value = __implementation.staysActiveInBackground
+    return value
+  }
+
+  public final func setStaysActiveInBackground(staysActiveInBackground: Bool) -> Void {
+    __implementation.staysActiveInBackground = staysActiveInBackground
+  }
+
+  public final func getShowNowPlayingNotification() -> Bool {
+    let value = __implementation.showNowPlayingNotification
+    return value
+  }
+
+  public final func setShowNowPlayingNotification(showNowPlayingNotification: Bool) -> Void {
+    __implementation.showNowPlayingNotification = showNowPlayingNotification
+  }
+
+  public final func getAudioMixingMode() -> AudioMixingMode {
+    let value = __implementation.audioMixingMode
+    return value
+  }
+
+  public final func setAudioMixingMode(audioMixingMode: AudioMixingMode) -> Void {
+    __implementation.audioMixingMode = audioMixingMode
+  }
+
   // Methods
 
   public final func replace(source: MediaSource?) -> bridge.Result_void {

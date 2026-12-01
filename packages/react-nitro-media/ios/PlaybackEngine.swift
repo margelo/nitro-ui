@@ -26,9 +26,14 @@ final class PlaybackEngine {
 
   /// Runs on the main thread after `release()` tears the engine down.
   var onRelease: (() -> Void)?
+  /// Runs when the app enters (`true`) or leaves (`false`) the background
+  /// while this player stays active there.
+  var onBackgroundChange: ((Bool) -> Void)?
 
   /// Whether the player should play. The player may still be loading or buffering.
-  private var wantsToPlay = false
+  private(set) var wantsToPlay = false
+  /// Paused because the app went to the background or audio was interrupted. Resumes afterwards.
+  private var resumesLater = false
   private var publishedState: PlayerState
   private var isPublishScheduled = false
   private var pendingStartPosition: Double?
@@ -55,7 +60,11 @@ final class PlaybackEngine {
     player.automaticallyWaitsToMinimizeStalling = true
     playerObservations = [
       player.observe(\.timeControlStatus, options: [.new]) { [weak self] _, _ in
-        onMain { self?.updateBuffering() }
+        onMain {
+          guard let self else { return }
+          self.updateBuffering()
+          NowPlayingCenter.shared.refresh(self)
+        }
       },
       player.observe(\.currentItem?.presentationSize, options: [.new]) { [weak self] player, _ in
         let size = player.currentItem?.presentationSize ?? .zero
@@ -63,6 +72,7 @@ final class PlaybackEngine {
       },
     ]
     timeListeners.onActiveChange = { [weak self] _ in self?.updateTimeObserver() }
+    AudioSessionCoordinator.shared.register(self)
   }
 
   deinit {
@@ -102,6 +112,7 @@ final class PlaybackEngine {
     guard next != publishedState else { return }
     let previous = publishedState
     publishedState = next
+    NowPlayingCenter.shared.refresh(self)
     stateListeners.emit((next, previous))
   }
 
@@ -109,6 +120,7 @@ final class PlaybackEngine {
     guard next != wantsToPlay else { return }
     wantsToPlay = next
     updateTimeObserver()
+    AudioSessionCoordinator.shared.update()
     stateDidChange()
   }
 
@@ -136,6 +148,7 @@ final class PlaybackEngine {
       volume = min(max(volume, 0), 1)
       guard volume != oldValue else { return }
       player.volume = Float(volume)
+      AudioSessionCoordinator.shared.update()
       stateDidChange()
     }
   }
@@ -144,11 +157,34 @@ final class PlaybackEngine {
     didSet {
       guard muted != oldValue else { return }
       player.isMuted = muted
+      AudioSessionCoordinator.shared.update()
       stateDidChange()
     }
   }
 
   var loop = false
+
+  var staysActiveInBackground = false
+
+  var showNowPlayingNotification = false {
+    didSet {
+      if !showNowPlayingNotification {
+        NowPlayingCenter.shared.resign(self)
+      } else if wantsToPlay {
+        NowPlayingCenter.shared.claim(self)
+      }
+    }
+  }
+
+  var audioMixingMode = AudioMixingMode.auto {
+    didSet { AudioSessionCoordinator.shared.update() }
+  }
+
+  /// Whether this player makes sound while it plays.
+  var isAudible: Bool { !muted && volume > 0 }
+
+  /// Whether the position is moving right now, unlike `isPlaying` in the state, which stays `true` while buffering.
+  var isAdvancing: Bool { player.timeControlStatus == .playing }
 
   var timeUpdateInterval = 0.25 {
     didSet {
@@ -203,6 +239,8 @@ final class PlaybackEngine {
     guard try isUsable() else { return }
     load(at: try checkedIndex(index, count: queue.count))
   }
+
+  var hasNext: Bool { currentIndex + 1 < queue.count }
 
   func next() throws {
     guard try isUsable(), currentIndex + 1 < queue.count else { return }
@@ -417,18 +455,41 @@ final class PlaybackEngine {
 
   func play() throws {
     guard try isUsable() else { return }
+    #if DEBUG
+    try checkBackgroundAudioConfiguration()
+    #endif
+    resumesLater = false
     setWantsToPlay(true)
     if status == .ended {
       player.seek(to: .zero)
       setStatus(.ready)
     }
     player.rate = Float(playbackRate)
+    if showNowPlayingNotification {
+      NowPlayingCenter.shared.claim(self)
+    }
   }
 
   func pause() throws {
     guard try isUsable() else { return }
+    resumesLater = false
     setWantsToPlay(false)
     player.pause()
+  }
+
+  /// Pauses for the app going to the background or an audio interruption, and resumes on ``resume()``.
+  func pauseTemporarily() {
+    guard wantsToPlay, !isReleased else { return }
+    setWantsToPlay(false)
+    player.pause()
+    resumesLater = true
+  }
+
+  /// Resumes after ``pauseTemporarily()``, unless the user played or paused since.
+  func resume() {
+    guard resumesLater, !isReleased else { return }
+    resumesLater = false
+    try? play()
   }
 
   func seek(to seconds: Double, tolerance: Double?) throws {
@@ -445,6 +506,7 @@ final class PlaybackEngine {
       guard finished else { return }
       onMain {
         guard let self, !self.isReleased else { return }
+        NowPlayingCenter.shared.refresh(self)
         self.timeListeners.emit(self.time)
       }
     }
@@ -491,13 +553,17 @@ final class PlaybackEngine {
     pendingReady = nil
     tearDown()
     wantsToPlay = false
+    resumesLater = false
     isBuffering = false
     status = .released
+    NowPlayingCenter.shared.resign(self)
+    AudioSessionCoordinator.shared.unregister(self)
     publishState()
     stateListeners.removeAll()
     timeListeners.removeAll()
     onRelease?()
     onRelease = nil
+    onBackgroundChange = nil
   }
 
   private func tearDown() {
@@ -510,6 +576,19 @@ final class PlaybackEngine {
     player.pause()
     player.replaceCurrentItem(with: nil)
   }
+
+  #if DEBUG
+  private func checkBackgroundAudioConfiguration() throws {
+    guard staysActiveInBackground || showNowPlayingNotification else { return }
+    let modes = Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] ?? []
+    guard !modes.contains("audio") else { return }
+    let setting = staysActiveInBackground ? "staysActiveInBackground" : "showNowPlayingNotification"
+    throw RuntimeError(
+      "\(setting) needs the audio background mode. Add \"audio\" to UIBackgroundModes in Info.plist. " +
+        "See the background playback guide in the media docs."
+    )
+  }
+  #endif
 
   /// Calls on a released player are programming mistakes. They throw in Debug builds and do nothing in Release.
   private func isUsable() throws -> Bool {
