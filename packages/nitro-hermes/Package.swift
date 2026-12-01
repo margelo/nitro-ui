@@ -15,16 +15,15 @@ let hermesCSettings: [CSetting] = [
     .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.0\""),
     .define("HERMES_USE_BOOST_CONTEXT", to: "0"),
     .define("STATIC_HERMES"),
-    .define("NDEBUG", .when(configuration: .release)),
+    .define("NDEBUG"),
     // Swift Build partially links each target. Keep shared symbols visible
     // so they survive those intermediate links.
     .unsafeFlags([
+        "-O3",
         "-fno-strict-aliasing",
         "-fno-strict-overflow",
         "-fvisibility=default",
     ]),
-    // Debug apps still need a fast engine. Asserts stay on to catch JSI misuse.
-    .unsafeFlags(["-O2"], .when(configuration: .debug)),
     .disableWarning("shorten-64-to-32"),
     .disableWarning("invalid-offsetof"),
 ]
@@ -40,14 +39,14 @@ let hermesCxxSettings: [CXXSetting] = [
     .define("HERMES_RELEASE_VERSION", to: "\"260318099.0.0\""),
     .define("HERMES_USE_BOOST_CONTEXT", to: "0"),
     .define("STATIC_HERMES"),
-    .define("NDEBUG", .when(configuration: .release)),
+    .define("NDEBUG"),
     .unsafeFlags([
+        "-O3",
         "-fno-strict-aliasing",
         "-fno-strict-overflow",
         "-fvisibility=default",
         "-fno-visibility-inlines-hidden",
     ]),
-    .unsafeFlags(["-O2"], .when(configuration: .debug)),
     .disableWarning("nullability-extension"),
     .disableWarning("shorten-64-to-32"),
     .disableWarning("invalid-offsetof"),
