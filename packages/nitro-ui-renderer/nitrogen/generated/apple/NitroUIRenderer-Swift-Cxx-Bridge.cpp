@@ -42,6 +42,7 @@
 #include <NitroUIRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/ImageResource-Swift.hpp>
 #include <NitroUIRenderer/private/ImageSource-Swift.hpp>
+#include <NitroUIRenderer/private/HybridKeyboardSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLabelSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridListViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridViewSpec_cxx-Swift.hpp>
@@ -545,6 +546,16 @@ namespace margelo::nitro::renderer::swift_bridge {
       }
       return std::move(__result.value());
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridKeyboardSpecSwift>(::NitroUIRenderer::HybridKeyboardSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridKeyboardSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridKeyboardSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(void* NON_NULL pointer) {

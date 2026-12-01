@@ -30,6 +30,7 @@ export {
 } from './components/List/ListDataSource'
 export * from './getViewLayoutNode'
 export * from './renderRoot'
+export { Keyboard, type KeyboardDismissOptions } from './Keyboard'
 export { useKeyboardInset } from './hooks/useKeyboardInset'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'
 export { useColorScheme } from './hooks/useColorScheme'

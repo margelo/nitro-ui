@@ -2,6 +2,7 @@ package com.margelo.nitro.renderer
 
 import android.content.Context
 import android.content.MutableContextWrapper
+import android.view.ViewGroup
 import androidx.fragment.app.FragmentActivity
 import java.util.WeakHashMap
 
@@ -13,10 +14,17 @@ interface ActivityAttachment {
 
 object AndroidHost {
   private var currentActivity: FragmentActivity? = null
+  private var currentRootContainer: ViewGroup? = null
   private var viewContext: MutableContextWrapper? = null
   private val attachments = WeakHashMap<ActivityAttachment, Unit>()
   val activity: FragmentActivity
     get() = checkNotNull(currentActivity) { "The NitroUI Activity is detached." }
+
+  internal val rootContainer: ViewGroup
+    get() = checkNotNull(currentRootContainer) { "The NitroUI Activity is detached." }
+
+  internal var keyboardDismissal: KeyboardDismissal? = null
+    private set
 
   val context: Context
     get() = checkNotNull(viewContext) { "Attach the Android host before creating views." }
@@ -39,12 +47,21 @@ object AndroidHost {
     check(currentActivity == null || currentActivity === activity) {
       "NitroUI currently supports one Activity per process."
     }
+    val content = activity.findViewById<ViewGroup>(android.R.id.content)
+    if (currentActivity == null) {
+      // Capture the fragment container before attaching window observers and presentations.
+      val root = content.getChildAt(0)
+      check(content.childCount == 1 && root is ViewGroup) {
+        "The Activity must contain the NitroUI root container."
+      }
+      currentRootContainer = root
+    }
     currentActivity = activity
+    if (keyboardDismissal == null) keyboardDismissal = KeyboardDismissal(activity)
     val wrapper = viewContext
     if (wrapper == null) viewContext = MutableContextWrapper(activity)
     else wrapper.baseContext = activity
     this.reload = reload
-    val content = activity.findViewById<android.view.View>(android.R.id.content)
     val density = content.resources.displayMetrics.density.toDouble()
     viewportSize = Size(content.width / density, content.height / density)
     val current = attachments.keys.toList()
@@ -53,10 +70,13 @@ object AndroidHost {
 
   fun detach(activity: FragmentActivity, preserve: Boolean) {
     if (currentActivity !== activity) return
+    keyboardDismissal?.close()
+    keyboardDismissal = null
     val current = attachments.keys.toList()
     for (attachment in current) attachment.onActivityDetached()
     viewContext?.baseContext = activity.applicationContext
     reload = null
+    currentRootContainer = null
     currentActivity = null
     if (!preserve) {
       HybridApplication.clearRoot()

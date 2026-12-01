@@ -33,7 +33,6 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
-import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.DecelerateInterpolator
@@ -83,9 +82,7 @@ internal object ReloadAnimation {
     if (this.mode == mode && finishing == false) return
     remove()
     val activity = AndroidHost.activity
-    val content = activity.findViewById<ViewGroup>(android.R.id.content)
-    // NitroActivity keeps one container for the app's fragments across reloads.
-    val container = content.getChildAt(0) as ViewGroup
+    val container = AndroidHost.rootContainer
     // There is no app to animate during the first launch.
     if (container.childCount == 0 || activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) == false) {
       isReloading = false

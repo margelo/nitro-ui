@@ -31,6 +31,7 @@
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageViewSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__.hpp>
+#include <NitroUIRenderer/private/JHybridKeyboardSpec.hpp>
 #include <NitroUIRenderer/private/JHybridLabelSpec.hpp>
 #include <NitroUIRenderer/private/JHybridListViewSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
@@ -72,6 +73,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridImageLoaderSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__::registerNatives();
+    margelo::nitro::renderer::JHybridKeyboardSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::registerNatives();
@@ -100,6 +102,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", JHybridImageFactorySpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", JHybridImageLoaderSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageView", JHybridImageViewSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Keyboard", JHybridKeyboardSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Label", JHybridLabelSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ListView", JHybridListViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.MaskedView", JHybridMaskedViewSpec::Class::get());

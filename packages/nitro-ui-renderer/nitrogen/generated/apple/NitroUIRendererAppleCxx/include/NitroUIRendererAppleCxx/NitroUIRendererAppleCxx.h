@@ -102,6 +102,10 @@ namespace NitroUIRenderer { class ResizeMode; }
 namespace NitroUIRenderer { class ImageDecodeSize; }
 // Forward declaration of `DropShadowOptions` to properly resolve imports.
 namespace NitroUIRenderer { class DropShadowOptions; }
+// Forward declaration of `HybridKeyboardSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridKeyboardSpec_cxx; }
+// Forward declaration of `KeyboardDismissOptions` to properly resolve imports.
+namespace NitroUIRenderer { class KeyboardDismissOptions; }
 // Forward declaration of `HybridLabelSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridLabelSpec_cxx; }
 // Forward declaration of `FontWeight` to properly resolve imports.
@@ -172,6 +176,8 @@ namespace margelo::nitro::renderer { class HybridImageFactorySpecSwift; }
 namespace margelo::nitro::renderer { class HybridImageLoaderSpecSwift; }
 // Forward declaration of `HybridImageViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridImageViewSpecSwift; }
+// Forward declaration of `HybridKeyboardSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridKeyboardSpecSwift; }
 // Forward declaration of `HybridLabelSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridLabelSpecSwift; }
 // Forward declaration of `HybridListViewSpecSwift` to properly resolve imports.
@@ -390,6 +396,13 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<Promise<::NitroUIRenderer::ImageSource_cxx>> callAsync_Callback_Promise___NitroUIRenderer__ImageSource_cxx_(const Callback_Promise___NitroUIRenderer__ImageSource_cxx_& callback);
   void callAndForget_Callback_Promise___NitroUIRenderer__ImageSource_cxx_(const Callback_Promise___NitroUIRenderer__ImageSource_cxx_& callback);
   Callback_Promise___NitroUIRenderer__ImageSource_cxx_ create_Callback_Promise___NitroUIRenderer__ImageSource_cxx_(std::function<Result<Promise<::NitroUIRenderer::ImageSource_cxx>, margelo::nitro::renderer::swift_bridge::ResultTag>()> closure);
+  using std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridKeyboardSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridKeyboardSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridKeyboardSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridKeyboardSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridKeyboardSpec_(const std::shared_ptr<HybridObject>& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridLabelSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridLabelSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridLabelSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridLabelSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridLabelSpec_& value) {

@@ -87,6 +87,8 @@
 #include <NitroUIRenderer/private/ResizeMode-Swift.hpp>
 #include <NitroUIRenderer/private/ImageDecodeSize-Swift.hpp>
 #include <NitroUIRenderer/private/DropShadowOptions-Swift.hpp>
+#include <NitroUIRenderer/private/HybridKeyboardSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/KeyboardDismissOptions-Swift.hpp>
 #include <NitroUIRenderer/private/HybridLabelSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/FontWeight-Swift.hpp>
 #include <NitroUIRenderer/private/TextAlignment-Swift.hpp>
