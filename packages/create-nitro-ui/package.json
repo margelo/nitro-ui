@@ -1,6 +1,6 @@
 {
   "name": "create-nitro-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "dependencies": {
     "nitro-ui-cli": "workspace:*",
     "zod": "4.6.7"
