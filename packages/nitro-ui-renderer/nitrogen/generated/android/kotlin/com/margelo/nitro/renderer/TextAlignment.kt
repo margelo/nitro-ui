@@ -18,7 +18,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 enum class TextAlignment(@DoNotStrip @Keep val value: Int) {
   CENTER(0),
   START(1),
-  END(2);
+  END(2),
+  JUSTIFY(3);
 
   /**
    * Get the String value this TextAlignment represents.
@@ -29,6 +30,7 @@ enum class TextAlignment(@DoNotStrip @Keep val value: Int) {
         CENTER -> "center"
         START -> "start"
         END -> "end"
+        JUSTIFY -> "justify"
       }
 
   override fun toString(): String = stringValue
@@ -43,6 +45,7 @@ enum class TextAlignment(@DoNotStrip @Keep val value: Int) {
         "center" -> CENTER
         "start" -> START
         "end" -> END
+        "justify" -> JUSTIFY
         else -> null
       }
   }

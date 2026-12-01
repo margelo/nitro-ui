@@ -63,6 +63,13 @@ export function TypographyScreen() {
         <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
           {longText}
         </Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Text alignment</Text>
+        {(['start', 'center', 'end', 'justify'] as const).map((align) => (
+          <View key={align} layout={{ marginBottom: 8 }}>
+            <Text fontSize={12} color="gray" layout={{ marginBottom: 2 }}>{align}</Text>
+            <Text fontSize={16} textAlign={align}>{longText}</Text>
+          </View>
+        ))}
       </ScrollViewContent>
     </ScrollView>
   )
