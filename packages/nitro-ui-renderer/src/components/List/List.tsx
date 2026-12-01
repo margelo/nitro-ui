@@ -119,7 +119,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
     let appliedEntries: readonly ListDataSourceEntry<Types>[] = []
     let pending: ListDataSourceSnapshot<Types> | undefined
 
-    function apply(snapshot: ListDataSourceSnapshot<Types>, scheduleOnMount?: typeof queueMicrotask) {
+    function apply(snapshot: ListDataSourceSnapshot<Types>) {
       if (applying) {
         pending = snapshot
         return
@@ -207,13 +207,12 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (next !== undefined) {
           apply(next)
         }
-      }, scheduleOnMount)
+      })
     }
 
     const unsubscribe = dataSource.subscribe(apply)
     const snapshot = dataSource.getSnapshot()
-    // UIKit can request React cells synchronously once the mounting commit returns.
-    apply(snapshot, queueMicrotask)
+    apply(snapshot)
     return () => {
       connected = false
       unsubscribe()

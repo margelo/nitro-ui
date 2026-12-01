@@ -1,4 +1,3 @@
-internal import Dispatch
 internal import NitroModules
 internal import UIKit
 
@@ -15,8 +14,11 @@ final class HybridListView: HybridListViewSpec {
   private var contentPadding = UIEdgeInsets.zero
   private var onRefresh: (any Callback<(), Void>)?
   private var pendingUpdate: NativeListUpdate?
-  private var pendingFrame: Frame?
-  private var scheduledApply: DispatchWorkItem?
+  private let queueMicrotask: any Callback<any Callback<(), Void>, Void>
+  private var isApplyScheduled = false
+  private lazy var applyUpdates: any Callback<(), Void> = .native { [weak self] in
+    self?.applyPendingUpdates()
+  }
 
   var showsVerticalScrollIndicator: Bool {
     get { view.collectionView.showsVerticalScrollIndicator }
@@ -28,10 +30,15 @@ final class HybridListView: HybridListViewSpec {
     set { view.collectionView.showsHorizontalScrollIndicator = newValue }
   }
 
-  override init() throws {
+  init(queueMicrotask: any Callback<any Callback<(), Void>, Void>) throws {
+    self.queueMicrotask = queueMicrotask
     try super.init()
     view.onLayoutNeeded = { [weak self] in
-      self?.scheduleApply()
+      do {
+        try self?.scheduleApply()
+      } catch {
+        UIErrorHandler.report(error)
+      }
     }
   }
 
@@ -92,7 +99,7 @@ final class HybridListView: HybridListViewSpec {
     let estimate = size ?? Self.defaultEstimatedItemSize
     guard estimatedItemSize != estimate else { return }
     estimatedItemSize = estimate
-    scheduleApply()
+    try scheduleApply()
   }
 
   func setContentPadding(padding: EdgeInsets) throws {
@@ -105,65 +112,45 @@ final class HybridListView: HybridListViewSpec {
     let insets = UIEdgeInsets(top: padding.top, left: padding.left, bottom: padding.bottom, right: padding.right)
     guard contentPadding != insets else { return }
     contentPadding = insets
-    scheduleApply()
+    try scheduleApply()
   }
 
   func applySnapshot(
     items: [ListItemDescriptor],
     animated: Bool,
     renderer: any Callback<(Double, any HybridViewSpec, String, Double), Void>,
-    onApplied: any Callback<(), Void>,
-    scheduleOnMount: (any Callback<any Callback<(), Void>, Void>)?
+    onApplied: any Callback<(), Void>
   ) throws {
     let snapshot = try NativeListSnapshot(items: items)
     pendingUpdate = .snapshot(snapshot, animated: animated, renderer: renderer, onApplied: onApplied)
-    if let scheduleOnMount {
-      // The first frame can already have an apply queued before React attaches the List ref.
-      scheduledApply?.cancel()
-      let work = makeScheduledApply()
-      let apply: any Callback<(), Void> = .native { [weak work] in work?.perform() }
-      do {
-        try scheduleOnMount.callSync(apply)
-      } catch {
-        if scheduledApply === work { scheduledApply = nil }
-        throw error
-      }
-    } else {
-      scheduleApply()
-    }
+    try scheduleApply()
   }
 
   func clearDataSource() throws {
     view.collectionView.disconnectRenderer()
     pendingUpdate = .clear
-    scheduleApply()
+    try scheduleApply()
   }
 
   func setFrame(frame: Frame) throws {
-    pendingFrame = frame
-    scheduleApply()
+    let baseView: any View = self
+    try baseView.setFrame(frame: frame)
+    try scheduleApply()
   }
 
-  private func scheduleApply() {
-    guard scheduledApply == nil else { return }
-    let work = makeScheduledApply()
-    DispatchQueue.main.async(execute: work)
-  }
-
-  private func makeScheduledApply() -> DispatchWorkItem {
-    let work = DispatchWorkItem { [weak self] in self?.applyPendingUpdates() }
-    scheduledApply = work
-    return work
+  private func scheduleApply() throws {
+    guard isApplyScheduled == false else { return }
+    isApplyScheduled = true
+    do {
+      try queueMicrotask.callSync(applyUpdates)
+    } catch {
+      isApplyScheduled = false
+      throw error
+    }
   }
 
   private func applyPendingUpdates() {
-    scheduledApply = nil
-    if let frame = pendingFrame {
-      pendingFrame = nil
-      view.bounds.size = CGSize(width: frame.width, height: frame.height)
-      view.center = CGPoint(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2)
-    }
-
+    isApplyScheduled = false
     let collectionView = view.collectionView
     let crossAxisChanged = collectionView.updateFrame(
       view.bounds, estimatedItemSize: estimatedItemSize, contentPadding: contentPadding

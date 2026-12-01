@@ -67,7 +67,7 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
   @DoNotStrip
   @Keep
-  abstract fun applySnapshot(items: Array<ListItemDescriptor>, animated: Boolean, renderer: Callback<(cellId: Double, container: HybridViewSpec, itemId: String, index: Double) -> Unit>, onApplied: Callback<() -> Unit>, scheduleOnMount: Callback<(apply: Callback<() -> Unit>) -> Unit>?): Unit
+  abstract fun applySnapshot(items: Array<ListItemDescriptor>, animated: Boolean, renderer: Callback<(cellId: Double, container: HybridViewSpec, itemId: String, index: Double) -> Unit>, onApplied: Callback<() -> Unit>): Unit
 
   @DoNotStrip
   @Keep
@@ -103,7 +103,7 @@ abstract class HybridListViewSpec: HybridViewSpec() {
 
     // Static Methods
     /** Creates an instance for JavaScript's `new ListView(...)`. */
-    fun constructor(): HybridListView
+    fun constructor(queueMicrotask: Callback<(apply: Callback<() -> Unit>) -> Unit>): HybridListView
   }
 
   protected companion object Bridge {
@@ -116,8 +116,8 @@ abstract class HybridListViewSpec: HybridViewSpec() {
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun constructor_cxx(): HybridListViewSpec {
-      return HybridListView.constructor()
+    private fun constructor_cxx(queueMicrotask: Callback<(apply: Callback<() -> Unit>) -> Unit>): HybridListViewSpec {
+      return HybridListView.constructor(queueMicrotask)
     }
   }
 }

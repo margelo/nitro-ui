@@ -29,9 +29,9 @@ namespace margelo::nitro::renderer {
 
   JHybridListViewSpec::~JHybridListViewSpec() = default;
 
-  std::shared_ptr<JHybridListViewSpec> JHybridListViewSpec::constructor() {
-    static const auto __method = JHybridListViewSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridListViewSpecJavaPart>()>("constructor_cxx");
-    auto __result = __method(JHybridListViewSpec::JavaPart::javaClassStatic());
+  std::shared_ptr<JHybridListViewSpec> JHybridListViewSpec::constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_Callback_void___::JavaPart>>& queueMicrotask) {
+    static const auto __method = JHybridListViewSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridListViewSpecJavaPart>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_Callback_void___::JavaPart>> /* queueMicrotask */)>("constructor_cxx");
+    auto __result = __method(JHybridListViewSpec::JavaPart::javaClassStatic(), queueMicrotask);
     return JNIConverter<std::shared_ptr<JHybridListViewSpec>, jni::local_ref<JHybridListViewSpecJavaPart>>::fromJNI(__result);
   }
 
@@ -130,9 +130,9 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEdgeInsets> /* padding */)>("setContentPadding");
     __method(_javaPart, CxxPart::getClass(), padding);
   }
-  void JHybridListViewSpec::applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied, const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_Callback_void___::JavaPart>>>& scheduleOnMount) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JListItemDescriptor>> /* items */, jboolean /* animated */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>> /* renderer */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onApplied */, jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_Callback_void___::JavaPart>>> /* scheduleOnMount */)>("applySnapshot");
-    __method(_javaPart, CxxPart::getClass(), items, animated, renderer, onApplied, scheduleOnMount);
+  void JHybridListViewSpec::applySnapshot(const jni::local_ref<jni::JArrayClass<JListItemDescriptor>>& items, jboolean animated, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>>& renderer, const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onApplied) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JListItemDescriptor>> /* items */, jboolean /* animated */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::JavaPart>> /* renderer */, jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onApplied */)>("applySnapshot");
+    __method(_javaPart, CxxPart::getClass(), items, animated, renderer, onApplied);
   }
   void JHybridListViewSpec::clearDataSource() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("clearDataSource");

@@ -80,10 +80,10 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridListViewSpecSwift::applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied, const swift::Optional<Callback<void(const Callback<void()>&)>>& scheduleOnMount) {
+  void HybridListViewSpecSwift::applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied) {
     auto __result = ([&](const void* renderer) {
       return ([&](const void* onApplied) {
-        return _swiftPart.applySnapshot(items, animated, renderer, onApplied, scheduleOnMount);
+        return _swiftPart.applySnapshot(items, animated, renderer, onApplied);
       })(std::addressof(onApplied));
     })(std::addressof(renderer));
     if (__result.hasError()) [[unlikely]] {
@@ -100,8 +100,10 @@ namespace margelo::nitro::renderer {
 
   // Constructor
 
-  ::NitroUIRenderer::HybridListViewSpec_cxx HybridListViewSpecSwift::constructor() {
-    auto __result = ::NitroUIRenderer::HybridListViewSpec_cxx::constructor();
+  ::NitroUIRenderer::HybridListViewSpec_cxx HybridListViewSpecSwift::constructor(const Callback<void(const Callback<void()>&)>& queueMicrotask) {
+    auto __result = ([&](const void* queueMicrotask) {
+      return ::NitroUIRenderer::HybridListViewSpec_cxx::constructor(queueMicrotask);
+    })(std::addressof(queueMicrotask));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
