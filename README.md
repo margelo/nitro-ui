@@ -10,6 +10,8 @@ NitroUI builds native apps with React. Build iOS apps on Apple Silicon with Bun 
 
 ## Documentation
 
+Migrating an existing React Native or Expo app? Start with the [React Native migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md). Generated NitroUI apps include it in their agent instructions.
+
 Start with [the installation guide](docs/content/docs/installation.mdx) and [your first screen](docs/content/docs/first-screen.mdx). The [guides](docs/content/docs) are written in MDX. To read or edit them with a live preview, run the following from the repository root and open the local URL printed by Next.js.
 
 ```sh

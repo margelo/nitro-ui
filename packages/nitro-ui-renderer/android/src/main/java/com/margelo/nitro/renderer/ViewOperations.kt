@@ -33,6 +33,8 @@ interface ViewOperations {
 
   fun getFrame(): Frame
 
+  fun getFrameInWindow(): Frame
+
   fun setFrame(frame: Frame)
 
   fun appendChild(child: HybridViewSpec)

@@ -18,13 +18,9 @@ export async function bundleApp(options: {
 }): Promise<void> {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, xcode } = options
   const platform = platformSchema.optional().parse(options.platform)
-  let entryPath: string
-  if (entry === undefined) {
-    const config = await readAppConfig(root)
-    entryPath = resolve(root, config.entry)
-  } else {
-    entryPath = resolve(root, entry)
-  }
+  const config = await readAppConfig(root)
+  const entryPath = resolve(root, entry ?? config.entry)
+  const { reactCompiler } = config
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
@@ -37,10 +33,10 @@ export async function bundleApp(options: {
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios' })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler)
     }
     return
   }
@@ -56,10 +52,10 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android')
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler)
   } else if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler)
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler })
   }
 }

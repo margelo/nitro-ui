@@ -8,10 +8,11 @@
 #include <NitroUIRenderer/private/JHybridTapGestureRecognizerSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <memory>
@@ -88,13 +89,13 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* numberOfTouchesRequired */)>("setNumberOfTouchesRequired");
     __method(_javaPart, CxxPart::getClass(), numberOfTouchesRequired);
   }
-  jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::JavaPart>>> JHybridTapGestureRecognizerSpec::getOnTap() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::JavaPart>>>()>("getOnTap");
+  jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> JHybridTapGestureRecognizerSpec::getOnTap() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>()>("getOnTap");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
-  void JHybridTapGestureRecognizerSpec::setOnTap(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::JavaPart>>>& onTap) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::JavaPart>>> /* onTap */)>("setOnTap");
+  void JHybridTapGestureRecognizerSpec::setOnTap(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>& onTap) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> /* onTap */)>("setOnTap");
     __method(_javaPart, CxxPart::getClass(), onTap);
   }
 

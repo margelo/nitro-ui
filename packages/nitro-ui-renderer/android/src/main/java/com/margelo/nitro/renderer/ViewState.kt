@@ -1,5 +1,7 @@
 package com.margelo.nitro.renderer
 
+import android.graphics.Matrix
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.View
@@ -16,7 +18,8 @@ class ViewState(
   measure: LayoutNode.Measure? = null,
 ) :
   ViewOperations, ActivityAttachment {
-  private lateinit var owner: HybridViewSpec
+  internal lateinit var owner: HybridViewSpec
+    private set
   var parentReference: HybridViewSpec? = null
   var density = view.resources.displayMetrics.density
     private set
@@ -245,6 +248,26 @@ class ViewState(
     return Frame(view.left / scale, view.top / scale, view.width / scale, view.height / scale)
   }
 
+  override fun getFrameInWindow(): Frame {
+    // Each view's matrix holds its translation, scale and rotation. Its position and the parent's scroll offset
+    // place it in the parent, up to the root view, whose position is the window's origin.
+    val matrix = windowMatrix
+    matrix.reset()
+    var current: View = view
+    while (true) {
+      matrix.postConcat(current.matrix)
+      matrix.postTranslate(current.left.toFloat(), current.top.toFloat())
+      val parent = current.parent as? View ?: break
+      matrix.postTranslate(-parent.scrollX.toFloat(), -parent.scrollY.toFloat())
+      current = parent
+    }
+    val rect = windowRect
+    rect.set(0f, 0f, view.width.toFloat(), view.height.toFloat())
+    matrix.mapRect(rect)
+    val scale = density.toDouble()
+    return Frame(rect.left / scale, rect.top / scale, rect.width() / scale, rect.height() / scale)
+  }
+
   @Keep
   fun applyLayoutFrame(x: Double, y: Double, width: Double, height: Double) {
     val frame = Frame(x, y, width, height)
@@ -340,7 +363,7 @@ class ViewState(
 
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
-    gestures = gestureRecognizers?.let { GestureDispatcher(view, it) }
+    gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }
   }
 
   override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =
@@ -374,6 +397,9 @@ class ViewState(
 
   companion object {
     private val squareCorners = FloatArray(8)
+    // Scratch space for getFrameInWindow. Views are only measured on the main thread, one at a time.
+    private val windowMatrix = Matrix()
+    private val windowRect = RectF()
 
     fun of(view: HybridViewSpec): ViewState =
       when (view) {

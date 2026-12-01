@@ -7,6 +7,7 @@ final class LabelView: UILabel {
     case .center: return .center
     case .start: return effectiveUserInterfaceLayoutDirection == .rightToLeft ? .right : .left
     case .end: return effectiveUserInterfaceLayoutDirection == .rightToLeft ? .left : .right
+    case .justify: return .justified
     case nil: return .natural
     }
   }

@@ -8,7 +8,7 @@ export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold'
 /** Line-limit truncation modes accepted by {@linkcode Label.ellipsizeMode}. */
 export type EllipsizeMode = 'tail' | 'clip'
 /** Horizontal alignment relative to the view's layout direction. */
-export type TextAlignment = 'start' | 'center' | 'end'
+export type TextAlignment = 'start' | 'center' | 'end' | 'justify'
 
 @Android({
   language: 'kotlin',

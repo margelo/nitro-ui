@@ -235,6 +235,17 @@ public extension View {
                  height: size.height)
   }
 
+  func getFrameInWindow() -> Frame {
+    // An animation sets the model layers to their final values right away. The presentation layers hold what is on
+    // screen now, which matches Android, where animators update the view properties every frame.
+    var root = view.layer
+    while let parent = root.superlayer { root = parent }
+    let layer = view.layer.presentation() ?? view.layer
+    let target = root.presentation() ?? root
+    let rect = layer.convert(layer.bounds, to: target)
+    return Frame(x: rect.minX, y: rect.minY, width: rect.width, height: rect.height)
+  }
+
   func setFrame(frame: Frame) throws {
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
     view.center = CGPoint(x: frame.x + frame.width / 2,
@@ -248,8 +259,18 @@ public extension View {
     set { styledContent.clipsToBounds = newValue }
   }
 
-  //MARK: Gestures
+  var isUserInteractionEnabled: Bool {
+    get {
+      return view.isUserInteractionEnabled
+    }
+    set {
+      view.isUserInteractionEnabled = newValue
+    }
+  }
+}
 
+public extension View where Self: HybridViewSpec {
+  //MARK: Gestures
   func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
     let nextGestureRecognizers = gestureRecognizers ?? []
     for gesture in self.gestureRecognizers {
@@ -268,17 +289,6 @@ public extension View {
     self.gestureRecognizers = nextGestureRecognizers
   }
 
-  var isUserInteractionEnabled: Bool {
-    get {
-      return view.isUserInteractionEnabled
-    }
-    set {
-      view.isUserInteractionEnabled = newValue
-    }
-  }
-}
-
-public extension View where Self: HybridViewSpec {
   var layoutNodePtr: Double {
     layoutNode.bindFrameOwner(self)
     let address = UInt(bitPattern: layoutNode.ref)

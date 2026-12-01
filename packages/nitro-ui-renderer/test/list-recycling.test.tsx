@@ -72,6 +72,7 @@ class FakeView implements NativeView {
     child.parent = undefined
   }
   getFrame() { return this.frame }
+  getFrameInWindow() { return this.frame }
   setFrame(value: Frame) { this.frame = value }
   setHidden(_hidden: boolean) {}
   setBackgroundColor(value?: number) { this.backgroundColor = value }

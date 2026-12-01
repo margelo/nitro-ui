@@ -1,6 +1,6 @@
 ---
 name: nitro-ui-native-code
-description: Build app-local iOS and Android Nitro modules and native views when a requested app feature needs native functionality missing from the installed framework or existing app modules.
+description: Create or extend app-local iOS and Android Nitro modules and native views for app-specific functionality.
 ---
 
 Implement missing native capabilities as part of the requested app feature. Inspect the installed framework APIs and existing `Modules/` first, then extend a suitable local module or create one. Use a HybridObject for JavaScript-callable services, and a renderer-native view for a platform component that React must mount and update. App lifecycle, signing, capabilities and entitlements belong in the permanent `ios/` and `android/` projects.

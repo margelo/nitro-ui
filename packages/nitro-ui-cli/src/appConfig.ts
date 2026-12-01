@@ -4,6 +4,8 @@ import { z } from 'zod'
 export const appConfigSchema = z.object({
   name: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/),
   layoutEngine: z.string().min(1).optional(),
+  /** Runs the React Compiler on the app's own code. Set to false to turn it off. */
+  reactCompiler: z.boolean().default(true),
   entry: z.string().min(1).default('src/index.tsx'),
   modules: z.array(z.string().min(1)).default(['Modules/*']),
   ios: z.object({

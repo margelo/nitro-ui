@@ -3,6 +3,7 @@ package com.margelo.nitro.renderer
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.TextUtils
@@ -179,6 +180,7 @@ private class ParagraphTextView(context: Context) : TextView(context) {
       field = value
       // TextView resolves textAlignment to GRAVITY in apps without Android RTL support.
       textAlignment = if (value == null) defaultAlignment else AndroidView.TEXT_ALIGNMENT_GRAVITY
+      justificationMode = if (value == TextAlignment.JUSTIFY) Layout.JUSTIFICATION_MODE_INTER_WORD else Layout.JUSTIFICATION_MODE_NONE
       updateHorizontalGravity(layoutDirection)
     }
 
@@ -193,6 +195,7 @@ private class ParagraphTextView(context: Context) : TextView(context) {
       TextAlignment.START -> if (rtl) Gravity.RIGHT else Gravity.LEFT
       TextAlignment.CENTER -> Gravity.CENTER_HORIZONTAL
       TextAlignment.END -> if (rtl) Gravity.LEFT else Gravity.RIGHT
+      TextAlignment.JUSTIFY -> if (rtl) Gravity.RIGHT else Gravity.LEFT
       null -> defaultGravity
     }
     val aligned = (gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK.inv()) or horizontal
