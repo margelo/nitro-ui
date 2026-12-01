@@ -174,7 +174,7 @@ function ExamplesTab() {
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
-          <Stack.Screen name="Colors" component={ColorsScreen} />
+          <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />

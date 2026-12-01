@@ -30,3 +30,14 @@ export function RoundLabel() {
 ```
 
 For ordinary masks, `MaskedView` sets up the mask layer and its positioning for you. [MaskedView](/docs/components/masked-view)
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | The first native child supplies the alpha mask. Each following child supplies content. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |
+| `ref` | React ref | Access the native masking host instance. |

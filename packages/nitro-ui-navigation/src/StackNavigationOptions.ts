@@ -1,3 +1,4 @@
+import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
 import type { SharedElement } from './SharedElement'
 
@@ -9,6 +10,8 @@ export interface StackNavigationOptions {
   onAndroidBackPress?: () => void
   /** The native navigation bar title. Defaults to the route name. */
   title?: string
+  /** The color of the native navigation bar title and back button. Defaults to the system color, which follows light and dark mode. */
+  headerTintColor?: ColorValue
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
   sharedElementId?: string
 }

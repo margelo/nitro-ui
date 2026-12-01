@@ -9,6 +9,7 @@ export default withMDX({
   turbopack: { root: root },
   async redirects() {
     return [
+      { source: '/docs/text-input', destination: '/docs/components/text-input', permanent: true },
       { source: '/docs/images', destination: '/docs/components/image', permanent: true },
       { source: '/docs/lists', destination: '/docs/components/list', permanent: true },
       { source: '/docs/components', destination: '/docs/components/view', permanent: true },

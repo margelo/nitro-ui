@@ -166,6 +166,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.title = title
   }
 
+  public final func getHeaderTintColor() -> Double? {
+    let value = __implementation.headerTintColor
+    return value
+  }
+
+  public final func setHeaderTintColor(headerTintColor: Double?) -> Void {
+    __implementation.headerTintColor = headerTintColor
+  }
+
   public final func getSharedElementId() -> String? {
     let value = __implementation.sharedElementId
     return value

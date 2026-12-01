@@ -25,6 +25,8 @@ export declare class NavigationScreen extends View {
   onAndroidBackPress?: () => void
   /** The native navigation bar title. */
   title: string | undefined
+  /** The color of the navigation bar title and back button as an unsigned 32-bit 0xRRGGBBAA sRGB number. Defaults to the system color. */
+  headerTintColor: number | undefined
   /** Identifies the view pair used when entering and leaving this screen. */
   sharedElementId: string | undefined
   /** The native tab bar image. */

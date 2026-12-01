@@ -8,6 +8,18 @@ NitroUI builds native apps with React. Build iOS apps on Apple Silicon with Bun 
 - A build-time layout provider calculates layout. Apps use Lynx Starlight by default and can also link Yoga. [Selecting a provider](packages/nitro-ui-layout/README.md)
 - Rolldown bundles application JavaScript.
 
+## Quick start
+
+Run these commands to create a new NitroUI app and start its dev server.
+
+```sh
+bunx create-nitro-ui@latest MyApp
+cd MyApp
+bun run start
+```
+
+Press `i` to build and open the app on iOS, or `a` for Android.
+
 ## Documentation
 
 Migrating an existing React Native or Expo app? Start with the [React Native migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md). Generated NitroUI apps include it in their agent instructions.
@@ -50,19 +62,13 @@ Store short-lived files under `runs/<run-id>/<run-attempt>/<artifact-name>/`. Ob
 
 ## Standalone apps
 
-```sh
-bunx create-nitro-ui@latest MyApp
-cd MyApp
-bun run start
-```
-
 The starter imports components and `registerApp` from `nitro-ui-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `nitro-ui-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add nitro-ui-cli@latest nitro-ui-renderer@latest`. See [the CLI guide](packages/nitro-ui-cli/README.md).
 
 Release builds compile React and the renderer to native code with Static Hermes. Application components load from Hermes bytecode.
 
-## Alpha releases
+## SDK releases
 
-The SDK packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
+The SDK packages use unscoped names and a shared version in `X.Y.Z` or `X.Y.Z-alpha.N` format. Their upstream Nitro dependency keeps its own pinned version.
 
 When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/nitro-ui-cli/native-project.json` and add a versioned guide under `packages/nitro-ui-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
@@ -80,15 +86,15 @@ On an Apple Silicon Mac, `bun run release --publish` checks that the approved Li
 installable, publishes the matching Mac package if needed, then publishes the SDK. Ordinary SDK releases
 reuse the existing compiler versions.
 
-Prepare the next alpha on the Mac:
+Prepare the next release on the Mac:
 
 ```sh
-bun run release --version <next-alpha-version>
+bun run release --version <version>
 ```
 
 The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers and exact dependency versions, including the host compiler packages. Test the archives in a separate app and land the version bump on `main`.
 
-The GitHub prerelease groups Conventional Commits since the previous alpha tag by change type, with a bold area label for each commit scope. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
+The GitHub release groups Conventional Commits since the previous release tag by change type, with a bold area label for each commit scope. It omits `chore` commits. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
 
 ```sh
 git fetch origin --tags
@@ -101,6 +107,6 @@ From a clean checkout of the landed release commit, publish with an npm login as
 bun run release --publish
 ```
 
-The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub prerelease.
+The command publishes all packages under npm's `latest` dist-tag, verifies the public checksums, then tags the commit and creates the GitHub release. Stable versions become the latest GitHub release. Alpha versions are marked as prereleases.
 
 npm can accept uploads before making them installable. The publish command waits for every package to become public, checking pending versions every 30 seconds, then proceeds to GitHub. Use `bun run release --verify` for a single availability and checksum check.

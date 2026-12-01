@@ -38,6 +38,14 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set { viewController.viewController.title = newValue }
   }
 
+  var headerTintColor: Double? {
+    didSet { needsHeaderTintUpdate = true }
+  }
+
+  /// The tint shown while this screen is on top of a stack, or `nil` for the system color.
+  private(set) var headerTint: UIColor?
+  private var needsHeaderTintUpdate = false
+
   var sharedElementId: String? {
     didSet {
       if #available(iOS 18, *), sharedElementId != oldValue {
@@ -62,9 +70,34 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   func afterUpdate() throws {
-    guard needsTabBarIconUpdate else { return }
-    needsTabBarIconUpdate = false
-    try updateTabBarIcon()
+    if needsHeaderTintUpdate {
+      needsHeaderTintUpdate = false
+      try updateHeaderTint()
+    }
+    if needsTabBarIconUpdate {
+      needsTabBarIconUpdate = false
+      try updateTabBarIcon()
+    }
+  }
+
+  private func updateHeaderTint() throws {
+    let controller = viewController.viewController
+    if let headerTintColor {
+      guard let rgba = UInt32(exactly: headerTintColor) else {
+        throw RuntimeError("Invalid header tint color.")
+      }
+      let color = UIColor(rgba: rgba)
+      let appearance = UINavigationBarAppearance()
+      appearance.titleTextAttributes = [.foregroundColor: color]
+      appearance.largeTitleTextAttributes = [.foregroundColor: color]
+      headerTint = color
+      controller.navigationItem.standardAppearance = appearance
+    } else {
+      headerTint = nil
+      controller.navigationItem.standardAppearance = nil
+    }
+    // The stack tints the back button for the screen on top.
+    (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
   }
 
   private func updateTabBarIcon() throws {

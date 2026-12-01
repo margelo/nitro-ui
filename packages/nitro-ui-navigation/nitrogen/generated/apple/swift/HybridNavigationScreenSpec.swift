@@ -18,6 +18,7 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var headerShown: Bool { get set }
   var onAndroidBackPress: (any Callback<(), Void>)? { get set }
   var title: String? { get set }
+  var headerTintColor: Double? { get set }
   var sharedElementId: String? { get set }
   var tabBarImage: TabBarImage? { get set }
   var tabBarSFSymbol: String? { get set }

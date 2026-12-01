@@ -1,0 +1,35 @@
+---
+title: View
+description: Group native views and arrange their children with the layout engine.
+---
+
+import { ViewExample } from '@/components/figures/renderer-examples'
+
+<ViewExample />
+
+Use `layout` for size, spacing, and alignment. Use `style` for paint properties such as `background`, `borderColor`, and `cornerRadius`. A container can draw a solid color or a <a id="draw-a-gradient" href="/docs/components/view/draw-a-gradient">linear gradient</a> behind its children.
+
+```tsx
+import { Text, View } from 'nitro-ui-renderer'
+
+export function NoteCard() {
+  return (
+    <View layout={{ padding: 16 }} style={{ background: 0xf3f1e8ff, cornerRadius: 8 }}>
+      <Text>River walk</Text>
+    </View>
+  )
+}
+```
+
+Pass `gestureRecognizers` to attach touch handlers. The `ref` exposes the native container as `ViewRef`. [Layout and style prop](/docs/layout) · [Gestures](/docs/gestures) · [Animations](/docs/animations)
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | Views to arrange inside the container. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Accepts shared styles, a linear-gradient `background`, and an ordered `boxShadow` array. Each shadow takes `offsetX`, `offsetY`, `color`, and optional `blurRadius`, `spreadDistance`, and `inset`. Shadows require Android API 31+ on Android. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |
+| `ref` | React ref | Access the native container as `ViewRef`. |
