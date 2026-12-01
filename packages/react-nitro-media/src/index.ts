@@ -2,6 +2,8 @@ export { MediaPlayer } from './specs/MediaPlayer.nitro'
 export { MediaPreloader } from './specs/MediaPreloader.nitro'
 export { MediaCache } from './specs/MediaCache.nitro'
 export { MediaPlayerPool, useMediaPlayerPool, useMediaPreloader } from './MediaPlayerPool'
+export { VideoThumbnails, type ThumbnailOptions } from './specs/VideoThumbnails.nitro'
+export { useVideoThumbnails, type VideoThumbnailsState } from './useVideoThumbnails'
 export type { VideoContentFit } from './specs/NativeVideoView.nitro'
 export type {
   AudioMixingMode,

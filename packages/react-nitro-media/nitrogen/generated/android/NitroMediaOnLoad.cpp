@@ -14,6 +14,7 @@
 #include <NitroMedia/private/JCallback_void_PlaybackTime.hpp>
 #include <NitroMedia/private/JHybridMediaPreloaderSpec.hpp>
 #include <NitroMedia/private/JHybridNativeVideoViewSpec.hpp>
+#include <NitroMedia/private/JHybridVideoThumbnailsSpec.hpp>
 
 namespace margelo::nitro::media {
   void registerAllNatives() {
@@ -24,10 +25,12 @@ namespace margelo::nitro::media {
     margelo::nitro::media::JCallback_void_PlaybackTime::registerNatives();
     margelo::nitro::media::JHybridMediaPreloaderSpec::CxxPart::registerNatives();
     margelo::nitro::media::JHybridNativeVideoViewSpec::CxxPart::registerNatives();
+    margelo::nitro::media::JHybridVideoThumbnailsSpec::CxxPart::registerNatives();
 
     HybridClassRegistry::registerHybridClass("media.MediaCache", JHybridMediaCacheSpec::Class::get());
     HybridClassRegistry::registerHybridClass("media.MediaPlayer", JHybridMediaPlayerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("media.MediaPreloader", JHybridMediaPreloaderSpec::Class::get());
     HybridClassRegistry::registerHybridClass("media.NativeVideoView", JHybridNativeVideoViewSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("media.VideoThumbnails", JHybridVideoThumbnailsSpec::Class::get());
   }
 }

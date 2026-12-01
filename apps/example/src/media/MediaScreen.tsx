@@ -8,6 +8,7 @@ export type MediaRoutes = {
   MediaPlayback: undefined
   MediaQueue: undefined
   MediaReels: undefined
+  MediaThumbnails: undefined
 }
 
 type MediaExample = {
@@ -20,6 +21,7 @@ const examples: MediaExample[] = [
   { title: 'Playback', description: 'Sources, controls, state and content fit', route: 'MediaPlayback' },
   { title: 'Queue', description: 'A playlist that keeps playing in the background, with lock screen controls', route: 'MediaQueue' },
   { title: 'Reels', description: 'A swipeable feed that reuses three players and preloads ahead', route: 'MediaReels' },
+  { title: 'Thumbnails', description: 'Frames from a video file without a player', route: 'MediaThumbnails' },
 ]
 
 export function MediaScreen() {

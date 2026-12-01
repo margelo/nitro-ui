@@ -70,6 +70,14 @@ namespace ReactNitroRenderer { class AnimationCurve; }
 namespace NitroMedia { class HybridNativeVideoViewSpec_cxx; }
 // Forward declaration of `VideoContentFit` to properly resolve imports.
 namespace NitroMedia { class VideoContentFit; }
+// Forward declaration of `HybridVideoThumbnailsSpec_cxx` to properly resolve imports.
+namespace NitroMedia { class HybridVideoThumbnailsSpec_cxx; }
+// Forward declaration of `SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_` to properly resolve imports.
+namespace NitroMedia { class SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_; }
+// Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
+namespace ReactNitroRenderer { class HybridImageSpec_cxx; }
+// Forward declaration of `ThumbnailOptions` to properly resolve imports.
+namespace NitroMedia { class ThumbnailOptions; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridMediaCacheSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridMediaCacheSpecSwift; }
@@ -86,6 +94,10 @@ namespace margelo::nitro::renderer { class HybridAnimatorSpecSwift; }
 namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 // Forward declaration of `HybridNativeVideoViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridNativeVideoViewSpecSwift; }
+// Forward declaration of `HybridVideoThumbnailsSpecSwift` to properly resolve imports.
+namespace margelo::nitro::media { class HybridVideoThumbnailsSpecSwift; }
+// Forward declaration of `HybridImageSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageSpecSwift; }
 
 namespace margelo::nitro::media::swift_bridge {
   using std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_ = std::shared_ptr<margelo::nitro::media::HybridMediaCacheSpecSwift>;
@@ -157,4 +169,24 @@ namespace margelo::nitro::media::swift_bridge {
   std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_ create_std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeVideoView_to_View(const std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_& value);
+  using std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ = std::shared_ptr<margelo::nitro::media::HybridVideoThumbnailsSpecSwift>;
+  using std__weak_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ = std::weak_ptr<margelo::nitro::media::HybridVideoThumbnailsSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_(const std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ create_std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridImageSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_ = Promise<::NitroMedia::SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_>;
+  Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_ create_Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_();
+  void reject_Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_(const Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_(const Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_(const Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_& promise, const void* NON_NULL value);
+  void listen_Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_(const Promise___NitroMedia__SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_& promise, std::function<void(const void* NON_NULL)> listener);
 } // namespace margelo::nitro::media::swift_bridge

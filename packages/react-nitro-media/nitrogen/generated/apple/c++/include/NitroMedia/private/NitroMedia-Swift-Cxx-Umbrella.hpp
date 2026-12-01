@@ -66,3 +66,7 @@
 #include <ReactNitroRenderer/private/AnimationCurve-Swift.hpp>
 #include <NitroMedia/private/HybridNativeVideoViewSpec_cxx-Swift.hpp>
 #include <NitroMedia/private/VideoContentFit-Swift.hpp>
+#include <NitroMedia/private/HybridVideoThumbnailsSpec_cxx-Swift.hpp>
+#include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <NitroMedia/private/SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_-Swift.hpp>
+#include <NitroMedia/private/ThumbnailOptions-Swift.hpp>

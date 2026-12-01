@@ -67,6 +67,20 @@
         },
         "language": "swift"
       }
+    },
+    "VideoThumbnails": {
+      "android": {
+        "implementation": {
+          "className": "HybridVideoThumbnails"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridVideoThumbnails"
+        },
+        "language": "swift"
+      }
     }
   }
 }

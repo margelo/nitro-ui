@@ -138,6 +138,17 @@ On Android, `useCaching: true` on a source stores what it downloads in a shared 
 
 The Reels example in the example app's Media screen puts these together.
 
+## Thumbnails
+
+`VideoThumbnails` reads frames from a video file without a player. `useVideoThumbnails` wraps it:
+
+```tsx
+const { images } = useVideoThumbnails({ uri: 'https://example.com/clip.mp4' }, [0, 5, 10], { maxWidth: 320 })
+return images?.map((image, index) => <Image key={index} image={image} />)
+```
+
+By default each thumbnail uses the nearest keyframe, which is fast. Pass `exact: true` for the exact frame. Thumbnails work with progressive files such as MP4 and MOV, not with HLS or DASH streams.
+
 ## Read state
 
 Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize` and `currentIndex`. `usePlayerState` re-renders when it changes:
