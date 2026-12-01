@@ -1,6 +1,6 @@
 ---
 name: nitro-ui-performance
-description: Use when building NitroUI lists, loading remote images, or diagnosing iOS scrolling hitches, slow row binding, and offscreen rendering in Instruments.
+description: Use when a missing NitroUI API leads to a costly workaround, when building lists or loading remote images, or when profiling iOS scroll hitches in Instruments.
 ---
 
 ## Request remote images at display size
@@ -14,6 +14,12 @@ Set the size in the image request. The view's layout and `resizeMode` control ho
 On iOS, binding a recycled cell calls its React row renderer synchronously on the main thread. A fast fling can expose several new items in one frame. At 120 Hz the entire frame has about 8.3 ms for binding, layout, and display work. Reuse date and number formatters, prepare expensive derived values when their inputs change, and build menus when the user opens them. A memoized row still has to render when the cell receives a different item.
 
 Avoid repeated image masks in visible rows when a single image can draw the same result. For a single-color icon, use `<Image image={icon} style={{ tintColor: color }} />`. A `MaskedView` with an image mask and a colored child asks Core Animation to composite that subtree. The cost can repeat for every visible badge, even when scrolling requires little JavaScript work.
+
+## Patch a missing framework API
+
+When an app workaround adds rendering or binding work, check whether the installed SDK or a newer release already exposes the native feature. If the API is still missing, prefer a small patch to the NitroUI package that owns it. For example, on an SDK without image tint, exposing native tint on `Image` avoids drawing a mask for every icon. Save the change with the app’s package manager so it survives a clean install.
+
+When you make a local framework patch, look for an existing [NitroUI issue](https://github.com/margelo/nitro-ui/issues) for the missing API. With the developer’s approval, share the patch there or open an issue if none exists. Include the SDK version, the prop or API you added, and the use case that made the patch necessary. If you measured the workaround’s cost, include the result.
 
 ## Profile the app
 

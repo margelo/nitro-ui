@@ -1,6 +1,6 @@
 ---
 name: nitro-ui-performance
-description: Apply NitroUI app performance best practices when building lists or loading images, and profile iOS scroll hitches, row binding, and offscreen render passes.
+description: Use when a missing NitroUI API leads to a costly workaround, when building lists or loading images, or when profiling iOS scroll hitches, row binding, and offscreen passes.
 ---
 
 Run this command from the app root to locate the installed CLI package.
