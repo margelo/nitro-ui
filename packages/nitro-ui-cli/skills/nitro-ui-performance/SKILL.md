@@ -3,6 +3,8 @@ name: nitro-ui-performance
 description: Apply NitroUI performance best practices when building or reviewing app features, and profile slow interactions on device.
 ---
 
+If implementing a feature would require a costly workaround because a NitroUI prop or API appears to be missing, follow [nitro-ui-missing-api](../nitro-ui-missing-api/SKILL.md).
+
 ## Request remote images at display size
 
 Multiply the image's layout width and height by the screen's display scale to get the target size in pixels. For a 48 × 48 avatar on a 3× screen, request a 144 × 144 px thumbnail from the image service. If the service offers fixed sizes, choose the smallest variant that covers the target.
@@ -14,8 +16,6 @@ Set the size in the image request. The view's layout and `resizeMode` control ho
 On iOS, binding a recycled cell calls its React row renderer synchronously on the main thread. A fast fling can expose several new items in one frame. At 120 Hz the entire frame has about 8.3 ms for binding, layout, and display work. Reuse date and number formatters, prepare expensive derived values when their inputs change, and build menus when the user opens them. A memoized row still has to render when the cell receives a different item.
 
 Avoid repeated image masks in visible rows when a single image can draw the same result. For a single-color icon, use `<Image image={icon} style={{ tintColor: color }} />`. A `MaskedView` with an image mask and a colored child asks Core Animation to composite that subtree. The cost can repeat for every visible badge, even when scrolling requires little JavaScript work.
-
-If your SDK lacks image tint, follow [nitro-ui-missing-api](../nitro-ui-missing-api/SKILL.md).
 
 ## Profile the app
 

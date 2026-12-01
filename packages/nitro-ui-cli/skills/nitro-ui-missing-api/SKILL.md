@@ -5,7 +5,7 @@ description: Use when NitroUI seems to be missing a feature, component prop, or 
 
 Check the installed SDK’s public types and docs for an equivalent API, then check newer releases. Use the existing API when available. If a newer release adds it, identify that version so the developer can consider an upgrade.
 
-If the capability belongs on a NitroUI component or API, prefer a small patch to the package that owns it. For example, exposing native image tint on `Image` avoids a separate mask for every icon in a list. Save the patch with the app’s package manager so it survives a clean install.
+If the capability belongs on a NitroUI component or API, prefer a small patch to the package that owns it. Save the patch with the app’s package manager so it survives a clean install.
 
 For app-specific native functionality, follow [nitro-ui-native-code](../nitro-ui-native-code/SKILL.md) to create or extend an app-local module or native view.
 
