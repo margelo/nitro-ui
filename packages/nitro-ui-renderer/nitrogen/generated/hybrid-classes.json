@@ -281,6 +281,20 @@
         "language": "swift"
       }
     },
+    "Switch": {
+      "android": {
+        "implementation": {
+          "className": "HybridSwitch"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridSwitch"
+        },
+        "language": "swift"
+      }
+    },
     "TapGestureRecognizer": {
       "android": {
         "implementation": {
