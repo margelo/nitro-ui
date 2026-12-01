@@ -36,6 +36,7 @@ const { values } = parseArgs({
 })
 if (values.publish && values.version !== undefined) throw new Error('Prepare the version with --version, land the release commit, then run with --publish.')
 if (values.notes && (values.publish || values.verify || values.version !== undefined)) throw new Error('Use --notes on its own to preview the current version.')
+const requestedVersion = z.string().regex(/^\d+\.\d+\.\d+(?:-alpha\.\d+)?$/).optional().parse(values.version)
 const rootManifestPath = join(root, 'package.json')
 const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
@@ -53,9 +54,8 @@ for (const name of packageDirectories) {
   const frameworkPackage = manifest.name.startsWith('nitro-ui-')
   const starterPackage = manifest.name === 'create-nitro-ui'
   if (frameworkPackage === false && starterPackage === false && sharedPackages.has(manifest.name) === false) continue
-  if (values.version !== undefined) {
-    const version = z.string().regex(/^\d+\.\d+\.\d+-alpha\.\d+$/).parse(values.version)
-    manifest.version = version
+  if (requestedVersion !== undefined) {
+    manifest.version = requestedVersion
     const serialized = JSON.stringify(manifest, undefined, 2)
     await writeFile(path, `${serialized}\n`)
   }
@@ -64,7 +64,7 @@ for (const name of packageDirectories) {
   const hasReadme = await readmeFile.exists()
   packages.push({ source: source, manifest: manifest, readme: hasReadme ? readmePath : undefined })
 }
-if (values.version !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
+if (requestedVersion !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
 const packageVersions = packages.map((item) => item.manifest.version)
 const releaseVersions = new Set(packageVersions)
 const [releaseVersion] = releaseVersions
@@ -76,7 +76,7 @@ if (values.notes) {
 }
 if (values.publish) await checkReleaseSource()
 const release = values.publish ? await releaseNotes(releaseVersion) : undefined
-const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit)
+const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit, release.prerelease)
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
 const hostVersion = await compilerVersion()
@@ -226,7 +226,7 @@ if (values.publish) {
     const published = await publishedIntegrity(item.name, item.version)
     if (published !== undefined) {
       const integrity = await archiveIntegrity(item.archive)
-      if (published !== integrity) throw new Error(`${item.name}@${item.version} already exists with different contents. Use a new alpha version.`)
+      if (published !== integrity) throw new Error(`${item.name}@${item.version} already exists with different contents. Use a new release version.`)
       console.log(`Already published ${item.name}@${item.version}`)
       continue
     }
@@ -261,8 +261,8 @@ if (values.publish || values.verify) {
 }
 if (release !== undefined) {
   if (alreadyReleased) {
-    console.log(`GitHub prerelease ${release.tag} is already published.`)
+    console.log(`GitHub release ${release.tag} is already published.`)
   } else {
-    await publishGitHubRelease(release.tag, release.commit, release.notes, outputDirectory)
+    await publishGitHubRelease(release.tag, release.commit, release.notes, release.prerelease, outputDirectory)
   }
 }
