@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-cli",
-  "version": "0.0.1-alpha.18",
+  "version": "0.0.1-alpha.19",
   "dependencies": {
     "nitro-core": "catalog:",
     "nitrogen": "catalog:",

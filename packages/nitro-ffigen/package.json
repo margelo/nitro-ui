@@ -1,6 +1,6 @@
 {
   "name": "nitro-ffigen",
-  "version": "0.0.1-alpha.18",
+  "version": "0.0.1-alpha.19",
   "dependencies": {
     "nitro-hermes": "workspace:*",
     "typescript": "7.0.2"
