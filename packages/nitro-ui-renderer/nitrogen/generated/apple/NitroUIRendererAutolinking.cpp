@@ -18,6 +18,7 @@
 #include <NitroUIRenderer/private/HybridPanGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridTapGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridImageCacheSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageViewSpecSwift.hpp>
@@ -48,6 +49,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", HybridPanGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", HybridTapGestureRecognizerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Image", HybridImageSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageCache", HybridImageCacheSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", HybridImageFactorySpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", HybridImageLoaderSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageView", HybridImageViewSpecSwift::Class::get());

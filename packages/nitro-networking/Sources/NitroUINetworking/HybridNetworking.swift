@@ -1,9 +1,8 @@
 internal import NitroModules
 internal import Foundation
+internal import NitroHTTPTransport
 
 final class HybridNetworking: HybridNetworkingSpec {
-  static let session = URLSession(configuration: .default)
-
   static func fetch(url: String, options: RequestOptions?, cancellation: (any HybridFetchCancellationSpec)?) throws -> any Promise<any HybridResponseSpec> {
     guard let url = URL(string: url) else {
       let error = RuntimeError("Invalid URL: \"\(url)\"")
@@ -45,7 +44,7 @@ final class HybridNetworking: HybridNetworkingSpec {
     } catch {
       return .rejected(with: error)
     }
-    return .async { [session, request] in
+    return .async { [session = HTTPTransport.session, request] in
       var request = request
       if let multipart {
         let (body, contentType) = try await MultipartPart.encode(multipart, session: session, cancellation: group)

@@ -9,13 +9,14 @@ public import NitroModules
 
 /**
  * A Swift enum with associated values representing a Variant/Union type.
- * JS type: `hybrid-object | array-buffer | struct`
+ * JS type: `hybrid-object | array-buffer | struct | struct`
  */
 @frozen
 public enum ImageSource {
   case first((any HybridImageSpec))
   case second(ArrayBuffer)
   case third(ImageResource)
+  case fourth(RemoteImage)
 }
 
 public extension ImageSource {
@@ -24,6 +25,7 @@ public extension ImageSource {
       case .first(let value): return value as? T
       case .second(let value): return value as? T
       case .third(let value): return value as? T
+      case .fourth(let value): return value as? T
     }
   }
   func isType<T>(_ type: T.Type = T.self) -> Bool {
@@ -45,6 +47,7 @@ public struct ImageSource_cxx {
       case .first: return 0
       case .second: return 1
       case .third: return 2
+      case .fourth: return 3
     }
   }
 
@@ -78,6 +81,17 @@ public struct ImageSource_cxx {
   @_spi(NitroCxx)
   public borrowing func getThird() -> ImageResource {
     guard case .third(let payload) = value else { preconditionFailure("Invalid variant case") }
+    return payload
+  }
+
+  @_spi(NitroCxx)
+  public static func initializeFourth(_ payload: RemoteImage, result: UnsafeMutableRawPointer) {
+    result.assumingMemoryBound(to: ImageSource_cxx.self).initialize(to: Self(.fourth(payload)))
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getFourth() -> RemoteImage {
+    guard case .fourth(let payload) = value else { preconditionFailure("Invalid variant case") }
     return payload
   }
 }

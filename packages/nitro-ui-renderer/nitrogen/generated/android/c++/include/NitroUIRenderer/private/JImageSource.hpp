@@ -17,6 +17,7 @@
 #include <NitroModules/JNIConverter+ArrayBuffer.hpp>
 #include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroUIRenderer/private/JImageResource.hpp>
+#include <NitroUIRenderer/private/JRemoteImage.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -26,15 +27,16 @@ namespace margelo::nitro::renderer {
     class First;
     class Second;
     class Third;
+    class Fourth;
   }
 
   /** The JNI representation of Kotlin's sealed ImageSource class. */
   class JImageSource : public jni::JavaClass<JImageSource> {
   public:
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/ImageSource;";
-    using Cases = std::tuple<JImageSource_impl::First, JImageSource_impl::Second, JImageSource_impl::Third>;
+    using Cases = std::tuple<JImageSource_impl::First, JImageSource_impl::Second, JImageSource_impl::Third, JImageSource_impl::Fourth>;
 #ifdef NITRO_DEBUG
-    static constexpr auto diagnosticName = "variant<std::shared_ptr<margelo::nitro::renderer::HybridImageSpec>, ArrayBuffer, margelo::nitro::renderer::ImageResource>";
+    static constexpr auto diagnosticName = "variant<std::shared_ptr<margelo::nitro::renderer::HybridImageSpec>, ArrayBuffer, margelo::nitro::renderer::ImageResource, margelo::nitro::renderer::RemoteImage>";
 #else
     static constexpr auto diagnosticName = "variant<...>";
 #endif
@@ -67,6 +69,15 @@ namespace margelo::nitro::renderer {
       using Value = jni::local_ref<JImageResource>;
 
       static jni::local_ref<JImageSource> create(jni::alias_ref<JImageResource> value);
+      [[nodiscard]] Value getValue() const;
+    };
+
+    class Fourth final : public jni::JavaClass<Fourth, JImageSource> {
+    public:
+      static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/ImageSource$Fourth;";
+      using Value = jni::local_ref<JRemoteImage>;
+
+      static jni::local_ref<JImageSource> create(jni::alias_ref<JRemoteImage> value);
       [[nodiscard]] Value getValue() const;
     };
   }

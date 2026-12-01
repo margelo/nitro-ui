@@ -37,7 +37,11 @@ internal object ImageMemoryCache {
     if (total > limit) trim(limit / 10 * 9)
   }
 
+  var generation = 0L
+    private set
+
   fun removeAll() {
+    generation++
     entries.clear()
     total = 0
   }

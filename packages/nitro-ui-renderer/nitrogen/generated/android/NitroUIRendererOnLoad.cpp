@@ -27,10 +27,11 @@
 #include <NitroUIRenderer/private/JHybridTapGestureRecognizerSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
+#include <NitroUIRenderer/private/JHybridImageCacheSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageFactorySpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageViewSpec.hpp>
-#include <NitroUIRenderer/private/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__.hpp>
+#include <NitroUIRenderer/private/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__RemoteImage__.hpp>
 #include <NitroUIRenderer/private/JHybridLabelSpec.hpp>
 #include <NitroUIRenderer/private/JHybridListViewSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.hpp>
@@ -68,10 +69,11 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridTapGestureRecognizerSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::registerNatives();
     margelo::nitro::renderer::JHybridImageSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridImageCacheSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageFactorySpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageLoaderSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridImageViewSpec::CxxPart::registerNatives();
-    margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__::registerNatives();
+    margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__RemoteImage__::registerNatives();
     margelo::nitro::renderer::JHybridLabelSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridListViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double::registerNatives();
@@ -97,6 +99,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.PanGestureRecognizer", JHybridPanGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TapGestureRecognizer", JHybridTapGestureRecognizerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Image", JHybridImageSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.ImageCache", JHybridImageCacheSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageFactory", JHybridImageFactorySpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageLoader", JHybridImageLoaderSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ImageView", JHybridImageViewSpec::Class::get());

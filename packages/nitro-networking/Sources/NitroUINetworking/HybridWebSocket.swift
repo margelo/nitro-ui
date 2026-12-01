@@ -1,5 +1,6 @@
 internal import Darwin
 internal import Foundation
+internal import NitroHTTPTransport
 internal import NitroModules
 internal import NitroModulesCxx
 
@@ -20,7 +21,7 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private var pendingByteCount = 0
 
   convenience init(url: String) throws {
-    try self.init(session: HybridNetworking.session, url: try WebSocketURL.parse(url))
+    try self.init(session: HTTPTransport.session, url: try WebSocketURL.parse(url))
   }
 
   init(session: URLSession, url: URL) throws {

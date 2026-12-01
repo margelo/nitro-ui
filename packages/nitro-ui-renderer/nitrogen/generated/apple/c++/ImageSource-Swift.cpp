@@ -29,7 +29,13 @@ namespace margelo::nitro {
         ::NitroUIRenderer::ImageSource_cxx::initializeThird(payload, result);
       });
     }
-    throw std::runtime_error("Cannot convert \"" + value.toString(runtime).utf8(runtime) + "\" to any type in variant<std::shared_ptr<margelo::nitro::renderer::HybridImageSpec>, ArrayBuffer, margelo::nitro::renderer::ImageResource>!");
+    if (JSIConverter<::NitroUIRenderer::RemoteImage>::canConvert(runtime, value)) {
+      auto payload = JSIConverter<::NitroUIRenderer::RemoteImage>::fromJSI(runtime, value);
+      return NitroModules::makeSwiftValue<::NitroUIRenderer::ImageSource_cxx>([&](void* result) {
+        ::NitroUIRenderer::ImageSource_cxx::initializeFourth(payload, result);
+      });
+    }
+    throw std::runtime_error("Cannot convert \"" + value.toString(runtime).utf8(runtime) + "\" to any type in variant<std::shared_ptr<margelo::nitro::renderer::HybridImageSpec>, ArrayBuffer, margelo::nitro::renderer::ImageResource, margelo::nitro::renderer::RemoteImage>!");
   }
 
   jsi::Value JSIConverter<::NitroUIRenderer::ImageSource_cxx>::toJSI(jsi::Runtime& runtime, const ::NitroUIRenderer::ImageSource_cxx& value) {
@@ -37,12 +43,13 @@ namespace margelo::nitro {
       case 0: return JSIConverter<::NitroUIRenderer::HybridImageSpec_cxx>::toJSI(runtime, value.getFirst());
       case 1: return JSIConverter<ArrayBuffer>::toJSI(runtime, value.getSecond());
       case 2: return JSIConverter<::NitroUIRenderer::ImageResource>::toJSI(runtime, value.getThird());
+      case 3: return JSIConverter<::NitroUIRenderer::RemoteImage>::toJSI(runtime, value.getFourth());
       default: throw std::invalid_argument("Invalid variant index");
     }
   }
 
   bool JSIConverter<::NitroUIRenderer::ImageSource_cxx>::canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
-    return JSIConverter<::NitroUIRenderer::HybridImageSpec_cxx>::canConvert(runtime, value) || JSIConverter<ArrayBuffer>::canConvert(runtime, value) || JSIConverter<::NitroUIRenderer::ImageResource>::canConvert(runtime, value);
+    return JSIConverter<::NitroUIRenderer::HybridImageSpec_cxx>::canConvert(runtime, value) || JSIConverter<ArrayBuffer>::canConvert(runtime, value) || JSIConverter<::NitroUIRenderer::ImageResource>::canConvert(runtime, value) || JSIConverter<::NitroUIRenderer::RemoteImage>::canConvert(runtime, value);
   }
 
 } // namespace margelo::nitro

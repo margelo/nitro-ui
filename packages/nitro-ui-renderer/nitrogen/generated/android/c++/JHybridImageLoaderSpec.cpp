@@ -12,13 +12,14 @@
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroUIRenderer/private/JHybridImageViewSpec.hpp>
-#include <NitroUIRenderer/private/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__.hpp>
+#include <NitroUIRenderer/private/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__RemoteImage__.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JImageSource.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/JNIConverter+ArrayBuffer.hpp>
 #include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroUIRenderer/private/JImageResource.hpp>
+#include <NitroUIRenderer/private/JRemoteImage.hpp>
 #include <NitroUIRenderer/private/JImageLoaderOptions.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
@@ -28,8 +29,8 @@ namespace margelo::nitro::renderer {
 
   JHybridImageLoaderSpec::~JHybridImageLoaderSpec() = default;
 
-  std::shared_ptr<JHybridImageLoaderSpec> JHybridImageLoaderSpec::constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__::JavaPart>>& load, const jni::local_ref<JOptional<JImageLoaderOptions>>& options) {
-    static const auto __method = JHybridImageLoaderSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridImageLoaderSpecJavaPart>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__::JavaPart>> /* load */, jni::alias_ref<JOptional<JImageLoaderOptions>> /* options */)>("constructor_cxx");
+  std::shared_ptr<JHybridImageLoaderSpec> JHybridImageLoaderSpec::constructor(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__RemoteImage__::JavaPart>>& load, const jni::local_ref<JOptional<JImageLoaderOptions>>& options) {
+    static const auto __method = JHybridImageLoaderSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridImageLoaderSpecJavaPart>(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__RemoteImage__::JavaPart>> /* load */, jni::alias_ref<JOptional<JImageLoaderOptions>> /* options */)>("constructor_cxx");
     auto __result = __method(JHybridImageLoaderSpec::JavaPart::javaClassStatic(), load, options);
     return JNIConverter<std::shared_ptr<JHybridImageLoaderSpec>, jni::local_ref<JHybridImageLoaderSpecJavaPart>>::fromJNI(__result);
   }

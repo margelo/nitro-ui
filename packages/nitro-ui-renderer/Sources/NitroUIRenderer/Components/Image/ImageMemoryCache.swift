@@ -54,7 +54,10 @@ final class ImageMemoryCache {
     trim()
   }
 
+  private(set) var generation = 0
+
   func removeAll() {
+    generation += 1
     entries.removeAll()
     total = 0
   }

@@ -29,6 +29,7 @@ let package = Package(
   dependencies: [
     .package(path: "../nitro-core"),
     .package(path: "../nitro-ui-layout"),
+    .package(path: "../nitro-networking"),
   ],
   targets: [
     .target(
@@ -47,7 +48,7 @@ let package = Package(
     ),
     .target(
       name: name,
-      dependencies: [.target(name: "\(name)AppleCxx")] + nitroDependencies,
+      dependencies: [.target(name: "\(name)AppleCxx"), .product(name: "NitroHTTPTransport", package: "nitro-networking")] + nitroDependencies,
       path: ".",
       exclude: excludes(in: ".", keeping: swiftSources),
       sources: swiftSources,

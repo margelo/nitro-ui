@@ -37,10 +37,14 @@
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridImageCacheSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/ImageResource-Swift.hpp>
+#include <NitroUIRenderer/private/Record_swift__String_swift__String-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroUIRenderer/private/RemoteImage-Swift.hpp>
 #include <NitroUIRenderer/private/ImageSource-Swift.hpp>
 #include <NitroUIRenderer/private/HybridLabelSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridListViewSpecSwift.hpp>
@@ -51,7 +55,6 @@
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
 #include <NitroUIRenderer/private/TextInputEdit-Swift.hpp>
 #include <NitroUIRenderer/private/TextRange-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroUIRenderer/private/TextInputChange-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <NitroUIRenderer/private/EdgeInsets-Swift.hpp>
@@ -467,6 +470,16 @@ namespace margelo::nitro::renderer::swift_bridge {
         listener(pointer);
       });
     });
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridImageCacheSpecSwift>(::NitroUIRenderer::HybridImageCacheSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridImageCacheSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridImageCacheSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(void* NON_NULL pointer) {

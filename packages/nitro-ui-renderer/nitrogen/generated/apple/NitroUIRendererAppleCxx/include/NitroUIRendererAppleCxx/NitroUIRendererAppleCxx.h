@@ -80,6 +80,10 @@ namespace NitroUIRenderer { class RawPixelData; }
 namespace NitroUIRenderer { class ImageFormat; }
 // Forward declaration of `EncodedImageData` to properly resolve imports.
 namespace NitroUIRenderer { class EncodedImageData; }
+// Forward declaration of `HybridImageCacheSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridImageCacheSpec_cxx; }
+// Forward declaration of `ImageCacheConfig` to properly resolve imports.
+namespace NitroUIRenderer { class ImageCacheConfig; }
 // Forward declaration of `HybridImageFactorySpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageFactorySpec_cxx; }
 // Forward declaration of `Color` to properly resolve imports.
@@ -90,6 +94,10 @@ namespace NitroUIRenderer { class HybridImageLoaderSpec_cxx; }
 namespace NitroUIRenderer { class HybridImageViewSpec_cxx; }
 // Forward declaration of `ImageResource` to properly resolve imports.
 namespace NitroUIRenderer { class ImageResource; }
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
+namespace NitroUIRenderer { class Record_swift__String_swift__String; }
+// Forward declaration of `RemoteImage` to properly resolve imports.
+namespace NitroUIRenderer { class RemoteImage; }
 // Forward declaration of `ImageSource_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class ImageSource_cxx; }
 // Forward declaration of `ImageLoaderOptions` to properly resolve imports.
@@ -166,6 +174,8 @@ namespace margelo::nitro::renderer { class HybridPanGestureRecognizerSpecSwift; 
 namespace margelo::nitro::renderer { class HybridTapGestureRecognizerSpecSwift; }
 // Forward declaration of `HybridImageSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridImageSpecSwift; }
+// Forward declaration of `HybridImageCacheSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridImageCacheSpecSwift; }
 // Forward declaration of `HybridImageFactorySpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridImageFactorySpecSwift; }
 // Forward declaration of `HybridImageLoaderSpecSwift` to properly resolve imports.
@@ -354,6 +364,13 @@ namespace margelo::nitro::renderer::swift_bridge {
   void listenRejected_Promise___NitroUIRenderer__HybridImageSpec_cxx(const Promise___NitroUIRenderer__HybridImageSpec_cxx& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroUIRenderer__HybridImageSpec_cxx(const Promise___NitroUIRenderer__HybridImageSpec_cxx& promise, const void* NON_NULL value);
   void listen_Promise___NitroUIRenderer__HybridImageSpec_cxx(const Promise___NitroUIRenderer__HybridImageSpec_cxx& promise, std::function<void(const void* NON_NULL)> listener);
+  using std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageCacheSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridImageCacheSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageCacheSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridImageCacheSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageCacheSpec_(const std::shared_ptr<HybridObject>& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageFactorySpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageFactorySpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageFactorySpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageFactorySpec_& value) {

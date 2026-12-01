@@ -114,6 +114,20 @@
         ]
       }
     },
+    "ImageCache": {
+      "android": {
+        "implementation": {
+          "className": "HybridImageCache"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridImageCache"
+        },
+        "language": "swift"
+      }
+    },
     "ImageFactory": {
       "android": {
         "implementation": {

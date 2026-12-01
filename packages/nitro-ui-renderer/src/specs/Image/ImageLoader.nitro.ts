@@ -9,7 +9,13 @@ export interface ImageResource {
   resourceName: string
 }
 
-export type ImageSource = Image | ArrayBuffer | ImageResource
+export interface RemoteImage {
+  /** An `http:` or `https:` URL. */
+  url: string
+  headers?: Record<string, string>
+}
+
+export type ImageSource = Image | ArrayBuffer | ImageResource | RemoteImage
 
 export interface ImageLoaderOptions {
   /**
@@ -19,7 +25,8 @@ export interface ImageLoaderOptions {
    */
   allowCaching?: boolean
   /**
-   * Share decoded images across loaders that supply the same content. Include the
+   * Share decoded images and persist encoded sources under this key. Hits bypass
+   * the load callback, including HTTP revalidation. Include the
    * account and content revision when either can change the bytes. Ignored when
    * allowCaching is false.
    */

@@ -11,7 +11,7 @@ import com.facebook.proguard.annotations.DoNotStrip
 import com.margelo.nitro.core.ArrayBuffer
 
 /**
- * Represents the TypeScript variant "HybridImageSpec | ArrayBuffer | ImageResource".
+ * Represents the TypeScript variant "HybridImageSpec | ArrayBuffer | ImageResource | RemoteImage".
  */
 @Suppress("ClassName")
 @DoNotStrip
@@ -22,22 +22,26 @@ sealed class ImageSource private constructor(@DoNotStrip private val index: Int)
   data class Second(@DoNotStrip val value: ArrayBuffer): ImageSource(1)
   @DoNotStrip
   data class Third(@DoNotStrip val value: ImageResource): ImageSource(2)
+  @DoNotStrip
+  data class Fourth(@DoNotStrip val value: RemoteImage): ImageSource(3)
 
   inline fun <reified T> asType(): T? {
     return when (this) {
       is First -> (value) as? T
       is Second -> (value) as? T
       is Third -> (value) as? T
+      is Fourth -> (value) as? T
     }
   }
   inline fun <reified T> isType(): Boolean {
     return asType<T>() != null
   }
-  inline fun <R> match(first: (HybridImageSpec) -> R, second: (ArrayBuffer) -> R, third: (ImageResource) -> R): R {
+  inline fun <R> match(first: (HybridImageSpec) -> R, second: (ArrayBuffer) -> R, third: (ImageResource) -> R, fourth: (RemoteImage) -> R): R {
     return when (this) {
       is First -> first(value)
       is Second -> second(value)
       is Third -> third(value)
+      is Fourth -> fourth(value)
     }
   }
 
@@ -47,6 +51,8 @@ sealed class ImageSource private constructor(@DoNotStrip private val index: Int)
     get() = this is Second
   val isThird: Boolean
     get() = this is Third
+  val isFourth: Boolean
+    get() = this is Fourth
 
   fun asFirstOrNull(): HybridImageSpec? {
     val value = (this as? First)?.value ?: return null
@@ -58,6 +64,10 @@ sealed class ImageSource private constructor(@DoNotStrip private val index: Int)
   }
   fun asThirdOrNull(): ImageResource? {
     val value = (this as? Third)?.value ?: return null
+    return value
+  }
+  fun asFourthOrNull(): RemoteImage? {
+    val value = (this as? Fourth)?.value ?: return null
     return value
   }
 
@@ -74,5 +84,9 @@ sealed class ImageSource private constructor(@DoNotStrip private val index: Int)
     @JvmName("createThird")
     @DoNotStrip
     fun create(value: ImageResource): ImageSource = Third(value)
+    @JvmStatic
+    @JvmName("createFourth")
+    @DoNotStrip
+    fun create(value: RemoteImage): ImageSource = Fourth(value)
   }
 }

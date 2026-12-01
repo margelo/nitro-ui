@@ -13,6 +13,7 @@
 #include <NitroModules/JNIConverter+ArrayBuffer.hpp>
 #include <NitroModules/JSIConverter+JArrayBuffer.hpp>
 #include <NitroUIRenderer/private/JImageResource.hpp>
+#include <NitroUIRenderer/private/JRemoteImage.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -48,6 +49,16 @@ namespace margelo::nitro::renderer {
 
   JImageSource_impl::Third::Value JImageSource_impl::Third::getValue() const {
     static const auto field = javaClassStatic()->getField<JImageResource>("value");
+    return getFieldValue(field);
+  }
+
+  jni::local_ref<JImageSource> JImageSource_impl::Fourth::create(jni::alias_ref<JRemoteImage> value) {
+    static const auto method = JImageSource::javaClassStatic()->getStaticMethod<jni::local_ref<JImageSource>(jni::alias_ref<JRemoteImage>)>("createFourth");
+    return method(JImageSource::javaClassStatic(), value);
+  }
+
+  JImageSource_impl::Fourth::Value JImageSource_impl::Fourth::getValue() const {
+    static const auto field = javaClassStatic()->getField<JRemoteImage>("value");
     return getFieldValue(field);
   }
 

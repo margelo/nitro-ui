@@ -52,3 +52,16 @@ To reveal the image through a shape or text, use [MaskedView](/docs/components/m
 ## Share decoded images
 
 Pass `cacheKey` to `ImageLoader` when independent loaders supply the same image. A view can display a matching decoded image immediately, including when a recycled cell receives a new loader. The cache matches the view's pixel size and display configuration. Include the account, image variant, and content revision in the key when they affect the image. Setting `allowCaching: false` disables reuse even if a key is supplied.
+
+## Load a remote image
+
+Return a URL and optional request headers from the loader to download the image natively. Regular HTTP requests use the networking package's URLSession or Cronet transport. An explicit `cacheKey` also stores encoded bytes in the app's purgeable cache directory. A hit skips the callback across launches, so use a new key when content or access changes. An unkeyed remote source leaves freshness to HTTP.
+
+```ts
+const loader = new ImageLoader(
+  async () => ({ url: await getSignedAvatarURL(user.id) }),
+  { cacheKey: `${account.id}/avatar/${user.id}/${user.avatarRevision}` },
+)
+```
+
+`ImageCache.configure` sets the shared memory and disk budgets and the concurrent download limit. Use `ImageCache.clearMemory()` and `await ImageCache.clearDisk()` to clear shared entries.

@@ -23,12 +23,14 @@ let package = Package(
   name: name,
   platforms: [.iOS(.v16), .macOS(.v13)],
   products: [
+    .library(name: "NitroHTTPTransport", targets: ["NitroHTTPTransport"]),
     .library(name: name, targets: ["\(name)Cxx", name, "\(name)SwiftBridge"])
   ],
   dependencies: [
     .package(path: "../nitro-core")
   ],
   targets: [
+    .target(name: "NitroHTTPTransport"),
     .target(
       name: "\(name)Cxx",
       dependencies: nitroDependencies,
@@ -45,7 +47,7 @@ let package = Package(
     ),
     .target(
       name: name,
-      dependencies: [.target(name: "\(name)AppleCxx")] + nitroDependencies,
+      dependencies: [.target(name: "\(name)AppleCxx"), "NitroHTTPTransport"] + nitroDependencies,
       path: ".",
       exclude: excludes(in: ".", keeping: swiftSources),
       sources: swiftSources,

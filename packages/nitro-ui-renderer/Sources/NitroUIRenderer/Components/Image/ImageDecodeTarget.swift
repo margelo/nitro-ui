@@ -51,6 +51,12 @@ struct ImageDecodeTarget: Hashable {
   }
 
   @concurrent
+  static func decodeFile(_ url: URL, target: Self?, prepare: Bool) async throws -> (image: UIImage, isThumbnail: Bool) {
+    let data = try Data(contentsOf: url, options: .mappedIfSafe)
+    return try await decode(data, target: target, prepare: prepare)
+  }
+
+  @concurrent
   static func decode(_ data: Data, target: Self?, prepare: Bool) async throws -> (image: UIImage, isThumbnail: Bool) {
     if let target {
       let options = [kCGImageSourceShouldCache: false] as CFDictionary

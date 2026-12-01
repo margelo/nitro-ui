@@ -4,6 +4,7 @@
   "dependencies": {
     "@types/react-reconciler": "0.34.1",
     "nitro-core": "catalog:",
+    "nitro-networking": "workspace:*",
     "react": "19.3.0",
     "nitro-ui-layout": "workspace:*",
     "nitro-ui-runtime": "workspace:*",

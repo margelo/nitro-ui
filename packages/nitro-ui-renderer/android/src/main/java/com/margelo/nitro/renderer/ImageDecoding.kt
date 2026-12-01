@@ -20,10 +20,12 @@ internal object ImageDecoding {
     ByteBufferInputStream(source)
   }
 
-  fun file(path: String): Bitmap {
+  fun file(path: String, target: ImageDecodeTarget? = null): Bitmap {
     val file = File(path)
-    return decode { file.inputStream() }
+    return decode(target) { file.inputStream() }
   }
+
+  fun bytes(bytes: ByteArray, target: ImageDecodeTarget? = null): Bitmap = decode(target) { bytes.inputStream() }
 
   private fun decode(target: ImageDecodeTarget? = null, open: () -> InputStream): Bitmap {
     val options = BitmapFactory.Options()

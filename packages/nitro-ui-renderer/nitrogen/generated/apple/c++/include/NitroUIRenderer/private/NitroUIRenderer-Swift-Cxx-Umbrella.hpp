@@ -76,11 +76,15 @@
 #include <NitroModules/Promise.hpp>
 #include <NitroUIRenderer/private/ImageFormat-Swift.hpp>
 #include <NitroUIRenderer/private/EncodedImageData-Swift.hpp>
+#include <NitroUIRenderer/private/HybridImageCacheSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/ImageCacheConfig-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageFactorySpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/Color-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageViewSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/ImageResource-Swift.hpp>
+#include <NitroUIRenderer/private/Record_swift__String_swift__String-Swift.hpp>
+#include <NitroUIRenderer/private/RemoteImage-Swift.hpp>
 #include <NitroUIRenderer/private/ImageSource-Swift.hpp>
 #include <NitroUIRenderer/private/ImageLoaderOptions-Swift.hpp>
 #include <NitroUIRenderer/private/Variant__any_HybridImageSpec___any_HybridImageLoaderSpec_-Swift.hpp>
