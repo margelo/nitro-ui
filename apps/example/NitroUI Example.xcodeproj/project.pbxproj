@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B8A55E013070000000000002 /* NitroUIFramework.c in Sources */ = {isa = PBXBuildFile; fileRef = B8A55E023070000000000002 /* NitroUIFramework.c */; settings = {COMPILER_FLAGS = "-w -fno-modules -DSTATIC_HERMES -DNDEBUG -fno-strict-aliasing -fno-strict-overflow -I\"$(SRCROOT)/../../packages/nitro-ui-hermes/Generated/include\" -I\"$(SRCROOT)/../../packages/nitro-ui-hermes/hermes/include\" -I\"$(SRCROOT)/../../packages/nitro-ui-runtime/Sources/NitroUIRuntimeCxx/include\""; }; };
+		B8A55E013070000000000002 /* NitroUIFramework.c in Sources */ = {isa = PBXBuildFile; fileRef = B8A55E023070000000000002 /* NitroUIFramework.c */; settings = {COMPILER_FLAGS = "-w -fno-modules -DSTATIC_HERMES -DNDEBUG -fno-strict-aliasing -fno-strict-overflow -I\"$(SRCROOT)/../../packages/nitro-hermes/Generated/include\" -I\"$(SRCROOT)/../../packages/nitro-hermes/hermes/include\" -I\"$(SRCROOT)/../../packages/nitro-ui-runtime/Sources/NitroUIRuntimeCxx/include\""; }; };
 		B8A55E013070000000000001 /* NitroUIImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B8A55E023070000000000001 /* NitroUIImages.xcassets */; };
 		B85AAA02305B23CA002C8DF6 /* NitroUIApp in Frameworks */ = {isa = PBXBuildFile; productRef = B85AAA01305B23CA002C8DF6 /* NitroUIApp */; };
 /* End PBXBuildFile section */

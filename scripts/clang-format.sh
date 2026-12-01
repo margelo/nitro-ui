@@ -4,7 +4,7 @@ set -e
 
 CPP_DIRS=(
   "packages/nitro-ui-core/Sources"
-  "packages/nitro-ui-networking/Sources"
+  "packages/nitro-networking/Sources"
   "packages/nitro-ui-renderer/Sources"
   "packages/nitro-ui-runtime/Sources"
 )

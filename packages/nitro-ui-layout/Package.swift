@@ -5,7 +5,7 @@ import PackageDescription
 
 let manifestURL = URL(fileURLWithPath: #filePath)
 let packageURL = manifestURL.deletingLastPathComponent()
-let hermesURL = packageURL.appendingPathComponent("../nitro-ui-hermes")
+let hermesURL = packageURL.appendingPathComponent("../nitro-hermes")
 let hermesDirectory = hermesURL.path
 
 let package = Package(
@@ -16,7 +16,7 @@ let package = Package(
         .library(name: "NitroUILayout", targets: ["NitroUILayout"]),
     ],
     dependencies: [
-        .package(path: "../nitro-ui-hermes"),
+        .package(path: "../nitro-hermes"),
     ],
     targets: [
         .target(
@@ -32,7 +32,7 @@ let package = Package(
             name: "NitroUILayout",
             dependencies: [
                 "NitroLayout",
-                .product(name: "Hermes", package: "nitro-ui-hermes"),
+                .product(name: "Hermes", package: "nitro-hermes"),
             ],
             path: ".",
             sources: ["Generated/nitroLayout.c", "Sources/NitroUILayout/InstallHermesBindings.cpp"],

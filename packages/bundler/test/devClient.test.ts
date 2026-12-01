@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawn } from 'bun'
-import { hermescPath } from 'nitro-ui-hermes'
+import { hermescPath } from 'nitro-hermes'
 import { bundleDevClient } from '../src/bundle'
 
 test('Hermes compiles the dev client', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'nitro-ui-harness'
 import { Platform } from 'nitro-ui-core'
-import { Networking } from 'nitro-ui-networking'
+import { Networking } from 'nitro-networking'
 import { BASE, rejectionOf } from './testServer'
 
 const readerOf = (body: ReadableStream<Uint8Array>) => body.getReader()

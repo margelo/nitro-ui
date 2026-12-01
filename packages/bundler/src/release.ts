@@ -20,7 +20,7 @@ export function bundleStaticFramework(entry: string, file: string, frameworkSour
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
-  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall nitro-ui-hermes to restore the matching compiler`)
+  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall nitro-hermes to restore the matching compiler`)
   const process = spawn([compiler, ...compilerFlags, ...flags], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
   const status = await process.exited
   if (status !== 0) {
@@ -30,7 +30,7 @@ async function compile(compiler: string, flags: string[], directory: string) {
 }
 
 async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
-  const { hermescPath, shermesPath } = await import('nitro-ui-hermes')
+  const { hermescPath, shermesPath } = await import('nitro-hermes')
   const parent = dirname(file)
   await mkdir(parent, { recursive: true })
   const prefix = join(parent, '.bundle-')

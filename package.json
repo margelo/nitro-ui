@@ -4,7 +4,7 @@
   "workspaces": {
     "packages": [
       "packages/*",
-      "packages/nitro-ui-hermes/compilers/*",
+      "packages/nitro-hermes/compilers/*",
       "apps/*"
     ],
     "catalog": {

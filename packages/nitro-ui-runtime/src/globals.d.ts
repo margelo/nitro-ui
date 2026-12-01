@@ -2,7 +2,7 @@
 
 import type { AnimationFrameScheduler, Performance, Timers } from 'nitro-ui-core'
 
-export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'nitro-ui-networking/installNetworkingGlobals'
+export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'nitro-networking/installNetworkingGlobals'
 
 declare global {
   /** Set by the bundler for development and release builds. */

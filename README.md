@@ -64,7 +64,7 @@ The SDK packages use unscoped names and matching `0.0.1-alpha.N` versions. Their
 
 When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/nitro-ui-cli/native-project.json` and add a versioned guide under `packages/nitro-ui-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
-The host compilers ship in `nitro-ui-hermes-linux-x64` and `nitro-ui-hermes-darwin-arm64`.
+The host compilers ship in `nitro-hermes-linux-x64` and `nitro-hermes-darwin-arm64`.
 Their versions are derived from the Hermes submodule commit and compiler build recipe. The SDK pins both
 as optional dependencies so the package manager installs the pair of executables for the build machine.
 

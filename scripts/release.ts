@@ -41,6 +41,7 @@ const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
 const directory = join(root, 'packages')
 const packageDirectories = await readdir(directory)
+const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-mmkv', 'nitro-networking'])
 const packages = []
 for (const name of packageDirectories) {
   const source = join(directory, name)
@@ -51,7 +52,7 @@ for (const name of packageDirectories) {
   const manifest = manifestSchema.parse(contents)
   const frameworkPackage = manifest.name.startsWith('nitro-ui-')
   const starterPackage = manifest.name === 'create-nitro-ui'
-  if (frameworkPackage === false && starterPackage === false) continue
+  if (frameworkPackage === false && starterPackage === false && sharedPackages.has(manifest.name) === false) continue
   if (values.version !== undefined) {
     const version = z.string().regex(/^\d+\.\d+\.\d+-alpha\.\d+$/).parse(values.version)
     manifest.version = version
@@ -79,8 +80,8 @@ const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag,
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
 const hostVersion = await compilerVersion()
-const linuxCompilers = 'nitro-ui-hermes-linux-x64'
-const macCompilers = 'nitro-ui-hermes-darwin-arm64'
+const linuxCompilers = 'nitro-hermes-linux-x64'
+const macCompilers = 'nitro-hermes-darwin-arm64'
 versions.set(linuxCompilers, hostVersion)
 versions.set(macCompilers, hostVersion)
 const packageDocs = []
@@ -110,7 +111,7 @@ for (const item of packages) {
     case 'create-nitro-ui':
       files.push('template')
       break
-    case 'nitro-ui-mmkv':
+    case 'nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
     case 'nitro-ui-glass':
@@ -145,7 +146,7 @@ for (const item of packages) {
           }
           return entry === undefined || entry === 'src' || entry === 'include' || entry === 'LICENSE-MIT' || entry === 'LICENSE-APACHE'
         }
-        if (manifest.name === 'nitro-ui-networking' && file === 'third-party') {
+        if (manifest.name === 'nitro-networking' && file === 'third-party') {
           const relativePath = relative(sourcePath, path)
           const [dependency, entry] = relativePath.split(sep)
           if (dependency === 'libwebsockets' && entry !== undefined) {
@@ -154,7 +155,7 @@ for (const item of packages) {
             return directory || topLevelFile || entry === 'LICENSE'
           }
         }
-        if (manifest.name === 'nitro-ui-hermes' && file === 'hermes') {
+        if (manifest.name === 'nitro-hermes' && file === 'hermes') {
           const relativePath = relative(sourcePath, path)
           if (relativePath === '') return true
           const [directory, external] = relativePath.split(sep)

@@ -2,7 +2,7 @@
 
 ## Dependencies and scripts
 
-1. Replace each `react-nitro-*` dependency with its `nitro-ui-*` counterpart. Install the same NitroUI version across the app and its local modules.
+1. Switch to the new package names. Networking, MMKV, FFI generation, and Hermes use `nitro-networking`, `nitro-mmkv`, `nitro-ffigen`, and `nitro-hermes`. Other `react-nitro-*` packages use the `nitro-ui-*` prefix. Install the same SDK version across the app and its local modules.
 2. Update imports, scripts, and any `app.json` layout provider to use the new names. Run the installed CLI with `bun run nitro-ui`.
 
 ## iOS

@@ -24,7 +24,7 @@ set(NITRO_UI_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
 set(NITRO_UI_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
 string(APPEND CMAKE_C_FLAGS_DEBUG " -O2")
 string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O2")
-add_subdirectory("${NITRO_UI_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
+add_subdirectory("${NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
 set(CMAKE_C_FLAGS_DEBUG "${NITRO_UI_C_FLAGS_DEBUG}")
 set(CMAKE_CXX_FLAGS_DEBUG "${NITRO_UI_CXX_FLAGS_DEBUG}")
 
@@ -47,6 +47,7 @@ target_include_directories(NitroModules PUBLIC "${CMAKE_CURRENT_BINARY_DIR}/incl
 target_link_libraries(NitroModules PUBLIC jsi fbjni::fbjni android log)
 set(nitro-core_DIR "${CMAKE_CURRENT_SOURCE_DIR}/cmake/nitro-core")
 
+set(NITRO_UI_NETWORKING "${NITRO_NETWORKING}")
 set(NITRO_UI_MODULES Core Networking Renderer Navigation)
 # Gradle sets this for Debug builds, the only ones with the dev tools.
 if(NITRO_UI_DEV_TOOLS)
@@ -95,7 +96,7 @@ if(NITRO_UI_FRAMEWORK_SOURCE)
     GENERATED TRUE
     COMPILE_DEFINITIONS "STATIC_HERMES;NDEBUG"
     COMPILE_OPTIONS "-std=gnu11;-fno-strict-aliasing;-fno-strict-overflow"
-    INCLUDE_DIRECTORIES "${NITRO_UI_HERMES}/hermes/include;${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config"
+    INCLUDE_DIRECTORIES "${NITRO_HERMES}/hermes/include;${CMAKE_CURRENT_BINARY_DIR}/hermes/lib/config"
   )
   target_sources(NitroUIRuntime PRIVATE "${NITRO_UI_FRAMEWORK_SOURCE}")
   target_compile_definitions(NitroUIRuntime PRIVATE NITRO_UI_STATIC_FRAMEWORK)

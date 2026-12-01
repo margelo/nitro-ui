@@ -1,7 +1,7 @@
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { hermesBuildDirectory as hermesBuild, shermesPath as compiler } from 'nitro-ui-hermes';
+import { hermesBuildDirectory as hermesBuild, shermesPath as compiler } from 'nitro-hermes';
 import { generateBindings } from './generate';
 import type { BindingConfig } from './generate';
 import { tscPath as tsc, typecheck } from './tsc';
@@ -43,7 +43,7 @@ export async function buildTarget(configPath: string) {
   try {
     await access(compiler);
   } catch {
-    throw new Error(`Shermes compiler not found at ${compiler}. Run bun run --cwd packages/nitro-ui-hermes build from the repository root`);
+    throw new Error(`Shermes compiler not found at ${compiler}. Run bun run --cwd packages/nitro-hermes build from the repository root`);
   }
   const directory = resolve(targetDirectory, '.build');
   const generated = resolve(targetDirectory, config.outDir);
@@ -85,7 +85,7 @@ export async function buildTarget(configPath: string) {
 if (import.meta.main) {
   const argument = process.argv[2];
   if (argument === undefined || process.argv.length !== 3) {
-    console.error('Usage: bun packages/nitro-ui-ffigen/src/build.ts path/to/ffi.config.ts');
+    console.error('Usage: bun packages/nitro-ffigen/src/build.ts path/to/ffi.config.ts');
     process.exit(1);
   }
   try {

@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import type { TargetConfig } from 'nitro-ui-ffigen/build';
+import type { TargetConfig } from 'nitro-ffigen/build';
 
 const headers = resolve(import.meta.dir, 'include');
 

@@ -43,7 +43,7 @@ fun readModuleDirectories(): List<File> {
 }
 val moduleDirectories = readModuleDirectories()
 val nitroVersion = nitroVersion()
-val hybridPackages = listOf("nitro-ui-core", "nitro-ui-networking", "nitro-ui-renderer", "nitro-ui-navigation")
+val hybridPackages = listOf("nitro-ui-core", "nitro-networking", "nitro-ui-renderer", "nitro-ui-navigation")
 val abiList = providers.gradleProperty("nitroUIAbis").getOrElse("arm64-v8a,x86_64")
 val supportedAbis = abiList.split(",")
 val buildDirectory = configDirectory.resolve("runtime-build")
@@ -100,7 +100,7 @@ android {
     val nitroCore = packageDirectory("nitro-core")
     val nitroSources = nitroCore.resolve("native/android/src/main/java")
     srcDir(nitroSources)
-    val hermes = packageDirectory("nitro-ui-hermes")
+    val hermes = packageDirectory("nitro-hermes")
     val intlSources = hermes.resolve("hermes/lib/Platform/Intl/java")
     srcDir(intlSources)
     val unicodeSources = hermes.resolve("hermes/lib/Platform/Unicode/java")

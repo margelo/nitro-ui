@@ -45,7 +45,7 @@ export async function typecheck(sources: string[]): Promise<void> {
 if (import.meta.main) {
   const sources = process.argv.slice(2);
   if (sources.length === 0) {
-    console.error('Usage: bun packages/nitro-ui-ffigen/src/tsc.ts <source.ts> [...]');
+    console.error('Usage: bun packages/nitro-ffigen/src/tsc.ts <source.ts> [...]');
     process.exit(1);
   }
   await typecheck(sources);

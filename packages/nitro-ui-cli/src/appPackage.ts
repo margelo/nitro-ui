@@ -7,7 +7,7 @@ export async function writeAppPackage(root: string, modules: NativeModule[]): Pr
     { wrapper: 'layout-provider', product: 'NitroLayoutProvider' },
     { wrapper: 'nitro-ui-runtime', product: 'NitroUIRuntime' },
     { wrapper: 'nitro-ui-renderer', product: 'NitroUIRenderer' },
-    { wrapper: 'nitro-ui-networking', product: 'NitroUINetworking' },
+    { wrapper: 'nitro-networking', product: 'NitroUINetworking' },
     { wrapper: 'nitro-ui-dev', product: 'NitroUIDev' },
   ]
   for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })

@@ -35,7 +35,7 @@ beforeAll(async () => {
   const nodeModules = join(directory, 'node_modules');
   await mkdir(nodeModules, { recursive: true });
   const packageDirectory = resolve(import.meta.dir, '..');
-  const packageLink = join(nodeModules, 'nitro-ui-ffigen');
+  const packageLink = join(nodeModules, 'nitro-ffigen');
   await symlink(packageDirectory, packageLink, 'dir');
 });
 

@@ -4,7 +4,7 @@
   "dependencies": {
     "nitro-core": "catalog:",
     "nitro-ui-core": "workspace:*",
-    "nitro-ui-networking": "workspace:*"
+    "nitro-networking": "workspace:*"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

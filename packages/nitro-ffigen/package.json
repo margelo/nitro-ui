@@ -1,8 +1,8 @@
 {
-  "name": "nitro-ui-ffigen",
+  "name": "nitro-ffigen",
   "version": "0.0.1-alpha.18",
   "dependencies": {
-    "nitro-ui-hermes": "workspace:*",
+    "nitro-hermes": "workspace:*",
     "typescript": "7.0.2"
   },
   "devDependencies": {
@@ -29,6 +29,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
-    "directory": "packages/nitro-ui-ffigen"
+    "directory": "packages/nitro-ffigen"
   }
 }

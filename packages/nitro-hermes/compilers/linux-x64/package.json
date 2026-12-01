@@ -1,12 +1,12 @@
 {
-  "name": "nitro-ui-hermes-darwin-arm64",
+  "name": "nitro-hermes-linux-x64",
   "version": "0.0.0",
   "private": true,
   "os": [
-    "darwin"
+    "linux"
   ],
   "cpu": [
-    "arm64"
+    "x64"
   ],
   "license": "MIT",
   "files": [
@@ -16,6 +16,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
-    "directory": "packages/nitro-ui-hermes/compilers/darwin-arm64"
+    "directory": "packages/nitro-hermes/compilers/linux-x64"
   }
 }

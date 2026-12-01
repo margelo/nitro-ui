@@ -22,7 +22,7 @@ let package = Package(
       ])
   ],
   dependencies: [
-    .package(path: "../nitro-ui-hermes"),
+    .package(path: "../nitro-hermes"),
     .package(
       url: "https://github.com/margelo/simdutf-swift.git",
       from: "1.1.0",
@@ -32,7 +32,7 @@ let package = Package(
   targets: [
     .target(
       name: "NitroModulesCxx",
-      dependencies: [.product(name: "HermesJSI", package: "nitro-ui-hermes")],
+      dependencies: [.product(name: "HermesJSI", package: "nitro-hermes")],
       path: "native/cpp",
       sources: ["src"],
       publicHeadersPath: "include",

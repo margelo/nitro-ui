@@ -1,5 +1,5 @@
 {
-  "name": "nitro-ui-hermes",
+  "name": "nitro-hermes",
   "version": "0.0.1-alpha.18",
   "devDependencies": {
     "@types/bun": "^1.4.2"
@@ -21,7 +21,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
-    "directory": "packages/nitro-ui-hermes"
+    "directory": "packages/nitro-hermes"
   },
   "os": [
     "darwin",
@@ -32,7 +32,7 @@
     "x64"
   ],
   "optionalDependencies": {
-    "nitro-ui-hermes-darwin-arm64": "workspace:*",
-    "nitro-ui-hermes-linux-x64": "workspace:*"
+    "nitro-hermes-darwin-arm64": "workspace:*",
+    "nitro-hermes-linux-x64": "workspace:*"
   }
 }

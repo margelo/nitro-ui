@@ -8,11 +8,11 @@
     "nitro-ui-core": "workspace:*",
     "nitro-ui-dev": "workspace:*",
     "nitro-ui-harness": "workspace:*",
-    "nitro-ui-hermes": "workspace:*",
+    "nitro-hermes": "workspace:*",
     "nitro-ui-layout": "workspace:*",
     "nitro-ui-layout-starlight": "workspace:*",
     "nitro-ui-navigation": "workspace:*",
-    "nitro-ui-networking": "workspace:*",
+    "nitro-networking": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
     "zod": "4.6.7"

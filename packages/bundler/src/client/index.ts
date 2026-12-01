@@ -1,7 +1,7 @@
 import 'nitro-ui-runtime'
 import { Platform } from 'nitro-ui-core'
 import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'nitro-ui-dev'
-import { WebSocket } from 'nitro-ui-networking'
+import { WebSocket } from 'nitro-networking'
 import { Application } from 'nitro-ui-renderer/hybrids'
 import type { Connected, DevMenuCommand, Update } from '../protocol'
 import { installErrors } from './errors'

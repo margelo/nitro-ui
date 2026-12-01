@@ -28,8 +28,8 @@ Call `generateBindings` from Bun. Paths in `clangArgs` are relative to the worki
 directory passed as its second argument:
 
 ```ts
-import { generateBindings } from "nitro-ui-ffigen";
-import type { BindingOptions } from "nitro-ui-ffigen";
+import { generateBindings } from "nitro-ffigen";
+import type { BindingOptions } from "nitro-ffigen";
 
 const options = {
   name: "layout",
@@ -55,9 +55,9 @@ The returned file map contains:
 | `ffigen_layout_adapters.h` | C adapters that normalize enum parameters/results to `int32_t` |
 
 Shared Hermes declarations (`c_ptr`, the C scalar types, and `$SHBuiltin`) live
-once in `nitro-ui-ffigen/hermes`. Generated `native.d.ts` files import those
+once in `nitro-ffigen/hermes`. Generated `native.d.ts` files import those
 types automatically. The project containing generated bindings must have
-`nitro-ui-ffigen` installed; targets do not copy or maintain Hermes types.
+`nitro-ffigen` installed; targets do not copy or maintain Hermes types.
 
 Scalar and pointer calls use the original C prototypes through their public
 header. Enum adapters let the C compiler handle the actual enum ABI, including
@@ -126,7 +126,7 @@ it, using the enum module as the first concrete implementation.
 Check the native source separately from the application declarations:
 
 ```sh
-bun packages/nitro-ui-ffigen/src/tsc.ts generated/native.ts
+bun packages/nitro-ffigen/src/tsc.ts generated/native.ts
 ```
 
 The check extends `config/tsconfig.json`, selects the supplied files, and disables
@@ -136,7 +136,7 @@ same check.
 Compile it using the pinned Hermes compiler:
 
 ```sh
-compiler=$(bun -p 'require("./packages/nitro-ui-hermes/src").shermesPath')
+compiler=$(bun -p 'require("./packages/nitro-hermes/src").shermesPath')
 "$compiler" \
   -typed -parse-flow -O -emit-c -exported-unit=layout \
   -o generated/layout.c generated/native.ts
@@ -196,8 +196,8 @@ as `NitroLayout` and the Static Hermes unit initializer as `NitroUILayout`.
 ## Checks
 
 ```sh
-bun run --cwd packages/nitro-ui-ffigen typecheck
-bun run --cwd packages/nitro-ui-ffigen test
+bun run --cwd packages/nitro-ffigen typecheck
+bun run --cwd packages/nitro-ffigen test
 ```
 
 Tests check public pointer/const/enum types, compile multiple targets using the

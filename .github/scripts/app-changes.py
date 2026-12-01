@@ -15,7 +15,7 @@ HARNESS_INDEPENDENT_DIRS = (
     PurePosixPath("packages/create-nitro-ui"),
     PurePosixPath("packages/bundler/test"),
     PurePosixPath("packages/bundler/tests"),
-    PurePosixPath("packages/nitro-ui-ffigen/test"),
+    PurePosixPath("packages/nitro-ffigen/test"),
     PurePosixPath("packages/nitro-ui-renderer/test"),
     PurePosixPath("scripts/release-notes"),
 )

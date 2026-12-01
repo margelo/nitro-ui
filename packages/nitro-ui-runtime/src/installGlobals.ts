@@ -1,6 +1,6 @@
 import { URL, URLSearchParams } from './webURL'
 import { AnimationFrameScheduler, Logger, Performance, Timers } from 'nitro-ui-core'
-import { installNetworkingGlobals } from 'nitro-ui-networking/installNetworkingGlobals'
+import { installNetworkingGlobals } from 'nitro-networking/installNetworkingGlobals'
 import type {} from './globals'
 import { formatConsoleArguments } from './formatConsoleArguments'
 

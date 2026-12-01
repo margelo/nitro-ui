@@ -18,17 +18,17 @@ Initialize the pinned submodule after cloning the repository:
 git submodule update --init --recursive
 ```
 
-Add `packages/nitro-ui-hermes` as a local package in Xcode and link the `Hermes`
+Add `packages/nitro-hermes` as a local package in Xcode and link the `Hermes`
 product. In another package, declare a local package dependency:
 
 ```swift
 dependencies: [
-    .package(path: "../nitro-ui-hermes"),
+    .package(path: "../nitro-hermes"),
 ],
 targets: [
     .target(
         name: "MyRuntime",
-        dependencies: [.product(name: "Hermes", package: "nitro-ui-hermes")]
+        dependencies: [.product(name: "Hermes", package: "nitro-hermes")]
     ),
 ]
 ```
@@ -90,7 +90,7 @@ Rebuild the matching Static Hermes compiler and regenerate its native units afte
 an upgrade. For the layout bridge, run these commands from the repository root:
 
 ```sh
-bun run --cwd packages/nitro-ui-hermes build
+bun run --cwd packages/nitro-hermes build
 bun run --cwd packages/nitro-ui-layout build
 ```
 
@@ -105,7 +105,7 @@ workspace binaries or installs the published compiler package. For a new Hermes 
 the compilers from the pinned submodule with CMake, Ninja, and Clang. To run that step by itself:
 
 ```sh
-bun run --cwd packages/nitro-ui-hermes build
+bun run --cwd packages/nitro-hermes build
 ```
 
 The build writes `shermes` and `hermesc` to `compilers/<host>/bin/`. The root
@@ -114,7 +114,7 @@ workspace build then runs the layout package build, which consumes `shermes`.
 builds it also uses `shermes` to compile React and the renderer to C for Xcode
 or the Android NDK to build and link.
 
-Build tooling can depend on the `nitro-ui-hermes` workspace package and import
+Build tooling can depend on the `nitro-hermes` workspace package and import
 its paths without knowing where this package lives in the repository:
 
 ```ts
@@ -123,7 +123,7 @@ import {
   hermesBuildDirectory,
   shermesPath,
   hermescPath,
-} from 'nitro-ui-hermes';
+} from 'nitro-hermes';
 ```
 
 These exports provide paths for Bun build scripts. Importing them does not build

@@ -1,5 +1,5 @@
 // Generated native API types. Include only when checking native.ts.
-import type {} from "nitro-ui-ffigen/hermes";
+import type {} from "nitro-ffigen/hermes";
 
 declare global {
   var nitroLayout: {

@@ -10,7 +10,7 @@
     "nitro-ui-bundler": "workspace:*",
     "nitro-ui-core": "workspace:*",
     "nitro-ui-dev": "workspace:*",
-    "nitro-ui-networking": "workspace:*",
+    "nitro-networking": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
     "rolldown": "1.3.4",

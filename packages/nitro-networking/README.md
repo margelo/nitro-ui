@@ -1,13 +1,13 @@
 # NitroUI Networking
 
-The runtime calls `installNetworkingGlobals()` from `nitro-ui-networking/installNetworkingGlobals` at startup to install `fetch`, `Headers`, `AbortController`, `AbortSignal`, and `ReadableStream`. Importing `nitro-ui-networking` on its own leaves globals untouched.
+The runtime calls `installNetworkingGlobals()` from `nitro-networking/installNetworkingGlobals` at startup to install `fetch`, `Headers`, `AbortController`, `AbortSignal`, and `ReadableStream`. Importing `nitro-networking` on its own leaves globals untouched.
 
 ## Fetch
 
 Call `Networking.fetch()` directly on the imported class:
 
 ```ts
-import { Networking, Response } from 'nitro-ui-networking'
+import { Networking, Response } from 'nitro-networking'
 
 const response = await Networking.fetch('https://example.com')
 console.log(response instanceof Response) // true
@@ -25,7 +25,7 @@ const response = await Networking.fetch('https://example.com/api/items', {
 To post JSON, pass the serialized text and set its content type.
 
 ```ts
-import { Networking, RequestMethod } from 'nitro-ui-networking'
+import { Networking, RequestMethod } from 'nitro-networking'
 
 const body = JSON.stringify({ text: 'Hello' })
 const response = await Networking.fetch('https://example.com/api/items', {
@@ -105,7 +105,7 @@ Platform differences:
 `ArrayBuffer` messages. Listeners are additive and return a subscription with an idempotent `remove()`.
 
 ```ts
-import { WebSocket } from 'nitro-ui-networking'
+import { WebSocket } from 'nitro-networking'
 
 const socket = new WebSocket('wss://example.com/socket')
 const messages = socket.addOnMessageReceivedListener((data) => {
