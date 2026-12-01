@@ -8,7 +8,7 @@ import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
-import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
+import type { BuildError, ConsoleLog, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { basename, dirname, resolve } from 'node:path'
@@ -225,6 +225,11 @@ const server = serve<Client>({
       socket.send(payload)
     },
     async message(socket, message) {
+      // Console output arrives as JSON. The other messages are plain text.
+      if (typeof message === 'string' && message.startsWith('{')) {
+        const log: ConsoleLog = JSON.parse(message)
+        return console.log(`[JS] ${log.level}: ${log.message}`)
+      }
       const bundle = socket.data.bundle
       const engine = await bundle.engine
       if (message === 'ready:app' || message === 'ready:empty') {
