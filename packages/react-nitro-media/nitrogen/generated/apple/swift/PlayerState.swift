@@ -26,8 +26,9 @@ public struct PlayerState: Equatable, Hashable, Sendable {
   public let subtitleTracks: [MediaTrack]
   public let selectedSubtitleTrack: MediaTrack?
   public let videoTracks: [MediaTrack]
+  public let isExternalPlaybackActive: Bool
 
-  public init(status: PlayerStatus, error: PlayerError?, isPlaying: Bool, isBuffering: Bool, duration: Double, isLive: Bool, playbackRate: Double, volume: Double, muted: Bool, videoSize: VideoSize, currentIndex: Double, audioTracks: [MediaTrack], selectedAudioTrack: MediaTrack?, subtitleTracks: [MediaTrack], selectedSubtitleTrack: MediaTrack?, videoTracks: [MediaTrack]) {
+  public init(status: PlayerStatus, error: PlayerError?, isPlaying: Bool, isBuffering: Bool, duration: Double, isLive: Bool, playbackRate: Double, volume: Double, muted: Bool, videoSize: VideoSize, currentIndex: Double, audioTracks: [MediaTrack], selectedAudioTrack: MediaTrack?, subtitleTracks: [MediaTrack], selectedSubtitleTrack: MediaTrack?, videoTracks: [MediaTrack], isExternalPlaybackActive: Bool) {
     self.status = status
     self.error = error
     self.isPlaying = isPlaying
@@ -44,11 +45,12 @@ public struct PlayerState: Equatable, Hashable, Sendable {
     self.subtitleTracks = subtitleTracks
     self.selectedSubtitleTrack = selectedSubtitleTrack
     self.videoTracks = videoTracks
+    self.isExternalPlaybackActive = isExternalPlaybackActive
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ status: PlayerStatus, _ error: PlayerError?, _ isPlaying: Bool, _ isBuffering: Bool, _ duration: Double, _ isLive: Bool, _ playbackRate: Double, _ volume: Double, _ muted: Bool, _ videoSize: VideoSize, _ currentIndex: Double, _ audioTracks: [MediaTrack], _ selectedAudioTrack: MediaTrack?, _ subtitleTracks: [MediaTrack], _ selectedSubtitleTrack: MediaTrack?, _ videoTracks: [MediaTrack]) -> Self {
-    return Self(status: status, error: error, isPlaying: isPlaying, isBuffering: isBuffering, duration: duration, isLive: isLive, playbackRate: playbackRate, volume: volume, muted: muted, videoSize: videoSize, currentIndex: currentIndex, audioTracks: audioTracks, selectedAudioTrack: selectedAudioTrack, subtitleTracks: subtitleTracks, selectedSubtitleTrack: selectedSubtitleTrack, videoTracks: videoTracks)
+  public static func init_cxx(_ status: PlayerStatus, _ error: PlayerError?, _ isPlaying: Bool, _ isBuffering: Bool, _ duration: Double, _ isLive: Bool, _ playbackRate: Double, _ volume: Double, _ muted: Bool, _ videoSize: VideoSize, _ currentIndex: Double, _ audioTracks: [MediaTrack], _ selectedAudioTrack: MediaTrack?, _ subtitleTracks: [MediaTrack], _ selectedSubtitleTrack: MediaTrack?, _ videoTracks: [MediaTrack], _ isExternalPlaybackActive: Bool) -> Self {
+    return Self(status: status, error: error, isPlaying: isPlaying, isBuffering: isBuffering, duration: duration, isLive: isLive, playbackRate: playbackRate, volume: volume, muted: muted, videoSize: videoSize, currentIndex: currentIndex, audioTracks: audioTracks, selectedAudioTrack: selectedAudioTrack, subtitleTracks: subtitleTracks, selectedSubtitleTrack: selectedSubtitleTrack, videoTracks: videoTracks, isExternalPlaybackActive: isExternalPlaybackActive)
   }
 
   @_spi(NitroCxx)
@@ -129,5 +131,10 @@ public struct PlayerState: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getVideoTracks_cxx() -> [MediaTrack] {
     return self.videoTracks
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getIsExternalPlaybackActive_cxx() -> Bool {
+    return self.isExternalPlaybackActive
   }
 }

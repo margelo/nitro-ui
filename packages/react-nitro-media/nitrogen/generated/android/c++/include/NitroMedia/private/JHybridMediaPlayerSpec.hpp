@@ -108,6 +108,8 @@ namespace margelo::nitro::media {
     void setPreferredMaxBitrate(jdouble preferredMaxBitrate);
     jni::local_ref<JVideoSize> getPreferredMaxResolution();
     void setPreferredMaxResolution(const jni::local_ref<JVideoSize>& preferredMaxResolution);
+    jboolean getAllowsExternalPlayback();
+    void setAllowsExternalPlayback(jboolean allowsExternalPlayback);
 
   public:
     // Methods

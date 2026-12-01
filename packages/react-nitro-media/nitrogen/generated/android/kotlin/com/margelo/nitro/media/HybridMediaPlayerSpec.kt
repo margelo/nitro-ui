@@ -116,6 +116,12 @@ abstract class HybridMediaPlayerSpec: HybridObject(), NativeMediaPlayer {
   @set:Keep
   abstract var preferredMaxResolution: VideoSize
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var allowsExternalPlayback: Boolean
+
   // Methods
   @DoNotStrip
   @Keep

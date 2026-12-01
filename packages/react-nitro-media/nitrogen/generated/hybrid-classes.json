@@ -68,6 +68,20 @@
         "language": "swift"
       }
     },
+    "RoutePickerButton": {
+      "android": {
+        "implementation": {
+          "className": "HybridRoutePickerButton"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRoutePickerButton"
+        },
+        "language": "swift"
+      }
+    },
     "VideoThumbnails": {
       "android": {
         "implementation": {

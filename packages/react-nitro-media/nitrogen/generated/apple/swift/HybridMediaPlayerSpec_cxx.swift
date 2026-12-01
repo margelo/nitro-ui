@@ -252,6 +252,15 @@ public final class HybridMediaPlayerSpec_cxx {
     __implementation.preferredMaxResolution = preferredMaxResolution
   }
 
+  public final func getAllowsExternalPlayback() -> Bool {
+    let value = __implementation.allowsExternalPlayback
+    return value
+  }
+
+  public final func setAllowsExternalPlayback(allowsExternalPlayback: Bool) -> Void {
+    __implementation.allowsExternalPlayback = allowsExternalPlayback
+  }
+
   // Methods
 
   public final func replace(source: MediaSource?) -> bridge.Result_void {

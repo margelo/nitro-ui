@@ -24,6 +24,7 @@ final class PlaybackEngine {
   let stateListeners = ListenerSet<(PlayerState, PlayerState)>()
   let timeListeners = ListenerSet<PlaybackTime>()
   let tracks = TrackCatalog()
+  private var externalPlaybackObservation: NSKeyValueObservation?
 
   /// Runs on the main thread after `release()` tears the engine down.
   var onRelease: (() -> Void)?
@@ -64,7 +65,8 @@ final class PlaybackEngine {
       selectedAudioTrack: nil,
       subtitleTracks: [],
       selectedSubtitleTrack: nil,
-      videoTracks: []
+      videoTracks: [],
+      isExternalPlaybackActive: false
     )
     player.automaticallyWaitsToMinimizeStalling = true
     playerObservations = [
@@ -82,6 +84,9 @@ final class PlaybackEngine {
     ]
     timeListeners.onActiveChange = { [weak self] _ in self?.updateTimeObserver() }
     tracks.onChange = { [weak self] in self?.stateDidChange() }
+    externalPlaybackObservation = player.observe(\.isExternalPlaybackActive, options: [.new]) { [weak self] _, _ in
+      onMain { self?.stateDidChange() }
+    }
     AudioSessionCoordinator.shared.register(self)
     // The player keeps its rate at the end, so a rate change always comes from a pause or a play.
     player.actionAtItemEnd = .none
@@ -117,7 +122,8 @@ final class PlaybackEngine {
       selectedAudioTrack: tracks.selectedAudio,
       subtitleTracks: tracks.subtitles,
       selectedSubtitleTrack: tracks.selectedSubtitle,
-      videoTracks: tracks.video
+      videoTracks: tracks.video,
+      isExternalPlaybackActive: player.isExternalPlaybackActive
     )
   }
 
@@ -629,6 +635,8 @@ final class PlaybackEngine {
     publishState()
     stateListeners.removeAll()
     timeListeners.removeAll()
+    externalPlaybackObservation?.invalidate()
+    externalPlaybackObservation = nil
     onRelease?()
     onRelease = nil
     onBackgroundChange = nil

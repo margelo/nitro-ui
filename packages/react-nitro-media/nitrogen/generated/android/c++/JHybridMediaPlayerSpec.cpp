@@ -56,6 +56,7 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("audioMixingMode", &JHybridMediaPlayerSpec::getAudioMixingMode, &JHybridMediaPlayerSpec::setAudioMixingMode);
       clazz.registerHybridProperty("preferredMaxBitrate", &JHybridMediaPlayerSpec::getPreferredMaxBitrate, &JHybridMediaPlayerSpec::setPreferredMaxBitrate);
       clazz.registerHybridProperty("preferredMaxResolution", &JHybridMediaPlayerSpec::getPreferredMaxResolution, &JHybridMediaPlayerSpec::setPreferredMaxResolution);
+      clazz.registerHybridProperty("allowsExternalPlayback", &JHybridMediaPlayerSpec::getAllowsExternalPlayback, &JHybridMediaPlayerSpec::setAllowsExternalPlayback);
       clazz.registerHybridMethod("replace", &JHybridMediaPlayerSpec::replace);
       clazz.registerHybridMethod("replaceAsync", &JHybridMediaPlayerSpec::replaceAsync);
       clazz.registerHybridMethod("setQueue", &JHybridMediaPlayerSpec::setQueue);
@@ -234,6 +235,15 @@ namespace margelo::nitro::media {
   void JHybridMediaPlayerSpec::setPreferredMaxResolution(const jni::local_ref<JVideoSize>& preferredMaxResolution) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JVideoSize> /* preferredMaxResolution */)>("setPreferredMaxResolution");
     __method(_javaPart, CxxPart::getClass(), preferredMaxResolution);
+  }
+  jboolean JHybridMediaPlayerSpec::getAllowsExternalPlayback() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getAllowsExternalPlayback");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridMediaPlayerSpec::setAllowsExternalPlayback(jboolean allowsExternalPlayback) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* allowsExternalPlayback */)>("setAllowsExternalPlayback");
+    __method(_javaPart, CxxPart::getClass(), allowsExternalPlayback);
   }
 
   // Methods

@@ -29,6 +29,8 @@ export interface MediaPlayerSettings {
   preferredMaxBitrate?: number
   /** Caps the video resolution of adaptive streams. Defaults to no cap. */
   preferredMaxResolution?: VideoSize
+  /** iOS only. Lets video play on an AirPlay device. Defaults to `true`. */
+  allowsExternalPlayback?: boolean
 }
 
 /** Applies the settings that differ from `previous`. Pass `{}` as `previous` for a new player. */
@@ -56,5 +58,8 @@ export function applySettings(player: MediaPlayer, options: MediaPlayerSettings,
   // Compared by value, so an inline `{ width, height }` does not apply on every render.
   if (!isSameValue(options.preferredMaxResolution, previous.preferredMaxResolution)) {
     player.preferredMaxResolution = options.preferredMaxResolution ?? { width: 0, height: 0 }
+  }
+  if (options.allowsExternalPlayback !== previous.allowsExternalPlayback) {
+    player.allowsExternalPlayback = options.allowsExternalPlayback ?? true
   }
 }

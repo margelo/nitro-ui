@@ -23,6 +23,7 @@ target_sources(NitroMedia PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaPlayerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaPreloaderSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNativeVideoViewSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridRoutePickerButtonSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridVideoThumbnailsSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaContentType.cpp"

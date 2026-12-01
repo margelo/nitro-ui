@@ -133,6 +133,8 @@ export interface PlayerState {
    * by bandwidth. Limit the choice with `preferredMaxBitrate` and `preferredMaxResolution`.
    */
   videoTracks: MediaTrack[]
+  /** iOS only. Whether the player is playing on an AirPlay device. Always `false` on Android. */
+  isExternalPlaybackActive: boolean
 }
 
 /** A player's position. */

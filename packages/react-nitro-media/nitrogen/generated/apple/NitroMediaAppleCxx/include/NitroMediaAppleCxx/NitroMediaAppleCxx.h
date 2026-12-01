@@ -76,6 +76,8 @@ namespace ReactNitroRenderer { class AnimationCurve; }
 namespace NitroMedia { class HybridNativeVideoViewSpec_cxx; }
 // Forward declaration of `VideoContentFit` to properly resolve imports.
 namespace NitroMedia { class VideoContentFit; }
+// Forward declaration of `HybridRoutePickerButtonSpec_cxx` to properly resolve imports.
+namespace NitroMedia { class HybridRoutePickerButtonSpec_cxx; }
 // Forward declaration of `HybridVideoThumbnailsSpec_cxx` to properly resolve imports.
 namespace NitroMedia { class HybridVideoThumbnailsSpec_cxx; }
 // Forward declaration of `SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_` to properly resolve imports.
@@ -100,6 +102,8 @@ namespace margelo::nitro::renderer { class HybridAnimatorSpecSwift; }
 namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 // Forward declaration of `HybridNativeVideoViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridNativeVideoViewSpecSwift; }
+// Forward declaration of `HybridRoutePickerButtonSpecSwift` to properly resolve imports.
+namespace margelo::nitro::media { class HybridRoutePickerButtonSpecSwift; }
 // Forward declaration of `HybridVideoThumbnailsSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridVideoThumbnailsSpecSwift; }
 // Forward declaration of `HybridImageSpecSwift` to properly resolve imports.
@@ -175,6 +179,14 @@ namespace margelo::nitro::media::swift_bridge {
   std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_ create_std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeVideoView_to_View(const std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_& value);
+  using std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_ = std::shared_ptr<margelo::nitro::media::HybridRoutePickerButtonSpecSwift>;
+  using std__weak_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_ = std::weak_ptr<margelo::nitro::media::HybridRoutePickerButtonSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_(const std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_ create_std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_RoutePickerButton_to_View(const std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_& value);
   using std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ = std::shared_ptr<margelo::nitro::media::HybridVideoThumbnailsSpecSwift>;
   using std__weak_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ = std::weak_ptr<margelo::nitro::media::HybridVideoThumbnailsSpecSwift>;
   inline std__weak_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_(const std__shared_ptr_margelo__nitro__media__HybridVideoThumbnailsSpec_& value) {

@@ -151,6 +151,11 @@ final class HybridMediaPlayer: HybridMediaPlayerSpec {
     set { engine.preferredMaxResolution = newValue }
   }
 
+  var allowsExternalPlayback: Bool {
+    get { engine.player.allowsExternalPlayback }
+    set { engine.player.allowsExternalPlayback = newValue }
+  }
+
   // MARK: Background
 
   var staysActiveInBackground: Bool {

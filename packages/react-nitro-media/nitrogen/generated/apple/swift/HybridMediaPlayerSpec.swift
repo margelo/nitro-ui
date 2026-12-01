@@ -29,6 +29,7 @@ public protocol HybridMediaPlayerSpec_protocol: HybridMediaPlayerSpec_base, Hybr
   var audioMixingMode: AudioMixingMode { get set }
   var preferredMaxBitrate: Double { get set }
   var preferredMaxResolution: VideoSize { get set }
+  var allowsExternalPlayback: Bool { get set }
 
   // Methods
   func replace(source: MediaSource?) throws -> Void

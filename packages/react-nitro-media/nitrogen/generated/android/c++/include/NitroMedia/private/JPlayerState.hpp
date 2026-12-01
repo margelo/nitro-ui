@@ -28,10 +28,10 @@ namespace margelo::nitro::media {
   struct JPlayerState final : public jni::JavaClass<JPlayerState> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/media/PlayerState;";
 
-    static jni::local_ref<JPlayerState> create(jni::alias_ref<JPlayerStatus> status, jni::alias_ref<JOptional<JPlayerError>> error, jboolean isPlaying, jboolean isBuffering, jdouble duration, jboolean isLive, jdouble playbackRate, jdouble volume, jboolean muted, jni::alias_ref<JVideoSize> videoSize, jdouble currentIndex, jni::alias_ref<jni::JArrayClass<JMediaTrack>> audioTracks, jni::alias_ref<JOptional<JMediaTrack>> selectedAudioTrack, jni::alias_ref<jni::JArrayClass<JMediaTrack>> subtitleTracks, jni::alias_ref<JOptional<JMediaTrack>> selectedSubtitleTrack, jni::alias_ref<jni::JArrayClass<JMediaTrack>> videoTracks) {
+    static jni::local_ref<JPlayerState> create(jni::alias_ref<JPlayerStatus> status, jni::alias_ref<JOptional<JPlayerError>> error, jboolean isPlaying, jboolean isBuffering, jdouble duration, jboolean isLive, jdouble playbackRate, jdouble volume, jboolean muted, jni::alias_ref<JVideoSize> videoSize, jdouble currentIndex, jni::alias_ref<jni::JArrayClass<JMediaTrack>> audioTracks, jni::alias_ref<JOptional<JMediaTrack>> selectedAudioTrack, jni::alias_ref<jni::JArrayClass<JMediaTrack>> subtitleTracks, jni::alias_ref<JOptional<JMediaTrack>> selectedSubtitleTrack, jni::alias_ref<jni::JArrayClass<JMediaTrack>> videoTracks, jboolean isExternalPlaybackActive) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JPlayerState(jni::alias_ref<JPlayerStatus>, jni::alias_ref<JOptional<JPlayerError>>, jboolean, jboolean, jdouble, jboolean, jdouble, jdouble, jboolean, jni::alias_ref<JVideoSize>, jdouble, jni::alias_ref<jni::JArrayClass<JMediaTrack>>, jni::alias_ref<JOptional<JMediaTrack>>, jni::alias_ref<jni::JArrayClass<JMediaTrack>>, jni::alias_ref<JOptional<JMediaTrack>>, jni::alias_ref<jni::JArrayClass<JMediaTrack>>)>("fromCpp");
-      return create(clazz, status, error, isPlaying, isBuffering, duration, isLive, playbackRate, volume, muted, videoSize, currentIndex, audioTracks, selectedAudioTrack, subtitleTracks, selectedSubtitleTrack, videoTracks);
+      static const auto create = clazz->getStaticMethod<JPlayerState(jni::alias_ref<JPlayerStatus>, jni::alias_ref<JOptional<JPlayerError>>, jboolean, jboolean, jdouble, jboolean, jdouble, jdouble, jboolean, jni::alias_ref<JVideoSize>, jdouble, jni::alias_ref<jni::JArrayClass<JMediaTrack>>, jni::alias_ref<JOptional<JMediaTrack>>, jni::alias_ref<jni::JArrayClass<JMediaTrack>>, jni::alias_ref<JOptional<JMediaTrack>>, jni::alias_ref<jni::JArrayClass<JMediaTrack>>, jboolean)>("fromCpp");
+      return create(clazz, status, error, isPlaying, isBuffering, duration, isLive, playbackRate, volume, muted, videoSize, currentIndex, audioTracks, selectedAudioTrack, subtitleTracks, selectedSubtitleTrack, videoTracks, isExternalPlaybackActive);
     }
 
     jni::local_ref<JPlayerStatus> getStatus() const {
@@ -111,6 +111,11 @@ namespace margelo::nitro::media {
 
     jni::local_ref<jni::JArrayClass<JMediaTrack>> getVideoTracks() const {
       static const auto field = javaClassStatic()->getField<jni::JArrayClass<JMediaTrack>>("videoTracks");
+      return getFieldValue(field);
+    }
+
+    jboolean getIsExternalPlaybackActive() const {
+      static const auto field = javaClassStatic()->getField<jboolean>("isExternalPlaybackActive");
       return getFieldValue(field);
     }
   };

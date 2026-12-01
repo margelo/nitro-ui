@@ -126,6 +126,14 @@ namespace margelo::nitro::media {
     return _swiftPart.setPreferredMaxResolution(preferredMaxResolution);
   }
 
+  bool HybridMediaPlayerSpecSwift::getAllowsExternalPlayback() {
+    return _swiftPart.getAllowsExternalPlayback();
+  }
+
+  void HybridMediaPlayerSpecSwift::setAllowsExternalPlayback(bool allowsExternalPlayback) {
+    return _swiftPart.setAllowsExternalPlayback(allowsExternalPlayback);
+  }
+
   // Methods
 
   void HybridMediaPlayerSpecSwift::replace(const swift::Optional<::NitroMedia::MediaSource>& source) {
@@ -281,6 +289,7 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("audioMixingMode", &HybridMediaPlayerSpecSwift::getAudioMixingMode, &HybridMediaPlayerSpecSwift::setAudioMixingMode);
       clazz.registerHybridProperty("preferredMaxBitrate", &HybridMediaPlayerSpecSwift::getPreferredMaxBitrate, &HybridMediaPlayerSpecSwift::setPreferredMaxBitrate);
       clazz.registerHybridProperty("preferredMaxResolution", &HybridMediaPlayerSpecSwift::getPreferredMaxResolution, &HybridMediaPlayerSpecSwift::setPreferredMaxResolution);
+      clazz.registerHybridProperty("allowsExternalPlayback", &HybridMediaPlayerSpecSwift::getAllowsExternalPlayback, &HybridMediaPlayerSpecSwift::setAllowsExternalPlayback);
       clazz.registerHybridMethod("replace", &HybridMediaPlayerSpecSwift::replace);
       clazz.registerHybridMethod("replaceAsync", &HybridMediaPlayerSpecSwift::replaceAsync);
       clazz.registerHybridMethod("setQueue", &HybridMediaPlayerSpecSwift::setQueue);

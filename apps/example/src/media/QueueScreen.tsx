@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useMediaPlayer, usePlayerState, type MediaSource } from 'react-nitro-media'
+import { RoutePickerButton, useMediaPlayer, usePlayerState, type MediaSource } from 'react-nitro-media'
 import { ScrollView, ScrollViewContent } from 'react-nitro-renderer'
 import { Text } from '../Text'
 import { Button, Progress, Row } from './MediaControls'
@@ -65,6 +65,7 @@ export function QueueScreen() {
           <Button text="Previous" onTap={() => player.previous()} />
           <Button text={isPlaying ? 'Pause' : 'Play'} onTap={() => (isPlaying ? player.pause() : player.play())} />
           <Button text="Next" onTap={() => player.next()} />
+          <RoutePickerButton layout={{ width: 44, height: 44, marginTop: 8 }} />
         </Row>
         <Row>
           <Button text="-15s" onTap={() => player.seekBy(-15)} />

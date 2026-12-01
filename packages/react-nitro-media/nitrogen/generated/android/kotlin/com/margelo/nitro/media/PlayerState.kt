@@ -64,7 +64,10 @@ data class PlayerState(
   val selectedSubtitleTrack: MediaTrack?,
   @DoNotStrip
   @Keep
-  val videoTracks: Array<MediaTrack>
+  val videoTracks: Array<MediaTrack>,
+  @DoNotStrip
+  @Keep
+  val isExternalPlaybackActive: Boolean
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -85,6 +88,7 @@ data class PlayerState(
       && this.subtitleTracks.contentDeepEquals(other.subtitleTracks)
       && (this.selectedSubtitleTrack == null && other.selectedSubtitleTrack == null || this.selectedSubtitleTrack != null && other.selectedSubtitleTrack != null && this.selectedSubtitleTrack == other.selectedSubtitleTrack)
       && this.videoTracks.contentDeepEquals(other.videoTracks)
+      && this.isExternalPlaybackActive == other.isExternalPlaybackActive
   }
 
   override fun hashCode(): Int {
@@ -104,6 +108,7 @@ data class PlayerState(
     result = 31 * result + this.subtitleTracks.contentDeepHashCode()
     result = 31 * result + (if (this.selectedSubtitleTrack != null) this.selectedSubtitleTrack.hashCode() else 0)
     result = 31 * result + this.videoTracks.contentDeepHashCode()
+    result = 31 * result + this.isExternalPlaybackActive.hashCode()
     return result
   }
 
@@ -115,8 +120,8 @@ data class PlayerState(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(status: PlayerStatus, error: PlayerError?, isPlaying: Boolean, isBuffering: Boolean, duration: Double, isLive: Boolean, playbackRate: Double, volume: Double, muted: Boolean, videoSize: VideoSize, currentIndex: Double, audioTracks: Array<MediaTrack>, selectedAudioTrack: MediaTrack?, subtitleTracks: Array<MediaTrack>, selectedSubtitleTrack: MediaTrack?, videoTracks: Array<MediaTrack>): PlayerState {
-      return PlayerState(status, error, isPlaying, isBuffering, duration, isLive, playbackRate, volume, muted, videoSize, currentIndex, audioTracks, selectedAudioTrack, subtitleTracks, selectedSubtitleTrack, videoTracks)
+    private fun fromCpp(status: PlayerStatus, error: PlayerError?, isPlaying: Boolean, isBuffering: Boolean, duration: Double, isLive: Boolean, playbackRate: Double, volume: Double, muted: Boolean, videoSize: VideoSize, currentIndex: Double, audioTracks: Array<MediaTrack>, selectedAudioTrack: MediaTrack?, subtitleTracks: Array<MediaTrack>, selectedSubtitleTrack: MediaTrack?, videoTracks: Array<MediaTrack>, isExternalPlaybackActive: Boolean): PlayerState {
+      return PlayerState(status, error, isPlaying, isBuffering, duration, isLive, playbackRate, volume, muted, videoSize, currentIndex, audioTracks, selectedAudioTrack, subtitleTracks, selectedSubtitleTrack, videoTracks, isExternalPlaybackActive)
     }
   }
 }

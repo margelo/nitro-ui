@@ -138,6 +138,16 @@ On Android, `useCaching: true` on a source stores what it downloads in a shared 
 
 The Reels example in the example app's Media screen puts these together.
 
+## Output devices
+
+`RoutePickerButton` opens the system picker for outputs: AirPlay and Bluetooth on iOS, the output switcher on Android.
+
+```tsx
+<RoutePickerButton tintColor="white" layout={{ width: 44, height: 44 }} />
+```
+
+On iOS, `isExternalPlaybackActive` in the player state reports when a player plays on an AirPlay device. Set the `allowsExternalPlayback` option to `false` to mirror the screen instead.
+
 ## Tracks and quality
 
 Once a source loads, its renditions are part of the player state: `audioTracks`, `subtitleTracks` and `videoTracks`, with `selectedAudioTrack` and `selectedSubtitleTrack`:
@@ -170,7 +180,7 @@ By default each thumbnail uses the nearest keyframe, which is fast. Pass `exact:
 
 ## Read state
 
-Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize`, `currentIndex` and the tracks. `usePlayerState` re-renders when it changes:
+Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize`, `currentIndex`, the tracks and `isExternalPlaybackActive`. `usePlayerState` re-renders when it changes:
 
 ```tsx
 const { status, isPlaying, isBuffering } = usePlayerState(player)

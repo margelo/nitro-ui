@@ -23,6 +23,7 @@
 #include <NitroMedia/private/HybridMediaPreloaderSpecSwift.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
 #include <NitroMedia/private/HybridNativeVideoViewSpecSwift.hpp>
+#include <NitroMedia/private/HybridRoutePickerButtonSpecSwift.hpp>
 #include <NitroMedia/private/HybridVideoThumbnailsSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroMedia/private/SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_-Swift.hpp>
@@ -170,6 +171,20 @@ namespace margelo::nitro::media::swift_bridge {
   }
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeVideoView_to_View(const std__shared_ptr_margelo__nitro__media__HybridNativeVideoViewSpec_& value) {
+    return value;
+  }
+
+  std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_ create_std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::media::HybridRoutePickerButtonSpecSwift>(::NitroMedia::HybridRoutePickerButtonSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::media::HybridRoutePickerButtonSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridRoutePickerButtonSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_RoutePickerButton_to_View(const std__shared_ptr_margelo__nitro__media__HybridRoutePickerButtonSpec_& value) {
     return value;
   }
 

@@ -83,6 +83,8 @@ namespace margelo::nitro::media {
     void setPreferredMaxBitrate(double preferredMaxBitrate);
     ::NitroMedia::VideoSize getPreferredMaxResolution();
     void setPreferredMaxResolution(const ::NitroMedia::VideoSize& preferredMaxResolution);
+    bool getAllowsExternalPlayback();
+    void setAllowsExternalPlayback(bool allowsExternalPlayback);
     // Methods
     void replace(const swift::Optional<::NitroMedia::MediaSource>& source);
     Promise<void> replaceAsync(const ::NitroMedia::MediaSource& source);

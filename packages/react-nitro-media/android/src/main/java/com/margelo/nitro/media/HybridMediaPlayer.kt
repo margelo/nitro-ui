@@ -171,6 +171,12 @@ class HybridMediaPlayer private constructor(
       engine.preferredMaxResolution = value
     }
 
+  override var allowsExternalPlayback: Boolean
+    get() = engine.allowsExternalPlayback
+    set(value) {
+      engine.allowsExternalPlayback = value
+    }
+
   // Background
 
   override var staysActiveInBackground: Boolean

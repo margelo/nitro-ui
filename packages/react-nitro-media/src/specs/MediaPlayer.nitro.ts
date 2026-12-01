@@ -144,4 +144,10 @@ export declare class MediaPlayer extends HybridObject {
   preferredMaxBitrate: number
   /** Caps the video resolution of adaptive streams. Zero width and height, the default, mean no cap. */
   preferredMaxResolution: VideoSize
+
+  /**
+   * iOS only. Lets the player send video to an AirPlay device instead of mirroring the screen.
+   * Defaults to `true`. Read whether it is playing there from `state.isExternalPlaybackActive`.
+   */
+  allowsExternalPlayback: boolean
 }

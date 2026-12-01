@@ -21,6 +21,7 @@ export type {
 } from './specs/MediaSource'
 export type { ListenerSubscription } from './specs/ListenerSubscription'
 export { VideoView, type VideoViewProps, type VideoViewRef } from './VideoView'
+export { RoutePickerButton, type RoutePickerButtonProps } from './RoutePickerButton'
 export { useMediaPlayer, type MediaPlayerOptions, type MediaSourceInput } from './useMediaPlayer'
 export type { MediaPlayerSettings } from './playerSettings'
 export { useCurrentTime, usePlayerState } from './usePlayerState'

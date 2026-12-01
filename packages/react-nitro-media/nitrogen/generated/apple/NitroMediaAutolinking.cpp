@@ -12,6 +12,7 @@
 #include <NitroMedia/private/HybridMediaPlayerSpecSwift.hpp>
 #include <NitroMedia/private/HybridMediaPreloaderSpecSwift.hpp>
 #include <NitroMedia/private/HybridNativeVideoViewSpecSwift.hpp>
+#include <NitroMedia/private/HybridRoutePickerButtonSpecSwift.hpp>
 #include <NitroMedia/private/HybridVideoThumbnailsSpecSwift.hpp>
 
 namespace margelo::nitro::media {
@@ -23,6 +24,7 @@ namespace margelo::nitro::media {
     HybridClassRegistry::registerHybridClass("media.MediaPlayer", HybridMediaPlayerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("media.MediaPreloader", HybridMediaPreloaderSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("media.NativeVideoView", HybridNativeVideoViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("media.RoutePickerButton", HybridRoutePickerButtonSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("media.VideoThumbnails", HybridVideoThumbnailsSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::media

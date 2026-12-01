@@ -98,6 +98,7 @@ internal class PlaybackEngine : AutoCloseable {
       emptyArray(),
       null,
       emptyArray(),
+      false,
     )
   private var isPublishScheduled = false
   private val publish = Runnable { publishState() }
@@ -190,6 +191,7 @@ internal class PlaybackEngine : AutoCloseable {
         tracks.subtitles,
         tracks.selectedSubtitle,
         tracks.video,
+        false,
       )
 
   private val isPlaying: Boolean
@@ -265,6 +267,9 @@ internal class PlaybackEngine : AutoCloseable {
       field = value
       if (!value) NowPlaying.resign(this) else if (player.playWhenReady) NowPlaying.claim(this)
     }
+
+  /** AirPlay is iOS only. Android routes audio through the system output switcher. */
+  var allowsExternalPlayback = true
 
   /** In bits per second. `0` means no cap. */
   var preferredMaxBitrate = 0.0

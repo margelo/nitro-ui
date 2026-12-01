@@ -8,6 +8,7 @@ import {
   type PlayerState,
   type VideoContentFit,
   type VideoViewRef,
+  RoutePickerButton,
 } from 'react-nitro-media'
 import { ScrollView, ScrollViewContent } from 'react-nitro-renderer'
 import { Text } from '../Text'
@@ -150,6 +151,7 @@ export function PlaybackScreen() {
         <Row>
           <Button text="Picture in picture" onTap={() => videoView.current?.startPictureInPicture()} />
           <Button text="Full screen" onTap={() => videoView.current?.enterFullscreen()} />
+          <RoutePickerButton layout={{ width: 44, height: 44, marginTop: 8 }} />
         </Row>
         <Row>
           {rates.map((rate) => (
