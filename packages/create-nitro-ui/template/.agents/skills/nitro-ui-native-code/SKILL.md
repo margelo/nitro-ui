@@ -1,6 +1,6 @@
 ---
 name: nitro-ui-native-code
-description: Create or extend app-local native modules and native views when an app feature needs native functionality missing from the framework.
+description: Create or extend app-local iOS and Android Nitro modules and native views for app-specific functionality.
 ---
 
 Locate the installed CLI package from the app root:
