@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useMemo } from 'react'
 import { Linking, Platform } from 'nitro-ui-core'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
 import { createBottomTabNavigator, NavigationContainer } from 'nitro-ui-navigation'
@@ -24,7 +24,7 @@ function HomeScreen() {
 
 function ExploreScreen() {
   const colorScheme = useColorScheme()
-  const openDocs = useCallback(() => {
+  const openDocs = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
       Linking.openURL('https://nitro-ui.com').catch(console.error)
