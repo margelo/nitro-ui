@@ -10,7 +10,8 @@ import landscapeJpg from './assets/images/landscape.jpg'
 import portraitJpeg from './assets/images/portrait.jpeg'
 import { createWebImageLoader } from './createWebImageLoader'
 
-const remoteImage = createWebImageLoader('https://raw.githubusercontent.com/github/explore/main/topics/swift/swift.png')
+const swiftIconURL = 'https://raw.githubusercontent.com/github/explore/80688e429a7d4ef2fca1e82350fe8e3517d3494d/topics/swift/swift.png'
+const remoteImage = createWebImageLoader(swiftIconURL, swiftIconURL)
 
 const bundledImages = [
   { id: 'nitro-icon', title: 'SVG', description: 'Vector image', image: nitroIcon },

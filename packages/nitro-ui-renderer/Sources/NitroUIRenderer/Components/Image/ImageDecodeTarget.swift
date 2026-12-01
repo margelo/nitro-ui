@@ -2,7 +2,33 @@ internal import ImageIO
 internal import NitroModules
 internal import UIKit
 
-struct ImageDecodeTarget: Equatable {
+/// The traits that choose an image variant and its decoded pixels. Whole
+/// trait collections compare unequal across a navigation transition even
+/// when every public trait matches, which made each pop decode every image
+/// in the screen again.
+struct ImageDecodeTraits: Hashable {
+  let displayScale: CGFloat
+  let displayGamut: UIDisplayGamut
+  let userInterfaceStyle: UIUserInterfaceStyle
+  let userInterfaceIdiom: UIUserInterfaceIdiom
+  let layoutDirection: UITraitEnvironmentLayoutDirection
+  let accessibilityContrast: UIAccessibilityContrast
+  let horizontalSizeClass: UIUserInterfaceSizeClass
+  let verticalSizeClass: UIUserInterfaceSizeClass
+
+  init(_ traits: UITraitCollection) {
+    displayScale = traits.displayScale
+    displayGamut = traits.displayGamut
+    userInterfaceStyle = traits.userInterfaceStyle
+    userInterfaceIdiom = traits.userInterfaceIdiom
+    layoutDirection = traits.layoutDirection
+    accessibilityContrast = traits.accessibilityContrast
+    horizontalSizeClass = traits.horizontalSizeClass
+    verticalSizeClass = traits.verticalSizeClass
+  }
+}
+
+struct ImageDecodeTarget: Hashable {
   let width: CGFloat
   let height: CGFloat
   let contain: Bool

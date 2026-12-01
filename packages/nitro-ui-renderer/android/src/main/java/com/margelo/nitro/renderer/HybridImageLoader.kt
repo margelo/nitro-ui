@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.content.res.Configuration
 import android.os.Looper
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
@@ -17,6 +18,7 @@ class HybridImageLoader
 private constructor(
   private var load: Callback<() -> Promise<ImageSource>>?,
   private val allowCaching: Boolean,
+  private val cacheKey: String?,
 ) : HybridImageLoaderSpec(), AutoCloseable {
   private val handler = createMainHandler()
   private val requests = WeakHashMap<HybridImageViewSpec, Any>()
@@ -55,7 +57,10 @@ private constructor(
 
   private fun decoder(source: ImageSource): DecodeImage {
     return when (source) {
-      is ImageSource.First -> { _ -> source.value }
+      is ImageSource.First -> {
+        if (cacheKey != null) this.source = null
+        { _ -> source.value }
+      }
       is ImageSource.Second -> {
         // Capture JS-owned bytes on the runtime thread before dispatching the decode.
         val buffer = source.value.getBuffer(true)
@@ -75,7 +80,19 @@ private constructor(
 
   override fun loadImage(): Promise<HybridImageSpec> = loadImage(null)
 
+  private fun memoryKey(target: ImageDecodeTarget?): ImageMemoryKey? {
+    val key = cacheKey ?: return null
+    val resources = AndroidHost.context.resources
+    val configuration = Configuration(resources.configuration)
+    return ImageMemoryKey(key, target, configuration)
+  }
+
   private fun loadImage(target: ImageDecodeTarget?): Promise<HybridImageSpec> {
+    val key = memoryKey(target)
+    if (key != null) {
+      val image = ImageMemoryCache.image(key)
+      if (image != null) return Promise.resolved(image)
+    }
     if (allowCaching && cachedTarget == target) {
       val image = cached
       if (image != null) return Promise.resolved(image)
@@ -95,8 +112,9 @@ private constructor(
       loading = result
       result.then { image ->
         onMain {
+          if (key != null) ImageMemoryCache.insert(image, key)
           if (generation === token) {
-            cached = image
+            if (key == null) cached = image
             loading = null
           }
         }
@@ -122,6 +140,14 @@ private constructor(
       if (view.width <= 0 || view.height <= 0) return
       ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN)
     } else null
+    val key = memoryKey(size)
+    if (key != null) {
+      val image = ImageMemoryCache.image(key)
+      if (image != null) {
+        forView.setLoadedImage(image)
+        return
+      }
+    }
     val result = loadImage(size)
     result.then { image ->
       onMain {
@@ -168,7 +194,8 @@ private constructor(
       options: ImageLoaderOptions?,
     ): HybridImageLoader {
       val allowCaching = options?.allowCaching ?: true
-      return HybridImageLoader(load, allowCaching)
+      val cacheKey = if (allowCaching) options?.cacheKey else null
+      return HybridImageLoader(load, allowCaching, cacheKey)
     }
   }
 }

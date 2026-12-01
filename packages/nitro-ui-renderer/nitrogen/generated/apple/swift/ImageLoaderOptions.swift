@@ -11,21 +11,28 @@ internal import CxxStdlib
 @_expose(Cxx)
 public struct ImageLoaderOptions: Equatable, Hashable, Sendable {
   public let allowCaching: Bool?
+  public let cacheKey: String?
   public let decodeOnLoad: Bool?
 
-  public init(allowCaching: Bool?, decodeOnLoad: Bool?) {
+  public init(allowCaching: Bool?, cacheKey: String?, decodeOnLoad: Bool?) {
     self.allowCaching = allowCaching
+    self.cacheKey = cacheKey
     self.decodeOnLoad = decodeOnLoad
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ allowCaching: Bool?, _ decodeOnLoad: Bool?) -> Self {
-    return Self(allowCaching: allowCaching, decodeOnLoad: decodeOnLoad)
+  public static func init_cxx(_ allowCaching: Bool?, _ cacheKey: String?, _ decodeOnLoad: Bool?) -> Self {
+    return Self(allowCaching: allowCaching, cacheKey: cacheKey, decodeOnLoad: decodeOnLoad)
   }
 
   @_spi(NitroCxx)
   public borrowing func getAllowCaching_cxx() -> Bool? {
     return self.allowCaching
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getCacheKey_cxx() -> String? {
+    return self.cacheKey
   }
 
   @_spi(NitroCxx)

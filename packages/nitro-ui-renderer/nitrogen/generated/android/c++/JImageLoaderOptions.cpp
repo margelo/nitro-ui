@@ -10,6 +10,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/PropNameIDCache.hpp>
 #include <NitroModules/JSIHelpers.hpp>
 
@@ -17,12 +19,13 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::renderer::JImageLoaderOptions> JSIConverter<jni::local_ref<margelo::nitro::renderer::JImageLoaderOptions>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::renderer::JImageLoaderOptions::create(JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))), JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"))));
+    return margelo::nitro::renderer::JImageLoaderOptions::create(JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "cacheKey"))), JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::renderer::JImageLoaderOptions>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::renderer::JImageLoaderOptions> value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"), JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::toJSI(runtime, value->getAllowCaching()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "cacheKey"), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::toJSI(runtime, value->getCacheKey()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad"), JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::toJSI(runtime, value->getDecodeOnLoad()));
     return object;
   }
@@ -31,7 +34,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))) && JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad")));
+    return JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "allowCaching"))) && JSIConverter<jni::local_ref<JOptional<jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "cacheKey"))) && JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "decodeOnLoad")));
   }
 
 } // namespace margelo::nitro

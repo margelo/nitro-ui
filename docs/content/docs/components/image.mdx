@@ -48,3 +48,7 @@ The `image` prop accepts a native image or an `ImageLoader`. Passing a loader le
 When a cell is reused for a different photo, pass the photo's identity as `recyclingKey`. Changing the key clears the previous image while the next one loads. [List](/docs/components/list)
 
 To reveal the image through a shape or text, use [MaskedView](/docs/components/masked-view#reveal-an-image-through-text).
+
+## Share decoded images
+
+Pass `cacheKey` to `ImageLoader` when independent loaders supply the same image. A view can display a matching decoded image immediately, including when a recycled cell receives a new loader. The cache matches the view's pixel size and display configuration. Include the account, image variant, and content revision in the key when they affect the image. Setting `allowCaching: false` disables reuse even if a key is supplied.

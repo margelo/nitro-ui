@@ -13,6 +13,8 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -22,14 +24,19 @@ namespace margelo::nitro::renderer {
   struct JImageLoaderOptions final : public jni::JavaClass<JImageLoaderOptions> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/ImageLoaderOptions;";
 
-    static jni::local_ref<JImageLoaderOptions> create(jni::alias_ref<JOptional<jni::JBoolean>> allowCaching, jni::alias_ref<JOptional<jni::JBoolean>> decodeOnLoad) {
+    static jni::local_ref<JImageLoaderOptions> create(jni::alias_ref<JOptional<jni::JBoolean>> allowCaching, jni::alias_ref<JOptional<jni::JString>> cacheKey, jni::alias_ref<JOptional<jni::JBoolean>> decodeOnLoad) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JImageLoaderOptions(jni::alias_ref<JOptional<jni::JBoolean>>, jni::alias_ref<JOptional<jni::JBoolean>>)>("fromCpp");
-      return create(clazz, allowCaching, decodeOnLoad);
+      static const auto create = clazz->getStaticMethod<JImageLoaderOptions(jni::alias_ref<JOptional<jni::JBoolean>>, jni::alias_ref<JOptional<jni::JString>>, jni::alias_ref<JOptional<jni::JBoolean>>)>("fromCpp");
+      return create(clazz, allowCaching, cacheKey, decodeOnLoad);
     }
 
     jni::local_ref<JOptional<jni::JBoolean>> getAllowCaching() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JBoolean>>("allowCaching");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JString>> getCacheKey() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JString>>("cacheKey");
       return getFieldValue(field);
     }
 

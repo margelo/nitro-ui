@@ -19,6 +19,12 @@ export interface ImageLoaderOptions {
    */
   allowCaching?: boolean
   /**
+   * Share decoded images across loaders that supply the same content. Include the
+   * account and content revision when either can change the bytes. Ignored when
+   * allowCaching is false.
+   */
+  cacheKey?: string
+  /**
    * On iOS, decode bitmap images for display before returning them. This moves
    * decompression off the main thread so it doesn't delay a scrolling frame.
    * The loader caches only the selected representation when caching is enabled.
