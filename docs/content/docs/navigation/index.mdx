@@ -8,7 +8,7 @@ description: Give each screen a route and present it on a native stack.
 Start with a route map. A route with no parameters has the value `undefined`. For a detail screen, describe the data it needs when opened.
 
 ```tsx title="src/App.tsx"
-import { useCallback } from 'react'
+import { useMemo } from 'react'
 import {
   createStackNavigator, NavigationContainer, useNavigation,
   type StackNavigationProp,
@@ -24,12 +24,12 @@ const Stack = createStackNavigator<Routes>()
 
 function Notebook() {
   const navigation = useNavigation<StackNavigationProp<Routes>>()
-  const attachTap = useCallback(() => {
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => navigation.push('Note', { title: 'River walk' })
-    return [tap]
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => navigation.push('Note', { title: 'River walk' })
+    return recognizer
   }, [navigation])
-  return <Text layout={{ padding: 20 }} gestureRecognizers={attachTap}>Open River walk</Text>
+  return <Text layout={{ padding: 20 }} gestureRecognizers={[tap]}>Open River walk</Text>
 }
 
 function Note({ route }: { route: { params: Routes['Note'] } }) {

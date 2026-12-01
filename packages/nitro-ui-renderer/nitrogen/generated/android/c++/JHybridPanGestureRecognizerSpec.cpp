@@ -8,14 +8,14 @@
 #include <NitroUIRenderer/private/JHybridPanGestureRecognizerSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JPoint.hpp>
-#include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -92,13 +92,13 @@ namespace margelo::nitro::renderer {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* minimumNumberOfTouches */)>("setMinimumNumberOfTouches");
     __method(_javaPart, CxxPart::getClass(), minimumNumberOfTouches);
   }
-  jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>> JHybridPanGestureRecognizerSpec::getOnPan() {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>>()>("getOnPan");
+  jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> JHybridPanGestureRecognizerSpec::getOnPan() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>()>("getOnPan");
     auto __result = __method(_javaPart, CxxPart::getClass());
     return __result;
   }
-  void JHybridPanGestureRecognizerSpec::setOnPan(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>>& onPan) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>> /* onPan */)>("setOnPan");
+  void JHybridPanGestureRecognizerSpec::setOnPan(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>& onPan) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> /* onPan */)>("setOnPan");
     __method(_javaPart, CxxPart::getClass(), onPan);
   }
 

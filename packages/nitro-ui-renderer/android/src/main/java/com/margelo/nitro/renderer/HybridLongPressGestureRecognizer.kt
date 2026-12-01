@@ -1,11 +1,11 @@
 package com.margelo.nitro.renderer
 
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.core.createMainHandler
+import java.lang.ref.WeakReference
 import kotlin.math.hypot
 
 class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(), AndroidGesture {
@@ -13,7 +13,7 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   override var allowableMovement = 10.0
   override var numberOfTapsRequired = 0.0
   override var numberOfTouchesRequired = 1.0
-  override var onLongPress: Callback<(HybridLongPressGestureRecognizerSpec) -> Unit>? = null
+  override var onLongPress: Callback<(HybridLongPressGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
     private set
@@ -26,19 +26,22 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   private var y = 0f
   private var taps = 0
   private var lastUp = 0L
+  private var pendingView: WeakReference<HybridViewSpec>? = null
   private val begin = Runnable {
+    val view = pendingView?.get() ?: return@Runnable
+    pendingView = null
     if (state == GestureRecognizerState.POSSIBLE && numberOfTouches == numberOfTouchesRequired)
-      emit(GestureRecognizerState.BEGAN)
+      emit(GestureRecognizerState.BEGAN, view)
   }
 
-  private fun emit(next: GestureRecognizerState) {
+  private fun emit(next: GestureRecognizerState, view: HybridViewSpec) {
     state = next
-    onLongPress?.callOnUI(this)
+    onLongPress?.callOnUI(this, view)
   }
 
-  override fun onTouch(view: View, event: MotionEvent) {
+  override fun onTouch(host: ViewState, event: MotionEvent) {
     if (!isEnabled) {
-      cancel()
+      cancel(host.owner)
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
@@ -54,20 +57,24 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
             "minimumPressDuration must be finite and nonnegative."
           }
           val delay = (minimumPressDuration * 1000).toLong()
-          if (delay == 0L && numberOfTouches == numberOfTouchesRequired) begin.run()
-          else handler.postDelayed(begin, delay)
+          if (delay == 0L && numberOfTouches == numberOfTouchesRequired) {
+            emit(GestureRecognizerState.BEGAN, host.owner)
+          } else {
+            pendingView = WeakReference(host.owner)
+            handler.postDelayed(begin, delay)
+          }
         }
       }
       MotionEvent.ACTION_MOVE -> {
-        val movement = hypot(event.x - x, event.y - y) / view.resources.displayMetrics.density
-        if (movement > allowableMovement) cancel()
+        val movement = hypot(event.x - x, event.y - y) / host.view.resources.displayMetrics.density
+        if (movement > allowableMovement) cancel(host.owner)
         else if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
-          emit(GestureRecognizerState.CHANGED)
+          emit(GestureRecognizerState.CHANGED, host.owner)
       }
       MotionEvent.ACTION_UP -> {
-        handler.removeCallbacks(begin)
+        cancelPendingBegin()
         if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED) {
-          emit(GestureRecognizerState.ENDED)
+          emit(GestureRecognizerState.ENDED, host.owner)
           taps = 0
         } else {
           taps++
@@ -76,29 +83,33 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
         }
         numberOfTouches = 0.0
       }
-      MotionEvent.ACTION_POINTER_UP -> cancel()
-      MotionEvent.ACTION_CANCEL -> cancel()
+      MotionEvent.ACTION_POINTER_UP, MotionEvent.ACTION_CANCEL -> cancel(host.owner)
     }
   }
 
-  override fun onClick(): Boolean {
+  override fun onClick(view: HybridViewSpec): Boolean {
     if (minimumPressDuration != 0.0) return false
-    return onLongClick()
+    return onLongClick(view)
   }
 
-  override fun onLongClick(): Boolean {
+  override fun onLongClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 0.0 || numberOfTouchesRequired != 1.0) return false
-    emit(GestureRecognizerState.BEGAN)
-    emit(GestureRecognizerState.ENDED)
+    emit(GestureRecognizerState.BEGAN, view)
+    emit(GestureRecognizerState.ENDED, view)
     return true
   }
 
-  override fun cancel() {
-    handler.removeCallbacks(begin)
+  override fun cancel(view: HybridViewSpec) {
+    cancelPendingBegin()
     if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
-      emit(GestureRecognizerState.CANCELLED)
+      emit(GestureRecognizerState.CANCELLED, view)
     else state = GestureRecognizerState.FAILED
     numberOfTouches = 0.0
+  }
+
+  private fun cancelPendingBegin() {
+    pendingView = null
+    handler.removeCallbacks(begin)
   }
 
   companion object : HybridLongPressGestureRecognizerSpec.Companion {

@@ -4,17 +4,18 @@ import android.view.MotionEvent
 import android.view.View
 
 interface AndroidGesture {
-  fun onTouch(view: View, event: MotionEvent)
+  fun onTouch(host: ViewState, event: MotionEvent)
 
-  fun cancel()
+  fun cancel(view: HybridViewSpec)
 
-  fun onClick(): Boolean = false
+  fun onClick(view: HybridViewSpec): Boolean = false
 
-  fun onLongClick(): Boolean = false
+  fun onLongClick(view: HybridViewSpec): Boolean = false
 }
 
-class GestureDispatcher(private val view: View, recognizers: Array<HybridGestureRecognizerSpec>) :
+class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGestureRecognizerSpec>) :
   View.OnTouchListener, View.OnAttachStateChangeListener {
+  private val view = host.view
   private val handlers: List<AndroidGesture> =
     recognizers.map { recognizer ->
       require(recognizer is AndroidGesture) { "Unsupported Android gesture recognizer." }
@@ -29,12 +30,12 @@ class GestureDispatcher(private val view: View, recognizers: Array<HybridGesture
         it is HybridTapGestureRecognizer ||
           it is HybridLongPressGestureRecognizer && it.minimumPressDuration == 0.0
       }
-    if (clickable) view.setOnClickListener { for (handler in handlers) handler.onClick() }
+    if (clickable) view.setOnClickListener { for (handler in handlers) handler.onClick(host.owner) }
     val longClickable = handlers.any { it is HybridLongPressGestureRecognizer }
     if (longClickable)
       view.setOnLongClickListener {
         var handled = false
-        for (handler in handlers) handled = handler.onLongClick() || handled
+        for (handler in handlers) handled = handler.onLongClick(host.owner) || handled
         handled
       }
     view.addOnAttachStateChangeListener(this)
@@ -42,18 +43,18 @@ class GestureDispatcher(private val view: View, recognizers: Array<HybridGesture
 
   override fun onTouch(v: View, event: MotionEvent): Boolean {
     if (!v.isEnabled) return false
-    for (handler in handlers) handler.onTouch(v, event)
+    for (handler in handlers) handler.onTouch(host, event)
     return true
   }
 
   override fun onViewAttachedToWindow(v: View) {}
 
   override fun onViewDetachedFromWindow(v: View) {
-    for (handler in handlers) handler.cancel()
+    for (handler in handlers) handler.cancel(host.owner)
   }
 
   fun detach() {
-    for (handler in handlers) handler.cancel()
+    for (handler in handlers) handler.cancel(host.owner)
     if (view is GestureHost) view.observeTouch = null else view.setOnTouchListener(null)
     view.setOnClickListener(null)
     view.setOnLongClickListener(null)

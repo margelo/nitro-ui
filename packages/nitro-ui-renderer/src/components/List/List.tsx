@@ -97,6 +97,8 @@ export function List<Types>(props: ListProps<Types>) {
 }
 
 function ListInstance<Types>(props: ListProps<Types>) {
+  // The React Compiler skips this component, because it changes the slots Map in place.
+  'use no memo'
   const { dataSource, renderers, anchorItem, horizontal = false, layout, ...viewProps } = props
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {

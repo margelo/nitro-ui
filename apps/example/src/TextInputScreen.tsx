@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
 import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
@@ -15,20 +15,56 @@ export function TextInputScreen() {
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
   const messageRef = useRef<TextInputRef>(null)
-
-  async function dismissKeyboard(options?: KeyboardDismissOptions) {
-    const wasMessageFocused = messageRef.current?.isFocused === true
-    try {
-      await Keyboard.dismiss(options)
-      if (wasMessageFocused) {
-        setStatus(messageRef.current?.isFocused ? 'Keyboard hidden, message focused' : 'Keyboard hidden, message blurred')
-      } else {
-        setStatus('Keyboard hidden')
+  const focusGesture = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => {
+      const input = messageRef.current
+      if (input !== null) {
+        const focused = input.focus()
+        setStatus(focused ? 'Message focused' : 'Focus unavailable')
       }
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Keyboard dismissal failed')
     }
-  }
+    return gesture
+  }, [])
+  const blurGesture = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => {
+      const input = messageRef.current
+      if (input !== null) {
+        const blurred = input.blur()
+        setStatus(blurred ? 'Message blurred' : 'Blur unavailable')
+      }
+    }
+    return gesture
+  }, [])
+
+  const { dismissGesture, keepFocusGesture, dismissWithoutAnimationGesture } = useMemo(() => {
+    async function dismissKeyboard(options?: KeyboardDismissOptions) {
+      const wasMessageFocused = messageRef.current?.isFocused === true
+      try {
+        await Keyboard.dismiss(options)
+        if (wasMessageFocused) {
+          setStatus(messageRef.current?.isFocused ? 'Keyboard hidden, message focused' : 'Keyboard hidden, message blurred')
+        } else {
+          setStatus('Keyboard hidden')
+        }
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : 'Keyboard dismissal failed')
+      }
+    }
+
+    function createDismissGesture(options?: KeyboardDismissOptions) {
+      const gesture = new TapGestureRecognizer()
+      gesture.onTap = () => { void dismissKeyboard(options) }
+      return gesture
+    }
+
+    return {
+      dismissGesture: createDismissGesture(),
+      keepFocusGesture: createDismissGesture({ keepFocus: true }),
+      dismissWithoutAnimationGesture: createDismissGesture({ animated: false }),
+    }
+  }, [])
 
   const changed = message !== initialMessage
   useLayoutEffect(() => {
@@ -57,57 +93,25 @@ export function TextInputScreen() {
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
             <Text
               layout={{ padding: 10, marginRight: 12 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => {
-                  const input = messageRef.current
-                  if (input !== null) {
-                    const focused = input.focus()
-                    setStatus(focused ? 'Message focused' : 'Focus unavailable')
-                  }
-                }
-                return [gesture]
-              }}
+              gestureRecognizers={[focusGesture]}
             >Focus message</Text>
             <Text
               layout={{ padding: 10 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => {
-                  const input = messageRef.current
-                  if (input !== null) {
-                    const blurred = input.blur()
-                    setStatus(blurred ? 'Message blurred' : 'Blur unavailable')
-                  }
-                }
-                return [gesture]
-              }}
+              gestureRecognizers={[blurGesture]}
             >Blur message</Text>
           </View>
           <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 }}>
             <Text
               layout={{ padding: 10, marginRight: 12 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => { void dismissKeyboard() }
-                return [gesture]
-              }}
+              gestureRecognizers={[dismissGesture]}
             >Dismiss keyboard</Text>
             <Text
               layout={{ padding: 10, marginRight: 12 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => { void dismissKeyboard({ keepFocus: true }) }
-                return [gesture]
-              }}
+              gestureRecognizers={[keepFocusGesture]}
             >Hide and keep focus</Text>
             <Text
               layout={{ padding: 10 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => { void dismissKeyboard({ animated: false }) }
-                return [gesture]
-              }}
+              gestureRecognizers={[dismissWithoutAnimationGesture]}
             >Hide without animation</Text>
           </View>
           <Text>{status}</Text>

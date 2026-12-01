@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { inlinePlatform, nativeAssets, SourceMaps, type BundlePlatform, type DevServerAssets } from 'nitro-ui-bundler/internal'
+import { inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -77,6 +77,8 @@ export type HarnessServerOptions = {
   entry: string
   platform: BundlePlatform
   files: TestFile[]
+  /** Runs the React Compiler on the test files, as the app's own build does. */
+  reactCompiler: boolean
   /** Defaults to a free port. */
   port?: number
 }
@@ -115,7 +117,10 @@ function entryPlugin(files: TestFile[]): Plugin {
 async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps, assets: DevServerAssets) {
   const output = await build({
     input: entryId,
-    plugins: [entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets })],
+    plugins: [
+      ...(options.reactCompiler ? [reactCompiler()] : []),
+      entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets }),
+    ],
     platform: 'neutral',
     resolve: { mainFields: ['module', 'main'] },
     transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },

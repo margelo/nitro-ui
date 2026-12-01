@@ -7,38 +7,39 @@ Call `animate(duration, curve, changes)` on the native view and call `startAnima
 
 ## Animate a press
 
-The `gestureRecognizers` factory receives the native view. Call `animate` on it to describe a change to an animatable property. Start the returned animator to let the platform interpolate between values. This card shrinks while pressed and returns to its original scale on release or cancellation.
+The press callback receives the native view as its second argument. Call `view.animate()` and start the returned animator to interpolate between values. This card shrinks while pressed and returns to its original scale on release or cancellation.
 
 ```tsx
+import { useMemo } from 'react'
 import {
   AnimationCurve, GestureRecognizerState, LongPressGestureRecognizer,
-  Text, View, type ViewSpec,
+  Text, View,
 } from 'nitro-ui-renderer'
 
-function attachPress(view: ViewSpec) {
-  const press = new LongPressGestureRecognizer()
-  press.minimumPressDuration = 0
-  press.onLongPress = ({ state }) => {
-    let scale: number
-    if (state === GestureRecognizerState.Began) {
-      scale = 0.96
-    } else if (state === GestureRecognizerState.Ended || state === GestureRecognizerState.Cancelled) {
-      scale = 1
-    } else {
-      return
-    }
-
-    const animator = view.animate(0.15, AnimationCurve.Linear, () => {
-      view.setScale(scale, scale, scale)
-    })
-    animator.startAnimation()
-  }
-  return [press]
-}
-
 export function PressableCard() {
+  const press = useMemo(() => {
+    const recognizer = new LongPressGestureRecognizer()
+    recognizer.minimumPressDuration = 0
+    recognizer.onLongPress = ({ state }, view) => {
+      let scale: number
+      if (state === GestureRecognizerState.Began) {
+        scale = 0.96
+      } else if (state === GestureRecognizerState.Ended || state === GestureRecognizerState.Cancelled) {
+        scale = 1
+      } else {
+        return
+      }
+
+      const animator = view.animate(0.15, AnimationCurve.Linear, () => {
+        view.setScale(scale, scale, scale)
+      })
+      animator.startAnimation()
+    }
+    return recognizer
+  }, [])
+
   return (
-    <View layout={{ padding: 16 }} style={{ background: 0xe4efdcff }} gestureRecognizers={attachPress}>
+    <View layout={{ padding: 16 }} style={{ background: 0xe4efdcff }} gestureRecognizers={[press]}>
       <Text>Hold to preview</Text>
     </View>
   )

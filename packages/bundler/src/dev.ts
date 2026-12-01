@@ -6,6 +6,7 @@ import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
+import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
@@ -20,14 +21,16 @@ type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Upd
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' } },
+  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' } },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
-if (entry === undefined || iosProject === undefined || iosScheme === undefined) {
+const reactCompilerSetting = values['react-compiler']
+if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
+const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
@@ -61,7 +64,8 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
+    // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
+    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

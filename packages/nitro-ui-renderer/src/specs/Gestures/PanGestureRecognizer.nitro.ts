@@ -33,5 +33,6 @@ export declare class PanGestureRecognizer extends GestureRecognizer {
      */
     velocity(inParent: View): Point;
 
-    onPan?: (recognizer: PanGestureRecognizer) => void
+    /** Called as the pan changes state, with the view the recognizer is attached to. */
+    onPan?: (recognizer: PanGestureRecognizer, view: View) => void
 }

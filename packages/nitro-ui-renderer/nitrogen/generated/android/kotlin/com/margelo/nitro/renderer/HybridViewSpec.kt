@@ -132,6 +132,10 @@ abstract class HybridViewSpec: HybridObject() {
 
   @DoNotStrip
   @Keep
+  abstract fun getFrameInWindow(): Frame
+
+  @DoNotStrip
+  @Keep
   abstract fun setFrame(frame: Frame): Unit
 
   @DoNotStrip

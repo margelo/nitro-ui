@@ -169,12 +169,12 @@ public final class HybridLongPressGestureRecognizerSpec_cxx: HybridGestureRecogn
     __implementation.numberOfTouchesRequired = numberOfTouchesRequired
   }
 
-  public final func getOnLongPress() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx)? {
+  public final func getOnLongPress() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)? {
     let value = __implementation.onLongPress
     return value.map { $0.toCpp() }
   }
 
-  public final func setOnLongPress(onLongPress: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx)?) -> Void {
+  public final func setOnLongPress(onLongPress: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)?) -> Void {
     __implementation.onLongPress = onLongPress.map { $0 }
   }
 

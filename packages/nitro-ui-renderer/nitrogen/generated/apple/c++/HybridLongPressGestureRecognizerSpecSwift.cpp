@@ -50,11 +50,11 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
-  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress() {
+  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress() {
     return _swiftPart.getOnLongPress();
   }
 
-  void HybridLongPressGestureRecognizerSpecSwift::setOnLongPress(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>>& onLongPress) {
+  void HybridLongPressGestureRecognizerSpecSwift::setOnLongPress(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& onLongPress) {
     return _swiftPart.setOnLongPress(onLongPress);
   }
 

@@ -11,7 +11,7 @@ import kotlin.math.hypot
 class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGesture {
   override var maximumNumberOfTouches = Double.MAX_VALUE
   override var minimumNumberOfTouches = 1.0
-  override var onPan: Callback<(HybridPanGestureRecognizerSpec) -> Unit>? = null
+  override var onPan: Callback<(HybridPanGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
     private set
@@ -27,9 +27,9 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
   private var vx = 0.0
   private var vy = 0.0
 
-  private fun emit(next: GestureRecognizerState) {
+  private fun emit(next: GestureRecognizerState, view: HybridViewSpec) {
     state = next
-    onPan?.callOnUI(this)
+    onPan?.callOnUI(this, view)
   }
 
   override fun translation(inParent: HybridViewSpec) = mapVector(inParent, dx, dy)
@@ -51,9 +51,9 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
     return Point(x / scaleX, y / scaleY)
   }
 
-  override fun onTouch(view: View, event: MotionEvent) {
+  override fun onTouch(host: ViewState, event: MotionEvent) {
     if (!isEnabled) {
-      cancel()
+      cancel(host.owner)
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
@@ -69,6 +69,7 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         state = GestureRecognizerState.POSSIBLE
       }
       MotionEvent.ACTION_MOVE -> {
+        val view = host.view
         val density = view.resources.displayMetrics.density
         dx = (event.rawX - startX) / density.toDouble()
         dy = (event.rawY - startY) / density.toDouble()
@@ -77,31 +78,31 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         vx = (tracker?.xVelocity ?: 0f) / density.toDouble()
         vy = (tracker?.yVelocity ?: 0f) / density.toDouble()
         if (numberOfTouches < minimumNumberOfTouches || numberOfTouches > maximumNumberOfTouches) {
-          cancel()
+          cancel(host.owner)
           return
         }
         val slop = ViewConfiguration.get(view.context).scaledTouchSlop / density
         if (state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop) {
           view.parent?.requestDisallowInterceptTouchEvent(true)
-          emit(GestureRecognizerState.BEGAN)
+          emit(GestureRecognizerState.BEGAN, host.owner)
         } else if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
-          emit(GestureRecognizerState.CHANGED)
+          emit(GestureRecognizerState.CHANGED, host.owner)
       }
       MotionEvent.ACTION_UP -> {
         if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
-          emit(GestureRecognizerState.ENDED)
+          emit(GestureRecognizerState.ENDED, host.owner)
         else state = GestureRecognizerState.FAILED
         tracker?.recycle()
         tracker = null
         numberOfTouches = 0.0
       }
-      MotionEvent.ACTION_CANCEL -> cancel()
+      MotionEvent.ACTION_CANCEL -> cancel(host.owner)
     }
   }
 
-  override fun cancel() {
+  override fun cancel(view: HybridViewSpec) {
     if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
-      emit(GestureRecognizerState.CANCELLED)
+      emit(GestureRecognizerState.CANCELLED, view)
     else state = GestureRecognizerState.FAILED
     tracker?.recycle()
     tracker = null

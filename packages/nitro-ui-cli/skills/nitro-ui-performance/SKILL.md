@@ -1,7 +1,9 @@
 ---
 name: nitro-ui-performance
-description: Use when building NitroUI lists, loading remote images, or diagnosing iOS scrolling hitches, slow row binding, and offscreen rendering in Instruments.
+description: Apply NitroUI performance best practices when building or reviewing app features, and profile slow interactions on device.
 ---
+
+If implementing a feature would require a costly workaround because a NitroUI prop or API appears to be missing, follow [nitro-ui-missing-api](../nitro-ui-missing-api/SKILL.md).
 
 ## Request remote images at display size
 

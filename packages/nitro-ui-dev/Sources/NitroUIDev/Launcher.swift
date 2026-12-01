@@ -7,10 +7,12 @@ final class Launcher: NSObject {
   static let shared = Launcher()
   private static let lastServerURLKey = "NitroUIDev.lastServerURL"
   private static let lastServerNameKey = "NitroUIDev.lastServerName"
+  private static let launchArguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
   /// A server passed at launch, as in `simctl launch <device> <bundle> -NitroUIDevServerURL <url>`.
-  /// Test tools use it to open their own server without the list. Only launch arguments set it.
-  static let launchServerURL = UserDefaults.standard
-    .volatileDomain(forName: UserDefaults.argumentDomain)["NitroUIDevServerURL"] as? String
+  /// It opens without the list, and the launcher remembers it like a tapped one. Only launch arguments set it.
+  static let launchServerURL = launchArguments["NitroUIDevServerURL"] as? String
+  /// The launch server, when `-NitroUITestRun YES` marks it as a test run's. The launcher saves nothing about it.
+  static let testServerURL = launchArguments["NitroUITestRun"] as? String == "YES" ? launchServerURL : nil
 
   private var window: UIWindow?
   private var onOpen: ((String, Bool) -> Void)?
@@ -37,6 +39,7 @@ final class Launcher: NSObject {
       return
     }
     if restoreLastServer, let url = Self.launchServerURL {
+      if Self.testServerURL == nil { remember(url, name: nil) }
       attemptedURL = url
       onOpen(url, false)
       return
@@ -74,9 +77,13 @@ final class Launcher: NSObject {
 
   private func select(_ url: String, name: String?, useSavedBundle: Bool) {
     attemptedURL = url
+    remember(url, name: name)
+    onOpen?(url, useSavedBundle)
+  }
+
+  private func remember(_ url: String, name: String?) {
     UserDefaults.standard.set(url, forKey: Self.lastServerURLKey)
     UserDefaults.standard.set(name, forKey: Self.lastServerNameKey)
-    onOpen?(url, useSavedBundle)
   }
 
   func markAppLoaded() {
