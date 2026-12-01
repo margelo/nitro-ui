@@ -142,6 +142,8 @@ final class HybridListView: HybridListViewSpec {
     guard isApplyScheduled == false else { return }
     isApplyScheduled = true
     do {
+      // UIKit can ask React to render cells synchronously. A microtask lets the current React
+      // commit finish first, so Core Animation can still include the rows in the same frame.
       try queueMicrotask.callSync(applyUpdates)
     } catch {
       isApplyScheduled = false
