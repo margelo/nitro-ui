@@ -5,7 +5,7 @@
       "activityInitializer": "com.margelo.nitro.storage.StorageModule"
     }
   },
-  "version": "0.0.1-alpha.17",
+  "version": "0.0.1-alpha.18",
   "dependencies": {
     "nitro-core": "catalog:"
   },
