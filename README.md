@@ -88,7 +88,7 @@ bun run release --version <version>
 
 The command updates the package versions and lockfile, then creates `.release/*.tgz` with native sources, materialized headers and exact dependency versions, including the host compiler packages. Test the archives in a separate app and land the version bump on `main`.
 
-The GitHub release groups Conventional Commits since the previous release tag by change type, with a bold area label for each commit scope. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
+The GitHub release groups Conventional Commits since the previous release tag by change type, with a bold area label for each commit scope. It omits `chore` commits. Commits marked with `!` or a `BREAKING CHANGE:` footer appear under breaking changes. For release-specific upgrade instructions, include `scripts/release-notes/<version>.md` in the version bump. Fetch the tags to preview the notes locally.
 
 ```sh
 git fetch origin --tags

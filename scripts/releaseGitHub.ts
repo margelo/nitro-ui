@@ -40,8 +40,7 @@ export async function releaseNotes(version: string) {
     const header = /^(\w+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject)
     if (header === null) continue
     const [, type, scope, breaking, description] = header
-    if (type === undefined || description === undefined) continue
-    if (type === 'chore' && scope === 'release' && /^prepare \d+\.\d+\.\d+(?:-alpha\.\d+)?(?: \(#\d+\))?$/.test(description)) continue
+    if (type === undefined || type === 'chore' || description === undefined) continue
     const footer = /^BREAKING[ -]CHANGE: ([\s\S]*?)(?=^(?:[\w-]+|BREAKING CHANGE)(?:: | #)|(?![\s\S]))/m.exec(body)
     const detail = footer?.[1]?.trim()
     const section = breaking !== undefined || footer !== null ? 'Breaking changes' : types.get(type) ?? 'Other changes'
