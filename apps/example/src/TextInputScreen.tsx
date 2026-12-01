@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
 import { ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
@@ -15,6 +15,28 @@ export function TextInputScreen() {
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
   const messageRef = useRef<TextInputRef>(null)
+  const focusGesture = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => {
+      const input = messageRef.current
+      if (input !== null) {
+        const focused = input.focus()
+        setStatus(focused ? 'Message focused' : 'Focus unavailable')
+      }
+    }
+    return gesture
+  }, [])
+  const blurGesture = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => {
+      const input = messageRef.current
+      if (input !== null) {
+        const blurred = input.blur()
+        setStatus(blurred ? 'Message blurred' : 'Blur unavailable')
+      }
+    }
+    return gesture
+  }, [])
 
   const changed = message !== initialMessage
   useLayoutEffect(() => {
@@ -43,31 +65,11 @@ export function TextInputScreen() {
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
             <Text
               layout={{ padding: 10, marginRight: 12 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => {
-                  const input = messageRef.current
-                  if (input !== null) {
-                    const focused = input.focus()
-                    setStatus(focused ? 'Message focused' : 'Focus unavailable')
-                  }
-                }
-                return [gesture]
-              }}
+              gestureRecognizers={[focusGesture]}
             >Focus message</Text>
             <Text
               layout={{ padding: 10 }}
-              gestureRecognizers={() => {
-                const gesture = new TapGestureRecognizer()
-                gesture.onTap = () => {
-                  const input = messageRef.current
-                  if (input !== null) {
-                    const blurred = input.blur()
-                    setStatus(blurred ? 'Message blurred' : 'Blur unavailable')
-                  }
-                }
-                return [gesture]
-              }}
+              gestureRecognizers={[blurGesture]}
             >Dismiss keyboard</Text>
           </View>
           <Text>{status}</Text>

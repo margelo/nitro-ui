@@ -10,8 +10,8 @@ internal import UIKit
 
 final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UITapGestureRecognizer = UITapGestureRecognizer()
-  weak var owner: (any View)?
-  var onTap: any Callback<any HybridTapGestureRecognizerSpec, Void>?
+  weak var owner: (any HybridViewSpec)?
+  var onTap: any Callback<(any HybridTapGestureRecognizerSpec, any HybridViewSpec), Void>?
   
   override init() throws {
     try super.init()
@@ -43,6 +43,7 @@ final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridG
   }
   
   @objc private func handleTap(_ recognizer: UITapGestureRecognizer) throws {
-    try self.onTap?.callSync(self)
+    guard let owner else { return }
+    try onTap?.callSync((self, owner))
   }
 }
