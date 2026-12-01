@@ -250,7 +250,8 @@ class ViewState(
   override fun getFrameInWindow(): Frame {
     // Each view's matrix holds its translation, scale and rotation. Its position and the parent's scroll offset
     // place it in the parent, up to the root view, whose position is the window's origin.
-    val matrix = Matrix()
+    val matrix = windowMatrix
+    matrix.reset()
     var current: View = view
     while (true) {
       matrix.postConcat(current.matrix)
@@ -259,7 +260,8 @@ class ViewState(
       matrix.postTranslate(-parent.scrollX.toFloat(), -parent.scrollY.toFloat())
       current = parent
     }
-    val rect = RectF(0f, 0f, view.width.toFloat(), view.height.toFloat())
+    val rect = windowRect
+    rect.set(0f, 0f, view.width.toFloat(), view.height.toFloat())
     matrix.mapRect(rect)
     val scale = density.toDouble()
     return Frame(rect.left / scale, rect.top / scale, rect.width() / scale, rect.height() / scale)
@@ -394,6 +396,9 @@ class ViewState(
 
   companion object {
     private val squareCorners = FloatArray(8)
+    // Scratch space for getFrameInWindow. Views are only measured on the main thread, one at a time.
+    private val windowMatrix = Matrix()
+    private val windowRect = RectF()
 
     fun of(view: HybridViewSpec): ViewState =
       when (view) {
