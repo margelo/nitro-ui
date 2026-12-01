@@ -129,24 +129,15 @@ public final class HybridKeyboardSpec_cxx {
 
   // Methods
 
-  public final func dismiss(options: KeyboardDismissOptions?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+  // Static methods
+
+  public class func dismiss(options: KeyboardDismissOptions?, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
-      let value = try __implementation.dismiss(options: options)
+      let value = try HybridKeyboard.dismiss(options: options)
       __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())
-    }
-  }
-
-  // Constructor
-
-  public class func constructor() -> bridge.Result_void_ {
-    do {
-      let value = try HybridKeyboard()
-      return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
-    } catch {
-      return bridge.Result_void_.withError(error.toCpp())
     }
   }
 }

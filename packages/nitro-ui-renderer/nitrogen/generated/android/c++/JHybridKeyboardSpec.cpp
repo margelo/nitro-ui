@@ -11,23 +11,20 @@
 #include <NitroUIRenderer/private/JKeyboardDismissOptions.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
-#include <memory>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
 
 namespace margelo::nitro::renderer {
 
   JHybridKeyboardSpec::~JHybridKeyboardSpec() = default;
 
-  std::shared_ptr<JHybridKeyboardSpec> JHybridKeyboardSpec::constructor() {
-    static const auto __method = JHybridKeyboardSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridKeyboardSpecJavaPart>()>("constructor_cxx");
-    auto __result = __method(JHybridKeyboardSpec::JavaPart::javaClassStatic());
-    return JNIConverter<std::shared_ptr<JHybridKeyboardSpec>, jni::local_ref<JHybridKeyboardSpecJavaPart>>::fromJNI(__result);
+  jni::local_ref<JTypedPromise<void>> JHybridKeyboardSpec::dismiss(const jni::local_ref<JOptional<JKeyboardDismissOptions>>& options) {
+    static const auto __method = JHybridKeyboardSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JOptional<JKeyboardDismissOptions>> /* options */)>("dismiss_cxx");
+    auto __result = __method(JHybridKeyboardSpec::JavaPart::javaClassStatic(), options);
+    return __result;
   }
 
   const std::shared_ptr<const HybridClass>& JHybridKeyboardSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("dismiss", &JHybridKeyboardSpec::dismiss);
-      clazz.registerHybridConstructor(&JHybridKeyboardSpec::constructor);
+      clazz.registerStaticHybridMethod("dismiss", &JHybridKeyboardSpec::dismiss);
     });
     return hybridClass;
   }
@@ -69,10 +66,6 @@ namespace margelo::nitro::renderer {
 
 
   // Methods
-  jni::local_ref<JTypedPromise<void>> JHybridKeyboardSpec::dismiss(const jni::local_ref<JOptional<JKeyboardDismissOptions>>& options) {
-    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<JOptional<JKeyboardDismissOptions>> /* options */)>("dismiss");
-    auto __result = __method(_javaPart, CxxPart::getClass(), options);
-    return __result;
-  }
+
 
 } // namespace margelo::nitro::renderer

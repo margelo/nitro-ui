@@ -20,9 +20,11 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  // Static methods
+
   Promise<void> HybridKeyboardSpecSwift::dismiss(const swift::Optional<::NitroUIRenderer::KeyboardDismissOptions>& options) {
     auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
-      return _swiftPart.dismiss(options, __outResult);
+      return ::NitroUIRenderer::HybridKeyboardSpec_cxx::dismiss(options, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -30,20 +32,9 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
-  // Constructor
-
-  ::NitroUIRenderer::HybridKeyboardSpec_cxx HybridKeyboardSpecSwift::constructor() {
-    auto __result = ::NitroUIRenderer::HybridKeyboardSpec_cxx::constructor();
-    if (__result.hasError()) [[unlikely]] {
-      std::rethrow_exception(__result.error());
-    }
-    return ::NitroUIRenderer::HybridKeyboardSpec_cxx::fromUnsafe(__result.value());
-  }
-
   const std::shared_ptr<const HybridClass>& HybridKeyboardSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
-      clazz.registerHybridMethod("dismiss", &HybridKeyboardSpecSwift::dismiss);
-      clazz.registerHybridConstructor(&HybridKeyboardSpecSwift::constructor);
+      clazz.registerStaticHybridMethod("dismiss", &HybridKeyboardSpecSwift::dismiss);
     });
     return hybridClass;
   }

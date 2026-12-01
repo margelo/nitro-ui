@@ -10,19 +10,19 @@ public import NitroModules
 /// See ``HybridKeyboardSpec``
 public protocol HybridKeyboardSpec_protocol: HybridKeyboardSpec_base, HybridObject {
   // Constructor
-  init() throws
+
 
   // Properties
 
 
   // Methods
-  func dismiss(options: KeyboardDismissOptions?) throws -> any Promise<Void>
+
 
   // Static Properties
 
 
   // Static Methods
-
+  static func dismiss(options: KeyboardDismissOptions?) throws -> any Promise<Void>
 }
 
 public extension HybridKeyboardSpec_protocol {

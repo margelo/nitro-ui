@@ -3,10 +3,8 @@ internal import NitroModules
 internal import UIKit
 
 final class HybridKeyboard: HybridKeyboardSpec {
-  private let keyboard = KeyboardDismissal.shared
-
-  func dismiss(options: KeyboardDismissOptions?) throws -> any Promise<Void> {
-    return keyboard.dismiss(animated: options?.animated ?? true, keepFocus: options?.keepFocus ?? false)
+  static func dismiss(options: KeyboardDismissOptions?) throws -> any Promise<Void> {
+    return KeyboardDismissal.shared.dismiss(animated: options?.animated ?? true, keepFocus: options?.keepFocus ?? false)
   }
 }
 

@@ -57,9 +57,8 @@ namespace margelo::nitro::renderer {
 
     // Properties
     // Methods
-    Promise<void> dismiss(const swift::Optional<::NitroUIRenderer::KeyboardDismissOptions>& options);
-    // Constructor
-    static ::NitroUIRenderer::HybridKeyboardSpec_cxx constructor();
+    // Static methods
+    static Promise<void> dismiss(const swift::Optional<::NitroUIRenderer::KeyboardDismissOptions>& options);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -31,9 +31,7 @@ abstract class HybridKeyboardSpec: HybridObject() {
 
 
   // Methods
-  @DoNotStrip
-  @Keep
-  abstract fun dismiss(options: KeyboardDismissOptions?): Promise<Unit>
+
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
@@ -64,8 +62,7 @@ abstract class HybridKeyboardSpec: HybridObject() {
 
 
     // Static Methods
-    /** Creates an instance for JavaScript's `new Keyboard(...)`. */
-    fun constructor(): HybridKeyboard
+    fun dismiss(options: KeyboardDismissOptions?): Promise<Unit>
   }
 
   protected companion object Bridge {
@@ -74,12 +71,12 @@ abstract class HybridKeyboardSpec: HybridObject() {
     private val implementationCompanion: Companion
       get() = HybridKeyboard
 
-    // Constructor
+    // Static methods
     @JvmStatic
     @DoNotStrip
     @Keep
-    private fun constructor_cxx(): HybridKeyboardSpec {
-      return HybridKeyboard.constructor()
+    private fun dismiss_cxx(options: KeyboardDismissOptions?): Promise<Unit> {
+      return HybridKeyboard.dismiss(options)
     }
   }
 }

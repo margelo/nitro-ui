@@ -12,7 +12,6 @@ export interface KeyboardDismissOptions {
 @Android({ language: 'kotlin', implementation: { className: 'HybridKeyboard' } })
 @iOS({ language: 'swift', implementation: { className: 'HybridKeyboard' } })
 export declare class Keyboard extends HybridObject {
-  public constructor()
-
-  dismiss(options?: KeyboardDismissOptions): Promise<void>
+  /** Hides the software keyboard and resolves once the dismissal finishes. */
+  static dismiss(options?: KeyboardDismissOptions): Promise<void>
 }

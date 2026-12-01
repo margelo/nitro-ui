@@ -18,10 +18,6 @@
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JHybridKeyboardSpec.hpp>
-#include <memory>
-#include <NitroModules/JNIConverter+HybridObject.hpp>
-// Forward declaration of `JHybridKeyboardSpec` to properly resolve imports.
-namespace margelo::nitro::renderer { class JHybridKeyboardSpec; }
 
 namespace margelo::nitro::renderer {
 
@@ -71,11 +67,11 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-    jni::local_ref<JTypedPromise<void>> dismiss(const jni::local_ref<JOptional<JKeyboardDismissOptions>>& options);
+
 
   public:
     // Constructor and static members
-    static std::shared_ptr<JHybridKeyboardSpec> constructor();
+    static jni::local_ref<JTypedPromise<void>> dismiss(const jni::local_ref<JOptional<JKeyboardDismissOptions>>& options);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {
