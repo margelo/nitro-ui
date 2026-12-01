@@ -5,6 +5,7 @@
     "text",
     "text-input",
     "image",
+    "switch",
     "(scroll-view)",
     "list",
     "masked-view",

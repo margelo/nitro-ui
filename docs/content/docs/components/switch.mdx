@@ -1,0 +1,35 @@
+---
+title: Switch
+description: Toggle a setting with the platform switch.
+---
+
+`Switch` shows a `UISwitch` on iOS and a Material switch on Android. It is controlled: it always shows `value`, and `onValueChange` reports the user's toggle. Store the new value to keep it. If you leave `value` unchanged, the switch moves back.
+
+```tsx
+import { useState } from 'react'
+import { Switch, Text, View } from 'nitro-ui-renderer'
+
+export function NotificationsSetting() {
+  const [enabled, setEnabled] = useState(false)
+  return (
+    <View layout={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+      <Text>Notifications</Text>
+      <Switch value={enabled} onValueChange={setEnabled} />
+    </View>
+  )
+}
+```
+
+The switch sizes itself, so it needs no `width` or `height`. A larger frame keeps the switch at its natural size, at the leading edge and vertically centered. A frame smaller than the natural size does not shrink the switch; it draws past its frame.
+
+Set `disabled` to dim the switch and ignore touches. A disabled switch does not consume touches, so a tappable parent still receives them.
+
+The ref exposes the native switch (type `SwitchRef`), whose `value` reads the current position.
+
+## Colors
+
+Set `onTintColor` in `style` to color the track while the switch is on, and `thumbColor` to color the thumb in both states. Omit them to use the platform colors. Disabled switches keep the platform's disabled colors on Android.
+
+```tsx
+<Switch value={enabled} onValueChange={setEnabled} style={{ onTintColor: '#34c759', thumbColor: 'white' }} />
+```
