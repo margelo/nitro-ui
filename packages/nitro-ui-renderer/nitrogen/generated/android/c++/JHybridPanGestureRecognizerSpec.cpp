@@ -32,6 +32,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("maximumNumberOfTouches", &JHybridPanGestureRecognizerSpec::getMaximumNumberOfTouches, &JHybridPanGestureRecognizerSpec::setMaximumNumberOfTouches);
       clazz.registerHybridProperty("minimumNumberOfTouches", &JHybridPanGestureRecognizerSpec::getMinimumNumberOfTouches, &JHybridPanGestureRecognizerSpec::setMinimumNumberOfTouches);
+      clazz.registerHybridProperty("simultaneousWithScrolling", &JHybridPanGestureRecognizerSpec::getSimultaneousWithScrolling, &JHybridPanGestureRecognizerSpec::setSimultaneousWithScrolling);
       clazz.registerHybridProperty("onPan", &JHybridPanGestureRecognizerSpec::getOnPan, &JHybridPanGestureRecognizerSpec::setOnPan);
       clazz.registerHybridMethod("translation", &JHybridPanGestureRecognizerSpec::translation);
       clazz.registerHybridMethod("velocity", &JHybridPanGestureRecognizerSpec::velocity);
@@ -91,6 +92,15 @@ namespace margelo::nitro::renderer {
   void JHybridPanGestureRecognizerSpec::setMinimumNumberOfTouches(jdouble minimumNumberOfTouches) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* minimumNumberOfTouches */)>("setMinimumNumberOfTouches");
     __method(_javaPart, CxxPart::getClass(), minimumNumberOfTouches);
+  }
+  jboolean JHybridPanGestureRecognizerSpec::getSimultaneousWithScrolling() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getSimultaneousWithScrolling");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridPanGestureRecognizerSpec::setSimultaneousWithScrolling(jboolean simultaneousWithScrolling) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* simultaneousWithScrolling */)>("setSimultaneousWithScrolling");
+    __method(_javaPart, CxxPart::getClass(), simultaneousWithScrolling);
   }
   jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>> JHybridPanGestureRecognizerSpec::getOnPan() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>>()>("getOnPan");

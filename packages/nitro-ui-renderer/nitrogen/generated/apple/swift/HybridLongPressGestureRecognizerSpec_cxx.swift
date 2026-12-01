@@ -169,6 +169,15 @@ public final class HybridLongPressGestureRecognizerSpec_cxx: HybridGestureRecogn
     __implementation.numberOfTouchesRequired = numberOfTouchesRequired
   }
 
+  public final func getSimultaneousWithScrolling() -> Bool {
+    let value = __implementation.simultaneousWithScrolling
+    return value
+  }
+
+  public final func setSimultaneousWithScrolling(simultaneousWithScrolling: Bool) -> Void {
+    __implementation.simultaneousWithScrolling = simultaneousWithScrolling
+  }
+
   public final func getOnLongPress() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx)? {
     let value = __implementation.onLongPress
     return value.map { $0.toCpp() }

@@ -33,6 +33,11 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
     }
   }
 
+  var simultaneousWithScrolling: Bool {
+    get { gestureRecognizer.delegate === ScrollingSimultaneity.shared }
+    set { gestureRecognizer.delegate = newValue ? ScrollingSimultaneity.shared : nil }
+  }
+
   var minimumNumberOfTouches: Double {
     get {
       return Double(gestureRecognizer.minimumNumberOfTouches)
@@ -56,3 +61,4 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
     try self.onPan?.callSync(self)
   }
 }
+

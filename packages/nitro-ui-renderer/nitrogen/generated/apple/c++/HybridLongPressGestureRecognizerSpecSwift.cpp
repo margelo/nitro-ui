@@ -50,6 +50,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
+  bool HybridLongPressGestureRecognizerSpecSwift::getSimultaneousWithScrolling() {
+    return _swiftPart.getSimultaneousWithScrolling();
+  }
+
+  void HybridLongPressGestureRecognizerSpecSwift::setSimultaneousWithScrolling(bool simultaneousWithScrolling) {
+    return _swiftPart.setSimultaneousWithScrolling(simultaneousWithScrolling);
+  }
+
   swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress() {
     return _swiftPart.getOnLongPress();
   }
@@ -76,6 +84,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("allowableMovement", &HybridLongPressGestureRecognizerSpecSwift::getAllowableMovement, &HybridLongPressGestureRecognizerSpecSwift::setAllowableMovement);
       clazz.registerHybridProperty("numberOfTapsRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTapsRequired, &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTapsRequired);
       clazz.registerHybridProperty("numberOfTouchesRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTouchesRequired, &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTouchesRequired);
+      clazz.registerHybridProperty("simultaneousWithScrolling", &HybridLongPressGestureRecognizerSpecSwift::getSimultaneousWithScrolling, &HybridLongPressGestureRecognizerSpecSwift::setSimultaneousWithScrolling);
       clazz.registerHybridProperty("onLongPress", &HybridLongPressGestureRecognizerSpecSwift::getOnLongPress, &HybridLongPressGestureRecognizerSpecSwift::setOnLongPress);
       clazz.registerHybridConstructor(&HybridLongPressGestureRecognizerSpecSwift::constructor);
     });

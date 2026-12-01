@@ -44,6 +44,11 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
     }
   }
 
+  var simultaneousWithScrolling: Bool {
+    get { gestureRecognizer.delegate === ScrollingSimultaneity.shared }
+    set { gestureRecognizer.delegate = newValue ? ScrollingSimultaneity.shared : nil }
+  }
+
   var numberOfTouchesRequired: Double {
     get {
       return Double(gestureRecognizer.numberOfTouchesRequired)
@@ -54,6 +59,12 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
   }
 
   @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) throws {
+    if simultaneousWithScrolling, recognizer.state == .changed, ScrollingSimultaneity.isScrolling(around: recognizer.view) {
+      // A press that turns into a scroll is cancelled, so lifting the finger doesn't end it as a press.
+      recognizer.isEnabled = false
+      recognizer.isEnabled = true
+      return
+    }
     try self.onLongPress?.callSync(self)
   }
 }

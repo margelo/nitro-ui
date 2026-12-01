@@ -34,6 +34,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setMinimumNumberOfTouches(minimumNumberOfTouches);
   }
 
+  bool HybridPanGestureRecognizerSpecSwift::getSimultaneousWithScrolling() {
+    return _swiftPart.getSimultaneousWithScrolling();
+  }
+
+  void HybridPanGestureRecognizerSpecSwift::setSimultaneousWithScrolling(bool simultaneousWithScrolling) {
+    return _swiftPart.setSimultaneousWithScrolling(simultaneousWithScrolling);
+  }
+
   swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&)>> HybridPanGestureRecognizerSpecSwift::getOnPan() {
     return _swiftPart.getOnPan();
   }
@@ -78,6 +86,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("maximumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMaximumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMaximumNumberOfTouches);
       clazz.registerHybridProperty("minimumNumberOfTouches", &HybridPanGestureRecognizerSpecSwift::getMinimumNumberOfTouches, &HybridPanGestureRecognizerSpecSwift::setMinimumNumberOfTouches);
+      clazz.registerHybridProperty("simultaneousWithScrolling", &HybridPanGestureRecognizerSpecSwift::getSimultaneousWithScrolling, &HybridPanGestureRecognizerSpecSwift::setSimultaneousWithScrolling);
       clazz.registerHybridProperty("onPan", &HybridPanGestureRecognizerSpecSwift::getOnPan, &HybridPanGestureRecognizerSpecSwift::setOnPan);
       clazz.registerHybridMethod("translation", &HybridPanGestureRecognizerSpecSwift::translation);
       clazz.registerHybridMethod("velocity", &HybridPanGestureRecognizerSpecSwift::velocity);

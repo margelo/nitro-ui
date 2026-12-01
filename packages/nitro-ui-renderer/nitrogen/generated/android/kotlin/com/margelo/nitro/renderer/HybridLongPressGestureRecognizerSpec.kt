@@ -56,6 +56,12 @@ abstract class HybridLongPressGestureRecognizerSpec: HybridGestureRecognizerSpec
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var simultaneousWithScrolling: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var onLongPress: Callback<(recognizer: HybridLongPressGestureRecognizerSpec) -> Unit>?
 
   // Methods

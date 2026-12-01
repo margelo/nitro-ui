@@ -25,6 +25,13 @@ export declare class LongPressGestureRecognizer extends GestureRecognizer {
     numberOfTapsRequired: number;
     numberOfTouchesRequired: number;
 
+    /**
+     * Lets an enclosing scroll view scroll with a touch that starts on this view. Once it starts scrolling, the
+     * press is cancelled, so a drag never ends as a press. Android scroll views already take over a press this way.
+     * @default false
+     */
+    simultaneousWithScrolling: boolean;
+
     /** Called when the long press begins, changes, ends, or is cancelled. */
     onLongPress?: (recognizer: LongPressGestureRecognizer) => void;
 }

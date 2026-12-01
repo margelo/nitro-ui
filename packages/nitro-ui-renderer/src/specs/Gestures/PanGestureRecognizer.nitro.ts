@@ -24,6 +24,13 @@ export declare class PanGestureRecognizer extends GestureRecognizer {
     minimumNumberOfTouches: number;
 
     /**
+     * Keeps this pan running while an enclosing scroll view scrolls with the same touch.
+     * By default a pan that begins takes the touch, so the scroll view stops scrolling.
+     * @default false
+     */
+    simultaneousWithScrolling: boolean;
+
+    /**
      * Interprets the pan gesture in the coordinate system of the specified view.
      */
     translation(inParent: View): Point;

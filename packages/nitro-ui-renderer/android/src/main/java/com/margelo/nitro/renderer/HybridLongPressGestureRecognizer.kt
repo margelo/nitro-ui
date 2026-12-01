@@ -13,6 +13,8 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   override var allowableMovement = 10.0
   override var numberOfTapsRequired = 0.0
   override var numberOfTouchesRequired = 1.0
+  // Android scroll views already intercept a press and cancel it once they start scrolling.
+  override var simultaneousWithScrolling = false
   override var onLongPress: Callback<(HybridLongPressGestureRecognizerSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0

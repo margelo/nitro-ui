@@ -76,6 +76,8 @@ namespace margelo::nitro::renderer {
     void setMaximumNumberOfTouches(jdouble maximumNumberOfTouches);
     jdouble getMinimumNumberOfTouches();
     void setMinimumNumberOfTouches(jdouble minimumNumberOfTouches);
+    jboolean getSimultaneousWithScrolling();
+    void setSimultaneousWithScrolling(jboolean simultaneousWithScrolling);
     jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>> getOnPan();
     void setOnPan(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>>& onPan);
 

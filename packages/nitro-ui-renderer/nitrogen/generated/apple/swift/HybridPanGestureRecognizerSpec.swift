@@ -15,6 +15,7 @@ public protocol HybridPanGestureRecognizerSpec_protocol: HybridPanGestureRecogni
   // Properties
   var maximumNumberOfTouches: Double { get set }
   var minimumNumberOfTouches: Double { get set }
+  var simultaneousWithScrolling: Bool { get set }
   var onPan: (any Callback<(/* recognizer */ (any HybridPanGestureRecognizerSpec)), Void>)? { get set }
 
   // Methods

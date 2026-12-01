@@ -34,4 +34,19 @@ The factory runs when the renderer applies the prop. Keeping its identity stable
 | `PanGestureRecognizer` | Follow a drag. In `onPan`, read `translation(view)` or `velocity(view)` in that view's coordinates. |
 | `LongPressGestureRecognizer` | Respond when a press begins, changes, ends, or is cancelled. Set `minimumPressDuration` in seconds. |
 
+## Pan inside a scroll view
+
+A pan that begins takes the touch, so the `ScrollView` or `List` around it stops scrolling. Set `simultaneousWithScrolling` to keep both running: the page scrolls while `onPan` keeps reporting the same drag.
+
+```tsx
+const pan = new PanGestureRecognizer()
+pan.simultaneousWithScrolling = true
+pan.onPan = (recognizer) => {
+  const { x } = recognizer.translation(view)
+  view.setTranslation(x, 0, 0)
+}
+```
+
+`LongPressGestureRecognizer` takes the same flag for press effects inside a scrolling list. The list scrolls with a drag that starts on the view, and the press is cancelled once scrolling starts, so the drag doesn't end as a press.
+
 For a press effect that returns to its starting scale on both release and cancellation, see [Animations](/docs/animations#animate-a-press).

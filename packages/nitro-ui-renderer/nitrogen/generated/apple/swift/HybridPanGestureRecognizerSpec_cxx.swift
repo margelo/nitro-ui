@@ -152,6 +152,15 @@ public final class HybridPanGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
     __implementation.minimumNumberOfTouches = minimumNumberOfTouches
   }
 
+  public final func getSimultaneousWithScrolling() -> Bool {
+    let value = __implementation.simultaneousWithScrolling
+    return value
+  }
+
+  public final func setSimultaneousWithScrolling(simultaneousWithScrolling: Bool) -> Void {
+    __implementation.simultaneousWithScrolling = simultaneousWithScrolling
+  }
+
   public final func getOnPan() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx)? {
     let value = __implementation.onPan
     return value.map { $0.toCpp() }

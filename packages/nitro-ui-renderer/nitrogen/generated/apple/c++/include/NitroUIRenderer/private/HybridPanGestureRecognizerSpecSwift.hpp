@@ -60,6 +60,8 @@ namespace margelo::nitro::renderer {
     void setMaximumNumberOfTouches(double maximumNumberOfTouches);
     double getMinimumNumberOfTouches();
     void setMinimumNumberOfTouches(double minimumNumberOfTouches);
+    bool getSimultaneousWithScrolling();
+    void setSimultaneousWithScrolling(bool simultaneousWithScrolling);
     swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&)>> getOnPan();
     void setOnPan(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridPanGestureRecognizerSpec_cxx&)>>& onPan);
     // Methods

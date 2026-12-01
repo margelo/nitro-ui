@@ -11,6 +11,7 @@ import kotlin.math.hypot
 class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGesture {
   override var maximumNumberOfTouches = Double.MAX_VALUE
   override var minimumNumberOfTouches = 1.0
+  override var simultaneousWithScrolling = false
   override var onPan: Callback<(HybridPanGestureRecognizerSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
@@ -26,6 +27,11 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
   private var dy = 0.0
   private var vx = 0.0
   private var vy = 0.0
+
+  // While following, the outermost renderer view delivers the touch after a scroll view below took it.
+  private var host: NitroViewGroup? = null
+  private var follower: ((MotionEvent) -> Unit)? = null
+  private var lostTouch = false
 
   private fun emit(next: GestureRecognizerState) {
     state = next
@@ -56,6 +62,40 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
       cancel()
       return
     }
+    if (event.actionMasked == MotionEvent.ACTION_DOWN && simultaneousWithScrolling) follow(view)
+    if (event.actionMasked == MotionEvent.ACTION_CANCEL && host?.isDispatchingCancel == false) {
+      // A scroll view intercepted the touch. Keep panning with the events the host forwards.
+      lostTouch = true
+      return
+    }
+    if (lostTouch) return
+    handle(view, event)
+  }
+
+  private fun follow(view: View) {
+    unfollow()
+    var top: NitroViewGroup? = null
+    var parent = view.parent
+    while (parent != null) {
+      if (parent is NitroViewGroup) top = parent
+      parent = parent.parent
+    }
+    val next = top ?: return
+    val forward: (MotionEvent) -> Unit = { event -> if (lostTouch) handle(view, event) }
+    next.touchFollowers.add(forward)
+    host = next
+    follower = forward
+  }
+
+  private fun unfollow() {
+    val current = follower
+    if (current != null) host?.touchFollowers?.remove(current)
+    host = null
+    follower = null
+    lostTouch = false
+  }
+
+  private fun handle(view: View, event: MotionEvent) {
     numberOfTouches = event.pointerCount.toDouble()
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
@@ -82,7 +122,7 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         }
         val slop = ViewConfiguration.get(view.context).scaledTouchSlop / density
         if (state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop) {
-          view.parent?.requestDisallowInterceptTouchEvent(true)
+          if (!simultaneousWithScrolling) view.parent?.requestDisallowInterceptTouchEvent(true)
           emit(GestureRecognizerState.BEGAN)
         } else if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
           emit(GestureRecognizerState.CHANGED)
@@ -94,6 +134,7 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         tracker?.recycle()
         tracker = null
         numberOfTouches = 0.0
+        unfollow()
       }
       MotionEvent.ACTION_CANCEL -> cancel()
     }
@@ -106,6 +147,7 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
     tracker?.recycle()
     tracker = null
     numberOfTouches = 0.0
+    unfollow()
   }
 
   companion object : HybridPanGestureRecognizerSpec.Companion {

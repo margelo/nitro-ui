@@ -78,6 +78,8 @@ namespace margelo::nitro::renderer {
     void setNumberOfTapsRequired(jdouble numberOfTapsRequired);
     jdouble getNumberOfTouchesRequired();
     void setNumberOfTouchesRequired(jdouble numberOfTouchesRequired);
+    jboolean getSimultaneousWithScrolling();
+    void setSimultaneousWithScrolling(jboolean simultaneousWithScrolling);
     jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_::JavaPart>>> getOnLongPress();
     void setOnLongPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec_::JavaPart>>>& onLongPress);
 

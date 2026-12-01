@@ -101,10 +101,20 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
 
   override var observeTouch: ((MotionEvent) -> Unit)? = null
 
+  // Pans that run alongside scrolling get the rest of a touch from here once a scroll view below takes it.
+  internal val touchFollowers = mutableListOf<(MotionEvent) -> Unit>()
+  internal var isDispatchingCancel = false
+    private set
+
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
     observeTouch?.invoke(event)
+    isDispatchingCancel = event.actionMasked == MotionEvent.ACTION_CANCEL
     val handled = super.dispatchTouchEvent(event)
+    isDispatchingCancel = false
+    if (touchFollowers.isNotEmpty()) {
+      for (follower in touchFollowers.toList()) follower(event)
+    }
     return handled || observeTouch != null
   }
 
