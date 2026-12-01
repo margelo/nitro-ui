@@ -41,6 +41,7 @@
     "./package.json": "./package.json",
     ".": "./src/bundle.ts",
     "./release": "./src/release.ts",
+    "./env": "./src/env.ts",
     "./internal": "./src/internal.ts",
     "./client": {
       "types": "./src/client/globals.d.ts"

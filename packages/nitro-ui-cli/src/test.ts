@@ -121,6 +121,7 @@ export async function test(options: {
   testNamePattern: string | undefined
   testTimeout: string | undefined
   launchTimeout: string | undefined
+  envFile: string | undefined
 }): Promise<void> {
   const { root, patterns, build } = options
   const platform = parseOption(platformSchema, options.platform, 'Specify --platform ios or --platform android.')
@@ -132,7 +133,7 @@ export async function test(options: {
 
   if (platform === 'ios') {
     const device = await selectSimulator(options.device, root)
-    const app = await buildIOSApp({ root: root, release: false, device: device, build: build })
+    const app = await buildIOSApp({ root: root, release: false, device: device, build: build, envFile: options.envFile })
     await quiet(['xcrun', 'simctl', 'install', device, app.path], root)
     launch = async (serverURL) => {
       // The dev launcher opens a server passed as this launch argument instead of showing its list.
@@ -141,7 +142,7 @@ export async function test(options: {
   } else {
     const adb = findAdb()
     const device = options.device ?? await connectedAndroidDevice(adb, root)
-    const app = await buildAndroidApp({ root: root, release: false, device: device, abi: undefined, variant: undefined, build: build })
+    const app = await buildAndroidApp({ root: root, release: false, device: device, abi: undefined, variant: undefined, build: build, envFile: options.envFile })
     await installAndroidApp(adb, device, app.apk, app.applicationId, root)
     const component = await launcherActivity(adb, device, app.applicationId, root)
     launch = async (serverURL, port) => {
@@ -167,6 +168,7 @@ export async function test(options: {
       testTimeout: testTimeout,
       launchTimeout: launchTimeout,
       launch: launch,
+      envFile: options.envFile,
     })
   } finally {
     stopServers()

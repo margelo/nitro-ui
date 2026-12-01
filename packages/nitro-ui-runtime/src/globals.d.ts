@@ -60,10 +60,19 @@ declare global {
   /** Schedules a callback on the Hermes job queue. */
   var queueMicrotask: (callback: () => void) => void
 
+  /**
+   * `process.env` in app code. The bundler inlines `NODE_ENV` and the app's `NITRO_PUBLIC_*` values from its `.env`
+   * files at build time, so only `process.env.KEY` reads work. The CLI generates `nitro-env.d.ts` in the app root, which
+   * adds the keys the `.env` files define.
+   */
+  interface NitroProcessEnv {
+    readonly NODE_ENV: 'development' | 'production'
+    readonly [key: string]: string | undefined
+  }
+
   /** Minimal process shim installed by `nitro-ui-runtime`. */
   var process: {
-    /** The runtime's environment string. */
-    env: string
+    env: NitroProcessEnv
   }
 
   /** Hermes job queue support used by {@link queueMicrotask}. */

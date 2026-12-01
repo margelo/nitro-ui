@@ -7,6 +7,7 @@ import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { devServerPort } from './config'
+import { envDefines } from './env'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
@@ -20,11 +21,12 @@ type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Upd
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' } },
+  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'env-file': { type: 'string' } },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
+const envFile = values['env-file']
 if (entry === undefined || iosProject === undefined || iosScheme === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
@@ -70,7 +72,8 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
     },
-    transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+    // Read once at startup. Restart the dev server after editing a .env file.
+    transform: { define: { ...envDefines(entry, 'development', envFile), __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
     preserveEntrySignatures: false,
     experimental: {
       devMode: {

@@ -1,6 +1,8 @@
 import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
+import { readEnvFiles } from 'nitro-ui-bundler/env'
+import { writeEnvTypes } from './env'
 import { writeAppPackage } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
@@ -9,8 +11,12 @@ import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
 
-export async function prepare(root: string, clean: boolean): Promise<void> {
+/** Prepares the native projects. `envFile` is the file `--env-file` selected, or undefined for the app root's `.env` files. */
+export async function prepare(root: string, clean: boolean, envFile: string | undefined): Promise<void> {
   const config = await readAppConfig(root)
+  // A missing or malformed env file fails here, before any native build starts.
+  if (envFile !== undefined) readEnvFiles(root, 'development', envFile)
+  await writeEnvTypes(root)
   const frameworkDirectory = resolve(import.meta.dir, '..')
   const providerName = config.layoutEngine ?? 'nitro-ui-layout-starlight'
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root

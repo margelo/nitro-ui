@@ -19,6 +19,8 @@ export type RunHarnessOptions = {
   testTimeout: number
   /** How long to wait for the app to connect after a launch, in milliseconds. */
   launchTimeout: number
+  /** Reads the app's public environment from this file instead of the `.env` files in its root. */
+  envFile: string | undefined
   /** Starts the app, or restarts it after a crash, so it loads the harness from `serverURL`. */
   launch(serverURL: string, port: number): Promise<void>
 }
@@ -197,7 +199,7 @@ export async function runHarness(options: RunHarnessOptions): Promise<RunSummary
   }
   const start = performance.now()
   console.log(dim(`Bundling ${files.length} test file${files.length === 1 ? '' : 's'} for ${options.platform}…`))
-  const server = await startHarnessServer({ root: options.root, entry: options.entry, platform: options.platform, files: files })
+  const server = await startHarnessServer({ root: options.root, entry: options.entry, platform: options.platform, files: files, envFile: options.envFile })
   try {
     console.log(dim(`Launching the app with ${server.url}…\n`))
     await options.launch(server.url, server.port)

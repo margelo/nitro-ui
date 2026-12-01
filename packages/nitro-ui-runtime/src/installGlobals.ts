@@ -20,8 +20,9 @@ function reportConsole(level: ConsoleLevel, data: unknown[]) {
   for (const listener of consoleListeners) listener(level, message, stack)
 }
 
+// The bundler inlines `process.env.NODE_ENV` and the app's public `.env` values, so this only answers other lookups.
 globalThis.process = {
-  env: "development"
+  env: { NODE_ENV: __DEV__ ? 'development' : 'production' },
 }
 
 const performance = new Performance()

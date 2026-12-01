@@ -8,6 +8,7 @@ try {
     allowPositionals: true,
     options: {
       root: { type: 'string' },
+      'env-file': { type: 'string' },
       output: { type: 'string' },
       entry: { type: 'string' },
       'asset-catalog': { type: 'string' },
@@ -34,26 +35,29 @@ try {
   })
   const workingDirectory = process.cwd()
   const root = resolve(values.root ?? workingDirectory)
+  // Like other path options, a relative env file is resolved against the app root.
+  const envFileOption = values['env-file']
+  const envFile = envFileOption === undefined ? undefined : resolve(root, envFileOption)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
+    console.log('nitro-ui start [--env-file <file>]\nnitro-ui prepare [--clean] [--env-file <file>]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]\nEvery command that builds or bundles accepts --env-file <file> in place of the app root\'s .env files.')
   } else {
     switch (command) {
       case 'start':
         const { start } = await import('./start')
-        await start(root)
+        await start(root, envFile)
         break
       case 'prepare':
         const { prepare } = await import('./prepare')
-        await prepare(root, values.clean)
+        await prepare(root, values.clean, envFile)
         break
       case 'ios':
         const { buildIOS } = await import('./buildIOS')
-        await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'] })
+        await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], envFile: envFile })
         break
       case 'android':
         const { buildAndroid } = await import('./buildAndroid')
-        await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant })
+        await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant, envFile: envFile })
         break
       case 'bundle':
         const { bundleApp } = await import('./bundleApp')
@@ -67,6 +71,7 @@ try {
           staticFrameworkOutput: values['static-framework-output'],
           platform: values.platform,
           xcode: values.xcode,
+          envFile: envFile,
         })
         break
       case 'test':
@@ -80,6 +85,7 @@ try {
           testNamePattern: values['test-name-pattern'],
           testTimeout: values['test-timeout'],
           launchTimeout: values['launch-timeout'],
+          envFile: envFile,
         })
         break
       case 'module':

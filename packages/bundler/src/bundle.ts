@@ -1,5 +1,5 @@
 import { resolve } from 'node:path'
-import { build } from 'rolldown'
+import { build, type RolldownOptions } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
 
@@ -15,15 +15,21 @@ export interface BundleOptions {
   androidAssetsDirectory?: string
   /** Keeps only this platform's values from `Platform.select` calls. */
   platform?: BundlePlatform
+  /** Reads the public environment from this file instead of the `.env` files in the app root. */
+  envFile?: string
 }
 
 // The dev server sends this before the app bundle.
 export function bundleDevClient(file?: string) {
-  return bundle(resolve(import.meta.dir, 'client/index.ts'), file)
+  // The dev client is framework code, so the app's `.env` values stay out of it.
+  return buildBundle(buildOptions(resolve(import.meta.dir, 'client/index.ts'), {}, false), file)
 }
 
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
-  const input = buildOptions(entry, options)
+  return buildBundle(buildOptions(entry, options), file)
+}
+
+function buildBundle(input: RolldownOptions, file: string | undefined) {
   return build({
     ...input,
     write: Boolean(file),

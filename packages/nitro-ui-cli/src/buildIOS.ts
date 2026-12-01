@@ -20,9 +20,9 @@ export type IOSApp = { path: string; bundleIdentifier: string }
 /**
  * Builds the app for a simulator, or with `build: false` only locates the last build, and returns its bundle.
  */
-export async function buildIOSApp(options: { root: string; release: boolean; device: string; build: boolean }): Promise<IOSApp> {
-  const { root, release, device, build } = options
-  if (build) await prepare(root, false)
+export async function buildIOSApp(options: { root: string; release: boolean; device: string; build: boolean; envFile: string | undefined }): Promise<IOSApp> {
+  const { root, release, device, build, envFile } = options
+  if (build) await prepare(root, false, envFile)
   const config = await readAppConfig(root)
   const arguments_ = xcodebuildArguments(root, config, release, `platform=iOS Simulator,id=${device}`)
   if (build) await run([...arguments_, 'build'], root)
@@ -58,17 +58,18 @@ export async function buildIOS(options: {
   release: boolean
   device: string | undefined
   buildOnly: boolean
+  envFile: string | undefined
 }): Promise<void> {
-  const { root, release, device, buildOnly } = options
+  const { root, release, device, buildOnly, envFile } = options
   if (buildOnly === false && device === undefined) throw new Error('Specify --device <simulator UDID>, or use --build-only.')
   if (buildOnly || device === undefined) {
-    await prepare(root, false)
+    await prepare(root, false, envFile)
     const config = await readAppConfig(root)
     const destination = device === undefined ? 'generic/platform=iOS Simulator' : `platform=iOS Simulator,id=${device}`
     await run([...xcodebuildArguments(root, config, release, destination), 'build'], root)
     return
   }
-  const app = await buildIOSApp({ root: root, release: release, device: device, build: true })
+  const app = await buildIOSApp({ root: root, release: release, device: device, build: true, envFile: envFile })
   await run(['xcrun', 'simctl', 'install', device, app.path], root)
   await run(['xcrun', 'simctl', 'launch', device, app.bundleIdentifier], root)
 }

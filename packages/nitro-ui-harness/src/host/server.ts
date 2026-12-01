@@ -2,6 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
+import { envDefines } from 'nitro-ui-bundler/env'
 import { inlinePlatform, nativeAssets, SourceMaps, type BundlePlatform, type DevServerAssets } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
@@ -79,6 +80,8 @@ export type HarnessServerOptions = {
   files: TestFile[]
   /** Defaults to a free port. */
   port?: number
+  /** Reads the app's public environment from this file instead of the `.env` files in its root. */
+  envFile?: string
 }
 
 /** Serves the test bundle and accepts app connections. */
@@ -118,7 +121,8 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
     plugins: [entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets })],
     platform: 'neutral',
     resolve: { mainFields: ['module', 'main'] },
-    transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+    // Tests see the same `process.env.NITRO_PUBLIC_*` values as the app's dev server.
+    transform: { define: { ...envDefines(options.entry, 'development', options.envFile), __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)

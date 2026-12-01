@@ -9,14 +9,14 @@ import { splitStaticFramework } from './staticFramework'
 const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
 
 /** Build a single optimized Hermes bytecode bundle with the matching compiler. */
-export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform) {
-  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform })
+export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, envFile?: string) {
+  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform, envFile: envFile })
 }
 
 /** Emit application bytecode and its matching native framework for a Release build. */
-export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios') {
+export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios', envFile?: string) {
   const assets = platform === 'ios' ? { assetCatalog: assetsDirectory } : { androidAssetsDirectory: assetsDirectory }
-  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform }, frameworkSource)
+  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform, envFile: envFile }, frameworkSource)
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {

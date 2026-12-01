@@ -15,6 +15,7 @@ export async function bundleApp(options: {
   staticFrameworkOutput?: string
   platform: string | undefined
   xcode: boolean
+  envFile: string | undefined
 }): Promise<void> {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, xcode } = options
   const platform = platformSchema.optional().parse(options.platform)
@@ -37,10 +38,10 @@ export async function bundleApp(options: {
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios' })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', envFile: options.envFile })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', options.envFile)
     }
     return
   }
@@ -56,10 +57,10 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android')
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', options.envFile)
   } else if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, options.envFile)
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, envFile: options.envFile })
   }
 }
