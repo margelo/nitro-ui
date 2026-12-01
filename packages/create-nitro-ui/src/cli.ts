@@ -18,7 +18,7 @@ try {
   })
   const [destination] = positionals
   if (values.help || destination === undefined) {
-    console.log('Usage: bunx create-nitro-app MyApp [--no-install]')
+    console.log('Usage: bunx create-nitro-ui MyApp [--no-install]')
   } else {
     const directory = resolve(destination)
     const name = basename(directory)

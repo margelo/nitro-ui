@@ -54,7 +54,7 @@ function SiteFooter() {
           <Link href="/docs/native-modules">Native modules</Link>
         </FooterColumn>
         <FooterColumn title="Packages">
-          <a href="https://www.npmjs.com/package/create-nitro-app">create-nitro-app</a>
+          <a href="https://www.npmjs.com/package/create-nitro-ui">create-nitro-ui</a>
           <a href="https://www.npmjs.com/package/nitro-ui-renderer">nitro-ui-renderer</a>
           <a href="https://www.npmjs.com/package/nitro-ui-cli">nitro-ui-cli</a>
         </FooterColumn>

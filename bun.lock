@@ -57,11 +57,11 @@
         "nitro-ui-renderer": "workspace:*",
       },
     },
-    "packages/create-nitro-app": {
-      "name": "create-nitro-app",
+    "packages/create-nitro-ui": {
+      "name": "create-nitro-ui",
       "version": "0.0.1-alpha.19",
       "bin": {
-        "create-nitro-app": "./src/cli.ts",
+        "create-nitro-ui": "./src/cli.ts",
       },
       "dependencies": {
         "nitro-ui-cli": "workspace:*",
@@ -430,7 +430,7 @@
 
     "comma-separated-tokens": ["comma-separated-tokens@2.0.3", "", {}, "sha512-Fu4hJdvzeylCfQPp9SGWidpzrMs7tTrlu6Vb8XGaRGck8QSNZJJp538Wrb60Lax4fPwR64ViY468OIUTbRlGZg=="],
 
-    "create-nitro-app": ["create-nitro-app@workspace:packages/create-nitro-app"],
+    "create-nitro-ui": ["create-nitro-ui@workspace:packages/create-nitro-ui"],
 
     "csstype": ["csstype@3.2.3", "", {}, "sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ=="],
 

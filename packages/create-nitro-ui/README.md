@@ -1,9 +1,9 @@
-# Create Nitro App
+# Create NitroUI
 
 Create a NitroUI app with a small application template, permanent iOS and Android projects, and upgradable build tools.
 
 ```sh
-bunx create-nitro-app MyApp
+bunx create-nitro-ui MyApp
 cd MyApp
 bun run start
 ```
