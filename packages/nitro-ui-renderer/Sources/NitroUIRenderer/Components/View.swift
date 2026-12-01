@@ -259,8 +259,18 @@ public extension View {
     set { styledContent.clipsToBounds = newValue }
   }
 
-  //MARK: Gestures
+  var isUserInteractionEnabled: Bool {
+    get {
+      return view.isUserInteractionEnabled
+    }
+    set {
+      view.isUserInteractionEnabled = newValue
+    }
+  }
+}
 
+public extension View where Self: HybridViewSpec {
+  //MARK: Gestures
   func setGestureRecognizers(gestureRecognizers: [any HybridGestureRecognizerSpec]?) throws {
     let nextGestureRecognizers = gestureRecognizers ?? []
     for gesture in self.gestureRecognizers {
@@ -279,17 +289,6 @@ public extension View {
     self.gestureRecognizers = nextGestureRecognizers
   }
 
-  var isUserInteractionEnabled: Bool {
-    get {
-      return view.isUserInteractionEnabled
-    }
-    set {
-      view.isUserInteractionEnabled = newValue
-    }
-  }
-}
-
-public extension View where Self: HybridViewSpec {
   var layoutNodePtr: Double {
     layoutNode.bindFrameOwner(self)
     let address = UInt(bitPattern: layoutNode.ref)

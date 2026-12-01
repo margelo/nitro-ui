@@ -8,7 +8,7 @@ NitroUI's starter uses Starlight. If the source relies on Yoga behavior, compare
 
 Bring over the original fonts, icons, source images and their notices. Check the original aspect ratio, crop anchor, tint and light/dark variants. If an asset looks different, compare decoded pixels before and after the native asset pipeline. For wrapped links or selectable text, tap each visible span and check its actual destination. A multiline accessibility bounding box can cover a different link.
 
-When replacing a `Pressable`, keep its action and map the interaction to the renderer's gesture recognizers. For a tap, attach a `TapGestureRecognizer` through the host's `gestureRecognizers` factory. Check the original pressed state, cancellation, long press and accessibility action separately. Each can have behavior beyond `onPress`.
+When replacing a `Pressable`, keep its action and map the interaction to the renderer's gesture recognizers. For a tap, pass a `TapGestureRecognizer` in the host's `gestureRecognizers` array. The callback receives the recognizer and the view it is attached to. Check the original pressed state, cancellation, long press and accessibility action separately. Each can have behavior beyond `onPress`.
 
 ## Navigation, safe areas and input
 

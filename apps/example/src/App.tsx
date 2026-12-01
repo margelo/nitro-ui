@@ -7,10 +7,9 @@ import {
   ScrollViewContent,
   View,
   useSafeAreaInsets,
-  type ViewSpec,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useCallback, useLayoutEffect } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -53,10 +52,10 @@ const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
 
 function Item({ text, onTap }: { text: string; onTap?: () => void }) {
-  const gesture = useCallback((view: ViewSpec) => {
+  const press = useMemo(() => {
     const gesture = new LongPressGestureRecognizer();
     gesture.minimumPressDuration = 0;
-    gesture.onLongPress = ({ state }) => {
+    gesture.onLongPress = ({ state }, view) => {
       if (state === GestureRecognizerState.Began) {
         const animator = view.animate(0.2, AnimationCurve.Linear, () => {
           view.setScale(0.98, 0.98, 0.98);
@@ -78,7 +77,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
         onTap?.();
       }
     };
-    return [gesture];
+    return gesture;
   }, [onTap]);
 
   return (
@@ -94,7 +93,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
         cornerRadius: 4,
         cornerCurve: 'continuous',
       }}
-      gestureRecognizers={gesture}
+      gestureRecognizers={[press]}
     >
       {text}
     </Text>

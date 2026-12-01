@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
@@ -56,7 +56,7 @@ function apply(view: ViewRef, property: Property, changed: boolean) {
 }
 
 function Button({ label, selected = false, onTap }: { label: string; selected?: boolean; onTap: () => void }) {
-  const gestures = useCallback(() => {
+  const gestures = useMemo(() => {
     const tap = new TapGestureRecognizer()
     tap.onTap = onTap
     return [tap]

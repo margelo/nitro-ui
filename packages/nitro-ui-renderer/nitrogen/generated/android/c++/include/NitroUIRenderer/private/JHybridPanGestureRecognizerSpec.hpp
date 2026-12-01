@@ -14,14 +14,14 @@
 #include <NitroUIRenderer/private/JHybridPanGestureRecognizerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroUIRenderer/private/JHybridViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JPoint.hpp>
-#include <NitroUIRenderer/private/JHybridViewSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridPanGestureRecognizerSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridPanGestureRecognizerSpec` to properly resolve imports.
@@ -76,8 +76,8 @@ namespace margelo::nitro::renderer {
     void setMaximumNumberOfTouches(jdouble maximumNumberOfTouches);
     jdouble getMinimumNumberOfTouches();
     void setMinimumNumberOfTouches(jdouble minimumNumberOfTouches);
-    jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>> getOnPan();
-    void setOnPan(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec_::JavaPart>>>& onPan);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> getOnPan();
+    void setOnPan(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>& onPan);
 
   public:
     // Methods

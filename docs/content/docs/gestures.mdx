@@ -3,29 +3,29 @@ title: Gestures
 description: Attach tap, pan, and long-press recognizers to native views.
 ---
 
-Pass a factory to `gestureRecognizers` on the view that should receive touches. The factory returns the recognizers to attach to that view. In this example, a single tap toggles a note's bookmark.
+Pass an array of recognizers to `gestureRecognizers` on the view that should receive touches. This example toggles a note's bookmark with a tap.
 
 ```tsx
-import { useCallback, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { TapGestureRecognizer, Text } from 'nitro-ui-renderer'
 
 export function Bookmark() {
   const [saved, setSaved] = useState(false)
-  const attachTap = useCallback(() => {
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => setSaved(previous => !previous)
-    return [tap]
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => setSaved(previous => !previous)
+    return recognizer
   }, [])
 
   return (
-    <Text layout={{ padding: 12 }} gestureRecognizers={attachTap}>
+    <Text layout={{ padding: 12 }} gestureRecognizers={[tap]}>
       {saved ? 'Remove bookmark' : 'Bookmark note'}
     </Text>
   )
 }
 ```
 
-The factory runs when the renderer applies the prop. Keeping its identity stable lets an ordinary state update reuse the attached recognizer. Use `PanGestureRecognizer` to follow movement or `LongPressGestureRecognizer` when the interaction depends on press duration.
+Use `useMemo` to keep the recognizer attached across renders. The array can be inline because the renderer compares its entries. Gesture callbacks receive the recognizer first and the native view it is attached to second.
 
 
 | Recognizer | When to use it |

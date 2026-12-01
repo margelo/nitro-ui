@@ -44,7 +44,7 @@ abstract class HybridPanGestureRecognizerSpec: HybridGestureRecognizerSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
-  abstract var onPan: Callback<(recognizer: HybridPanGestureRecognizerSpec) -> Unit>?
+  abstract var onPan: Callback<(recognizer: HybridPanGestureRecognizerSpec, view: HybridViewSpec) -> Unit>?
 
   // Methods
   @DoNotStrip

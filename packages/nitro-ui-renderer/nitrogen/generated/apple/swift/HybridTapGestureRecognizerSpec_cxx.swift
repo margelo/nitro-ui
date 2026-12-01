@@ -151,12 +151,12 @@ public final class HybridTapGestureRecognizerSpec_cxx: HybridGestureRecognizerSp
     __implementation.numberOfTouchesRequired = numberOfTouchesRequired
   }
 
-  public final func getOnTap() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx)? {
+  public final func getOnTap() -> (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)? {
     let value = __implementation.onTap
     return value.map { $0.toCpp() }
   }
 
-  public final func setOnTap(onTap: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx)?) -> Void {
+  public final func setOnTap(onTap: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx___NitroUIRenderer__HybridViewSpec_cxx)?) -> Void {
     __implementation.onTap = onTap.map { $0 }
   }
 

@@ -18,7 +18,8 @@ class ViewState(
   measure: LayoutNode.Measure? = null,
 ) :
   ViewOperations, ActivityAttachment {
-  private lateinit var owner: HybridViewSpec
+  internal lateinit var owner: HybridViewSpec
+    private set
   var parentReference: HybridViewSpec? = null
   var density = view.resources.displayMetrics.density
     private set
@@ -362,7 +363,7 @@ class ViewState(
 
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
-    gestures = gestureRecognizers?.let { GestureDispatcher(view, it) }
+    gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }
   }
 
   override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =

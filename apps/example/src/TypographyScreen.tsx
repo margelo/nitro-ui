@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import abel from './assets/fonts/Abel-Regular.ttf'
@@ -12,12 +12,12 @@ export function TypographyScreen() {
   const font = customFont ? abel : undefined
   const numberOfLines = expanded ? 0 : 2
 
-  const fontToggle = useCallback(() => {
+  const fontToggle = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => { setCustomFont(value => !value) }
     return [gesture]
   }, [])
-  const linesToggle = useCallback(() => {
+  const linesToggle = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => { setExpanded(value => !value) }
     return [gesture]

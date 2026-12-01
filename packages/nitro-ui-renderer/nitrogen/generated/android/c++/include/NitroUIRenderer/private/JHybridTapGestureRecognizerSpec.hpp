@@ -14,10 +14,11 @@
 #include <NitroUIRenderer/private/JHybridTapGestureRecognizerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
+#include <NitroUIRenderer/private/JHybridViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JHybridTapGestureRecognizerSpec.hpp>
@@ -74,8 +75,8 @@ namespace margelo::nitro::renderer {
     void setNumberOfTapsRequired(jdouble numberOfTapsRequired);
     jdouble getNumberOfTouchesRequired();
     void setNumberOfTouchesRequired(jdouble numberOfTouchesRequired);
-    jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::JavaPart>>> getOnTap();
-    void setOnTap(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec_::JavaPart>>>& onTap);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> getOnTap();
+    void setOnTap(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridTapGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>& onTap);
 
   public:
     // Methods
