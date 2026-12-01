@@ -2,11 +2,11 @@ import { expect, test } from 'bun:test'
 import { runInNewContext } from 'node:vm'
 
 const modules: Record<string, string> = {
-  'react-nitro-runtime': '',
-  'react-nitro-core': "export const Platform = { OS: 'ios' }",
-  'react-nitro-dev': 'export const { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } = globalThis.clientTest.hybrids',
-  'react-nitro-networking': 'export const WebSocket = globalThis.clientTest.WebSocket',
-  'react-nitro-renderer/hybrids': 'export const Application = globalThis.clientTest.Application',
+  'nitro-ui-runtime': '',
+  'nitro-ui-core': "export const Platform = { OS: 'ios' }",
+  'nitro-ui-dev': 'export const { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } = globalThis.clientTest.hybrids',
+  'nitro-ui-networking': 'export const WebSocket = globalThis.clientTest.WebSocket',
+  'nitro-ui-renderer/hybrids': 'export const Application = globalThis.clientTest.Application',
   './errors': 'export const installErrors = globalThis.clientTest.installErrors',
   './hmr': 'export const createHMR = globalThis.clientTest.createHMR',
 }

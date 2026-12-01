@@ -2,13 +2,13 @@
 // (https://github.com/margelo/react-native-nitro-fetch). MIT License, Copyright (c) 2025 Szymon Kapala.
 // See THIRD_PARTY_LICENSES.md.
 //
-// react-nitro-networking's WebSocket reports events through listeners and does not expose
+// nitro-ui-networking's WebSocket reports events through listeners and does not expose
 // readyState, close codes, subprotocols or handshake headers, so these tests check the events
 // themselves. Upstream's echo tests use wss://echo.websocket.org; these use the local test server.
 // Left out: subprotocols, handshake headers, redirects, fragmented and burst messages,
 // a paused server, garbage collection, and reconnecting a socket.
-import { afterAll, beforeAll, describe, expect, it } from 'react-nitro-harness'
-import { WebSocket } from 'react-nitro-networking'
+import { afterAll, beforeAll, describe, expect, it } from 'nitro-ui-harness'
+import { WebSocket } from 'nitro-ui-networking'
 import { WS_BASE } from './testServer'
 
 const TIMEOUT_MS = 10_000

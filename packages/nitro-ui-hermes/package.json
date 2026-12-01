@@ -1,0 +1,38 @@
+{
+  "name": "nitro-ui-hermes",
+  "version": "0.0.1-alpha.18",
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  },
+  "scripts": {
+    "build": "bun ../../scripts/hermesCompilers.ts",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-hermes"
+  },
+  "os": [
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "arm64",
+    "x64"
+  ],
+  "optionalDependencies": {
+    "nitro-ui-hermes-darwin-arm64": "workspace:*",
+    "nitro-ui-hermes-linux-x64": "workspace:*"
+  }
+}

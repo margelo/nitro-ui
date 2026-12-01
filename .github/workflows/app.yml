@@ -57,7 +57,7 @@ jobs:
 
       - name: Build Debug simulator app
         working-directory: apps/example
-        run: bun run react-nitro ios --build-only
+        run: bun run nitro-ui ios --build-only
 
   android:
     name: Build Android
@@ -168,7 +168,7 @@ jobs:
       - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
         with:
           api-key: ${{ secrets.ADC_API_KEY }}
-          name: React Nitro harness ${{ github.run_id }}-${{ github.run_attempt }}
+          name: NitroUI harness ${{ github.run_id }}-${{ github.run_attempt }}
           command: |
             cd 'apps/example'
             bun run test:android --skip-build --device "$ANDROID_SERIAL"

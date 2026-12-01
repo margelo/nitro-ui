@@ -13,7 +13,7 @@ Use the provider when implementing a host that already owns a native controller.
 
 ```tsx
 import type { ReactNode } from 'react'
-import { ViewControllerContext, type ViewController } from 'react-nitro-renderer'
+import { ViewControllerContext, type ViewController } from 'nitro-ui-renderer'
 
 export function ScreenScope({ controller, children }: { controller: ViewController; children: ReactNode }) {
   return <ViewControllerContext.Provider value={controller}>{children}</ViewControllerContext.Provider>

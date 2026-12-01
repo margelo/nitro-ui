@@ -2,10 +2,10 @@
 // (https://github.com/margelo/react-native-nitro-fetch). MIT License, Copyright (c) 2025 Szymon Kapala.
 // See THIRD_PARTY_LICENSES.md.
 //
-// Left out because react-nitro-networking does not have these features: prefetching, worklets,
+// Left out because nitro-ui-networking does not have these features: prefetching, worklets,
 // XMLHttpRequest, the HTTP cache, redirect and timeout options, request priorities, FormData
 // bodies, and the raw NitroFetch client. Streaming bodies are covered in streaming.harness.ts.
-import { describe, expect, it } from 'react-nitro-harness'
+import { describe, expect, it } from 'nitro-ui-harness'
 import { BASE, RAW_HEADERS_BASE, rejectionOf } from './testServer'
 
 const blockJsThread = (ms: number) => {

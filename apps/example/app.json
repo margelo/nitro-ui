@@ -1,8 +1,8 @@
 {
-  "name": "ReactNitroExample",
+  "name": "NitroUIExample",
   "ios": {
-    "project": "React Nitro Example.xcodeproj",
-    "scheme": "React Nitro Example"
+    "project": "NitroUI Example.xcodeproj",
+    "scheme": "NitroUI Example"
   },
   "harness": {
     "servers": [

@@ -1,5 +1,5 @@
 // Serves responses whose headers Bun.serve rewrites, such as a 304 that keeps its Content-Length.
-// `react-nitro test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
+// `nitro-ui test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
 import { createServer } from 'node:http'
 
 const port = Number(process.env.PORT ?? 9877)

@@ -1,0 +1,43 @@
+{
+  "name": "nitro-ui-networking",
+  "version": "0.0.1-alpha.18",
+  "dependencies": {
+    "event-target-shim": "5.0.1",
+    "nitro-core": "catalog:",
+    "web-streams-polyfill": "4.2.0"
+  },
+  "devDependencies": {
+    "nitrogen": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "type": "module",
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-networking"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json",
+    "./installNetworkingGlobals": {
+      "types": "./src/globals.d.ts",
+      "default": "./src/installNetworkingGlobals.ts"
+    }
+  }
+}

@@ -38,7 +38,7 @@ DerivedData
 # Swift Package Manager
 # Also contains the Hermes generator's CMake build and host compiler.
 .build/
-# packages/react-nitro-hermes/{Generated,Modules}/ are required, checked-in build inputs.
+# packages/nitro-ui-hermes/{Generated,Modules}/ are required, checked-in build inputs.
 
 # Python tooling
 __pycache__/
@@ -108,11 +108,11 @@ apps/*/.harness/
 .claude/settings.local.json
 
 # Generated example JavaScript bundle
-/apps/example/React Nitro Example/main.js
+/apps/example/NitroUI Example/main.js
 
 # Native sources and release artifacts prepared from installed dependencies
 /packages/nitro-core/native
-/packages/react-nitro-cli/native/
-/packages/react-nitro-hermes/compilers/*/bin/
+/packages/nitro-ui-cli/native/
+/packages/nitro-ui-hermes/compilers/*/bin/
 .release/
 .nitro/

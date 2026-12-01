@@ -26,7 +26,7 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={`${styles.col} ${atTop ? '' : styles.noCross}`}>
-        <Link className={styles.brand} href="/" aria-label="React Nitro home">
+        <Link className={styles.brand} href="/" aria-label="NitroUI home">
           <Logo />
         </Link>
         <div className={styles.headerActions}>

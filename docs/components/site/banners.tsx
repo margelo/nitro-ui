@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { createCommand, headline, lede } from './hero'
-import { bars, wordmark } from './logo'
+import { bars, logoHeight, wordmark } from './logo'
 import styles from './site.module.css'
 
 // A temporary page of newsletter banners built from the hero, each drawn on a
@@ -183,7 +183,7 @@ function BannerCard({ banner, number }: { banner: Banner; number: number }) {
     const canvas = ref.current
     if (!canvas) return
     const link = document.createElement('a')
-    link.download = `react-nitro-banner-${number}-${banner.id}.png`
+    link.download = `nitro-ui-banner-${number}-${banner.id}.png`
     link.href = canvas.toDataURL('image/png')
     link.click()
   }
@@ -305,7 +305,7 @@ function drawInk(context: CanvasRenderingContext2D, banner: Banner, photo: HTMLI
 }
 
 function drawLogo(context: CanvasRenderingContext2D, x: number, y: number, height: number, text: string, mark: string) {
-  const scale = height / 264
+  const scale = height / logoHeight
   context.save()
   context.translate(x, y)
   context.scale(scale, scale)

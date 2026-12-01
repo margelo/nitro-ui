@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Image, TapGestureRecognizer, Text, View, type BoxShadow, type ImageFilterStyle } from 'react-nitro-renderer'
+import { Image, TapGestureRecognizer, Text, View, type BoxShadow, type ImageFilterStyle } from 'nitro-ui-renderer'
 import home from './assets/icons/home.svg'
 
 const boxShadows: BoxShadow[] = [

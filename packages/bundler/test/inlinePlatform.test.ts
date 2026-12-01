@@ -7,7 +7,7 @@ async function bundledCode(fixture: string, platform: BundlePlatform) {
   const result = await build({
     input: resolve(import.meta.dir, 'fixtures/platform', fixture),
     plugins: [inlinePlatform(platform)],
-    external: ['react-nitro-core'],
+    external: ['nitro-ui-core'],
     write: false,
   })
   return result.output[0].code

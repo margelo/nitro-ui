@@ -6,7 +6,7 @@ description: Scaffold a local Nitro module and call its Swift and Kotlin impleme
 Use a local module when a feature needs a platform API. The CLI creates a package under `Modules/`, adds it to the app's dependencies, and runs Nitrogen to generate the native bindings. From the app directory, create a module named `Greeter`.
 
 ```sh
-bun run react-nitro module Greeter
+bun run nitro-ui module Greeter
 ```
 
 ## Follow the call into native code
@@ -21,7 +21,7 @@ Replace `src/App.tsx` with this screen, then rebuild and run the app. Constructi
 
 ```tsx title="src/App.tsx"
 import { Greeter } from 'app-greeter'
-import { Text, View } from 'react-nitro-renderer'
+import { Text, View } from 'nitro-ui-renderer'
 
 const greeter = new Greeter()
 
@@ -37,6 +37,6 @@ export function App() {
 
 ## Change the API
 
-Edit the TypeScript spec when you add a method or change its signature. Run `bun run react-nitro prepare` to regenerate bindings, update the Swift and Kotlin implementations, and rebuild. The CLI's `ios` and `android` commands also prepare the app. When building directly in Xcode or Android Studio, run preparation yourself after a spec or configuration change.
+Edit the TypeScript spec when you add a method or change its signature. Run `bun run nitro-ui prepare` to regenerate bindings, update the Swift and Kotlin implementations, and rebuild. The CLI's `ios` and `android` commands also prepare the app. When building directly in Xcode or Android Studio, run preparation yourself after a spec or configuration change.
 
 Commit the spec, implementations, and module manifest. Nitrogen writes derived files under the module's `nitrogen/generated/` directory. The CLI writes build settings and links under the app's `.nitro/` directory. Edit the sources in `Modules/Greeter/`.

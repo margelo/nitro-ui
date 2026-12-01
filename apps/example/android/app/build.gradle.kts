@@ -1,15 +1,15 @@
 plugins {
   id("com.android.application")
   id("org.jetbrains.kotlin.android")
-  id("com.margelo.reactnitro")
+  id("com.margelo.nitroui")
 }
 
 android {
-  namespace = "com.margelo.reactnitro.example"
+  namespace = "com.margelo.nitroui.example"
   compileSdk = 36
   ndkVersion = "29.0.14206865"
   defaultConfig {
-    applicationId = "com.margelo.reactnitro.example"
+    applicationId = "com.margelo.nitroui.example"
     minSdk = 26
     targetSdk = 36
     versionCode = 1

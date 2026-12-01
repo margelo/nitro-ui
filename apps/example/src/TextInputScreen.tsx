@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type TextInputRef, type TextRange } from 'react-nitro-renderer'
+import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const initialMessage = 'First line\nSecond line'

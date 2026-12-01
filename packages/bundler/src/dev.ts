@@ -26,7 +26,7 @@ const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
 if (entry === undefined || iosProject === undefined || iosScheme === undefined) {
-  throw new Error('Start the dev server with react-nitro start.')
+  throw new Error('Start the dev server with nitro-ui start.')
 }
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
@@ -51,7 +51,7 @@ function broadcast(bundle: BundleState, update: Update) {
 const clientRuntime: Plugin = {
   name: 'client-runtime',
   resolveId(source) {
-    return source === 'react-nitro-runtime' ? '\0client-runtime' : null
+    return source === 'nitro-ui-runtime' ? '\0client-runtime' : null
   },
   load(id) {
     return id === '\0client-runtime' ? '' : null
@@ -245,7 +245,7 @@ const server = serve<Client>({
 })
 
 const advertisement = process.platform === 'darwin'
-  ? Bun.spawn(['dns-sd', '-R', basename(project), '_reactnitro._tcp', 'local.', String(devServerPort)], {
+  ? Bun.spawn(['dns-sd', '-R', basename(project), '_nitroui._tcp', 'local.', String(devServerPort)], {
     stdout: 'ignore', stderr: 'ignore',
   })
   : undefined

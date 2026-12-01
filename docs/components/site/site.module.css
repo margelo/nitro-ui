@@ -1,6 +1,6 @@
 /*
   The marketing site around the docs: the performance-saas site's ruled column (one
-  72rem column, rules down both sides, a pixel where rules cross) in React Nitro's
+  72rem column, rules down both sides, a pixel where rules cross) in NitroUI's
   cream, brown and orange, with the logo's slanted grid in place of the square one.
   Tokens live on .site, and Fumadocs' .dark class on <html> switches them.
 */

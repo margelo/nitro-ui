@@ -1,0 +1,21 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": [
+    "dev"
+  ],
+  "apple": {
+    "moduleName": "NitroUIDev"
+  },
+  "android": {
+    "namespace": [
+      "dev"
+    ],
+    "cxxLibName": "NitroUIDev"
+  },
+  "ignorePaths": [
+    "**/node_modules",
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

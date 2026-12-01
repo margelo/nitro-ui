@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
-import { run } from '../packages/react-nitro-cli/src/run'
+import { run } from '../packages/nitro-ui-cli/src/run'
 
 const root = resolve(import.meta.dir, '..')
-const repository = 'margelo/react-nitro'
+const repository = 'margelo/nitro-ui'
 const url = `https://github.com/${repository}`
 const sections = ['Breaking changes', 'Features', 'Fixes', 'Performance', 'Documentation', 'Other changes'] as const
 type Section = typeof sections[number]
@@ -101,7 +101,7 @@ export function checkGitHubRelease(tag: string, commit: string): boolean {
     const taggedCommit = git('rev-parse', `refs/tags/${tag}^{commit}`)
     if (taggedCommit !== commit) throw new Error(`${tag} already points to ${taggedCommit}. Check out that commit to resume.`)
   }
-  const query = 'query($tag: String!) { repository(owner: "margelo", name: "react-nitro") { release(tagName: $tag) { isDraft isPrerelease } } }'
+  const query = 'query($tag: String!) { repository(owner: "margelo", name: "nitro-ui") { release(tagName: $tag) { isDraft isPrerelease } } }'
   const output = execFileSync('gh', ['api', 'graphql', '-f', `query=${query}`, '-f', `tag=${tag}`], { cwd: root, encoding: 'utf8' })
   const json: unknown = JSON.parse(output)
   const result = releaseResponse.parse(json)

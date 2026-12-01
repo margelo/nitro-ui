@@ -4,7 +4,7 @@
 //
 // Left out because Hermes and the runtime's fetch do not provide them: Blob, File, FileReader,
 // Request, response.blob(), and streaming uploads.
-import { describe, expect, it } from 'react-nitro-harness'
+import { describe, expect, it } from 'nitro-ui-harness'
 import { BASE } from './testServer'
 
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'react-nitro-renderer'
+import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'

@@ -17,7 +17,7 @@ This notebook has two row types, a heading and a note. Each type selects its ren
 import { useState } from 'react'
 import {
   createListDataSource, List, Text, type ListRenderers,
-} from 'react-nitro-renderer'
+} from 'nitro-ui-renderer'
 
 type Rows = {
   heading: string
@@ -61,7 +61,7 @@ export function Notebook() {
 Make edits on the existing source. In the example above, a bookmark belongs to the note's data. This handler creates a new payload and updates the item at its current position.
 
 ```tsx
-import type { ListDataSource } from 'react-nitro-renderer'
+import type { ListDataSource } from 'nitro-ui-renderer'
 
 function toggleBookmark(notes: ListDataSource<Rows>, index: number) {
   const item = notes.getItem(index)
@@ -83,7 +83,7 @@ Individual insert, update, move, and remove calls request animated changes. Each
 
 ## Skip unnecessary row updates
 
-On `replaceData`, React Nitro matches each retained row by type and key. Without a comparator it treats the supplied content as changed. `isContentEqualByType` lets the native host keep an unchanged binding. Return `true` when all fields that affect the rendered row are equal. In the notebook example, changing a bookmark must invalidate the note even when the title stays the same. A change to an item's width or height also invalidates it.
+On `replaceData`, NitroUI matches each retained row by type and key. Without a comparator it treats the supplied content as changed. `isContentEqualByType` lets the native host keep an unchanged binding. Return `true` when all fields that affect the rendered row are equal. In the notebook example, changing a bookmark must invalidate the note even when the title stays the same. A change to an item's width or height also invalidates it.
 
 Treat item objects and their payloads as immutable. Mutating a shared object first can make the old and new snapshots both see the edited value. For a timestamp, thumbnail, or subtitle used by a row, include it in that type's comparison. Keep comparisons cheap because a full refresh can visit every retained item.
 

@@ -1,4 +1,4 @@
-import { Platform } from 'react-nitro-core'
+import { Platform } from 'nitro-ui-core'
 
 type Selector = { OS: string; select: (values: { ios: string; android: string }) => string }
 const local: Selector = { OS: 'local', select: values => values.android }

@@ -1,0 +1,30 @@
+{
+  "name": "nitro-ui-layout-yoga",
+  "version": "0.0.1-alpha.18",
+  "description": "Yoga provider for NitroUI layout",
+  "dependencies": {
+    "nitro-ui-layout": "workspace:*"
+  },
+  "files": [
+    "CMakeLists.txt",
+    "Package.swift",
+    "Sources",
+    "include",
+    "yoga/LICENSE",
+    "yoga/cmake",
+    "yoga/yoga"
+  ],
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-layout-yoga"
+  }
+}

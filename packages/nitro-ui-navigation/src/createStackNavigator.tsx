@@ -1,0 +1,68 @@
+import {
+  createNavigatorFactory,
+  useNavigationBuilder,
+  type DefaultNavigatorOptions,
+  type ParamListBase,
+  type TypedNavigator,
+} from '@react-navigation/core'
+import { StackActions, StackRouter, type StackActionHelpers, type StackNavigationState, type StackRouterOptions } from '@react-navigation/routers'
+import { useLayoutEffect, useState } from 'react'
+import { useRootContext } from 'nitro-ui-renderer'
+import { NativeStackHost } from './NativeStackHost'
+import { StackScreen } from './StackScreen'
+import { NavigationStack } from './specs/NavigationStack.nitro'
+import type { StackNavigationOptions } from './StackNavigationOptions'
+import type { StackNavigationProp } from './StackNavigationProp'
+
+type NavigatorProps = DefaultNavigatorOptions<
+  ParamListBase, undefined, StackNavigationState<ParamListBase>,
+  StackNavigationOptions, {}, StackNavigationProp<ParamListBase>
+> & StackRouterOptions
+
+function StackNavigator(props: NavigatorProps) {
+  const { state, navigation, descriptors, render } = useNavigationBuilder<
+    StackNavigationState<ParamListBase>, StackRouterOptions,
+    StackActionHelpers<ParamListBase>, StackNavigationOptions, {}
+  >(StackRouter, props)
+  const parent = useRootContext()
+  const [stack] = useState(() => new NavigationStack())
+
+  useLayoutEffect(() => {
+    stack.attachTo(parent)
+    const subscription = stack.addOnPopListener((count) => {
+      const action = StackActions.pop(count)
+      navigation.dispatch({ ...action, target: state.key })
+    })
+    return () => {
+      subscription.remove()
+      stack.removeFromParent()
+    }
+  }, [stack, parent, navigation, state.key])
+
+  const screens = state.routes.map((route) => {
+    const descriptor = descriptors[route.key]
+    if (descriptor === undefined) {
+      throw new Error(`Missing descriptor for ${route.name}`)
+    }
+    const title = descriptor.options.title ?? route.name
+    const headerShown = descriptor.options.headerShown ?? true
+    const element = descriptor.render()
+    return <StackScreen key={route.key} title={title} headerShown={headerShown} onAndroidBackPress={descriptor.options.onAndroidBackPress} sharedElementId={descriptor.options.sharedElementId} tabBarImage={undefined} tabBarSFSymbol={undefined} tabBarBadge={undefined}>{element}</StackScreen>
+  })
+  const content = <NativeStackHost stack={stack} layout={{ flex: 1 }}>{screens}</NativeStackHost>
+  return render(content)
+}
+
+type StackTypeBag<ParamList extends ParamListBase> = {
+  ParamList: ParamList
+  NavigatorID: undefined
+  State: StackNavigationState<ParamList>
+  ScreenOptions: StackNavigationOptions
+  EventMap: {}
+  NavigationList: { [RouteName in keyof ParamList]: StackNavigationProp<ParamList, RouteName> }
+  Navigator: typeof StackNavigator
+}
+
+/** Creates a native stack navigator backed by React Navigation's router. */
+export const createStackNavigator: <ParamList extends ParamListBase>() => TypedNavigator<StackTypeBag<ParamList>> =
+  createNavigatorFactory(StackNavigator)

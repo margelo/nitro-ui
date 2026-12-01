@@ -8,7 +8,7 @@ import {
   View,
   useSafeAreaInsets,
   type ViewSpec,
-} from "react-nitro-renderer";
+} from "nitro-ui-renderer";
 import { Text } from './Text';
 import { useCallback, useLayoutEffect } from "react";
 import {
@@ -17,7 +17,7 @@ import {
   NavigationContainer,
   useNavigation,
   type StackNavigationProp,
-} from 'react-nitro-navigation';
+} from 'nitro-ui-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
 import { ListScreen } from './ListScreen';
@@ -27,7 +27,7 @@ import { ColorsScreen } from './ColorsScreen';
 import { AnimationsScreen } from './AnimationsScreen';
 import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
-import { Platform } from 'react-nitro-core';
+import { Platform } from 'nitro-ui-core';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import homeIcon from './assets/icons/home.svg';

@@ -33,7 +33,7 @@ async function startAndroid(entry: string, signal: AbortSignal, build: boolean) 
   const root = dirname(dirname(resolve(entry)))
   console.log(build ? `Building for ${model}…` : `Opening on ${model}…`)
   // The CLI's Android build installs and opens the app.
-  const command = [join(root, 'node_modules', '.bin', 'react-nitro'), 'android', '--device', serial]
+  const command = [join(root, 'node_modules', '.bin', 'nitro-ui'), 'android', '--device', serial]
   if (build === false) command.push('--launch-only')
   await run(command, { signal, cwd: root })
   startAndroidLogs(adb, serial, signal)
@@ -48,8 +48,8 @@ function startAndroidLogs(adb: string, serial: string, shutdown: AbortSignal) {
   const controller = new AbortController()
   session = controller
   const signal = AbortSignal.any([shutdown, controller.signal])
-  // `ReactNitro` is the JavaScript console and `ReactNitroDev` the dev tools. `-T 1` skips older lines.
-  const logs = spawn([adb, '-s', serial, 'logcat', '-v', 'tag', '-T', '1', 'ReactNitro:V', 'ReactNitroDev:V', '*:S'], {
+  // `NitroUI` is the JavaScript console and `NitroUIDev` the dev tools. `-T 1` skips older lines.
+  const logs = spawn([adb, '-s', serial, 'logcat', '-v', 'tag', '-T', '1', 'NitroUI:V', 'NitroUIDev:V', '*:S'], {
     signal, stdin: 'ignore', stdout: 'pipe', stderr: 'pipe',
   })
   const errors = new Response(logs.stderr).text()
@@ -57,10 +57,10 @@ function startAndroidLogs(adb: string, serial: string, shutdown: AbortSignal) {
   async function forward() {
     // `-v tag` prints "<level>/<tag>: <message>".
     for await (const line of createInterface({ input: Readable.from(logs.stdout) })) {
-      const match = /^([VDIWEF])\/(ReactNitro|ReactNitroDev)\s*: (.*)$/.exec(line)
+      const match = /^([VDIWEF])\/(NitroUI|NitroUIDev)\s*: (.*)$/.exec(line)
       if (match == null) continue
       const [, level, tag, message] = match
-      console.log(`[${tag === 'ReactNitro' ? 'JS' : 'Android'}] ${levels[level!]} ${message}`)
+      console.log(`[${tag === 'NitroUI' ? 'JS' : 'Android'}] ${levels[level!]} ${message}`)
     }
     if (signal.aborted === false) throw new Error((await errors).trim() || 'Android log stream stopped.')
   }

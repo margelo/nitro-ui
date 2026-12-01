@@ -1,0 +1,27 @@
+{
+  "name": "create-nitro-ui",
+  "version": "0.0.1-alpha.18",
+  "dependencies": {
+    "nitro-ui-cli": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "description": "Create a NitroUI application.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-nitro-ui": "./src/cli.ts"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  }
+}

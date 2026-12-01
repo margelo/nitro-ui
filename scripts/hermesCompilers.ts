@@ -5,18 +5,18 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
-import { run } from '../packages/react-nitro-cli/src/run'
-import { buildCompilers } from '../packages/react-nitro-hermes/scripts/build-shermes'
+import { run } from '../packages/nitro-ui-cli/src/run'
+import { buildCompilers } from '../packages/nitro-ui-hermes/scripts/build-shermes'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 
-const root = resolve(import.meta.dir, '../packages/react-nitro-hermes')
+const root = resolve(import.meta.dir, '../packages/nitro-ui-hermes')
 const source = join(root, 'hermes')
 const hosts = ['darwin-arm64', 'linux-x64'] as const
 const manifestSchema = z.object({ name: z.string(), private: z.literal(true) }).passthrough()
 
 /** The SDK release number does not affect host compiler compatibility. */
 export async function compilerVersion() {
-  const pin = execFileSync('git', ['rev-parse', 'HEAD:packages/react-nitro-hermes/hermes'], { cwd: root, encoding: 'utf8' })
+  const pin = execFileSync('git', ['rev-parse', 'HEAD:packages/nitro-ui-hermes/hermes'], { cwd: root, encoding: 'utf8' })
   const revision = pin.trim()
   const recipe = createHash('sha256')
   const inputs = ['scripts/build-shermes.ts', ...hosts.map(host => `compilers/${host}/package.json`)]
@@ -82,7 +82,7 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
   if (mode === 'stage' && host !== 'linux-x64') throw new Error('Stage the Linux compilers from the x64 CI runner.')
   if (mode === 'publish' && host !== 'darwin-arm64') throw new Error('Publish the Mac compilers from an Apple Silicon Mac.')
   const directory = join(root, 'compilers', host)
-  const name = `react-nitro-hermes-${host}`
+  const name = `nitro-ui-hermes-${host}`
   const bin = join(directory, 'bin')
   const markerPath = join(bin, 'version')
   const marker = Bun.file(markerPath)
@@ -103,7 +103,7 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
     console.log(`Already staged ${name}@${version}; awaiting maintainer approval on npm.`)
     return
   }
-  const prefix = join(tmpdir(), 'react-nitro-hermes-')
+  const prefix = join(tmpdir(), 'nitro-ui-hermes-')
   const temporary = await mkdtemp(prefix)
   try {
     if (ready === false) await prepare(version, name, bin, temporary, published)

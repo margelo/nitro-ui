@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'react-nitro-renderer'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import abel from './assets/fonts/Abel-Regular.ttf'
 

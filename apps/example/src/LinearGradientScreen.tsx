@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { TapGestureRecognizer, View, useSafeAreaInsets, type StyleProps } from 'react-nitro-renderer'
+import { TapGestureRecognizer, View, useSafeAreaInsets, type StyleProps } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type PreviewMode = 'horizontal' | 'vertical' | 'solid' | 'clear'

@@ -6,7 +6,7 @@ description: Display labels, observe edits, and validate committed text.
 Use `Text` for a label and `TextInput` for an editable field. A label accepts strings as children. Format counts and dates to strings before rendering them.
 
 ```tsx
-import { Text } from 'react-nitro-renderer'
+import { Text } from 'nitro-ui-renderer'
 
 export function NoteTitle({ title }: { title: string }) {
   return (
@@ -30,7 +30,7 @@ Set `defaultValue` to populate a field when it mounts. For an editor with multip
 `onBeforeTextChange` receives both the previous and proposed text. Return the proposed text to accept it, the previous text to reject it, or a replacement string to transform it. This field accepts up to six ASCII letters or digits and displays them in uppercase.
 
 ```tsx
-import { TextInput } from 'react-nitro-renderer'
+import { TextInput } from 'nitro-ui-renderer'
 
 export function NoteCode() {
   return (

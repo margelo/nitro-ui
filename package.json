@@ -1,10 +1,10 @@
 {
-  "name": "react-nitro-monorepo",
+  "name": "nitro-ui-monorepo",
   "private": true,
   "workspaces": {
     "packages": [
       "packages/*",
-      "packages/react-nitro-hermes/compilers/*",
+      "packages/nitro-ui-hermes/compilers/*",
       "apps/*"
     ],
     "catalog": {
@@ -16,7 +16,7 @@
     "postinstall": "bun run prepare-native && bun run build",
     "build": "bun run --filter './packages/*' --if-present build",
     "typecheck": "bun run --filter './packages/*' --filter './apps/*' --if-present typecheck && tsc --project scripts/tsconfig.json",
-    "dev": "bun run packages/react-nitro-cli/src/cli.ts start --root \"apps/example\"",
+    "dev": "bun run packages/nitro-ui-cli/src/cli.ts start --root \"apps/example\"",
     "specs": "bun run --filter './packages/*' --if-present specs",
     "prepare-native": "bun scripts/prepare-native.ts",
     "release": "bun scripts/release.ts"

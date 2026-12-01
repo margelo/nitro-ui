@@ -4,9 +4,9 @@ on:
   push:
     branches: [main]
     paths: &compiler-inputs
-      - packages/react-nitro-hermes/hermes
-      - packages/react-nitro-hermes/scripts/build-shermes.ts
-      - packages/react-nitro-hermes/compilers/*/package.json
+      - packages/nitro-ui-hermes/hermes
+      - packages/nitro-ui-hermes/scripts/build-shermes.ts
+      - packages/nitro-ui-hermes/compilers/*/package.json
       - scripts/hermesCompilers.ts
       - .github/workflows/hermes-linux.yml
   pull_request:
@@ -34,7 +34,7 @@ jobs:
         with:
           submodules: false
           persist-credentials: false
-      - run: git submodule update --init --depth 1 packages/react-nitro-hermes/hermes
+      - run: git submodule update --init --depth 1 packages/nitro-ui-hermes/hermes
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4

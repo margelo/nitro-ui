@@ -19,7 +19,7 @@ export async function loadNoteText(url: string): Promise<string> {
 }
 ```
 
-Pass the HTTP method, headers and body in the second argument. The `method` field accepts an uppercase method or a `RequestMethod` value from `react-nitro-networking`. If a redirect crosses origins, the runtime removes any caller-supplied `Authorization` header. Pass an `AbortSignal` in the `signal` field to cancel a request or a pending body read.
+Pass the HTTP method, headers and body in the second argument. The `method` field accepts an uppercase method or a `RequestMethod` value from `nitro-ui-networking`. If a redirect crosses origins, the runtime removes any caller-supplied `Authorization` header. Pass an `AbortSignal` in the `signal` field to cancel a request or a pending body read.
 
 ```ts
 const body = JSON.stringify({ text: 'Hello' })
@@ -32,13 +32,13 @@ const response = await fetch(url, {
 
 ## Listen to a WebSocket
 
-Use the `WebSocket` export from `react-nitro-networking`. Add the package as a direct app dependency at the same version as your renderer. For the published alpha used in the installation guide, run `bun add --exact react-nitro-networking@0.0.1-alpha.17`.
+Use the `WebSocket` export from `nitro-ui-networking`. Add the package as a direct app dependency at the same version as your renderer.
 
 The constructor starts connecting. Register listeners when you create the socket and release them when the screen closes. This hook subscribes to a feed of plain-text messages.
 
 ```tsx
 import { useEffect, useState } from 'react'
-import { WebSocket } from 'react-nitro-networking'
+import { WebSocket } from 'nitro-ui-networking'
 
 export function useLatestMessage(url: string) {
   const [message, setMessage] = useState('')

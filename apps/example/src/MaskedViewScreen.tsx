@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Image, MaskedView, TapGestureRecognizer, View, useSafeAreaInsets } from 'react-nitro-renderer'
+import { Image, MaskedView, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import landscape from './assets/images/landscape.png'
 

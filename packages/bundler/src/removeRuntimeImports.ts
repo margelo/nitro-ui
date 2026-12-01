@@ -12,7 +12,7 @@ export function removeRuntimeImports(): Plugin {
         const output = new RolldownMagicString(code)
         walk(program, {
           enter(node) {
-            if (node.type === 'ImportExpression') output.overwrite(node.start, node.end, 'Promise.reject(new Error("React Nitro doesn\'t load lazy chunks."))')
+            if (node.type === 'ImportExpression') output.overwrite(node.start, node.end, 'Promise.reject(new Error("NitroUI doesn\'t load lazy chunks."))')
           },
         })
         return { code: output }

@@ -1,7 +1,7 @@
 // An httpbin-style server for the networking harness tests in __tests__.
 // It implements the endpoints those tests use, ported from the Express test server of
 // react-native-nitro-fetch (MIT, see __tests__/THIRD_PARTY_LICENSES.md).
-// `react-nitro test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
+// `nitro-ui test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
 import { Buffer } from 'node:buffer'
 
 const port = Number(process.env.PORT ?? 9876)

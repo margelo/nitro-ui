@@ -1,4 +1,4 @@
-import { ImageLoader } from "react-nitro-renderer/hybrids";
+import { ImageLoader } from "nitro-ui-renderer/hybrids";
 
 export function createWebImageLoader(url: string): ImageLoader {
   return new ImageLoader(async () => {

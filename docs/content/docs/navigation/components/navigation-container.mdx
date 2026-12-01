@@ -7,11 +7,11 @@ import { NavigationContainerExample } from '@/components/figures/navigation-exam
 
 <NavigationContainerExample />
 
-Import `NavigationContainer` from `react-nitro-navigation` and wrap the app's outermost navigator. Nested navigators belong inside screens of that tree so their routes participate in the same navigation state.
+Import `NavigationContainer` from `nitro-ui-navigation` and wrap the app's outermost navigator. Nested navigators belong inside screens of that tree so their routes participate in the same navigation state.
 
 ```tsx
-import { createStackNavigator, NavigationContainer } from 'react-nitro-navigation'
-import { Text } from 'react-nitro-renderer'
+import { createStackNavigator, NavigationContainer } from 'nitro-ui-navigation'
+import { Text } from 'nitro-ui-renderer'
 
 const Stack = createStackNavigator<{ Notes: undefined }>()
 

@@ -1,11 +1,11 @@
-# React Nitro
+# NitroUI
 
-React Nitro builds native apps with React. Build iOS apps on Apple Silicon with Bun and Xcode 27, and Android apps on Apple Silicon or x86-64 Linux. The starter includes permanent iOS and Android projects.
+NitroUI builds native apps with React. Build iOS apps on Apple Silicon with Bun and Xcode 27, and Android apps on Apple Silicon or x86-64 Linux. The starter includes permanent iOS and Android projects.
 
 - Nitro Core provides JavaScript and native interoperability.
 - React renders native UIKit and Android views.
 - Hermes runs JavaScript and release bytecode.
-- A build-time layout provider calculates layout. Apps use Lynx Starlight by default and can also link Yoga. [Selecting a provider](packages/react-nitro-layout/README.md)
+- A build-time layout provider calculates layout. Apps use Lynx Starlight by default and can also link Yoga. [Selecting a provider](packages/nitro-ui-layout/README.md)
 - Rolldown bundles application JavaScript.
 
 ## Documentation
@@ -38,7 +38,7 @@ cd 'apps/example/android'
 The host requires JDK 17, SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun.
 It builds the pinned Hermes sources and selected layout engine and uses Android's native view
 system. Release builds link the React framework into the runtime and compile app code to Hermes bytecode.
-See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
+See `packages/nitro-ui-runtime/README.md` for host and lifecycle details.
 
 ### Sharing files between CI jobs
 
@@ -49,12 +49,12 @@ Store short-lived files under `runs/<run-id>/<run-attempt>/<artifact-name>/`. Ob
 ## Standalone apps
 
 ```sh
-bunx create-react-nitro@latest MyApp
+bunx create-nitro-ui@latest MyApp
 cd MyApp
 bun run start
 ```
 
-The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
+The starter imports components and `registerApp` from `nitro-ui-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `nitro-ui-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add nitro-ui-cli@latest nitro-ui-renderer@latest`. See [the CLI guide](packages/nitro-ui-cli/README.md).
 
 Release builds compile React and the renderer to native code with Static Hermes. Application components load from Hermes bytecode.
 
@@ -62,9 +62,9 @@ Release builds compile React and the renderer to native code with Static Hermes.
 
 The SDK packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
 
-When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
+When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/nitro-ui-cli/native-project.json` and add a versioned guide under `packages/nitro-ui-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
 
-The host compilers ship in `react-nitro-hermes-linux-x64` and `react-nitro-hermes-darwin-arm64`.
+The host compilers ship in `nitro-ui-hermes-linux-x64` and `nitro-ui-hermes-darwin-arm64`.
 Their versions are derived from the Hermes submodule commit and compiler build recipe. The SDK pins both
 as optional dependencies so the package manager installs the pair of executables for the build machine.
 

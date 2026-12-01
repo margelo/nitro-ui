@@ -42,7 +42,7 @@ function SiteFooter() {
     <footer className={styles.footer}>
       <div className={styles.col}>
         <div>
-          <Link className={styles.brand} href="/" aria-label="React Nitro home">
+          <Link className={styles.brand} href="/" aria-label="NitroUI home">
             <Logo />
           </Link>
           {/* The year the site was built, so it moves forward with every deploy. */}
@@ -54,9 +54,9 @@ function SiteFooter() {
           <Link href="/docs/native-modules">Native modules</Link>
         </FooterColumn>
         <FooterColumn title="Packages">
-          <a href="https://www.npmjs.com/package/create-react-nitro">create-react-nitro</a>
-          <a href="https://www.npmjs.com/package/react-nitro-renderer">react-nitro-renderer</a>
-          <a href="https://www.npmjs.com/package/react-nitro-cli">react-nitro-cli</a>
+          <a href="https://www.npmjs.com/package/create-nitro-ui">create-nitro-ui</a>
+          <a href="https://www.npmjs.com/package/nitro-ui-renderer">nitro-ui-renderer</a>
+          <a href="https://www.npmjs.com/package/nitro-ui-cli">nitro-ui-cli</a>
         </FooterColumn>
         <FooterColumn title="Project">
           <a href={repositoryUrl}>GitHub</a>

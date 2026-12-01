@@ -20,7 +20,7 @@ export function bundleStaticFramework(entry: string, file: string, frameworkSour
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
-  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall react-nitro-hermes to restore the matching compiler`)
+  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall nitro-ui-hermes to restore the matching compiler`)
   const process = spawn([compiler, ...compilerFlags, ...flags], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
   const status = await process.exited
   if (status !== 0) {
@@ -30,7 +30,7 @@ async function compile(compiler: string, flags: string[], directory: string) {
 }
 
 async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
-  const { hermescPath, shermesPath } = await import('react-nitro-hermes')
+  const { hermescPath, shermesPath } = await import('nitro-ui-hermes')
   const parent = dirname(file)
   await mkdir(parent, { recursive: true })
   const prefix = join(parent, '.bundle-')
@@ -49,10 +49,10 @@ async function buildRelease(entry: string, file: string, options: BundleOptions,
       await compile(shermesPath, ['-w', '-emit-c', '-exported-unit=nitro_framework', '-o', 'framework.c', 'framework.js'], directory)
       if (options.platform === 'ios') {
         await appendFile(unit, `
-#include <ReactNitroRuntimeCxx/StaticFramework.h>
+#include <NitroUIRuntimeCxx/StaticFramework.h>
 
-__attribute__((constructor)) static void registerReactNitroFramework(void) {
-  ReactNitroRegisterStaticFramework(sh_export_nitro_framework);
+__attribute__((constructor)) static void registerNitroUIFramework(void) {
+  NitroUIRegisterStaticFramework(sh_export_nitro_framework);
 }
 `)
       }

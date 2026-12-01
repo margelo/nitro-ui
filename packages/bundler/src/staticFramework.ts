@@ -5,12 +5,12 @@ import { build, type OutputChunk, type Plugin } from 'rolldown'
 import { buildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'
 
-const frameworkPackages = /^(?:react|react-nitro-(?:core|navigation|renderer|runtime))(?:\/|$)/
+const frameworkPackages = /^(?:react|nitro-ui-(?:core|navigation|renderer|runtime))(?:\/|$)/
 
 /** Resolve package imports through the app's dependency graph, including symlinked workspaces. */
 function collectFrameworkRoots(roots: Set<string>): Plugin {
   return {
-    name: 'react-nitro-static-framework',
+    name: 'nitro-ui-static-framework',
     resolveId: {
       filter: { id: frameworkPackages },
       async handler(source, importer, options) {
@@ -99,9 +99,9 @@ function start(factories, entry) {
   const assignExports = hasExports ? 'var NitroExample = ' : ''
   const returnExports = hasExports ? 'return ' : ''
   return {
-    framework: `(function () {\n${frameworkCode}\nglobalThis.__reactNitroFramework = { id: ${id}, start: start }\n})()\n`,
+    framework: `(function () {\n${frameworkCode}\nglobalThis.__nitroUIFramework = { id: ${id}, start: start }\n})()\n`,
     app: `${assignExports}(function () {
-  const framework = globalThis.__reactNitroFramework
+  const framework = globalThis.__nitroUIFramework
   if (framework?.id !== ${id}) throw new Error('Rebuild the app and its bytecode with the same native framework.')
   ${returnExports}framework.start({${appFactories}}, ${entryId})
 })()\n`,

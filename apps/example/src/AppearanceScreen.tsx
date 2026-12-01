@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Appearance, TapGestureRecognizer, useColorScheme, View, type ColorSchemeName, type ColorSchemeOverride } from 'react-nitro-renderer'
+import { Appearance, TapGestureRecognizer, useColorScheme, View, type ColorSchemeName, type ColorSchemeOverride } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 export function AppearanceScreen() {

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useRef, useState, useSyncExternalStore } from 'react'
-import { createListDataSource, List, type ListItem, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'react-nitro-renderer'
+import { createListDataSource, List, type ListItem, type ListRenderers, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const RowColorContext = createContext(true)

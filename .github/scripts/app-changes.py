@@ -6,17 +6,17 @@ from pathlib import PurePosixPath
 
 
 EXAMPLE = PurePosixPath("apps/example")
-IOS_APP = EXAMPLE / "React Nitro Example"
-IOS_PROJECT = EXAMPLE / "React Nitro Example.xcodeproj"
+IOS_APP = EXAMPLE / "NitroUI Example"
+IOS_PROJECT = EXAMPLE / "NitroUI Example.xcodeproj"
 
 HARNESS_INDEPENDENT_DIRS = (
     PurePosixPath("docs"),
     PurePosixPath(".agents"),
-    PurePosixPath("packages/create-react-nitro"),
+    PurePosixPath("packages/create-nitro-ui"),
     PurePosixPath("packages/bundler/test"),
     PurePosixPath("packages/bundler/tests"),
-    PurePosixPath("packages/react-nitro-ffigen/test"),
-    PurePosixPath("packages/react-nitro-renderer/test"),
+    PurePosixPath("packages/nitro-ui-ffigen/test"),
+    PurePosixPath("packages/nitro-ui-renderer/test"),
     PurePosixPath("scripts/release-notes"),
 )
 RELEASE_SCRIPTS = {"scripts/release.ts", "scripts/releaseGitHub.ts", "scripts/releaseRegistry.ts"}

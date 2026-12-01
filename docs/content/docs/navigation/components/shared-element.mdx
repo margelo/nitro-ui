@@ -10,8 +10,8 @@ import { SharedElementTransitionsFigure } from '@/components/figures/shared-elem
 Wrap a single native child on each screen and give both wrappers the same `id`. For a gallery, use the selected photo's ID so the back transition returns to its thumbnail. Set the destination `Stack.Screen` option `sharedElementId` to that ID.
 
 ```tsx
-import { SharedElement } from 'react-nitro-navigation'
-import { Image } from 'react-nitro-renderer'
+import { SharedElement } from 'nitro-ui-navigation'
+import { Image } from 'nitro-ui-renderer'
 import crocus from './assets/crocus.jpg'
 
 export function Thumbnail() {

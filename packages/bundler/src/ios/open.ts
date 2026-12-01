@@ -21,7 +21,7 @@ export async function openIOS({ udid, app }: IOSBuild, signal: AbortSignal) {
     throw error
   })).trim()
   const installedApp = (await run(['xcrun', 'simctl', 'get_app_container', udid, bundleId, 'app'], { signal })).trim()
-  const consoleFile = join(container, 'tmp', 'react-nitro.log')
+  const consoleFile = join(container, 'tmp', 'nitro-ui.log')
   const stopLogs = await startIOSLogs(udid, join(installedApp, executable), consoleFile, signal)
   try {
     await run([

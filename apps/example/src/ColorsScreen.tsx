@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ScrollView, ScrollViewContent, View, useSafeAreaInsets, type ColorValue } from 'react-nitro-renderer'
+import { ScrollView, ScrollViewContent, View, useSafeAreaInsets, type ColorValue } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const solidColors: { label: string; color: ColorValue }[] = [
