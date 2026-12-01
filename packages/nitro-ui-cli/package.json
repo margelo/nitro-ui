@@ -31,7 +31,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "nitro-ui": "./src/cli.ts"
+    "nitro-ui": "./src/bin.js"
   },
   "exports": {
     "./init-ios": "./src/initializeIOS.ts",

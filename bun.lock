@@ -64,7 +64,7 @@
       "name": "create-nitro-ui",
       "version": "0.2.0",
       "bin": {
-        "create-nitro-ui": "./src/cli.ts",
+        "create-nitro-ui": "./src/bin.js",
       },
       "dependencies": {
         "nitro-ui-cli": "workspace:*",
@@ -78,7 +78,7 @@
       "name": "nitro-ui-cli",
       "version": "0.2.0",
       "bin": {
-        "nitro-ui": "./src/cli.ts",
+        "nitro-ui": "./src/bin.js",
       },
       "dependencies": {
         "nitro-core": "catalog:",
