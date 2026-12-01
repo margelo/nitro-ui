@@ -1,4 +1,5 @@
-export { BaseNavigationContainer as NavigationContainer, useNavigation, useRoute } from '@react-navigation/core'
+export { useNavigation, useRoute } from '@react-navigation/core'
+export { NavigationContainer } from './NavigationContainer'
 export { createBottomTabNavigator } from './createBottomTabNavigator'
 export { createStackNavigator } from './createStackNavigator'
 export { SharedElement, type SharedElementProps } from './SharedElement'

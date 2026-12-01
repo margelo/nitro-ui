@@ -4,6 +4,7 @@ import { buildAndOpenAndroid, openAndroid } from './android/open'
 import { buildIOS, lastIOSBuild, type IOSProject } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
 import { devServerURL } from './config'
+import { openDevTools } from './openDevTools'
 
 export function startTerminal(
   entry: string,
@@ -29,6 +30,7 @@ export function startTerminal(
   shift+a  Open Android without building
   r        Reload apps
   m        Toggle dev menu
+  j        Open DevTools
   c        Clear terminal
   ?        Show help
   q        Quit (or Ctrl+C)
@@ -55,6 +57,7 @@ export function startTerminal(
       console.log('Reload requested.')
     }
     if (text === 'm' || text === 'M') return actions.toggleDevMenu()
+    if (text === 'j') return openDevTools()
     if (['i', 'I', 'a', 'A'].includes(text) === false || building === true) return
     building = true
     try {

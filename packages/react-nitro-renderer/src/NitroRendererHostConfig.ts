@@ -16,6 +16,7 @@ import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
+import manifest from "../package.json";
 
 const emptyHostContext: ReconcilerHostContext = {};
 
@@ -52,6 +53,10 @@ export function createNitroRenderer(rootView: View) {
     isPrimaryRenderer: true,
     // TODO: false for now, but check if we can use this as a performance optimization, e.g. for first frame rendering after an app restart
     supportsHydration: false,
+    // React DevTools shows these as the renderer of each component ("rendered by").
+    rendererPackageName: manifest.name,
+    rendererVersion: manifest.version,
+    extraDevToolsConfig: null,
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
     createInstance(type, props) {

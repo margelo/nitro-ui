@@ -1,4 +1,6 @@
 import 'react-nitro-runtime'
+// Before React Refresh and the app, so DevTools sees React load and every console call, fetch and store.
+import 'react-nitro-devtools/agent'
 import { Platform } from 'react-nitro-core'
 import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'react-nitro-dev'
 import { WebSocket } from 'react-nitro-networking'

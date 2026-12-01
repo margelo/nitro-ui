@@ -2,6 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
+import { createDevTools, type DevToolsConnection } from 'react-nitro-devtools/server'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
@@ -14,9 +15,11 @@ import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
-type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
+type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<SocketData>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
-type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
+type Client = { kind: 'hmr'; id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
+// DevTools shares the port, so its sockets need no extra setup such as `adb reverse`.
+type SocketData = Client | { kind: 'devtools'; connection: DevToolsConnection }
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -36,11 +39,13 @@ const bundles = new Map<BundlePlatform, PlatformBundle>()
 const fullReload: Update = { type: 'FullReload' }
 
 // Queue patches until the client has finished loading its first bundle.
-function sendUpdate(socket: ServerWebSocket<Client>, update: Update) {
-  if (socket.data.ready === true) {
+function sendUpdate(socket: ServerWebSocket<SocketData>, update: Update) {
+  const client = socket.data
+  if (client.kind !== 'hmr') return
+  if (client.ready === true) {
     const payload = JSON.stringify(update)
     socket.send(payload)
-  } else socket.data.updates.push(update)
+  } else client.updates.push(update)
 }
 
 function broadcast(bundle: BundleState, update: Update) {
@@ -146,11 +151,17 @@ function requestPlatform(url: URL) {
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
+const devTools = createDevTools()
 
-const server = serve<Client>({
+const server = serve<SocketData>({
   port: devServerPort,
   async fetch(request, server) {
     const url = new URL(request.url)
+
+    const devToolsResponse = await devTools.fetch(request, (connection) =>
+      server.upgrade(request, { data: { kind: 'devtools', connection: connection } }))
+    if (devToolsResponse === 'upgraded') return
+    if (devToolsResponse !== undefined) return devToolsResponse
 
     if (url.pathname === '/symbolicate' && request.method === 'POST') {
       return Response.json(await sourceMaps.symbolicate(await request.text()))
@@ -173,7 +184,7 @@ const server = serve<Client>({
       const engine = await bundle.engine
       const id = crypto.randomUUID()
       await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
+      if (server.upgrade(request, { data: { kind: 'hmr', id: id, bundle: bundle, ready: false, updates: [] } }) === true) return
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
@@ -215,31 +226,37 @@ const server = serve<Client>({
   websocket: {
     idleTimeout: 0,
     open(socket) {
-      socket.data.bundle.clients.set(socket.data.id, socket)
-      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
+      const client = socket.data
+      if (client.kind === 'devtools') return client.connection.open((message) => socket.send(message), () => socket.close())
+      client.bundle.clients.set(client.id, socket)
+      const connected: Connected = { type: 'Connected', clientId: client.id }
       const payload = JSON.stringify(connected)
       socket.send(payload)
     },
     async message(socket, message) {
-      const bundle = socket.data.bundle
+      const client = socket.data
+      if (client.kind === 'devtools') return client.connection.receive(message.toString())
+      const bundle = client.bundle
       const engine = await bundle.engine
       if (message === 'ready:app' || message === 'ready:empty') {
         if (message === 'ready:app' && typeof bundle.code === 'string') await engine.notifyPayloadDelivered('app.js')
-        socket.data.ready = true
-        for (const update of socket.data.updates) {
+        client.ready = true
+        for (const update of client.updates) {
           const payload = JSON.stringify(update)
           socket.send(payload)
         }
-        socket.data.updates = []
+        client.updates = []
       } else {
         await engine.notifyPayloadDelivered(message.toString())
       }
     },
     async close(socket) {
-      const bundle = socket.data.bundle
-      bundle.clients.delete(socket.data.id)
+      const client = socket.data
+      if (client.kind === 'devtools') return client.connection.close()
+      const bundle = client.bundle
+      bundle.clients.delete(client.id)
       const engine = await bundle.engine
-      await engine.removeClient(socket.data.id)
+      await engine.removeClient(client.id)
     },
   },
 })

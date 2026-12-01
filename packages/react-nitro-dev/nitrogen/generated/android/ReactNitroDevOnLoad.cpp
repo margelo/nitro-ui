@@ -11,6 +11,7 @@
 #include <ReactNitroDev/private/JCallback_void_std__string_bool.hpp>
 #include <ReactNitroDev/private/JCallback_void.hpp>
 #include <ReactNitroDev/private/JHybridDevErrorsSpec.hpp>
+#include <ReactNitroDev/private/JHybridDevInspectorSpec.hpp>
 #include <ReactNitroDev/private/JHybridDevLoadingViewSpec.hpp>
 #include <ReactNitroDev/private/JHybridDevMenuSpec.hpp>
 #include <ReactNitroDev/private/JHybridDevToastSpec.hpp>
@@ -21,12 +22,14 @@ namespace margelo::nitro::dev {
     margelo::nitro::dev::JCallback_void_std__string_bool::registerNatives();
     margelo::nitro::dev::JCallback_void::registerNatives();
     margelo::nitro::dev::JHybridDevErrorsSpec::CxxPart::registerNatives();
+    margelo::nitro::dev::JHybridDevInspectorSpec::CxxPart::registerNatives();
     margelo::nitro::dev::JHybridDevLoadingViewSpec::CxxPart::registerNatives();
     margelo::nitro::dev::JHybridDevMenuSpec::CxxPart::registerNatives();
     margelo::nitro::dev::JHybridDevToastSpec::CxxPart::registerNatives();
 
     HybridClassRegistry::registerHybridClass("dev.DevBundles", JHybridDevBundlesSpec::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevErrors", JHybridDevErrorsSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("dev.DevInspector", JHybridDevInspectorSpec::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevLoadingView", JHybridDevLoadingViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevMenu", JHybridDevMenuSpec::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevToast", JHybridDevToastSpec::Class::get());

@@ -1,0 +1,46 @@
+{
+  "name": "react-nitro-devtools",
+  "version": "0.0.1-alpha.17",
+  "description": "Browser DevTools for React Nitro apps: console, React components, native views, network, MMKV storage and navigation.",
+  "type": "module",
+  "files": [
+    "src",
+    "dashboard"
+  ],
+  "exports": {
+    "./agent": "./src/agent/index.ts",
+    "./server": "./src/server/index.ts",
+    "./protocol": "./src/protocol.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "react": "0.0.0-experimental-edae846a-20261125",
+    "react-devtools-core": "8.0.0",
+    "react-devtools-inline": "8.0.0",
+    "react-dom": "0.0.0-experimental-edae846a-20261125",
+    "react-is": "0.0.0-experimental-edae846a-20261125",
+    "react-nitro-core": "workspace:*",
+    "react-nitro-dev": "workspace:*",
+    "react-nitro-networking": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "react-nitro-runtime": "workspace:*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/server && tsc --noEmit -p dashboard"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/react-nitro.git",
+    "directory": "packages/react-nitro-devtools"
+  }
+}

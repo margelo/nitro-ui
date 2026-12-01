@@ -3,6 +3,7 @@ import { runInNewContext } from 'node:vm'
 
 const modules: Record<string, string> = {
   'react-nitro-runtime': '',
+  'react-nitro-devtools/agent': '',
   'react-nitro-core': "export const Platform = { OS: 'ios' }",
   'react-nitro-dev': 'export const { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } = globalThis.clientTest.hybrids',
   'react-nitro-networking': 'export const WebSocket = globalThis.clientTest.WebSocket',

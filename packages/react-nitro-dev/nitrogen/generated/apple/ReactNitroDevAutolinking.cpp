@@ -10,6 +10,7 @@
 
 #include <ReactNitroDev/private/HybridDevBundlesSpecSwift.hpp>
 #include <ReactNitroDev/private/HybridDevErrorsSpecSwift.hpp>
+#include <ReactNitroDev/private/HybridDevInspectorSpecSwift.hpp>
 #include <ReactNitroDev/private/HybridDevLoadingViewSpecSwift.hpp>
 #include <ReactNitroDev/private/HybridDevMenuSpecSwift.hpp>
 #include <ReactNitroDev/private/HybridDevToastSpecSwift.hpp>
@@ -21,6 +22,7 @@ namespace margelo::nitro::dev {
 
     HybridClassRegistry::registerHybridClass("dev.DevBundles", HybridDevBundlesSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevErrors", HybridDevErrorsSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("dev.DevInspector", HybridDevInspectorSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevLoadingView", HybridDevLoadingViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevMenu", HybridDevMenuSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("dev.DevToast", HybridDevToastSpecSwift::Class::get());

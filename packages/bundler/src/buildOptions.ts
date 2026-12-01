@@ -5,7 +5,8 @@ import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { removeRuntimeImports } from './removeRuntimeImports'
 
-export function buildOptions(entry: string, options: BundleOptions): RolldownOptions {
+/** `define` adds build-time replacements to the defaults. */
+export function buildOptions(entry: string, options: BundleOptions, define: Record<string, string> = {}): RolldownOptions {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
@@ -21,6 +22,7 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
       define: {
         __DEV__: mode === 'development' ? 'true' : 'false',
         'process.env.NODE_ENV': JSON.stringify(mode),
+        ...define,
       },
     },
     onLog(level, log, handler) {
