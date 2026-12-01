@@ -13,14 +13,21 @@
 // Forward declaration of `HybridMediaCacheSpec_cxx` to properly resolve imports.
 namespace NitroMedia { class HybridMediaCacheSpec_cxx; }
 #include <NitroModules/Result.hpp>
-// Forward declaration of `HybridMediaPlayerSpec_cxx` to properly resolve imports.
-namespace NitroMedia { class HybridMediaPlayerSpec_cxx; }
+// Forward declaration of `HybridMediaDownloadsSpec_cxx` to properly resolve imports.
+namespace NitroMedia { class HybridMediaDownloadsSpec_cxx; }
 namespace swift { class String; }
-// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
-namespace NitroMedia { class Record_swift__String_swift__String; }
+// Forward declaration of `DownloadState` to properly resolve imports.
+namespace NitroMedia { class DownloadState; }
 #ifndef SWIFT_SWIFT_H
 namespace swift { template <class T> class Optional; }
 #endif
+// Forward declaration of `Download` to properly resolve imports.
+namespace NitroMedia { class Download; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Array; }
+#endif
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
+namespace NitroMedia { class Record_swift__String_swift__String; }
 // Forward declaration of `MediaContentType` to properly resolve imports.
 namespace NitroMedia { class MediaContentType; }
 // Forward declaration of `MediaMetadata` to properly resolve imports.
@@ -31,9 +38,13 @@ namespace NitroMedia { class DrmType; }
 namespace NitroMedia { class DrmConfig; }
 // Forward declaration of `MediaSource` to properly resolve imports.
 namespace NitroMedia { class MediaSource; }
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Array; }
-#endif
+#include <NitroModules/Callback.hpp>
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace NitroMedia { class ListenerSubscription; }
+// Forward declaration of `DownloadOptions` to properly resolve imports.
+namespace NitroMedia { class DownloadOptions; }
+// Forward declaration of `HybridMediaPlayerSpec_cxx` to properly resolve imports.
+namespace NitroMedia { class HybridMediaPlayerSpec_cxx; }
 // Forward declaration of `PlayerStatus` to properly resolve imports.
 namespace NitroMedia { class PlayerStatus; }
 // Forward declaration of `PlayerError` to properly resolve imports.
@@ -47,9 +58,6 @@ namespace NitroMedia { class PlayerState; }
 // Forward declaration of `AudioMixingMode` to properly resolve imports.
 namespace NitroMedia { class AudioMixingMode; }
 #include <NitroModules/Promise.hpp>
-#include <NitroModules/Callback.hpp>
-// Forward declaration of `ListenerSubscription` to properly resolve imports.
-namespace NitroMedia { class ListenerSubscription; }
 // Forward declaration of `PlaybackTime` to properly resolve imports.
 namespace NitroMedia { class PlaybackTime; }
 // Forward declaration of `HybridMediaPreloaderSpec_cxx` to properly resolve imports.
@@ -90,6 +98,8 @@ namespace NitroMedia { class ThumbnailOptions; }
 // Forward declaration of `HybridMediaCacheSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridMediaCacheSpecSwift; }
 #include <NitroModules/NitroDefines.hpp>
+// Forward declaration of `HybridMediaDownloadsSpecSwift` to properly resolve imports.
+namespace margelo::nitro::media { class HybridMediaDownloadsSpecSwift; }
 // Forward declaration of `HybridMediaPlayerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridMediaPlayerSpecSwift; }
 // Forward declaration of `HybridMediaPreloaderSpecSwift` to properly resolve imports.
@@ -121,6 +131,17 @@ namespace margelo::nitro::media::swift_bridge {
   struct ResultTag {};
   using Result_void = Result<void, margelo::nitro::media::swift_bridge::ResultTag>;
   using Result_void_ = Result<void*, margelo::nitro::media::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_ = std::shared_ptr<margelo::nitro::media::HybridMediaDownloadsSpecSwift>;
+  using std__weak_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_ = std::weak_ptr<margelo::nitro::media::HybridMediaDownloadsSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_(const std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_void = Promise<void>;
+  using Callback_void = Callback<void()>;
+  Result<void, margelo::nitro::media::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::media::swift_bridge::ResultTag>()> closure);
   using std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ = std::shared_ptr<margelo::nitro::media::HybridMediaPlayerSpecSwift>;
   using std__weak_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ = std::weak_ptr<margelo::nitro::media::HybridMediaPlayerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(const std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_& value) {
@@ -128,10 +149,6 @@ namespace margelo::nitro::media::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(const std::shared_ptr<HybridObject>& value);
-  using Promise_void = Promise<void>;
-  using Callback_void = Callback<void()>;
-  Result<void, margelo::nitro::media::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::media::swift_bridge::ResultTag>()> closure);
   using Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState = Callback<void(const ::NitroMedia::PlayerState&, const ::NitroMedia::PlayerState&)>;
   Result<void, margelo::nitro::media::swift_bridge::ResultTag> callSync_Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState(const Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept;
   Promise<void> callAsync_Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState(const Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState& callback, const void* NON_NULL param0, const void* NON_NULL param1);

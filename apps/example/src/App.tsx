@@ -35,6 +35,7 @@ import { PlaybackScreen } from './media/PlaybackScreen';
 import { QueueScreen } from './media/QueueScreen';
 import { ReelsScreen } from './media/ReelsScreen';
 import { ThumbnailsScreen } from './media/ThumbnailsScreen';
+import { DownloadsScreen } from './media/DownloadsScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -191,6 +192,7 @@ function ExamplesTab() {
           <Stack.Screen name="MediaQueue" component={QueueScreen} options={{ title: 'Queue' }} />
           <Stack.Screen name="MediaReels" component={ReelsScreen} options={{ title: 'Reels' }} />
           <Stack.Screen name="MediaThumbnails" component={ThumbnailsScreen} options={{ title: 'Thumbnails' }} />
+          <Stack.Screen name="MediaDownloads" component={DownloadsScreen} options={{ title: 'Downloads' }} />
         </Stack.Navigator>
   );
 }

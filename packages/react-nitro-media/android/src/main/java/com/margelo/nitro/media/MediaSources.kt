@@ -26,6 +26,15 @@ internal val MediaSource.preloadKey: String
     return (listOf(uri, (contentType ?: MediaContentType.AUTO).name) + headers).joinToString("\n")
   }
 
+/** The database that the media cache and downloads keep their indexes in. */
+@OptIn(UnstableApi::class)
+internal object MediaDatabase {
+  private var instance: StandaloneDatabaseProvider? = null
+
+  fun provider(context: Context): StandaloneDatabaseProvider =
+    instance ?: StandaloneDatabaseProvider(context.applicationContext).also { instance = it }
+}
+
 /** The shared disk cache for sources with `useCaching`. Created on first use. */
 @OptIn(UnstableApi::class)
 internal object MediaCacheStore {
@@ -37,7 +46,7 @@ internal object MediaCacheStore {
       ?: SimpleCache(
           File(context.cacheDir, "react-nitro-media"),
           LeastRecentlyUsedCacheEvictor(MAX_BYTES),
-          StandaloneDatabaseProvider(context),
+          MediaDatabase.provider(context),
         )
         .also { instance = it }
 
@@ -64,6 +73,11 @@ internal object MediaSources {
         .setMimeType(mimeType(source.contentType))
         .setMediaMetadata(metadata(source.metadata))
     source.drm?.let { builder.setDrmConfiguration(drmConfiguration(it)) }
+    // A downloaded source plays the tracks that were downloaded, from the download cache.
+    DownloadStore.completedRequest(source.uri)?.let { request ->
+      builder.setStreamKeys(request.streamKeys).setCustomCacheKey(request.customCacheKey)
+      request.mimeType?.let(builder::setMimeType)
+    }
     return builder.build()
   }
 
@@ -85,16 +99,24 @@ internal object MediaSources {
   fun create(context: Context, source: MediaSource): Media3Source =
     DefaultMediaSourceFactory(dataSourceFactory(context, source)).createMediaSource(mediaItem(source))
 
+  fun httpDataSourceFactory(headers: Map<String, String>?): DefaultHttpDataSource.Factory =
+    DefaultHttpDataSource.Factory().setAllowCrossProtocolRedirects(true).setDefaultRequestProperties(headers ?: emptyMap())
+
   private fun dataSourceFactory(context: Context, source: MediaSource): DataSource.Factory {
-    val http =
-      DefaultHttpDataSource.Factory()
-        .setAllowCrossProtocolRedirects(true)
-        .setDefaultRequestProperties(source.headers ?: emptyMap())
-    val upstream = DefaultDataSource.Factory(context, http)
-    if (source.useCaching != true) return upstream
+    var factory: DataSource.Factory = DefaultDataSource.Factory(context, httpDataSourceFactory(source.headers))
+    if (source.useCaching == true) {
+      factory =
+        CacheDataSource.Factory()
+          .setCache(MediaCacheStore.cache(context))
+          .setUpstreamDataSourceFactory(factory)
+          .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+    }
+    // Reads downloaded media first, without writing streamed media into the downloads.
+    val downloads = DownloadStore.cacheIfUsed(context) ?: return factory
     return CacheDataSource.Factory()
-      .setCache(MediaCacheStore.cache(context))
-      .setUpstreamDataSourceFactory(upstream)
+      .setCache(downloads)
+      .setUpstreamDataSourceFactory(factory)
+      .setCacheWriteDataSinkFactory(null)
       .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
   }
 
@@ -106,7 +128,7 @@ internal object MediaSources {
     return builder.build()
   }
 
-  private fun mimeType(contentType: MediaContentType?): String? =
+  fun mimeType(contentType: MediaContentType?): String? =
     when (contentType ?: MediaContentType.AUTO) {
       MediaContentType.AUTO,
       MediaContentType.PROGRESSIVE -> null

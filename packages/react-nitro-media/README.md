@@ -178,6 +178,40 @@ return images?.map((image, index) => <Image key={index} image={image} />)
 
 By default each thumbnail uses the nearest keyframe, which is fast. Pass `exact: true` for the exact frame. Thumbnails work with progressive files such as MP4 and MOV, not with HLS or DASH streams.
 
+## Download for offline playback
+
+`MediaDownloads` saves sources to disk so they play without a network connection. Every instance shares one list of downloads, and the list survives app restarts. `useDownloads` re-renders as downloads progress:
+
+```tsx
+import { MediaDownloads, useDownloads, useMediaPlayer } from 'react-nitro-media'
+
+const [downloads] = useState(() => new MediaDownloads())
+const list = useDownloads(downloads)
+
+downloads.download('episode-12', { uri: 'https://example.com/episode.m3u8' }, { maxBitrate: 2_000_000 })
+
+// Once its state is 'completed':
+const player = useMediaPlayer(downloads.getLocalSource('episode-12'))
+```
+
+`pause`, `resume` and `remove` take the same ID. `resume` also retries a failed download. For HLS and DASH streams, `maxBitrate` picks the best video quality at or below that bitrate. Without it the best quality downloads.
+
+Downloads keep running in the background. On iOS, HLS streams download with `AVAssetDownloadURLSession` and files with a background `URLSession`, and both finish while the app is suspended. On Android, declare the download service and its permission in `AndroidManifest.xml`. Debug builds throw from `download()` when they are missing:
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+<application>
+  <service
+    android:name="com.margelo.nitro.media.MediaDownloadService"
+    android:exported="false"
+    android:foregroundServiceType="dataSync" />
+</application>
+```
+
+On Android, a player reads downloaded media from disk whenever its source has the same URI as a completed download, so `getLocalSource` returns the original URI. On iOS it returns a `file:` URL. DRM protected sources cannot be downloaded yet.
+
 ## Read state
 
 Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize`, `currentIndex`, the tracks and `isExternalPlaybackActive`. `usePlayerState` re-renders when it changes:
@@ -254,7 +288,7 @@ const source = Platform.select({
 })
 ```
 
-The player sends key requests to `licenseServer` with HTTP POST and the given headers. FairPlay does not work in the iOS Simulator, so test on a device. Protected sources are not preloaded on iOS, and thumbnails cannot read them.
+The player sends key requests to `licenseServer` with HTTP POST and the given headers. FairPlay does not work in the iOS Simulator, so test on a device. Protected sources are not preloaded on iOS, thumbnails cannot read them, and they cannot be downloaded.
 
 ## One view per player
 

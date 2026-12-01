@@ -36,17 +36,23 @@
 
 #include <NitroMedia/private/HybridMediaCacheSpec_cxx-Swift.hpp>
 #include <NitroModules/Result.hpp>
-#include <NitroMedia/private/HybridMediaPlayerSpec_cxx-Swift.hpp>
+#include <NitroMedia/private/HybridMediaDownloadsSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
-#include <NitroMedia/private/Record_swift__String_swift__String-Swift.hpp>
+#include <NitroMedia/private/DownloadState-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroMedia/private/Download-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftArray.hpp>
+#include <NitroMedia/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroMedia/private/MediaContentType-Swift.hpp>
 #include <NitroMedia/private/MediaMetadata-Swift.hpp>
 #include <NitroMedia/private/DrmType-Swift.hpp>
 #include <NitroMedia/private/DrmConfig-Swift.hpp>
 #include <NitroMedia/private/MediaSource-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftArray.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroMedia/private/ListenerSubscription-Swift.hpp>
+#include <NitroMedia/private/DownloadOptions-Swift.hpp>
+#include <NitroMedia/private/HybridMediaPlayerSpec_cxx-Swift.hpp>
 #include <NitroMedia/private/PlayerStatus-Swift.hpp>
 #include <NitroMedia/private/PlayerError-Swift.hpp>
 #include <NitroMedia/private/VideoSize-Swift.hpp>
@@ -54,8 +60,6 @@
 #include <NitroMedia/private/PlayerState-Swift.hpp>
 #include <NitroMedia/private/AudioMixingMode-Swift.hpp>
 #include <NitroModules/Promise.hpp>
-#include <NitroModules/Callback.hpp>
-#include <NitroMedia/private/ListenerSubscription-Swift.hpp>
 #include <NitroMedia/private/PlaybackTime-Swift.hpp>
 #include <NitroMedia/private/HybridMediaPreloaderSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>

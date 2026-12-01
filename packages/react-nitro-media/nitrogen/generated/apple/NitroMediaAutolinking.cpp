@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <NitroMedia/private/HybridMediaCacheSpecSwift.hpp>
+#include <NitroMedia/private/HybridMediaDownloadsSpecSwift.hpp>
 #include <NitroMedia/private/HybridMediaPlayerSpecSwift.hpp>
 #include <NitroMedia/private/HybridMediaPreloaderSpecSwift.hpp>
 #include <NitroMedia/private/HybridNativeVideoViewSpecSwift.hpp>
@@ -21,6 +22,7 @@ namespace margelo::nitro::media {
     using namespace margelo::nitro::media;
 
     HybridClassRegistry::registerHybridClass("media.MediaCache", HybridMediaCacheSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("media.MediaDownloads", HybridMediaDownloadsSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("media.MediaPlayer", HybridMediaPlayerSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("media.MediaPreloader", HybridMediaPreloaderSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("media.NativeVideoView", HybridNativeVideoViewSpecSwift::Class::get());

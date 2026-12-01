@@ -3,6 +3,8 @@
   <!-- Background playback with a media notification, for react-nitro-media's showNowPlayingNotification. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <!-- Offline downloads in the background, for react-nitro-media's MediaDownloads. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
   <application android:label="React Nitro" android:theme="@style/ReactNitroExampleTheme">
     <!-- supportsPictureInPicture and configChanges let react-nitro-media videos play in picture in picture. -->
     <activity
@@ -24,5 +26,9 @@
         <action android:name="androidx.media3.session.MediaSessionService" />
       </intent-filter>
     </service>
+    <service
+      android:name="com.margelo.nitro.media.MediaDownloadService"
+      android:exported="false"
+      android:foregroundServiceType="dataSync" />
   </application>
 </manifest>

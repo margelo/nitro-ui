@@ -15,6 +15,20 @@
         "language": "swift"
       }
     },
+    "MediaDownloads": {
+      "android": {
+        "implementation": {
+          "className": "HybridMediaDownloads"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridMediaDownloads"
+        },
+        "language": "swift"
+      }
+    },
     "MediaPlayer": {
       "android": {
         "implementation": {

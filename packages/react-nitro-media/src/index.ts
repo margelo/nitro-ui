@@ -2,6 +2,13 @@ export { MediaPlayer } from './specs/MediaPlayer.nitro'
 export { MediaPreloader } from './specs/MediaPreloader.nitro'
 export { MediaCache } from './specs/MediaCache.nitro'
 export { MediaPlayerPool, useMediaPlayerPool, useMediaPreloader } from './MediaPlayerPool'
+export {
+  MediaDownloads,
+  type Download,
+  type DownloadOptions,
+  type DownloadState,
+} from './specs/MediaDownloads.nitro'
+export { useDownloads } from './useDownloads'
 export { VideoThumbnails, type ThumbnailOptions } from './specs/VideoThumbnails.nitro'
 export { useVideoThumbnails, type VideoThumbnailsState } from './useVideoThumbnails'
 export type { VideoContentFit } from './specs/NativeVideoView.nitro'

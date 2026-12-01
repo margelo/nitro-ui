@@ -6,8 +6,9 @@
 ///
 #include <NitroMedia/private/NitroMedia-Swift-Cxx-Umbrella.hpp>
 #include <NitroMedia/private/HybridMediaCacheSpecSwift.hpp>
-#include <NitroMedia/private/HybridMediaPlayerSpecSwift.hpp>
+#include <NitroMedia/private/HybridMediaDownloadsSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
+#include <NitroMedia/private/HybridMediaPlayerSpecSwift.hpp>
 
 #include <NitroMedia/private/PlayerStatus-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
@@ -40,13 +41,13 @@ namespace margelo::nitro::media::swift_bridge {
     return wrapper->getSwiftPart().toUnsafe();
   }
 
-  std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::media::HybridMediaPlayerSpecSwift>(::NitroMedia::HybridMediaPlayerSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::media::HybridMediaDownloadsSpecSwift>(::NitroMedia::HybridMediaDownloadsSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::media::HybridMediaPlayerSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridMediaPlayerSpec is not implemented in Swift");
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaDownloadsSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::media::HybridMediaDownloadsSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMediaDownloadsSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
@@ -66,6 +67,16 @@ namespace margelo::nitro::media::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::media::HybridMediaPlayerSpecSwift>(::NitroMedia::HybridMediaPlayerSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::media::HybridMediaPlayerSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMediaPlayerSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   Result<void, margelo::nitro::media::swift_bridge::ResultTag> callSync_Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState(const Callback_void___NitroMedia__PlayerState___NitroMedia__PlayerState& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept {
