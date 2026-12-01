@@ -1,0 +1,14 @@
+{
+  "extends": "../../config/tsconfig.web.json",
+  "compilerOptions": {
+    "types": [
+      "react-nitro-bundler/client"
+    ]
+  },
+  "include": [
+    "src",
+    "__tests__/components.harness.tsx",
+    "__tests__/js-apis.harness.ts",
+    "__tests__/testServer.ts"
+  ]
+}

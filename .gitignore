@@ -109,6 +109,7 @@ apps/*/.harness/
 
 # Generated example JavaScript bundle
 /apps/example/React Nitro Example/main.js
+/apps/example/dist/
 
 # Native sources and release artifacts prepared from installed dependencies
 /packages/nitro-core/native

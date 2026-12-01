@@ -1,17 +1,9 @@
 import { Android, iOS, type HybridObject } from "nitro-core";
 import type { View } from "../View.nitro";
+import type { GestureRecognizerState } from "./GestureRecognizerState";
 
 export * from "#nitro/GestureRecognizer";
-
-// https://developer.apple.com/documentation/uikit/uigesturerecognizer/state-swift.property
-export enum GestureRecognizerState {
-    Possible,
-    Began,
-    Changed,
-    Ended,
-    Cancelled,
-    Failed,
-}
+export { GestureRecognizerState } from "./GestureRecognizerState";
 
 /**
  * A gesture that can be attached to a {@linkcode View}.

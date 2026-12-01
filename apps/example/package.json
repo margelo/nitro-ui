@@ -3,13 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p test-server",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json && tsc --noEmit -p test-server",
     "android": "react-nitro android",
     "test:ios": "react-nitro test --platform ios",
-    "test:android": "react-nitro test --platform android"
+    "test:android": "react-nitro test --platform android",
+    "web": "react-nitro web",
+    "test:web": "react-nitro test --platform web",
+    "bundle:web": "react-nitro bundle --platform web --release --output dist/web"
   },
   "dependencies": {
     "react": "^19.3.0",
+    "react-dom": "19.3.0",
     "react-nitro-core": "workspace:*",
     "react-nitro-mmkv": "workspace:*",
     "react-nitro-navigation": "workspace:*",
@@ -20,6 +24,7 @@
   "devDependencies": {
     "@types/bun": "^1.4.2",
     "@types/react": "^19.3.0",
+    "axios": "1.13.2",
     "react-nitro-bundler": "workspace:*",
     "react-nitro-cli": "workspace:*",
     "react-nitro-harness": "workspace:*",

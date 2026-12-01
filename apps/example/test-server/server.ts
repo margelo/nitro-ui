@@ -146,46 +146,75 @@ function delayed(request: Request, url: URL, seconds: number) {
   })
 }
 
+async function route(request: Request, server: Bun.Server<SocketData>): Promise<Response | undefined> {
+  const url = new URL(request.url)
+  const path = url.pathname
+  const segments = path.split('/').filter((segment) => segment !== '')
+  const [first, second] = segments
+
+  if (first === 'ws') {
+    if (server.upgrade(request, { data: { path: path, params: url.searchParams } })) return undefined
+    return new Response('Expected a WebSocket upgrade', { status: 400 })
+  }
+  if (path === '/get') return Response.json(baseInfo(request, url))
+  if (path === '/headers') return Response.json({ headers: headerRecord(request) })
+  if (['post', 'put', 'patch', 'delete', 'anything'].includes(first ?? '')) return echoBody(request, url)
+  if (first === 'status' && second !== undefined) {
+    const status = Number.parseInt(second, 10)
+    return new Response(null, { status: Number.isFinite(status) ? status : 200 })
+  }
+  if (first === 'charset' && second !== undefined) {
+    return new Response(Buffer.from('café crème', 'latin1'), { headers: { 'Content-Type': `text/plain; charset=${decodeURIComponent(second)}` } })
+  }
+  if (first === 'redirect') {
+    const remaining = Number.parseInt(second ?? '1', 10) || 1
+    return new Response(null, { status: 302, headers: { Location: remaining > 1 ? `/redirect/${remaining - 1}` : '/get' } })
+  }
+  if (path === '/image/png') return new Response(png, { headers: { 'Content-Type': 'image/png' } })
+  if (first === 'bytes') {
+    const size = Math.max(0, Number.parseInt(second ?? '0', 10) || 0)
+    const bytes = new Uint8Array(size)
+    for (let index = 0; index < size; index++) bytes[index] = index % 256
+    return new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
+  }
+  if (path === '/text') return textBody(url)
+  if (path === '/drip') return drip(request, url, server)
+  if (path === '/drip/aborted') return Response.json({ aborted: dripAborted.get(url.searchParams.get('id') ?? '') ?? null })
+  if (path === '/trickle') return trickle(url)
+  if (first === 'delay') return delayed(request, url, Math.min(60, Math.max(0, Number.parseInt(second ?? '0', 10) || 0)))
+  return new Response('Not found', { status: 404 })
+}
+
+// Browsers running the web harness load tests from another port, so cross-origin requests
+// get CORS headers. Native clients send no Origin header and see the responses unchanged.
+function allowOrigin(request: Request, response: Response | undefined) {
+  const origin = request.headers.get('origin')
+  if (origin === null || response === undefined) return response
+  const headers = new Headers(response.headers)
+  headers.set('Access-Control-Allow-Origin', origin)
+  headers.set('Access-Control-Expose-Headers', '*')
+  headers.append('Vary', 'Origin')
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers: headers })
+}
+
 const server = Bun.serve<SocketData>({
   port: port,
   hostname: '0.0.0.0',
   async fetch(request, server) {
-    const url = new URL(request.url)
-    const path = url.pathname
-    const segments = path.split('/').filter((segment) => segment !== '')
-    const [first, second] = segments
-
-    if (first === 'ws') {
-      if (server.upgrade(request, { data: { path: path, params: url.searchParams } })) return undefined
-      return new Response('Expected a WebSocket upgrade', { status: 400 })
+    const origin = request.headers.get('origin')
+    const method = request.headers.get('access-control-request-method')
+    if (request.method === 'OPTIONS' && origin !== null && method !== null) {
+      return new Response(null, {
+        status: 204,
+        headers: {
+          'Access-Control-Allow-Origin': origin,
+          'Access-Control-Allow-Methods': method,
+          'Access-Control-Allow-Headers': request.headers.get('access-control-request-headers') ?? '*',
+          'Access-Control-Max-Age': '600',
+        },
+      })
     }
-    if (path === '/get') return Response.json(baseInfo(request, url))
-    if (path === '/headers') return Response.json({ headers: headerRecord(request) })
-    if (['post', 'put', 'patch', 'delete', 'anything'].includes(first ?? '')) return echoBody(request, url)
-    if (first === 'status' && second !== undefined) {
-      const status = Number.parseInt(second, 10)
-      return new Response(null, { status: Number.isFinite(status) ? status : 200 })
-    }
-    if (first === 'charset' && second !== undefined) {
-      return new Response(Buffer.from('café crème', 'latin1'), { headers: { 'Content-Type': `text/plain; charset=${decodeURIComponent(second)}` } })
-    }
-    if (first === 'redirect') {
-      const remaining = Number.parseInt(second ?? '1', 10) || 1
-      return new Response(null, { status: 302, headers: { Location: remaining > 1 ? `/redirect/${remaining - 1}` : '/get' } })
-    }
-    if (path === '/image/png') return new Response(png, { headers: { 'Content-Type': 'image/png' } })
-    if (first === 'bytes') {
-      const size = Math.max(0, Number.parseInt(second ?? '0', 10) || 0)
-      const bytes = new Uint8Array(size)
-      for (let index = 0; index < size; index++) bytes[index] = index % 256
-      return new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
-    }
-    if (path === '/text') return textBody(url)
-    if (path === '/drip') return drip(request, url, server)
-    if (path === '/drip/aborted') return Response.json({ aborted: dripAborted.get(url.searchParams.get('id') ?? '') ?? null })
-    if (path === '/trickle') return trickle(url)
-    if (first === 'delay') return delayed(request, url, Math.min(60, Math.max(0, Number.parseInt(second ?? '0', 10) || 0)))
-    return new Response('Not found', { status: 404 })
+    return allowOrigin(request, await route(request, server))
   },
   websocket: {
     open(socket) {

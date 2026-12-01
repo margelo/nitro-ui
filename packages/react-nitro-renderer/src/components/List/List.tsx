@@ -1,13 +1,13 @@
-import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useMemo, useState } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
-import type { RefreshControl } from '../RefreshControl'
-import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
+import type { ListProps, ListRenderers } from '../../types/ComponentProps'
 import type { ReactRoot } from '../../types/ReactRoot'
-import type { SharedViewProps } from '../View'
-import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
+import type { ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
 import { ListHost } from './ListHost'
+
+export type { ListProps, ListRenderers }
 
 type CellSlot<Types> = {
   id: number
@@ -15,54 +15,6 @@ type CellSlot<Types> = {
   index: number
   container: ReactRoot
   requestLayout: () => void
-}
-
-/** Renderers for {@linkcode List}. Component state belongs to the recycled cell. */
-export type ListRenderers<Types> = {
-  [Type in keyof Types & string]: (info: { item: ListItem<Types, Type>; index: number }) => ReactNode
-}
-
-/** Props for a self-sizing native {@linkcode List}. */
-export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
-  /**
-   * Borrowed by the list. Unmounting unsubscribes without releasing the source.
-   * Changing its identity resets the scroll position and cell state.
-   */
-  dataSource: ListDataSource<Types>
-  /**
-   * Keeps this row aligned in the padded viewport until the user drags.
-   * Alignment runs from 0 (leading edge, the default) to 1 (trailing edge).
-   * 0.5 centers the row. The list clamps the result to its scrollable range.
-   * The row may arrive in a later snapshot. Changing the key, type or alignment
-   * requests a new anchor. Removing the prop cancels it.
-   */
-  anchorItem?: Pick<ListItem<Types>, 'type' | 'key'> & { alignment?: number }
-  /** Renders each item type using its corresponding payload type. */
-  renderers: ListRenderers<Types>
-  /**
-   * Scrolls horizontally when true and vertically by default. Cells fill the
-   * available space on the cross axis and size to their content on the scroll axis.
-   * Set an item's width or height to override that dimension. Changing the axis
-   * resets the scroll position and cell state.
-   */
-  horizontal?: boolean
-  /**
-   * Initial size of an unmeasured item along the scroll axis, in points.
-   * Supply a positive, finite number. iOS defaults to 44 points.
-   * This hint is used by iOS Flow Layout.
-   */
-  estimatedItemSize?: number
-  /**
-   * Space inside the scrolling content, in points. Edges must be finite and non-negative.
-   * Missing edges default to zero. Include safe-area insets here if the list extends into them.
-   */
-  contentPadding?: Partial<EdgeInsets>
-  /** Enables native pull-to-refresh on vertical lists. Removing it disables the gesture. */
-  refreshControl?: RefreshControl
-  /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
-  showsVerticalScrollIndicator?: boolean
-  /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
-  showsHorizontalScrollIndicator?: boolean
 }
 
 function renderItem<Types, Type extends keyof Types & string>(

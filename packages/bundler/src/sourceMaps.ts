@@ -14,6 +14,8 @@ type Location = { file: string; code?: string | null; line: number; column: numb
 const base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 const maxMaps = 256
 const maxEditorLocations = 512
+const maxServed = 16
+const maxLocationLength = 2048
 
 // Bun skips one-field, sourceless segments when finding an entry.
 function isUnmapped(mappings: string, line: number, column: number) {
@@ -53,13 +55,27 @@ export class SourceMaps {
 
   private editorLocations = new Map<string, string>()
 
+  private served = new Map<string, string>()
+
   constructor(private root: string) {}
 
   editorFile(id: string) {
     return this.editorLocations.get(id)
   }
 
+  /** Registers the map and names the code by it, so engines report its frames under that name. */
   add(code: string, map: RawMap | string) {
+    return `${code}\n//# sourceURL=${this.store(code, map)}`
+  }
+
+  /** Registers the map for a script that browsers name by the path it is served at, such as `/app.js?platform=web&build=…`. */
+  serve(path: string, code: string, map: RawMap | string) {
+    this.served.delete(path)
+    this.served.set(path, this.store(code, map))
+    if (this.served.size > maxServed) this.served.delete(this.served.keys().next().value!)
+  }
+
+  private store(code: string, map: RawMap | string) {
     const raw = typeof map === 'string' ? map : JSON.stringify(map)
     const hash = createHash('sha256').update(code).update('\0').update(raw).digest('hex')
     const url = `nitro:///${hash}.js`
@@ -73,17 +89,33 @@ export class SourceMaps {
       const payload = { ...data, file: data.file ?? '', sourceRoot: data.sourceRoot ?? '' } as SourceMapPayload
       this.register(new SourceMap(payload), url)
     }
-    return `${code}\n//# sourceURL=${url}`
+    return url
   }
 
   private register(map: SourceMap | Location, url = `nitro:///${randomUUID()}.js`) {
     this.maps.set(url, map)
-    if (this.maps.size > maxMaps) this.maps.delete(this.maps.keys().next().value!)
+    if (this.maps.size <= maxMaps) return url
+    // A served script stays loaded in browsers, so its map outlives patches and build errors.
+    const pinned = new Set(this.served.values())
+    for (const key of this.maps.keys()) {
+      if (pinned.has(key)) continue
+      this.maps.delete(key)
+      break
+    }
     return url
   }
 
+  private mapURL(url: string) {
+    if (url.startsWith('nitro:///')) return url
+    if (URL.canParse(url) === false) return
+    const { pathname, search } = new URL(url)
+    return this.served.get(`${pathname}${search}`)
+  }
+
   private original(url: string, line: number, column: number): Location | undefined {
-    const map = this.maps.get(url)
+    const key = this.mapURL(url)
+    if (key == null) return
+    const map = this.maps.get(key)
     if (map == null) return
     if (!(map instanceof SourceMap)) return map
     const position = map.findEntry(line - 1, column - 1)
@@ -109,10 +141,10 @@ export class SourceMaps {
 
   async symbolicate(message: string) {
     const locations: { file: string; code: string; line: number; column: number; editorLocation: string }[] = []
-    const mapped = message.replace(/(nitro:\/\/\/[^\s)]+\.js):(\d+):(\d+)/g, (frame, url, line, column) => {
-      if (Number(line) < 1 || Number(column) < 1) return frame
-      const original = this.original(url, Number(line), Number(column))
-      if (original == null) return frame
+    const mapLocation = (url: string, line: number, column: number) => {
+      if (line < 1 || column < 1) return
+      const original = this.original(url, line, column)
+      if (original == null) return
       const file = relative(this.root, original.file)
       const editorFile = `${original.file}:${original.line}:${original.column}`
       const editorLocation = createHash('sha256').update(editorFile).digest('hex')
@@ -121,15 +153,37 @@ export class SourceMaps {
       if (this.editorLocations.size > maxEditorLocations) this.editorLocations.delete(this.editorLocations.keys().next().value!)
       if (original.code != null) locations.push({ file, code: original.code, line: original.line, column: original.column, editorLocation })
       return `${file}:${original.line}:${original.column}`
-    })
+    }
+    // Locations end at whitespace, parentheses or JSON's escaped newline. Each candidate is matched only up to the
+    // next scheme and at most a location's length, so large logged values cost linear time.
+    const mapped = message.split(/(\s+|[()]|\\n)/).map((token) => {
+      const starts = Array.from(token.matchAll(/nitro:\/\/\/|https?:\/\//g), (match) => match.index)
+      if (starts.length === 0) return token
+      let output = ''
+      let cursor = 0
+      starts.forEach((start, index) => {
+        if (start < cursor) return
+        const end = Math.min(starts[index + 1] ?? token.length, start + maxLocationLength)
+        const match = /^(nitro:\/\/\/[^\s)]+?\.js|https?:\/\/\S+?):(\d+):(\d+)/.exec(token.slice(start, end))
+        if (match == null) return
+        const location = mapLocation(match[1]!, Number(match[2]), Number(match[3]))
+        if (location === undefined) return
+        output += token.slice(cursor, start) + location
+        cursor = start + match[0].length
+      })
+      return output + token.slice(cursor)
+    }).join('')
     const frames = mapped.split('\n').flatMap((line) => {
-      const match = /^\s*at (?:(.*?) \()?(.+?):(\d+):(\d+)\)?$/.exec(line)
+      if (line.length > maxLocationLength) return []
+      // V8 and Hermes write `at name (file:line:column)`. Safari and Firefox write `name@file:line:column`, where
+      // only Safari's `global code`, `module code` and `eval code` names contain spaces.
+      const match = /^\s*at (?:(.*?) \()?(.+?):(\d+):(\d+)\)?$/.exec(line) ?? /^\s*([^@\s]*|(?:global|module|eval) code)@(.+):(\d+):(\d+)$/.exec(line)
       if (match == null) return []
       const [, name, file, row, column] = match
       const location = locations.find((location) => location.file === file && location.line === Number(row) && location.column === Number(column))
       const internal = location == null || file!.startsWith('../') || file!.includes('node_modules/')
       return [{
-        name: name ?? '(anonymous)',
+        name: name || '(anonymous)',
         file: file!.includes('/Containers/') ? file!.split('/').pop()! : file!.replace(/^.*node_modules\//, ''),
         line: Number(row), column: Number(column), internal,
         editorLocation: location?.editorLocation ?? null,

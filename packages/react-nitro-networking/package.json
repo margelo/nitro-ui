@@ -4,13 +4,16 @@
   "dependencies": {
     "event-target-shim": "5.0.1",
     "nitro-core": "catalog:",
+    "react-nitro-core": "workspace:*",
     "web-streams-polyfill": "4.2.0"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "20.0.10",
     "nitrogen": "catalog:"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "test": "bun test --conditions web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -31,11 +34,19 @@
   },
   "exports": {
     ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./package.json": "./package.json",
     "./installNetworkingGlobals": {
+      "web": {
+        "types": "./src/installNetworkingGlobals.web.ts",
+        "default": "./src/installNetworkingGlobals.web.ts"
+      },
       "types": "./src/globals.d.ts",
       "default": "./src/installNetworkingGlobals.ts"
     }

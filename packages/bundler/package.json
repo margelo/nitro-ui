@@ -24,7 +24,7 @@
   },
   "scripts": {
     "test": "bun test",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/client"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/client && tsc --noEmit -p src/client-web"
   },
   "publishConfig": {
     "tag": "latest",
@@ -44,6 +44,7 @@
     "./internal": "./src/internal.ts",
     "./client": {
       "types": "./src/client/globals.d.ts"
-    }
+    },
+    "./web": "./src/web/release.ts"
   }
 }

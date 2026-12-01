@@ -18,6 +18,7 @@
     "runtime",
     "storage",
     "native-modules",
+    "web",
     "builds"
   ]
 }

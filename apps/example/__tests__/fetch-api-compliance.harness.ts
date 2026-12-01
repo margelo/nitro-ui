@@ -5,6 +5,7 @@
 // Left out because the runtime's fetch does not have these features: Request, Response constructors
 // and static methods, body streams, blob(), bytes(), formData(), and the redirect, cache and
 // credentials options.
+import { Platform } from 'react-nitro-core'
 import { describe, expect, it } from 'react-nitro-harness'
 import { BASE, rejectionOf } from './testServer'
 
@@ -201,7 +202,8 @@ describe('Response - bodyUsed tracking', () => {
 describe('Response - type property', () => {
   it('normal response has type "basic"', async () => {
     const res = await fetch(`${BASE}/get`)
-    expect(res.type).toBe('basic')
+    // Browsers load the test server from another origin, which makes the response a CORS response.
+    expect(res.type).toBe(Platform.select({ ios: 'basic', android: 'basic', web: 'cors' }))
   })
 })
 

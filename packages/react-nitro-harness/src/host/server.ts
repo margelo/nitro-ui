@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { inlinePlatform, nativeAssets, SourceMaps, type BundlePlatform, type DevServerAssets } from 'react-nitro-bundler/internal'
+import { inlinePlatform, nativeAssets, SourceMaps, webAssets, webGuard, webPage, webResolve, type BundlePlatform, type DevServerAssets, type WebAssetFile } from 'react-nitro-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -112,12 +112,15 @@ function entryPlugin(files: TestFile[]): Plugin {
   }
 }
 
-async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps, assets: DevServerAssets) {
+async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps, assets: DevServerAssets, webFiles: Map<string, WebAssetFile>) {
+  const web = options.platform === 'web'
   const output = await build({
     input: entryId,
-    plugins: [entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets })],
-    platform: 'neutral',
-    resolve: { mainFields: ['module', 'main'] },
+    plugins: web
+      ? [entryPlugin(options.files), webGuard(), inlinePlatform(options.platform), webAssets({ files: webFiles, emit: false })]
+      : [entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets })],
+    platform: web ? 'browser' : 'neutral',
+    resolve: web ? webResolve : { mainFields: ['module', 'main'] },
     transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
@@ -143,7 +146,8 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
 export async function startHarnessServer(options: HarnessServerOptions): Promise<HarnessServer> {
   const sourceMaps = new SourceMaps(options.root)
   const assets: DevServerAssets = { images: new Map() }
-  const code = await bundleTests(options, sourceMaps, assets)
+  const webFiles = new Map<string, WebAssetFile>()
+  const code = await bundleTests(options, sourceMaps, assets, webFiles)
   const pending: HarnessConnection[] = []
   let waiter: ((connection: HarnessConnection) => void) | undefined
   const noStore = { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' }
@@ -167,6 +171,12 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
       }
       if (url.pathname === '/symbolicate' && request.method === 'POST') {
         return request.text().then(async (body) => Response.json(await sourceMaps.symbolicate(body)))
+      }
+      const webFile = webFiles.get(url.pathname.slice(1))
+      if (webFile !== undefined) return new Response(webFile.data, { headers: { 'Content-Type': webFile.contentType } })
+      if (options.platform === 'web' && url.pathname === '/') {
+        const page = webPage({ title: 'React Nitro Harness', scripts: ['/app.js?platform=web'] })
+        return new Response(page, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8' } })
       }
       if (url.pathname.startsWith('/assets/')) {
         const name = url.pathname.slice('/assets/'.length)

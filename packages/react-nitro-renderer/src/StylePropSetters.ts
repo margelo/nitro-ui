@@ -1,6 +1,6 @@
-import type { BoxShadow, LinearGradientBackground, StyleProps, SharedStyleProps } from "./components/View";
+import type { BoxShadow, LinearGradientBackground, StyleProps, SharedStyleProps } from "./types/ViewProps";
 import type { BoxShadowOptions, ContainerView } from "./specs/ContainerView.nitro";
-import type { ImageStyleProps } from "./components/Image/Image";
+import type { ImageStyleProps } from "./types/ComponentProps";
 import type { DropShadowOptions, ImageView } from "./specs/Image/ImageView.nitro";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";

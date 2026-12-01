@@ -3,5 +3,6 @@
   "compilerOptions": {
     "types": ["bun", "react-nitro-runtime"]
   },
-  "include": ["test"]
+  "include": ["test"],
+  "exclude": ["test/web"]
 }

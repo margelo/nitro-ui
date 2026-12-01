@@ -1,0 +1,4 @@
+{
+  "extends": "../../config/tsconfig.web.json",
+  "include": ["src/index.web.ts", "src/hybrids.web.ts", "src/web", "src/assets.d.ts"]
+}

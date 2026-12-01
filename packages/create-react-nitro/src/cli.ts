@@ -34,6 +34,7 @@ try {
       'react-nitro-renderer': manifest.version,
       'react-nitro-cli': manifest.version,
       react: '19.3.0',
+      'react-dom': '19.3.0',
     }
     const appManifest = {
       name: packageName,
@@ -45,7 +46,9 @@ try {
         start: 'react-nitro start',
         ios: 'react-nitro ios',
         android: 'react-nitro android',
-        typecheck: 'tsc --noEmit',
+        web: 'react-nitro web',
+        'build:web': 'react-nitro bundle --platform web --release --output dist/web',
+        typecheck: 'tsc --noEmit && tsc --noEmit -p tsconfig.web.json',
       },
       dependencies: dependencies,
       devDependencies: { '@types/react': '19.3.0', typescript: '7.0.2' },
@@ -69,7 +72,7 @@ try {
       const status = await child.exited
       if (status !== 0) throw new Error(`Dependency installation exited with status ${status}.`)
     }
-    console.log(`Created ${name}.\n\ncd ${destination}\nbun run start\n\nPress i or a in the dev server to build and open the app. Open ios/ReactNitro.xcodeproj to build in Xcode. Open android/ in Android Studio or run bun run android --device <adb serial>. Your native code and project settings live in ios/ and android/.`)
+    console.log(`Created ${name}.\n\ncd ${destination}\nbun run start\n\nPress i or a in the dev server to build and open the app, or w to open it in the browser. Open ios/ReactNitro.xcodeproj to build in Xcode. Open android/ in Android Studio or run bun run android --device <adb serial>. Your native code and project settings live in ios/ and android/.`)
   }
 } catch (error) {
   const message = error instanceof Error ? error.message : String(error)

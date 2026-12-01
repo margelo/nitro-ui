@@ -10,27 +10,46 @@ import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
+import { createHash } from 'node:crypto'
 import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
+import { webAssets, type WebAssetFile } from './web/assets'
+import { bundleWebDevClient } from './web/devClient'
+import { webGuard } from './web/guard'
+import { webPage } from './web/html'
+import { openWeb } from './web/open'
+import { scopedScript } from './web/scopedScript'
+import { webResolve } from './web/resolve'
+import { devServerURL } from './config'
 
-type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
+type BundleState = { code: string | Promise<BuildError>; build: string; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
 type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' } },
+  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'open-web': { type: 'boolean', default: false } },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
-if (entry === undefined || iosProject === undefined || iosScheme === undefined) {
+if (entry === undefined) {
   throw new Error('Start the dev server with react-nitro start.')
 }
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
+const webFiles = new Map<string, WebAssetFile>()
+let webClient: Promise<string> | undefined
+
+function webBundlePath(build: string): string {
+  return `/app.js?platform=web&build=${build}`
+}
+
+function inlineSourceMap(code: string, map: string): string {
+  return `${code}\n//# sourceMappingURL=data:application/json;charset=utf-8;base64,${Buffer.from(map).toString('base64')}`
+}
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
 const bundles = new Map<BundlePlatform, PlatformBundle>()
 const fullReload: Update = { type: 'FullReload' }
@@ -59,11 +78,15 @@ const clientRuntime: Plugin = {
 }
 
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
+  const web = platform === 'web'
+  const plugins = web
+    ? [webGuard(), inlinePlatform(platform), webAssets({ files: webFiles, emit: false }), refreshPlugin]
+    : [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin]
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
-    platform: 'neutral',
-    resolve: {
+    plugins: plugins,
+    platform: web ? 'browser' : 'neutral',
+    resolve: web ? webResolve : {
       mainFields: ['module', 'main'],
     },
     onLog(level, log, handler) {
@@ -100,7 +123,15 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       const recovering = typeof bundle.code !== 'string'
       const chunk = result.output[0]
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
-      bundle.code = sourceMaps.add(chunk.code, chunk.map)
+      if (web) {
+        const code = scopedScript(chunk.code)
+        bundle.code = inlineSourceMap(sourceMaps.add(code, chunk.map), chunk.map.toString())
+        bundle.build = createHash('sha256').update(bundle.code).digest('hex').slice(0, 16)
+        // Browsers that ignore sourceURL name the bundle by its URL, so each build gets its own. Both names share one pinned map.
+        sourceMaps.serve(webBundlePath(bundle.build), code, chunk.map)
+      } else {
+        bundle.code = sourceMaps.add(chunk.code, chunk.map)
+      }
       // A failed first build needs a full bundle before HMR can work.
       if (recovering === true) broadcast(bundle, fullReload)
     },
@@ -116,7 +147,8 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
           if (update.type === 'Patch') {
             const { sourcemap, sourcemapFilename, ...patch } = update
             if (sourcemap == null) throw new Error('HMR patch has no source map.')
-            sendUpdate(socket, { ...patch, code: sourceMaps.add(patch.code, sourcemap) })
+            const code = web ? inlineSourceMap(sourceMaps.add(scopedScript(patch.code), sourcemap), sourcemap) : sourceMaps.add(patch.code, sourcemap)
+            sendUpdate(socket, { ...patch, code: code })
           } else sendUpdate(socket, update)
         }
       }
@@ -131,7 +163,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
 function platformBundle(platform: BundlePlatform) {
   const existing = bundles.get(platform)
   if (existing !== undefined) return existing
-  const state: BundleState = { code: '', clients: new Map() }
+  const state: BundleState = { code: '', build: '', clients: new Map() }
   const bundle = Object.assign(state, { engine: startEngine(platform, state) })
   bundles.set(platform, bundle)
   return bundle
@@ -139,7 +171,7 @@ function platformBundle(platform: BundlePlatform) {
 
 function requestPlatform(url: URL) {
   const platform = url.searchParams.get('platform')
-  if (platform === 'ios' || platform === 'android') return platform
+  if (platform === 'ios' || platform === 'android' || platform === 'web') return platform
   return undefined
 }
 
@@ -168,7 +200,7 @@ const server = serve<Client>({
 
     if (url.pathname === '/hmr') {
       const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      if (platform === undefined) return new Response('Expected ?platform=ios, android or web', { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
       const id = crypto.randomUUID()
@@ -177,6 +209,11 @@ const server = serve<Client>({
       await engine.removeClient(id)
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
+    const webFile = webFiles.get(url.pathname.slice(1))
+    if (webFile !== undefined) {
+      return new Response(webFile.data, { headers: { 'Cache-Control': 'no-store', 'Content-Type': webFile.contentType } })
+    }
+
     if (url.pathname.startsWith('/assets/')) {
       const name = url.pathname.slice('/assets/'.length)
       const image = assets.images.get(name)
@@ -188,6 +225,21 @@ const server = serve<Client>({
       return new Response(variant.data, { headers: { 'Content-Type': contentType } })
     }
 
+    if (url.pathname === '/client.js' && url.searchParams.get('platform') === 'web') {
+      const pending = webClient ?? bundleWebDevClient()
+      webClient = pending
+      let code: string
+      try {
+        code = await pending
+      } catch (error) {
+        webClient = undefined
+        throw error
+      }
+      return new Response(code, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      })
+    }
+
     if (url.pathname === '/client.js') {
       return new Response(clientCode, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
@@ -195,7 +247,7 @@ const server = serve<Client>({
     }
     if (url.pathname === '/app.js') {
       const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      if (platform === undefined) return new Response('Expected ?platform=ios, android or web', { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
       // A failed hot update keeps the last good bundle, so build again to report the error.
@@ -205,9 +257,18 @@ const server = serve<Client>({
       await engine.ensureLatestBuildOutput()
       const code = bundle.code
       if (typeof code !== 'string') return Response.json(await code, { status: 500 })
+      if (platform === 'web' && url.searchParams.get('build') !== bundle.build) {
+        return new Response(null, { status: 302, headers: { 'Cache-Control': 'no-store', Location: webBundlePath(bundle.build) } })
+      }
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
       })
+    }
+
+    if (request.method === 'GET' && (request.headers.get('accept') ?? '').includes('text/html')) {
+      platformBundle('web')
+      const page = webPage({ title: basename(project), base: '/', scripts: ['/client.js?platform=web', '/app.js?platform=web'] })
+      return new Response(page, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/html; charset=utf-8' } })
     }
 
     return new Response('Not found', { status: 404 })
@@ -224,6 +285,8 @@ const server = serve<Client>({
       const bundle = socket.data.bundle
       const engine = await bundle.engine
       if (message === 'ready:app' || message === 'ready:empty') {
+        // A browser loads the page even when the first build failed, so it learns about the failure here.
+        if (bundle === bundles.get('web') && typeof bundle.code !== 'string') socket.data.updates.unshift(await bundle.code)
         if (message === 'ready:app' && typeof bundle.code === 'string') await engine.notifyPayloadDelivered('app.js')
         socket.data.ready = true
         for (const update of socket.data.updates) {
@@ -262,8 +325,10 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
+const ios = iosProject === undefined || iosScheme === undefined ? undefined : { project: iosProject, scheme: iosScheme }
+startTerminal(entry, ios, {
   reload,
+  openWeb: () => openWeb(devServerURL),
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
     const payload = JSON.stringify(command)
@@ -281,3 +346,8 @@ startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
     }
   },
 })
+
+if (values['open-web'] === true) {
+  platformBundle('web')
+  openWeb(devServerURL).catch(console.error)
+}

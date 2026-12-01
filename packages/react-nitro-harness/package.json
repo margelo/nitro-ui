@@ -22,7 +22,7 @@
     "@types/react": "19.3.0"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit && tsc --noEmit -p src/host"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/host && tsc --noEmit -p tsconfig.web.json"
   },
   "publishConfig": {
     "tag": "latest",

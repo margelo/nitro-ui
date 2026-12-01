@@ -1,0 +1,9 @@
+export enum RequestMethod {
+  GET,
+  HEAD,
+  POST,
+  PUT,
+  PATCH,
+  DELETE,
+  OPTIONS,
+}

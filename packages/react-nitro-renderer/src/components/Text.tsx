@@ -1,22 +1,9 @@
 import { Label } from "../hybrids";
 import { registerView } from "../ViewRegistry";
 import { viewPropsSetters } from "../ViewPropSetters";
-import type { FontAsset } from "../types/FontAsset";
-import type { SharedViewProps } from "./View";
-import { processColor, type ColorValue } from "../ColorValue";
+import { processColor } from "../ColorValue";
 
-/** Content and typography options for {@linkcode Text}. */
-export type TextProps = Omit<SharedViewProps, "children"> &
-  Partial<Pick<Label,
-    "text" | "fontSize" | "fontWeight" |
-    "lineHeight" | "textAlign" | "numberOfLines" | "ellipsizeMode"
-  >> & {
-    /** Text color. Defaults to opaque black. */
-    color?: ColorValue;
-    children?: string | string[];
-    /** Font face imported from a .ttf or .otf file. Omit to use the system font. */
-    font?: FontAsset;
-  };
+export type { TextProps } from "../types/ComponentProps";
 
 export const Text = registerView(
   "Text",

@@ -255,8 +255,12 @@ describe('Streaming - Stream API', () => {
   })
 
   it('has no body for HEAD and 204', async () => {
-    expect((await fetch(`${BASE}/get`, { method: 'HEAD' })).body).toBe(null)
-    expect((await fetch(`${BASE}/status/204`)).body).toBe(null)
+    for (const response of [await fetch(`${BASE}/get`, { method: 'HEAD' }), await fetch(`${BASE}/status/204`)]) {
+      const body = response.body
+      // Chrome gives these responses an empty stream instead of no body.
+      if (Platform.OS === 'web' && body !== null) expect((await drain(body)).bytes.byteLength).toBe(0)
+      else expect(body).toBe(null)
+    }
   })
 
   it('supports for await iteration', async () => {
@@ -360,9 +364,10 @@ describe('Streaming - Exclusive body use', () => {
 
   it('clones after accessing body but before reading it', async () => {
     const res = await fetch(`${BASE}/bytes/1000`)
-    const body = bodyOf(res)
+    bodyOf(res)
     const copy = res.clone()
-    expect((await drain(body)).bytes.byteLength).toBe(1000)
+    // Browsers tee the body when cloning, so the response's body is read again afterwards.
+    expect((await drain(bodyOf(res))).bytes.byteLength).toBe(1000)
     expect((await copy.arrayBuffer()).byteLength).toBe(1000)
   })
 
@@ -376,7 +381,9 @@ describe('Streaming - Exclusive body use', () => {
   it('errors the stream with a TypeError after text()', async () => {
     const res = await fetch(`${BASE}/bytes/100`)
     await res.text()
-    expect(await rejectionOf(bodyOf(res).getReader().read())).toBeInstanceOf(TypeError)
+    const read = () => bodyOf(res).getReader().read()
+    // Browsers throw from getReader() on a used body, so there a synchronous throw counts as the rejection.
+    expect(await rejectionOf(Platform.OS === 'web' ? Promise.resolve().then(read) : read())).toBeInstanceOf(TypeError)
   })
 })
 
@@ -394,7 +401,7 @@ describe('Streaming - Cancellation and errors', () => {
     const id = uniqueId()
     const res = await fetch(`${BASE}/drip?count=100&interval=100&id=${id}`)
     await bodyOf(res).cancel()
-    expect(await wasAborted(id, Platform.select({ ios: 1000, android: 8000 }))).toBe(true)
+    expect(await wasAborted(id, Platform.select({ ios: 1000, android: 8000, web: 1000 }))).toBe(true)
   }, 12000)
 
   it('aborting the signal errors a pending read', async () => {
@@ -450,7 +457,7 @@ describe('Streaming - Cancellation and errors', () => {
       failure = error
     }
     expect(lines(ascii(concat(received))).length).toBe(3)
-    if (Platform.OS === 'android') expect(failure).toBeInstanceOf(Error)
+    if (Platform.OS === 'android' || Platform.OS === 'web') expect(failure).toBeInstanceOf(Error)
     else expect(failure).toBe(undefined)
   }, 15000)
 

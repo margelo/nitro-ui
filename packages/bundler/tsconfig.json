@@ -14,5 +14,8 @@
     "test",
     "tests/*.ts"
   ],
-  "exclude": ["src/client"]
+  "exclude": [
+    "src/client",
+    "src/client-web"
+  ]
 }

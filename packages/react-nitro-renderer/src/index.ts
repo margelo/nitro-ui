@@ -44,7 +44,7 @@ export type { EdgeInsets } from './specs/EdgeInsets'
 export type { TextRange } from './specs/TextRange'
 
 // Gestures
-export { GestureRecognizerState } from './specs/Gestures/GestureRecognizer.nitro'
+export { GestureRecognizerState } from './specs/Gestures/GestureRecognizerState'
 export * from './specs/Gestures/TapGestureRecognizer.nitro'
 export * from './specs/Gestures/PanGestureRecognizer.nitro'
 export * from './specs/Gestures/LongPressGestureRecognizer.nitro'

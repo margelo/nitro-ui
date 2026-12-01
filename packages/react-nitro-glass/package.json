@@ -4,6 +4,7 @@
   "dependencies": {
     "nitro-core": "catalog:",
     "react": "19.3.0",
+    "react-nitro-core": "workspace:*",
     "react-nitro-renderer": "workspace:*"
   },
   "devDependencies": {
@@ -11,7 +12,7 @@
     "nitrogen": "catalog:"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -20,7 +21,14 @@
   },
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "imports": {

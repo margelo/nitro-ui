@@ -1,0 +1,4 @@
+{
+  "extends": "../../../../config/tsconfig.web.json",
+  "include": [".", "../client/globals.d.ts", "../client/hmrCore.ts", "../client/refreshRuntime.ts", "../client/errors.ts", "../protocol.ts"]
+}

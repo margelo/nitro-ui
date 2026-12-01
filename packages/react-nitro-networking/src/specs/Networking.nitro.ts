@@ -1,18 +1,10 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { FetchCancellation } from './FetchCancellation.nitro'
 import type { Response } from './Response.nitro'
+import type { RequestMethod } from '../RequestMethod'
 
 export * from '#nitro/Networking'
-
-export enum RequestMethod {
-  GET,
-  HEAD,
-  POST,
-  PUT,
-  PATCH,
-  DELETE,
-  OPTIONS,
-}
+export { RequestMethod } from '../RequestMethod'
 
 /** Multipart field names and filenames are escaped for Content-Disposition before crossing the bridge. */
 export interface FormDataPart {

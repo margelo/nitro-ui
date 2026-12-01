@@ -1,6 +1,5 @@
 import { join, resolve } from 'node:path'
 import { bundle } from 'react-nitro-bundler'
-import { bundleRelease, bundleStaticFramework } from 'react-nitro-bundler/release'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
 import { platformSchema } from './upgrade'
@@ -17,6 +16,11 @@ export async function bundleApp(options: {
   xcode: boolean
 }): Promise<void> {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, xcode } = options
+  if (options.platform === 'web') {
+    await bundleWebApp(root, entry, output, release)
+    return
+  }
+  const { bundleRelease, bundleStaticFramework } = await import('react-nitro-bundler/release')
   const platform = platformSchema.optional().parse(options.platform)
   let entryPath: string
   if (entry === undefined) {
@@ -62,4 +66,13 @@ export async function bundleApp(options: {
   } else {
     await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform })
   }
+}
+
+async function bundleWebApp(root: string, entry: string | undefined, output: string | undefined, release: boolean): Promise<void> {
+  if (output === undefined) throw new Error('Specify --output <directory> for a web bundle.')
+  const config = await readAppConfig(root)
+  const entryPath = resolve(root, entry ?? config.entry)
+  const { bundleWeb } = await import('react-nitro-bundler/web')
+  const result = await bundleWeb(entryPath, resolve(root, output), { title: config.name, mode: release ? 'production' : 'development', sourcemap: release === false })
+  console.log(`Built ${result.files.length} files into ${resolve(root, output)}. Entry: ${result.entry}`)
 }

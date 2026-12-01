@@ -5,14 +5,17 @@
   "types": "./src/index.ts",
   "type": "module",
   "dependencies": {
-    "nitro-core": "catalog:"
+    "nitro-core": "catalog:",
+    "react-nitro-core": "workspace:*"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "20.0.10",
     "nitrogen": "catalog:",
     "react-nitro-runtime": "workspace:*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "test": "bun test --conditions web",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -30,6 +33,10 @@
   },
   "exports": {
     ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },

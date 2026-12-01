@@ -9,6 +9,7 @@ import { prepare } from './prepare'
 import { start } from './start'
 import { test } from './test'
 import { upgrade } from './upgrade'
+import { web } from './web'
 
 try {
   const { values, positionals } = parseArgs({
@@ -44,11 +45,14 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('react-nitro start\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
+    console.log('react-nitro start\nreact-nitro web\nreact-nitro prepare [--clean]\nreact-nitro ios --device <UDID> [--release]\nreact-nitro ios --build-only [--release]\nreact-nitro android --device <adb-serial> [--release] [--launch-only]\nreact-nitro android --build-only [--abi arm64-v8a|x86_64]\nreact-nitro test --platform ios|android|web [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nreact-nitro module <Name> [--no-install]\nreact-nitro upgrade [--json] [--complete] [--platform ios|android]\nreact-nitro bundle --output <file> [--release] [--platform ios|android|web] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
   } else {
     switch (command) {
       case 'start':
         await start(root)
+        break
+      case 'web':
+        await web(root)
         break
       case 'prepare':
         await prepare(root, values.clean)

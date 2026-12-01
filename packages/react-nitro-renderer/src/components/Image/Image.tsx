@@ -1,30 +1,9 @@
-import { ImageView, type DropShadowOptions } from "../../specs/Image/ImageView.nitro";
-import type { View as NativeView } from "../../specs/View.nitro";
-import type { PropertiesOf } from "../../types/PropertiesOf";
+import { ImageView } from "../../specs/Image/ImageView.nitro";
 import { viewPropsSetters } from "../../ViewPropSetters";
 import { registerView } from "../../ViewRegistry";
-import type { SharedStyleProps, SharedViewProps } from "../View";
-import type { ColorValue } from "../../ColorValue";
 import { applyStyleProps, imageStylePropSetters } from "../../StylePropSetters";
 
-/** A shadow cast by the painted alpha, in logical units. */
-export type DropShadow = Pick<DropShadowOptions, "offsetX" | "offsetY"> & {
-  standardDeviation?: number;
-  color: ColorValue;
-};
-
-export type ImageFilterStyle = {
-  /** Each filter acts on the result of the previous filter. Requires Android API 31 or later. */
-  filter?: readonly { dropShadow: DropShadow }[];
-};
-
-export type ImageStyleProps = SharedStyleProps & ImageFilterStyle & {
-  /** Paints every visible pixel of the image in this color and keeps its alpha, for example to color an icon. */
-  tintColor?: ColorValue;
-};
-
-export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
-  PropertiesOf<ImageView, NativeView> & { style?: ImageStyleProps };
+export type { DropShadow, ImageFilterStyle, ImageProps, ImageStyleProps } from "../../types/ComponentProps";
 
 export const Image = registerView("Image", () => new ImageView(), {
   ...viewPropsSetters,

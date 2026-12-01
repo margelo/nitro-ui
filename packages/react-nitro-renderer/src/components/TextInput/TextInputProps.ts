@@ -2,7 +2,7 @@ import type { RefAttributes } from 'react'
 import type { TextInput } from '../../specs/TextInput/TextInput.nitro'
 import type { TextInputChange } from '../../specs/TextInput/TextInputChange'
 import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
-import type { SharedViewProps } from '../View'
+import type { SharedViewProps } from '../../types/ViewProps'
 
 /** Props for the TextInput component. The ref exposes the native {@linkcode TextInput}. */
 export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<TextInput> & {

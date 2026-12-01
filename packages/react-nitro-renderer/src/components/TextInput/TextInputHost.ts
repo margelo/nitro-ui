@@ -1,7 +1,7 @@
 import { Application } from '../../hybrids'
 import { registerView } from '../../ViewRegistry'
 import { viewPropsSetters } from '../../ViewPropSetters'
-import type { SharedViewProps } from '../View'
+import type { SharedViewProps } from '../../types/ViewProps'
 
 /** Construction and view props for the internal TextInput host. */
 export type TextInputHostProps = Omit<SharedViewProps, 'children'> & {

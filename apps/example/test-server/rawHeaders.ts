@@ -5,6 +5,9 @@ import { createServer } from 'node:http'
 const port = Number(process.env.PORT ?? 9877)
 
 const server = createServer((request, response) => {
+  // The web harness loads tests from another port, so browsers need CORS headers to read the response.
+  const origin = request.headers.origin
+  if (origin !== undefined) response.setHeader('Access-Control-Allow-Origin', origin)
   if (request.url === '/not-modified') {
     response.writeHead(304, { 'Content-Length': '1000000' })
     response.end()

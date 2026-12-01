@@ -1,5 +1,5 @@
 export { FetchCancellation } from './specs/FetchCancellation.nitro'
-export { RequestMethod } from './specs/Networking.nitro'
+export { RequestMethod } from './RequestMethod'
 export type { RequestBody } from './RequestBody'
 export { Networking, type RequestOptions } from './Networking'
 export { Response, type ResponseHeader } from './specs/Response.nitro'

@@ -1,7 +1,16 @@
 {
   "extends": "../../config/tsconfig.hermes.json",
   "compilerOptions": {
-    "types": ["react-nitro-runtime"]
+    "types": [
+      "react-nitro-runtime"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/web",
+    "src/**/*.web.ts",
+    "src/**/*.web.tsx"
+  ]
 }

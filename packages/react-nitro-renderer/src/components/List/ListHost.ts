@@ -3,7 +3,7 @@ import type { EdgeInsets } from '../../specs/EdgeInsets'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import { registerView } from '../../ViewRegistry'
-import type { SharedViewProps } from '../View'
+import type { SharedViewProps } from '../../types/ViewProps'
 import { processColor } from '../../ColorValue'
 import { listItemId } from './ListDataSource'
 

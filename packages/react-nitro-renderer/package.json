@@ -2,20 +2,33 @@
   "name": "react-nitro-renderer",
   "version": "0.0.1-alpha.17",
   "dependencies": {
+    "@types/react-dom": "19.2.3",
     "@types/react-reconciler": "0.34.1",
     "nitro-core": "catalog:",
     "react": "19.3.0",
+    "react-nitro-core": "workspace:*",
     "react-nitro-layout": "workspace:*",
     "react-nitro-runtime": "workspace:*",
     "react-reconciler": "0.34.0"
   },
+  "peerDependencies": {
+    "react-dom": "19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@happy-dom/global-registrator": "20.0.10",
     "@types/react": "19.3.0",
-    "nitrogen": "catalog:"
+    "happy-dom": "20.0.10",
+    "nitrogen": "catalog:",
+    "react-dom": "19.3.0"
   },
   "scripts": {
-    "test": "bun test --isolate",
-    "typecheck": "tsc --noEmit && tsc --project tsconfig.test.json",
+    "test": "bun test --isolate ./test/list-recycling.test.tsx ./test/processColor.test.ts && bun test --isolate --conditions web ./test/web",
+    "typecheck": "tsc --noEmit && tsc --project tsconfig.test.json && tsc --project tsconfig.web.json && tsc --project tsconfig.web-test.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -26,12 +39,28 @@
   "type": "module",
   "exports": {
     ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./hybrids": {
+      "web": {
+        "types": "./src/hybrids.web.ts",
+        "default": "./src/hybrids.web.ts"
+      },
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"
+    },
+    "./web": {
+      "types": "./src/web/internal.ts",
+      "default": "./src/web/internal.ts"
+    },
+    "./web/css": {
+      "types": "./src/web/css.ts",
+      "default": "./src/web/css.ts"
     },
     "./package.json": "./package.json"
   },

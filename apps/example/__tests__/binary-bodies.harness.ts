@@ -4,6 +4,7 @@
 //
 // Left out because Hermes and the runtime's fetch do not provide them: Blob, File, FileReader,
 // Request, response.blob(), and streaming uploads.
+import { Platform } from 'react-nitro-core'
 import { describe, expect, it } from 'react-nitro-harness'
 import { BASE } from './testServer'
 
@@ -99,7 +100,13 @@ describe('default Content-Type by body type', () => {
   })
 
   it('byte body defaults to application/octet-stream', async () => {
-    expect(await echoOf({ body: ALL_BYTES })).toHaveProperty(['headers', 'Content-Type'], 'application/octet-stream')
+    const echo = await echoOf({ body: ALL_BYTES })
+    // On the web, fetch adds this default only for same-origin requests, since on a cross-origin request it would force a CORS preflight.
+    if (Platform.select({ ios: true, android: true, web: false })) {
+      expect(echo).toHaveProperty(['headers', 'Content-Type'], 'application/octet-stream')
+    } else {
+      expect(echo).not.toHaveProperty(['headers', 'Content-Type'])
+    }
   })
 
   it('an explicit Content-Type is never overridden', async () => {

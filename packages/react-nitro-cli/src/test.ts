@@ -4,8 +4,9 @@ import { z } from 'zod'
 import { readAppConfig } from './appConfig'
 import { buildAndroidApp, deviceOutput, findAdb, launcherActivity } from './buildAndroid'
 import { buildIOSApp } from './buildIOS'
+import { openHeadless, type HeadlessBrowser } from './browser'
 
-const platformSchema = z.enum(['ios', 'android'])
+const platformSchema = z.enum(['ios', 'android', 'web'])
 const millisecondsSchema = z.coerce.number().int().positive()
 
 function parseOption<T>(schema: z.ZodType<T>, value: unknown, message: string): T {
@@ -123,14 +124,20 @@ export async function test(options: {
   launchTimeout: string | undefined
 }): Promise<void> {
   const { root, patterns, build } = options
-  const platform = parseOption(platformSchema, options.platform, 'Specify --platform ios or --platform android.')
+  const platform = parseOption(platformSchema, options.platform, 'Specify --platform ios, android or web.')
   const testTimeout = parseOption(millisecondsSchema, options.testTimeout ?? 5_000, '--test-timeout must be a positive number of milliseconds.')
   const launchTimeout = parseOption(millisecondsSchema, options.launchTimeout ?? 120_000, '--launch-timeout must be a positive number of milliseconds.')
   const config = await readAppConfig(root)
   const ignored = [resolve(root, config.ios.project), resolve(root, config.android.project), resolve(root, '.nitro')]
   let launch: (serverURL: string, port: number) => Promise<void>
+  const browsers: HeadlessBrowser[] = []
 
-  if (platform === 'ios') {
+  if (platform === 'web') {
+    launch = async (serverURL) => {
+      for (const browser of browsers.splice(0)) await browser.close()
+      browsers.push(await openHeadless(`${serverURL}/`))
+    }
+  } else if (platform === 'ios') {
     const device = await selectSimulator(options.device, root)
     const app = await buildIOSApp({ root: root, release: false, device: device, build: build })
     await quiet(['xcrun', 'simctl', 'install', device, app.path], root)
@@ -170,6 +177,7 @@ export async function test(options: {
     })
   } finally {
     stopServers()
+    for (const browser of browsers) await browser.close()
   }
   if (summary.files.failed > 0) process.exitCode = 1
 }

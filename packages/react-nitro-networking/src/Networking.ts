@@ -1,5 +1,6 @@
 import type { FetchCancellation } from './specs/FetchCancellation.nitro'
-import { Networking as NativeNetworking, RequestMethod } from './specs/Networking.nitro'
+import { Networking as NativeNetworking } from './specs/Networking.nitro'
+import { RequestMethod } from './RequestMethod'
 import type { Response } from './specs/Response.nitro'
 import { normalizeRequestBody, type NormalizedRequestBody, type RequestBody } from './RequestBody'
 

@@ -1,0 +1,14 @@
+{
+  "extends": "../../config/tsconfig.web.json",
+  "compilerOptions": {
+    "types": [
+      "bun"
+    ]
+  },
+  "include": [
+    "src/index.web.ts",
+    "src/installNetworkingGlobals.web.ts",
+    "src/web",
+    "test"
+  ]
+}

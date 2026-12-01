@@ -1,0 +1,83 @@
+---
+title: Web
+description: Run the same React Nitro app in a browser, rendered by react-dom and laid out with CSS.
+---
+
+React Nitro apps also run in the browser. On the web, components render through `react-dom`, and the browser's CSS flexbox engine lays them out. The web bundle contains no layout engine, no FFI and no custom reconciler. Everything runs synchronously on the page, like a hand-written React web app.
+
+## Open the app in a browser
+
+Add `react-dom` to the app, matching the version of `react`.
+
+```sh
+bun add react-dom@19.3.0
+```
+
+Start the dev server and press `w` to open the app in your default browser. The browser does not need a native build, so `w` works while an iOS or Android build is running. You can also start the server and open the browser in one step.
+
+```sh
+bun run react-nitro web
+```
+
+Fast Refresh keeps component state across edits, as it does on devices. Build errors appear as an overlay in the page and clear once the file compiles again. Press `r` in the terminal to reload every connected browser tab.
+
+## Build a release
+
+```sh
+bun run react-nitro bundle --platform web --release --output dist/web
+```
+
+The output folder holds `index.html` plus hashed, minified ES modules, and the images and fonts the app imports. Serve it from any static host. The page mounts the app into `#root`, which fills the viewport.
+
+Release builds compile static `View`, `ScrollViewContent` and `Text` elements into plain DOM elements with their CSS computed at build time. Elements with refs, gestures, interaction changes or spread props keep their component, so this changes nothing about how they behave.
+
+## Write platform-specific code
+
+`Platform.OS` is `'web'` in the browser, and `Platform.select` takes a `web` value. Web builds fail on a `Platform.select` call without one, so add `web` to existing calls that list only `ios` and `android`.
+
+```ts
+import { Platform } from 'react-nitro-core'
+
+const shortcut = Platform.select({ ios: '⌘K', android: 'Ctrl K', web: 'Ctrl K' })
+```
+
+To replace a whole module, add a file with a `.web.ts` or `.web.tsx` suffix next to it. The web bundle resolves `Settings.web.ts` before `Settings.ts`. Packages can do the same with a `web` condition in their `exports`.
+
+A web bundle fails to build if it reaches native-only code, such as the native layout engine or generated Nitro bindings. A third-party Nitro module without a web entry builds with a warning, and throws a clear error when the app first uses it.
+
+## How the API maps to the browser
+
+The web target implements the same public API as iOS and Android, and the TypeScript types are shared.
+
+- **Layout** follows React Nitro's native semantics rather than CSS defaults. Views are column flex containers that do not shrink, `flex: 1` means grow without shrinking from a zero basis, and edge values win over axis values, which win over `all` values.
+- **Refs** return objects with the native view API, backed by the DOM element. Imperative setters such as `backgroundColor` or `numberOfLines` write to the element's style, and React updates only the values it changed.
+- **Gestures** use Pointer Events, with the same recognizer states and arbitration as on iOS. A tap target is focusable and activates with Enter or Space. `isUserInteractionEnabled={false}` turns off touches for the whole subtree, as on native.
+- **Animations** inside `animate()` run as Web Animations, including springs.
+- **Lists** keep a recycled pool of cells per item type, so cells keep their state when they are reused, as on native.
+- **Navigation** syncs the stack with browser history. The Back button pops screens, the URL hash names the focused route, and `document.title` follows the focused screen's title.
+- **Text input** supports `onBeforeTextChange`, selection, and IME composition. A change proposed during composition is evaluated once composition ends.
+- **Networking** uses the browser's `fetch` and `WebSocket`. `fetch` keeps React Nitro's text decoding, and its `application/octet-stream` default for byte bodies on same-origin requests. Cross-origin requests follow the browser's CORS rules.
+- **Storage**: `react-nitro-mmkv` stores values in `localStorage`. Reads and writes stay synchronous, and browsers limit `localStorage` to about 5 MB per origin.
+
+## Differences from native
+
+Some native features have no browser equivalent.
+
+- `getViewLayoutNode` throws, because the browser lays out views with CSS.
+- Browsers decode images asynchronously. Use `loadFromEncodedImageDataAsync` and `loadFromFileAsync` with a URL. The synchronous versions, SF Symbols and HEIC encoding throw.
+- `MaskedView` draws its mask views into an image. Views, gradients and text work as masks. Browsers do not load images inside a mask image, so an `Image` in the mask only shows when its source is a data URL.
+- `cornerCurve: 'continuous'` draws circular corners in browsers without `corner-shape` support.
+- Text metrics come from the browser's fonts, so text wraps slightly differently than on iOS or Android.
+- `contentInsetAdjustmentBehavior` has no effect, because browsers add no safe-area insets to scrolling content.
+- `useKeyboardInset` reports the part of the app a software keyboard covers in browsers that do not resize the page for it, such as Safari on iOS.
+- In Firefox, hiding one scroll indicator hides both.
+
+## Test on the web
+
+The test harness runs the same `*.harness.ts` files in headless Chrome.
+
+```sh
+bun run react-nitro test --platform web
+```
+
+Use `Platform.OS === 'web'` inside a test for expectations that depend on the browser, such as CORS.

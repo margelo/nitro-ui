@@ -8,7 +8,7 @@
     "nitrogen": "catalog:"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -29,10 +29,18 @@
   },
   "exports": {
     ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
     "./url": "./src/url.ts",
+    "./web": {
+      "types": "./src/web/HybridObject.ts",
+      "default": "./src/web/HybridObject.ts"
+    },
     "./package.json": "./package.json"
   }
 }

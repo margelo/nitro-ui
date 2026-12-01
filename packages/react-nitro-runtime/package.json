@@ -7,7 +7,8 @@
     "react-nitro-networking": "workspace:*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
+    "test": "bun test"
   },
   "publishConfig": {
     "tag": "latest",
@@ -24,10 +25,17 @@
   },
   "exports": {
     ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
       "types": "./src/globals.d.ts",
       "default": "./src/index.ts"
     },
-    "./internal": "./src/internal.ts",
+    "./internal": {
+      "web": "./src/internal.web.ts",
+      "default": "./src/internal.ts"
+    },
     "./package.json": "./package.json"
   }
 }

@@ -1,23 +1,11 @@
 import type { LayoutStyleProps } from "../types/LayoutStyleProps";
 import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
+import type { ScrollViewProps } from "../types/ComponentProps";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
-import type { SharedViewProps } from "./View";
 
-export type { ContentInsetAdjustmentBehavior };
-
-export interface ScrollViewProps extends SharedViewProps {
-  /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
-  showsVerticalScrollIndicator?: boolean;
-  /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
-  showsHorizontalScrollIndicator?: boolean;
-  /**
-   * How iOS adds safe-area insets to the scrollable area. Defaults to `automatic`.
-   * Use `never` when the content already pads for the safe area. Android ignores it.
-   */
-  contentInsetAdjustmentBehavior?: ContentInsetAdjustmentBehavior;
-}
+export type { ContentInsetAdjustmentBehavior, ScrollViewProps };
 
 const ScrollViewHostComponent = registerView(
   "ScrollView",

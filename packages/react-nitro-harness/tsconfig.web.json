@@ -1,0 +1,18 @@
+{
+  "extends": "../../config/tsconfig.web.json",
+  "include": [
+    "src/runner.ts",
+    "src/index.ts",
+    "src/uncaught.web.ts"
+  ],
+  "exclude": [
+    "src/host",
+    "src/uncaught.ts"
+  ],
+  "compilerOptions": {
+    "moduleSuffixes": [
+      ".web",
+      ""
+    ]
+  }
+}

@@ -7,8 +7,8 @@ import { devServerURL } from './config'
 
 export function startTerminal(
   entry: string,
-  ios: IOSProject,
-  actions: { reload(): void; toggleDevMenu(): void; close(): Promise<void> },
+  ios: IOSProject | undefined,
+  actions: { reload(): void; toggleDevMenu(): void; openWeb(): Promise<void>; close(): Promise<void> },
 ) {
   const controller = new AbortController()
   let building = false
@@ -23,6 +23,7 @@ export function startTerminal(
 
   › React Nitro waiting on ${devServerURL}
 
+  w        Open web
   i        Build and open iOS
   shift+i  Open iOS without building
   a        Build and open Android
@@ -55,15 +56,22 @@ export function startTerminal(
       console.log('Reload requested.')
     }
     if (text === 'm' || text === 'M') return actions.toggleDevMenu()
+    if (text === 'w' || text === 'W') {
+      console.log(`Opening ${devServerURL} in your browser.`)
+      return actions.openWeb().catch(console.error)
+    }
     if (['i', 'I', 'a', 'A'].includes(text) === false || building === true) return
     building = true
     try {
-      if (text === 'i') {
-        const build = await buildIOS(entry, ios, controller.signal)
-        await installIOS(build, controller.signal)
-        await openIOS(build, controller.signal)
-      } else if (text === 'I') await openIOS(await lastIOSBuild(entry, ios, controller.signal), controller.signal)
-      else if (text === 'a') await buildAndOpenAndroid(entry, controller.signal)
+      if (text === 'i' || text === 'I') {
+        if (ios === undefined) {
+          console.log('This app has no iOS project. Configure ios.project in app.json.')
+        } else if (text === 'i') {
+          const build = await buildIOS(entry, ios, controller.signal)
+          await installIOS(build, controller.signal)
+          await openIOS(build, controller.signal)
+        } else await openIOS(await lastIOSBuild(entry, ios, controller.signal), controller.signal)
+      } else if (text === 'a') await buildAndOpenAndroid(entry, controller.signal)
       else await openAndroid(entry, controller.signal)
     } catch (error) {
       if (controller.signal.aborted === false) console.error(error)

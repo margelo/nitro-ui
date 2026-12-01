@@ -1,12 +1,11 @@
 import type { ContainerView } from "../specs/ContainerView.nitro";
 import type { Label } from "../specs/Label.nitro";
-import type { SharedViewProps, ViewProps } from "../components/View";
-import type { TextProps } from "../components/Text";
+import type { SharedViewProps, ViewProps } from "./ViewProps";
+import type { TextProps } from "./ComponentProps";
 import type { ScrollView } from "../specs/ScrollView.nitro";
 import type { ScrollViewContent } from "../specs/ScrollViewContent.nitro";
-import type { ScrollViewProps } from "../components/ScrollView";
-import type { ScrollViewContentProps } from "../components/ScrollViewContent";
-import type { ImageProps } from "../components/Image/Image";
+import type { ScrollViewContentProps, ScrollViewProps } from "./ComponentProps";
+import type { ImageProps } from "./ComponentProps";
 import type { ImageView } from "../specs/Image/ImageView.nitro";
 import type { TextInput } from "../specs/TextInput/TextInput.nitro";
 import type { TextInputHostProps } from "../components/TextInput/TextInputHost";

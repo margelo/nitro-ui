@@ -6,16 +6,21 @@
     "@react-navigation/routers": "7.6.5",
     "nitro-core": "catalog:",
     "react": "19.3.0",
+    "react-nitro-core": "workspace:*",
     "react-nitro-renderer": "workspace:*",
     "sf-symbols-typescript": "2.2.0"
   },
   "devDependencies": {
+    "@happy-dom/global-registrator": "20.0.10",
     "@types/react": "19.3.0",
+    "@types/react-dom": "19.2.3",
     "nitrogen": "catalog:",
+    "react-dom": "19.3.0",
     "react-nitro-runtime": "workspace:*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "test": "bun test --isolate --conditions web",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.web.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -24,7 +29,14 @@
   },
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "web": {
+        "types": "./src/index.web.ts",
+        "default": "./src/index.web.ts"
+      },
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
     "./package.json": "./package.json"
   },
   "imports": {
@@ -35,5 +47,13 @@
     "type": "git",
     "url": "git+https://github.com/margelo/react-nitro.git",
     "directory": "packages/react-nitro-navigation"
+  },
+  "peerDependencies": {
+    "react-dom": "19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "react-dom": {
+      "optional": true
+    }
   }
 }
