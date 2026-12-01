@@ -103,10 +103,9 @@ function ListInstance<Types>(props: ListProps<Types>) {
     throw new Error('List must be used inside a React Nitro root.')
   }
   const renderer = contextRenderer
-  const [slots] = useState(() => {
+  const [slots, setSlots] = useState(() => {
     return new Map<number, CellSlot<Types>>()
   })
-  const [, setRevision] = useState(0)
 
   const attachList = useCallback((view: ListView | null) => {
     if (view === null) {
@@ -151,22 +150,25 @@ function ListInstance<Types>(props: ListProps<Types>) {
         }
         const start = __DEV__ ? performance.now() : 0
         renderer.flushSync(() => {
-          const existing = slots.get(cellId)
-          if (existing === undefined) {
-            const container: ReactRoot = { rootView: content }
-            const slot: CellSlot<Types> = {
-              id: cellId,
-              entry: entry,
-              index: index,
-              container: container,
-              requestLayout: () => renderer.requestPortalLayout(container),
+          setSlots((previous) => {
+            const existing = previous.get(cellId)
+            let slot: CellSlot<Types>
+            if (existing === undefined) {
+              const container: ReactRoot = { rootView: content }
+              slot = {
+                id: cellId,
+                entry: entry,
+                index: index,
+                container: container,
+                requestLayout: () => renderer.requestPortalLayout(container),
+              }
+            } else {
+              slot = { ...existing, entry: entry, index: index }
             }
-            slots.set(cellId, slot)
-          } else {
-            existing.entry = entry
-            existing.index = index
-          }
-          setRevision((revision) => revision + 1)
+            const next = new Map(previous)
+            next.set(cellId, slot)
+            return next
+          })
         })
         if (__DEV__ && warnedTypes !== undefined) {
           const elapsed = performance.now() - start
@@ -195,12 +197,15 @@ function ListInstance<Types>(props: ListProps<Types>) {
             entries.delete(id)
           }
         }
-        for (const [cellId, slot] of slots) {
-          if (retainedIds.has(slot.entry.id) === false) {
-            slots.delete(cellId)
+        setSlots((previous) => {
+          const next = new Map(previous)
+          for (const [cellId, slot] of previous) {
+            if (retainedIds.has(slot.entry.id) === false) {
+              next.delete(cellId)
+            }
           }
-        }
-        setRevision((revision) => revision + 1)
+          return next
+        })
         applying = false
         const next = pending
         pending = undefined
@@ -219,9 +224,9 @@ function ListInstance<Types>(props: ListProps<Types>) {
       pending = undefined
       list.clearRefreshControl()
       list.clearDataSource()
-      slots.clear()
+      setSlots(new Map())
     }
-  }, [dataSource, renderer, slots])
+  }, [dataSource, renderer])
 
   const portals = []
   for (const slot of slots.values()) {
