@@ -12,7 +12,7 @@ IOS_PROJECT = EXAMPLE / "NitroUI Example.xcodeproj"
 HARNESS_INDEPENDENT_DIRS = (
     PurePosixPath("docs"),
     PurePosixPath(".agents"),
-    PurePosixPath("packages/create-nitro-ui"),
+    PurePosixPath("packages/create-nitro-app"),
     PurePosixPath("packages/bundler/test"),
     PurePosixPath("packages/bundler/tests"),
     PurePosixPath("packages/nitro-ffigen/test"),

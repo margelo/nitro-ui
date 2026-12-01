@@ -51,7 +51,7 @@ for (const name of packageDirectories) {
   const contents: unknown = await Bun.file(path).json()
   const manifest = manifestSchema.parse(contents)
   const frameworkPackage = manifest.name.startsWith('nitro-ui-')
-  const starterPackage = manifest.name === 'create-nitro-ui'
+  const starterPackage = manifest.name === 'create-nitro-app'
   if (frameworkPackage === false && starterPackage === false && sharedPackages.has(manifest.name) === false) continue
   if (values.version !== undefined) {
     const version = z.string().regex(/^\d+\.\d+\.\d+-alpha\.\d+$/).parse(values.version)
@@ -108,7 +108,7 @@ for (const item of packages) {
     case 'nitro-ui-cli':
       files.push('ios', 'android', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'tsconfig.json')
       break
-    case 'create-nitro-ui':
+    case 'create-nitro-app':
       files.push('template')
       break
     case 'nitro-mmkv':

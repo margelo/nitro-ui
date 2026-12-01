@@ -49,7 +49,7 @@ Store short-lived files under `runs/<run-id>/<run-attempt>/<artifact-name>/`. Ob
 ## Standalone apps
 
 ```sh
-bunx create-nitro-ui@latest MyApp
+bunx create-nitro-app@latest MyApp
 cd MyApp
 bun run start
 ```
