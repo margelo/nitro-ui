@@ -104,6 +104,18 @@ abstract class HybridMediaPlayerSpec: HybridObject(), NativeMediaPlayer {
   @set:Keep
   abstract var audioMixingMode: AudioMixingMode
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var preferredMaxBitrate: Double
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var preferredMaxResolution: VideoSize
+
   // Methods
   @DoNotStrip
   @Keep
@@ -160,6 +172,14 @@ abstract class HybridMediaPlayerSpec: HybridObject(), NativeMediaPlayer {
   @DoNotStrip
   @Keep
   abstract fun addOnTimeChangedListener(listener: Callback<(time: PlaybackTime) -> Unit>): ListenerSubscription
+
+  @DoNotStrip
+  @Keep
+  abstract fun selectAudioTrack(id: String?): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun selectSubtitleTrack(id: String?): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

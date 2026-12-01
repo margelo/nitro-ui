@@ -1,6 +1,6 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { ListenerSubscription } from './ListenerSubscription'
-import type { AudioMixingMode, MediaSource, PlaybackTime, PlayerState } from './MediaSource'
+import type { AudioMixingMode, MediaSource, PlaybackTime, PlayerState, VideoSize } from './MediaSource'
 
 export * from '#nitro/MediaPlayer'
 
@@ -128,4 +128,20 @@ export declare class MediaPlayer extends HybridObject {
   showNowPlayingNotification: boolean
   /** Defaults to `'auto'`. */
   audioMixingMode: AudioMixingMode
+
+  /**
+   * Plays the audio track with this `id` from `state.audioTracks`.
+   * Pass `undefined` to let the player choose, which is the default.
+   * @throws If no track has this `id`.
+   */
+  selectAudioTrack(id: string | undefined): void
+  /**
+   * Shows the subtitle track with this `id` from `state.subtitleTracks`. Pass `undefined` to turn subtitles off.
+   * @throws If no track has this `id`.
+   */
+  selectSubtitleTrack(id: string | undefined): void
+  /** Caps the video bitrate, in bits per second, for example to save data. `0`, the default, means no cap. */
+  preferredMaxBitrate: number
+  /** Caps the video resolution of adaptive streams. Zero width and height, the default, mean no cap. */
+  preferredMaxResolution: VideoSize
 }

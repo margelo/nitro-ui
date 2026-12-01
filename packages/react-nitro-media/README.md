@@ -138,6 +138,25 @@ On Android, `useCaching: true` on a source stores what it downloads in a shared 
 
 The Reels example in the example app's Media screen puts these together.
 
+## Tracks and quality
+
+Once a source loads, its renditions are part of the player state: `audioTracks`, `subtitleTracks` and `videoTracks`, with `selectedAudioTrack` and `selectedSubtitleTrack`:
+
+```tsx
+const { audioTracks, subtitleTracks, selectedSubtitleTrack } = usePlayerState(player)
+
+player.selectAudioTrack(audioTracks[1]?.id)
+player.selectSubtitleTrack(undefined) // subtitles off
+```
+
+Adaptive streams pick a quality level by bandwidth. To cap it, for example on cellular, set `preferredMaxBitrate` or `preferredMaxResolution`, as options or on the player:
+
+```tsx
+const player = useMediaPlayer(source, { preferredMaxResolution: { width: 1280, height: 720 } })
+```
+
+`videoTracks` lists the quality levels for display. Subtitles render inside `VideoView` on both platforms.
+
 ## Thumbnails
 
 `VideoThumbnails` reads frames from a video file without a player. `useVideoThumbnails` wraps it:
@@ -151,7 +170,7 @@ By default each thumbnail uses the nearest keyframe, which is fast. Pass `exact:
 
 ## Read state
 
-Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize` and `currentIndex`. `usePlayerState` re-renders when it changes:
+Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize`, `currentIndex` and the tracks. `usePlayerState` re-renders when it changes:
 
 ```tsx
 const { status, isPlaying, isBuffering } = usePlayerState(player)

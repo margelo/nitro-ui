@@ -23,6 +23,7 @@ final class PlaybackEngine {
 
   let stateListeners = ListenerSet<(PlayerState, PlayerState)>()
   let timeListeners = ListenerSet<PlaybackTime>()
+  let tracks = TrackCatalog()
 
   /// Runs on the main thread after `release()` tears the engine down.
   var onRelease: (() -> Void)?
@@ -56,7 +57,12 @@ final class PlaybackEngine {
       volume: 1,
       muted: false,
       videoSize: VideoSize(width: 0, height: 0),
-      currentIndex: -1
+      currentIndex: -1,
+      audioTracks: [],
+      selectedAudioTrack: nil,
+      subtitleTracks: [],
+      selectedSubtitleTrack: nil,
+      videoTracks: []
     )
     player.automaticallyWaitsToMinimizeStalling = true
     playerObservations = [
@@ -73,6 +79,7 @@ final class PlaybackEngine {
       },
     ]
     timeListeners.onActiveChange = { [weak self] _ in self?.updateTimeObserver() }
+    tracks.onChange = { [weak self] in self?.stateDidChange() }
     AudioSessionCoordinator.shared.register(self)
     // The player keeps its rate at the end, so a rate change always comes from a pause or a play.
     player.actionAtItemEnd = .none
@@ -103,7 +110,12 @@ final class PlaybackEngine {
       volume: volume,
       muted: muted,
       videoSize: videoSize,
-      currentIndex: Double(currentIndex)
+      currentIndex: Double(currentIndex),
+      audioTracks: tracks.audio,
+      selectedAudioTrack: tracks.selectedAudio,
+      subtitleTracks: tracks.subtitles,
+      selectedSubtitleTrack: tracks.selectedSubtitle,
+      videoTracks: tracks.video
     )
   }
 
@@ -190,6 +202,19 @@ final class PlaybackEngine {
         NowPlayingCenter.shared.claim(self)
       }
     }
+  }
+
+  /// In bits per second. `0` means no cap.
+  var preferredMaxBitrate = 0.0 {
+    didSet { player.currentItem?.preferredPeakBitRate = max(preferredMaxBitrate, 0) }
+  }
+
+  var preferredMaxResolution = VideoSize(width: 0, height: 0) {
+    didSet { player.currentItem?.preferredMaximumResolution = maximumResolution }
+  }
+
+  private var maximumResolution: CGSize {
+    CGSize(width: max(preferredMaxResolution.width, 0), height: max(preferredMaxResolution.height, 0))
   }
 
   var audioMixingMode = AudioMixingMode.auto {
@@ -298,6 +323,7 @@ final class PlaybackEngine {
     stateDidChange()
     guard let source else {
       player.replaceCurrentItem(with: nil)
+      tracks.load(nil)
       setStatus(.idle)
       return
     }
@@ -311,6 +337,8 @@ final class PlaybackEngine {
     }
     let item = AVPlayerItem(asset: asset)
     item.audioTimePitchAlgorithm = pitchAlgorithm
+    item.preferredPeakBitRate = max(preferredMaxBitrate, 0)
+    item.preferredMaximumResolution = maximumResolution
     if let startPosition = source.startPosition, startPosition > 0 {
       pendingStartPosition = startPosition
     }
@@ -318,6 +346,7 @@ final class PlaybackEngine {
     player.replaceCurrentItem(with: item)
     // After replacing, so a preloaded item that is already ready reports it right away.
     observe(item)
+    tracks.load(item)
     if wantsToPlay {
       player.rate = Float(playbackRate)
     }

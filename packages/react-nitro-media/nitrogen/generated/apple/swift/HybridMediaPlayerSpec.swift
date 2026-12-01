@@ -27,6 +27,8 @@ public protocol HybridMediaPlayerSpec_protocol: HybridMediaPlayerSpec_base, Hybr
   var staysActiveInBackground: Bool { get set }
   var showNowPlayingNotification: Bool { get set }
   var audioMixingMode: AudioMixingMode { get set }
+  var preferredMaxBitrate: Double { get set }
+  var preferredMaxResolution: VideoSize { get set }
 
   // Methods
   func replace(source: MediaSource?) throws -> Void
@@ -43,6 +45,8 @@ public protocol HybridMediaPlayerSpec_protocol: HybridMediaPlayerSpec_base, Hybr
   func release() throws -> Void
   func addOnStateChangedListener(listener: any Callback<(/* state */ PlayerState, /* previous */ PlayerState), Void>) throws -> ListenerSubscription
   func addOnTimeChangedListener(listener: any Callback<(/* time */ PlaybackTime), Void>) throws -> ListenerSubscription
+  func selectAudioTrack(id: String?) throws -> Void
+  func selectSubtitleTrack(id: String?) throws -> Void
 
   // Static Properties
 

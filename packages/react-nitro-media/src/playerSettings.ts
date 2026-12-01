@@ -1,5 +1,6 @@
 import type { MediaPlayer } from './specs/MediaPlayer.nitro'
-import type { AudioMixingMode } from './specs/MediaSource'
+import type { AudioMixingMode, VideoSize } from './specs/MediaSource'
+import { isSameValue } from './store'
 
 /**
  * Player settings that hooks apply when they change, like props.
@@ -24,6 +25,10 @@ export interface MediaPlayerSettings {
   showNowPlayingNotification?: boolean
   /** Defaults to `'auto'`. */
   audioMixingMode?: AudioMixingMode
+  /** Caps the video bitrate, in bits per second. Defaults to `0`, no cap. */
+  preferredMaxBitrate?: number
+  /** Caps the video resolution of adaptive streams. Defaults to no cap. */
+  preferredMaxResolution?: VideoSize
 }
 
 /** Applies the settings that differ from `previous`. Pass `{}` as `previous` for a new player. */
@@ -44,5 +49,12 @@ export function applySettings(player: MediaPlayer, options: MediaPlayerSettings,
   }
   if (options.audioMixingMode !== previous.audioMixingMode) {
     player.audioMixingMode = options.audioMixingMode ?? 'auto'
+  }
+  if (options.preferredMaxBitrate !== previous.preferredMaxBitrate) {
+    player.preferredMaxBitrate = options.preferredMaxBitrate ?? 0
+  }
+  // Compared by value, so an inline `{ width, height }` does not apply on every render.
+  if (!isSameValue(options.preferredMaxResolution, previous.preferredMaxResolution)) {
+    player.preferredMaxResolution = options.preferredMaxResolution ?? { width: 0, height: 0 }
   }
 }

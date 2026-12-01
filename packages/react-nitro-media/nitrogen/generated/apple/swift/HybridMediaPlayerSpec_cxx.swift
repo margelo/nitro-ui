@@ -234,6 +234,24 @@ public final class HybridMediaPlayerSpec_cxx {
     __implementation.audioMixingMode = audioMixingMode
   }
 
+  public final func getPreferredMaxBitrate() -> Double {
+    let value = __implementation.preferredMaxBitrate
+    return value
+  }
+
+  public final func setPreferredMaxBitrate(preferredMaxBitrate: Double) -> Void {
+    __implementation.preferredMaxBitrate = preferredMaxBitrate
+  }
+
+  public final func getPreferredMaxResolution() -> VideoSize {
+    let value = __implementation.preferredMaxResolution
+    return value
+  }
+
+  public final func setPreferredMaxResolution(preferredMaxResolution: VideoSize) -> Void {
+    __implementation.preferredMaxResolution = preferredMaxResolution
+  }
+
   // Methods
 
   public final func replace(source: MediaSource?) -> bridge.Result_void {
@@ -363,6 +381,24 @@ public final class HybridMediaPlayerSpec_cxx {
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func selectAudioTrack(id: String?) -> bridge.Result_void {
+    do {
+      try __implementation.selectAudioTrack(id: id)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func selectSubtitleTrack(id: String?) -> bridge.Result_void {
+    do {
+      try __implementation.selectSubtitleTrack(id: id)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

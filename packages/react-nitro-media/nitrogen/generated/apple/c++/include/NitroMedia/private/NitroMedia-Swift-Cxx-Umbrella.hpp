@@ -48,6 +48,7 @@
 #include <NitroMedia/private/PlayerStatus-Swift.hpp>
 #include <NitroMedia/private/PlayerError-Swift.hpp>
 #include <NitroMedia/private/VideoSize-Swift.hpp>
+#include <NitroMedia/private/MediaTrack-Swift.hpp>
 #include <NitroMedia/private/PlayerState-Swift.hpp>
 #include <NitroMedia/private/AudioMixingMode-Swift.hpp>
 #include <NitroModules/Promise.hpp>

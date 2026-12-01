@@ -97,6 +97,19 @@ export interface PlayerState {
   videoSize: VideoSize
   /** The index of the current source in the player's `queue`, or `-1` when the queue is empty. */
   currentIndex: number
+  /** The audio renditions of the current source, such as languages. Empty until the source loads. */
+  audioTracks: MediaTrack[]
+  /** The audio track playing now, or `undefined` before the tracks load. */
+  selectedAudioTrack?: MediaTrack
+  /** The subtitle and caption renditions of the current source. Empty until the source loads. */
+  subtitleTracks: MediaTrack[]
+  /** `undefined` while subtitles are off. */
+  selectedSubtitleTrack?: MediaTrack
+  /**
+   * The quality levels of an adaptive stream, for display. The player picks among them
+   * by bandwidth. Limit the choice with `preferredMaxBitrate` and `preferredMaxResolution`.
+   */
+  videoTracks: MediaTrack[]
 }
 
 /** A player's position. */
@@ -105,4 +118,23 @@ export interface PlaybackTime {
   currentTime: number
   /** How far the player has buffered, in seconds from the start. */
   bufferedPosition: number
+}
+
+/**
+ * An audio, subtitle or video rendition of the current source, such as a
+ * language or a quality level of an HLS or DASH stream.
+ */
+export interface MediaTrack {
+  /** Identifies the track within the current source. Changes when the source changes. */
+  id: string
+  /** A name to show, such as "English" or "Commentary", when the source provides one. */
+  label?: string
+  /** A BCP 47 language tag, such as `en` or `pt-BR`. */
+  language?: string
+  /** Video tracks only. In bits per second. */
+  bitrate?: number
+  /** Video tracks only. In pixels. */
+  width?: number
+  /** Video tracks only. In pixels. */
+  height?: number
 }

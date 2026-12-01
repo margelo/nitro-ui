@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import androidx.media3.ui.SubtitleView
 import com.margelo.nitro.renderer.GestureHost
 import kotlin.math.roundToInt
 
@@ -14,6 +15,7 @@ import kotlin.math.roundToInt
 @SuppressLint("ViewConstructor")
 internal class VideoContainerView(context: Context) : ViewGroup(context), GestureHost {
   val surfaceView = SurfaceView(context)
+  val subtitleView = SubtitleView(context)
 
   var contentFit = VideoContentFit.CONTAIN
     set(value) {
@@ -31,6 +33,7 @@ internal class VideoContainerView(context: Context) : ViewGroup(context), Gestur
 
   init {
     addView(surfaceView)
+    addView(subtitleView)
   }
 
   // SurfaceView shows the video by clearing its whole clip in the window, and the renderer turns
@@ -83,11 +86,19 @@ internal class VideoContainerView(context: Context) : ViewGroup(context), Gestur
       MeasureSpec.makeMeasureSpec(surfaceWidth, MeasureSpec.EXACTLY),
       MeasureSpec.makeMeasureSpec(surfaceHeight, MeasureSpec.EXACTLY),
     )
+    // Subtitles stay inside the visible part of the picture.
+    subtitleView.measure(
+      MeasureSpec.makeMeasureSpec(minOf(surfaceWidth, width), MeasureSpec.EXACTLY),
+      MeasureSpec.makeMeasureSpec(minOf(surfaceHeight, height), MeasureSpec.EXACTLY),
+    )
   }
 
   override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
     val left = (width - surfaceView.measuredWidth) / 2
     val top = (height - surfaceView.measuredHeight) / 2
     surfaceView.layout(left, top, left + surfaceView.measuredWidth, top + surfaceView.measuredHeight)
+    val subtitleLeft = (width - subtitleView.measuredWidth) / 2
+    val subtitleTop = (height - subtitleView.measuredHeight) / 2
+    subtitleView.layout(subtitleLeft, subtitleTop, subtitleLeft + subtitleView.measuredWidth, subtitleTop + subtitleView.measuredHeight)
   }
 }

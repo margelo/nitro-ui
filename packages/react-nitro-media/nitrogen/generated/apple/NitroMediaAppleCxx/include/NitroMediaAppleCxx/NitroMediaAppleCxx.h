@@ -36,6 +36,8 @@ namespace NitroMedia { class PlayerStatus; }
 namespace NitroMedia { class PlayerError; }
 // Forward declaration of `VideoSize` to properly resolve imports.
 namespace NitroMedia { class VideoSize; }
+// Forward declaration of `MediaTrack` to properly resolve imports.
+namespace NitroMedia { class MediaTrack; }
 // Forward declaration of `PlayerState` to properly resolve imports.
 namespace NitroMedia { class PlayerState; }
 // Forward declaration of `AudioMixingMode` to properly resolve imports.

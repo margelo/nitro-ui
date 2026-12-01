@@ -21,6 +21,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroMedia/private/JAudioMixingMode.hpp>
+#include <NitroMedia/private/JVideoSize.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroMedia/private/JListenerSubscription.hpp>
@@ -28,6 +29,8 @@
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroMedia/private/JCallback_void_PlaybackTime.hpp>
 #include <NitroMedia/private/JPlaybackTime.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroMedia/private/JHybridMediaPlayerSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -101,6 +104,10 @@ namespace margelo::nitro::media {
     void setShowNowPlayingNotification(jboolean showNowPlayingNotification);
     jni::local_ref<JAudioMixingMode> getAudioMixingMode();
     void setAudioMixingMode(const jni::local_ref<JAudioMixingMode>& audioMixingMode);
+    jdouble getPreferredMaxBitrate();
+    void setPreferredMaxBitrate(jdouble preferredMaxBitrate);
+    jni::local_ref<JVideoSize> getPreferredMaxResolution();
+    void setPreferredMaxResolution(const jni::local_ref<JVideoSize>& preferredMaxResolution);
 
   public:
     // Methods
@@ -118,6 +125,8 @@ namespace margelo::nitro::media {
     void release();
     jni::local_ref<JListenerSubscription> addOnStateChangedListener(const jni::local_ref<JCallback<margelo::nitro::media::JCallback_void_PlayerState_PlayerState::JavaPart>>& listener);
     jni::local_ref<JListenerSubscription> addOnTimeChangedListener(const jni::local_ref<JCallback<margelo::nitro::media::JCallback_void_PlaybackTime::JavaPart>>& listener);
+    void selectAudioTrack(const jni::local_ref<JOptional<jni::JString>>& id);
+    void selectSubtitleTrack(const jni::local_ref<JOptional<jni::JString>>& id);
 
   public:
     // Constructor and static members

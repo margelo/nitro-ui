@@ -131,6 +131,26 @@ final class HybridMediaPlayer: HybridMediaPlayerSpec {
     set { engine.loop = newValue }
   }
 
+  // MARK: Tracks
+
+  func selectAudioTrack(id: String?) throws {
+    try engine.tracks.selectAudio(id)
+  }
+
+  func selectSubtitleTrack(id: String?) throws {
+    try engine.tracks.selectSubtitle(id)
+  }
+
+  var preferredMaxBitrate: Double {
+    get { engine.preferredMaxBitrate }
+    set { engine.preferredMaxBitrate = newValue }
+  }
+
+  var preferredMaxResolution: VideoSize {
+    get { engine.preferredMaxResolution }
+    set { engine.preferredMaxResolution = newValue }
+  }
+
   // MARK: Background
 
   var staysActiveInBackground: Bool {

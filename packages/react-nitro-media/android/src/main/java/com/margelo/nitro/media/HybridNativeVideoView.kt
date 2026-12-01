@@ -93,6 +93,10 @@ private constructor(
 
   override fun firstFrameDidRender() = call(onFirstFrameRender)
 
+  override fun cuesDidChange(cues: List<androidx.media3.common.text.Cue>) {
+    (overlay ?: container).subtitleView.setCues(cues)
+  }
+
   private fun call(callback: Callback<() -> Unit>?) {
     if (callback != null) dispatchToJs { callback.callSync() }
   }

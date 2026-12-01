@@ -20,6 +20,8 @@ internal interface VideoSurface {
   fun videoSizeDidChange(size: VideoSize)
 
   fun firstFrameDidRender()
+
+  fun cuesDidChange(cues: List<androidx.media3.common.text.Cue>)
 }
 
 @OptIn(UnstableApi::class)
@@ -49,6 +51,10 @@ class HybridMediaPlayer private constructor(
 
       override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         if (reason != Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) firstFrameShown = false
+      }
+
+      override fun onCues(cueGroup: androidx.media3.common.text.CueGroup) {
+        surface?.get()?.cuesDidChange(cueGroup.cues)
       }
     }
 
@@ -145,6 +151,24 @@ class HybridMediaPlayer private constructor(
     get() = engine.loop
     set(value) {
       engine.loop = value
+    }
+
+  // Tracks
+
+  override fun selectAudioTrack(id: String?) = engine.tracks.selectAudio(id)
+
+  override fun selectSubtitleTrack(id: String?) = engine.tracks.selectSubtitle(id)
+
+  override var preferredMaxBitrate: Double
+    get() = engine.preferredMaxBitrate
+    set(value) {
+      engine.preferredMaxBitrate = value
+    }
+
+  override var preferredMaxResolution: VideoSize
+    get() = engine.preferredMaxResolution
+    set(value) {
+      engine.preferredMaxResolution = value
     }
 
   // Background

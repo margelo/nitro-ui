@@ -65,6 +65,7 @@ internal class PlaybackEngine : AutoCloseable {
 
   val stateListeners = ListenerSet<Pair<PlayerState, PlayerState>>()
   val timeListeners = ListenerSet<PlaybackTime>()
+  val tracks = TrackCatalog(player)
 
   /** Runs after [release] tears the engine down. */
   var onRelease: (() -> Unit)? = null
@@ -80,7 +81,24 @@ internal class PlaybackEngine : AutoCloseable {
   }
 
   private var publishedState =
-    PlayerState(PlayerStatus.IDLE, null, false, false, 0.0, false, 1.0, 1.0, false, VideoSize(0.0, 0.0), -1.0)
+    PlayerState(
+      PlayerStatus.IDLE,
+      null,
+      false,
+      false,
+      0.0,
+      false,
+      1.0,
+      1.0,
+      false,
+      VideoSize(0.0, 0.0),
+      -1.0,
+      emptyArray(),
+      null,
+      emptyArray(),
+      null,
+      emptyArray(),
+    )
   private var isPublishScheduled = false
   private val publish = Runnable { publishState() }
   private var pendingReady: Promise<Unit>? = null
@@ -119,6 +137,7 @@ internal class PlaybackEngine : AutoCloseable {
         fail(PlayerError(error.errorCodeName, error.message ?: "Playback failed."))
       }
 
+
       override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = updateDuration()
 
       override fun onPositionDiscontinuity(
@@ -134,7 +153,10 @@ internal class PlaybackEngine : AutoCloseable {
         updateVideoSize()
       }
 
-      override fun onTracksChanged(tracks: Tracks) = updateVideoSize()
+      override fun onTracksChanged(tracks: Tracks) {
+        this@PlaybackEngine.tracks.update(tracks)
+        updateVideoSize()
+      }
     }
 
   init {
@@ -142,6 +164,7 @@ internal class PlaybackEngine : AutoCloseable {
     // The video track turns on when a view shows the player, so audio-only use holds no video decoder.
     setVideoEnabled(false)
     timeListeners.onActiveChange = { updateTicker() }
+    tracks.onChange = { stateDidChange() }
     AppVisibility.addListener(visibilityListener)
     RuntimeResources.register(this)
   }
@@ -162,6 +185,11 @@ internal class PlaybackEngine : AutoCloseable {
         muted,
         videoSize,
         currentIndex.toDouble(),
+        tracks.audio,
+        tracks.selectedAudio,
+        tracks.subtitles,
+        tracks.selectedSubtitle,
+        tracks.video,
       )
 
   private val isPlaying: Boolean
@@ -237,6 +265,27 @@ internal class PlaybackEngine : AutoCloseable {
       field = value
       if (!value) NowPlaying.resign(this) else if (player.playWhenReady) NowPlaying.claim(this)
     }
+
+  /** In bits per second. `0` means no cap. */
+  var preferredMaxBitrate = 0.0
+    set(value) {
+      field = value
+      applyVideoLimits()
+    }
+
+  var preferredMaxResolution = VideoSize(0.0, 0.0)
+    set(value) {
+      field = value
+      applyVideoLimits()
+    }
+
+  private fun applyVideoLimits() {
+    val bitrate = if (preferredMaxBitrate > 0) preferredMaxBitrate.toInt() else Int.MAX_VALUE
+    val width = if (preferredMaxResolution.width > 0) preferredMaxResolution.width.toInt() else Int.MAX_VALUE
+    val height = if (preferredMaxResolution.height > 0) preferredMaxResolution.height.toInt() else Int.MAX_VALUE
+    player.trackSelectionParameters =
+      player.trackSelectionParameters.buildUpon().setMaxVideoBitrate(bitrate).setMaxVideoSize(width, height).build()
+  }
 
   var audioMixingMode = AudioMixingMode.AUTO
     set(value) {

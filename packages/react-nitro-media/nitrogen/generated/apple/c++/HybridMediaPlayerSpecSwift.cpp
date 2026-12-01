@@ -110,6 +110,22 @@ namespace margelo::nitro::media {
     return _swiftPart.setAudioMixingMode(audioMixingMode);
   }
 
+  double HybridMediaPlayerSpecSwift::getPreferredMaxBitrate() {
+    return _swiftPart.getPreferredMaxBitrate();
+  }
+
+  void HybridMediaPlayerSpecSwift::setPreferredMaxBitrate(double preferredMaxBitrate) {
+    return _swiftPart.setPreferredMaxBitrate(preferredMaxBitrate);
+  }
+
+  ::NitroMedia::VideoSize HybridMediaPlayerSpecSwift::getPreferredMaxResolution() {
+    return _swiftPart.getPreferredMaxResolution();
+  }
+
+  void HybridMediaPlayerSpecSwift::setPreferredMaxResolution(const ::NitroMedia::VideoSize& preferredMaxResolution) {
+    return _swiftPart.setPreferredMaxResolution(preferredMaxResolution);
+  }
+
   // Methods
 
   void HybridMediaPlayerSpecSwift::replace(const swift::Optional<::NitroMedia::MediaSource>& source) {
@@ -223,6 +239,20 @@ namespace margelo::nitro::media {
     return std::move(__result.value());
   }
 
+  void HybridMediaPlayerSpecSwift::selectAudioTrack(const swift::Optional<swift::String>& id) {
+    auto __result = _swiftPart.selectAudioTrack(id);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridMediaPlayerSpecSwift::selectSubtitleTrack(const swift::Optional<swift::String>& id) {
+    auto __result = _swiftPart.selectSubtitleTrack(id);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::NitroMedia::HybridMediaPlayerSpec_cxx HybridMediaPlayerSpecSwift::constructor() {
@@ -249,6 +279,8 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("staysActiveInBackground", &HybridMediaPlayerSpecSwift::getStaysActiveInBackground, &HybridMediaPlayerSpecSwift::setStaysActiveInBackground);
       clazz.registerHybridProperty("showNowPlayingNotification", &HybridMediaPlayerSpecSwift::getShowNowPlayingNotification, &HybridMediaPlayerSpecSwift::setShowNowPlayingNotification);
       clazz.registerHybridProperty("audioMixingMode", &HybridMediaPlayerSpecSwift::getAudioMixingMode, &HybridMediaPlayerSpecSwift::setAudioMixingMode);
+      clazz.registerHybridProperty("preferredMaxBitrate", &HybridMediaPlayerSpecSwift::getPreferredMaxBitrate, &HybridMediaPlayerSpecSwift::setPreferredMaxBitrate);
+      clazz.registerHybridProperty("preferredMaxResolution", &HybridMediaPlayerSpecSwift::getPreferredMaxResolution, &HybridMediaPlayerSpecSwift::setPreferredMaxResolution);
       clazz.registerHybridMethod("replace", &HybridMediaPlayerSpecSwift::replace);
       clazz.registerHybridMethod("replaceAsync", &HybridMediaPlayerSpecSwift::replaceAsync);
       clazz.registerHybridMethod("setQueue", &HybridMediaPlayerSpecSwift::setQueue);
@@ -263,6 +295,8 @@ namespace margelo::nitro::media {
       clazz.registerHybridMethod("release", &HybridMediaPlayerSpecSwift::release);
       clazz.registerHybridMethod("addOnStateChangedListener", &HybridMediaPlayerSpecSwift::addOnStateChangedListener);
       clazz.registerHybridMethod("addOnTimeChangedListener", &HybridMediaPlayerSpecSwift::addOnTimeChangedListener);
+      clazz.registerHybridMethod("selectAudioTrack", &HybridMediaPlayerSpecSwift::selectAudioTrack);
+      clazz.registerHybridMethod("selectSubtitleTrack", &HybridMediaPlayerSpecSwift::selectSubtitleTrack);
       clazz.registerHybridConstructor(&HybridMediaPlayerSpecSwift::constructor);
     });
     return hybridClass;

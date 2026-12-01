@@ -79,6 +79,10 @@ namespace margelo::nitro::media {
     void setShowNowPlayingNotification(bool showNowPlayingNotification);
     ::NitroMedia::AudioMixingMode getAudioMixingMode();
     void setAudioMixingMode(::NitroMedia::AudioMixingMode audioMixingMode);
+    double getPreferredMaxBitrate();
+    void setPreferredMaxBitrate(double preferredMaxBitrate);
+    ::NitroMedia::VideoSize getPreferredMaxResolution();
+    void setPreferredMaxResolution(const ::NitroMedia::VideoSize& preferredMaxResolution);
     // Methods
     void replace(const swift::Optional<::NitroMedia::MediaSource>& source);
     Promise<void> replaceAsync(const ::NitroMedia::MediaSource& source);
@@ -94,6 +98,8 @@ namespace margelo::nitro::media {
     void release();
     ::NitroMedia::ListenerSubscription addOnStateChangedListener(const Callback<void(const ::NitroMedia::PlayerState&, const ::NitroMedia::PlayerState&)>& listener);
     ::NitroMedia::ListenerSubscription addOnTimeChangedListener(const Callback<void(const ::NitroMedia::PlaybackTime&)>& listener);
+    void selectAudioTrack(const swift::Optional<swift::String>& id);
+    void selectSubtitleTrack(const swift::Optional<swift::String>& id);
     // Constructor
     static ::NitroMedia::HybridMediaPlayerSpec_cxx constructor();
 

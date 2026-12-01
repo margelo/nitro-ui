@@ -63,6 +63,7 @@ export function PlaybackScreen() {
   const [muted, setMuted] = useState(false)
   const [playbackRate, setPlaybackRate] = useState(1)
   const [background, setBackground] = useState(false)
+  const [maxHeight, setMaxHeight] = useState(0)
   const [events, setEvents] = useState<string[]>([])
   const videoView = useRef<VideoViewRef>(null)
   const sample = samples[sampleIndex]
@@ -73,8 +74,21 @@ export function PlaybackScreen() {
     playbackRate: playbackRate,
     staysActiveInBackground: background,
     showNowPlayingNotification: background,
+    preferredMaxResolution: { width: maxHeight === 0 ? 0 : 4096, height: maxHeight },
   })
-  const { status, error, isPlaying, isBuffering, isLive, videoSize } = usePlayerState(player)
+  const {
+    status,
+    error,
+    isPlaying,
+    isBuffering,
+    isLive,
+    videoSize,
+    audioTracks,
+    selectedAudioTrack,
+    subtitleTracks,
+    selectedSubtitleTrack,
+    videoTracks,
+  } = usePlayerState(player)
   const log = (...entries: string[]) => setEvents((logged) => [...entries, ...logged].slice(0, 8))
 
   useEffect(() => {
@@ -138,6 +152,41 @@ export function PlaybackScreen() {
             <Button key={fit} text={fit} selected={fit === contentFit} onTap={() => setContentFit(fit)} />
           ))}
         </Row>
+        <Text fontSize={17} layout={{ marginTop: 16 }}>Tracks</Text>
+        <Row>
+          {audioTracks.map((track) => (
+            <Button
+              key={track.id}
+              text={`Audio: ${track.label ?? track.language ?? track.id}`}
+              selected={track.id === selectedAudioTrack?.id}
+              onTap={() => player.selectAudioTrack(track.id)}
+            />
+          ))}
+        </Row>
+        <Row>
+          <Button text="Subtitles off" selected={selectedSubtitleTrack === undefined} onTap={() => player.selectSubtitleTrack(undefined)} />
+          {subtitleTracks.map((track) => (
+            <Button
+              key={track.id}
+              text={track.label ?? track.language ?? track.id}
+              selected={track.id === selectedSubtitleTrack?.id}
+              onTap={() => player.selectSubtitleTrack(track.id)}
+            />
+          ))}
+        </Row>
+        <Row>
+          {[0, 480, 720].map((height) => (
+            <Button
+              key={height}
+              text={height === 0 ? 'Any quality' : `Up to ${height}p`}
+              selected={height === maxHeight}
+              onTap={() => setMaxHeight(height)}
+            />
+          ))}
+        </Row>
+        <Text fontSize={13} layout={{ marginTop: 4 }}>
+          {`${videoTracks.length} quality levels`}
+        </Text>
         <Text fontSize={17} layout={{ marginTop: 16 }}>Sources</Text>
         {samples.map((entry, index) => (
           <Button key={entry.name} text={entry.name} selected={index === sampleIndex} onTap={() => setSampleIndex(index)} />

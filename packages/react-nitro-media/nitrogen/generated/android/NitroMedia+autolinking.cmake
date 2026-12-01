@@ -26,6 +26,7 @@ target_sources(NitroMedia PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaContentType.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaMetadata.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaSource.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JMediaTrack.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlaybackTime.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlayerError.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlayerState.cpp"

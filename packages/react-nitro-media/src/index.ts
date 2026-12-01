@@ -10,6 +10,7 @@ export type {
   MediaContentType,
   MediaMetadata,
   MediaSource,
+  MediaTrack,
   PlaybackTime,
   PlayerError,
   PlayerState,

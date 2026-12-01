@@ -15,6 +15,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroMedia/private/JAudioMixingMode.hpp>
+#include <NitroMedia/private/JVideoSize.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroMedia/private/JListenerSubscription.hpp>
@@ -22,6 +23,8 @@
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroMedia/private/JCallback_void_PlaybackTime.hpp>
 #include <NitroMedia/private/JPlaybackTime.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -51,6 +54,8 @@ namespace margelo::nitro::media {
       clazz.registerHybridProperty("staysActiveInBackground", &JHybridMediaPlayerSpec::getStaysActiveInBackground, &JHybridMediaPlayerSpec::setStaysActiveInBackground);
       clazz.registerHybridProperty("showNowPlayingNotification", &JHybridMediaPlayerSpec::getShowNowPlayingNotification, &JHybridMediaPlayerSpec::setShowNowPlayingNotification);
       clazz.registerHybridProperty("audioMixingMode", &JHybridMediaPlayerSpec::getAudioMixingMode, &JHybridMediaPlayerSpec::setAudioMixingMode);
+      clazz.registerHybridProperty("preferredMaxBitrate", &JHybridMediaPlayerSpec::getPreferredMaxBitrate, &JHybridMediaPlayerSpec::setPreferredMaxBitrate);
+      clazz.registerHybridProperty("preferredMaxResolution", &JHybridMediaPlayerSpec::getPreferredMaxResolution, &JHybridMediaPlayerSpec::setPreferredMaxResolution);
       clazz.registerHybridMethod("replace", &JHybridMediaPlayerSpec::replace);
       clazz.registerHybridMethod("replaceAsync", &JHybridMediaPlayerSpec::replaceAsync);
       clazz.registerHybridMethod("setQueue", &JHybridMediaPlayerSpec::setQueue);
@@ -65,6 +70,8 @@ namespace margelo::nitro::media {
       clazz.registerHybridMethod("release", &JHybridMediaPlayerSpec::release);
       clazz.registerHybridMethod("addOnStateChangedListener", &JHybridMediaPlayerSpec::addOnStateChangedListener);
       clazz.registerHybridMethod("addOnTimeChangedListener", &JHybridMediaPlayerSpec::addOnTimeChangedListener);
+      clazz.registerHybridMethod("selectAudioTrack", &JHybridMediaPlayerSpec::selectAudioTrack);
+      clazz.registerHybridMethod("selectSubtitleTrack", &JHybridMediaPlayerSpec::selectSubtitleTrack);
       clazz.registerHybridConstructor(&JHybridMediaPlayerSpec::constructor);
     });
     return hybridClass;
@@ -210,6 +217,24 @@ namespace margelo::nitro::media {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JAudioMixingMode> /* audioMixingMode */)>("setAudioMixingMode");
     __method(_javaPart, CxxPart::getClass(), audioMixingMode);
   }
+  jdouble JHybridMediaPlayerSpec::getPreferredMaxBitrate() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getPreferredMaxBitrate");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridMediaPlayerSpec::setPreferredMaxBitrate(jdouble preferredMaxBitrate) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* preferredMaxBitrate */)>("setPreferredMaxBitrate");
+    __method(_javaPart, CxxPart::getClass(), preferredMaxBitrate);
+  }
+  jni::local_ref<JVideoSize> JHybridMediaPlayerSpec::getPreferredMaxResolution() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JVideoSize>()>("getPreferredMaxResolution");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridMediaPlayerSpec::setPreferredMaxResolution(const jni::local_ref<JVideoSize>& preferredMaxResolution) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JVideoSize> /* preferredMaxResolution */)>("setPreferredMaxResolution");
+    __method(_javaPart, CxxPart::getClass(), preferredMaxResolution);
+  }
 
   // Methods
   void JHybridMediaPlayerSpec::replace(const jni::local_ref<JOptional<JMediaSource>>& source) {
@@ -270,6 +295,14 @@ namespace margelo::nitro::media {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::media::JCallback_void_PlaybackTime::JavaPart>> /* listener */)>("addOnTimeChangedListener");
     auto __result = __method(_javaPart, CxxPart::getClass(), listener);
     return __result;
+  }
+  void JHybridMediaPlayerSpec::selectAudioTrack(const jni::local_ref<JOptional<jni::JString>>& id) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* id */)>("selectAudioTrack");
+    __method(_javaPart, CxxPart::getClass(), id);
+  }
+  void JHybridMediaPlayerSpec::selectSubtitleTrack(const jni::local_ref<JOptional<jni::JString>>& id) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* id */)>("selectSubtitleTrack");
+    __method(_javaPart, CxxPart::getClass(), id);
   }
 
 } // namespace margelo::nitro::media

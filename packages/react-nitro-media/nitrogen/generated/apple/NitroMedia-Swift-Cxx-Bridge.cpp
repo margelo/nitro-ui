@@ -15,6 +15,8 @@
 #include <NitroMedia/private/PlayerError-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroMedia/private/VideoSize-Swift.hpp>
+#include <NitroMedia/private/MediaTrack-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroMedia/private/PlayerState-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <NitroMedia/private/PlaybackTime-Swift.hpp>
@@ -23,7 +25,6 @@
 #include <NitroMedia/private/HybridNativeVideoViewSpecSwift.hpp>
 #include <NitroMedia/private/HybridVideoThumbnailsSpecSwift.hpp>
 #include <ReactNitroRenderer/private/HybridImageSpec_cxx-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroMedia/private/SwiftContainer_swift__Array___ReactNitroRenderer__HybridImageSpec_cxx_-Swift.hpp>
 #include <NitroModules/Promise.hpp>
 
