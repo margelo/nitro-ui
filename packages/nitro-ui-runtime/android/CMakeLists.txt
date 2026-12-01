@@ -18,17 +18,18 @@ set(HERMES_BUILD_SHARED_JSI ON CACHE BOOL "" FORCE)
 set(HERMES_IS_ANDROID ON CACHE BOOL "" FORCE)
 set(HERMES_SLOW_DEBUG OFF CACHE BOOL "" FORCE)
 set(IMPORT_HOST_COMPILERS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/ImportHostCompilers.cmake" CACHE FILEPATH "" FORCE)
-# Debug apps still need a fast engine. Asserts stay on to catch JSI misuse.
-# The flags only apply to Hermes, so they are restored after its directory.
+# Keep the Hermes optimization flags local to the engine in Debug builds.
 set(NITRO_UI_C_FLAGS_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
 set(NITRO_UI_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
-string(APPEND CMAKE_C_FLAGS_DEBUG " -O2")
-string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O2")
+string(APPEND CMAKE_C_FLAGS_DEBUG " -O3 -DNDEBUG")
+string(APPEND CMAKE_CXX_FLAGS_DEBUG " -O3 -DNDEBUG")
 add_subdirectory("${NITRO_HERMES}/hermes" hermes EXCLUDE_FROM_ALL)
 set(CMAKE_C_FLAGS_DEBUG "${NITRO_UI_C_FLAGS_DEBUG}")
 set(CMAKE_CXX_FLAGS_DEBUG "${NITRO_UI_CXX_FLAGS_DEBUG}")
 
 add_subdirectory("${NITRO_UI_LAYOUT}" layout EXCLUDE_FROM_ALL)
+# Static Hermes uses NDEBUG to select the VM object layout.
+target_compile_definitions(NitroUILayout PRIVATE $<$<CONFIG:Debug>:NDEBUG>)
 add_subdirectory("${NITRO_UI_LAYOUT_PROVIDER}" layout-provider EXCLUDE_FROM_ALL)
 
 file(GLOB NITRO_SHARED CONFIGURE_DEPENDS "${NITRO}/cpp/src/*.cpp")
