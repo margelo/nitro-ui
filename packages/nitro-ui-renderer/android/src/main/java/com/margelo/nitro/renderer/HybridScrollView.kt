@@ -36,6 +36,7 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
   companion object : HybridScrollViewSpec.Companion {
     override fun constructor(): HybridScrollView {
       val view = NitroScrollView(AndroidHost.context)
+      view.clipChildren = false
       view.clipToPadding = false
       val state = ViewState(view)
       return HybridScrollView(state)
