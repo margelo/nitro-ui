@@ -89,6 +89,29 @@ Android can stop a background app at any time unless it runs a foreground servic
 
 Players pause when headphones are unplugged and when a phone call or another app interrupts them. On iOS they resume after an interruption when the system allows it.
 
+## Feeds
+
+For a vertical video feed, reuse a few players instead of creating one per item. `useMediaPlayerPool` creates a fixed set of players and releases them on unmount. It takes the same settings as `useMediaPlayer`, applied to every player. `acquire(key, source)` returns the player that already has `key`, or loads `source` into the least recently used one:
+
+```tsx
+const pool = useMediaPlayerPool(3, { loop: true })
+const current = pool.acquire(items[index].id, items[index].source)
+pool.acquire(items[index + 1].id, items[index + 1].source)
+```
+
+Acquire the previous, next and current items, in that order, and the next item is loaded and paused before the user swipes to it.
+
+`useMediaPreloader` loads the start of items further ahead. A player that later loads the same source starts from the preloaded data:
+
+```tsx
+const preloader = useMediaPreloader()
+preloader.preload(items[index + 2].source, 4)
+```
+
+On Android, `useCaching: true` on a source stores what it downloads in a shared 512 MB disk cache, so replays and preloads read from disk. `MediaCache` reports its size and clears it. iOS has no equivalent cache for streamed media.
+
+The Reels example in the example app's Media screen puts these together.
+
 ## Read state
 
 Everything about a player that can change, apart from its position, is in one `PlayerState`: `status`, `error`, `isPlaying`, `isBuffering`, `duration`, `isLive`, `playbackRate`, `volume`, `muted`, `videoSize` and `currentIndex`. `usePlayerState` re-renders when it changes:

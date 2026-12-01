@@ -34,6 +34,8 @@
 #endif
 
 
+#include <NitroMedia/private/HybridMediaCacheSpec_cxx-Swift.hpp>
+#include <NitroModules/Result.hpp>
 #include <NitroMedia/private/HybridMediaPlayerSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
@@ -52,7 +54,7 @@
 #include <NitroModules/Callback.hpp>
 #include <NitroMedia/private/ListenerSubscription-Swift.hpp>
 #include <NitroMedia/private/PlaybackTime-Swift.hpp>
-#include <NitroModules/Result.hpp>
+#include <NitroMedia/private/HybridMediaPreloaderSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <ReactNitroRenderer/private/EdgeInsets-Swift.hpp>
 #include <ReactNitroRenderer/private/Corner-Swift.hpp>

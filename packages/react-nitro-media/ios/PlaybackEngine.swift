@@ -285,20 +285,23 @@ final class PlaybackEngine {
       setStatus(.idle)
       return
     }
-    let item: AVPlayerItem
+    let asset: AVURLAsset
     do {
-      item = try makeItem(for: source)
+      asset = try PreloadHub.shared.take(source) ?? Self.makeAsset(for: source)
     } catch {
       player.replaceCurrentItem(with: nil)
       fail(PlayerError(code: "invalidSource", message: error.localizedDescription))
       return
     }
+    let item = AVPlayerItem(asset: asset)
+    item.audioTimePitchAlgorithm = pitchAlgorithm
     if let startPosition = source.startPosition, startPosition > 0 {
       pendingStartPosition = startPosition
     }
-    observe(item)
     setStatus(.loading)
     player.replaceCurrentItem(with: item)
+    // After replacing, so a preloaded item that is already ready reports it right away.
+    observe(item)
     if wantsToPlay {
       player.rate = Float(playbackRate)
     }
@@ -321,7 +324,7 @@ final class PlaybackEngine {
     return promise
   }
 
-  private func makeItem(for source: MediaSource) throws -> AVPlayerItem {
+  static func makeAsset(for source: MediaSource) throws -> AVURLAsset {
     guard let url = URL(string: source.uri), url.scheme != nil else {
       throw RuntimeError("\"\(source.uri)\" is not a valid URL.")
     }
@@ -342,18 +345,15 @@ final class PlaybackEngine {
     case .smoothstreaming:
       throw RuntimeError("Smooth Streaming is not supported on iOS. Use an HLS stream instead.")
     }
-    let asset = AVURLAsset(url: url, options: options)
-    let item = AVPlayerItem(asset: asset)
-    item.audioTimePitchAlgorithm = pitchAlgorithm
-    return item
+    return AVURLAsset(url: url, options: options)
   }
 
   private func observe(_ item: AVPlayerItem) {
     itemObservations = [
-      item.observe(\.status, options: [.new]) { [weak self] item, _ in
+      item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
         onMain { self?.itemStatusDidChange(item) }
       },
-      item.observe(\.duration, options: [.new]) { [weak self] item, _ in
+      item.observe(\.duration, options: [.initial, .new]) { [weak self] item, _ in
         onMain { self?.updateDuration(of: item) }
       },
     ]

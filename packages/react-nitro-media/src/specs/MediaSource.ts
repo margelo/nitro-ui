@@ -29,6 +29,12 @@ export interface MediaSource {
   startPosition?: number
   /** Shown while the player owns the now playing info. See `showNowPlayingNotification`. */
   metadata?: MediaMetadata
+  /**
+   * Stores downloaded media in the shared disk cache, so replaying or preloading
+   * the source reads from disk. Android only: AVPlayer has no disk cache for streamed media.
+   * Defaults to `false`.
+   */
+  useCaching?: boolean
 }
 
 /**

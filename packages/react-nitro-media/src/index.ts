@@ -1,4 +1,7 @@
 export { MediaPlayer } from './specs/MediaPlayer.nitro'
+export { MediaPreloader } from './specs/MediaPreloader.nitro'
+export { MediaCache } from './specs/MediaCache.nitro'
+export { MediaPlayerPool, useMediaPlayerPool, useMediaPreloader } from './MediaPlayerPool'
 export type { VideoContentFit } from './specs/NativeVideoView.nitro'
 export type {
   AudioMixingMode,
@@ -14,4 +17,5 @@ export type {
 export type { ListenerSubscription } from './specs/ListenerSubscription'
 export { VideoView, type VideoViewProps } from './VideoView'
 export { useMediaPlayer, type MediaPlayerOptions, type MediaSourceInput } from './useMediaPlayer'
+export type { MediaPlayerSettings } from './playerSettings'
 export { useCurrentTime, usePlayerState } from './usePlayerState'

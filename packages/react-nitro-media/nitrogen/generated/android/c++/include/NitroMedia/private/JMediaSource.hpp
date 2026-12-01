@@ -28,10 +28,10 @@ namespace margelo::nitro::media {
   struct JMediaSource final : public jni::JavaClass<JMediaSource> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/media/MediaSource;";
 
-    static jni::local_ref<JMediaSource> create(jni::alias_ref<jni::JString> uri, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers, jni::alias_ref<JOptional<JMediaContentType>> contentType, jni::alias_ref<JOptional<jni::JDouble>> startPosition, jni::alias_ref<JOptional<JMediaMetadata>> metadata) {
+    static jni::local_ref<JMediaSource> create(jni::alias_ref<jni::JString> uri, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers, jni::alias_ref<JOptional<JMediaContentType>> contentType, jni::alias_ref<JOptional<jni::JDouble>> startPosition, jni::alias_ref<JOptional<JMediaMetadata>> metadata, jni::alias_ref<JOptional<jni::JBoolean>> useCaching) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JMediaSource(jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>, jni::alias_ref<JOptional<JMediaContentType>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<JMediaMetadata>>)>("fromCpp");
-      return create(clazz, uri, headers, contentType, startPosition, metadata);
+      static const auto create = clazz->getStaticMethod<JMediaSource(jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>, jni::alias_ref<JOptional<JMediaContentType>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<JMediaMetadata>>, jni::alias_ref<JOptional<jni::JBoolean>>)>("fromCpp");
+      return create(clazz, uri, headers, contentType, startPosition, metadata, useCaching);
     }
 
     jni::local_ref<jni::JString> getUri() const {
@@ -56,6 +56,11 @@ namespace margelo::nitro::media {
 
     jni::local_ref<JOptional<JMediaMetadata>> getMetadata() const {
       static const auto field = javaClassStatic()->getField<JOptional<JMediaMetadata>>("metadata");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JBoolean>> getUseCaching() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JBoolean>>("useCaching");
       return getFieldValue(field);
     }
   };

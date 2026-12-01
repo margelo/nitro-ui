@@ -7,21 +7,27 @@
 
 #include <NitroMedia/private/NitroMediaOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
+#include <NitroMedia/private/JHybridMediaCacheSpec.hpp>
 #include <NitroMedia/private/JHybridMediaPlayerSpec.hpp>
 #include <NitroMedia/private/JCallback_void.hpp>
 #include <NitroMedia/private/JCallback_void_PlayerState_PlayerState.hpp>
 #include <NitroMedia/private/JCallback_void_PlaybackTime.hpp>
+#include <NitroMedia/private/JHybridMediaPreloaderSpec.hpp>
 #include <NitroMedia/private/JHybridNativeVideoViewSpec.hpp>
 
 namespace margelo::nitro::media {
   void registerAllNatives() {
+    margelo::nitro::media::JHybridMediaCacheSpec::CxxPart::registerNatives();
     margelo::nitro::media::JHybridMediaPlayerSpec::CxxPart::registerNatives();
     margelo::nitro::media::JCallback_void::registerNatives();
     margelo::nitro::media::JCallback_void_PlayerState_PlayerState::registerNatives();
     margelo::nitro::media::JCallback_void_PlaybackTime::registerNatives();
+    margelo::nitro::media::JHybridMediaPreloaderSpec::CxxPart::registerNatives();
     margelo::nitro::media::JHybridNativeVideoViewSpec::CxxPart::registerNatives();
 
+    HybridClassRegistry::registerHybridClass("media.MediaCache", JHybridMediaCacheSpec::Class::get());
     HybridClassRegistry::registerHybridClass("media.MediaPlayer", JHybridMediaPlayerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("media.MediaPreloader", JHybridMediaPreloaderSpec::Class::get());
     HybridClassRegistry::registerHybridClass("media.NativeVideoView", JHybridNativeVideoViewSpec::Class::get());
   }
 }

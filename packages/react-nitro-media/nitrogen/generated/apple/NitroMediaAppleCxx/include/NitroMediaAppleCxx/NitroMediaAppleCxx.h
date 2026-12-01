@@ -10,6 +10,9 @@
 // treats the namespace as owned by one of them. Re-export the modules this one
 // uses, so Swift files that import this module can name the namespace.
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
+// Forward declaration of `HybridMediaCacheSpec_cxx` to properly resolve imports.
+namespace NitroMedia { class HybridMediaCacheSpec_cxx; }
+#include <NitroModules/Result.hpp>
 // Forward declaration of `HybridMediaPlayerSpec_cxx` to properly resolve imports.
 namespace NitroMedia { class HybridMediaPlayerSpec_cxx; }
 namespace swift { class String; }
@@ -43,7 +46,8 @@ namespace NitroMedia { class AudioMixingMode; }
 namespace NitroMedia { class ListenerSubscription; }
 // Forward declaration of `PlaybackTime` to properly resolve imports.
 namespace NitroMedia { class PlaybackTime; }
-#include <NitroModules/Result.hpp>
+// Forward declaration of `HybridMediaPreloaderSpec_cxx` to properly resolve imports.
+namespace NitroMedia { class HybridMediaPreloaderSpec_cxx; }
 // Forward declaration of `HybridViewSpec_cxx` to properly resolve imports.
 namespace ReactNitroRenderer { class HybridViewSpec_cxx; }
 // Forward declaration of `EdgeInsets` to properly resolve imports.
@@ -67,9 +71,13 @@ namespace NitroMedia { class HybridNativeVideoViewSpec_cxx; }
 // Forward declaration of `VideoContentFit` to properly resolve imports.
 namespace NitroMedia { class VideoContentFit; }
 #include <NitroModules/HybridObject.hpp>
+// Forward declaration of `HybridMediaCacheSpecSwift` to properly resolve imports.
+namespace margelo::nitro::media { class HybridMediaCacheSpecSwift; }
+#include <NitroModules/NitroDefines.hpp>
 // Forward declaration of `HybridMediaPlayerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::media { class HybridMediaPlayerSpecSwift; }
-#include <NitroModules/NitroDefines.hpp>
+// Forward declaration of `HybridMediaPreloaderSpecSwift` to properly resolve imports.
+namespace margelo::nitro::media { class HybridMediaPreloaderSpecSwift; }
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
 // Forward declaration of `HybridAnimatorSpecSwift` to properly resolve imports.
@@ -80,6 +88,17 @@ namespace margelo::nitro::renderer { class HybridGestureRecognizerSpecSwift; }
 namespace margelo::nitro::media { class HybridNativeVideoViewSpecSwift; }
 
 namespace margelo::nitro::media::swift_bridge {
+  using std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_ = std::shared_ptr<margelo::nitro::media::HybridMediaCacheSpecSwift>;
+  using std__weak_ptr_margelo__nitro__media__HybridMediaCacheSpec_ = std::weak_ptr<margelo::nitro::media::HybridMediaCacheSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__media__HybridMediaCacheSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_(const std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_(const std::shared_ptr<HybridObject>& value);
+  // Distinct specializations prevent duplicate Swift metadata across module headers.
+  struct ResultTag {};
+  using Result_void = Result<void, margelo::nitro::media::swift_bridge::ResultTag>;
+  using Result_void_ = Result<void*, margelo::nitro::media::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ = std::shared_ptr<margelo::nitro::media::HybridMediaPlayerSpecSwift>;
   using std__weak_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ = std::weak_ptr<margelo::nitro::media::HybridMediaPlayerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(const std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_& value) {
@@ -88,9 +107,6 @@ namespace margelo::nitro::media::swift_bridge {
   std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(const std::shared_ptr<HybridObject>& value);
   using Promise_void = Promise<void>;
-  // Distinct specializations prevent duplicate Swift metadata across module headers.
-  struct ResultTag {};
-  using Result_void = Result<void, margelo::nitro::media::swift_bridge::ResultTag>;
   using Callback_void = Callback<void()>;
   Result<void, margelo::nitro::media::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
   Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::media::swift_bridge::ResultTag>()> closure);
@@ -104,7 +120,14 @@ namespace margelo::nitro::media::swift_bridge {
   Promise<void> callAsync_Callback_void___NitroMedia__PlaybackTime(const Callback_void___NitroMedia__PlaybackTime& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___NitroMedia__PlaybackTime(const Callback_void___NitroMedia__PlaybackTime& callback, const void* NON_NULL param0);
   Callback_void___NitroMedia__PlaybackTime create_Callback_void___NitroMedia__PlaybackTime(std::function<Result<void, margelo::nitro::media::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
-  using Result_void_ = Result<void*, margelo::nitro::media::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_ = std::shared_ptr<margelo::nitro::media::HybridMediaPreloaderSpecSwift>;
+  using std__weak_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_ = std::weak_ptr<margelo::nitro::media::HybridMediaPreloaderSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_ weakify_std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_(const std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_(const std::shared_ptr<HybridObject>& value);
+  using Result_bool = Result<bool, margelo::nitro::media::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridViewSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_& value) {

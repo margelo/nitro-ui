@@ -5,6 +5,7 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <NitroMedia/private/NitroMedia-Swift-Cxx-Umbrella.hpp>
+#include <NitroMedia/private/HybridMediaCacheSpecSwift.hpp>
 #include <NitroMedia/private/HybridMediaPlayerSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
 
@@ -17,10 +18,21 @@
 #include <NitroMedia/private/PlayerState-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <NitroMedia/private/PlaybackTime-Swift.hpp>
+#include <NitroMedia/private/HybridMediaPreloaderSpecSwift.hpp>
 #include <ReactNitroRendererAppleCxx/ReactNitroRendererAppleCxx.h>
 #include <NitroMedia/private/HybridNativeVideoViewSpecSwift.hpp>
 
 namespace margelo::nitro::media::swift_bridge {
+  std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::media::HybridMediaCacheSpecSwift>(::NitroMedia::HybridMediaCacheSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaCacheSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::media::HybridMediaCacheSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMediaCacheSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
   std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPlayerSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::media::HybridMediaPlayerSpecSwift>(::NitroMedia::HybridMediaPlayerSpec_cxx::fromUnsafe(pointer));
   }
@@ -105,6 +117,16 @@ namespace margelo::nitro::media::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_ create_std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::media::HybridMediaPreloaderSpecSwift>(::NitroMedia::HybridMediaPreloaderSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__media__HybridMediaPreloaderSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::media::HybridMediaPreloaderSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridMediaPreloaderSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridViewSpec_(void* NON_NULL pointer) {

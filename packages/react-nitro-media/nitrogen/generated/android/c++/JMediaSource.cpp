@@ -23,7 +23,7 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::media::JMediaSource> JSIConverter<jni::local_ref<margelo::nitro::media::JMediaSource>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::media::JMediaSource::create(JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))), JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaContentType>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaMetadata>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))));
+    return margelo::nitro::media::JMediaSource::create(JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))), JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaContentType>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))), JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaMetadata>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))), JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "useCaching"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::media::JMediaSource>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::media::JMediaSource> value) {
@@ -33,6 +33,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "contentType"), JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaContentType>>>::toJSI(runtime, value->getContentType()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "startPosition"), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::toJSI(runtime, value->getStartPosition()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "metadata"), JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaMetadata>>>::toJSI(runtime, value->getMetadata()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "useCaching"), JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::toJSI(runtime, value->getUseCaching()));
     return object;
   }
 
@@ -40,7 +41,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))) && JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaContentType>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaMetadata>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata")));
+    return JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))) && JSIConverter<jni::local_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaContentType>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))) && JSIConverter<jni::local_ref<JOptional<margelo::nitro::media::JMediaMetadata>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))) && JSIConverter<jni::local_ref<JOptional<jni::JBoolean>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "useCaching")));
   }
 
 } // namespace margelo::nitro

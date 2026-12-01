@@ -1,6 +1,20 @@
 {
   "version": 2,
   "classes": {
+    "MediaCache": {
+      "android": {
+        "implementation": {
+          "className": "HybridMediaCache"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridMediaCache"
+        },
+        "language": "swift"
+      }
+    },
     "MediaPlayer": {
       "android": {
         "implementation": {
@@ -24,6 +38,20 @@
             "protocol": "NativeMediaPlayer"
           }
         ]
+      }
+    },
+    "MediaPreloader": {
+      "android": {
+        "implementation": {
+          "className": "HybridMediaPreloader"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridMediaPreloader"
+        },
+        "language": "swift"
       }
     },
     "NativeVideoView": {

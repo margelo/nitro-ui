@@ -12,18 +12,13 @@ import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata as Media3Metadata
-import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.SeekParameters
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.renderer.AndroidHost
@@ -42,11 +37,12 @@ internal class PlaybackEngine : AutoCloseable {
   private val context = AndroidHost.context
   private val audioAttributes = AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).build()
   val player: ExoPlayer =
-    ExoPlayer.Builder(context)
-      .setLooper(Looper.getMainLooper())
-      .setAudioAttributes(audioAttributes, true)
-      .setHandleAudioBecomingNoisy(true)
-      .build()
+    PreloadHub.buildPlayer(
+      ExoPlayer.Builder(context)
+        .setLooper(Looper.getMainLooper())
+        .setAudioAttributes(audioAttributes, true)
+        .setHandleAudioBecomingNoisy(true)
+    )
   private val handler = Handler(Looper.getMainLooper())
   private val audioManager = context.getSystemService(AudioManager::class.java)
 
@@ -89,6 +85,8 @@ internal class PlaybackEngine : AutoCloseable {
   private val publish = Runnable { publishState() }
   private var pendingReady: Promise<Unit>? = null
   private var renderedVideoSize = VideoSize(0.0, 0.0)
+  /** A preloaded source this engine took, freed when the engine moves on. */
+  private var takenItem: MediaItem? = null
   private val tick =
     object : Runnable {
       override fun run() {
@@ -381,30 +379,21 @@ internal class PlaybackEngine : AutoCloseable {
     renderedVideoSize = VideoSize(0.0, 0.0)
     updateVideoSize()
     stateDidChange()
+    releaseTakenSource()
     if (source == null) {
       player.clearMediaItems()
       player.stop()
       setStatus(PlayerStatus.IDLE)
       return
     }
-    val uri = Uri.parse(source.uri)
-    if (uri.scheme == null) {
+    if (Uri.parse(source.uri).scheme == null) {
       player.clearMediaItems()
       fail(PlayerError("invalidSource", "\"${source.uri}\" is not a valid URL."))
       return
     }
-    val httpFactory =
-      DefaultHttpDataSource.Factory()
-        .setAllowCrossProtocolRedirects(true)
-        .setDefaultRequestProperties(source.headers ?: emptyMap())
-    val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
-    val item =
-      MediaItem.Builder()
-        .setUri(uri)
-        .setMimeType(mimeType(source.contentType))
-        .setMediaMetadata(mediaMetadata(source.metadata))
-        .build()
-    val mediaSource = DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(item)
+    val preloaded = PreloadHub.take(source)
+    if (preloaded != null) takenItem = preloaded.mediaItem
+    val mediaSource = preloaded ?: MediaSources.create(context, source)
     val startMillis = ((source.startPosition ?: 0.0) * 1000).toLong().coerceAtLeast(0)
     setStatus(PlayerStatus.LOADING)
     player.setMediaSource(mediaSource, startMillis)
@@ -426,22 +415,11 @@ internal class PlaybackEngine : AutoCloseable {
     return promise
   }
 
-  private fun mediaMetadata(metadata: MediaMetadata?): Media3Metadata {
-    val builder = Media3Metadata.Builder()
-    if (metadata == null) return builder.build()
-    builder.setTitle(metadata.title).setArtist(metadata.artist).setAlbumTitle(metadata.albumTitle)
-    metadata.artworkUri?.let { builder.setArtworkUri(Uri.parse(it)) }
-    return builder.build()
+  private fun releaseTakenSource() {
+    val item = takenItem ?: return
+    takenItem = null
+    PreloadHub.release(item)
   }
-
-  private fun mimeType(contentType: MediaContentType?): String? =
-    when (contentType ?: MediaContentType.AUTO) {
-      MediaContentType.AUTO,
-      MediaContentType.PROGRESSIVE -> null
-      MediaContentType.HLS -> MimeTypes.APPLICATION_M3U8
-      MediaContentType.DASH -> MimeTypes.APPLICATION_MPD
-      MediaContentType.SMOOTHSTREAMING -> MimeTypes.APPLICATION_SS
-    }
 
   private fun didBecomeReady() {
     updateDuration()
@@ -606,6 +584,7 @@ internal class PlaybackEngine : AutoCloseable {
     updateDucking()
     player.removeListener(listener)
     player.release()
+    releaseTakenSource()
     isBuffering = false
     publishState()
     stateListeners.removeAll()

@@ -33,6 +33,7 @@ import { ShadowsScreen } from './ShadowsScreen';
 import { MediaScreen, type MediaRoutes } from './media/MediaScreen';
 import { PlaybackScreen } from './media/PlaybackScreen';
 import { QueueScreen } from './media/QueueScreen';
+import { ReelsScreen } from './media/ReelsScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -187,6 +188,7 @@ function ExamplesTab() {
           <Stack.Screen name="Media" component={MediaScreen} />
           <Stack.Screen name="MediaPlayback" component={PlaybackScreen} options={{ title: 'Playback' }} />
           <Stack.Screen name="MediaQueue" component={QueueScreen} options={{ title: 'Queue' }} />
+          <Stack.Screen name="MediaReels" component={ReelsScreen} options={{ title: 'Reels' }} />
         </Stack.Navigator>
   );
 }
