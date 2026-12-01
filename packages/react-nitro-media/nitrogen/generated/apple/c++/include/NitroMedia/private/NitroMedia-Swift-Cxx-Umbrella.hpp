@@ -43,6 +43,8 @@
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroMedia/private/MediaContentType-Swift.hpp>
 #include <NitroMedia/private/MediaMetadata-Swift.hpp>
+#include <NitroMedia/private/DrmType-Swift.hpp>
+#include <NitroMedia/private/DrmConfig-Swift.hpp>
 #include <NitroMedia/private/MediaSource-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroMedia/private/PlayerStatus-Swift.hpp>

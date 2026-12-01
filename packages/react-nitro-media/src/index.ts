@@ -7,6 +7,8 @@ export { useVideoThumbnails, type VideoThumbnailsState } from './useVideoThumbna
 export type { VideoContentFit } from './specs/NativeVideoView.nitro'
 export type {
   AudioMixingMode,
+  DrmConfig,
+  DrmType,
   MediaContentType,
   MediaMetadata,
   MediaSource,

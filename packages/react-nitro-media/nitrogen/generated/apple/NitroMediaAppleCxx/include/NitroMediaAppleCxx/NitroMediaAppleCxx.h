@@ -25,6 +25,10 @@ namespace swift { template <class T> class Optional; }
 namespace NitroMedia { class MediaContentType; }
 // Forward declaration of `MediaMetadata` to properly resolve imports.
 namespace NitroMedia { class MediaMetadata; }
+// Forward declaration of `DrmType` to properly resolve imports.
+namespace NitroMedia { class DrmType; }
+// Forward declaration of `DrmConfig` to properly resolve imports.
+namespace NitroMedia { class DrmConfig; }
 // Forward declaration of `MediaSource` to properly resolve imports.
 namespace NitroMedia { class MediaSource; }
 #ifndef SWIFT_SWIFT_H

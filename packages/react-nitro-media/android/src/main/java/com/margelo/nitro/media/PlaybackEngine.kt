@@ -442,7 +442,14 @@ internal class PlaybackEngine : AutoCloseable {
     }
     val preloaded = PreloadHub.take(source)
     if (preloaded != null) takenItem = preloaded.mediaItem
-    val mediaSource = preloaded ?: MediaSources.create(context, source)
+    val mediaSource =
+      try {
+        preloaded ?: MediaSources.create(context, source)
+      } catch (error: IllegalArgumentException) {
+        player.clearMediaItems()
+        fail(PlayerError("invalidSource", error.message ?: "The source is not valid."))
+        return
+      }
     val startMillis = ((source.startPosition ?: 0.0) * 1000).toLong().coerceAtLeast(0)
     setStatus(PlayerStatus.LOADING)
     player.setMediaSource(mediaSource, startMillis)

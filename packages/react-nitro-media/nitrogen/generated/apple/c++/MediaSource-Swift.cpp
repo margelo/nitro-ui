@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ::NitroMedia::MediaSource JSIConverter<::NitroMedia::MediaSource>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroMedia::MediaSource::init_cxx(JSIConverter<swift::String>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))), JSIConverter<swift::Optional<::NitroMedia::Record_swift__String_swift__String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))), JSIConverter<swift::Optional<::NitroMedia::MediaContentType>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))), JSIConverter<swift::Optional<::NitroMedia::MediaMetadata>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "useCaching"))));
+    return ::NitroMedia::MediaSource::init_cxx(JSIConverter<swift::String>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))), JSIConverter<swift::Optional<::NitroMedia::Record_swift__String_swift__String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))), JSIConverter<swift::Optional<::NitroMedia::MediaContentType>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))), JSIConverter<swift::Optional<::NitroMedia::MediaMetadata>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "useCaching"))), JSIConverter<swift::Optional<::NitroMedia::DrmConfig>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "drm"))));
   }
 
   jsi::Value JSIConverter<::NitroMedia::MediaSource>::toJSI(jsi::Runtime& runtime, const ::NitroMedia::MediaSource& value) {
@@ -24,6 +24,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "startPosition"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getStartPosition_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "metadata"), JSIConverter<swift::Optional<::NitroMedia::MediaMetadata>>::toJSI(runtime, value.getMetadata_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "useCaching"), JSIConverter<swift::Optional<bool>>::toJSI(runtime, value.getUseCaching_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "drm"), JSIConverter<swift::Optional<::NitroMedia::DrmConfig>>::toJSI(runtime, value.getDrm_cxx()));
     return object;
   }
 
@@ -31,7 +32,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::String>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))) && JSIConverter<swift::Optional<::NitroMedia::Record_swift__String_swift__String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))) && JSIConverter<swift::Optional<::NitroMedia::MediaContentType>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))) && JSIConverter<swift::Optional<::NitroMedia::MediaMetadata>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "useCaching")));
+    return JSIConverter<swift::String>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "uri"))) && JSIConverter<swift::Optional<::NitroMedia::Record_swift__String_swift__String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "headers"))) && JSIConverter<swift::Optional<::NitroMedia::MediaContentType>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "contentType"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "startPosition"))) && JSIConverter<swift::Optional<::NitroMedia::MediaMetadata>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "metadata"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "useCaching"))) && JSIConverter<swift::Optional<::NitroMedia::DrmConfig>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "drm")));
   }
 
 } // namespace margelo::nitro

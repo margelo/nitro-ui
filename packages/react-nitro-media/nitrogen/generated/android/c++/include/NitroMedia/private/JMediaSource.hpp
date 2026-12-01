@@ -19,6 +19,7 @@
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroMedia/private/JMediaMetadata.hpp>
+#include <NitroMedia/private/JDrmConfig.hpp>
 
 namespace margelo::nitro::media {
 
@@ -28,10 +29,10 @@ namespace margelo::nitro::media {
   struct JMediaSource final : public jni::JavaClass<JMediaSource> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/media/MediaSource;";
 
-    static jni::local_ref<JMediaSource> create(jni::alias_ref<jni::JString> uri, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers, jni::alias_ref<JOptional<JMediaContentType>> contentType, jni::alias_ref<JOptional<jni::JDouble>> startPosition, jni::alias_ref<JOptional<JMediaMetadata>> metadata, jni::alias_ref<JOptional<jni::JBoolean>> useCaching) {
+    static jni::local_ref<JMediaSource> create(jni::alias_ref<jni::JString> uri, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>> headers, jni::alias_ref<JOptional<JMediaContentType>> contentType, jni::alias_ref<JOptional<jni::JDouble>> startPosition, jni::alias_ref<JOptional<JMediaMetadata>> metadata, jni::alias_ref<JOptional<jni::JBoolean>> useCaching, jni::alias_ref<JOptional<JDrmConfig>> drm) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JMediaSource(jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>, jni::alias_ref<JOptional<JMediaContentType>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<JMediaMetadata>>, jni::alias_ref<JOptional<jni::JBoolean>>)>("fromCpp");
-      return create(clazz, uri, headers, contentType, startPosition, metadata, useCaching);
+      static const auto create = clazz->getStaticMethod<JMediaSource(jni::alias_ref<jni::JString>, jni::alias_ref<JOptional<jni::JMap<jni::JString, jni::JString>>>, jni::alias_ref<JOptional<JMediaContentType>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<JMediaMetadata>>, jni::alias_ref<JOptional<jni::JBoolean>>, jni::alias_ref<JOptional<JDrmConfig>>)>("fromCpp");
+      return create(clazz, uri, headers, contentType, startPosition, metadata, useCaching, drm);
     }
 
     jni::local_ref<jni::JString> getUri() const {
@@ -61,6 +62,11 @@ namespace margelo::nitro::media {
 
     jni::local_ref<JOptional<jni::JBoolean>> getUseCaching() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JBoolean>>("useCaching");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<JDrmConfig>> getDrm() const {
+      static const auto field = javaClassStatic()->getField<JOptional<JDrmConfig>>("drm");
       return getFieldValue(field);
     }
   };

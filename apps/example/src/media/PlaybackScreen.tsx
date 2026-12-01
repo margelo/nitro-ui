@@ -39,6 +39,15 @@ const samples: Sample[] = [
         name: 'DASH (Angel One)',
         source: { uri: 'https://storage.googleapis.com/shaka-demo-assets/angel-one/dash.mpd', contentType: 'dash' },
       },
+      // Google's public Widevine test content and license proxy.
+      {
+        name: 'DASH with Widevine (Tears of Steel)',
+        source: {
+          uri: 'https://storage.googleapis.com/wvmedia/cenc/h264/tears/tears.mpd',
+          contentType: 'dash',
+          drm: { type: 'widevine', licenseServer: 'https://proxy.uat.widevine.com/proxy?provider=widevine_test' },
+        },
+      },
     ],
   }),
   { name: 'Broken URL', source: { uri: 'https://example.invalid/missing.m3u8' } },

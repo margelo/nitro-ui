@@ -17,6 +17,27 @@ export interface MediaMetadata {
   artworkUri?: string
 }
 
+/**
+ * A DRM system.
+ * - `fairplay`: Apple FairPlay Streaming. iOS only.
+ * - `widevine`: Google Widevine. Android only.
+ * - `clearkey`: W3C ClearKey. Android only.
+ */
+export type DrmType = 'fairplay' | 'widevine' | 'clearkey'
+
+/** How to get the keys for a protected source. */
+export interface DrmConfig {
+  type: DrmType
+  /** The license server URL. Key requests are sent to it with HTTP POST. */
+  licenseServer: string
+  /** HTTP headers for license requests, such as an `Authorization` header. */
+  headers?: Record<string, string>
+  /** FairPlay only. The URL of the app certificate. */
+  certificateUri?: string
+  /** Android only. Allows key rotation with several sessions. Defaults to `false`. */
+  multiSession?: boolean
+}
+
 /** Something a player can play: video, audio, or both. */
 export interface MediaSource {
   /** A remote `https:` URL or a local `file:` URL. */
@@ -35,6 +56,8 @@ export interface MediaSource {
    * Defaults to `false`.
    */
   useCaching?: boolean
+  /** Keys for a DRM protected source. */
+  drm?: DrmConfig
 }
 
 /**

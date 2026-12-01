@@ -3,6 +3,7 @@ package com.margelo.nitro.media
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.OptIn
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -55,13 +56,31 @@ internal object MediaCacheStore {
 /** Builds Media3 sources from React Nitro sources. */
 @OptIn(UnstableApi::class)
 internal object MediaSources {
-  fun mediaItem(source: MediaSource): MediaItem =
-    MediaItem.Builder()
-      .setMediaId(source.preloadKey)
-      .setUri(Uri.parse(source.uri))
-      .setMimeType(mimeType(source.contentType))
-      .setMediaMetadata(metadata(source.metadata))
+  fun mediaItem(source: MediaSource): MediaItem {
+    val builder =
+      MediaItem.Builder()
+        .setMediaId(source.preloadKey)
+        .setUri(Uri.parse(source.uri))
+        .setMimeType(mimeType(source.contentType))
+        .setMediaMetadata(metadata(source.metadata))
+    source.drm?.let { builder.setDrmConfiguration(drmConfiguration(it)) }
+    return builder.build()
+  }
+
+  private fun drmConfiguration(drm: DrmConfig): MediaItem.DrmConfiguration {
+    val scheme =
+      when (drm.type) {
+        DrmType.WIDEVINE -> C.WIDEVINE_UUID
+        DrmType.CLEARKEY -> C.CLEARKEY_UUID
+        DrmType.FAIRPLAY ->
+          throw IllegalArgumentException("Android plays Widevine and ClearKey protected sources. FairPlay needs iOS.")
+      }
+    return MediaItem.DrmConfiguration.Builder(scheme)
+      .setLicenseUri(drm.licenseServer)
+      .setLicenseRequestHeaders(drm.headers ?: emptyMap())
+      .setMultiSession(drm.multiSession ?: false)
       .build()
+  }
 
   fun create(context: Context, source: MediaSource): Media3Source =
     DefaultMediaSourceFactory(dataSourceFactory(context, source)).createMediaSource(mediaItem(source))

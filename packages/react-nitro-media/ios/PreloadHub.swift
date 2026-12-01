@@ -31,7 +31,8 @@ final class PreloadHub {
 
   func preload(_ source: MediaSource, seconds: Double) throws {
     let key = source.preloadKey
-    guard entries[key] == nil else { return }
+    // Protected sources load their keys when a player plays them.
+    guard entries[key] == nil, source.drm == nil else { return }
     let item = AVPlayerItem(asset: try PlaybackEngine.makeAsset(for: source))
     item.preferredForwardBufferDuration = seconds
     let player = AVPlayer()

@@ -17,6 +17,8 @@ target_sources(NitroMedia PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_PlaybackTime.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_PlayerState_PlayerState.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDrmConfig.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JDrmType.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaCacheSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaPlayerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMediaPreloaderSpec.cpp"

@@ -20,6 +20,9 @@ class HybridVideoThumbnails private constructor() : HybridVideoThumbnailsSpec() 
     for (time in times) {
       require(time.isFinite() && time >= 0) { "Cannot generate a thumbnail at $time seconds. Pass times of 0 or more." }
     }
+    if (source.drm != null) {
+      return Promise.rejected(IllegalArgumentException("Thumbnails cannot read DRM protected sources."))
+    }
     when (source.contentType) {
       MediaContentType.HLS,
       MediaContentType.DASH,

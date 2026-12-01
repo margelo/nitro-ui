@@ -10,6 +10,9 @@ final class HybridVideoThumbnails: HybridVideoThumbnailsSpec {
     for time in times where !time.isFinite || time < 0 {
       throw RuntimeError("Cannot generate a thumbnail at \(time) seconds. Pass times of 0 or more.")
     }
+    if source.drm != nil {
+      throw RuntimeError("Thumbnails cannot read DRM protected sources.")
+    }
     if source.contentType == .hls {
       throw RuntimeError("Thumbnails need a progressive file, not a stream.")
     }

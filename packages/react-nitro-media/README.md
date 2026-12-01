@@ -222,6 +222,30 @@ A source is a URL string or a `MediaSource`:
 | `contentType` | `'auto'` (default), `'hls'`, `'dash'`, `'smoothStreaming'` or `'progressive'`. DASH and Smooth Streaming play on Android only. |
 | `startPosition` | Where playback starts, in seconds. |
 
+## Protected content
+
+Add `drm` to a source to play DRM protected streams. iOS supports FairPlay. Android supports Widevine and ClearKey:
+
+```tsx
+const source = Platform.select({
+  ios: {
+    uri: 'https://example.com/movie.m3u8',
+    drm: {
+      type: 'fairplay',
+      licenseServer: 'https://example.com/fairplay/license',
+      certificateUri: 'https://example.com/fairplay/certificate',
+      headers: { Authorization: `Bearer ${token}` },
+    },
+  },
+  android: {
+    uri: 'https://example.com/movie.mpd',
+    drm: { type: 'widevine', licenseServer: 'https://example.com/widevine/license' },
+  },
+})
+```
+
+The player sends key requests to `licenseServer` with HTTP POST and the given headers. FairPlay does not work in the iOS Simulator, so test on a device. Protected sources are not preloaded on iOS, and thumbnails cannot read them.
+
 ## One view per player
 
 A player shows its picture in one `VideoView` at a time. Giving it to a second view moves the picture there, and the first view goes blank. ExoPlayer renders to a single surface, and iOS behaves the same way so code works alike on both platforms. In a feed, reuse a few players and pass each one to whichever view is on screen.

@@ -44,6 +44,8 @@ final class PlaybackEngine {
   private var itemNotifications: [any NSObjectProtocol] = []
   private var timeObserver: Any?
   private var rateObserver: (any NSObjectProtocol)?
+  /// Answers key requests while the current source is DRM protected.
+  private var keyLoader: FairPlayKeyLoader?
 
   init() {
     publishedState = PlayerState(
@@ -328,8 +330,12 @@ final class PlaybackEngine {
       return
     }
     let asset: AVURLAsset
+    keyLoader = nil
     do {
       asset = try PreloadHub.shared.take(source) ?? Self.makeAsset(for: source)
+      if let drm = source.drm {
+        keyLoader = try FairPlayKeyLoader(config: drm, asset: asset)
+      }
     } catch {
       player.replaceCurrentItem(with: nil)
       fail(PlayerError(code: "invalidSource", message: error.localizedDescription))

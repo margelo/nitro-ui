@@ -34,7 +34,10 @@ data class MediaSource(
   val metadata: MediaMetadata?,
   @DoNotStrip
   @Keep
-  val useCaching: Boolean?
+  val useCaching: Boolean?,
+  @DoNotStrip
+  @Keep
+  val drm: DrmConfig?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -45,6 +48,7 @@ data class MediaSource(
       && (this.startPosition == null && other.startPosition == null || this.startPosition != null && other.startPosition != null && this.startPosition.toBits() == other.startPosition.toBits())
       && (this.metadata == null && other.metadata == null || this.metadata != null && other.metadata != null && this.metadata == other.metadata)
       && (this.useCaching == null && other.useCaching == null || this.useCaching != null && other.useCaching != null && this.useCaching == other.useCaching)
+      && (this.drm == null && other.drm == null || this.drm != null && other.drm != null && this.drm == other.drm)
   }
 
   override fun hashCode(): Int {
@@ -54,6 +58,7 @@ data class MediaSource(
     result = 31 * result + (if (this.startPosition != null) this.startPosition.hashCode() else 0)
     result = 31 * result + (if (this.metadata != null) this.metadata.hashCode() else 0)
     result = 31 * result + (if (this.useCaching != null) this.useCaching.hashCode() else 0)
+    result = 31 * result + (if (this.drm != null) this.drm.hashCode() else 0)
     return result
   }
 
@@ -65,8 +70,8 @@ data class MediaSource(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(uri: String, headers: Map<String, String>?, contentType: MediaContentType?, startPosition: Double?, metadata: MediaMetadata?, useCaching: Boolean?): MediaSource {
-      return MediaSource(uri, headers, contentType, startPosition, metadata, useCaching)
+    private fun fromCpp(uri: String, headers: Map<String, String>?, contentType: MediaContentType?, startPosition: Double?, metadata: MediaMetadata?, useCaching: Boolean?, drm: DrmConfig?): MediaSource {
+      return MediaSource(uri, headers, contentType, startPosition, metadata, useCaching, drm)
     }
   }
 }

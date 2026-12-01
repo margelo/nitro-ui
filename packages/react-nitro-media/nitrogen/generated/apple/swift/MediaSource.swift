@@ -16,19 +16,21 @@ public struct MediaSource: Equatable, Hashable, Sendable {
   public let startPosition: Double?
   public let metadata: MediaMetadata?
   public let useCaching: Bool?
+  public let drm: DrmConfig?
 
-  public init(uri: String, headers: Dictionary<String, String>?, contentType: MediaContentType?, startPosition: Double?, metadata: MediaMetadata?, useCaching: Bool?) {
+  public init(uri: String, headers: Dictionary<String, String>?, contentType: MediaContentType?, startPosition: Double?, metadata: MediaMetadata?, useCaching: Bool?, drm: DrmConfig?) {
     self.uri = uri
     self.headers = headers
     self.contentType = contentType
     self.startPosition = startPosition
     self.metadata = metadata
     self.useCaching = useCaching
+    self.drm = drm
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ uri: String, _ headers: Record_swift__String_swift__String?, _ contentType: MediaContentType?, _ startPosition: Double?, _ metadata: MediaMetadata?, _ useCaching: Bool?) -> Self {
-    return Self(uri: uri, headers: headers.map { $0.dictionary }, contentType: contentType, startPosition: startPosition, metadata: metadata, useCaching: useCaching)
+  public static func init_cxx(_ uri: String, _ headers: Record_swift__String_swift__String?, _ contentType: MediaContentType?, _ startPosition: Double?, _ metadata: MediaMetadata?, _ useCaching: Bool?, _ drm: DrmConfig?) -> Self {
+    return Self(uri: uri, headers: headers.map { $0.dictionary }, contentType: contentType, startPosition: startPosition, metadata: metadata, useCaching: useCaching, drm: drm)
   }
 
   @_spi(NitroCxx)
@@ -59,5 +61,10 @@ public struct MediaSource: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getUseCaching_cxx() -> Bool? {
     return self.useCaching
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getDrm_cxx() -> DrmConfig? {
+    return self.drm
   }
 }
