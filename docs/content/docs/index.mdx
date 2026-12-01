@@ -6,11 +6,11 @@ description: Build native iOS and Android apps with React, TypeScript, and Nitro
 Key technical aspects of NitroUI:
 
 - NitroUI uses React to describe the UI
-- Renders synchronously on the main thread
+- Renders synchronously on the main thread, which enables things like true native lists
 - Layout engine agnostic; default is Starlight (fastest in our benchmarks)
 - Maps to UIKit and Android views
-- No Continuous Native Generation (CNG), android and iOS folders checked into your git
 - Native code is bridged with [nitro v1](https://nitro.margelo.com/), primary languages are Swift and Kotlin
+- No Continuous Native Generation (CNG), android and iOS folders checked into your git
 
 Example for a screen in NitroUI:
 
@@ -34,7 +34,7 @@ export function App() {
 ## Where to go next
 
 - Browse the component references by name. [View](/docs/components/view) · [Navigation components](/docs/navigation/components)
-- Arrange a screen inside the safe area and handle keyboard input. [Layout and safe areas](/docs/layout) · [Text and input](/docs/text-input)
+- Arrange a screen inside the safe area and handle keyboard input. [Safe areas](/docs/safe-areas) · [TextInput](/docs/components/text-input)
 - Display a collection and open a detail screen. [List](/docs/components/list) · [Navigation](/docs/navigation)
 - Call a platform API from Swift or Kotlin. [Native modules](/docs/native-modules)
 - Produce an app you can open with the dev server closed. [Builds and upgrades](/docs/builds)

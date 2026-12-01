@@ -44,3 +44,14 @@ export function PhotoTitle() {
   )
 }
 ```
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `maskElement` | `ReactNode` | Required. The alpha channel of this element determines which parts of the content are visible. |
+| `children` | `ReactNode` | Content revealed through the mask. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |

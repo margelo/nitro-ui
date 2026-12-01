@@ -1,5 +1,5 @@
 ---
-title: Layout and safe areas
+title: Layout and style prop
 description: Position native views and draw their backgrounds, borders, and corners.
 ---
 
@@ -21,7 +21,7 @@ export function NoteCard() {
 }
 ```
 
-Colors are numbers in `0xRRGGBBAA` order. The last byte controls opacity. For example, `0xff000080` is red at roughly half opacity. `fontSize` and `color` belong directly on `Text`.
+Colors accept CSS color strings or numbers in `0xRRGGBBAA` order. The last byte controls opacity. For example, `0xff000080` is red at roughly half opacity. `fontSize` and `color` belong directly on `Text`.
 
 ## Size and align children
 
@@ -32,43 +32,6 @@ Sizes, min/max sizes, margins, padding, edge offsets, and gaps accept points or 
 Set `flexWrap: 'wrap'` on a container to move children onto a new line when they run out of space. The default is `'nowrap'`. Use `'wrap-reverse'` to stack lines in reverse order. Set `gap` to space both rows and columns. An explicit `rowGap` or `columnGap` overrides `gap` on that axis.
 
 To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space layout reserved, set `translateX` or `translateY` in `style`. `scale` and `rotate` (clockwise, in degrees) work the same way.
-
-## Select a layout engine
-
-Starting in alpha.16, apps use Lynx Starlight by default. Starlight and Yoga use the same renderer and layout props. When upgrading an existing app, check intrinsic sizing, rounding and absolute positioning inside static ancestors, which can produce different frames across engines.
-
-To keep using Yoga, install `nitro-ui-layout-yoga` at the same version as your renderer. Set `"layoutEngine": "nitro-ui-layout-yoga"` in `app.json`, run `bun run nitro-ui prepare`, and rebuild the native app.
-
-If you maintain a custom native view that exposes `yogaNodePtr`, expose `layoutNodePtr` from its native layout node. In renderer extensions, replace `getViewYogaNode(view)` with `getViewLayoutNode(view)` and pass the handle to the shared layout API. Rebuild custom native modules against the updated view spec.
-
-## Keep content inside device edges
-
-NitroUI draws edge-to-edge by default on Android, including versions before Android 15. Use safe-area insets to keep interactive content clear of system bars and display cutouts.
-
-Call `useSafeAreaInsets()` inside a screen. Add the edges your content needs to its padding. This header keeps its background all the way to the top edge while placing its title below the inset.
-
-```tsx
-import { Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'
-
-export function Header() {
-  const insets = useSafeAreaInsets()
-  return (
-    <View
-      layout={{
-        paddingTop: insets.top + 8,
-        paddingLeft: insets.left + 16,
-        paddingRight: insets.right + 16,
-        paddingBottom: 8,
-      }}
-      style={{ background: 0xe4efdcff }}
-    >
-      <Text fontSize={22}>Notebook</Text>
-    </View>
-  )
-}
-```
-
-A navigation screen gets the insets for its own controller. Read them where you lay out that screen so its padding follows changes in the available space.
 
 ## Read where a view is on screen
 
@@ -88,3 +51,36 @@ export function Anchor() {
   return <View ref={anchor} layout={{ width: 44, height: 44 }} />
 }
 ```
+
+## Layout properties
+
+A length is a number in points or a percentage string such as `'50%'`. Omit a dimension to let content or flex layout size it.
+
+| Properties | Values and effect |
+| --- | --- |
+| `width`, `height`, `minWidth`, `maxWidth`, `minHeight`, `maxHeight` | Lengths that set or constrain the view’s size. |
+| `aspectRatio` | Width divided by height. The engine can derive an automatic dimension from the other one. |
+| `position`, `top`, `right`, `bottom`, `left` | Choose `relative` (default), `static`, or `absolute`. Edge offsets take lengths. |
+| `flex`, `flexGrow`, `flexShrink` | Numeric weights for distributing extra space or shrinking to fit. A positive `flex` sets the grow weight and starts the flex basis at zero. |
+| `flexDirection`, `flexWrap` | Choose `column`, `row`, or their `-reverse` forms. Wrapping accepts `nowrap`, `wrap`, or `wrap-reverse`. |
+| `justifyContent` | Distribute children along the main axis with `flex-start`, `center`, `flex-end`, `space-between`, `space-around`, or `space-evenly`. |
+| `alignItems`, `alignSelf` | Align children across the main axis with `flex-start`, `center`, `flex-end`, `stretch`, or `baseline`. A child can use `alignSelf: 'auto'` to inherit the parent’s alignment. |
+| `gap`, `rowGap`, `columnGap` | Lengths between rows and columns. |
+| `margin`, `marginHorizontal`, `marginVertical`, `marginTop`, `marginRight`, `marginBottom`, `marginLeft` | Space outside the view. Each accepts a length or `'auto'`. |
+| `padding`, `paddingHorizontal`, `paddingVertical`, `paddingTop`, `paddingRight`, `paddingBottom`, `paddingLeft` | Space inside the view. Each accepts a length. |
+| `borderWidth`, `overflow` | Set a border width in points. Use `visible`, `hidden`, or `scroll` for overflow. |
+
+## Style properties
+
+| Properties | Values and effect |
+| --- | --- |
+| `background`, `borderColor` | A CSS color string or packed RGBA number. A `View` also accepts a linear gradient for its background. |
+| `opacity` | Opacity from 0 to 1. Defaults to 1. |
+| `cornerRadius`, `maskedCorners`, `cornerCurve` | Radius in points, an array of corner names (`topLeft`, `topRight`, `bottomLeft`, `bottomRight`), and a `circular` or `continuous` curve. By default all four corners use the radius. |
+| `translateX`, `translateY`, `translateZ` | Move the drawn view along an axis. |
+| `scale`, `scaleX`, `scaleY`, `scaleZ` | Set a uniform scale or override individual axes. |
+| `rotate` | Clockwise rotation in degrees around the center. |
+
+A `View` also accepts `style.boxShadow`. An `Image` accepts `style.tintColor` and an ordered `style.filter` array of drop shadows. [View props](/docs/components/view#props) · [Image props](/docs/components/image#props)
+
+<span id="select-a-layout-engine">To choose which engine calculates these layouts, see [Layout Engine](/docs/layout-engine).</span> <span id="keep-content-inside-device-edges">For padding that follows the device edges, see [Safe areas](/docs/safe-areas).</span>

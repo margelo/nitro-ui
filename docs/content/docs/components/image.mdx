@@ -48,3 +48,17 @@ The `image` prop accepts a native image or an `ImageLoader`. Passing a loader le
 When a cell is reused for a different photo, pass the photo's identity as `recyclingKey`. Changing the key clears the previous image while the next one loads. [List](/docs/components/list)
 
 To reveal the image through a shape or text, use [MaskedView](/docs/components/masked-view#reveal-an-image-through-text).
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `image` | `Image` or `ImageLoader` | Display a native image or load one as the view becomes visible. Bundled image imports provide a loader. |
+| `resizeMode` | `ResizeMode` | Fit the image using `cover` (default), `contain`, `center`, or `stretch`. |
+| `decodeSize` | `'view'` or `'original'` | Decode eligible images to the measured frame by default. Choose `original` to retain full resolution. The `center` mode always uses source resolution. |
+| `recyclingKey` | `string` | Changing the key clears the previous image while its replacement loads. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Accepts shared styles, `tintColor` and a `filter` array. Each `dropShadow` takes `offsetX`, `offsetY`, `color` and optional `standardDeviation`. Filters require Android API 31+ on Android. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |
+| `ref` | React ref | Access the native image view instance. |

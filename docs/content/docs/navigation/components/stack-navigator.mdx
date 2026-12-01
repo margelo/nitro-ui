@@ -19,3 +19,16 @@ Given a `Stack` with `Notes` and `Editor` routes, choose the first screen with `
 ```
 
 A push adds the destination to the stack. A completed native back action pops it. [Stack.Screen](/docs/navigation/components/stack-screen) · [Navigation](/docs/navigation)
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | Required. Declare screens and groups here. Fragments can wrap either. |
+| `initialRouteName` | Route name | Select the first route to open. Defaults to the first declared route. |
+| `screenOptions` | `StackNavigationOptions` or callback | Set defaults for all screens. A callback receives the route, navigation and theme. [Stack screen options](/docs/navigation/components/stack-screen#screen-options) |
+| `screenListeners` | Listeners or callback | Subscribe to screen events, such as `focus`, `blur`, `state`, and `beforeRemove`. |
+| `layout` | Render callback | Wrap the navigator’s children with access to its state, navigation and screen descriptors. |
+| `screenLayout` | Render callback | Wrap the content of each screen. |
+| `UNSTABLE_router` | Router callback | Return overrides for the underlying router. |
+| `UNSTABLE_routeNamesChangeBehavior` | `'firstMatch'` or `'lastUnhandled'` | Choose how to resolve navigation state when the set of available route names changes. Defaults to `firstMatch`. |
