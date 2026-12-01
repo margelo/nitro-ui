@@ -73,12 +73,26 @@ export function TextInputScreen() {
               layout={{ padding: 10 }}
               gestureRecognizers={() => {
                 const gesture = new TapGestureRecognizer()
+                gesture.onTap = () => {
+                  const input = messageRef.current
+                  if (input !== null) {
+                    const blurred = input.blur()
+                    setStatus(blurred ? 'Message blurred' : 'Blur unavailable')
+                  }
+                }
+                return [gesture]
+              }}
+            >Blur message</Text>
+          </View>
+          <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 }}>
+            <Text
+              layout={{ padding: 10, marginRight: 12 }}
+              gestureRecognizers={() => {
+                const gesture = new TapGestureRecognizer()
                 gesture.onTap = () => { void dismissKeyboard() }
                 return [gesture]
               }}
             >Dismiss keyboard</Text>
-          </View>
-          <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 12 }}>
             <Text
               layout={{ padding: 10, marginRight: 12 }}
               gestureRecognizers={() => {
