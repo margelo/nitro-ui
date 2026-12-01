@@ -20,6 +20,12 @@ function reportConsole(level: ConsoleLevel, data: unknown[]) {
   for (const listener of consoleListeners) listener(level, message, stack)
 }
 
+// Like React Native, alias `window` to the global object. Libraries use
+// `typeof window === 'undefined'` to detect server rendering and would otherwise
+// disable client behavior. There is no DOM, so `window.addEventListener` and
+// `window.document` stay undefined, as they are in React Native.
+globalThis.window = globalThis
+
 globalThis.process = {
   env: "development"
 }

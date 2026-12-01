@@ -8,6 +8,9 @@ declare global {
   /** Set by the bundler for development and release builds. */
   const __DEV__: boolean
 
+  /** The global object, aliased as in React Native. There is no DOM. */
+  var window: typeof globalThis
+
   /** Monotonic timing installed by `react-nitro-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 
