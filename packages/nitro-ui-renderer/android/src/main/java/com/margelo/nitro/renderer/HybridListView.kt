@@ -179,6 +179,7 @@ class HybridListView private constructor(
     animated: Boolean,
     renderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>,
     onApplied: Callback<() -> Unit>,
+    scheduleOnMount: Callback<(Callback<() -> Unit>) -> Unit>?,
   ) {
     check(pendingSnapshot == null && snapshotCompletion == null) {
       "List snapshots must be applied serially."

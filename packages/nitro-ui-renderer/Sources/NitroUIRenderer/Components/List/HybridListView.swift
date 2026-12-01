@@ -16,7 +16,7 @@ final class HybridListView: HybridListViewSpec {
   private var onRefresh: (any Callback<(), Void>)?
   private var pendingUpdate: NativeListUpdate?
   private var pendingFrame: Frame?
-  private var isApplyScheduled = false
+  private var scheduledApply: DispatchWorkItem?
 
   var showsVerticalScrollIndicator: Bool {
     get { view.collectionView.showsVerticalScrollIndicator }
@@ -112,11 +112,25 @@ final class HybridListView: HybridListViewSpec {
     items: [ListItemDescriptor],
     animated: Bool,
     renderer: any Callback<(Double, any HybridViewSpec, String, Double), Void>,
-    onApplied: any Callback<(), Void>
+    onApplied: any Callback<(), Void>,
+    scheduleOnMount: (any Callback<any Callback<(), Void>, Void>)?
   ) throws {
     let snapshot = try NativeListSnapshot(items: items)
     pendingUpdate = .snapshot(snapshot, animated: animated, renderer: renderer, onApplied: onApplied)
-    scheduleApply()
+    if let scheduleOnMount {
+      // The first frame can already have an apply queued before React attaches the List ref.
+      scheduledApply?.cancel()
+      let work = makeScheduledApply()
+      let apply: any Callback<(), Void> = .native { [weak work] in work?.perform() }
+      do {
+        try scheduleOnMount.callSync(apply)
+      } catch {
+        if scheduledApply === work { scheduledApply = nil }
+        throw error
+      }
+    } else {
+      scheduleApply()
+    }
   }
 
   func clearDataSource() throws {
@@ -131,16 +145,19 @@ final class HybridListView: HybridListViewSpec {
   }
 
   private func scheduleApply() {
-    guard isApplyScheduled == false else { return }
-    isApplyScheduled = true
-    // Collection layout can request React cells, so it must run after the current commit returns.
-    DispatchQueue.main.async { [weak self] in
-      self?.applyPendingUpdates()
-    }
+    guard scheduledApply == nil else { return }
+    let work = makeScheduledApply()
+    DispatchQueue.main.async(execute: work)
+  }
+
+  private func makeScheduledApply() -> DispatchWorkItem {
+    let work = DispatchWorkItem { [weak self] in self?.applyPendingUpdates() }
+    scheduledApply = work
+    return work
   }
 
   private func applyPendingUpdates() {
-    isApplyScheduled = false
+    scheduledApply = nil
     if let frame = pendingFrame {
       pendingFrame = nil
       view.bounds.size = CGSize(width: frame.width, height: frame.height)

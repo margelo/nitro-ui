@@ -45,12 +45,16 @@ export declare class ListView extends View {
   /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
   showsHorizontalScrollIndicator: boolean
 
-  /** Applies an ordered snapshot after the current React commit has finished. */
+  /**
+   * Applies an ordered snapshot after the current React commit has finished.
+   * On iOS, the initial snapshot can enqueue the apply in the mounting JS turn.
+   */
   applySnapshot(
     items: ListItemDescriptor[],
     animated: boolean,
     renderer: (cellId: number, container: View, itemId: string, index: number) => void,
     onApplied: () => void,
+    scheduleOnMount?: (apply: () => void) => void,
   ): void
 
   /** Disconnects the borrowed data source and releases its renderer callbacks. */

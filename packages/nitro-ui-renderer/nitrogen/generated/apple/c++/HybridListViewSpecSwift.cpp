@@ -80,10 +80,10 @@ namespace margelo::nitro::renderer {
     }
   }
 
-  void HybridListViewSpecSwift::applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied) {
+  void HybridListViewSpecSwift::applySnapshot(const swift::Array<::NitroUIRenderer::ListItemDescriptor>& items, bool animated, const Callback<void(double, const ::NitroUIRenderer::HybridViewSpec_cxx&, const swift::String&, double)>& renderer, const Callback<void()>& onApplied, const swift::Optional<Callback<void(const Callback<void()>&)>>& scheduleOnMount) {
     auto __result = ([&](const void* renderer) {
       return ([&](const void* onApplied) {
-        return _swiftPart.applySnapshot(items, animated, renderer, onApplied);
+        return _swiftPart.applySnapshot(items, animated, renderer, onApplied, scheduleOnMount);
       })(std::addressof(onApplied));
     })(std::addressof(renderer));
     if (__result.hasError()) [[unlikely]] {

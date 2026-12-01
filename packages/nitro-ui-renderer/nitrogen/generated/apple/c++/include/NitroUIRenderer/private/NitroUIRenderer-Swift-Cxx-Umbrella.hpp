@@ -6,7 +6,7 @@
 ///
 
 #pragma once
-// TODO: Remove once the minimum supported Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// TODO: Remove once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
 // Works around https://github.com/swiftlang/swift/issues/93289: NitroUIRenderer-Swift.h calls hidden
 // Swift metadata accessors, so call the exported functions in NitroUIRenderer+ForeignTypeMetadata.swift
 // instead. Must precede every -Swift.h include.
@@ -16,6 +16,7 @@
 #pragma redefine_extname $sSo7margeloO5nitroO00117Callback__cxxLRef__cxxConstNitroUIRendererHybridLongPressGestureRecognizerSpec_cxxVoid_BnEDAbaAFdaJngAIawbHEglakGwadgVMa _nitro_NitroUIRenderer_metadata_Callback_void___NitroUIRenderer__HybridLongPressGestureRecognizerSpec_cxx
 #pragma redefine_extname $sSo7margeloO5nitroO00111Callback__cxxLRef__cxxConstNitroUIRendererHybridPanGestureRecognizerSpec_cxxVoid_AJDGHaaIAdaHmgGFawbHIflakIuadgVMa _nitro_NitroUIRenderer_metadata_Callback_void___NitroUIRenderer__HybridPanGestureRecognizerSpec_cxx
 #pragma redefine_extname $sSo7margeloO5nitroO00111Callback__cxxLRef__cxxConstNitroUIRendererHybridTapGestureRecognizerSpec_cxxVoid_AJDGHaaIAdaHmgGFawbHIflakIuadgVMa _nitro_NitroUIRenderer_metadata_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx
+#pragma redefine_extname $sSo7margeloO5nitroO0096Callback__cxxLRef__cxxConstmargelonitroCallbackVoidVoid_mqHDwaeaHEbaDbaIdgagCxiHbfHIglakwBngaadgVMa _nitro_NitroUIRenderer_metadata_Callback_void_Callback_void___
 #pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
 // Include Swift defined types. They define swift::Optional and swift::Array,

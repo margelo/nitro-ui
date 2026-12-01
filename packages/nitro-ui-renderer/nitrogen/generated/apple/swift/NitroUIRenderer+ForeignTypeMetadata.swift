@@ -7,7 +7,7 @@
 
 internal import NitroUIRendererAppleCxx
 
-// TODO: Remove this file once the minimum supported Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// TODO: Remove this file once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
 // Works around https://github.com/swiftlang/swift/issues/93289: NitroUIRenderer-Swift.h gets the type metadata
 // of imported C++ types from their metadata accessors, which Swift emits as hidden.
 // NitroUIRenderer-Swift-Cxx-Umbrella.hpp renames those calls to these exported functions.
@@ -38,4 +38,11 @@ public func __nitro_NitroUIRenderer_metadata_Callback_void___NitroUIRenderer__Hy
 public func __nitro_NitroUIRenderer_metadata_Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx(_ request: UInt) -> (UnsafeRawPointer, UInt) {
   // Imported C++ records' metadata is always complete (MetadataState::Complete).
   return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__HybridTapGestureRecognizerSpec_cxx.self as Any.Type, to: UnsafeRawPointer.self), 0)
+}
+
+/// Exported copy of `$sSo7margeloO5nitroO0096Callback__cxxLRef__cxxConstmargelonitroCallbackVoidVoid_mqHDwaeaHEbaDbaIdgagCxiHbfHIglakwBngaadgVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<margelo.nitro.Callback<(() -> Void)>>>) -> Void)>`.
+@_silgen_name("nitro_NitroUIRenderer_metadata_Callback_void_Callback_void___")
+public func __nitro_NitroUIRenderer_metadata_Callback_void_Callback_void___(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+  // Imported C++ records' metadata is always complete (MetadataState::Complete).
+  return (unsafeBitCast(margelo.nitro.renderer.swift_bridge.Callback_void_Callback_void___.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }

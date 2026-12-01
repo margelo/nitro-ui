@@ -19,6 +19,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__string_TextInputEdit.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_Callback_void___.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_ColorSchemeName.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_EdgeInsets.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_Size.cpp"
