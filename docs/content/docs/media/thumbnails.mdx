@@ -1,0 +1,19 @@
+---
+title: Thumbnails
+description: Read frames from a video file without a player.
+---
+
+`VideoThumbnails` reads frames from a video file into renderer images, off the main thread and without creating a player. `useVideoThumbnails` wraps it:
+
+```tsx
+import { useVideoThumbnails } from 'react-nitro-media'
+import { Image } from 'react-nitro-renderer'
+
+const { images, error } = useVideoThumbnails({ uri: 'https://example.com/clip.mp4' }, [0, 5, 10], { maxWidth: 320 })
+
+return images?.map((image, index) => <Image key={index} image={image} layout={{ width: 160, aspectRatio: 16 / 9 }} />)
+```
+
+Each thumbnail uses the nearest keyframe by default, which is fast. Pass `exact: true` for the exact frame at each time. `maxWidth` and `maxHeight` limit the size, keeping the aspect ratio.
+
+Thumbnails work with progressive files such as MP4 and MOV, local or remote. They do not work with HLS or DASH streams or with protected content.

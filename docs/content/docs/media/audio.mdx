@@ -1,0 +1,29 @@
+---
+title: Audio and queues
+description: Play music, podcasts and voice notes, one source after another.
+---
+
+A `MediaPlayer` plays audio files and streams the same way it plays video. It needs no view. Pass an array of sources to play them in order:
+
+```tsx
+import { useMediaPlayer, usePlayerState } from 'react-nitro-media'
+
+export function Podcast({ episodes }: { episodes: Episode[] }) {
+  const player = useMediaPlayer(episodes.map((episode) => ({ uri: episode.url })))
+  const { currentIndex, isPlaying } = usePlayerState(player)
+  // ...
+}
+```
+
+## Queues
+
+A player plays its queue in order and moves to the next source when one ends. `status` becomes `'ended'` after the last one.
+
+- `setQueue(sources, startIndex)` replaces the queue. `useMediaPlayer` calls it when its sources change.
+- `next()` and `skipTo(index)` move through it.
+- `previous()` restarts the current source when more than 3 seconds have played, like a media remote, and loads the previous source otherwise.
+- `replace(source)` sets a queue of one.
+
+`currentIndex` in the player state changes when the current source changes, including when the player advances on its own. `player.queue` lists the sources.
+
+To keep playing with the screen locked and show lock screen controls, see [background playback](/docs/media/background-playback). A queue of several sources gets next and previous track buttons there.

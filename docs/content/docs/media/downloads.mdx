@@ -1,0 +1,77 @@
+---
+title: Downloads
+description: Save media to disk and play it without a network connection.
+---
+
+`MediaDownloads` downloads sources to disk. Every instance shares one list of downloads, and the list survives app restarts. `useDownloads` re-renders as downloads start, progress, finish or are removed:
+
+```tsx
+import { useState } from 'react'
+import { MediaDownloads, useDownloads } from 'react-nitro-media'
+
+export function Downloads() {
+  const [manager] = useState(() => new MediaDownloads())
+  const downloads = useDownloads(manager)
+  // ...
+}
+```
+
+## Start a download
+
+Pick an ID for each download. You use it to pause, resume, remove and play the download later:
+
+```tsx
+manager.download('episode-12', {
+  uri: 'https://example.com/episode-12.m3u8',
+  metadata: { title: 'Episode 12' },
+})
+```
+
+Each `Download` in the list has a `state` of `queued`, `downloading`, `paused`, `completed` or `failed`, a `progress` from 0 to 1, and `bytesDownloaded`. A failed download has an `error` message.
+
+`pause(id)` stops a download and `resume(id)` continues it. `resume` also retries a failed download. `remove(id)` cancels a download and deletes its data.
+
+## Choose the quality
+
+An HLS or DASH stream has several quality levels, and by default the best one downloads. Pass `maxBitrate` to download the best quality at or below a bitrate, in bits per second:
+
+```tsx
+manager.download('episode-12', source, { maxBitrate: 2_000_000 })
+```
+
+## Play a download
+
+Once a download completes, `getLocalSource` returns a source that plays from disk, with the original source's metadata:
+
+```tsx
+const source = manager.getLocalSource('episode-12')
+const player = useMediaPlayer(source)
+```
+
+On iOS the source has a `file:` URL. On Android it keeps the original URI: a player reads downloaded media from disk whenever its source has the same URI as a completed download.
+
+## Native configuration
+
+On iOS, HLS streams download with `AVAssetDownloadURLSession` and files with a background `URLSession`. Both continue while the app is suspended and need no configuration.
+
+On Android, downloads run in `MediaDownloadService`, a foreground service with a progress notification. Declare it and its permissions in `AndroidManifest.xml`. Debug builds throw from `download()` when they are missing.
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+<application>
+  <service
+    android:name="com.margelo.nitro.media.MediaDownloadService"
+    android:exported="false"
+    android:foregroundServiceType="dataSync" />
+</application>
+```
+
+On Android 13 and later, the progress notification only shows after the user grants the `POST_NOTIFICATIONS` permission. Downloads run either way.
+
+## Limits
+
+- Only `http:` and `https:` sources can be downloaded.
+- DRM protected sources cannot be downloaded yet.
+- DASH and Smooth Streaming downloads are Android only, since iOS cannot play them.

@@ -1,0 +1,14 @@
+{
+  "title": "Media",
+  "pages": [
+    "index",
+    "audio",
+    "background-playback",
+    "feeds",
+    "picture-in-picture",
+    "tracks",
+    "protected-content",
+    "thumbnails",
+    "downloads"
+  ]
+}

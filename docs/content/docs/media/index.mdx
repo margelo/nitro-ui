@@ -1,0 +1,110 @@
+---
+title: Media player
+description: Play audio and video with AVPlayer on iOS and Media3 ExoPlayer on Android.
+---
+
+`react-nitro-media` plays audio and video. A `MediaPlayer` is a native object you create, control and release. It plays any source: video, audio, or both. A `VideoView` only shows a player's picture, so a player can start loading before its screen appears, keep playing while views come and go, move between views, or play audio with no view at all.
+
+## Link the module
+
+Install `react-nitro-media` as a direct app dependency matching your renderer version. The starter runs `react-nitro prepare` during installation to discover the module. Rebuild the native app after installation.
+
+## Play media
+
+```tsx
+import { useMediaPlayer, VideoView } from 'react-nitro-media'
+
+export function Clip() {
+  const player = useMediaPlayer('https://example.com/clip.m3u8', { autoPlay: true, loop: true })
+  return <VideoView player={player} contentFit="cover" layout={{ width: '100%', aspectRatio: 16 / 9 }} />
+}
+```
+
+`useMediaPlayer` creates the player once and releases it when the component unmounts. Changing the source loads it into the same player. A player you create with `new MediaPlayer()` stays alive until you call `release()`, which frees its decoders and network connections.
+
+The options work like props. Change `loop`, `muted`, `volume` or `playbackRate` and the player follows. Leaving one out applies its default. `autoPlay` plays each source as soon as the player gets it. Control playback with the player's methods: `play()`, `pause()`, `seekTo(seconds)`, `seekBy(seconds)` and `replay()`.
+
+`contentFit` is `'contain'` by default. `'cover'` fills the view and crops the edges, and `'fill'` stretches the video.
+
+## Sources
+
+A source is a URL string or an object:
+
+| Field | Description |
+|-------|-------------|
+| `uri` | An `https:` or `file:` URL. |
+| `headers` | HTTP headers sent with every request, such as `Authorization`. |
+| `contentType` | `'auto'` (default), `'hls'`, `'dash'`, `'smoothStreaming'` or `'progressive'`. DASH and Smooth Streaming play on Android only. |
+| `startPosition` | Where playback starts, in seconds. |
+| `metadata` | Title, artist, album and artwork for the lock screen. See [background playback](/docs/media/background-playback). |
+| `useCaching` | Android only. Stores downloaded media in the shared disk cache. See [feeds](/docs/media/feeds). |
+| `drm` | Keys for protected streams. See [protected content](/docs/media/protected-content). |
+
+Pass an array of sources to play a [queue](/docs/media/audio).
+
+## Read state
+
+Everything about a player that can change, apart from its position, is one `PlayerState`. Read it with `player.state`, or re-render with `usePlayerState`:
+
+```tsx
+const { status, isPlaying, isBuffering, duration } = usePlayerState(player)
+```
+
+Pass a selector to re-render only when part of the state changes. It must return a primitive or a value from the state:
+
+```tsx
+const isBuffering = usePlayerState(player, (state) => state.isBuffering)
+```
+
+| Field | Description |
+|-------|-------------|
+| `status` | `'idle'`, `'loading'`, `'ready'`, `'ended'`, `'error'`, or `'released'` after `release()`. |
+| `error` | Why the source failed, while `status` is `'error'`. |
+| `isPlaying` | What the player should be doing. `true` after `play()` and while buffering, `false` after `pause()`, at the end and on errors. |
+| `isBuffering` | The player wants to play but is waiting for data. |
+| `duration`, `isLive` | Known once the source loads. |
+| `playbackRate`, `volume`, `muted` | The current settings. |
+| `videoSize` | The video's size in pixels, or zero for audio. |
+| `currentIndex` | The current source in the [queue](/docs/media/audio). |
+| Tracks | See [tracks and quality](/docs/media/tracks). |
+| `isExternalPlaybackActive` | iOS only. The player is playing on an AirPlay device. |
+
+Because `isPlaying` stays `true` while buffering, a play button reads it directly and does not flicker. Show a spinner with `isBuffering`.
+
+### Position
+
+The position moves several times a second, so it is not part of the state. `useCurrentTime` re-renders every `timeUpdateInterval` seconds, 0.25 by default. Read it in a small component of its own so the rest of the screen does not re-render with it:
+
+```tsx
+function Progress({ player }: { player: MediaPlayer }) {
+  const currentTime = useCurrentTime(player)
+  const duration = usePlayerState(player, (state) => state.duration)
+  return <Text>{`${Math.floor(currentTime)} / ${Math.floor(duration)}`}</Text>
+}
+```
+
+`player.currentTime` and `player.bufferedPosition` are synchronous native reads.
+
+## React to changes
+
+To act on a transition, such as the end of a video, listen to the state. The listener gets the new state and the one before it. Changes made together, such as a source finishing loading, arrive in one call:
+
+```tsx
+useEffect(() => {
+  const subscription = player.addOnStateChangedListener((state, previous) => {
+    if (state.status === 'ended' && previous.status !== 'ended') showNextVideo()
+    if (state.error !== undefined && previous.error === undefined) console.warn(state.error.message)
+  })
+  return () => subscription.remove()
+}, [player])
+```
+
+`release()` moves `status` to `'released'`, the listener hears that last change, and then every listener is removed.
+
+`addOnTimeChangedListener` reports the position and buffered position every `timeUpdateInterval` while playing, and after seeks. `replaceAsync(source)` resolves once a new source can play.
+
+## One view per player
+
+A player shows its picture in one `VideoView` at a time. Passing it to a second view moves the picture there, and the first view goes blank. ExoPlayer renders to a single surface, and iOS matches that so code behaves the same on both platforms.
+
+On Android, a player decodes video only while a view shows it, so playing audio, or a video's sound with no view, holds no video decoder. Showing a playing player in a view starts the picture at the next keyframe.

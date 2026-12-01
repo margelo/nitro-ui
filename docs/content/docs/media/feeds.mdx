@@ -1,0 +1,57 @@
+---
+title: Feeds
+description: Build a vertical video feed that starts each video instantly.
+---
+
+A feed such as Instagram Reels or TikTok shows one full screen video at a time and swipes to the next. Creating a player per item wastes decoders and starts every video from nothing. Reuse a few players instead, and load the next items before the user gets to them.
+
+## Reuse players
+
+`useMediaPlayerPool` creates a fixed set of players and releases them on unmount. It takes the same settings as `useMediaPlayer` and applies them to every player. `acquire(key, source)` returns the player that already has `key`, or loads `source` into the least recently used player:
+
+```tsx
+const pool = useMediaPlayerPool(3, { loop: true })
+
+const players = useMemo(() => {
+  const assigned = new Map<number, MediaPlayer>()
+  // The current item last, so it is the most recently used.
+  for (const offset of [-1, 1, 0]) {
+    const item = items[index + offset]
+    if (item) assigned.set(index + offset, pool.acquire(item.id, item.source))
+  }
+  return assigned
+}, [index, pool])
+
+useEffect(() => {
+  const current = players.get(index)
+  if (!current) return
+  pool.pauseOthers(current)
+  current.play()
+}, [index, players, pool])
+```
+
+With a pool of three, the previous, current and next items each keep a loaded player. Swiping to the next item plays a player that is already buffered and paused at its first frame.
+
+## Preload further ahead
+
+`useMediaPreloader` loads the start of items beyond the pool. A player that later loads the same source starts from the preloaded data:
+
+```tsx
+const preloader = useMediaPreloader()
+
+useEffect(() => {
+  for (const item of items.slice(index + 2, index + 5)) preloader.preload(item.source, 4)
+}, [index, preloader])
+```
+
+A player uses a preload when its source has the same `uri`, `headers` and `contentType`. Call `cancel(source)` for items that fall behind. The hook cancels every preload on unmount.
+
+On Android a Media3 preload manager loads the first seconds into memory. On iOS each preload runs through its own hidden player, so keep around 3 active, and the playing player reuses the loaded asset, which skips fetching the playlist or file header.
+
+## Cache on disk
+
+On Android, `useCaching: true` on a source stores downloaded media in a shared 512 MB disk cache, so replays and preloads read from disk. `MediaCache` reports the cache size and clears it. iOS has no equivalent cache for streamed media.
+
+## Example
+
+The example app's Reels screen combines these: a three slot pager moved with a pan gesture, a pool of three players, preloading ahead, tap to pause and double tap to like.

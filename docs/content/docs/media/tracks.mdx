@@ -1,0 +1,45 @@
+---
+title: Tracks and quality
+description: Choose audio languages, subtitles and video quality.
+---
+
+Once a source loads, its renditions are part of the player state: `audioTracks`, `subtitleTracks` and `videoTracks`:
+
+```tsx
+const { subtitleTracks, selectedSubtitleTrack } = usePlayerState(player)
+
+return subtitleTracks.map((track) => (
+  <Button
+    key={track.id}
+    text={track.label ?? track.language ?? track.id}
+    selected={track.id === selectedSubtitleTrack?.id}
+    onTap={() => player.selectSubtitleTrack(track.id)}
+  />
+))
+```
+
+- `selectAudioTrack(id)` plays an audio track. `undefined` lets the player choose, which is the default.
+- `selectSubtitleTrack(id)` shows a subtitle track. `undefined` turns subtitles off.
+- `selectedAudioTrack` and `selectedSubtitleTrack` in the state report the current choice.
+
+Subtitles render inside `VideoView` on both platforms. Track IDs change when the source changes.
+
+## Cap the quality
+
+Adaptive streams pick a quality level by bandwidth. To cap it, for example on cellular, pass `preferredMaxBitrate` or `preferredMaxResolution` as options, or set them on the player:
+
+```tsx
+const player = useMediaPlayer(source, { preferredMaxBitrate: 2_000_000 })
+```
+
+`videoTracks` lists the quality levels for display. The player chooses among them within the caps.
+
+## Output devices
+
+`RoutePickerButton` opens the system picker for outputs: AirPlay and Bluetooth on iOS, the output switcher on Android.
+
+```tsx
+<RoutePickerButton tintColor="white" layout={{ width: 44, height: 44 }} />
+```
+
+On iOS, `isExternalPlaybackActive` in the player state reports when a player plays on an AirPlay device. Set the `allowsExternalPlayback` option to `false` to mirror the screen instead.

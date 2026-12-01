@@ -1,0 +1,40 @@
+---
+title: Picture in picture and full screen
+description: Float a video over other apps or show it full screen.
+---
+
+Turn on `allowsPictureInPicture` and call methods on the view's ref:
+
+```tsx
+const view = useRef<VideoViewRef>(null)
+
+<VideoView
+  ref={view}
+  player={player}
+  allowsPictureInPicture
+  startsPictureInPictureAutomatically
+  onPictureInPictureStop={() => console.log('back in the app')}
+/>
+
+view.current?.startPictureInPicture()
+view.current?.enterFullscreen()
+```
+
+`startsPictureInPictureAutomatically` moves a playing video into picture in picture when the user leaves the app. On Android this needs Android 12 or later. A player in picture in picture keeps playing in the background, even without `staysActiveInBackground`.
+
+Full screen uses the system player on iOS. On Android it covers the window, hides the system bars, and the back gesture exits.
+
+## Configure the app
+
+Picture in picture needs the `audio` background mode on iOS. See [background playback](/docs/media/background-playback#configure-the-app).
+
+On Android, the activity needs:
+
+```xml
+<activity
+  android:name=".MainActivity"
+  android:supportsPictureInPicture="true"
+  android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation" />
+```
+
+The iOS Simulator does not support picture in picture. Test it on a device.
