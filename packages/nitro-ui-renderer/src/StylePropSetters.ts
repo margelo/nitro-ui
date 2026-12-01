@@ -2,6 +2,8 @@ import type { BoxShadow, LinearGradientBackground, StyleProps, SharedStyleProps 
 import type { BoxShadowOptions, ContainerView } from "./specs/ContainerView.nitro";
 import type { ImageStyleProps } from "./components/Image/Image";
 import type { DropShadowOptions, ImageView } from "./specs/Image/ImageView.nitro";
+import type { SwitchStyleProps } from "./components/Switch";
+import type { Switch } from "./specs/Switch.nitro";
 import type { View } from "./specs/View.nitro";
 import type { StrictMap } from "./types/StrictMap";
 import { groupPropSetter, type PropSetter } from "./PropSetter";
@@ -151,6 +153,16 @@ imageStylePropSetters.set("filter", (view, props) => {
 
 imageStylePropSetters.set("tintColor", (view, props) => {
   view.setTintColor(props.tintColor === undefined ? undefined : processColor(props.tintColor));
+});
+
+export const switchStylePropSetters = new Map<keyof SwitchStyleProps, PropSetter<Switch, SwitchStyleProps, PropertyKey>>(
+  stylePropSetters,
+);
+switchStylePropSetters.set("onTintColor", (view, props) => {
+  view.setOnTintColor(props.onTintColor === undefined ? undefined : processColor(props.onTintColor));
+});
+switchStylePropSetters.set("thumbColor", (view, props) => {
+  view.setThumbColor(props.thumbColor === undefined ? undefined : processColor(props.thumbColor));
 });
 
 function areGradientsEqual(gradient: LinearGradientBackground, previous: LinearGradientBackground): boolean {

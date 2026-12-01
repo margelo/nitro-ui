@@ -30,6 +30,7 @@ import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
+import { SwitchScreen } from './SwitchScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -45,6 +46,7 @@ type Routes = {
   Shadows: undefined
   MaskedView: undefined
   Platform: undefined
+  Switch: undefined
 } & ImageRoutes
 
 const Stack = createStackNavigator<Routes>();
@@ -124,6 +126,7 @@ function HomeScreen() {
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
+          <Item text="Switch" onTap={() => navigation.push('Switch')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
@@ -173,6 +176,7 @@ function ExamplesTab() {
           />
           <Stack.Screen name="Typography" component={TypographyScreen} />
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
+          <Stack.Screen name="Switch" component={SwitchScreen} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} />

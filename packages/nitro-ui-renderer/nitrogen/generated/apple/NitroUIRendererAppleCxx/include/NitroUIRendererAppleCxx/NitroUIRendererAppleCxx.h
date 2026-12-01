@@ -126,6 +126,8 @@ namespace NitroUIRenderer { class HybridScrollViewSpec_cxx; }
 namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewContentSpec_cxx; }
+// Forward declaration of `HybridSwitchSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridSwitchSpec_cxx; }
 // Forward declaration of `TextRange` to properly resolve imports.
 namespace NitroUIRenderer { class TextRange; }
 // Forward declaration of `TextInputEdit` to properly resolve imports.
@@ -184,6 +186,8 @@ namespace margelo::nitro::renderer { class HybridScreenSpecSwift; }
 namespace margelo::nitro::renderer { class HybridScrollViewSpecSwift; }
 // Forward declaration of `HybridScrollViewContentSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScrollViewContentSpecSwift; }
+// Forward declaration of `HybridSwitchSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridSwitchSpecSwift; }
 // Forward declaration of `HybridViewControllerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpecSwift; }
 
@@ -442,6 +446,17 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridSwitchSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridSwitchSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridSwitchSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridSwitchSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_Switch_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_& value);
+  using Callback_void_bool = Callback<void(bool)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_bool(const Callback_void_bool& callback, bool param0) noexcept;
+  Callback_void_bool create_Callback_void_bool(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(bool param0)> closure);
   using Callback_swift__String___NitroUIRenderer__TextInputEdit = Callback<swift::String(const ::NitroUIRenderer::TextInputEdit&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_swift__String___NitroUIRenderer__TextInputEdit(const Callback_swift__String___NitroUIRenderer__TextInputEdit& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept;
   Promise<swift::String> callAsync_Callback_swift__String___NitroUIRenderer__TextInputEdit(const Callback_swift__String___NitroUIRenderer__TextInputEdit& callback, const void* NON_NULL param0);

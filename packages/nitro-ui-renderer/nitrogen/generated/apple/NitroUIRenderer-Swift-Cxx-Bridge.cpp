@@ -49,6 +49,7 @@
 #include <NitroUIRenderer/private/HybridScreenSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridSwitchSpecSwift.hpp>
 #include <NitroUIRenderer/private/TextInputEdit-Swift.hpp>
 #include <NitroUIRenderer/private/TextRange-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
@@ -655,6 +656,38 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value) {
     return value;
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridSwitchSpecSwift>(::NitroUIRenderer::HybridSwitchSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridSwitchSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridSwitchSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_Switch_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridSwitchSpec_& value) {
+    return value;
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_bool(const Callback_void_bool& callback, bool param0) noexcept {
+    try {
+      callback.callSync(param0);
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Callback_void_bool create_Callback_void_bool(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(bool param0)> closure) {
+    return Callback_void_bool::make([closure = std::move(closure)](bool param0) -> void {
+      auto __result = closure(param0);
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_swift__String___NitroUIRenderer__TextInputEdit(const Callback_swift__String___NitroUIRenderer__TextInputEdit& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept {

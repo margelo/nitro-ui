@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'nitro-ui-renderer'
+import { useState } from 'react'
+import { ScrollView, ScrollViewContent, Switch, View } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import abel from './assets/fonts/Abel-Regular.ttf'
 
@@ -12,29 +12,12 @@ export function TypographyScreen() {
   const font = customFont ? abel : undefined
   const numberOfLines = expanded ? 0 : 2
 
-  const fontToggle = useCallback(() => {
-    const gesture = new TapGestureRecognizer()
-    gesture.onTap = () => { setCustomFont(value => !value) }
-    return [gesture]
-  }, [])
-  const linesToggle = useCallback(() => {
-    const gesture = new TapGestureRecognizer()
-    gesture.onTap = () => { setExpanded(value => !value) }
-    return [gesture]
-  }, [])
-
   return (
     <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <ScrollViewContent layout={{ padding: 20 }}>
         <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
-        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
-        <Text
-          gestureRecognizers={fontToggle}
-          color="#2f7cf6"
-          layout={{ paddingVertical: 10 }}
-        >
-          {customFont ? 'Use system font' : 'Use bundled Abel font'}
-        </Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Use the switches to change the font and line limit.</Text>
+        <SwitchRow label="Bundled Abel font" value={customFont} onValueChange={setCustomFont} />
         <View style={{ background: 0xeef2ffff }} layout={{ padding: 16, marginBottom: 12 }}>
           <Text textAlign="center" font={font} fontSize={28} lineHeight={36} color={0x25315aff}>
             {preview}
@@ -53,17 +36,20 @@ export function TypographyScreen() {
         <Text font={abel} fontSize={22} numberOfLines={1} ellipsizeMode="clip">
           {longText}
         </Text>
-        <Text
-          gestureRecognizers={linesToggle}
-          color="#2f7cf6"
-          layout={{ paddingVertical: 10 }}
-        >
-          {expanded ? 'Limit to two lines' : 'Show every line'}
-        </Text>
+        <SwitchRow label="Show every line" value={expanded} onValueChange={setExpanded} />
         <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
           {longText}
         </Text>
       </ScrollViewContent>
     </ScrollView>
+  )
+}
+
+function SwitchRow({ label, value, onValueChange }: { label: string; value: boolean; onValueChange: (value: boolean) => void }) {
+  return (
+    <View layout={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 8 }}>
+      <Text>{label}</Text>
+      <Switch value={value} onValueChange={onValueChange} />
+    </View>
   )
 }
