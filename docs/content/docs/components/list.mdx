@@ -114,6 +114,12 @@ For a horizontal gallery, set `horizontal`, bound the viewport height, and give 
 
 Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to control the corresponding scroll indicator. Both default to visible. `contentPadding` adds space inside the scrolling content. Its `top`, `right`, `bottom`, and `left` edges accept non-negative point values. Include safe-area insets there when the list extends under a device edge.
 
+## Keep scrolling work small
+
+A recycled cell still needs to render the next item. On iOS this binding runs synchronously on the main thread, and several cells can enter the viewport in one frame. Keep the row renderer focused on visible content. For example, reuse a date formatter across rows and defer building a context menu until it opens.
+
+Avoid a separate `MaskedView` for every single-color badge. Use the image’s [`style.tintColor`](/docs/components/image#tint-an-icon) to preserve its alpha and apply the badge color. Repeated masks can add offscreen render passes on iOS, even if the row is quick to bind.
+
 ## Check performance on a device
 
 Profile a release build with representative data, row heights, and images. Try a fast scroll, a single-row edit, and a full refresh separately. If the list jumps to the start, check whether the source or axis changed. If a refresh rebinds unchanged rows, check stable keys and the per-type content comparison. If a bookmark or thumbnail appears on the wrong row after scrolling, inspect the recycled cell's state and image key.
