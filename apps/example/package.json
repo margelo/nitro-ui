@@ -11,6 +11,7 @@
   "dependencies": {
     "react": "^19.3.0",
     "react-nitro-core": "workspace:*",
+    "react-nitro-media": "workspace:*",
     "react-nitro-mmkv": "workspace:*",
     "react-nitro-navigation": "workspace:*",
     "react-nitro-networking": "workspace:*",

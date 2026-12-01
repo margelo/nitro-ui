@@ -17,6 +17,7 @@
       "dependencies": {
         "react": "^19.3.0",
         "react-nitro-core": "workspace:*",
+        "react-nitro-media": "workspace:*",
         "react-nitro-mmkv": "workspace:*",
         "react-nitro-navigation": "workspace:*",
         "react-nitro-networking": "workspace:*",
@@ -202,6 +203,19 @@
       "version": "0.0.1-alpha.17",
       "dependencies": {
         "react-nitro-layout": "workspace:*",
+      },
+    },
+    "packages/react-nitro-media": {
+      "name": "react-nitro-media",
+      "version": "0.0.1-alpha.17",
+      "dependencies": {
+        "nitro-core": "catalog:",
+        "react": "19.3.0",
+        "react-nitro-renderer": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
+        "nitrogen": "catalog:",
       },
     },
     "packages/react-nitro-mmkv": {
@@ -527,6 +541,8 @@
     "react-nitro-layout-starlight": ["react-nitro-layout-starlight@workspace:packages/react-nitro-layout-starlight"],
 
     "react-nitro-layout-yoga": ["react-nitro-layout-yoga@workspace:packages/react-nitro-layout-yoga"],
+
+    "react-nitro-media": ["react-nitro-media@workspace:packages/react-nitro-media"],
 
     "react-nitro-mmkv": ["react-nitro-mmkv@workspace:packages/react-nitro-mmkv"],
 

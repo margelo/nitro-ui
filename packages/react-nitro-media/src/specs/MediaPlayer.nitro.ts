@@ -1,0 +1,89 @@
+import { Android, iOS, type HybridObject } from 'nitro-core'
+import type { ListenerSubscription } from './ListenerSubscription'
+import type { MediaSource, PlaybackTime, PlayerState } from './MediaSource'
+
+export * from '#nitro/MediaPlayer'
+
+/**
+ * Plays audio, video, or both from one source.
+ *
+ * A player is independent of any view. It plays, buffers and reports state on
+ * its own, so it can be created before a view exists, moved between views,
+ * or used with no view at all. Show its picture with a `VideoView`.
+ *
+ * All members run synchronously on the main thread. Call `release()` when
+ * finished, or create the player with `useMediaPlayer`, which releases it on unmount.
+ */
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridMediaPlayer' },
+  implementedInterfaces: [{ interface: 'NativeMediaPlayer', package: 'com.margelo.nitro.media' }],
+})
+@iOS({
+  language: 'swift',
+  implementation: { className: 'HybridMediaPlayer' },
+  protocolConformances: [{ protocol: 'NativeMediaPlayer' }],
+})
+export declare class MediaPlayer extends HybridObject {
+  public constructor()
+
+  /** The current source, or `undefined` when the player has none. */
+  readonly source: MediaSource | undefined
+  /**
+   * Replaces the current source and starts loading it. Pass `undefined` to unload.
+   * Keeps `isPlaying`: a playing player starts the new source when it is ready.
+   */
+  replace(source: MediaSource | undefined): void
+  /**
+   * Replaces the current source and resolves once it can play.
+   * @throws If the source fails to load, or another source replaces it first.
+   */
+  replaceAsync(source: MediaSource): Promise<void>
+
+  /** Starts or resumes playback. A loading source starts once it is ready. */
+  play(): void
+  pause(): void
+  /**
+   * Seeks to a position in seconds.
+   * @param tolerance How far from `seconds` the player may land, in seconds,
+   * in exchange for a faster seek. Defaults to `0`, an exact seek.
+   */
+  seekTo(seconds: number, tolerance?: number): void
+  /** Seeks relative to the current position, in seconds. */
+  seekBy(seconds: number): void
+  /** Seeks to the start and plays. */
+  replay(): void
+  /**
+   * Stops playback, frees decoders and network resources, and moves `status` to `'released'`.
+   * State listeners hear that change, then every listener is removed.
+   */
+  release(): void
+
+  /** The current state. A new object on every read. */
+  readonly state: PlayerState
+  /**
+   * Runs when the state changes, with the state before the change. Changes made
+   * together, such as a source finishing loading, arrive as one call.
+   */
+  addOnStateChangedListener(listener: (state: PlayerState, previous: PlayerState) => void): ListenerSubscription
+
+  /** In seconds. */
+  readonly currentTime: number
+  /** How far the player has buffered, in seconds from the start. */
+  readonly bufferedPosition: number
+  /** Runs every `timeUpdateInterval` while playing, and after seeks. */
+  addOnTimeChangedListener(listener: (time: PlaybackTime) => void): ListenerSubscription
+  /** How often time listeners run while playing, in seconds. Defaults to `0.25`. */
+  timeUpdateInterval: number
+
+  /** `1` is normal speed. Defaults to `1`. */
+  playbackRate: number
+  /** Keeps the original pitch when `playbackRate` is not `1`. Defaults to `true`. */
+  preservesPitch: boolean
+  /** From `0` to `1`. Defaults to `1`. */
+  volume: number
+  /** Defaults to `false`. */
+  muted: boolean
+  /** Restarts from the beginning instead of ending. Defaults to `false`. */
+  loop: boolean
+}

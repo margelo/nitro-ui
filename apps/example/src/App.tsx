@@ -30,6 +30,8 @@ import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'react-nitro-core';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
+import { MediaScreen, type MediaRoutes } from './media/MediaScreen';
+import { PlaybackScreen } from './media/PlaybackScreen';
 import homeIcon from './assets/icons/home.svg';
 import textIcon from './assets/icons/text.svg';
 
@@ -45,7 +47,7 @@ type Routes = {
   Shadows: undefined
   MaskedView: undefined
   Platform: undefined
-} & ImageRoutes
+} & ImageRoutes & MediaRoutes
 
 const Stack = createStackNavigator<Routes>();
 const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined }>();
@@ -131,6 +133,7 @@ function HomeScreen() {
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
+          <Item text="Media" onTap={() => navigation.push('Media')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -180,6 +183,8 @@ function ExamplesTab() {
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+          <Stack.Screen name="Media" component={MediaScreen} />
+          <Stack.Screen name="MediaPlayback" component={PlaybackScreen} options={{ title: 'Playback' }} />
         </Stack.Navigator>
   );
 }

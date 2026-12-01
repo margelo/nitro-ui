@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["media"],
+  "apple": {
+    "moduleName": "NitroMedia"
+  },
+  "android": {
+    "namespace": ["media"],
+    "cxxLibName": "NitroMedia"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

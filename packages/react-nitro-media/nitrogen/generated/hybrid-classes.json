@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "classes": {
+    "MediaPlayer": {
+      "android": {
+        "implementation": {
+          "className": "HybridMediaPlayer"
+        },
+        "implementedInterfaces": [
+          {
+            "interface": "NativeMediaPlayer",
+            "package": "com.margelo.nitro.media"
+          }
+        ],
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridMediaPlayer"
+        },
+        "language": "swift",
+        "protocolConformances": [
+          {
+            "protocol": "NativeMediaPlayer"
+          }
+        ]
+      }
+    },
+    "NativeVideoView": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeVideoView"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeVideoView"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

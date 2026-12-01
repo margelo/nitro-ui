@@ -1,0 +1,428 @@
+package com.margelo.nitro.media
+
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.Player
+import androidx.media3.common.Tracks
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.SeekParameters
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import com.margelo.nitro.core.Promise
+import com.margelo.nitro.core.RuntimeResources
+import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.reactnitro.runtime.BuildConfig
+import kotlin.math.roundToInt
+
+/**
+ * Drives one [ExoPlayer] for a [HybridMediaPlayer]. Every member runs on the main Looper,
+ * which is also the JS Looper.
+ *
+ * State lives in plain properties. Changing one calls [stateDidChange], which publishes
+ * the new [state] once per Looper turn, so related changes arrive together.
+ */
+@OptIn(UnstableApi::class)
+internal class PlaybackEngine : AutoCloseable {
+  private val context = AndroidHost.context
+  val player: ExoPlayer = ExoPlayer.Builder(context).setLooper(Looper.getMainLooper()).build()
+  private val handler = Handler(Looper.getMainLooper())
+
+  var source: MediaSource? = null
+    private set
+  var status = PlayerStatus.IDLE
+    private set
+  private var error: PlayerError? = null
+  private var isBuffering = false
+  private var isLive = false
+  private var duration = 0.0
+  var videoSize = VideoSize(0.0, 0.0)
+    private set
+  val isReleased: Boolean
+    get() = status == PlayerStatus.RELEASED
+
+  val stateListeners = ListenerSet<Pair<PlayerState, PlayerState>>()
+  val timeListeners = ListenerSet<PlaybackTime>()
+
+  /** Runs after [release] tears the engine down. */
+  var onRelease: (() -> Unit)? = null
+
+  private var publishedState =
+    PlayerState(PlayerStatus.IDLE, null, false, false, 0.0, false, 1.0, 1.0, false, VideoSize(0.0, 0.0))
+  private var isPublishScheduled = false
+  private val publish = Runnable { publishState() }
+  private var pendingReady: Promise<Unit>? = null
+  private var renderedVideoSize = VideoSize(0.0, 0.0)
+  private val tick =
+    object : Runnable {
+      override fun run() {
+        if (isReleased || !player.isPlaying || timeListeners.isEmpty) return
+        timeListeners.emit(time)
+        handler.postDelayed(this, intervalMillis)
+      }
+    }
+
+  private val listener =
+    object : Player.Listener {
+      override fun onPlaybackStateChanged(playbackState: Int) {
+        when (playbackState) {
+          Player.STATE_READY -> didBecomeReady()
+          Player.STATE_ENDED -> didPlayToEnd()
+          Player.STATE_BUFFERING -> if (status == PlayerStatus.ENDED) setStatus(PlayerStatus.READY)
+        }
+        updateBuffering()
+      }
+
+      override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+        updateBuffering()
+        stateDidChange()
+      }
+
+      override fun onIsPlayingChanged(isPlaying: Boolean) = updateTicker()
+
+      override fun onPlayerError(error: PlaybackException) {
+        fail(PlayerError(error.errorCodeName, error.message ?: "Playback failed."))
+      }
+
+      override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) = updateDuration()
+
+      override fun onPositionDiscontinuity(
+        oldPosition: Player.PositionInfo,
+        newPosition: Player.PositionInfo,
+        reason: Int,
+      ) {
+        if (reason == Player.DISCONTINUITY_REASON_SEEK) timeListeners.emit(time)
+      }
+
+      override fun onVideoSizeChanged(size: androidx.media3.common.VideoSize) {
+        renderedVideoSize = VideoSize((size.width * size.pixelWidthHeightRatio).roundToInt().toDouble(), size.height.toDouble())
+        updateVideoSize()
+      }
+
+      override fun onTracksChanged(tracks: Tracks) = updateVideoSize()
+    }
+
+  init {
+    player.addListener(listener)
+    // The video track turns on when a view shows the player, so audio-only use holds no video decoder.
+    setVideoEnabled(false)
+    timeListeners.onActiveChange = { updateTicker() }
+    RuntimeResources.register(this)
+  }
+
+  // State
+
+  val state: PlayerState
+    get() =
+      PlayerState(
+        status,
+        error,
+        isPlaying,
+        isBuffering,
+        duration,
+        isLive,
+        playbackRate,
+        volume,
+        muted,
+        videoSize,
+      )
+
+  private val isPlaying: Boolean
+    get() = player.playWhenReady && !isReleased
+
+  /** Publishes the state on the next Looper turn, after every change made in this one. */
+  fun stateDidChange() {
+    if (isPublishScheduled) return
+    isPublishScheduled = true
+    handler.post(publish)
+  }
+
+  private fun publishState() {
+    isPublishScheduled = false
+    val next = state
+    if (next == publishedState) return
+    val previous = publishedState
+    publishedState = next
+    stateListeners.emit(next to previous)
+  }
+
+  // Settings
+
+  var playbackRate = 1.0
+    set(value) {
+      if (field == value) return
+      field = value
+      applyPlaybackParameters()
+      stateDidChange()
+    }
+
+  var preservesPitch = true
+    set(value) {
+      field = value
+      applyPlaybackParameters()
+    }
+
+  var volume = 1.0
+    set(value) {
+      val clamped = value.coerceIn(0.0, 1.0)
+      if (field == clamped) return
+      field = clamped
+      applyVolume()
+      stateDidChange()
+    }
+
+  var muted = false
+    set(value) {
+      if (field == value) return
+      field = value
+      applyVolume()
+      stateDidChange()
+    }
+
+  var loop = false
+    set(value) {
+      field = value
+      player.repeatMode = if (value) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+    }
+
+  var timeUpdateInterval = 0.25
+    set(value) {
+      field = value
+      updateTicker()
+    }
+
+  private val intervalMillis: Long
+    get() = (timeUpdateInterval * 1000).toLong().coerceAtLeast(10)
+
+  private fun applyPlaybackParameters() {
+    val speed = playbackRate.toFloat()
+    val pitch = if (preservesPitch) 1f else speed
+    player.playbackParameters = PlaybackParameters(speed, pitch)
+  }
+
+  private fun applyVolume() {
+    player.volume = if (muted) 0f else volume.toFloat()
+  }
+
+  /** Turns the video track on while a view shows the player. */
+  fun setVideoEnabled(enabled: Boolean) {
+    player.trackSelectionParameters =
+      player.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, !enabled).build()
+  }
+
+  // Time
+
+  val currentTime: Double
+    get() = player.currentPosition.coerceAtLeast(0) / 1000.0
+
+  val bufferedPosition: Double
+    get() = player.bufferedPosition.coerceAtLeast(0) / 1000.0
+
+  private val time: PlaybackTime
+    get() = PlaybackTime(currentTime, bufferedPosition)
+
+  // Source
+
+  fun replace(source: MediaSource?) {
+    if (!isUsable()) return
+    pendingReady?.reject(IllegalStateException("The source was replaced before it finished loading."))
+    pendingReady = null
+    this.source = source
+    error = null
+    duration = 0.0
+    isLive = false
+    renderedVideoSize = VideoSize(0.0, 0.0)
+    updateVideoSize()
+    stateDidChange()
+    if (source == null) {
+      player.clearMediaItems()
+      player.stop()
+      setStatus(PlayerStatus.IDLE)
+      return
+    }
+    val uri = Uri.parse(source.uri)
+    if (uri.scheme == null) {
+      player.clearMediaItems()
+      fail(PlayerError("invalidSource", "\"${source.uri}\" is not a valid URL."))
+      return
+    }
+    val httpFactory =
+      DefaultHttpDataSource.Factory()
+        .setAllowCrossProtocolRedirects(true)
+        .setDefaultRequestProperties(source.headers ?: emptyMap())
+    val dataSourceFactory = DefaultDataSource.Factory(context, httpFactory)
+    val item = MediaItem.Builder().setUri(uri).setMimeType(mimeType(source.contentType)).build()
+    val mediaSource = DefaultMediaSourceFactory(dataSourceFactory).createMediaSource(item)
+    val startMillis = ((source.startPosition ?: 0.0) * 1000).toLong().coerceAtLeast(0)
+    setStatus(PlayerStatus.LOADING)
+    player.setMediaSource(mediaSource, startMillis)
+    player.prepare()
+  }
+
+  fun replaceAsync(source: MediaSource): Promise<Unit> {
+    if (!isUsable()) return Promise.rejected(IllegalStateException("The player was released."))
+    replace(source)
+    val promise = Promise<Unit>()
+    when (status) {
+      PlayerStatus.READY,
+      PlayerStatus.ENDED -> promise.resolve(Unit)
+      PlayerStatus.ERROR -> promise.reject(IllegalStateException(error?.message ?: "The source failed to load."))
+      PlayerStatus.IDLE,
+      PlayerStatus.LOADING,
+      PlayerStatus.RELEASED -> pendingReady = promise
+    }
+    return promise
+  }
+
+  private fun mimeType(contentType: MediaContentType?): String? =
+    when (contentType ?: MediaContentType.AUTO) {
+      MediaContentType.AUTO,
+      MediaContentType.PROGRESSIVE -> null
+      MediaContentType.HLS -> MimeTypes.APPLICATION_M3U8
+      MediaContentType.DASH -> MimeTypes.APPLICATION_MPD
+      MediaContentType.SMOOTHSTREAMING -> MimeTypes.APPLICATION_SS
+    }
+
+  private fun didBecomeReady() {
+    updateDuration()
+    if (status != PlayerStatus.LOADING && status != PlayerStatus.ENDED) return
+    setStatus(PlayerStatus.READY)
+    pendingReady?.resolve(Unit)
+    pendingReady = null
+  }
+
+  private fun didPlayToEnd() {
+    // Media3 keeps playWhenReady at the end. Clearing it matches iOS, where play() starts over.
+    player.playWhenReady = false
+    setStatus(PlayerStatus.ENDED)
+  }
+
+  private fun updateDuration() {
+    val live = player.isCurrentMediaItemLive
+    val millis = player.duration
+    val nextDuration = if (millis == C.TIME_UNSET || live) 0.0 else millis / 1000.0
+    if (live == isLive && nextDuration == duration) return
+    isLive = live
+    duration = nextDuration
+    stateDidChange()
+  }
+
+  /** The rendered size, or the size of the video track while no view shows the player. */
+  private fun updateVideoSize() {
+    val next = if (renderedVideoSize.width > 0) renderedVideoSize else videoTrackSize()
+    if (next == videoSize) return
+    videoSize = next
+    stateDidChange()
+  }
+
+  private fun videoTrackSize(): VideoSize {
+    for (group in player.currentTracks.groups) {
+      if (group.type != C.TRACK_TYPE_VIDEO) continue
+      for (index in 0 until group.length) {
+        val format = group.getTrackFormat(index)
+        if (format.width <= 0 || format.height <= 0) continue
+        val width = (format.width * format.pixelWidthHeightRatio).roundToInt().toDouble()
+        val height = format.height.toDouble()
+        val rotated = format.rotationDegrees == 90 || format.rotationDegrees == 270
+        return if (rotated) VideoSize(height, width) else VideoSize(width, height)
+      }
+    }
+    return VideoSize(0.0, 0.0)
+  }
+
+  private fun fail(playerError: PlayerError) {
+    error = playerError
+    pendingReady?.reject(IllegalStateException(playerError.message))
+    pendingReady = null
+    player.playWhenReady = false
+    setStatus(PlayerStatus.ERROR)
+  }
+
+  private fun setStatus(next: PlayerStatus) {
+    if (status == next) return
+    status = next
+    updateBuffering()
+    stateDidChange()
+  }
+
+  // Control
+
+  fun play() {
+    if (!isUsable()) return
+    if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
+    player.play()
+  }
+
+  fun pause() {
+    if (!isUsable()) return
+    player.pause()
+  }
+
+  fun seekTo(seconds: Double, tolerance: Double?) {
+    if (!isUsable()) return
+    require(seconds.isFinite()) { "Cannot seek to $seconds seconds." }
+    val toleranceMicros = ((tolerance ?: 0.0) * 1_000_000).toLong().coerceAtLeast(0)
+    player.setSeekParameters(
+      if (toleranceMicros == 0L) SeekParameters.EXACT else SeekParameters(toleranceMicros, toleranceMicros)
+    )
+    player.seekTo((seconds.coerceAtLeast(0.0) * 1000).toLong())
+  }
+
+  fun replay() {
+    seekTo(0.0, null)
+    play()
+  }
+
+  private fun updateBuffering() {
+    val buffering =
+      player.playbackState == Player.STATE_BUFFERING &&
+        player.playWhenReady &&
+        (status == PlayerStatus.LOADING || status == PlayerStatus.READY)
+    if (buffering == isBuffering) return
+    isBuffering = buffering
+    stateDidChange()
+  }
+
+  private fun updateTicker() {
+    handler.removeCallbacks(tick)
+    if (!isReleased && player.isPlaying && !timeListeners.isEmpty) handler.postDelayed(tick, intervalMillis)
+  }
+
+  // Release
+
+  fun release() {
+    if (isReleased) return
+    RuntimeResources.unregister(this)
+    pendingReady?.reject(IllegalStateException("The player was released."))
+    pendingReady = null
+    handler.removeCallbacks(tick)
+    handler.removeCallbacks(publish)
+    player.removeListener(listener)
+    player.release()
+    isBuffering = false
+    status = PlayerStatus.RELEASED
+    publishState()
+    stateListeners.removeAll()
+    timeListeners.removeAll()
+    onRelease?.invoke()
+    onRelease = null
+  }
+
+  /** The runtime is reloading: free decoders now instead of waiting for garbage collection. */
+  override fun close() = release()
+
+  /** Calls on a released player are programming mistakes. They throw in Debug builds and do nothing in Release. */
+  private fun isUsable(): Boolean {
+    if (!isReleased) return true
+    check(!BuildConfig.DEBUG) { "This player was released and cannot be used again. Create a new player instead." }
+    return false
+  }
+}

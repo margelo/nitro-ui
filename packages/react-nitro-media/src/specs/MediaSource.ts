@@ -1,0 +1,79 @@
+/**
+ * How a {@linkcode MediaSource} is packaged.
+ * - `auto`: Infers the format from the URI. Use it unless the URI has no usable extension.
+ * - `hls`: An HTTP Live Streaming playlist (`.m3u8`).
+ * - `dash`: A DASH manifest (`.mpd`). Android only; iOS reports an error.
+ * - `smoothStreaming`: A Smooth Streaming manifest. Android only; iOS reports an error.
+ * - `progressive`: A single file such as MP4, MOV, MP3 or M4A.
+ */
+export type MediaContentType = 'auto' | 'hls' | 'dash' | 'smoothStreaming' | 'progressive'
+
+/** Something a player can play: video, audio, or both. */
+export interface MediaSource {
+  /** A remote `https:` URL or a local `file:` URL. */
+  uri: string
+  /** HTTP headers sent with every request for this source, such as an `Authorization` header. */
+  headers?: Record<string, string>
+  /** Defaults to `'auto'`. */
+  contentType?: MediaContentType
+  /** The position in seconds where playback starts. Defaults to `0`. */
+  startPosition?: number
+}
+
+/**
+ * Where a player is in its lifecycle.
+ * - `idle`: No source.
+ * - `loading`: The source is loading and cannot play yet.
+ * - `ready`: The source can play.
+ * - `ended`: Playback reached the end. `play()` starts again from the beginning.
+ * - `error`: The source failed. Read `error` for details.
+ * - `released`: `release()` was called. The player cannot be used again.
+ */
+export type PlayerStatus = 'idle' | 'loading' | 'ready' | 'ended' | 'error' | 'released'
+
+/** Why a source failed to load or play. */
+export interface PlayerError {
+  /** A platform error code, such as an `AVError` code on iOS or a Media3 error code name on Android. */
+  code: string
+  message: string
+}
+
+/** The natural size of a video, in pixels. Both are `0` for audio, or until the size is known. */
+export interface VideoSize {
+  width: number
+  height: number
+}
+
+/**
+ * Everything about a player that can change, except its position.
+ * Read it with `player.state`, or watch it with `addOnStateChangedListener`.
+ */
+export interface PlayerState {
+  status: PlayerStatus
+  /** Set while `status` is `'error'`. */
+  error?: PlayerError
+  /**
+   * Whether the player should play: `true` after `play()`, `false` after `pause()`,
+   * at the end, and on errors. Stays `true` while buffering.
+   */
+  isPlaying: boolean
+  /** Whether the player wants to play but is waiting for data. */
+  isBuffering: boolean
+  /** In seconds. `0` while loading and for live streams. */
+  duration: number
+  isLive: boolean
+  /** `1` is normal speed. */
+  playbackRate: number
+  /** From `0` to `1`. */
+  volume: number
+  muted: boolean
+  videoSize: VideoSize
+}
+
+/** A player's position. */
+export interface PlaybackTime {
+  /** In seconds. */
+  currentTime: number
+  /** How far the player has buffered, in seconds from the start. */
+  bufferedPosition: number
+}
