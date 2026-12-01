@@ -1,11 +1,55 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { parseEnv, publicEnvPrefix, readEnvFiles } from 'nitro-ui-bundler/env'
+import { loadPublicEnv, parseEnv, publicEnvPrefix, readEnvFiles } from 'nitro-ui-bundler/env'
 import { writeChanged } from './files'
 
 /** The declarations for `process.env`, in the app root so the app's tsconfig can include it. */
 export const envTypesFile = 'nitro-env.d.ts'
+
+/** xcconfig files have no escape for these. */
+const unsupportedValue = /[$\r\n]/
+
+/**
+ * Formats the public environment as xcconfig build settings: Release values by default, Debug values for the Debug
+ * configuration, matching which bundle `nitro-ui bundle --xcode` builds. `NITRO_ENV_FILE` records the selected env
+ * file, so the bundle build phase, which Xcode gives the build settings as environment variables, reads the same file.
+ * xcconfig files cannot hold `$` or line breaks, so keys with such a value are left out with a warning.
+ */
+export function xcconfigEnvSettings(root: string, envFile: string | undefined): string[] {
+  const production = loadPublicEnv(root, 'production', envFile)
+  const development = loadPublicEnv(root, 'development', envFile)
+  // Leaving out the whole key keeps Debug from silently getting the Release value.
+  const skipped = new Set([...production, ...development].filter(([, value]) => unsupportedValue.test(value)).map(([key]) => key))
+  for (const key of skipped) {
+    console.warn(`${key} contains $ or a line break, which xcconfig files cannot hold. iOS build settings leave it out; JavaScript still gets it.`)
+  }
+  let selectedFile: string
+  if (envFile === undefined) {
+    selectedFile = ''
+  } else if (unsupportedValue.test(envFile)) {
+    console.warn('The --env-file path contains $ or a line break, which xcconfig files cannot hold. Builds started from Xcode use the app root\'s .env files.')
+    selectedFile = ''
+  } else {
+    selectedFile = xcconfigValue(envFile)
+  }
+  const settings = [`NITRO_ENV_FILE = ${selectedFile}`]
+  for (const [key, value] of production) {
+    if (skipped.has(key) === false) settings.push(`${key} = ${xcconfigValue(value)}`)
+  }
+  for (const [key, value] of development) {
+    if (skipped.has(key) === false && production.get(key) !== value) settings.push(`${key}[config=Debug] = ${xcconfigValue(value)}`)
+  }
+  for (const key of production.keys()) {
+    if (skipped.has(key) === false && development.has(key) === false) settings.push(`${key}[config=Debug] =`)
+  }
+  return settings
+}
+
+function xcconfigValue(value: string): string {
+  // `//` starts a comment, and an empty substitution between the slashes keeps URLs intact.
+  return value.replaceAll('//', '/$()/')
+}
 
 /**
  * Writes `nitro-env.d.ts`, which types the public keys of every `.env*` file in the app root. It does not depend on

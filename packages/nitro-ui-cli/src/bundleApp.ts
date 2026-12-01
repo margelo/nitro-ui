@@ -35,13 +35,16 @@ export async function bundleApp(options: {
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
     const frameworkSource = join(derivedFiles, 'NitroUIFramework.c')
     const assetCatalogPath = join(derivedFiles, 'NitroUIImages.xcassets')
+    // Xcode passes build settings as environment variables, including the env file that `prepare` selected.
+    const selectedEnvFile = process.env.NITRO_ENV_FILE
+    const envFile = options.envFile ?? (selectedEnvFile === undefined || selectedEnvFile === '' ? undefined : selectedEnvFile)
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', envFile: options.envFile })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', envFile: envFile })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', options.envFile)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', envFile)
     }
     return
   }

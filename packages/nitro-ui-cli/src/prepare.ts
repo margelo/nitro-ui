@@ -2,7 +2,7 @@ import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { readEnvFiles } from 'nitro-ui-bundler/env'
-import { writeEnvTypes } from './env'
+import { writeEnvTypes, xcconfigEnvSettings } from './env'
 import { writeAppPackage } from './appPackage'
 import { directoryExists, writeChanged } from './files'
 import { linkNativePackages } from './linkNativePackages'
@@ -43,6 +43,7 @@ export async function prepare(root: string, clean: boolean, envFile: string | un
       `NITRO_PROJECT_ROOT = ${root}`,
       `NITRO_CLI_PATH = ${cli}`,
       `NITRO_BUN_BINARY = ${process.execPath}`,
+      ...xcconfigEnvSettings(root, envFile),
     ]
     const configuration = settings.join('\n')
     const configurationPath = join(root, '.nitro/NitroUI.xcconfig')
