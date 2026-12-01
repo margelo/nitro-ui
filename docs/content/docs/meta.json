@@ -16,9 +16,10 @@
     "---Navigation---",
     "...navigation",
     "---App development---",
-    "runtime",
-    "storage",
     "native-modules",
+    "runtime",
+    "networking",
+    "storage",
     "builds"
   ]
 }

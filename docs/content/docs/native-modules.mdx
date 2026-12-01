@@ -3,7 +3,15 @@ title: Native modules
 description: Scaffold a local Nitro module and call its Swift and Kotlin implementations from React.
 ---
 
-Use a local module when a feature needs a platform API. The CLI creates a package under `Modules/`, adds it to the app's dependencies, and runs Nitrogen to generate the native bindings. From the app directory, create a module named `Greeter`.
+Nitro lets JavaScript call Swift, Kotlin, or C++ through a typed native object, called a **HybridObject**. For example, an app can call `greeter.getMessage()` and receive a string directly from Swift on iOS or Kotlin on Android. [Nitro Modules](https://nitro.margelo.com/)
+
+## How Nitro v1 fits into NitroUI
+
+NitroUI uses Nitro v1 in its `bare` environment. The `nitro-core` package provides the native runtime and TypeScript types. Nitrogen reads your `.nitro.ts` spec and generates the bindings between JavaScript and the native implementations. The NitroUI CLI runs the matching version of Nitrogen during app preparation and links the module into the native build. [Nitro v1 source and examples](https://github.com/margelo/nitro/tree/d4793c40b8b84b5307b8270742b59377f6dea901#example)
+
+## Create a local module
+
+From the app directory, create a module named `Greeter`. The CLI adds `Modules/Greeter` as a workspace dependency and prepares its bindings.
 
 ```sh
 bun run nitro-ui module Greeter
@@ -11,9 +19,52 @@ bun run nitro-ui module Greeter
 
 ## Follow the call into native code
 
-Open `Modules/Greeter/src/Greeter.nitro.ts`. It declares a constructible `Greeter` with a `getMessage(): string` method. The `@iOS` and `@Android` declarations name the implementations Nitrogen should bind.
+Open `Modules/Greeter/src/Greeter.nitro.ts`. The spec defines what app code can construct and call. The decorators identify the implementation class on each platform.
 
-On iOS, the method lives in `ios/HybridGreeter.swift` inside the module. On Android, it lives in `android/src/main/java/com/margelo/nitro/app/greeter/HybridGreeter.kt`. Each implementation returns `Hello from Greeter`. You can change that return value independently on each platform.
+```ts title="Modules/Greeter/src/Greeter.nitro.ts"
+import { Android, iOS, type HybridObject } from 'nitro-core'
+
+export * from '#nitro/Greeter'
+
+@iOS({ language: 'swift', implementation: { className: 'HybridGreeter' } })
+@Android({ language: 'kotlin', implementation: { className: 'HybridGreeter' } })
+export declare class Greeter extends HybridObject {
+  public constructor()
+  getMessage(): string
+}
+```
+
+### iOS implementation and app startup
+
+Implement the generated `HybridGreeterSpec` in the module’s Swift source. Its `Package.swift` builds the implementation and bindings together.
+
+```swift title="Modules/Greeter/ios/HybridGreeter.swift"
+internal import NitroModules
+
+final class HybridGreeter: HybridGreeterSpec {
+  func getMessage() throws -> String {
+    return "Hello from Greeter"
+  }
+}
+```
+
+During preparation, the CLI generates a Swift package named `NitroUIApp` that links the discovered modules. The starter’s `AppDelegate` imports it and calls `nitroUIRegisterAppModules()` inside `application(_:didFinishLaunchingWithOptions:)`, before calling `super.application`. This registers the native classes before the runtime loads your JavaScript. If a third-party SDK needs configuration at app launch, put that setup in the app’s delegate before the call to `super`. [Starter AppDelegate](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-cli/ios/NitroUI/AppDelegate.swift)
+
+### Android implementation
+
+Implement `HybridGreeterSpec` in Kotlin. Its companion supplies the constructor that JavaScript calls when you write `new Greeter()`.
+
+```kotlin title="Modules/Greeter/android/src/main/java/com/margelo/nitro/app/greeter/HybridGreeter.kt"
+package com.margelo.nitro.app.greeter
+
+class HybridGreeter : HybridGreeterSpec() {
+  override fun getMessage(): String = "Hello from Greeter"
+
+  companion object : HybridGreeterSpec.Companion {
+    override fun constructor() = HybridGreeter()
+  }
+}
+```
 
 ## Display the result
 
@@ -34,6 +85,48 @@ export function App() {
   )
 }
 ```
+
+## Initialize an Android SDK when the Activity starts
+
+An Activity initializer is optional. Use one when a module needs the host Activity or must initialize an SDK before JavaScript calls it. For example, `nitro-mmkv` initializes its storage directory from the application context.
+
+Implement `NitroActivityInitializer` on a Kotlin `object`. The host calls `onCreate` on the main thread for **each Activity instance**, before starting JavaScript or reattaching a retained session. Activity recreation can happen in the same process, so check whether process-wide setup has already run.
+
+```kotlin title="StorageModule.kt"
+package com.margelo.nitro.storage
+
+import android.content.Context
+import com.margelo.nitroui.runtime.NitroActivity
+import com.margelo.nitroui.runtime.NitroActivityInitializer
+import com.tencent.mmkv.MMKV
+
+object StorageModule : NitroActivityInitializer {
+  override fun onCreate(activity: NitroActivity) {
+    initialize(activity)
+  }
+
+  @Synchronized
+  fun initialize(context: Context) {
+    if (MMKV.getRootDir() != null) return
+    val application = context.applicationContext
+    MMKV.initialize(application)
+  }
+}
+```
+
+Set `nitroUI.android.activityInitializer` in the **module’s** `package.json` to the object’s fully qualified name.
+
+```json title="nitro-mmkv/package.json (excerpt)"
+{
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.storage.StorageModule"
+    }
+  }
+}
+```
+
+Run `bun run nitro-ui prepare` from the app directory and rebuild Android. Preparation adds the object to the initializer list used by `NitroActivity`. If you host Hermes outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` yourself before evaluating JavaScript. [MMKV initializer](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-mmkv/android/src/main/java/com/margelo/nitro/storage/StorageModule.kt) · [Local storage guide](/docs/storage)
 
 ## Change the API
 

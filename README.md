@@ -8,6 +8,18 @@ NitroUI builds native apps with React. Build iOS apps on Apple Silicon with Bun 
 - A build-time layout provider calculates layout. Apps use Lynx Starlight by default and can also link Yoga. [Selecting a provider](packages/nitro-ui-layout/README.md)
 - Rolldown bundles application JavaScript.
 
+## Quick start
+
+Run these commands to create a new NitroUI app and start its dev server.
+
+```sh
+bunx create-nitro-ui@latest MyApp
+cd MyApp
+bun run start
+```
+
+Press `i` to build and open the app on iOS, or `a` for Android.
+
 ## Documentation
 
 Migrating an existing React Native or Expo app? Start with the [React Native migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md). Generated NitroUI apps include it in their agent instructions.
@@ -49,12 +61,6 @@ The Hetzner x64 runners can share builds, logs, and other files through a privat
 Store short-lived files under `runs/<run-id>/<run-attempt>/<artifact-name>/`. Objects under `runs/` expire after one day. Pass the upload URI to downstream jobs as a job output so a retried consumer reads the files from the successful producer. See the [example app workflow](.github/workflows/app.yml).
 
 ## Standalone apps
-
-```sh
-bunx create-nitro-ui@latest MyApp
-cd MyApp
-bun run start
-```
 
 The starter imports components and `registerApp` from `nitro-ui-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `nitro-ui-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add nitro-ui-cli@latest nitro-ui-renderer@latest`. See [the CLI guide](packages/nitro-ui-cli/README.md).
 
