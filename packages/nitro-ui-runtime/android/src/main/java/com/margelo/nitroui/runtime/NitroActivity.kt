@@ -3,6 +3,7 @@ package com.margelo.nitroui.runtime
 import android.content.ComponentCallbacks2
 import android.os.Bundle
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.doOnLayout
@@ -26,6 +27,7 @@ open class NitroActivity : AppCompatActivity() {
     // The retained JS session owns controllers and rebuilds their Fragment hosts.
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
+    enableEdgeToEdge()
     for (initializer in activityInitializers) initializer.onCreate(this)
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
