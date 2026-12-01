@@ -15,6 +15,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroUIRendererOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAnimationCurve.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBoxShadowOptions.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCachedRemoteImage.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__RemoteImage__.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__shared_ptr_HybridWindowSpec__std__shared_ptr_HybridWindowSceneSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__string_TextInputEdit.cpp"

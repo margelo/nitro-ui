@@ -8,7 +8,12 @@
 #include <NitroUIRenderer/private/JHybridImageCacheSpec.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JImageCacheConfig.hpp>
+#include <NitroUIRenderer/private/JCachedRemoteImage.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 
 namespace margelo::nitro::renderer {
 
@@ -30,11 +35,30 @@ namespace margelo::nitro::renderer {
     return __result;
   }
 
+  void JHybridImageCacheSpec::prefetch(const jni::local_ref<jni::JArrayClass<JCachedRemoteImage>>& images, const jni::local_ref<jni::JString>& tag) {
+    static const auto __method = JHybridImageCacheSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JArrayClass<JCachedRemoteImage>> /* images */, jni::alias_ref<jni::JString> /* tag */)>("prefetch_cxx");
+    __method(JHybridImageCacheSpec::JavaPart::javaClassStatic(), images, tag);
+  }
+
+  void JHybridImageCacheSpec::cancelPrefetch(const jni::local_ref<jni::JString>& tag) {
+    static const auto __method = JHybridImageCacheSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* tag */)>("cancelPrefetch_cxx");
+    __method(JHybridImageCacheSpec::JavaPart::javaClassStatic(), tag);
+  }
+
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> JHybridImageCacheSpec::file(const jni::local_ref<JCachedRemoteImage>& image) {
+    static const auto __method = JHybridImageCacheSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>>(jni::alias_ref<JCachedRemoteImage> /* image */)>("file_cxx");
+    auto __result = __method(JHybridImageCacheSpec::JavaPart::javaClassStatic(), image);
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridImageCacheSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("configure", &JHybridImageCacheSpec::configure);
       clazz.registerStaticHybridMethod("clearMemory", &JHybridImageCacheSpec::clearMemory);
       clazz.registerStaticHybridMethod("clearDisk", &JHybridImageCacheSpec::clearDisk);
+      clazz.registerStaticHybridMethod("prefetch", &JHybridImageCacheSpec::prefetch);
+      clazz.registerStaticHybridMethod("cancelPrefetch", &JHybridImageCacheSpec::cancelPrefetch);
+      clazz.registerStaticHybridMethod("file", &JHybridImageCacheSpec::file);
     });
     return hybridClass;
   }

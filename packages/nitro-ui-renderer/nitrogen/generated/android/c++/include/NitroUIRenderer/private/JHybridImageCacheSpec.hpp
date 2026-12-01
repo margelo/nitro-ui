@@ -14,7 +14,12 @@
 #include <NitroUIRenderer/private/JHybridImageCacheSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JImageCacheConfig.hpp>
+#include <NitroUIRenderer/private/JCachedRemoteImage.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroUIRenderer/private/JHybridImageCacheSpec.hpp>
 
 namespace margelo::nitro::renderer {
@@ -72,6 +77,9 @@ namespace margelo::nitro::renderer {
     static void configure(const jni::local_ref<JImageCacheConfig>& config);
     static void clearMemory();
     static jni::local_ref<JTypedPromise<void>> clearDisk();
+    static void prefetch(const jni::local_ref<jni::JArrayClass<JCachedRemoteImage>>& images, const jni::local_ref<jni::JString>& tag);
+    static void cancelPrefetch(const jni::local_ref<jni::JString>& tag);
+    static jni::local_ref<JTypedPromise<jni::local_ref<jni::JString>>> file(const jni::local_ref<JCachedRemoteImage>& image);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

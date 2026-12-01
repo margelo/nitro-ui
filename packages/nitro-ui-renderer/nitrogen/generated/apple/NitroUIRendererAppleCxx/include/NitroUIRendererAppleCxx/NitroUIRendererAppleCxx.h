@@ -84,6 +84,10 @@ namespace NitroUIRenderer { class EncodedImageData; }
 namespace NitroUIRenderer { class HybridImageCacheSpec_cxx; }
 // Forward declaration of `ImageCacheConfig` to properly resolve imports.
 namespace NitroUIRenderer { class ImageCacheConfig; }
+// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
+namespace NitroUIRenderer { class Record_swift__String_swift__String; }
+// Forward declaration of `CachedRemoteImage` to properly resolve imports.
+namespace NitroUIRenderer { class CachedRemoteImage; }
 // Forward declaration of `HybridImageFactorySpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageFactorySpec_cxx; }
 // Forward declaration of `Color` to properly resolve imports.
@@ -94,8 +98,6 @@ namespace NitroUIRenderer { class HybridImageLoaderSpec_cxx; }
 namespace NitroUIRenderer { class HybridImageViewSpec_cxx; }
 // Forward declaration of `ImageResource` to properly resolve imports.
 namespace NitroUIRenderer { class ImageResource; }
-// Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
-namespace NitroUIRenderer { class Record_swift__String_swift__String; }
 // Forward declaration of `RemoteImage` to properly resolve imports.
 namespace NitroUIRenderer { class RemoteImage; }
 // Forward declaration of `ImageSource_cxx` to properly resolve imports.

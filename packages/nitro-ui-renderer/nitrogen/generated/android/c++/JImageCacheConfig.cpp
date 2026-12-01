@@ -17,7 +17,7 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::renderer::JImageCacheConfig> JSIConverter<jni::local_ref<margelo::nitro::renderer::JImageCacheConfig>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::renderer::JImageCacheConfig::create(JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"))));
+    return margelo::nitro::renderer::JImageCacheConfig::create(JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"))), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentPrefetches"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::renderer::JImageCacheConfig>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::renderer::JImageCacheConfig> value) {
@@ -25,6 +25,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::toJSI(runtime, value->getMaxDiskBytes()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::toJSI(runtime, value->getMaxMemoryBytes()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::toJSI(runtime, value->getMaxConcurrentDownloads()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentPrefetches"), JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::toJSI(runtime, value->getMaxConcurrentPrefetches()));
     return object;
   }
 
@@ -32,7 +33,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads")));
+    return JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"))) && JSIConverter<jni::local_ref<JOptional<jni::JDouble>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentPrefetches")));
   }
 
 } // namespace margelo::nitro

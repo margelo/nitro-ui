@@ -25,6 +25,9 @@ public protocol HybridImageCacheSpec_protocol: HybridImageCacheSpec_base, Hybrid
   static func configure(config: ImageCacheConfig) throws -> Void
   static func clearMemory() throws -> Void
   static func clearDisk() throws -> any Promise<Void>
+  static func prefetch(images: [CachedRemoteImage], tag: String) throws -> Void
+  static func cancelPrefetch(tag: String) throws -> Void
+  static func file(image: CachedRemoteImage) throws -> any Promise<String>
 }
 
 public extension HybridImageCacheSpec_protocol {

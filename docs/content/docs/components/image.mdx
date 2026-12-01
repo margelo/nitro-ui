@@ -65,3 +65,17 @@ const loader = new ImageLoader(
 ```
 
 `ImageCache.configure` sets the shared memory and disk budgets and the concurrent download limit. Use `ImageCache.clearMemory()` and `await ImageCache.clearDisk()` to clear shared entries.
+
+## Prefetch before navigation
+
+Queue encoded files while the user is looking at the list. The next screen's loaders can use the same content keys. Prefetching downloads bytes without allocating decoded images. A visible image gets the next available slot before another prefetch starts.
+
+```ts
+useEffect(() => {
+  const tag = `conversation-preview/${conversation.id}`
+  ImageCache.prefetch(conversation.previewImages, tag)
+  return () => ImageCache.cancelPrefetch(tag)
+}, [conversation.id, conversation.previewImages])
+```
+
+Cancelling a tag removes its queued requests. A transfer already in progress finishes, and a request shared with another tag or view stays queued. Use `ImageCache.file(image)` when a native API needs the path to the cached file.

@@ -12,7 +12,13 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.Executors
 import kotlinx.coroutines.runBlocking
 
-/** Downloads by content key with a bounded number of active transfers. */
+/**
+ * Remote image downloads, at most [maxConcurrent] at once. Images on screen ("shown") start in
+ * the order they were asked for, ahead of every prefetch; prefetches take at most
+ * [maxConcurrentPrefetches] of the slots. One download per key serves every loader waiting on
+ * it. A download nobody waits on or prefetches any more leaves the queue, or stops if it
+ * started. Main thread only, except the download itself.
+ */
 internal object ImageDownloads {
   sealed interface Result {
     /** The file in the disk cache. */
@@ -30,9 +36,13 @@ internal object ImageDownloads {
     val generation: Int,
   ) {
     val waiters = LinkedHashMap<Any, (kotlin.Result<Result>) -> Unit>()
+    /** The prefetch tags that want it. */
+    val tags = HashSet<String>()
     var started = false
     val cancellation = HybridFetchCancellation()
 
+    val wanted: Boolean
+      get() = waiters.isNotEmpty() || tags.isNotEmpty()
   }
 
   private val main = Handler(Looper.getMainLooper())
@@ -40,10 +50,19 @@ internal object ImageDownloads {
   private val downloads = HashMap<String, Download>()
   private val waiting = HashMap<Any, Download>()
   private val shown = ArrayDeque<Download>()
+  private val prefetches = ArrayDeque<Download>()
   private val running = ArrayList<Download>()
+  private val pendingLookups = mutableMapOf<Any, String>()
+
   var maxConcurrent: Int = Runtime.getRuntime().availableProcessors().coerceIn(1, 8)
     set(value) {
       field = maxOf(1, value)
+      pump()
+    }
+
+  var maxConcurrentPrefetches: Int = 4
+    set(value) {
+      field = maxOf(0, value)
       pump()
     }
 
@@ -76,6 +95,9 @@ internal object ImageDownloads {
       download = Download(key, url, image.headers, cacheKey, generation)
       downloads[key] = download
       shown.addLast(download)
+    } else if (!download.started && prefetches.remove(download)) {
+      // A view wants a queued prefetch: it goes ahead.
+      shown.addLast(download)
     }
     download.waiters[token] = done
     waiting[token] = download
@@ -90,16 +112,92 @@ internal object ImageDownloads {
     if (download.waiters.isNotEmpty()) return
     if (!download.started) {
       shown.remove(download)
-      if (downloads[download.key] === download) downloads.remove(download.key)
-    } else {
+      if (download.wanted) {
+        // Still prefetched: back behind the images on screen.
+        prefetches.addLast(download)
+      } else if (downloads[download.key] === download) {
+        downloads.remove(download.key)
+      }
+    } else if (!download.wanted) {
       if (downloads[download.key] === download) downloads.remove(download.key)
       download.cancellation.cancel()
     }
     pump()
   }
 
+  /** Queues the images that aren't on disk, queued or downloading, behind those on screen. */
+  fun prefetch(images: Array<CachedRemoteImage>, tag: String) {
+    val diskGeneration = ImageDiskCache.generation
+    val lookup = Any()
+    pendingLookups[lookup] = tag
+    executor.execute {
+      // Off the main thread: whether each file exists.
+      val missing = images.filter { !ImageDiskCache.file(it.cacheKey).isFile }
+      main.post {
+        val owner = pendingLookups.remove(lookup)
+        if (owner == null || ImageDiskCache.generation != diskGeneration) return@post
+        for (image in missing) queuePrefetch(image, tag, diskGeneration)
+        pump()
+      }
+    }
+  }
+
+  private fun queuePrefetch(image: CachedRemoteImage, tag: String, diskGeneration: Int) {
+    val key = key(image.cacheKey, diskGeneration)
+    downloads[key]?.let {
+      it.tags.add(tag)
+      return
+    }
+    val url = parse(image.url) ?: return
+    val download = Download(key, url, image.headers, image.cacheKey, diskGeneration)
+    download.tags.add(tag)
+    downloads[key] = download
+    prefetches.addLast(download)
+  }
+
+  fun cancelPrefetch(tag: String) {
+    pendingLookups.entries.removeAll { it.value == tag }
+    val iterator = prefetches.iterator()
+    while (iterator.hasNext()) {
+      val download = iterator.next()
+      if (!download.tags.remove(tag) || download.wanted) continue
+      iterator.remove()
+      if (downloads[download.key] === download) downloads.remove(download.key)
+    }
+    for (download in shown) download.tags.remove(tag)
+    for (download in running) download.tags.remove(tag)
+  }
+
+  /** Calls [done] on the main thread with the cached file's path, downloaded first if missing. */
+  fun file(image: CachedRemoteImage, done: (kotlin.Result<String>) -> Unit) {
+    val generation = ImageDiskCache.generation
+    ImageDiskCache.lookup(image.cacheKey) { cached ->
+      if (cached != null) {
+        done(kotlin.Result.success(cached.path))
+        return@lookup
+      }
+      fetch(RemoteImage(image.url, image.headers), image.cacheKey, generation) { result ->
+        done(
+          result.mapCatching { downloaded ->
+            when (downloaded) {
+              is Result.Cached -> downloaded.file.path
+              is Result.Bytes -> error("The download did not produce a cached file.")
+            }
+          }
+        )
+      }
+    }
+  }
+
   private fun pump() {
-    while (running.size < maxConcurrent && shown.isNotEmpty()) start(shown.removeFirst())
+    while (running.size < maxConcurrent) {
+      when {
+        shown.isNotEmpty() -> start(shown.removeFirst())
+        prefetches.isNotEmpty() && running.count { it.waiters.isEmpty() } < maxConcurrentPrefetches ->
+          start(prefetches.removeFirst())
+        else -> return
+      }
+    }
   }
 
   private fun start(download: Download) {
@@ -138,6 +236,7 @@ internal object ImageDownloads {
     if (downloads[download.key] === download) downloads.remove(download.key)
     val waiters = download.waiters.toList()
     download.waiters.clear()
+    download.tags.clear()
     for ((token, done) in waiters) {
       waiting.remove(token)
       done(result)

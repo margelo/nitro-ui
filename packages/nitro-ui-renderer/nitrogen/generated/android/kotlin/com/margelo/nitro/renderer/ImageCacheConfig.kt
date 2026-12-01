@@ -25,7 +25,10 @@ data class ImageCacheConfig(
   val maxMemoryBytes: Double?,
   @DoNotStrip
   @Keep
-  val maxConcurrentDownloads: Double?
+  val maxConcurrentDownloads: Double?,
+  @DoNotStrip
+  @Keep
+  val maxConcurrentPrefetches: Double?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
@@ -33,12 +36,14 @@ data class ImageCacheConfig(
     return (this.maxDiskBytes == null && other.maxDiskBytes == null || this.maxDiskBytes != null && other.maxDiskBytes != null && this.maxDiskBytes.toBits() == other.maxDiskBytes.toBits())
       && (this.maxMemoryBytes == null && other.maxMemoryBytes == null || this.maxMemoryBytes != null && other.maxMemoryBytes != null && this.maxMemoryBytes.toBits() == other.maxMemoryBytes.toBits())
       && (this.maxConcurrentDownloads == null && other.maxConcurrentDownloads == null || this.maxConcurrentDownloads != null && other.maxConcurrentDownloads != null && this.maxConcurrentDownloads.toBits() == other.maxConcurrentDownloads.toBits())
+      && (this.maxConcurrentPrefetches == null && other.maxConcurrentPrefetches == null || this.maxConcurrentPrefetches != null && other.maxConcurrentPrefetches != null && this.maxConcurrentPrefetches.toBits() == other.maxConcurrentPrefetches.toBits())
   }
 
   override fun hashCode(): Int {
     var result = (if (this.maxDiskBytes != null) this.maxDiskBytes.hashCode() else 0)
     result = 31 * result + (if (this.maxMemoryBytes != null) this.maxMemoryBytes.hashCode() else 0)
     result = 31 * result + (if (this.maxConcurrentDownloads != null) this.maxConcurrentDownloads.hashCode() else 0)
+    result = 31 * result + (if (this.maxConcurrentPrefetches != null) this.maxConcurrentPrefetches.hashCode() else 0)
     return result
   }
 
@@ -50,8 +55,8 @@ data class ImageCacheConfig(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(maxDiskBytes: Double?, maxMemoryBytes: Double?, maxConcurrentDownloads: Double?): ImageCacheConfig {
-      return ImageCacheConfig(maxDiskBytes, maxMemoryBytes, maxConcurrentDownloads)
+    private fun fromCpp(maxDiskBytes: Double?, maxMemoryBytes: Double?, maxConcurrentDownloads: Double?, maxConcurrentPrefetches: Double?): ImageCacheConfig {
+      return ImageCacheConfig(maxDiskBytes, maxMemoryBytes, maxConcurrentDownloads, maxConcurrentPrefetches)
     }
   }
 }

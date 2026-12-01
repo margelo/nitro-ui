@@ -67,6 +67,12 @@ abstract class HybridImageCacheSpec: HybridObject() {
     fun clearMemory(): Unit
 
     fun clearDisk(): Promise<Unit>
+
+    fun prefetch(images: Array<CachedRemoteImage>, tag: String): Unit
+
+    fun cancelPrefetch(tag: String): Unit
+
+    fun file(image: CachedRemoteImage): Promise<String>
   }
 
   protected companion object Bridge {
@@ -95,6 +101,27 @@ abstract class HybridImageCacheSpec: HybridObject() {
     @Keep
     private fun clearDisk_cxx(): Promise<Unit> {
       return HybridImageCache.clearDisk()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun prefetch_cxx(images: Array<CachedRemoteImage>, tag: String): Unit {
+      HybridImageCache.prefetch(images, tag)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun cancelPrefetch_cxx(tag: String): Unit {
+      HybridImageCache.cancelPrefetch(tag)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun file_cxx(image: CachedRemoteImage): Promise<String> {
+      return HybridImageCache.file(image)
     }
   }
 }

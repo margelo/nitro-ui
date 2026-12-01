@@ -22,10 +22,10 @@ namespace margelo::nitro::renderer {
   struct JImageCacheConfig final : public jni::JavaClass<JImageCacheConfig> {
     static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/renderer/ImageCacheConfig;";
 
-    static jni::local_ref<JImageCacheConfig> create(jni::alias_ref<JOptional<jni::JDouble>> maxDiskBytes, jni::alias_ref<JOptional<jni::JDouble>> maxMemoryBytes, jni::alias_ref<JOptional<jni::JDouble>> maxConcurrentDownloads) {
+    static jni::local_ref<JImageCacheConfig> create(jni::alias_ref<JOptional<jni::JDouble>> maxDiskBytes, jni::alias_ref<JOptional<jni::JDouble>> maxMemoryBytes, jni::alias_ref<JOptional<jni::JDouble>> maxConcurrentDownloads, jni::alias_ref<JOptional<jni::JDouble>> maxConcurrentPrefetches) {
       static const auto clazz = javaClassStatic();
-      static const auto create = clazz->getStaticMethod<JImageCacheConfig(jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>)>("fromCpp");
-      return create(clazz, maxDiskBytes, maxMemoryBytes, maxConcurrentDownloads);
+      static const auto create = clazz->getStaticMethod<JImageCacheConfig(jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>, jni::alias_ref<JOptional<jni::JDouble>>)>("fromCpp");
+      return create(clazz, maxDiskBytes, maxMemoryBytes, maxConcurrentDownloads, maxConcurrentPrefetches);
     }
 
     jni::local_ref<JOptional<jni::JDouble>> getMaxDiskBytes() const {
@@ -40,6 +40,11 @@ namespace margelo::nitro::renderer {
 
     jni::local_ref<JOptional<jni::JDouble>> getMaxConcurrentDownloads() const {
       static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("maxConcurrentDownloads");
+      return getFieldValue(field);
+    }
+
+    jni::local_ref<JOptional<jni::JDouble>> getMaxConcurrentPrefetches() const {
+      static const auto field = javaClassStatic()->getField<JOptional<jni::JDouble>>("maxConcurrentPrefetches");
       return getFieldValue(field);
     }
   };

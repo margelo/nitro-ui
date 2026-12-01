@@ -158,4 +158,32 @@ public final class HybridImageCacheSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public class func prefetch(images: [CachedRemoteImage], tag: String) -> bridge.Result_void {
+    do {
+      try HybridImageCache.prefetch(images: images, tag: tag)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func cancelPrefetch(tag: String) -> bridge.Result_void {
+    do {
+      try HybridImageCache.cancelPrefetch(tag: tag)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func file(image: CachedRemoteImage, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridImageCache.file(image: image)
+      __outResult.initializeMemory(as: margelo.nitro.renderer.swift_bridge.Promise_swift__String.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

@@ -46,11 +46,38 @@ namespace margelo::nitro::renderer {
     return std::move(__result.value());
   }
 
+  void HybridImageCacheSpecSwift::prefetch(const swift::Array<::NitroUIRenderer::CachedRemoteImage>& images, const swift::String& tag) {
+    auto __result = ::NitroUIRenderer::HybridImageCacheSpec_cxx::prefetch(images, tag);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridImageCacheSpecSwift::cancelPrefetch(const swift::String& tag) {
+    auto __result = ::NitroUIRenderer::HybridImageCacheSpec_cxx::cancelPrefetch(tag);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  Promise<swift::String> HybridImageCacheSpecSwift::file(const ::NitroUIRenderer::CachedRemoteImage& image) {
+    auto __result = withCxxResult<Promise<swift::String>>([&](void* __outResult) {
+      return ::NitroUIRenderer::HybridImageCacheSpec_cxx::file(image, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridImageCacheSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("configure", &HybridImageCacheSpecSwift::configure);
       clazz.registerStaticHybridMethod("clearMemory", &HybridImageCacheSpecSwift::clearMemory);
       clazz.registerStaticHybridMethod("clearDisk", &HybridImageCacheSpecSwift::clearDisk);
+      clazz.registerStaticHybridMethod("prefetch", &HybridImageCacheSpecSwift::prefetch);
+      clazz.registerStaticHybridMethod("cancelPrefetch", &HybridImageCacheSpecSwift::cancelPrefetch);
+      clazz.registerStaticHybridMethod("file", &HybridImageCacheSpecSwift::file);
     });
     return hybridClass;
   }

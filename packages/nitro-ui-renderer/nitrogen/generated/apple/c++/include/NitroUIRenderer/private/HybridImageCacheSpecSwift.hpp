@@ -61,6 +61,9 @@ namespace margelo::nitro::renderer {
     static void configure(const ::NitroUIRenderer::ImageCacheConfig& config);
     static void clearMemory();
     static Promise<void> clearDisk();
+    static void prefetch(const swift::Array<::NitroUIRenderer::CachedRemoteImage>& images, const swift::String& tag);
+    static void cancelPrefetch(const swift::String& tag);
+    static Promise<swift::String> file(const ::NitroUIRenderer::CachedRemoteImage& image);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

@@ -13,16 +13,18 @@ public struct ImageCacheConfig: Equatable, Hashable, Sendable {
   public let maxDiskBytes: Double?
   public let maxMemoryBytes: Double?
   public let maxConcurrentDownloads: Double?
+  public let maxConcurrentPrefetches: Double?
 
-  public init(maxDiskBytes: Double?, maxMemoryBytes: Double?, maxConcurrentDownloads: Double?) {
+  public init(maxDiskBytes: Double?, maxMemoryBytes: Double?, maxConcurrentDownloads: Double?, maxConcurrentPrefetches: Double?) {
     self.maxDiskBytes = maxDiskBytes
     self.maxMemoryBytes = maxMemoryBytes
     self.maxConcurrentDownloads = maxConcurrentDownloads
+    self.maxConcurrentPrefetches = maxConcurrentPrefetches
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ maxDiskBytes: Double?, _ maxMemoryBytes: Double?, _ maxConcurrentDownloads: Double?) -> Self {
-    return Self(maxDiskBytes: maxDiskBytes, maxMemoryBytes: maxMemoryBytes, maxConcurrentDownloads: maxConcurrentDownloads)
+  public static func init_cxx(_ maxDiskBytes: Double?, _ maxMemoryBytes: Double?, _ maxConcurrentDownloads: Double?, _ maxConcurrentPrefetches: Double?) -> Self {
+    return Self(maxDiskBytes: maxDiskBytes, maxMemoryBytes: maxMemoryBytes, maxConcurrentDownloads: maxConcurrentDownloads, maxConcurrentPrefetches: maxConcurrentPrefetches)
   }
 
   @_spi(NitroCxx)
@@ -38,5 +40,10 @@ public struct ImageCacheConfig: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getMaxConcurrentDownloads_cxx() -> Double? {
     return self.maxConcurrentDownloads
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getMaxConcurrentPrefetches_cxx() -> Double? {
+    return self.maxConcurrentPrefetches
   }
 }

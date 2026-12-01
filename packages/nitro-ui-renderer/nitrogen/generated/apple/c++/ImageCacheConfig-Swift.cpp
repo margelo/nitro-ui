@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ::NitroUIRenderer::ImageCacheConfig JSIConverter<::NitroUIRenderer::ImageCacheConfig>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUIRenderer::ImageCacheConfig::init_cxx(JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"))));
+    return ::NitroUIRenderer::ImageCacheConfig::init_cxx(JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentPrefetches"))));
   }
 
   jsi::Value JSIConverter<::NitroUIRenderer::ImageCacheConfig>::toJSI(jsi::Runtime& runtime, const ::NitroUIRenderer::ImageCacheConfig& value) {
@@ -21,6 +21,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getMaxDiskBytes_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getMaxMemoryBytes_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getMaxConcurrentDownloads_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentPrefetches"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getMaxConcurrentPrefetches_cxx()));
     return object;
   }
 
@@ -28,7 +29,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads")));
+    return JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxDiskBytes"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxMemoryBytes"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentDownloads"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "maxConcurrentPrefetches")));
   }
 
 } // namespace margelo::nitro
