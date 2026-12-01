@@ -29,8 +29,7 @@ final class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewCont
       throw RuntimeError("<ScrollViewContent> must be the direct and only child of <ScrollView>!")
     }
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
-    view.center = CGPoint(x: frame.x + frame.width / 2,
-                          y: frame.y + frame.height / 2)
+    view.center = layoutCenter(for: frame)
     scrollView.contentSize = view.bounds.size
   }
 }

@@ -144,7 +144,7 @@ final class HybridListView: HybridListViewSpec {
     if let frame = pendingFrame {
       pendingFrame = nil
       view.bounds.size = CGSize(width: frame.width, height: frame.height)
-      view.center = CGPoint(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2)
+      view.center = layoutCenter(for: frame)
     }
 
     let collectionView = view.collectionView

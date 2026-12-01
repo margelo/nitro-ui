@@ -157,7 +157,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   func setFrame(frame: Frame) throws {
     view.contentInsets = layoutNode.contentInsets
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
-    view.center = CGPoint(x: frame.x + frame.width / 2, y: frame.y + frame.height / 2)
+    view.center = layoutCenter(for: frame)
   }
 
   func addOnTextChangedListener(listener: any Callback<TextInputChange, Void>) throws -> ListenerSubscription {

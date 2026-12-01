@@ -48,8 +48,7 @@ final class HybridLabel: HybridLabelSpec {
     // For the text content we have to consider any insets, which we are applying here
     view.contentInsets = layoutNode.contentInsets
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
-    view.center = CGPoint(x: frame.x + frame.width / 2,
-                          y: frame.y + frame.height / 2)
+    view.center = layoutCenter(for: frame)
   }
 
   private var needsTextUpdate = true

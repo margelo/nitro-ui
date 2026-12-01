@@ -146,27 +146,45 @@ public extension View {
     }
   }
 
+  // The x/y translation offsets the view's center instead of living in the layer transform. UIViewPropertyAnimator
+  // animates transform changes additively, using the delta between the old and new matrices. When a translation and
+  // a rotation share the matrix, that delta carries a translation too, so the view swings along an arc while it
+  // rotates. Keeping the translation in the center leaves the transform with rotation and scale around the center.
+  private static var planarTranslationKey: String { "nitroUITranslation" }
+
+  private var planarTranslation: CGPoint {
+    (view.layer.value(forKey: Self.planarTranslationKey) as? NSValue)?.cgPointValue ?? .zero
+  }
+
+  /// The view's center for a layout frame, offset by its translation.
+  internal func layoutCenter(for frame: Frame) -> CGPoint {
+    let offset = planarTranslation
+    return CGPoint(x: frame.x + frame.width / 2 + offset.x,
+                   y: frame.y + frame.height / 2 + offset.y)
+  }
+
   var translation: Point3D {
-    let transform = view.layer.transform
-    let x = Double(transform.m41)
-    let y = Double(transform.m42)
-    let z = Double(transform.m43)
-    return Point3D(x: x, y: y, z: z)
+    let offset = planarTranslation
+    return Point3D(x: offset.x, y: offset.y, z: Double(view.layer.transform.m43))
   }
 
   func setTranslation(x: Double, y: Double, z: Double) throws {
     guard x.isFinite && y.isFinite && z.isFinite else {
       throw RuntimeError("Invalid translation (\(x), \(y), \(z)): expected finite numbers.")
     }
-    var transform = view.layer.transform
-    transform.m41 = CGFloat(x)
-    transform.m42 = CGFloat(y)
-    transform.m43 = CGFloat(z)
-    let isUnchanged = CATransform3DEqualToTransform(view.layer.transform, transform)
-    if isUnchanged {
-      return
+    let previous = planarTranslation
+    let next = CGPoint(x: x, y: y)
+    if previous != next {
+      view.layer.setValue(NSValue(cgPoint: next), forKey: Self.planarTranslationKey)
+      let center = view.center
+      view.center = CGPoint(x: center.x - previous.x + next.x, y: center.y - previous.y + next.y)
     }
-    view.layer.transform = transform
+    // A z translation commutes with a z rotation, so it can stay in the transform.
+    if view.layer.transform.m43 != CGFloat(z) {
+      var transform = view.layer.transform
+      transform.m43 = CGFloat(z)
+      view.layer.transform = transform
+    }
   }
 
   // Scale and rotation share the transform's upper 3x3 matrix, so they go through Core Animation's transform key
@@ -229,16 +247,16 @@ public extension View {
   func getFrame() -> Frame {
     let size = view.bounds.size
     let center = view.center
-    return Frame(x: center.x - size.width / 2,
-                 y: center.y - size.height / 2,
+    let offset = planarTranslation
+    return Frame(x: center.x - offset.x - size.width / 2,
+                 y: center.y - offset.y - size.height / 2,
                  width: size.width,
                  height: size.height)
   }
 
   func setFrame(frame: Frame) throws {
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
-    view.center = CGPoint(x: frame.x + frame.width / 2,
-                          y: frame.y + frame.height / 2)
+    view.center = layoutCenter(for: frame)
   }
 
   func afterUpdate() {}
