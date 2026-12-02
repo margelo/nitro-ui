@@ -61,7 +61,7 @@ await preloadRemote([{ nameOrAlias: 'mini' }])
 const exports = await loadRemote<{ default: ComponentType }>('mini/Greeting')
 ```
 
-`preloadRemote` loads, checks and caches a remote's bundle without running it. Import it from `nitro-ui-mf`: the one in `@module-federation/runtime` only preloads in browsers. With `force`, `registerRemotes` replaces a remote for later loads. Screens that already show the old version keep it. A remote can't have the host's name.
+`preloadRemote` loads and checks a remote's bundle without running it, and skips a remote that already runs. Import it from `nitro-ui-mf`: the one in `@module-federation/runtime` only preloads in browsers. With `force`, `registerRemotes` replaces a remote for later loads. Screens that already show the old version keep it. A remote can't have the host's name.
 
 The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/example.<platform>.js`.
 
@@ -71,7 +71,7 @@ Hosts keep each remote's latest bundle on the device, in Application Support on 
 
 Release builds load a remote from the cache while its URL stays the same, so it starts without the network and works offline. Give each version of a remote its own URL, such as `https://example.com/mini/1.4.0/mini.[platform].js`: a new URL downloads the new version and replaces the cached one. Development builds download a remote on every load, because dev servers rebuild remotes at the same URL, and use the cache only when the download fails.
 
-A host checks a cached bundle's signature on every load, like a downloaded one. When a cached bundle fails the check, such as after the host's key changes, the host downloads the remote again. When it fails to run, the host removes it, so the next load downloads the remote. `registerRemotes` with `force` also downloads the remote again, even from the same URL. `clearRemoteCache` removes cached bundles:
+A host caches a bundle once its container runs, so a bundle that fails to start never reaches the cache. It checks a cached bundle's signature on every load, like a downloaded one. When a cached bundle fails the check, such as after the host's key changes, the host downloads the remote again. When it fails to run, the host removes it, so the next load downloads the remote. `registerRemotes` with `force` also downloads the remote again, even from the same URL. `clearRemoteCache` removes cached and preloaded bundles by remote name:
 
 ```ts
 import { clearRemoteCache } from 'nitro-ui-mf'

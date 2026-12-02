@@ -11,8 +11,8 @@ export interface PreloadRemoteOptions {
 
 /**
  * Loads and checks remote bundles ahead of time without running them,
- * so a later `loadRemote` doesn't wait for the network. Release builds read a bundle that is in the cache instead
- * of downloading it, and both build types cache what they download.
+ * so a later `loadRemote` doesn't wait for the network. Release builds read a cached bundle instead of downloading it.
+ * A remote that already runs needs no preloading, so it is skipped.
  *
  * Module Federation's own `preloadRemote` only preloads in browsers.
  */
@@ -33,6 +33,11 @@ export async function preloadRemote(remotes: PreloadRemoteOptions[]): Promise<vo
 
     if (!('entry' in remote)) {
       throw new Error(`Remote ${remote.name} has no entry URL to preload.`)
+    }
+
+    // Module Federation doesn't load a running remote's bundle again, so a preloaded copy would stay in memory.
+    if (instance.moduleCache.has(remote.name)) {
+      return Promise.resolve()
     }
 
     return prepareRemote(remote.name, remote.entry)

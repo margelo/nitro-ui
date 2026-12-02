@@ -72,8 +72,8 @@ export function recordLoadedModule(remote: string, id: string): void {
 function replaceRemote(remote: Remote): void {
   const warn = console.warn
   console.warn = (...data: unknown[]) => {
-    const [message] = data
-    if (typeof message === 'string' && message.includes('is already registered')) {
+    const replacing = data.some((part) => typeof part === 'string' && part.includes('is already registered'))
+    if (replacing) {
       return
     }
 
@@ -99,8 +99,13 @@ async function reloadRemote(name: string): Promise<void> {
 
   replaceRemote(remote)
 
+  // Each module loads on its own, so one that fails, such as one the remote stopped exposing, doesn't stop the others.
   for (const id of loadedModules.get(name) ?? []) {
-    await loadRemote(id)
+    try {
+      await loadRemote(id)
+    } catch (error) {
+      console.error(`nitro-ui-mf: Reloading ${id} failed.`, error)
+    }
   }
 
   const refresh: unknown = Reflect.get(globalThis, '__reactRefresh')
@@ -112,29 +117,51 @@ async function reloadRemote(name: string): Promise<void> {
   refresh.performReactRefresh()
 }
 
+/** Waits for the dev server to answer with the remote's latest version. */
+async function latestVersion(server: string, after: number): Promise<number> {
+  const response = await fetch(`${server}${hotChangesPath}?after=${after}`)
+  if (!response.ok) {
+    throw new Error(`${server}${hotChangesPath} answered with HTTP status ${response.status}.`)
+  }
+
+  const version = readVersion(await response.json())
+  if (version === undefined) {
+    throw new Error(`${server}${hotChangesPath} answered without a version. Serve the remote with \`nitro-ui-mf start\`.`)
+  }
+
+  return version
+}
+
 async function poll(name: string, server: string, version: number): Promise<void> {
   const key = `${name} ${server}`
   let current = version
   let failed = false
 
   while (isWatched(name, server)) {
+    let latest: number
     try {
-      const response = await fetch(`${server}${hotChangesPath}?after=${current}`)
-      const latest = readVersion(await response.json())
+      latest = await latestVersion(server, current)
       failed = false
-
-      if (latest !== undefined && latest > current) {
-        current = latest
-        await reloadRemote(name)
-      }
     } catch (error) {
       // Reports the first failure only, since the dev server can be stopped for a while.
       if (!failed) {
-        console.error(`nitro-ui-mf: Reloading remote ${name} failed.`, error)
+        console.error(`nitro-ui-mf: Watching remote ${name} for changes failed.`, error)
       }
 
       failed = true
       await delay(retryDelay)
+      continue
+    }
+
+    if (latest <= current) {
+      continue
+    }
+
+    current = latest
+    try {
+      await reloadRemote(name)
+    } catch (error) {
+      console.error(`nitro-ui-mf: Reloading remote ${name} failed.`, error)
     }
   }
 

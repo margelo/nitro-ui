@@ -3,4 +3,4 @@ export { getInstance, loadRemote, registerPlugins, registerRemotes } from '@modu
 export type { ModuleFederationRuntimePlugin } from '@module-federation/runtime'
 export { importRemote } from './importRemote'
 export { preloadRemote, type PreloadRemoteOptions } from './preloadRemote'
-export { clearRemoteCache } from './remoteCache'
+export { clearRemoteCache } from './remoteBundle'

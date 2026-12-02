@@ -1,4 +1,4 @@
-import { readCachedBundle, removeCachedBundle, writeCachedBundle } from './remoteCache'
+import { readCachedBundle, removeCachedBundle, removeCachedBundles, writeCachedBundle } from './remoteCache'
 import { splitSignature, verifySignature, type SignedBundle } from './signature'
 
 /** How a host checks the code signatures of its remotes. */
@@ -12,9 +12,27 @@ export interface SigningOptions {
   verify: 'strict' | 'lax'
 }
 
-/** A remote's bundle that passed the host's checks, without its signature. */
+/** A remote's bundle that passed the host's checks. */
 export interface PreparedBundle {
+  /** The bundle without its signature, to run. */
   code: ArrayBuffer
+  /** The bundle with its signature, to cache once it runs. */
+  bytes: ArrayBuffer
+  /** Whether the bundle came from the cache. */
+  cached: boolean
+}
+
+/** A prepared bundle that a container is about to run. */
+export interface LoadingBundle {
+  bundle: PreparedBundle
+  /** The remote's generation when its load started. */
+  generation: number
+}
+
+/** A bundle that `preloadRemote` started preparing, with the URL it loads from. */
+interface PreparedRemote {
+  entry: string
+  bundle: Promise<PreparedBundle>
 }
 
 /** A remote's bundle as downloaded or cached, before the host checks it. */
@@ -29,8 +47,15 @@ const hermesBytecodeMagic = [0xc6, 0x1f, 0xbc, 0x03, 0xc1, 0x03, 0x19, 0x1f]
 // The host's signing options, which `initFederation` sets before any remote loads.
 let hostSigning: SigningOptions | undefined
 
-// Bundles that `preloadRemote` prepared and no container has run yet, by entry URL.
-const preparedBundles = new Map<string, Promise<PreparedBundle>>()
+// Bundles that `preloadRemote` prepared and no container has run yet, by remote name.
+const preparedBundles = new Map<string, PreparedRemote>()
+
+// Increases when a remote is replaced or its cache cleared, so that a load that started before then doesn't cache its bundle.
+const generations = new Map<string, number>()
+
+function generation(name: string): number {
+  return generations.get(name) ?? 0
+}
 
 /** Sets the signing options that every remote bundle is checked with. */
 export function configureSigning(signing: SigningOptions | undefined): void {
@@ -112,8 +137,8 @@ function checkSignature(bundle: SignedBundle, name: string, signing: SigningOpti
   return true
 }
 
-/** Checks a bundle against the host's signing options, and caches it once it passes. */
-async function checkBundle(name: string, entry: string, loaded: LoadedBundle): Promise<PreparedBundle> {
+/** Checks a bundle against the host's signing options. */
+function checkBundle(name: string, loaded: LoadedBundle): PreparedBundle {
   const bundle = splitSignature(loaded.bytes)
   const verified = checkSignature(bundle, name, hostSigning)
 
@@ -122,18 +147,14 @@ async function checkBundle(name: string, entry: string, loaded: LoadedBundle): P
     throw new Error(`Remote ${name} is Hermes bytecode, which only runs with a signature that the host verifies. Set "signing" in the host's nitro-ui-mf options.`)
   }
 
-  if (!loaded.cached) {
-    await writeCachedBundle(name, entry, loaded.bytes)
-  }
-
-  return { code: bundle.code }
+  return { code: bundle.code, bytes: loaded.bytes, cached: loaded.cached }
 }
 
 async function prepareBundle(name: string, entry: string): Promise<PreparedBundle> {
   const loaded = await loadBundle(name, entry)
 
   try {
-    return await checkBundle(name, entry, loaded)
+    return checkBundle(name, loaded)
   } catch (error) {
     if (!loaded.cached) {
       throw error
@@ -143,39 +164,77 @@ async function prepareBundle(name: string, entry: string): Promise<PreparedBundl
     await removeCachedBundle(name)
     const bytes = await fetchBundle(name, entry)
 
-    return checkBundle(name, entry, { bytes: bytes, cached: false })
+    return checkBundle(name, { bytes: bytes, cached: false })
   }
 }
 
 /** Loads and checks a remote's bundle once, without running it. */
 export function prepareRemote(name: string, entry: string): Promise<PreparedBundle> {
-  const existing = preparedBundles.get(entry)
-  if (existing !== undefined) {
-    return existing
+  const existing = preparedBundles.get(name)
+  if (existing !== undefined && existing.entry === entry) {
+    return existing.bundle
   }
 
-  const prepared = prepareBundle(name, entry)
-  preparedBundles.set(entry, prepared)
+  const prepared: PreparedRemote = { entry: entry, bundle: prepareBundle(name, entry) }
+  preparedBundles.set(name, prepared)
 
   // Let a later load retry a remote that failed.
-  prepared.catch(() => {
-    if (preparedBundles.get(entry) === prepared) {
-      preparedBundles.delete(entry)
+  prepared.bundle.catch(() => {
+    if (preparedBundles.get(name) === prepared) {
+      preparedBundles.delete(name)
     }
   })
 
-  return prepared
+  return prepared.bundle
 }
 
 /** Returns a remote's prepared bundle for its container to run, and forgets it, so a later load prepares the remote again. */
-export function takePreparedRemote(name: string, entry: string): Promise<PreparedBundle> {
-  const prepared = prepareRemote(name, entry)
-  preparedBundles.delete(entry)
+export async function takePreparedRemote(name: string, entry: string): Promise<LoadingBundle> {
+  // Lists the remote, so that clearing every remote's cache also stops this load from caching its bundle.
+  const started = generation(name)
+  generations.set(name, started)
 
-  return prepared
+  const bundle = prepareRemote(name, entry)
+  preparedBundles.delete(name)
+
+  return { bundle: await bundle, generation: started }
 }
 
-/** Forgets a bundle that `preloadRemote` prepared, such as when its remote is replaced. */
-export function forgetPreparedRemote(entry: string): void {
-  preparedBundles.delete(entry)
+/**
+ * Caches a bundle once its container ran, so that a bundle that fails to start never reaches the cache.
+ * A remote replaced during the load keeps its replacement's cache.
+ */
+export async function cacheRanBundle(name: string, entry: string, loading: LoadingBundle): Promise<void> {
+  if (loading.bundle.cached || generation(name) !== loading.generation) {
+    return
+  }
+
+  await writeCachedBundle(name, entry, loading.bundle.bytes)
+}
+
+/** Removes a cached bundle that failed to run, which would fail on every launch, so the next load downloads the remote again. */
+export async function removeFailedBundle(name: string, loading: LoadingBundle): Promise<void> {
+  if (loading.bundle.cached) {
+    await removeCachedBundle(name)
+  }
+}
+
+/** Forgets the bundle that the host prepared for a remote, such as when the remote is replaced. */
+export function forgetRemote(name: string): void {
+  preparedBundles.delete(name)
+  generations.set(name, generation(name) + 1)
+}
+
+/**
+ * Removes cached remote bundles from the device, and preloaded ones from memory, so the next load downloads them again.
+ * A remote that already runs keeps running.
+ * @param names The names of the remotes to remove. Removes every remote's bundle when omitted.
+ */
+export async function clearRemoteCache(names?: string[]): Promise<void> {
+  const forgotten = names ?? [...new Set([...preparedBundles.keys(), ...generations.keys()])]
+  for (const name of forgotten) {
+    forgetRemote(name)
+  }
+
+  await removeCachedBundles(names)
 }

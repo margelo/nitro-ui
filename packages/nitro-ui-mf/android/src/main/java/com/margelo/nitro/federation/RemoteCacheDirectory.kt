@@ -20,6 +20,11 @@ object RemoteCacheDirectory : NitroActivityInitializer {
   }
 
   internal fun root(): File {
-    return root ?: throw IllegalStateException("The remote cache has no directory. Call RemoteCacheDirectory.initialize(context) before starting JavaScript.")
+    val directory = root
+    if (directory == null) {
+      throw IllegalStateException("The remote cache has no directory. Call RemoteCacheDirectory.initialize(context) before starting JavaScript.")
+    }
+
+    return directory
   }
 }

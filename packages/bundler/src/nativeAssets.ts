@@ -75,7 +75,10 @@ export function nativeAssets(
       }
 
       const asset = await readNativeAsset(id, path => this.addWatchFile(path))
-      if (asset === undefined) return null
+      if (asset === undefined) {
+        return null
+      }
+
       const moduleId = `${prefix}${asset.name}`
       assets.set(moduleId, asset)
 

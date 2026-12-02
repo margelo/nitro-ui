@@ -47,11 +47,8 @@ export async function removeCachedBundle(name: string): Promise<void> {
   }
 }
 
-/**
- * Removes cached remote bundles from the device, so the next load of each remote downloads it again.
- * @param names The remotes to remove. Removes every remote's bundle when omitted.
- */
-export async function clearRemoteCache(names?: string[]): Promise<void> {
+/** Removes the cached bundles of the remotes with these names, or of every remote. */
+export async function removeCachedBundles(names: string[] | undefined): Promise<void> {
   if (names === undefined) {
     await remoteCache().clear()
     return

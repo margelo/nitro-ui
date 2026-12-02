@@ -88,7 +88,7 @@ export function importRemotes(federation: FederationOptions, importFrom: string)
         code: /\bimport\s*\(/,
         moduleType: ['js', 'jsx', 'ts', 'tsx'],
       },
-      handler(code, _id, meta) {
+      async handler(code, id, meta) {
         const lang = meta.moduleType
         if (aliases.size === 0) {
           return null
@@ -99,8 +99,7 @@ export function importRemotes(federation: FederationOptions, importFrom: string)
         }
 
         const program = this.parse(code, { lang: lang })
-        const output = new RolldownMagicString(code)
-        let replaced = false
+        const imports: { start: number; end: number; request: string }[] = []
 
         walk(program, {
           enter(node) {
@@ -109,14 +108,25 @@ export function importRemotes(federation: FederationOptions, importFrom: string)
             }
 
             const request = staticRequest(node.source)
-            if (request === undefined || !isRemoteRequest(request)) {
-              return
+            if (request !== undefined && isRemoteRequest(request)) {
+              imports.push({ start: node.start, end: node.end, request: request })
             }
-
-            output.overwrite(node.start, node.end, `__nitroMFImportRemote(${JSON.stringify(request)})`)
-            replaced = true
           },
         })
+
+        const output = new RolldownMagicString(code)
+        let replaced = false
+
+        for (const remoteImport of imports) {
+          // As with static imports, a package named like a remote's alias keeps its `import()`.
+          const resolved = await this.resolve(remoteImport.request, id, { skipSelf: true })
+          if (resolved !== null) {
+            continue
+          }
+
+          output.overwrite(remoteImport.start, remoteImport.end, `__nitroMFImportRemote(${JSON.stringify(remoteImport.request)})`)
+          replaced = true
+        }
 
         if (!replaced) {
           return null

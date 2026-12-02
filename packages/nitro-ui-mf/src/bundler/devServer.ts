@@ -1,4 +1,4 @@
-import { mkdirSync, watch } from 'node:fs'
+import { mkdirSync, rmSync, watch } from 'node:fs'
 import { dirname, join, sep } from 'node:path'
 import { hotChangesPath } from '../protocol'
 import { signBundle } from './sign'
@@ -25,12 +25,20 @@ export interface DevServerOptions {
   privateKey: string | undefined
 }
 
-// Directories whose changes don't change the remote.
-const ignoredDirectories = ['node_modules', 'dist', '.git', '.nitro']
+// Directories whose changes don't change the remote, at any depth.
+const ignoredDirectories = ['node_modules', '.git', '.nitro']
+
+// Top-level directories whose changes don't change the remote, such as build output and the native projects.
+const ignoredRootDirectories = ['dist', 'build', 'ios', 'android']
 
 function isIgnored(file: string): boolean {
-  const [first] = file.split(sep)
-  return first !== undefined && ignoredDirectories.includes(first)
+  const segments = file.split(sep)
+  const [first] = segments
+  if (first !== undefined && ignoredRootDirectories.includes(first)) {
+    return true
+  }
+
+  return segments.some((segment) => ignoredDirectories.includes(segment))
 }
 
 /** Finds the nitro-ui CLI that the remote's project installs. */
@@ -94,7 +102,8 @@ export function startDevServer(options: DevServerOptions): void {
   })
 
   async function build(platform: Platform, buildVersion: number): Promise<Buffer> {
-    const output = join(root, '.nitro', 'nitro-ui-mf', `remote.${platform}.js`)
+    // Each build writes its own file, so a build that starts after a change doesn't overwrite one that a host still reads.
+    const output = join(root, '.nitro', 'nitro-ui-mf', `remote.${platform}.${buildVersion}.js`)
     mkdirSync(dirname(output), { recursive: true })
 
     const command = [process.execPath, cli, 'bundle', '--root', root, '--platform', platform, '--output', output]
@@ -111,10 +120,13 @@ export function startDevServer(options: DevServerOptions): void {
 
     const status = await child.exited
     if (status !== 0) {
+      rmSync(output, { force: true })
       throw new Error(`The remote failed to build for ${platform}. See the dev server's output.`)
     }
 
     const bundle = Buffer.from(await Bun.file(output).arrayBuffer())
+    rmSync(output, { force: true })
+
     if (privateKey === undefined) {
       return bundle
     }
@@ -141,11 +153,23 @@ export function startDevServer(options: DevServerOptions): void {
     return started
   }
 
+  /** Waits for the next change, or until a poll should answer without one. */
+  function nextChange(): Promise<void> {
+    return new Promise((resolve) => {
+      const done = () => {
+        clearTimeout(timer)
+        waiting = waiting.filter((waiter) => waiter !== done)
+        resolve()
+      }
+
+      const timer = setTimeout(done, pollTimeout)
+      waiting.push(done)
+    })
+  }
+
   async function changes(after: number): Promise<Response> {
     if (version <= after) {
-      const timeout = new Promise<void>((resolve) => setTimeout(resolve, pollTimeout))
-      const change = new Promise<void>((resolve) => waiting.push(resolve))
-      await Promise.race([timeout, change])
+      await nextChange()
     }
 
     return Response.json({ version: version }, { headers: { 'Cache-Control': 'no-store' } })
