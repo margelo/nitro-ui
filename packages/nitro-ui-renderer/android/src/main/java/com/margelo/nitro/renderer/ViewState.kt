@@ -65,6 +65,7 @@ class ViewState(
   override val layoutNodePtr
     get() = layoutNode.pointer
 
+  private var shownSafeAreaInsets = EdgeInsets(0.0, 0.0, 0.0, 0.0)
   override val safeAreaInsets: EdgeInsets
     get() {
       val windowInsets =
@@ -74,6 +75,7 @@ class ViewState(
       val types = bars or cutouts
       val insets = windowInsets.getInsets(types)
       if (!view.isAttachedToWindow) return EdgeInsets(0.0, 0.0, 0.0, 0.0)
+      if (!view.isShown) return shownSafeAreaInsets
       val location = IntArray(2)
       view.getLocationInWindow(location)
       val root = view.rootView
@@ -84,7 +86,8 @@ class ViewState(
       val bottom = maxOf(0, y + view.height - root.height + insets.bottom)
       val right = maxOf(0, x + view.width - root.width + insets.right)
       val scale = density.toDouble()
-      return EdgeInsets(top / scale, right / scale, bottom / scale, left / scale)
+      shownSafeAreaInsets = EdgeInsets(top / scale, right / scale, bottom / scale, left / scale)
+      return shownSafeAreaInsets
     }
 
   private var backgroundColorValue: Double? = null
