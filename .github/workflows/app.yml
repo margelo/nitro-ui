@@ -18,11 +18,13 @@ env:
 
 jobs:
   changes:
-    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    runs-on: ubuntu-24.04
     outputs:
       android: ${{ steps.select.outputs.android }}
       ios: ${{ steps.select.outputs.ios }}
-      harness: ${{ steps.select.outputs.harness }}
+      harness: >-
+        ${{ steps.select.outputs.harness == 'true' && github.actor != 'dependabot[bot]' &&
+            (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -40,8 +42,8 @@ jobs:
   ios:
     name: Build iOS
     needs: changes
-    if: vars.ENABLE_IOS_BUILD == 'true' && needs.changes.outputs.ios == 'true'
-    runs-on: [self-hosted, macOS, ARM64]
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: xcode-27
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -62,10 +64,10 @@ jobs:
   android:
     name: Build Android
     outputs:
-      artifact_uri: ${{ steps.upload.outputs.uri }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
     needs: changes
     if: needs.changes.outputs.android == 'true'
-    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
       CC: clang
@@ -119,25 +121,22 @@ jobs:
           cp "$apk" "$RUNNER_TEMP/harness-apk/app.apk"
           jq '.elements[0].outputFile = ".nitro/android/apks/app.apk"' "$metadata" > "$RUNNER_TEMP/harness-apk/debug.json"
 
-      - name: Upload harness files to CI storage
+      - name: Upload harness APK and metadata
         id: upload
         if: needs.changes.outputs.harness == 'true'
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.CI_S3_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_S3_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: garage
-          AWS_ENDPOINT_URL_S3: ${{ vars.CI_S3_ENDPOINT_URL }}
-          CI_S3_BUCKET: ${{ vars.CI_S3_BUCKET }}
-        run: |
-          uri="s3://$CI_S3_BUCKET/runs/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/harness-apk/"
-          aws s3 cp "$RUNNER_TEMP/harness-apk/" "$uri" --recursive --only-show-errors
-          echo "uri=$uri" >> "$GITHUB_OUTPUT"
+        uses: actions/upload-artifact@v7
+        with:
+          name: harness-apk-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/harness-apk/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
   harness:
     name: Android functional tests (ADC)
     needs: [changes, android]
     if: needs.changes.outputs.harness == 'true'
-    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -151,14 +150,11 @@ jobs:
       - name: Install harness dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      - name: Download harness files from CI storage
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.CI_S3_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_S3_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: garage
-          AWS_ENDPOINT_URL_S3: ${{ vars.CI_S3_ENDPOINT_URL }}
-          ARTIFACT_URI: ${{ needs.android.outputs.artifact_uri }}
-        run: aws s3 cp "$ARTIFACT_URI" apps/example/.nitro/android/apks/ --recursive --only-show-errors
+      - name: Download harness APK and metadata
+        uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.android.outputs.artifact_id }}
+          path: apps/example/.nitro/android/apks/
 
       - name: Install Android Debug Bridge
         run: |

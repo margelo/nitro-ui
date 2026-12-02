@@ -48,9 +48,7 @@ Release builds compile React and the renderer to native code with Static Hermes.
 
 ## Sharing files between CI jobs
 
-The Hetzner x64 runners share builds, logs and other files through a private S3-compatible bucket on the Coolify management server. Both runners have the AWS CLI. Use the repository variables `CI_S3_ENDPOINT_URL` and `CI_S3_BUCKET`, the region `garage`, and the secrets `CI_S3_ACCESS_KEY_ID` and `CI_S3_SECRET_ACCESS_KEY`. The endpoint is local to each runner and reaches the storage server over SSH.
-
-Put short-lived files under `runs/<run-id>/<run-attempt>/<artifact-name>/`. Objects under `runs/` expire after a day. Pass the upload URI to downstream jobs as a job output, so a retried consumer reads from the producer run that succeeded. The [example app workflow](.github/workflows/app.yml) does this.
+When a change needs Android functional tests, the example app workflow uploads the debug APK and its metadata as a GitHub Actions artifact for one day. The ADC job downloads it by ID, so retrying the tests uses the APK from the successful build. Fork pull requests and Dependabot runs skip ADC because it requires the `ADC_API_KEY` secret.
 
 ## Releases
 
@@ -62,7 +60,7 @@ If an SDK change means existing apps have to edit their native projects, bump th
 
 The host compilers ship as `nitro-hermes-linux-x64` and `nitro-hermes-darwin-arm64`. Their versions come from the Hermes submodule commit and the compiler build recipe. The SDK lists both as optional dependencies, so the package manager installs the one for the build machine.
 
-When a Hermes update lands on `main`, the Linux Hermes compilers workflow builds the Linux package on the CX23 and submits it with `npm stage publish`. The stage-only `HERMES_LINUX_NPM_TOKEN` only works from the runner's IPv4 address, so give a runner the `hermes-npm-stage` label only once its outbound IPv4 is on that token's allowlist. Android builds use their own runner label. Retries skip versions that are already staged or published. A maintainer then checks the exact version in npm's Staged Packages tab and approves it with 2FA ([npm staged publishing](https://docs.npmjs.com/staged-publishing/)).
+Pull requests test the Linux Hermes compilers on GitHub-hosted Ubuntu. When a Hermes update lands on `main`, the workflow builds the Linux package on the CX23 and submits it with `npm stage publish`. The stage-only `HERMES_LINUX_NPM_TOKEN` only works from the runner's IPv4 address, so give a Linux x64 runner the `hermes-npm-stage` label only once its outbound IPv4 is on that token's allowlist. Retries skip versions that are already staged or published. A maintainer then checks the exact version in npm's Staged Packages tab and approves it with 2FA ([npm staged publishing](https://docs.npmjs.com/staged-publishing/)).
 
 On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux version is publicly installable, publishes the matching Mac package if needed, and then publishes the SDK. Ordinary SDK releases reuse the existing compiler versions.
 
