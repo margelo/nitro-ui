@@ -332,17 +332,13 @@ private constructor(
   private fun updateBackEnabled(cards: List<HybridNavigationScreen>) {
     val screen = cards.lastOrNull()
     val resumed = boundFragment?.lifecycle?.currentState == Lifecycle.State.RESUMED
-    val enabled = resumed && (cards.size > 1 || screen?.onAndroidBackPress != null)
     val gesture = backGesture
-    val finishingRootPop =
+    val finishingRootPopWithoutHandler =
       gesture?.phase == BackGesturePhase.COMMITTING &&
         cards.size == 2 && gesture.incoming === cards.first() && cards.first().onAndroidBackPress == null
-    if (enabled && finishingRootPop) {
-      // Let the dispatcher pick the next handler at gesture start, even while this pop is finishing.
-      back.isEnabled = false
-      if (backDispatcher()?.hasEnabledCallbacks() == true) return
-    }
-    back.isEnabled = enabled
+    // Let the next gesture start with another handler or Android itself while the confirmed pop finishes.
+    back.isEnabled = resumed && !finishingRootPopWithoutHandler &&
+      (cards.size > 1 || screen?.onAndroidBackPress != null)
     if (gesture?.phase == BackGesturePhase.TRACKING && screen?.onAndroidBackPress != null) {
       gesture.preview?.restore()
       gesture.preview = null
