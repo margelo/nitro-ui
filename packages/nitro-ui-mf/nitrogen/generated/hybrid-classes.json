@@ -14,6 +14,20 @@
         },
         "language": "swift"
       }
+    },
+    "RemoteCache": {
+      "android": {
+        "implementation": {
+          "className": "HybridRemoteCache"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRemoteCache"
+        },
+        "language": "swift"
+      }
     }
   }
 }

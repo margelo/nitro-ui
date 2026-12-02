@@ -1,5 +1,5 @@
 import { getInstance } from '@module-federation/runtime'
-import { downloadRemote } from './runtimePlugin'
+import { prepareRemote } from './remoteBundle'
 
 /** A remote to preload, as in Module Federation's `preloadRemote`. */
 export interface PreloadRemoteOptions {
@@ -10,8 +10,9 @@ export interface PreloadRemoteOptions {
 }
 
 /**
- * Downloads remote bundles ahead of time without running them,
- * so a later `loadRemote` doesn't wait for the network.
+ * Loads and checks remote bundles ahead of time without running them,
+ * so a later `loadRemote` doesn't wait for the network. Release builds read a bundle that is in the cache instead
+ * of downloading it, and both build types cache what they download.
  *
  * Module Federation's own `preloadRemote` only preloads in browsers.
  */
@@ -29,11 +30,12 @@ export async function preloadRemote(remotes: PreloadRemoteOptions[]): Promise<vo
     if (remote === undefined) {
       throw new Error(`No remote named ${options.nameOrAlias} is registered.`)
     }
+
     if (!('entry' in remote)) {
       throw new Error(`Remote ${remote.name} has no entry URL to preload.`)
     }
 
-    return downloadRemote(remote.name, remote.entry)
+    return prepareRemote(remote.name, remote.entry)
   })
 
   await Promise.all(downloads)

@@ -8,11 +8,14 @@
 #include <NitroFederation/private/NitroFederationOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroFederation/private/JHybridBundleSignatureSpec.hpp>
+#include <NitroFederation/private/JHybridRemoteCacheSpec.hpp>
 
 namespace margelo::nitro::federation {
   void registerAllNatives() {
     margelo::nitro::federation::JHybridBundleSignatureSpec::CxxPart::registerNatives();
+    margelo::nitro::federation::JHybridRemoteCacheSpec::CxxPart::registerNatives();
 
     HybridClassRegistry::registerHybridClass("federation.BundleSignature", JHybridBundleSignatureSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("federation.RemoteCache", JHybridRemoteCacheSpec::Class::get());
   }
 }

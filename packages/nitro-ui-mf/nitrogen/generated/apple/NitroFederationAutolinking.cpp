@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <NitroFederation/private/HybridBundleSignatureSpecSwift.hpp>
+#include <NitroFederation/private/HybridRemoteCacheSpecSwift.hpp>
 
 namespace margelo::nitro::federation {
   void registerHybridClasses() {
@@ -16,5 +17,6 @@ namespace margelo::nitro::federation {
     using namespace margelo::nitro::federation;
 
     HybridClassRegistry::registerHybridClass("federation.BundleSignature", HybridBundleSignatureSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("federation.RemoteCache", HybridRemoteCacheSpecSwift::Class::get());
   }
 } // namespace margelo::nitro::federation

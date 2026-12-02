@@ -2,6 +2,11 @@
   "name": "nitro-ui-mf",
   "version": "0.3.0",
   "description": "Module Federation for NitroUI: load separately built bundles that share the host app's React and renderer.",
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.federation.RemoteCacheDirectory"
+    }
+  },
   "dependencies": {
     "@module-federation/runtime": "2.9.5",
     "@module-federation/runtime-core": "2.9.5",

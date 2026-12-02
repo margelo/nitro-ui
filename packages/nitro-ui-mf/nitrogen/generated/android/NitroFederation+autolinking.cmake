@@ -14,6 +14,7 @@ target_include_directories(NitroFederation PRIVATE
 target_sources(NitroFederation PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroFederationOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridBundleSignatureSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridRemoteCacheSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroFederationCxxModule.cpp"
 )
 

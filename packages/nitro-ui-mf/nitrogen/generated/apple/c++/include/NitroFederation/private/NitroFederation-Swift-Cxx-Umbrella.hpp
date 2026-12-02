@@ -6,7 +6,14 @@
 ///
 
 #pragma once
-
+// TODO: Remove once react-nitro's minimum Xcode includes https://github.com/swiftlang/swift/pull/93293.
+// Works around https://github.com/swiftlang/swift/issues/93289: NitroFederation-Swift.h calls hidden
+// Swift metadata accessors, so call the exported functions in NitroFederation+ForeignTypeMetadata.swift
+// instead. Must precede every -Swift.h include.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
+#pragma redefine_extname $sSo7margeloO5nitroO11ArrayBufferVMa _nitro_NitroFederation_metadata_ArrayBuffer
+#pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
 // Include Swift defined types. They define swift::Optional and swift::Array,
 // which the C++ helpers below only forward-declare for Swift's importer.
@@ -32,3 +39,7 @@
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/Result.hpp>
+#include <NitroFederation/private/HybridRemoteCacheSpec_cxx-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroFederation/private/SwiftContainer_swift__Optional_ArrayBuffer_-Swift.hpp>
+#include <NitroModules/Promise.hpp>

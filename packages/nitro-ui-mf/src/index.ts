@@ -2,3 +2,4 @@
 export { getInstance, loadRemote, registerPlugins, registerRemotes } from '@module-federation/runtime'
 export type { ModuleFederationRuntimePlugin } from '@module-federation/runtime'
 export { preloadRemote, type PreloadRemoteOptions } from './preloadRemote'
+export { clearRemoteCache } from './remoteCache'

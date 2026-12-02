@@ -12,10 +12,20 @@ namespace NitroFederation { class HybridBundleSignatureSpec_cxx; }
 namespace swift { class String; }
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroModules/Result.hpp>
+// Forward declaration of `HybridRemoteCacheSpec_cxx` to properly resolve imports.
+namespace NitroFederation { class HybridRemoteCacheSpec_cxx; }
+// Forward declaration of `SwiftContainer_swift__Optional_ArrayBuffer_` to properly resolve imports.
+namespace NitroFederation { class SwiftContainer_swift__Optional_ArrayBuffer_; }
+#include <NitroModules/Promise.hpp>
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridBundleSignatureSpecSwift` to properly resolve imports.
 namespace margelo::nitro::federation { class HybridBundleSignatureSpecSwift; }
 #include <NitroModules/NitroDefines.hpp>
+// Forward declaration of `HybridRemoteCacheSpecSwift` to properly resolve imports.
+namespace margelo::nitro::federation { class HybridRemoteCacheSpecSwift; }
 
 namespace margelo::nitro::federation::swift_bridge {
   using std__shared_ptr_margelo__nitro__federation__HybridBundleSignatureSpec_ = std::shared_ptr<margelo::nitro::federation::HybridBundleSignatureSpecSwift>;
@@ -30,4 +40,18 @@ namespace margelo::nitro::federation::swift_bridge {
   using Result_void = Result<void, margelo::nitro::federation::swift_bridge::ResultTag>;
   using Result_bool = Result<bool, margelo::nitro::federation::swift_bridge::ResultTag>;
   using Result_void_ = Result<void*, margelo::nitro::federation::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_ = std::shared_ptr<margelo::nitro::federation::HybridRemoteCacheSpecSwift>;
+  using std__weak_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_ = std::weak_ptr<margelo::nitro::federation::HybridRemoteCacheSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_ weakify_std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_(const std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_ create_std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_ = Promise<::NitroFederation::SwiftContainer_swift__Optional_ArrayBuffer_>;
+  Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_ create_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_();
+  void reject_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, const void* NON_NULL value);
+  void listen_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_void = Promise<void>;
 } // namespace margelo::nitro::federation::swift_bridge

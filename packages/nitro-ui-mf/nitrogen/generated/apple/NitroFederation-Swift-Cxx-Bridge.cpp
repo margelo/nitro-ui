@@ -6,6 +6,12 @@
 ///
 #include <NitroFederation/private/NitroFederation-Swift-Cxx-Umbrella.hpp>
 #include <NitroFederation/private/HybridBundleSignatureSpecSwift.hpp>
+#include <NitroFederation/private/HybridRemoteCacheSpecSwift.hpp>
+
+#include <NitroModules/ArrayBuffer.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroFederation/private/SwiftContainer_swift__Optional_ArrayBuffer_-Swift.hpp>
+#include <NitroModules/Promise.hpp>
 
 namespace margelo::nitro::federation::swift_bridge {
   std__shared_ptr_margelo__nitro__federation__HybridBundleSignatureSpec_ create_std__shared_ptr_margelo__nitro__federation__HybridBundleSignatureSpec_(void* NON_NULL pointer) {
@@ -16,5 +22,33 @@ namespace margelo::nitro::federation::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::federation::HybridBundleSignatureSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridBundleSignatureSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_ create_std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::federation::HybridRemoteCacheSpecSwift>(::NitroFederation::HybridRemoteCacheSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__federation__HybridRemoteCacheSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::federation::HybridRemoteCacheSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridRemoteCacheSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_ create_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_() { return Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_::pending(); }
+
+  void reject_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroFederation::SwiftContainer_swift__Optional_ArrayBuffer_>(value));
+  }
+
+  void listen_Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_(const Promise___NitroFederation__SwiftContainer_swift__Optional_ArrayBuffer_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroFederation::SwiftContainer_swift__Optional_ArrayBuffer_& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
   }
 } // namespace margelo::nitro::federation::swift_bridge

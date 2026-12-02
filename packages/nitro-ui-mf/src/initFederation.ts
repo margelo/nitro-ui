@@ -1,5 +1,6 @@
 import { init } from '@module-federation/runtime'
-import { nitroUIRuntimePlugin, type SigningOptions } from './runtimePlugin'
+import { configureSigning, type SigningOptions } from './remoteBundle'
+import { nitroUIRuntimePlugin } from './runtimePlugin'
 
 /** A remote that the host's app.json lists. The runtime plugin replaces `[platform]` in its entry. */
 interface ConfiguredRemote {
@@ -26,6 +27,8 @@ interface FederationSetup {
 
 /** Called by the module that the nitro-ui-mf plugin adds to the start of the host app's entry. */
 export function initFederation(setup: FederationSetup): void {
+  configureSigning(setup.signing)
+
   // Remotes can't bring their own copies, so the host's copy is the only one.
   const sharedEntries = Object.entries(setup.shared).map(([packageName, provided]) => {
     const share = {
@@ -40,6 +43,6 @@ export function initFederation(setup: FederationSetup): void {
     name: setup.name,
     remotes: setup.remotes,
     shared: Object.fromEntries(sharedEntries),
-    plugins: [nitroUIRuntimePlugin({ platform: setup.platform, signing: setup.signing })],
+    plugins: [nitroUIRuntimePlugin({ platform: setup.platform })],
   })
 }
