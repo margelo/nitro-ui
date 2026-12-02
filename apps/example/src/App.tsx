@@ -32,6 +32,7 @@ import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
+import { ScrollViewScreen } from './ScrollViewScreen';
 import homeIcon from './assets/icons/home.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
 import textIcon from './assets/icons/text.svg';
@@ -42,6 +43,8 @@ type Routes = {
   TextInput: undefined
   Typography: undefined
   List: undefined
+  ScrollView: undefined
+  ScrollViewSheet: undefined
   LinearGradient: undefined
   Colors: undefined
   Appearance: undefined
@@ -174,6 +177,8 @@ function HomeScreen() {
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
+          <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
+          <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
@@ -228,6 +233,17 @@ function ExamplesTab() {
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />
+          <Stack.Screen name="ScrollView" component={ScrollViewScreen} options={{ title: 'Scroll view' }} />
+          <Stack.Screen
+            name="ScrollViewSheet"
+            component={ScrollViewScreen}
+            options={{
+              title: 'Scroll view in a sheet',
+              presentation: 'modal',
+              sheetAllowedDetents: [0.5, 1],
+              sheetGrabberVisible: true,
+            }}
+          />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
