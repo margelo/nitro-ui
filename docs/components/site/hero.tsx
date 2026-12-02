@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
+import { siteName } from './site-config'
 import hover from './button-hover.module.css'
 import { type HeroVideo, TintedVideo } from './tinted-video'
 import styles from './site.module.css'
@@ -8,7 +9,7 @@ import styles from './site.module.css'
 export const createCommand = 'bunx create-nitro-ui@latest MyApp'
 
 export const headline = 'The native React we always wanted.'
-export const lede = 'Real UIKit and Android views, with Swift and Kotlin one call away.'
+export const lede = `${siteName} builds native apps with React and TypeScript.`
 
 /**
  * How a hero sits on its photo: `fade` keeps the photo low and fades it into
