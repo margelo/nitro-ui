@@ -1,0 +1,21 @@
+{
+  "name": "nitro-ui-example-remote",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "nitro-ui-mf start --port 8082",
+    "start:release": "nitro-ui-mf start --port 8082 --release",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.0",
+    "nitro-ui-mf": "workspace:*",
+    "nitro-ui-renderer": "workspace:*",
+    "nitro-ui-runtime": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "nitro-ui-bundler": "workspace:*",
+    "nitro-ui-cli": "workspace:*"
+  }
+}

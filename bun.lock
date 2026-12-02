@@ -33,6 +33,20 @@
         "nitro-ui-layout-yoga": "workspace:*",
       },
     },
+    "apps/example-remote": {
+      "name": "nitro-ui-example-remote",
+      "dependencies": {
+        "nitro-ui-mf": "workspace:*",
+        "nitro-ui-renderer": "workspace:*",
+        "nitro-ui-runtime": "workspace:*",
+        "react": "^19.3.0",
+      },
+      "devDependencies": {
+        "@types/react": "^19.3.0",
+        "nitro-ui-bundler": "workspace:*",
+        "nitro-ui-cli": "workspace:*",
+      },
+    },
     "packages/bundler": {
       "name": "nitro-ui-bundler",
       "version": "0.3.0",
@@ -622,6 +636,8 @@
     "nitro-ui-dev": ["nitro-ui-dev@workspace:packages/nitro-ui-dev"],
 
     "nitro-ui-example": ["nitro-ui-example@workspace:apps/example"],
+
+    "nitro-ui-example-remote": ["nitro-ui-example-remote@workspace:apps/example-remote"],
 
     "nitro-ui-glass": ["nitro-ui-glass@workspace:packages/nitro-ui-glass"],
 

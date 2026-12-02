@@ -1,0 +1,11 @@
+{
+  "name": "NitroUIExampleRemote",
+  "bundler": {
+    "plugins": [
+      ["nitro-ui-mf/plugin", {
+        "name": "example",
+        "exposes": { "./Greeting": "./src/Greeting.tsx" }
+      }]
+    ]
+  }
+}

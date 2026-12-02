@@ -63,7 +63,7 @@ const exports = await loadRemote<{ default: ComponentType }>('mini/Greeting')
 
 `preloadRemote` loads and checks a remote's bundle without running it, and skips a remote that already runs. Import it from `nitro-ui-mf`: the one in `@module-federation/runtime` only preloads in browsers. With `force`, `registerRemotes` replaces a remote for later loads. Screens that already show the old version keep it. A remote can't have the host's name.
 
-The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/<platform>/mf-manifest.json`.
+The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/<platform>/mf-manifest.json`. `apps/example-remote` is that remote: serve it with `bun run --cwd apps/example-remote start`.
 
 ### Runtime plugins
 
