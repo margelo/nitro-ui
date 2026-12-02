@@ -8,6 +8,16 @@ declare global {
   /** Set by the bundler for development and release builds. */
   const __DEV__: boolean
 
+  /**
+   * Runs JavaScript source or Hermes bytecode in this runtime, such as a downloaded Module Federation remote,
+   * and returns the script's completion value. Throws when the bytecode was compiled for another Hermes version.
+   *
+   * Hermes doesn't check bytecode for safety, so only pass bytes from a source the app trusts, such as a bundle
+   * whose signature it verified.
+   * @param sourceURL Names the bundle in stack traces.
+   */
+  function __nitroUIEvaluateBundle(bytes: ArrayBuffer, sourceURL: string): unknown
+
   /** Monotonic timing installed by `nitro-ui-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 

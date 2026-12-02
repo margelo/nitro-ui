@@ -5,6 +5,7 @@
 //  Created by Marc Rousavy on 17.09.26.
 //
 
+#include "BundleEvaluation.hpp"
 #include "MappedFileBuffer.hpp"
 #include "NitroUIDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
@@ -52,6 +53,7 @@ JSRuntime::JSRuntime()
     _dispatcher->withJSEntry(*_runtime, [&] {
       nitro::layout::installHermesBindings(*_runtime);
       nitro::install(*_runtime, _dispatcher);
+      installBundleEvaluation(*_runtime);
     });
 
     // Register the shared HybridClass descriptors once for all runtimes.

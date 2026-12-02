@@ -1,5 +1,6 @@
 #include "AndroidRuntime.hpp"
 #include "AssetBuffer.hpp"
+#include "BundleEvaluation.hpp"
 #include "MappedFileBuffer.hpp"
 #include <NitroModules/InstallNitro.hpp>
 #include <NitroUILayout/InstallHermesBindings.hpp>
@@ -27,6 +28,7 @@ AndroidRuntime::AndroidRuntime() {
     _dispatcher->withJSEntry(*_runtime, [&] {
       layout::installHermesBindings(*_runtime);
       install(*_runtime, _dispatcher);
+      installBundleEvaluation(*_runtime);
       networking::WebSocketRuntime::install(_dispatcher);
 #ifdef NITRO_UI_STATIC_FRAMEWORK
       _runtime->evaluateSHUnit(sh_export_nitro_framework);

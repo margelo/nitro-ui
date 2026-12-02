@@ -9,6 +9,7 @@
     "zod": "4.6.7"
   },
   "peerDependencies": {
+    "nitro-ui-runtime": "workspace:*",
     "rolldown": "1.3.4"
   },
   "devDependencies": {

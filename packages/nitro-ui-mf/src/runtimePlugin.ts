@@ -4,16 +4,19 @@ import { containerGlobal, containerProtocol, type ContainerInfo } from './protoc
 
 type NitroContainer = types.RemoteEntryExports & { nitro: ContainerInfo }
 
+// The first bytes of a Hermes bytecode file.
+const hermesBytecodeMagic = [0xc6, 0x1f, 0xbc, 0x03, 0xc1, 0x03, 0x19, 0x1f]
+
 // Bundles that `preloadRemote` downloaded and no container has run yet, by entry URL.
-const downloads = new Map<string, Promise<string>>()
+const downloads = new Map<string, Promise<ArrayBuffer>>()
 
 function buildName(development: boolean) {
   return development ? 'development' : 'production'
 }
 
-async function fetchBundle(name: string, entry: string): Promise<string> {
+async function fetchBundle(name: string, entry: string): Promise<ArrayBuffer> {
   if (!__DEV__) {
-    throw new Error('nitro-ui-mf only loads remotes in development builds. Release builds need signed bundles from a native cache, which it does not have yet.')
+    throw new Error('nitro-ui-mf only loads remotes in development builds. Release builds need signed bundles, which it does not verify yet.')
   }
 
   const response = await fetch(entry)
@@ -21,11 +24,11 @@ async function fetchBundle(name: string, entry: string): Promise<string> {
     throw new Error(`Loading remote ${name} from ${entry} failed with HTTP status ${response.status}.`)
   }
 
-  return response.text()
+  return response.arrayBuffer()
 }
 
 /** Downloads a remote's bundle once, without running it. */
-export function downloadRemote(name: string, entry: string): Promise<string> {
+export function downloadRemote(name: string, entry: string): Promise<ArrayBuffer> {
   const existing = downloads.get(entry)
   if (existing !== undefined) {
     return existing
@@ -42,6 +45,15 @@ export function downloadRemote(name: string, entry: string): Promise<string> {
   })
 
   return download
+}
+
+function isHermesBytecode(code: ArrayBuffer): boolean {
+  if (code.byteLength < hermesBytecodeMagic.length) {
+    return false
+  }
+
+  const start = new Uint8Array(code, 0, hermesBytecodeMagic.length)
+  return hermesBytecodeMagic.every((byte, index) => start[index] === byte)
 }
 
 function isNitroContainer(value: unknown): value is NitroContainer {
@@ -115,14 +127,24 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
 
     async loadEntry({ remoteInfo }) {
       const { name, entry, entryGlobalName } = remoteInfo
+
+      // A development host whose app was built with an older nitro-ui-runtime lacks the global.
+      if (typeof __nitroUIEvaluateBundle !== 'function') {
+        throw new Error(`Loading remote ${name} needs the nitro-ui-runtime version of this nitro-ui-mf. Rebuild the app.`)
+      }
+
       const code = await downloadRemote(name, entry)
       downloads.delete(entry)
+
+      // Hermes doesn't check bytecode for safety, so it may only run bytecode whose signature the host verified.
+      if (isHermesBytecode(code)) {
+        throw new Error(`Remote ${name} is Hermes bytecode, which nitro-ui-mf only runs once it can verify signatures. Build the remote without --release.`)
+      }
 
       // A container from an earlier version of the remote must not pass for this one.
       Reflect.deleteProperty(globalThis, entryGlobalName)
 
-      // An indirect eval runs the bundle in the global scope, as the dev client does with hot updates.
-      globalThis.eval(`${code}\n//# sourceURL=${entry}\n`)
+      __nitroUIEvaluateBundle(code, entry)
 
       const container: unknown = Reflect.get(globalThis, entryGlobalName)
       if (!isNitroContainer(container)) {
