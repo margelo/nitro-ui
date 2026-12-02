@@ -77,7 +77,7 @@ For non-trivial modules, split specs and shared types into focused files instead
 File boundary rules:
 - Each primary HybridObject gets its own `.nitro.ts` file.
 - Keep an inheritance family in one `.nitro.ts` file only when the file is named after the base HybridObject and child HybridObjects add few or no members.
-- Put named codegen types in their own `.ts` files: string-literal unions/enums, structs/interfaces, option objects, event objects, callback option structs, and helper types. Nitro needs names for generated native structs and enum-like values.
+- Put named codegen types in their own `.ts` files: enums, structs/interfaces, option objects, event objects, callback option structs, and helper types. Nitro needs names for generated native structs and enum-like values.
 - Inline simple function callbacks in method signatures. Do not create one-off aliases such as `ItemsChangedListener` or `ScannerErrorListener` unless the function type is reused as a public concept across multiple APIs.
 - Import helper types into `.nitro.ts` specs instead of defining them inline.
 - Re-export public spec types and helper types from `src/index.ts`.
@@ -202,12 +202,12 @@ const math = new Math()
 - Model cross-platform options as requirements or best-effort preferences. Required behavior may throw when unsupported; optional preferences should degrade when the feature can still perform its core job. Surface support through capabilities or resolved configuration instead of forcing app code into `Platform.OS` branches.
 - For Nitro methods, minimize optional fields in structs that cross the native boundary. The `.nitro.ts` method should normally be the public imperative API shape and should not depend on a JS wrapper to pre-parse values, convert enum/string shapes, fill hidden defaults, or call a different internal method. Use `T | undefined` only when native code must distinguish absence from a concrete value.
 - Add JS/TS wrappers only for intentionally higher-level APIs such as hooks, React components, UI composition helpers, or when the Nitro HybridObject is an internal implementation detail that does not fit the user-facing mental model. Otherwise export and document the HybridObject 1:1.
-- Model "all" or "default" as an explicit value when native code should receive a concrete instruction. For example, use `targetFormats: 'all' | BarcodeFormat[]` or a `TargetBarcodeFormat = BarcodeFormat | 'all'` helper type instead of making `barcodeFormats?: BarcodeFormat[]` mean "all".
+- Model "all" or "default" as an explicit value when native code should receive a concrete instruction. For example, expose a `BarcodeFormat.All` enum member when callers can explicitly request every format.
 - In Nitro option structs, name boolean fields by whether they request behavior or report state. Use `enable*`, `allow*`, or domain-specific verbs for user-provided controls and preferences, such as `enableGuidance?: boolean` or `preferHighAccuracy?: boolean`. In NitroUI public APIs, reserve `use*` names for hooks unless a non-hook domain term clearly requires it. Reserve `is*Enabled`, `is*Available`, `has*`, and `supports*` for observed state, capabilities, or resolved config, such as `isGuidanceEnabled: boolean`.
 - Do not model boolean preferences as optional two-case unions such as `'enabled' | 'disabled'`. If `undefined` means "use the default", use an optional boolean and document the default.
 - Decide whether results are Nitro structs or HybridObjects. Use structs for small immutable values with cheap scalar fields. Use HybridObjects for native-owned state, lazy expensive fields, byte payloads, methods, or results likely to grow behavior later.
 - Use semantic data types. A decoded barcode/text payload is normally `string`; raw bytes, media, opaque payloads, or large binary data should be `ArrayBuffer` or a HybridObject exposing byte methods.
-- Add JSDoc to every exported spec interface, type alias, string-literal union, options struct, event struct, HybridObject, and public property. Type-level comments must describe domain meaning and link to a real related type or member with `{@linkcode ...}` or `@see`, for example `Represents the format of a {@linkcode Barcode}.` and `@see {@linkcode Barcode.format}`. Do not invent link targets.
+- Add JSDoc to every exported spec interface, type alias, enum, options struct, event struct, HybridObject, and public property. Type-level comments must describe domain meaning and link to a real related type or member with `{@linkcode ...}` or `@see`, for example `Represents the format of a {@linkcode Barcode}.` and `@see {@linkcode Barcode.format}`. Do not invent link targets.
 - JSDoc `{@linkcode ...}` and `@see` targets must resolve in the file where they are written. Import type-only symbols used only by docs when needed, and verify there are no editor/doc-tooling squiggles. Do not rely on `tsc` alone to catch broken documentation links.
 - Do not create exported callback aliases only to attach JSDoc. For listener methods, inline the callback type and document the listener method or parameter.
 - Repeated event methods should be additive: `addOnCodeScannedListener(callback): ListenerSubscription`, not a single shared `setOnCodeScanned(...)` slot. Each subscription owns its cleanup and can coexist with other subscribers.
@@ -222,7 +222,11 @@ const math = new Math()
 
 ```typescript
 // src/types/FlashMode.ts
-export type FlashMode = 'on' | 'off' | 'auto'
+export enum FlashMode {
+  On,
+  Off,
+  Auto,
+}
 ```
 
 ```typescript
@@ -261,17 +265,19 @@ export declare class Camera extends HybridObject {
 }
 ```
 
-String-literal unions need a named type, such as `FlashMode`. Nitrogen rejects inline unions like `mode: 'on' | 'off' | 'auto'` with "Inline union types … are not supported by Nitrogen!".
+If an existing API requires string literals, give the union a name. Nitrogen rejects inline unions like `mode: 'on' | 'off' | 'auto'` with "Inline union types … are not supported by Nitrogen!".
 
-Then export it from `src/index.ts` and create it in app code:
+Export both runtime values from `src/index.ts` so callers can pass `FlashMode.Auto` directly.
 
 ```typescript
 // src/index.ts
 export { Camera } from './Camera.nitro'
+export { FlashMode } from './types/FlashMode'
 ```
 
 ```typescript
 const camera = new Camera()
+camera.setFlashMode(FlashMode.Auto)
 ```
 
 ### Factory-root pattern for stateful objects
@@ -345,7 +351,11 @@ export declare class ScannedData extends HybridObject {
 Use inheritance for result families that carry native identity, lazy fields, common methods, or native resource ownership:
 
 ```typescript
-export type ScannedDataType = 'text' | 'barcode' | 'face'
+export enum ScannedDataType {
+  Text,
+  Barcode,
+  Face,
+}
 
 @iOS({ language: 'swift', allowMultipleImplementations: true, allowInheritance: true })
 @Android({ language: 'kotlin', allowMultipleImplementations: true, allowInheritance: true })
@@ -384,7 +394,11 @@ import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { Bounds } from '../common-types/Bounds'
 import type { BarcodeFormat } from '../barcodes/BarcodeFormat'
 
-export type ScannedItemType = 'barcode' | 'qr-code' | 'face'
+export enum ScannedItemType {
+  Barcode,
+  QRCode,
+  Face,
+}
 
 @iOS({ language: 'swift', allowMultipleImplementations: true, allowInheritance: true })
 @Android({ language: 'kotlin', allowMultipleImplementations: true, allowInheritance: true })
@@ -461,7 +475,7 @@ export declare class MediaOutput extends HybridObject {
 }
 ```
 
-`MediaType` is `export type MediaType = 'video' | 'audio'` in its own file, like `FlashMode` above.
+Define `export enum MediaType { Video, Audio }` in its own file, like `FlashMode` above.
 
 Then define a public native protocol/interface that exposes native-only handles and behavior:
 
