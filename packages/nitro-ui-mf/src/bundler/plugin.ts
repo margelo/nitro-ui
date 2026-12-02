@@ -6,7 +6,7 @@ import { federationOptionsSchema } from './shared'
 /**
  * Module Federation for NitroUI, configured like Re.Pack's `ModuleFederationPluginV2`.
  *
- * With `exposes`, the build becomes a remote container.
+ * With `exposes`, the build becomes a remote container, which can load its own `remotes` too.
  * Otherwise the app is a host that shares its packages with remotes.
  *
  * @example
@@ -19,11 +19,6 @@ import { federationOptionsSchema } from './shared'
 const plugin: BundlerPluginFactory = (context, options) => {
   const federation = federationOptionsSchema.parse(options)
   const exposes = Object.keys(federation.exposes).length > 0
-  const remotes = Object.keys(federation.remotes).length > 0
-
-  if (exposes && remotes) {
-    throw new Error('nitro-ui-mf does not support remotes that load other remotes yet. Set either "exposes" or "remotes".')
-  }
 
   if (exposes && federation.signing !== undefined) {
     throw new Error('"signing" is a host option. Sign a remote after building it, with `nitro-ui-mf sign`.')

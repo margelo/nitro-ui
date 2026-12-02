@@ -9,7 +9,6 @@ Current limits:
 - Remotes have no hot reload. Rebuild the remote and reload the host.
 - Remotes can't add native code. They can use the native modules the host ships.
 - Remotes can't include SVG images.
-- A remote can't load other remotes yet.
 
 ## Host
 
@@ -30,7 +29,7 @@ Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui
 
 `[platform]` in a remote's URL becomes `ios` or `android`, for remotes from `app.json` and from `registerRemotes`. `remotes` is optional when the app registers remotes at runtime. On a simulator, `http://localhost` reaches your computer. An Android emulator needs `adb reverse tcp:<port> tcp:<port>` for that.
 
-The host always shares `nitro-ui-renderer`, `nitro-ui-renderer/hybrids`, `nitro-ui-core`, `react`, `react/jsx-runtime`, `react/jsx-dev-runtime` and `react/compiler-runtime`. List any other package that remotes use and that keeps state, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use.
+The host always shares `nitro-ui-renderer`, `nitro-ui-renderer/hybrids`, `nitro-ui-core`, `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react/compiler-runtime` and `nitro-ui-mf`. List any other package that remotes use and that keeps state, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use.
 
 Import a remote listed in `app.json` with `import()`, for example with `React.lazy`. A static `import` of a remote module is a build error, because remote modules load asynchronously.
 
@@ -129,3 +128,17 @@ nitro-ui-mf sign dist/mini.ios.js --private-key private.pem
 A remote's PNG, JPEG and WebP images and its TrueType and OpenType fonts are part of its bundle, because the host's app build doesn't include them. They download, cache and verify with the remote's code, so keep them small. An image loads at scale 1 from its smallest file, like images from a dev server. A font registers when the module that imports it first runs.
 
 The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package. When a remote module first runs, it checks that the host shares each package at the version the remote was built with.
+
+### Remotes that load remotes
+
+A remote can list `remotes` like a host and load them with `import()`, or with `loadRemote` and `registerRemotes` from `nitro-ui-mf`:
+
+```json
+["nitro-ui-mf/plugin", {
+  "name": "mini",
+  "exposes": { "./Greeting": "./src/Greeting.tsx" },
+  "remotes": { "cards": "cards@https://example.com/cards.[platform].js" }
+}]
+```
+
+Every remote loads through the host's Module Federation instance, because the host shares nitro-ui-mf. The host checks each remote's signature with its own key, and every remote uses the host's shared packages. When the host first initializes a remote, the remote registers its own remotes with the host. A remote that the host or another remote already registered keeps its entry, and an alias that another remote already uses is an error.

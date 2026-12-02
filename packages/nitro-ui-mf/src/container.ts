@@ -6,16 +6,36 @@ type ShareScope = types.ShareScopeMap[string]
 /** The modules a remote exposes, keyed by request such as `./Greeting`. */
 export type ExposedModules = Readonly<Record<string, () => Promise<unknown>>>
 
+/** A remote that this remote loads, as its app.json lists it. */
+interface ContainerRemote {
+  name: string
+  alias?: string
+  entry: string
+}
+
+/** The part of the host's nitro-ui-mf that a remote registers its own remotes with. */
+interface HostFederation {
+  registerRemotes(remotes: ContainerRemote[]): void
+}
+
+/** What a remote's container needs besides its modules. */
+export interface ContainerOptions {
+  /** The remotes that this remote loads. */
+  remotes: ContainerRemote[]
+  /** Imports the host's nitro-ui-mf, which only resolves once the host shares it with this remote. */
+  federation?: () => Promise<HostFederation>
+}
+
 // Set by the host when it initializes the container, before any exposed module runs.
 let shareScope: ShareScope | undefined
 
 /**
  * Publishes this bundle as the Module Federation container of the remote `name`.
  *
- * The nitro-ui-mf plugin generates the call from `exposes` in the remote's app.json.
+ * The nitro-ui-mf plugin generates the call from `exposes` and `remotes` in the remote's app.json.
  * The bundler inlines each `import()`, so an exposed module runs when a host first requests it.
  */
-export function exposeContainer(name: string, modules: ExposedModules): void {
+export function exposeContainer(name: string, modules: ExposedModules, options: ContainerOptions): void {
   const entries = Object.entries(modules)
   const loaders = new Map(entries)
   const info: ContainerInfo = { protocol: containerProtocol, development: __DEV__ }
@@ -23,8 +43,15 @@ export function exposeContainer(name: string, modules: ExposedModules): void {
   const container = {
     nitro: info,
 
-    init(scope: ShareScope) {
+    async init(scope: ShareScope) {
       shareScope = scope
+
+      // Registers this remote's remotes with the host's Module Federation instance, which loads every remote.
+      // Remotes with a name that the host or another remote already registered keep their entries.
+      if (options.federation !== undefined && options.remotes.length > 0) {
+        const federation = await options.federation()
+        federation.registerRemotes(options.remotes)
+      }
     },
 
     async get(request: string) {

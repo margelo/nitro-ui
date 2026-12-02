@@ -1,7 +1,8 @@
-import { extname, resolve } from 'node:path'
+import { extname, join, resolve } from 'node:path'
 import type { BundlerPluginContext } from 'nitro-ui-bundler'
 import type { Plugin, PluginContext } from 'rolldown'
 import { inlineAssets } from './assets'
+import { configuredRemotes, importRemotes } from './importRemotes'
 import { isBareSpecifier, packageName, packageVersion, runtimeModulePath, sharedSpecifiers, type FederationOptions } from './shared'
 
 const containerId = '\0nitro-ui-mf:container'
@@ -83,11 +84,20 @@ function containerModule(federation: FederationOptions, context: BundlerPluginCo
 
   const containerPath = JSON.stringify(runtimeModulePath('container'))
   const name = JSON.stringify(federation.name)
+  const remotes = configuredRemotes(federation)
+
+  // The remote registers its own remotes with the host's nitro-ui-mf, which only loads once the host shares it.
+  const options = [`  remotes: ${JSON.stringify(remotes)},`]
+  if (remotes.length > 0) {
+    options.push(`  federation: () => import("nitro-ui-mf"),`)
+  }
 
   return [
     `import { exposeContainer } from ${containerPath}`,
     `exposeContainer(${name}, {`,
     ...loaders,
+    `}, {`,
+    ...options,
     `})`,
     '',
   ].join('\n')
@@ -151,7 +161,9 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
       if (specifiers.has(source)) {
         if (!sharedModules.has(source)) {
           // Resolving from the importer also finds packages that only another dependency installs.
-          const resolved = await this.resolve(source, importer, { ...extraOptions, skipSelf: true })
+          // The container has no directory, so its imports resolve from the remote's root.
+          const from = importer === containerId ? join(context.root, 'app.json') : importer
+          const resolved = await this.resolve(source, from, { ...extraOptions, skipSelf: true })
           if (resolved === null || resolved.external) {
             return null
           }
@@ -211,5 +223,6 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
     },
   }
 
-  return [inlineAssets(), plugin]
+  // A remote's `import()` of its own remotes loads them through the host's nitro-ui-mf, which it shares.
+  return [inlineAssets(), importRemotes(federation, 'nitro-ui-mf'), plugin]
 }

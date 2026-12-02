@@ -14,9 +14,11 @@ const defaultShared = [
   'react/jsx-runtime',
   'react/jsx-dev-runtime',
   'react/compiler-runtime',
+  // Remotes load their own remotes with the host's Module Federation instance.
+  'nitro-ui-mf',
 ]
 
-// A remote publishes its container under its name as a global.
+// Module Federation names remotes after the container that the remote's bundle publishes.
 const containerName = z.string().regex(/^[A-Za-z_$][\w$]*$/, 'Use a JavaScript identifier.')
 const remoteAlias = z.string().regex(/^[^/@]+$/, 'Use an alias without "/" or "@".')
 const remoteEntry = z.string().regex(/^[A-Za-z_$][\w$]*@.+$/, 'Use "name@url".')
