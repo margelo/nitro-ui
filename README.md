@@ -22,7 +22,7 @@
 - 📱 Renders real UIKit and Android views, synchronously on the main thread
 - 🔌 Calls Swift and Kotlin through typed bindings that [Nitro](https://nitro.margelo.com/) generates from your TypeScript spec
 - 📐 Lays out with Lynx Starlight by default, or Yoga
-- 🗂️ Checks `ios/` and `android/` into your repo instead of regenerating them
+- 🧱 Pre-compiles core packages to Static Hermes Units/FFI
 
 ## Example
 
