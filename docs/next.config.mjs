@@ -7,17 +7,8 @@ const withMDX = createMDX()
 
 export default withMDX({
   turbopack: { root: root },
-  async headers() {
-    return [{ source: '/docs/:path*', headers: [{ key: 'Vary', value: 'Accept' }] }]
-  },
   async redirects() {
     return [
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'nitro-ui-docs\\.vercel\\.app' }],
-        destination: 'https://nitro-ui.com/:path*',
-        permanent: true,
-      },
       { source: '/docs/text-input', destination: '/docs/components/text-input', permanent: true },
       { source: '/docs/images', destination: '/docs/components/image', permanent: true },
       { source: '/docs/lists', destination: '/docs/components/list', permanent: true },
