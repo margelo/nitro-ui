@@ -11,6 +11,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.color.MaterialColors
 
+// Keep the fragment transition on its own view so app updates can still style the content.
 internal class NavigationStackScreenView(context: Context, val content: View) : LinearLayout(context) {
   private val toolbar = Toolbar(context)
   private val headerBackground =

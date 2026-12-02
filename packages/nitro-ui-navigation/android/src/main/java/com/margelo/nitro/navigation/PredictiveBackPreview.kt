@@ -23,6 +23,7 @@ internal class PredictiveBackPreview(
   outgoing: NavigationStackScreenView,
   private val incoming: NavigationStackScreenView,
   startEvent: BackEventCompat,
+  private val swipeEdge: AndroidBackSwipeEdge,
   private val transition: Callback<(AndroidBackTransitionInput) -> AndroidBackTransitionFrame>,
 ) {
   private val outgoingSurface = Surface(outgoing)
@@ -31,9 +32,6 @@ internal class PredictiveBackPreview(
   private val width = outgoing.content.width / density
   private val height = outgoing.content.height / density
   private val initialTouchY = startEvent.touchY
-  private val swipeEdge =
-    if (startEvent.swipeEdge == BackEventCompat.EDGE_RIGHT) AndroidBackSwipeEdge.RIGHT
-    else AndroidBackSwipeEdge.LEFT
   private val background = container.background
   private val translationZ = outgoing.translationZ
   private val incomingVisibility = incoming.visibility
@@ -71,7 +69,10 @@ internal class PredictiveBackPreview(
 
   fun commit(onComplete: () -> Unit) = settle(true, onComplete)
 
-  fun cancel(onComplete: () -> Unit) = settle(false, onComplete)
+  fun cancel(onComplete: () -> Unit) {
+    if (progress == 0.0 && touchOffsetY == 0.0) onComplete()
+    else settle(false, onComplete)
+  }
 
   private fun settle(committing: Boolean, onComplete: () -> Unit) {
     val startProgress = progress
