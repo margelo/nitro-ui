@@ -22,14 +22,65 @@ export interface HeroVideo {
  * frame then replaces the poster. It plays, muted and looping, only while a
  * mouse or pen pointer is over its hero, and pauses where it is when the
  * pointer leaves or the tab is hidden. With reduced motion it never plays.
+ *
+ * While the clip is paused, an image of the paused frame stands in for it.
+ * Safari can discard a paused video's picture while its tab is hidden and does
+ * not draw it again when the tab comes back, which left the hero a flat orange.
+ * An image it can always draw again.
  */
 export function TintedVideo({ video }: { video: HeroVideo }) {
+  const boxRef = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLVideoElement>(null)
+  const stillRef = useRef<HTMLImageElement>(null)
 
   useEffect(() => {
+    const box = boxRef.current
     const element = ref.current
-    const hero = element?.closest('[data-hero]')
-    if (!element || !(hero instanceof HTMLElement)) return
+    const still = stillRef.current
+    const hero = box?.closest('[data-hero]')
+    if (!box || !element || !still || !(hero instanceof HTMLElement)) return
+
+    // Copies the paused frame into the still and shows it in place of the clip.
+    // A newer pause or a play makes an earlier copy stale.
+    let stillUrl: string | undefined
+    let latestFreeze = 0
+    const freeze = () => {
+      if (!element.paused || element.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return
+      const canvas = document.createElement('canvas')
+      canvas.width = element.videoWidth
+      canvas.height = element.videoHeight
+      const context = canvas.getContext('2d')
+      if (!context || canvas.width === 0) return
+      context.drawImage(element, 0, 0)
+      latestFreeze += 1
+      const freezeNumber = latestFreeze
+      canvas.toBlob(
+        (blob) => {
+          if (!blob || freezeNumber !== latestFreeze) return
+          const url = URL.createObjectURL(blob)
+          still.src = url
+          still
+            .decode()
+            .then(() => {
+              if (stillUrl !== undefined) URL.revokeObjectURL(stillUrl)
+              stillUrl = url
+              if (freezeNumber === latestFreeze && element.paused) box.dataset.still = ''
+            })
+            .catch(() => URL.revokeObjectURL(url))
+        },
+        'image/jpeg',
+        0.92,
+      )
+    }
+    // Shows the clip again once it has a frame playing.
+    const thaw = () => {
+      latestFreeze += 1
+      delete box.dataset.still
+    }
+    const onSeeked = () => freeze()
+    element.addEventListener('pause', freeze)
+    element.addEventListener('seeked', onSeeked)
+    element.addEventListener('playing', thaw)
 
     // Seeking to the start hides the poster in favour of the clip's own first frame.
     const showFirstFrame = () => {
@@ -74,19 +125,14 @@ export function TintedVideo({ video }: { video: HeroVideo }) {
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType !== 'touch' && element.paused) play()
     }
-    // Safari pauses the clip in a hidden tab and can drop its frame, leaving
-    // the hero blank when the tab comes back. Pause on the way out. On the way
-    // back, play again if the pointer is still over the hero, or else redraw the
-    // paused frame with a seek. WebKit skips a seek to the current time, so it
-    // moves by a millisecond.
+    // Pause in a hidden tab, so the still holds the frame while Safari may drop
+    // the clip's own. Coming back with the pointer still over the hero, which
+    // fires no pointerenter, play again.
     const onVisibilityChange = () => {
       if (document.hidden) {
         pause()
       } else if (hero.matches(':hover')) {
         play()
-      } else if (element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-        const time = element.currentTime
-        element.currentTime = time >= 0.001 ? time - 0.001 : time + 0.001
       }
     }
     // A page restored from the back-forward cache comes back the same way.
@@ -103,6 +149,10 @@ export function TintedVideo({ video }: { video: HeroVideo }) {
       window.removeEventListener('load', startLoading)
       cancel()
       element.removeEventListener('loadeddata', showFirstFrame)
+      element.removeEventListener('pause', freeze)
+      element.removeEventListener('seeked', onSeeked)
+      element.removeEventListener('playing', thaw)
+      if (stillUrl !== undefined) URL.revokeObjectURL(stillUrl)
       hero.removeEventListener('pointerenter', onPointerEnter)
       hero.removeEventListener('pointerleave', onPointerLeave)
       hero.removeEventListener('pointerdown', onPointerDown)
@@ -113,12 +163,14 @@ export function TintedVideo({ video }: { video: HeroVideo }) {
   }, [])
 
   return (
-    <div className={styles.tintedVideo} aria-hidden>
+    <div ref={boxRef} className={styles.tintedVideo} aria-hidden>
       <video ref={ref} poster={video.poster} muted loop playsInline preload="none">
         {video.sources.map((source) => (
           <source key={source.src} src={source.src} type={source.type} />
         ))}
       </video>
+      {/* The paused frame, filled in from the clip. */}
+      <img ref={stillRef} className={styles.still} alt="" />
       <div className={styles.tintPaper} />
     </div>
   )

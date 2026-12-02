@@ -394,7 +394,8 @@
   isolation: isolate;
   background: var(--accent);
 }
-.tintedVideo video {
+.tintedVideo video,
+.tintedVideo .still {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -403,13 +404,22 @@
   object-position: center bottom;
   mix-blend-mode: screen;
 }
+/* Only one of the two prints at a time: blending both would print the frame twice. */
+.tintedVideo .still,
+.tintedVideo[data-still] video {
+  visibility: hidden;
+}
+.tintedVideo[data-still] .still {
+  visibility: visible;
+}
 .tintPaper {
   position: absolute;
   inset: 0;
   background: var(--bg);
   mix-blend-mode: multiply;
 }
-:global(.dark) .tintedVideo video {
+:global(.dark) .tintedVideo video,
+:global(.dark) .tintedVideo .still {
   filter: invert(1);
   mix-blend-mode: multiply;
 }
