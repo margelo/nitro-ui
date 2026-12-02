@@ -2,15 +2,18 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
 
-/** Packages that hosts always share. A second copy would split React's or the renderer's state. */
+/**
+ * Packages that hosts always share. A second copy would split React's or the renderer's state.
+ * The renderer comes first: it imports nitro-ui-runtime, which installs the globals the other packages use.
+ */
 const defaultShared = [
+  'nitro-ui-renderer',
+  'nitro-ui-renderer/hybrids',
+  'nitro-ui-core',
   'react',
   'react/jsx-runtime',
   'react/jsx-dev-runtime',
   'react/compiler-runtime',
-  'nitro-ui-core',
-  'nitro-ui-renderer',
-  'nitro-ui-renderer/hybrids',
 ]
 
 // A remote publishes its container under its name as a global.

@@ -2,10 +2,13 @@ import { realpathSync } from 'node:fs'
 import type { BundlerPluginContext } from 'nitro-ui-bundler'
 import { walk } from 'oxc-walker'
 import { RolldownMagicString, type Plugin } from 'rolldown'
+import type { ESTree } from 'rolldown/utils'
 import { packageName, packageVersion, runtimeModulePath, sharedSpecifiers, type FederationOptions } from './shared'
 
 const initSpecifier = 'nitro-ui-mf:init'
-const initId = '\0nitro-ui-mf:init'
+// The `.mjs` extension gives the module Node's CommonJS interop: `default` of a CommonJS namespace is its
+// module.exports, even when it sets `__esModule`, so remotes get the same exports as from their own copy.
+const initId = '\0nitro-ui-mf:init.mjs'
 
 function exactPath(paths: Iterable<string>): RegExp {
   const escaped = [...paths].map((path) => path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
@@ -29,6 +32,13 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
   const specifiers = sharedSpecifiers(federation.shared)
   const remotes = Object.entries(federation.remotes).map(([alias, value]) => configuredRemote(alias, value))
   const entries = new Set([context.entry, realpathSync(context.entry)])
+
+  // Module Federation removes a remote's shared packages by the remote's name, so a remote named like the host would remove the host's.
+  for (const remote of remotes) {
+    if (remote.name === federation.name) {
+      throw new Error(`The remote ${remote.name} has the host's name. Give the host or the remote another name.`)
+    }
+  }
 
   return {
     name: 'nitro-ui-mf-host',
@@ -66,15 +76,22 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
         shared.push(`  ${JSON.stringify(specifier)}: { version: ${JSON.stringify(version)}, module: shared${index} },`)
       }
 
-      // The shared packages come first, so the renderer installs the runtime globals before Module Federation starts.
+      // The shared packages come first, so nitro-ui-runtime installs its globals before Module Federation starts.
       imports.push(`import { Platform } from "nitro-ui-core"`)
       imports.push(`import { initFederation } from ${JSON.stringify(runtimeModulePath('initFederation'))}`)
 
-      const name = JSON.stringify(federation.name)
-      const remoteList = JSON.stringify(remotes)
-      const call = `initFederation(${name}, ${remoteList}, {\n${shared.join('\n')}\n}, Platform.OS)`
+      const call = [
+        'initFederation({',
+        `  name: ${JSON.stringify(federation.name)},`,
+        `  remotes: ${JSON.stringify(remotes)},`,
+        `  shared: {`,
+        ...shared.map((line) => `  ${line}`),
+        `  },`,
+        `  platform: Platform.OS,`,
+        '})',
+      ]
 
-      return `${imports.join('\n')}\n${call}\n`
+      return `${imports.join('\n')}\n${call.join('\n')}\n`
     },
 
     transform: {
@@ -88,18 +105,53 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
   }
 }
 
+/** Returns the request of `import('mini/Greeting')` or ``import(`mini/Greeting`)``, or undefined for a computed one. */
+function staticRequest(source: ESTree.Expression): string | undefined {
+  if (source.type === 'Literal' && typeof source.value === 'string') {
+    return source.value
+  }
+
+  if (source.type === 'TemplateLiteral' && source.expressions.length === 0) {
+    const [quasi] = source.quasis
+    return quasi?.value.cooked ?? undefined
+  }
+
+  return undefined
+}
+
 /** Turns `import('alias/expose')` for remotes in app.json into Module Federation loads, since Hermes has no `import()`. */
 function importRemotes(federation: FederationOptions): Plugin {
   const aliases = new Set(Object.keys(federation.remotes))
   const importRemotePath = runtimeModulePath('importRemote')
 
+  function isRemoteRequest(request: string): boolean {
+    const [alias] = request.split('/')
+    return request.includes('/') && alias !== undefined && aliases.has(alias)
+  }
+
   return {
     name: 'nitro-ui-mf-remote-imports',
+
+    // A remote module only loads asynchronously, so a static import of one can't work.
+    async resolveId(source, importer, extraOptions) {
+      if (!isRemoteRequest(source)) {
+        return null
+      }
+
+      // A package can be named like a remote's alias, such as `lodash/debounce` next to a remote aliased `lodash`.
+      const resolved = await this.resolve(source, importer, { ...extraOptions, skipSelf: true })
+      if (resolved !== null) {
+        return resolved
+      }
+
+      const location = importer === undefined ? '' : ` in ${importer}`
+      this.error(`Load ${source}${location} with import('${source}') in the app's own code. Remote modules load asynchronously, so a static import can't load them.`)
+    },
 
     transform: {
       filter: {
         id: { exclude: /[\\/]node_modules[\\/]/ },
-        code: 'import(',
+        code: /\bimport\s*\(/,
         moduleType: ['js', 'jsx', 'ts', 'tsx'],
       },
       handler(code, _id, meta) {
@@ -120,13 +172,9 @@ function importRemotes(federation: FederationOptions): Plugin {
             if (node.type !== 'ImportExpression') {
               return
             }
-            if (node.source.type !== 'Literal' || typeof node.source.value !== 'string') {
-              return
-            }
 
-            const request = node.source.value
-            const [alias] = request.split('/')
-            if (alias === undefined || !aliases.has(alias)) {
+            const request = staticRequest(node.source)
+            if (request === undefined || !isRemoteRequest(request)) {
               return
             }
 

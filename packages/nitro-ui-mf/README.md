@@ -27,11 +27,11 @@ Add the plugin to the app's `app.json`:
 }
 ```
 
-`[platform]` in a remote's URL becomes `ios` or `android`. `remotes` is optional when the app registers remotes at runtime.
+`[platform]` in a remote's URL becomes `ios` or `android`, for remotes from `app.json` and from `registerRemotes`. `remotes` is optional when the app registers remotes at runtime. On a simulator, `http://localhost` reaches your computer. An Android emulator needs `adb reverse tcp:<port> tcp:<port>` for that.
 
-The host always shares `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react/compiler-runtime`, `nitro-ui-core`, `nitro-ui-renderer` and `nitro-ui-renderer/hybrids`. List any other package that remotes use and that keeps state, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use.
+The host always shares `nitro-ui-renderer`, `nitro-ui-renderer/hybrids`, `nitro-ui-core`, `react`, `react/jsx-runtime`, `react/jsx-dev-runtime` and `react/compiler-runtime`. List any other package that remotes use and that keeps state, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use.
 
-Import a remote listed in `app.json` with `import()`, for example with `React.lazy`:
+Import a remote listed in `app.json` with `import()`, for example with `React.lazy`. A static `import` of a remote module is a build error, because remote modules load asynchronously.
 
 ```tsx
 const Greeting = lazy(() => import('mini/Greeting'))
@@ -62,7 +62,7 @@ await preloadRemote([{ nameOrAlias: 'mini' }])
 const exports = await loadRemote<{ default: ComponentType }>('mini/Greeting')
 ```
 
-`preloadRemote` downloads a remote's bundle without running it. Import it from `nitro-ui-mf`: the one in `@module-federation/runtime` only preloads in browsers. With `force`, `registerRemotes` replaces a remote for later loads. Screens that already show the old version keep it.
+`preloadRemote` downloads a remote's bundle without running it. Import it from `nitro-ui-mf`: the one in `@module-federation/runtime` only preloads in browsers. With `force`, `registerRemotes` replaces a remote for later loads. Screens that already show the old version keep it. A remote can't have the host's name.
 
 The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/example.<platform>.js`.
 

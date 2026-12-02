@@ -1,5 +1,5 @@
 import type { types } from '@module-federation/runtime-core'
-import { containerProtocol, type ContainerInfo } from './protocol'
+import { containerGlobal, containerProtocol, type ContainerInfo } from './protocol'
 
 type ShareScope = types.ShareScopeMap[string]
 
@@ -10,7 +10,7 @@ export type ExposedModules = Readonly<Record<string, () => Promise<unknown>>>
 let shareScope: ShareScope | undefined
 
 /**
- * Publishes this bundle as a Module Federation container under the global `name`.
+ * Publishes this bundle as the Module Federation container of the remote `name`.
  *
  * The nitro-ui-mf plugin generates the call from `exposes` in the remote's app.json.
  * The bundler inlines each `import()`, so an exposed module runs when a host first requests it.
@@ -38,7 +38,7 @@ export function exposeContainer(name: string, modules: ExposedModules): void {
     },
   }
 
-  Reflect.set(globalThis, name, container)
+  Reflect.set(globalThis, containerGlobal(name), container)
 }
 
 /** Called by the modules that nitro-ui-mf puts in place of shared packages in a remote. */

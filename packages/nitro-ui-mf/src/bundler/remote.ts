@@ -7,6 +7,9 @@ const containerId = '\0nitro-ui-mf:container'
 const sharedPrefix = '\0nitro-ui-mf:shared:'
 const runtimeId = '\0nitro-ui-mf:runtime'
 
+// The id prefix of images and fonts that nitro-ui-bundler's native assets plugin loads.
+const assetPrefix = '\0nitro-asset:'
+
 function sourceLanguage(id: string) {
   const extension = extname(id)
   if (extension === '.tsx') {
@@ -102,7 +105,8 @@ async function sharedModuleCode(context: PluginContext, specifier: string, modul
   const info = await context.load({ id: moduleId })
 
   if (info.inputFormat === 'cjs') {
-    // Importers get the host's module.exports, as they would from their own copy.
+    // The host shares the namespace of a Node-style import, whose `default` is the module's module.exports.
+    // Importers then get the host's exports object, as they would from their own copy.
     return `module.exports = require(${containerPath}).${lookup}.default\n`
   }
 
@@ -197,6 +201,11 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
         }
 
         for (const id of output.moduleIds) {
+          // The host has no copy of the remote's images and fonts.
+          if (id.startsWith(assetPrefix)) {
+            this.error(`Remotes can't include images or fonts yet, but the remote imports ${id.slice(assetPrefix.length)}.`)
+          }
+
           const unshared = unsharedImports.get(id)
           if (unshared === undefined) {
             continue

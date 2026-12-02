@@ -1,7 +1,7 @@
 import { init } from '@module-federation/runtime'
 import { nitroUIRuntimePlugin } from './runtimePlugin'
 
-/** A remote that the host's app.json lists. `[platform]` in its entry becomes `ios` or `android`. */
+/** A remote that the host's app.json lists. The runtime plugin replaces `[platform]` in its entry. */
 interface ConfiguredRemote {
   name: string
   alias?: string
@@ -14,23 +14,19 @@ interface SharedPackage {
   module: unknown
 }
 
-/**
- * Called by the module that the nitro-ui-mf plugin adds to the start of the host app's entry.
- * @param platform `Platform.OS` from the app's nitro-ui-core.
- */
-export function initFederation(
-  name: string,
-  remotes: ConfiguredRemote[],
-  shared: Readonly<Record<string, SharedPackage>>,
-  platform: string,
-): void {
-  const platformRemotes = remotes.map((remote) => {
-    const entry = remote.entry.split('[platform]').join(platform)
-    return { ...remote, entry: entry }
-  })
+/** What the nitro-ui-mf plugin generates from the host's app.json. */
+interface FederationSetup {
+  name: string
+  remotes: ConfiguredRemote[]
+  shared: Readonly<Record<string, SharedPackage>>
+  /** `Platform.OS` from the app's nitro-ui-core. */
+  platform: string
+}
 
+/** Called by the module that the nitro-ui-mf plugin adds to the start of the host app's entry. */
+export function initFederation(setup: FederationSetup): void {
   // Remotes can't bring their own copies, so the host's copy is the only one.
-  const sharedEntries = Object.entries(shared).map(([packageName, provided]) => {
+  const sharedEntries = Object.entries(setup.shared).map(([packageName, provided]) => {
     const share = {
       version: provided.version,
       lib: () => provided.module,
@@ -40,9 +36,9 @@ export function initFederation(
   })
 
   init({
-    name: name,
-    remotes: platformRemotes,
+    name: setup.name,
+    remotes: setup.remotes,
     shared: Object.fromEntries(sharedEntries),
-    plugins: [nitroUIRuntimePlugin()],
+    plugins: [nitroUIRuntimePlugin({ platform: setup.platform })],
   })
 }
