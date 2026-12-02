@@ -60,11 +60,11 @@ If an SDK change means existing apps have to edit their native projects, bump th
 
 ### Hermes compilers
 
-The host compilers ship as `nitro-hermes-linux-x64` and `nitro-hermes-darwin-arm64`. Their versions come from the Hermes submodule commit and the compiler build recipe. The SDK lists both as optional dependencies, so the package manager installs the one for the build machine.
+The host compilers ship as `nitro-hermes-linux-x64`, `nitro-hermes-win32-x64` and `nitro-hermes-darwin-arm64`. Their versions come from the Hermes submodule commit and the compiler build recipe. The SDK lists all three as optional dependencies, so the package manager installs the one for the build machine.
 
-When a Hermes update lands on `main`, the Linux Hermes compilers workflow builds the Linux package on the CX23 and submits it with `npm stage publish`. The stage-only `HERMES_LINUX_NPM_TOKEN` only works from the runner's IPv4 address, so give a runner the `hermes-npm-stage` label only once its outbound IPv4 is on that token's allowlist. Android builds use their own runner label. Retries skip versions that are already staged or published. A maintainer then checks the exact version in npm's Staged Packages tab and approves it with 2FA ([npm staged publishing](https://docs.npmjs.com/staged-publishing/)).
+When a Hermes update lands on `main`, the Linux and Windows Hermes compilers workflows build their packages on GitHub-hosted runners and submit them with `npm stage publish`. They authenticate with npm trusted publishing (OIDC), so there is no npm token in the repository. Each package's settings on npmjs.com name its workflow as a trusted publisher: `margelo/nitro-ui` with `hermes-linux.yml` for `nitro-hermes-linux-x64`, and with `hermes-windows.yml` for `nitro-hermes-win32-x64` ([trusted publishing](https://docs.npmjs.com/trusted-publishers)). Retries skip versions that are already published. Trusted publishing can't list staged versions, so a retry for a version that is still waiting fails and asks for its approval. A maintainer checks the exact version in npm's Staged Packages tab and approves it with 2FA ([npm staged publishing](https://docs.npmjs.com/staged-publishing/)).
 
-On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux version is publicly installable, publishes the matching Mac package if needed, and then publishes the SDK. Ordinary SDK releases reuse the existing compiler versions.
+On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux and Windows versions are publicly installable, publishes the matching Mac package if needed, and then publishes the SDK. Ordinary SDK releases reuse the existing compiler versions.
 
 ### Cutting a release
 

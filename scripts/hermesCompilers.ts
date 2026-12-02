@@ -70,21 +70,6 @@ async function prepare(version: string, name: string, bin: string, temporary: st
   await writeFile(marker, version)
 }
 
-const stagedVersions = z.array(z.object({ packageName: z.string(), version: z.string() }))
-
-function isStaged(name: string, version: string) {
-  const result = execFileSync(npm, ['stage', 'list', name, '--json', '--registry=https://registry.npmjs.org'], {
-    cwd: tmpdir(),
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'inherit'],
-    // Windows only runs npm.cmd through a shell.
-    shell: process.platform === 'win32',
-  })
-  const json: unknown = JSON.parse(result)
-  const stages = stagedVersions.parse(json)
-  return stages.some(stage => stage.packageName === name && stage.version === version)
-}
-
 export async function hostCompilers(version: string, mode: 'prepare' | 'stage' | 'publish', packDirectory?: string) {
   const host = `${process.platform}-${process.arch}`
   if (host !== 'darwin-arm64' && host !== 'linux-x64' && host !== 'win32-x64') throw new Error(`Unsupported Hermes compiler host: ${host}`)
@@ -106,10 +91,6 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
   const published = await publishedIntegrity(name, version)
   if (mode !== 'prepare' && published !== undefined) {
     console.log(`Already published ${name}@${version}`)
-    return
-  }
-  if (mode === 'stage' && isStaged(name, version)) {
-    console.log(`Already staged ${name}@${version}; awaiting maintainer approval on npm.`)
     return
   }
   const prefix = join(tmpdir(), 'nitro-hermes-')
@@ -142,12 +123,13 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
     const flags = ['--tag', 'latest', '--access', 'public', '--registry=https://registry.npmjs.org', '--ignore-scripts']
     if (mode === 'publish') await run([npm, 'publish', ...flags], pkg)
     if (mode === 'stage') {
+      // CI stages through npm trusted publishing, which can't list staged versions to skip one already waiting.
       try {
         await run([npm, 'stage', 'publish', ...flags], pkg)
       } catch (error) {
         const approved = await publishedIntegrity(name, version)
         if (approved !== undefined) return
-        if (isStaged(name, version) === false) throw error
+        throw new Error(`Could not stage ${name}@${version}. If it is already staged, approve it in npm's Staged Packages tab.`, { cause: error })
       }
       console.log(`Approve ${name}@${version} with 2FA in npm's Staged Packages tab before releasing the SDK.`)
     }

@@ -25,6 +25,10 @@ jobs:
     if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: windows-latest
     timeout-minutes: 90
+    # npm trusted publishing stages the package with this job's OIDC token.
+    permissions:
+      contents: read
+      id-token: write
     defaults:
       run:
         shell: bash
@@ -44,7 +48,6 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Install npm with staging support
         run: |
@@ -65,5 +68,3 @@ jobs:
       - name: Stage new Windows compiler version for approval
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: bun scripts/hermesCompilers.ts --stage
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.HERMES_WINDOWS_NPM_TOKEN }}
