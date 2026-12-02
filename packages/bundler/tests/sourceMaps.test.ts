@@ -27,7 +27,7 @@ test('maps initial bundles and HMR patches to their own original TS source', asy
   const patch = Promise.withResolvers<{ code: string; changedIds: string[]; filename: string }>()
   const engine = await dev({
     input: entry,
-    plugins: [refreshPlugin, {
+    plugins: [refreshPlugin(), {
       name: 'test-jsx-runtime',
       resolveId(id) { return id === 'react/jsx-dev-runtime' ? '\0test-jsx' : null },
       load(id) { return id === '\0test-jsx' ? 'export const jsxDEV = () => null' : null },
@@ -132,7 +132,7 @@ test('shows compiler errors at their original source location', async () => {
   await writeFile(entry, 'export function App() {\n  return <View\n}\n')
   const maps = new SourceMaps(directory)
   const failure = Promise.withResolvers<Error>()
-  const engine = await dev({ input: entry, plugins: [refreshPlugin] }, {}, {
+  const engine = await dev({ input: entry, plugins: [refreshPlugin()] }, {}, {
     watch: { enabled: false, skipWrite: true },
     onOutput(result) { if (result instanceof Error) failure.resolve(result) },
   })

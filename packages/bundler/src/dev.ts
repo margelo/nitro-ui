@@ -3,6 +3,7 @@ import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
+import { appTsconfig } from './buildOptions'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
@@ -31,6 +32,7 @@ if (entry === undefined || iosProject === undefined || iosScheme === undefined |
   throw new Error('Start the dev server with nitro-ui start.')
 }
 const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
+const tsconfig = appTsconfig(entry)
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
@@ -64,8 +66,9 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
+    tsconfig: tsconfig,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin],
+    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin(tsconfig)],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],
