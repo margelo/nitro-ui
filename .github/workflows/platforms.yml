@@ -218,6 +218,12 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
+      # Git for Windows creates links before the submodules they point into, so it makes directory links as file links.
+      - name: Recreate links into submodules
+        run: |
+          git ls-files -s packages/nitro-hermes/Modules | awk '$1 == "120000" { print $4 }' | xargs rm -f
+          git checkout -- packages/nitro-hermes/Modules
+
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
