@@ -13,6 +13,7 @@ interface ConfiguredRemote {
 interface SharedPackage {
   version: string
   module: unknown
+  singleton: boolean
 }
 
 /** What the nitro-ui-mf plugin generates from the host's app.json. */
@@ -29,12 +30,13 @@ interface FederationSetup {
 export function initFederation(setup: FederationSetup): void {
   configureSigning(setup.signing)
 
-  // Remotes can't bring their own copies, so the host's copy is the only one.
+  // The host's copies already run, so a remote prefers them, and a singleton always runs them.
   const sharedEntries = Object.entries(setup.shared).map(([packageName, provided]) => {
     const share = {
       version: provided.version,
       lib: () => provided.module,
-      shareConfig: { singleton: true, requiredVersion: provided.version },
+      loaded: true,
+      shareConfig: { singleton: provided.singleton, requiredVersion: provided.version },
     }
     return [packageName, share] as const
   })

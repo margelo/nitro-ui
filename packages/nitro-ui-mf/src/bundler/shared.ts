@@ -1,7 +1,7 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
-import { isRange } from '../semver'
+import { isRange, isVersion } from '../semver'
 
 /**
  * Packages that hosts always share. A second copy would split React's or the renderer's state.
@@ -32,16 +32,36 @@ const signingSchema = z.strictObject({
   verify: z.enum(['strict', 'lax']).default('strict'),
 })
 
-/** How a remote accepts the host's copy of a shared package. */
+/** A shared package's settings, as in Module Federation and Re.Pack. They apply to remotes. */
 const sharedConfigSchema = z.strictObject({
   /**
-   * The versions of the host's copy that the remote runs with, such as `^19.3.0`. By default, the range in the remote's
-   * package.json, or `^` and the version the remote builds with.
+   * The versions that the remote runs with, such as `^19.3.0`. By default, the range in the remote's package.json,
+   * or `^` and the version the remote builds with.
    */
   requiredVersion: z.string().min(1).refine(isRange, 'Use a semver range, such as "^19.3.0".').optional(),
+  /** Runs one copy for the host and every remote, even when its version doesn't satisfy `requiredVersion`. */
+  singleton: z.boolean().optional(),
+  /** With `singleton`, fails instead of warning when the one copy doesn't satisfy `requiredVersion`. */
+  strictVersion: z.boolean().optional(),
+  /** `false` leaves the remote's own copy out, so the remote only runs with a host that shares the package. */
+  import: z.literal(false).optional(),
+  /** The version of the remote's own copy. By default, the version in the package's package.json. */
+  version: z.string().refine(isVersion, 'Use a semver version, such as "19.3.0".').optional(),
+  /** Accepted for Re.Pack configurations. A NitroUI remote is one bundle, so it has no lazy chunks to make eager. */
+  eager: z.boolean().optional(),
 })
 
 export type SharedConfig = z.infer<typeof sharedConfigSchema>
+
+/** How a remote gets a shared package, after the defaults apply. */
+export interface SharedSettings {
+  singleton: boolean
+  strictVersion: boolean
+  /** Whether the remote bundles its own copy, which it runs when no compatible copy is shared. */
+  fallback: boolean
+  requiredVersion: string | undefined
+  version: string | undefined
+}
 
 /** Reads a string entry as the range it requires, as in Module Federation's `{ "react": "^19.3.0" }`. */
 function sharedEntry(value: unknown): unknown {
@@ -96,6 +116,24 @@ const packageManifestSchema = z.looseObject({
 export function runtimeModulePath(name: string): string {
   const url = new URL(`../${name}.ts`, import.meta.url)
   return fileURLToPath(url)
+}
+
+/**
+ * Returns the settings of a shared specifier, from the specifier's entry or its package's.
+ * The packages that every host shares run as one copy, and remotes leave them out. Other packages follow
+ * Module Federation's defaults: remotes bundle their own copy and use a shared one whose version satisfies theirs.
+ */
+export function sharedSettings(federation: FederationOptions, specifier: string): SharedSettings {
+  const config = federation.shared[specifier] ?? federation.shared[packageName(specifier)] ?? {}
+  const builtIn = defaultShared.includes(specifier)
+
+  return {
+    singleton: config.singleton ?? builtIn,
+    strictVersion: config.strictVersion ?? false,
+    fallback: !builtIn && config.import !== false,
+    requiredVersion: config.requiredVersion,
+    version: config.version,
+  }
 }
 
 /** Returns the specifiers a host or remote shares: the defaults and the listed ones. */

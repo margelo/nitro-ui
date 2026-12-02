@@ -7,7 +7,7 @@ import { inlineAssets } from './assets'
 import { hotVersionVariable } from './devServer'
 import { configuredRemotes, importRemotes } from './importRemotes'
 import { refreshRemote } from './refresh'
-import { isBareSpecifier, packageName, packageVersion, runtimeModulePath, sharedSpecifiers, type FederationOptions } from './shared'
+import { isBareSpecifier, packageName, packageVersion, runtimeModulePath, sharedSettings, sharedSpecifiers, type FederationOptions } from './shared'
 
 const containerId = '\0nitro-ui-mf:container'
 const sharedPrefix = '\0nitro-ui-mf:shared:'
@@ -133,47 +133,83 @@ async function declaredRanges(root: string): Promise<Map<string, string>> {
   return new Map(Object.entries(declared))
 }
 
+/** How a remote's module asks for a shared package, as the container's `sharedModule` reads it. */
+interface SharedRequirement {
+  requiredVersion: string
+  singleton: boolean
+  strictVersion: boolean
+  version?: string
+}
+
 /**
- * Returns the versions of the host's copy that the remote accepts, as Module Federation's `requiredVersion`: the
- * configured range, the range in the remote's package.json, or `^` and the version the remote builds with.
+ * Returns how the remote asks for a shared package, as in Module Federation. `requiredVersion` is the configured
+ * range, the range in the remote's package.json, or `^` and the version the remote builds with.
  */
-async function requiredVersion(
+async function sharedRequirement(
   federation: FederationOptions,
   declared: Map<string, string>,
   specifier: string,
   moduleId: string,
-): Promise<string> {
+): Promise<{ requirement: SharedRequirement; fallback: boolean }> {
   const name = packageName(specifier)
-  const configured = federation.shared[specifier]?.requiredVersion ?? federation.shared[name]?.requiredVersion
-  if (configured !== undefined) {
-    return configured
-  }
+  const settings = sharedSettings(federation, specifier)
+
+  let range = settings.requiredVersion
 
   // Specifiers such as `workspace:*` and `catalog:` aren't version ranges.
-  const range = declared.get(name)
-  if (range !== undefined && isRange(range)) {
-    return range
+  const declaredRange = declared.get(name)
+  if (range === undefined && declaredRange !== undefined && isRange(declaredRange)) {
+    range = declaredRange
   }
 
-  const version = await packageVersion(moduleId, name)
-  if (!isVersion(version)) {
-    throw new Error(`${name} has the version ${version}, which isn't a semver version. Set its requiredVersion in the remote's shared settings.`)
+  const version = settings.version ?? (await packageVersion(moduleId, name))
+  const needsVersion = settings.fallback || range === undefined
+  if (needsVersion && !isVersion(version)) {
+    throw new Error(`${name} has the version ${version}, which isn't a semver version. Set its version or requiredVersion in the remote's shared settings.`)
   }
 
-  return `^${version}`
+  const requirement: SharedRequirement = {
+    requiredVersion: range ?? `^${version}`,
+    singleton: settings.singleton,
+    strictVersion: settings.strictVersion,
+  }
+
+  if (settings.fallback) {
+    requirement.version = version
+  }
+
+  return { requirement: requirement, fallback: settings.fallback }
 }
 
-/** Generates the module that a remote imports in place of a shared package. */
-async function sharedModuleCode(context: PluginContext, specifier: string, moduleId: string, range: string): Promise<string> {
+/**
+ * Generates the module that a remote imports in place of a shared package. It runs a shared copy, or the remote's
+ * own copy when no shared one satisfies the remote and the package's settings bundle it.
+ */
+async function sharedModuleCode(
+  context: PluginContext,
+  specifier: string,
+  moduleId: string,
+  requirement: SharedRequirement,
+  fallback: boolean,
+): Promise<string> {
   const containerPath = JSON.stringify(runtimeModulePath('container'))
-  const lookup = `sharedModule(${JSON.stringify(specifier)}, ${JSON.stringify(range)})`
+  const ownPath = JSON.stringify(moduleId)
 
-  // Read only for its format and export names. Nothing imports it, so the remote leaves it out.
+  // Reads the module's format and export names. Without a fallback nothing imports it, so the remote leaves it out.
   const info = await context.load({ id: moduleId })
+  const commonJS = info.inputFormat === 'cjs'
 
-  if (info.inputFormat === 'cjs') {
-    // The host shares the namespace of a Node-style import, whose `default` is the module's module.exports.
-    // Importers then get the host's exports object, as they would from their own copy.
+  // A shared copy is a module namespace, whose `default` is a CommonJS module's module.exports, so the remote's own
+  // copy takes the same shape. `require` runs it only when the remote needs it.
+  const args = [JSON.stringify(specifier), JSON.stringify(requirement)]
+  if (fallback) {
+    args.push(commonJS ? `() => ({ default: require(${ownPath}) })` : `() => require(${ownPath})`)
+  }
+
+  const lookup = `sharedModule(${args.join(', ')})`
+
+  if (commonJS) {
+    // Importers get the shared exports object, as they would from their own copy.
     return `module.exports = require(${containerPath}).${lookup}.default\n`
   }
 
@@ -266,9 +302,9 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
       }
 
       declared ??= declaredRanges(context.root)
-      const range = await requiredVersion(federation, await declared, specifier, moduleId)
+      const { requirement, fallback } = await sharedRequirement(federation, await declared, specifier, moduleId)
 
-      return sharedModuleCode(this, specifier, moduleId, range)
+      return sharedModuleCode(this, specifier, moduleId, requirement, fallback)
     },
 
     generateBundle(_outputOptions, bundle) {

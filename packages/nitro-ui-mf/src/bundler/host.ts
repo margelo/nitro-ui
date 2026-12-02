@@ -6,7 +6,7 @@ import { walk } from 'oxc-walker'
 import { RolldownMagicString, type Plugin } from 'rolldown'
 import { z } from 'zod'
 import { configuredRemotes, importRemotes } from './importRemotes'
-import { findLockfile, packageName, packageVersion, runtimeModulePath, sharedSpecifiers, type FederationOptions } from './shared'
+import { findLockfile, packageName, packageVersion, runtimeModulePath, sharedSettings, sharedSpecifiers, type FederationOptions } from './shared'
 
 const initSpecifier = 'nitro-ui-mf:init'
 // The `.mjs` extension gives the module Node's CommonJS interop: `default` of a CommonJS namespace is its
@@ -110,7 +110,8 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
 
         const version = await packageVersion(resolved.id, name, (path) => this.addWatchFile(path))
         imports.push(`import * as shared${index} from ${JSON.stringify(specifier)}`)
-        shared.push(`  ${JSON.stringify(specifier)}: { version: ${JSON.stringify(version)}, module: shared${index} },`)
+        const singleton = sharedSettings(federation, specifier).singleton
+        shared.push(`  ${JSON.stringify(specifier)}: { version: ${JSON.stringify(version)}, module: shared${index}, singleton: ${singleton} },`)
       }
 
       // An install that replaces a shared package changes the lockfile, so the dev server shares the new version.
