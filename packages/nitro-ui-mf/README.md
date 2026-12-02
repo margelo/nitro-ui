@@ -7,7 +7,8 @@ The plugin is configured like Re.Pack's `ModuleFederationPluginV2`, and loading 
 Current limits:
 
 - Remotes have no hot reload. Rebuild the remote and reload the host.
-- Remotes can't add native code or include images and fonts. They can use the native modules the host ships.
+- Remotes can't add native code. They can use the native modules the host ships.
+- Remotes can't include SVG images.
 - A remote can't load other remotes yet.
 
 ## Host
@@ -124,5 +125,7 @@ nitro-ui-mf sign dist/mini.ios.js --private-key private.pem
 ```
 
 `--release` builds Hermes bytecode for Release hosts. Without it, `nitro-ui bundle` builds JavaScript for development hosts. A host only runs a remote of its own build type. Signed bundles use Re.Pack's format: the bundle, then `/* RCSSB */` and an RS256 JWT whose `hash` is the bundle's SHA-256, padded to 1280 bytes. Signing a bundle again replaces its signature.
+
+A remote's PNG, JPEG and WebP images and its TrueType and OpenType fonts are part of its bundle, because the host's app build doesn't include them. They download, cache and verify with the remote's code, so keep them small. An image loads at scale 1 from its smallest file, like images from a dev server. A font registers when the module that imports it first runs.
 
 The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package. When a remote module first runs, it checks that the host shares each package at the version the remote was built with.

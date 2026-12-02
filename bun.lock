@@ -262,6 +262,7 @@
         "rolldown": "1.3.4",
       },
       "peerDependencies": {
+        "nitro-ui-bundler": "workspace:*",
         "nitro-ui-runtime": "workspace:*",
         "rolldown": "1.3.4",
       },
