@@ -28,6 +28,11 @@ const plugin: BundlerPluginFactory = (context, options) => {
     throw new Error('"signing" is a host option. Sign a remote after building it, with `nitro-ui-mf sign`.')
   }
 
+  // Remotes load through the host's Module Federation instance, so a remote's plugins would apply to every remote.
+  if (exposes && federation.runtimePlugins.length > 0) {
+    throw new Error('"runtimePlugins" is a host option. Remotes load through the host\'s Module Federation instance, which runs the host\'s plugins.')
+  }
+
   return exposes ? remotePlugins(federation, context) : hostPlugins(federation, context)
 }
 

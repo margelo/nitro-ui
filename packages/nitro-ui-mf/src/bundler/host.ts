@@ -124,6 +124,19 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
       imports.push(`import { Platform } from "nitro-ui-core"`)
       imports.push(`import { initFederation } from ${JSON.stringify(runtimeModulePath('initFederation'))}`)
 
+      const runtimePlugins: string[] = []
+
+      for (const [index, entry] of federation.runtimePlugins.entries()) {
+        const [specifier, options] = typeof entry === 'string' ? [entry, undefined] : entry
+
+        // The init module's imports resolve from the entry, so a path relative to the app's root becomes absolute.
+        const source = specifier.startsWith('.') ? resolve(context.root, specifier) : specifier
+        imports.push(`import runtimePlugin${index} from ${JSON.stringify(source)}`)
+
+        const optionsCode = options === undefined ? 'undefined' : JSON.stringify(options)
+        runtimePlugins.push(`    { specifier: ${JSON.stringify(specifier)}, create: runtimePlugin${index}, options: ${optionsCode} },`)
+      }
+
       let signing: string
       if (federation.signing === undefined) {
         signing = 'undefined'
@@ -143,6 +156,9 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
         `  },`,
         `  platform: Platform.OS,`,
         `  signing: ${signing},`,
+        `  runtimePlugins: [`,
+        ...runtimePlugins,
+        `  ],`,
         '})',
       ]
 

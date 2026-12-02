@@ -65,6 +65,36 @@ const exports = await loadRemote<{ default: ComponentType }>('mini/Greeting')
 
 The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/<platform>/mf-manifest.json`.
 
+### Runtime plugins
+
+List [Module Federation runtime plugins](https://module-federation.io/plugin/dev/) in `runtimePlugins`, as in Re.Pack. An entry is a module, or a module and its options. Paths start at the app's root:
+
+```json
+"runtimePlugins": ["./src/retryPlugin.ts", ["./src/fallbackPlugin.tsx", { "message": "Unavailable" }]]
+```
+
+The module's default export receives the options and returns the plugin. The host registers the plugins when it starts, after nitro-ui-mf's own plugin, so they can replace its results. This one shows a message in place of a remote module that fails to load:
+
+```tsx
+import type { ModuleFederationRuntimePlugin } from 'nitro-ui-mf'
+import { Text } from 'nitro-ui-renderer'
+
+export default function fallbackPlugin(options: { message: string }): ModuleFederationRuntimePlugin {
+  return {
+    name: 'fallback',
+    errorLoadRemote(args) {
+      if (args.lifecycle !== 'onLoad') {
+        return undefined
+      }
+
+      return { default: () => <Text>{options.message}</Text> }
+    },
+  }
+}
+```
+
+Check `lifecycle` in `errorLoadRemote`: nitro-ui-mf recovers a manifest that fails to download from the cache at another lifecycle. Leave `loadEntry` and the remotes' `entryGlobalName` to nitro-ui-mf, which downloads, verifies and runs bundles. Module Federation keeps only the first plugin with a name, and development builds warn about the others. `registerPlugins` from nitro-ui-mf adds plugins at runtime. Only hosts list runtime plugins, because remotes load through the host's Module Federation instance. The example app's `remoteFallbackPlugin.tsx` is a fallback plugin.
+
 ## Cache
 
 Hosts keep each remote's latest bundle on the device, in Application Support on iOS and in `noBackupFilesDir` on Android. Backups skip it, because hosts can download remotes again.

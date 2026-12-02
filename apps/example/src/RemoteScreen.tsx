@@ -3,7 +3,8 @@ import { Component, lazy, Suspense, type ReactNode } from 'react'
 import { Text } from './Text'
 
 // app.json lists the `example` remote. Serve it on this computer as nitro-ui-mf's README describes.
-// On Android, forward the port with `adb reverse tcp:8082 tcp:8082`.
+// On Android, forward the port with `adb reverse tcp:8082 tcp:8082`. When the remote can't load,
+// the runtime plugin in remoteFallbackPlugin.tsx shows why in its place.
 const Greeting = lazy(() => import('example/Greeting'))
 
 function Centered({ children }: { children: ReactNode }) {

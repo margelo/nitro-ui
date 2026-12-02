@@ -32,6 +32,15 @@ const signingSchema = z.strictObject({
   verify: z.enum(['strict', 'lax']).default('strict'),
 })
 
+/**
+ * A Module Federation runtime plugin: a module specifier, or a specifier and the options that the module's default
+ * export receives. Relative specifiers start at the app's root.
+ */
+const runtimePluginSchema = z.union([
+  z.string().min(1),
+  z.tuple([z.string().min(1), z.record(z.string(), z.unknown())]),
+])
+
 /** A shared package's settings, as in Module Federation and Re.Pack. They apply to remotes. */
 const sharedConfigSchema = z.strictObject({
   /**
@@ -107,6 +116,11 @@ export const federationOptionsSchema = z.strictObject({
   manifest: z.union([z.boolean(), z.strictObject({ fileName: z.string().min(1) })]).optional(),
   /** Lets a host verify remote bundles. Release builds only run signed remotes. */
   signing: signingSchema.optional(),
+  /**
+   * Module Federation runtime plugins that the host registers when it starts, as in Re.Pack, such as
+   * `["./src/retryPlugin.ts", ["./src/fallbackPlugin.ts", { "message": "Unavailable" }]]`.
+   */
+  runtimePlugins: z.array(runtimePluginSchema).default([]),
 })
 
 export type FederationOptions = z.infer<typeof federationOptionsSchema>

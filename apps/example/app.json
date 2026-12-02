@@ -5,7 +5,8 @@
       ["nitro-ui-mf/plugin", {
         "name": "nitroUIExample",
         "remotes": { "example": "example@http://localhost:8082/[platform]/mf-manifest.json" },
-        "shared": ["nitro-ui-navigation"]
+        "shared": ["nitro-ui-navigation"],
+        "runtimePlugins": ["./src/remoteFallbackPlugin.tsx"]
       }]
     ]
   },
