@@ -8,13 +8,14 @@
 #include <NitroUIRenderer/private/JHybridLongPressGestureRecognizerSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
-#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
+#include <NitroUIRenderer/private/JCallback_bool_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroUIRenderer/private/JHybridViewSpec.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.hpp>
 #include <memory>
 
 namespace margelo::nitro::renderer {
@@ -33,6 +34,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("allowableMovement", &JHybridLongPressGestureRecognizerSpec::getAllowableMovement, &JHybridLongPressGestureRecognizerSpec::setAllowableMovement);
       clazz.registerHybridProperty("numberOfTapsRequired", &JHybridLongPressGestureRecognizerSpec::getNumberOfTapsRequired, &JHybridLongPressGestureRecognizerSpec::setNumberOfTapsRequired);
       clazz.registerHybridProperty("numberOfTouchesRequired", &JHybridLongPressGestureRecognizerSpec::getNumberOfTouchesRequired, &JHybridLongPressGestureRecognizerSpec::setNumberOfTouchesRequired);
+      clazz.registerHybridProperty("gestureRecognizerShouldBegin", &JHybridLongPressGestureRecognizerSpec::getGestureRecognizerShouldBegin, &JHybridLongPressGestureRecognizerSpec::setGestureRecognizerShouldBegin);
       clazz.registerHybridProperty("onLongPress", &JHybridLongPressGestureRecognizerSpec::getOnLongPress, &JHybridLongPressGestureRecognizerSpec::setOnLongPress);
       clazz.registerHybridConstructor(&JHybridLongPressGestureRecognizerSpec::constructor);
     });
@@ -108,6 +110,15 @@ namespace margelo::nitro::renderer {
   void JHybridLongPressGestureRecognizerSpec::setNumberOfTouchesRequired(jdouble numberOfTouchesRequired) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* numberOfTouchesRequired */)>("setNumberOfTouchesRequired");
     __method(_javaPart, CxxPart::getClass(), numberOfTouchesRequired);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_bool_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> JHybridLongPressGestureRecognizerSpec::getGestureRecognizerShouldBegin() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_bool_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>()>("getGestureRecognizerShouldBegin");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridLongPressGestureRecognizerSpec::setGestureRecognizerShouldBegin(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_bool_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>& gestureRecognizerShouldBegin) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_bool_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> /* gestureRecognizerShouldBegin */)>("setGestureRecognizerShouldBegin");
+    __method(_javaPart, CxxPart::getClass(), gestureRecognizerShouldBegin);
   }
   jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>> JHybridLongPressGestureRecognizerSpec::getOnLongPress() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_::JavaPart>>>()>("getOnLongPress");

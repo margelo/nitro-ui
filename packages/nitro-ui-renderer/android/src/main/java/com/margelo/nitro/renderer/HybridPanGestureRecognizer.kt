@@ -5,10 +5,7 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import com.margelo.nitro.core.Callback
-import com.margelo.nitro.core.ErrorSource
-import com.margelo.nitro.core.GlobalErrorHandler
 import com.margelo.nitro.core.callOnUI
-import com.margelo.nitro.core.callSync
 import kotlin.math.hypot
 
 class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGesture {
@@ -34,16 +31,6 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
   private fun emit(next: GestureRecognizerState, view: HybridViewSpec) {
     state = next
     onPan?.callOnUI(this, view)
-  }
-
-  private fun shouldBegin(view: HybridViewSpec): Boolean {
-    val callback = gestureRecognizerShouldBegin ?: return true
-    return try {
-      callback.callSync(this, view)
-    } catch (error: Throwable) {
-      GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
-      false
-    }
   }
 
   override fun translation(inParent: HybridViewSpec) = mapVector(inParent, dx, dy)
@@ -97,8 +84,8 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         }
         val slop = ViewConfiguration.get(view.context).scaledTouchSlop / density
         if (state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop) {
-          val accepted = shouldBegin(host.owner)
-          if (!accepted || !isEnabled || state != GestureRecognizerState.POSSIBLE) {
+          val accepted = shouldBegin(host.owner, gestureRecognizerShouldBegin)
+          if (!accepted) {
             state = GestureRecognizerState.FAILED
             return
           }

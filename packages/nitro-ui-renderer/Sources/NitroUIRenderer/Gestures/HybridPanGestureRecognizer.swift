@@ -10,15 +10,16 @@ internal import UIKit
 
 final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridGestureRecognizer {
   var gestureRecognizer: UIPanGestureRecognizer = UIPanGestureRecognizer()
-  private let panDelegate = PanGestureRecognizerDelegate()
+  private lazy var recognitionDelegate = GestureRecognizerDelegate(self) { recognizer, view in
+    try recognizer.gestureRecognizerShouldBegin?.callSync((recognizer, view)) ?? true
+  }
   weak var owner: (any HybridViewSpec)?
   var gestureRecognizerShouldBegin: (any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Bool>)?
   var onPan: any Callback<(any HybridPanGestureRecognizerSpec, any HybridViewSpec), Void>?
   
   override init() throws {
     try super.init()
-    panDelegate.pan = self
-    gestureRecognizer.delegate = panDelegate
+    gestureRecognizer.delegate = recognitionDelegate
     let action = #selector(handlePan(_:))
     self.gestureRecognizer.addTarget(self, action: action)
   }
@@ -60,20 +61,5 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
   @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) throws {
     guard let owner else { return }
     try onPan?.callSync((self, owner))
-  }
-}
-
-private final class PanGestureRecognizerDelegate: NSObject, UIGestureRecognizerDelegate {
-  weak var pan: HybridPanGestureRecognizer?
-
-  func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-    guard let pan, let view = pan.owner else { return false }
-    guard let shouldBegin = pan.gestureRecognizerShouldBegin else { return true }
-    do {
-      return try shouldBegin.callSync((pan, view))
-    } catch {
-      UIErrorHandler.report(error)
-      return false
-    }
   }
 }

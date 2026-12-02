@@ -36,9 +36,9 @@ Use `useMemo` to keep the recognizer attached across renders. The array can be i
 
 For a press effect that returns to its starting scale on both release and cancellation, see [Animations](/docs/animations#animate-a-press).
 
-## Decide when a pan begins
+## Decide whether to recognize a gesture
 
-Set `gestureRecognizerShouldBegin` to decide whether to accept a drag. It runs synchronously when the native recognizer is ready to begin. Returning `false` rejects that touch sequence and skips `onPan`. With the callback omitted, the pan begins normally.
+Set `gestureRecognizerShouldBegin` on a tap, pan, or long press to decide whether to recognize it. It runs synchronously once the recognizer meets its requirements: on the final tap, when a drag crosses the movement threshold, or when a press reaches its minimum duration. Returning `false` fails that attempt and skips the gesture's event callback. Omit the predicate to accept gestures normally.
 
 The Animations example accepts a drag on the box when it starts horizontally. Vertical drags can scroll the surrounding view.
 

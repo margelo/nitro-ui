@@ -1,5 +1,5 @@
 import { Android, iOS } from "nitro-core";
-import type { GestureRecognizer } from "./GestureRecognizer.nitro";
+import type { GestureRecognizer, GestureShouldBegin } from "./GestureRecognizer.nitro";
 import type { View } from "../View.nitro";
 
 export * from "#nitro/PanGestureRecognizer";
@@ -33,8 +33,7 @@ export declare class PanGestureRecognizer extends GestureRecognizer {
      */
     velocity(inParent: View): Point;
 
-    /** Called synchronously before the pan begins. Return false to reject this touch sequence. */
-    gestureRecognizerShouldBegin?: (recognizer: PanGestureRecognizer, view: View) => boolean;
+    gestureRecognizerShouldBegin?: GestureShouldBegin<PanGestureRecognizer>;
 
     /** Called as the pan changes state, with the view the recognizer is attached to. */
     onPan?: (recognizer: PanGestureRecognizer, view: View) => void
