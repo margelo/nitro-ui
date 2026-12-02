@@ -74,6 +74,10 @@ android {
     buildConfig = true
   }
   testOptions.unitTests.isIncludeAndroidResources = true
+  testOptions.unitTests.all {
+    // Resolve the instrumented SDK from the same Maven Central endpoint as Gradle.
+    it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+  }
   externalNativeBuild {
     cmake {
       path = file("CMakeLists.txt")
