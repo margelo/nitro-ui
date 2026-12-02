@@ -1,4 +1,4 @@
-import type { RolldownOptions } from 'rolldown'
+import type { InputOptions } from 'rolldown'
 import type { BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
@@ -6,7 +6,7 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
 
-export function buildOptions(entry: string, options: BundleOptions): RolldownOptions {
+export function buildOptions(entry: string, options: BundleOptions): InputOptions {
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]

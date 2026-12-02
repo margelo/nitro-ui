@@ -17,7 +17,9 @@ Install prepares native sources from the pinned `nitro-core` npm package and bui
 
 `packages/nitro-core/native` links to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
 
-`workspaces.catalog` in the root `package.json` pins `nitro-core` and `nitrogen`. Keep both on the same exact upstream release. After an upgrade, run `bun install` and `bun run specs`. `bun run typecheck` checks the libraries and the example.
+`workspaces.catalog` in the root `package.json` pins `nitro-core` and `nitrogen`. Keep both on the same exact upstream release. After an upgrade, run `bun install` and `bun run specs`.
+
+Run `bun run typecheck` from the root to check the packages, example app, starter template, tests, and repository scripts. For type checking alone, `bun install --frozen-lockfile --ignore-scripts` installs the dependencies without building native code.
 
 ## Android example
 
@@ -39,6 +41,8 @@ cd docs
 bun install
 bun run dev
 ```
+
+Run `bun run typecheck` in `docs/` to generate route types and check the site. Installing its icon packages requires `NUCLEO_LICENSE_KEY`. CI skips the docs check on fork and Dependabot pull requests because they cannot access the repository secret.
 
 ## Apps and the CLI
 
