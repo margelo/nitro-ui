@@ -1,0 +1,15 @@
+<resources>
+  <style name="NitroUIExampleTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:windowLightNavigationBar">true</item>
+  </style>
+  <style name="NitroUIExampleLaunchTheme" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">@color/launch_background</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/launch_icon</item>
+    <item name="postSplashScreenTheme">@style/NitroUIExampleTheme</item>
+    <item name="android:statusBarColor">@color/launch_background</item>
+    <item name="android:navigationBarColor">@color/launch_background</item>
+    <item name="android:windowLightStatusBar">false</item>
+    <item name="android:windowLightNavigationBar">false</item>
+  </style>
+</resources>

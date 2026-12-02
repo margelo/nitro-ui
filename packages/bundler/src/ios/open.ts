@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { devServerPort } from '../config'
 import { run } from '../run'
 import type { IOSBuild } from './build'
 import { startIOSLogs } from './logs'
@@ -21,12 +22,14 @@ export async function openIOS({ udid, app }: IOSBuild, signal: AbortSignal) {
     throw error
   })).trim()
   const installedApp = (await run(['xcrun', 'simctl', 'get_app_container', udid, bundleId, 'app'], { signal })).trim()
-  const consoleFile = join(container, 'tmp', 'react-nitro.log')
+  const consoleFile = join(container, 'tmp', 'nitro-ui.log')
   const stopLogs = await startIOSLogs(udid, join(installedApp, executable), consoleFile, signal)
   try {
     await run([
       'xcrun', 'simctl', 'launch', '--terminate-running-process',
       `--stdout=${consoleFile}`, `--stderr=${consoleFile}`, udid, bundleId,
+      // The dev launcher opens this server instead of showing its list.
+      '-NitroUIDevServerURL', `http://localhost:${devServerPort}`,
     ], { signal, env: { ...process.env, SIMCTL_CHILD_NSUnbufferedIO: 'YES' } })
     const developer = (await run(['xcode-select', '-p'], { signal })).trim()
     const deviceHub = resolve(developer, '../Applications/DeviceHub.app')

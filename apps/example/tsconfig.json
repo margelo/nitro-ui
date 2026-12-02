@@ -1,0 +1,7 @@
+{
+  "extends": "../../config/tsconfig.hermes.json",
+  "compilerOptions": {
+    "types": ["nitro-ui-bundler/client", "nitro-ui-runtime"]
+  },
+  "include": ["src", "__tests__"]
+}

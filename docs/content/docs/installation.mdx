@@ -5,7 +5,7 @@ description: Create a project and run it on your first device.
 
 ## Set up the tools
 
-The published alpha ships Hermes compiler binaries for Apple Silicon macOS. Install Bun on that Mac, then set up the platform you want to run.
+Install Bun on an Apple Silicon Mac for iOS or Android, or on x86-64 Linux for Android. Then install the build tools for your target.
 
 | Target | Build tools | Device |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ For Android, set `ANDROID_HOME` to your SDK directory and add its `platform-tool
 Run this from the directory where you keep your apps. The starter creates `FieldNotes`, installs its dependencies, and prepares both native projects.
 
 ```sh
-bunx create-react-nitro@latest FieldNotes
+bunx create-nitro-ui@latest FieldNotes
 cd FieldNotes
 ```
 
@@ -32,7 +32,7 @@ xcrun simctl list devices booted
 bun run ios --device <simulator-UDID>
 ```
 
-You can also open `ios/ReactNitro.xcodeproj` in Xcode, select the simulator, and press Run.
+You can also open `ios/NitroUI.xcodeproj` in Xcode, select the simulator, and press Run.
 
 ## Run on Android
 
@@ -45,6 +45,6 @@ bun run android --device <adb-serial>
 
 To build in Android Studio, open the generated `android/` directory. Both platforms load `src/index.tsx` and show the greeting from `src/App.tsx`. Replace that component in [Your first screen](/docs/first-screen).
 
-## On main · Fast Refresh
+## Fast Refresh
 
-Projects created with the starter on `main` include a `start` script. Run `bun run start` from the app directory. Press `i` or `a` to build and open the app on iOS or Android. Keep the server running and save `src/App.tsx` to see your edit. Shift+I and Shift+A reopen the last build. With the published `0.0.1-alpha.11` starter, rerun the device command after an edit.
+Run `bun run start` from the app directory. Press `i` or `a` to build and open the app on iOS or Android. Keep the server running and save `src/App.tsx` to see your edit. Shift+I and Shift+A reopen the last build.

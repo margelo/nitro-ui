@@ -1,7 +1,7 @@
 import { resolve } from 'node:path'
 import { build } from 'rolldown'
-import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
-import { nativeAssets } from './nativeAssets'
+import type { BundlePlatform } from './inlinePlatform'
+import { buildOptions } from './buildOptions'
 
 export type BundleMode = 'development' | 'production'
 
@@ -15,6 +15,8 @@ export interface BundleOptions {
   androidAssetsDirectory?: string
   /** Keeps only this platform's values from `Platform.select` calls. */
   platform?: BundlePlatform
+  /** Runs the React Compiler on the app's own code. Defaults to true. */
+  reactCompiler?: boolean
 }
 
 // The dev server sends this before the app bundle.
@@ -23,27 +25,9 @@ export function bundleDevClient(file?: string) {
 }
 
 export function bundle(entry: string, file?: string, options: BundleOptions = {}) {
-  const mode = options.mode ?? 'development'
-  const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
-  const plugins = options.platform === undefined ? [assets] : [inlinePlatform(options.platform), assets]
+  const input = buildOptions(entry, options)
   return build({
-    input: entry,
-    plugins: plugins,
-    platform: 'neutral',
-    resolve: {
-      mainFields: ['module', 'main'],
-    },
-    transform: {
-      // Selects React's development or production build.
-      define: {
-        __DEV__: mode === 'development' ? 'true' : 'false',
-        'process.env.NODE_ENV': JSON.stringify(mode),
-      },
-    },
-    onLog(level, log, handler) {
-      // Rolldown would otherwise turn it into a missing global at runtime.
-      handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
-    },
+    ...input,
     write: Boolean(file),
     output: {
       file,

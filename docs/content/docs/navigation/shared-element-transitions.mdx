@@ -11,14 +11,15 @@ When a reader taps a notebook cover, the cover can expand into the detail screen
 
 ## Mark a cover on both screens
 
-The following three snippets make up `src/App.tsx` in a project with `react-nitro-navigation` installed. The covers use ordinary native views, so you can run the example without image assets.
+The following three snippets make up `src/App.tsx` in a project with `nitro-ui-navigation` installed. The covers use ordinary native views, so you can run the example without image assets.
 
 ```tsx
+import { useMemo } from 'react'
 import {
   createStackNavigator, NavigationContainer, SharedElement,
   useNavigation, type StackNavigationProp,
-} from 'react-nitro-navigation'
-import { TapGestureRecognizer, Text, View } from 'react-nitro-renderer'
+} from 'nitro-ui-navigation'
+import { TapGestureRecognizer, Text, View } from 'nitro-ui-renderer'
 
 const covers = {
   coast: { title: 'Coast', color: 0x265876ff },
@@ -54,14 +55,14 @@ Give each item an ID that stays with it if the shelf is reordered. When tapped, 
 function Thumbnail({ id }: { id: CoverId }) {
   const navigation = useNavigation<StackNavigationProp<Routes, 'Shelf'>>()
 
-  function attachTap() {
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => navigation.push('Notebook', { coverId: id })
-    return [tap]
-  }
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => navigation.push('Notebook', { coverId: id })
+    return recognizer
+  }, [navigation, id])
 
   return (
-    <View gestureRecognizers={attachTap} layout={{ margin: 8 }}>
+    <View gestureRecognizers={[tap]} layout={{ margin: 8 }}>
       <Cover id={id} size={72} />
     </View>
   )
@@ -109,4 +110,4 @@ Tap **Meadow**, go back, then try **Coast**. Each return should land on its own 
 - **iOS 18 and newer** use UIKit's interactive zoom transition. The thumbnail supplies the zoom source and the detail marker supplies the rectangle UIKit aligns to. Earlier iOS versions use the standard stack transition.
 - **Android** uses a Fragment shared element transition to animate the matched views' bounds and transforms. When both children are native image views, Android also animates the image transform.
 
-For a photo example, open **Images** in the repository's example app and tap a bundled thumbnail. Both screens receive the same loaded image so its pixels are available throughout the transition. [Gallery example](https://github.com/margelo/react-nitro/blob/main/apps/React%20Nitro%20Example/src/ImagesScreen.tsx) · [SharedElement reference](/docs/navigation/components/shared-element)
+For a photo example, open **Images** in the repository's example app and tap a bundled thumbnail. Both screens receive the same loaded image so its pixels are available throughout the transition. [Gallery example](https://github.com/margelo/nitro-ui/blob/main/apps/example/src/ImagesScreen.tsx) · [SharedElement reference](/docs/navigation/components/shared-element)

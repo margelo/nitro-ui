@@ -6,8 +6,10 @@ import { stripVTControlCharacters } from 'node:util'
 import type { BundleError } from 'rolldown'
 import { highlightExcerpt } from './excerpt'
 
-type RawMap = Omit<SourceMapPayload, 'file' | 'sourceRoot'> & Partial<Pick<SourceMapPayload, 'file' | 'sourceRoot'>>
-type Location = { file: string; code?: string; line: number; column: number }
+type RawMap = Omit<SourceMapPayload, 'file' | 'sourceRoot' | 'sources'> & Partial<Pick<SourceMapPayload, 'file' | 'sourceRoot'>> & {
+  sources: (string | null)[]
+}
+type Location = { file: string; code?: string | null; line: number; column: number }
 
 const base64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
 const maxMaps = 256
@@ -67,7 +69,9 @@ export class SourceMaps {
       this.maps.set(url, sourceMap)
     } else {
       const data: RawMap = typeof map === 'string' ? JSON.parse(map) : map
-      this.register(new SourceMap({ ...data, file: data.file ?? '', sourceRoot: data.sourceRoot ?? '' }), url)
+      // @types/node types `sources` as `string[]`, but source maps allow `null`: https://github.com/DefinitelyTyped/DefinitelyTyped/pull/76226
+      const payload = { ...data, file: data.file ?? '', sourceRoot: data.sourceRoot ?? '' } as SourceMapPayload
+      this.register(new SourceMap(payload), url)
     }
     return `${code}\n//# sourceURL=${url}`
   }

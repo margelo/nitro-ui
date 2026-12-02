@@ -1,73 +1,58 @@
-# React Nitro
+<p align="center">
+  <a href="https://nitro-ui.com">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/assets/readme-banner-dark.png">
+      <img alt="nitroUI: the native React we always wanted." src=".github/assets/readme-banner-light.png">
+    </picture>
+  </a>
+</p>
 
-React Nitro builds native apps with React. The current alpha supports iOS 16 or newer on an Apple Silicon Mac with Bun and Xcode 27. The starter includes permanent iOS and Android projects.
+<p align="center">
+  <a href="https://nitro-ui.com/docs"><img alt="Docs" src=".github/assets/readme-link-docs.svg"></a><!--
+  --><img alt="" src=".github/assets/readme-link-dot.svg"><!--
+  --><a href="https://nitro-ui.com/docs/installation"><img alt="Installation" src=".github/assets/readme-link-installation.svg"></a><!--
+  --><img alt="" src=".github/assets/readme-link-dot.svg"><!--
+  --><a href="https://nitro-ui.com/docs/native-modules"><img alt="Native modules" src=".github/assets/readme-link-native-modules.svg"></a><!--
+  --><img alt="" src=".github/assets/readme-link-dot.svg"><!--
+  --><a href="CONTRIBUTING.md"><img alt="Contributing" src=".github/assets/readme-link-contributing.svg"></a>
+</p>
 
-- Nitro Core provides JavaScript and native interoperability.
-- React renders native UIKit and Android views.
-- Hermes runs JavaScript and release bytecode.
-- Yoga calculates layout.
-- Rolldown bundles application JavaScript.
+**NitroUI** builds native iOS and Android apps with React and TypeScript.
 
-## Documentation
+- 📱 Renders real UIKit and Android views, synchronously on the main thread
+- 🔌 Calls Swift and Kotlin through typed bindings that [Nitro](https://nitro.margelo.com/) generates from your TypeScript spec
+- 📐 Lays out with Lynx Starlight by default, or Yoga
+- 🗂️ Checks `ios/` and `android/` into your repo instead of regenerating them
 
-Start with [the installation guide](docs/content/docs/installation.mdx) and [your first screen](docs/content/docs/first-screen.mdx). The [guides](docs/content/docs) are written in MDX. To read or edit them with a live preview, run the following from the repository root and open the local URL printed by Next.js.
+## Example
 
-```sh
-cd docs
-bun install
-bun run dev
+```tsx
+import { Text, View } from 'nitro-ui-renderer'
+
+export function App() {
+  return (
+    <View layout={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
+      <Text fontSize={28} fontWeight="bold">
+        Field notes
+      </Text>
+      <Text>A notebook for your next walk.</Text>
+    </View>
+  )
+}
 ```
 
-## Development
-
-Run `git submodule update --init --recursive` and `bun install` before opening the example app in Xcode. Installation prepares native sources from the pinned `nitro-core` npm package and builds the matching Hermes compilers and Yoga bindings. Development requires Bun, CMake, Ninja, Clang, and Xcode 27.
-
-`packages/nitro-core/native` is a source-directory link to the installed dependency and is ignored by Git. The local `Package.swift` supplies this host's build settings.
-
-The root `package.json` defines matching `nitro-core` and `nitrogen` versions in `workspaces.catalog`. Keep both entries on the same exact upstream release. After upgrading, run `bun install` and `bun run specs`. Use `bun run typecheck` to check the libraries and example.
-
-### Android example
-
-Open `apps/React Nitro Example/android` in Android Studio, or build it with:
+## Quick start
 
 ```sh
-cd 'apps/React Nitro Example/android'
-./gradlew :app:assembleDebug
-```
-
-The host requires JDK 17, SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3, and Bun.
-It builds the pinned Hermes and Yoga sources and uses Android's native view
-system. Release builds compile production JavaScript to Hermes bytecode.
-See `packages/react-nitro-runtime/README.md` for host and lifecycle details.
-
-## Standalone apps
-
-```sh
-bunx create-react-nitro@latest MyApp
+bunx create-nitro-ui@latest MyApp
 cd MyApp
 bun run start
 ```
 
-The starter imports components and `registerApp` from `react-nitro-renderer`. The starter creates a permanent, user-owned `ios/` and `android/` projects. `react-nitro-cli` resolves installed packages and local `Modules/` into source links and build metadata under `.nitro/`. Upgrade both packages with `bun add react-nitro-cli@latest react-nitro-renderer@latest`. See [the CLI guide](packages/react-nitro-cli/README.md).
+Press `i` for iOS or `a` for Android. iOS needs an Apple Silicon Mac with Xcode 27, and Android builds on a Mac or x86-64 Linux. The [installation guide](https://nitro-ui.com/docs/installation) covers the full setup.
 
-## Alpha releases
+Coming from React Native or Expo? Give your coding agent the [migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md).
 
-All packages use unscoped names and matching `0.0.1-alpha.N` versions. Their upstream Nitro dependency keeps its own pinned version.
+## License
 
-When an SDK change requires edits to an existing app's native project, increment the affected platform's version in `packages/react-nitro-cli/native-project.json` and add a versioned guide under `packages/react-nitro-cli/upgrades/`. Update the starter's native template in the same change. Package-only changes keep the native revision unchanged, so app upgrades do not require unnecessary native edits.
-
-After building and verifying the source changes, pack the release:
-
-```sh
-bun run release
-```
-
-The command creates `.release/*.tgz`, materializes header symlinks, includes native sources and the matching host compilers, and resolves workspace/catalog dependencies to exact published versions. Test these artifacts in a separate app before publishing.
-
-```sh
-bun run release --version <next-alpha-version> --publish
-```
-
-Publishing requires an npm login as `hannojg`. Packages use the `latest` dist-tag so normal installs and the create command select the current alpha. Already-published versions are immutable; use a new alpha version for changes. Hermes compiler binaries in these releases target macOS on Apple Silicon.
-
-The release command verifies the public registry's package checksums after uploading. npm can accept uploads before making them installable. If a version is still processing, run `bun run release --verify` later to check availability without uploading it again.
+NitroUI is built by [Margelo](https://margelo.com) and released under the [MIT license](LICENSE).

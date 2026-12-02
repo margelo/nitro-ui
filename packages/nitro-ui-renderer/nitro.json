@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": [
+    "renderer"
+  ],
+  "apple": {
+    "moduleName": "NitroUIRenderer"
+  },
+  "android": {
+    "namespace": [
+      "renderer"
+    ],
+    "cxxLibName": "NitroUIRenderer"
+  },
+  "ignorePaths": [
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

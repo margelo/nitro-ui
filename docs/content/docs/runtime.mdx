@@ -1,52 +1,23 @@
 ---
-title: Runtime and networking
-description: Use the Hermes environment to fetch data and subscribe to a WebSocket.
+title: Runtime
+description: Use the JavaScript globals and TypeScript configuration provided by NitroUI’s Hermes runtime.
 ---
 
-Importing the renderer initializes the JavaScript environment used by the app. It includes `console`, `performance.now()`, timers, `requestAnimationFrame`, `queueMicrotask`, and a native `fetch`. The starter's TypeScript config describes that environment. Keep browser and Node types in a separate config if your project also contains build scripts.
+NitroUI runs your app’s JavaScript in Hermes on iOS and Android. Importing `nitro-ui-renderer` initializes the runtime globals before your app starts.
 
-## Fetch a response
+## JavaScript globals
 
-Pass a URL string to `fetch` and check `ok` before reading the body. The response exposes the HTTP status, the final URL, and headers keyed by lowercase name. Use `text()` for text, `json()` for JSON, or `arrayBuffer()` for binary data.
+| API | Use |
+| --- | --- |
+| `console` | Write messages to the native log with `log`, `info`, `debug`, `warn`, or `error`. |
+| `performance.now()` | Measure elapsed time in milliseconds. |
+| `setTimeout`, `setInterval` | Schedule work after a delay in milliseconds. Cancel it with `clearTimeout` or `clearInterval`. |
+| `requestAnimationFrame`, `cancelAnimationFrame` | Schedule or cancel a callback for an upcoming display refresh. |
+| `queueMicrotask` | Run a callback after the current JavaScript stack finishes. |
+| `URL`, `URLSearchParams` | Resolve URLs and read or change query parameters. |
 
-```ts
-export async function loadNoteText(url: string): Promise<string> {
-  const response = await fetch(url)
-  if (response.ok === false) {
-    throw new Error(`Could not load note (HTTP ${response.status})`)
-  }
-  return response.text()
-}
-```
+For networking examples, <a id="fetch-a-response" href="/docs/networking#fetch-a-response">fetch a response</a> or <a id="listen-to-a-websocket" href="/docs/networking#listen-to-a-websocket">listen to a WebSocket</a>.
 
-**On main** you can pass `{ headers: { Accept: 'application/json' } }` as a second argument. A request carrying headers can follow same-origin redirects. A redirect to a different origin rejects the request so the supplied headers stay with the original host.
+## TypeScript configuration
 
-## Listen to a WebSocket
-
-Use the `WebSocket` export from `react-nitro-networking`. Add the package as a direct app dependency at the same version as your renderer. For the published alpha used in the installation guide, run `bun add --exact react-nitro-networking@0.0.1-alpha.11`.
-
-The constructor starts connecting. Register listeners when you create the socket and release them when the screen closes. This hook subscribes to a feed of plain-text messages.
-
-```tsx
-import { useEffect, useState } from 'react'
-import { WebSocket } from 'react-nitro-networking'
-
-export function useLatestMessage(url: string) {
-  const [message, setMessage] = useState('')
-  useEffect(() => {
-    const socket = new WebSocket(url)
-    const messages = socket.addOnMessageReceivedListener((data) => {
-      if (typeof data === 'string') setMessage(data)
-    })
-    const errors = socket.addOnErrorListener((error) => console.error(error))
-    return () => {
-      messages.remove()
-      errors.remove()
-      socket.close()
-    }
-  }, [url])
-  return message
-}
-```
-
-`send()` accepts a string or an `ArrayBuffer`. Await each send when message order matters. A resolved send means the transport accepted the message. If the sender needs to know that the other device processed it, include an acknowledgement in your application's protocol.
+The starter’s `tsconfig.json` extends `nitro-ui-cli/tsconfig.json`. It includes the ESNext library, and importing the runtime supplies declarations for the globals above. Give scripts that run in Node, Bun, or a browser their own TypeScript configuration so app code is checked against the APIs available in Hermes.

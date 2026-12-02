@@ -12,7 +12,7 @@ declare global {
 }
 
 test('re-runs an accepted module, disposes its old instance, and calls its handler', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'react-nitro-hmr-'))
+  const directory = await mkdtemp(join(tmpdir(), 'nitro-ui-hmr-'))
   const entry = join(directory, 'entry.ts')
   const dependency = join(directory, 'dependency.ts')
   const moduleSource = (value: string) => `
@@ -28,9 +28,9 @@ test('re-runs an accepted module, disposes its old instance, and calls its handl
   const engine = await dev({
     input: entry,
     preserveEntrySignatures: false,
-    experimental: { devMode: { implement: '', skipCommonRuntimeInjection: true, lazy: false } },
-  }, { file: 'app.js', format: 'iife', codeSplitting: false }, {
-    watch: { skipWrite: true, usePolling: true, pollInterval: 50 },
+    experimental: { devMode: { implement: '', lazy: false } },
+  }, { file: 'app.js', format: 'esm', codeSplitting: false }, {
+    watch: { skipWrite: true, watcher: { usePolling: true, pollInterval: 50 } },
     onOutput(result) {
       if (result instanceof Error) output.reject(result)
       else output.resolve(result.output[0].code)

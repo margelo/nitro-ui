@@ -1,0 +1,19 @@
+package com.margelo.nitro.renderer
+
+class HybridView(override val nativeState: ViewState) :
+  HybridContainerViewSpec(), NativeView, ViewOperations by nativeState {
+  init {
+    nativeState.bind(this)
+  }
+
+  override fun setBackgroundGradient(gradient: LinearGradientOptions) {
+    nativeState.setBackgroundGradient(gradient)
+  }
+
+  override fun setBoxShadows(shadows: Array<BoxShadowOptions>) {
+    val container = nativeState.view as NitroViewGroup
+    container.setBoxShadows(shadows)
+  }
+
+  companion object : HybridContainerViewSpec.Companion
+}

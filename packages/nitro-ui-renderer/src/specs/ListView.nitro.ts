@@ -1,0 +1,59 @@
+import { Android, iOS } from 'nitro-core'
+import type { EdgeInsets } from './EdgeInsets'
+import type { View } from './View.nitro'
+
+export * from '#nitro/ListView'
+
+/** Metadata for {@linkcode ListView.applySnapshot}. Item payloads stay in JavaScript. */
+export interface ListItemDescriptor {
+  id: string
+  type: string
+  version: number
+  width?: number
+  height?: number
+}
+
+@Android({
+  language: 'kotlin',
+  implementation: { className: 'HybridListView' },
+})
+@iOS({
+  language: 'swift',
+  implementation: { className: 'HybridListView' },
+})
+export declare class ListView extends View {
+  /** iOS coalesces layout and snapshot updates into one microtask after the current JS turn. */
+  public constructor(queueMicrotask: (apply: () => void) => void)
+
+  /** Sets the scrolling axis before the first snapshot is applied. */
+  setHorizontal(horizontal: boolean): void
+
+  /** Configures the vertical pull gesture and its native indicator. */
+  setRefreshControl(onRefresh: () => void, refreshing: boolean, offset: number, tint: number | undefined): void
+  clearRefreshControl(): void
+
+  setEstimatedItemSize(size: number | undefined): void
+
+  /** Aligns the snapshot identifier inside the padded viewport until the user drags. Defaults to its leading edge. */
+  setAnchorItemId(id: string | undefined, alignment?: number): void
+
+  /** Sets scrollable space inside the list in points. Each edge must be finite and non-negative. */
+  setContentPadding(padding: EdgeInsets): void
+
+  /** Whether the vertical scroll indicator can be shown. Defaults to true. */
+  showsVerticalScrollIndicator: boolean
+
+  /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
+  showsHorizontalScrollIndicator: boolean
+
+  /** Applies an ordered snapshot after the current React commit has finished. */
+  applySnapshot(
+    items: ListItemDescriptor[],
+    animated: boolean,
+    renderer: (cellId: number, container: View, itemId: string, index: number) => void,
+    onApplied: () => void,
+  ): void
+
+  /** Disconnects the borrowed data source and releases its renderer callbacks. */
+  clearDataSource(): void
+}

@@ -1,0 +1,43 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import hover from './button-hover.module.css'
+import { GitHubIcon } from './icons'
+import { Logo } from './logo'
+import { repositoryUrl } from './site-config'
+import styles from './site.module.css'
+
+/**
+ * The sticky header. Its rule meets the column's rules at the top of the page,
+ * so it draws their crossings there; once the page scrolls, content slides
+ * under it and the crossings go.
+ */
+export function SiteHeader() {
+  const [atTop, setAtTop] = useState(true)
+  useEffect(() => {
+    const update = () => setAtTop(window.scrollY <= 0)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
+  return (
+    <header className={styles.header}>
+      <div className={`${styles.col} ${atTop ? '' : styles.noCross}`}>
+        <Link className={styles.brand} href="/" aria-label="NitroUI home">
+          <Logo />
+        </Link>
+        <div className={styles.headerActions}>
+          <a className={`${styles.btn} ${styles.ghost} ${styles.small}`} href={repositoryUrl}>
+            <GitHubIcon />
+            GitHub
+          </a>
+          <Link className={`${styles.btn} ${styles.primary} ${styles.small} ${hover.filled}`} href="/docs/installation">
+            Get started
+          </Link>
+        </div>
+      </div>
+    </header>
+  )
+}

@@ -1,0 +1,34 @@
+{
+  "name": "nitro-ffigen",
+  "version": "0.2.1",
+  "dependencies": {
+    "nitro-hermes": "workspace:*",
+    "typescript": "7.0.2"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2"
+  },
+  "scripts": {
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "bun test ./test"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/generate.ts",
+    "./hermes": {
+      "types": "./src/hermes.d.ts"
+    },
+    "./build": "./src/build.ts",
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ffigen"
+  }
+}

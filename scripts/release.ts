@@ -2,8 +2,10 @@ import { cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
-import { nativePackages } from '../packages/react-nitro-cli/src/nativePackages'
-import { run } from '../packages/react-nitro-cli/src/run'
+import { nativePackages } from '../packages/nitro-ui-cli/src/nativePackages'
+import { run } from '../packages/nitro-ui-cli/src/run'
+import { checkGitHubRelease, checkReleaseSource, publishGitHubRelease, releaseNotes } from './releaseGitHub'
+import { compilerVersion, hostCompilers } from './hermesCompilers'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 
 const manifestSchema = z.object({
@@ -12,8 +14,10 @@ const manifestSchema = z.object({
   description: z.string().optional(),
   dependencies: z.record(z.string(), z.string()).optional(),
   devDependencies: z.record(z.string(), z.string()).optional(),
+  optionalDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
   scripts: z.record(z.string(), z.string()).optional(),
+  files: z.array(z.string()).optional(),
   publishConfig: z.object({ tag: z.string() }).passthrough(),
 }).passthrough()
 const rootSchema = z.object({ workspaces: z.object({ catalog: z.record(z.string(), z.string()) }) })
@@ -27,13 +31,18 @@ const { values } = parseArgs({
     version: { type: 'string' },
     publish: { type: 'boolean', default: false },
     verify: { type: 'boolean', default: false },
+    notes: { type: 'boolean', default: false },
   },
 })
+if (values.publish && values.version !== undefined) throw new Error('Prepare the version with --version, land the release commit, then run with --publish.')
+if (values.notes && (values.publish || values.verify || values.version !== undefined)) throw new Error('Use --notes on its own to preview the current version.')
+const requestedVersion = z.string().regex(/^\d+\.\d+\.\d+(?:-alpha\.\d+)?$/).optional().parse(values.version)
 const rootManifestPath = join(root, 'package.json')
 const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
 const directory = join(root, 'packages')
 const packageDirectories = await readdir(directory)
+const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-mmkv', 'nitro-networking'])
 const packages = []
 for (const name of packageDirectories) {
   const source = join(directory, name)
@@ -42,12 +51,11 @@ for (const name of packageDirectories) {
   if (exists === false) continue
   const contents: unknown = await Bun.file(path).json()
   const manifest = manifestSchema.parse(contents)
-  const frameworkPackage = manifest.name.startsWith('react-nitro-')
-  const starterPackage = manifest.name === 'create-react-nitro'
-  if (frameworkPackage === false && starterPackage === false) continue
-  if (values.version !== undefined) {
-    const version = z.string().regex(/^\d+\.\d+\.\d+-alpha\.\d+$/).parse(values.version)
-    manifest.version = version
+  const frameworkPackage = manifest.name.startsWith('nitro-ui-')
+  const starterPackage = manifest.name === 'create-nitro-ui'
+  if (frameworkPackage === false && starterPackage === false && sharedPackages.has(manifest.name) === false) continue
+  if (requestedVersion !== undefined) {
+    manifest.version = requestedVersion
     const serialized = JSON.stringify(manifest, undefined, 2)
     await writeFile(path, `${serialized}\n`)
   }
@@ -56,12 +64,26 @@ for (const name of packageDirectories) {
   const hasReadme = await readmeFile.exists()
   packages.push({ source: source, manifest: manifest, readme: hasReadme ? readmePath : undefined })
 }
-if (values.version !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
+if (requestedVersion !== undefined) await run(['bun', 'install', '--ignore-scripts'], root)
 const packageVersions = packages.map((item) => item.manifest.version)
 const releaseVersions = new Set(packageVersions)
-if (releaseVersions.size !== 1) throw new Error('All React Nitro packages must have the same release version.')
+const [releaseVersion] = releaseVersions
+if (releaseVersion === undefined || releaseVersions.size !== 1) throw new Error('All NitroUI packages must have the same release version.')
+if (values.notes) {
+  const release = await releaseNotes(releaseVersion)
+  console.log(release.notes)
+  process.exit(0)
+}
+if (values.publish) await checkReleaseSource()
+const release = values.publish ? await releaseNotes(releaseVersion) : undefined
+const alreadyReleased = release !== undefined && checkGitHubRelease(release.tag, release.commit, release.prerelease)
 const versionEntries = packages.map((item) => [item.manifest.name, item.manifest.version] as const)
 const versions = new Map(versionEntries)
+const hostVersion = await compilerVersion()
+const linuxCompilers = 'nitro-hermes-linux-x64'
+const macCompilers = 'nitro-hermes-darwin-arm64'
+versions.set(linuxCompilers, hostVersion)
+versions.set(macCompilers, hostVersion)
 const packageDocs = []
 for (const { manifest, readme } of packages) {
   if (readme === undefined) continue
@@ -79,26 +101,23 @@ for (const item of packages) {
   const directoryName = basename(source)
   const destination = join(outputDirectory, directoryName)
   await mkdir(destination, { recursive: true })
-  const files = ['src']
+  const files = manifest.files?.slice() ?? ['src']
   const native = nativePackages.find((entry) => entry.name === manifest.name)
   if (native !== undefined) files.push(...native.files)
   switch (manifest.name) {
-    case 'react-nitro-cli':
+    case 'nitro-ui-cli':
       files.push('ios', 'android', 'native', 'templates', 'skills', 'upgrades', 'native-project.json', 'tsconfig.json')
       break
-    case 'create-react-nitro':
+    case 'create-nitro-ui':
       files.push('template')
       break
-    case 'react-nitro-hermes':
-      files.push('bin')
-      break
-    case 'react-nitro-mmkv':
+    case 'nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
-    case 'react-nitro-glass':
+    case 'nitro-ui-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break
-    case 'react-nitro-yoga':
+    case 'nitro-ui-layout':
       // This package exposes generated declarations rather than a JavaScript entry.
       files.splice(0, 1)
       break
@@ -117,7 +136,17 @@ for (const item of packages) {
       filter(path) {
         const name = basename(path)
         if (name === '.git' || name === '.build' || name === 'node_modules' || name === '.swiftpm' || name === '.gradle' || name === '.cxx' || name === '.kotlin' || name === 'build') return false
-        if (manifest.name === 'react-nitro-networking' && file === 'third-party') {
+        if (manifest.name === 'nitro-ui-core' && file === 'third-party') {
+          const relativePath = relative(sourcePath, path)
+          const [dependency, entry, directory] = relativePath.split(sep)
+          if (dependency === 'simdutf-swift') {
+            if (entry === 'Sources') return directory === undefined || directory === 'CSimdUTF'
+            if (entry === 'simdutf') return directory === undefined || directory === 'src' || directory === 'include' || directory.startsWith('LICENSE')
+            return entry === undefined || entry === 'LICENSE' || entry === 'NOTICE'
+          }
+          return entry === undefined || entry === 'src' || entry === 'include' || entry === 'LICENSE-MIT' || entry === 'LICENSE-APACHE'
+        }
+        if (manifest.name === 'nitro-networking' && file === 'third-party') {
           const relativePath = relative(sourcePath, path)
           const [dependency, entry] = relativePath.split(sep)
           if (dependency === 'libwebsockets' && entry !== undefined) {
@@ -126,7 +155,7 @@ for (const item of packages) {
             return directory || topLevelFile || entry === 'LICENSE'
           }
         }
-        if (manifest.name === 'react-nitro-hermes' && file === 'hermes') {
+        if (manifest.name === 'nitro-hermes' && file === 'hermes') {
           const relativePath = relative(sourcePath, path)
           if (relativePath === '') return true
           const [directory, external] = relativePath.split(sep)
@@ -146,13 +175,13 @@ for (const item of packages) {
     const readmeDestination = join(destination, 'README.md')
     await cp(readme, readmeDestination)
   }
-  if (manifest.name === 'react-nitro-cli') {
+  if (manifest.name === 'nitro-ui-cli') {
     const index = join(destination, 'package-docs.md')
     const entries = packageDocs.join('\n')
-    await writeFile(index, `# React Nitro package READMEs\n\n${entries}\n`)
+    await writeFile(index, `# NitroUI package READMEs\n\n${entries}\n`)
     files.push('package-docs.md')
   }
-  for (const dependencies of [manifest.dependencies, manifest.peerDependencies]) {
+  for (const dependencies of [manifest.dependencies, manifest.peerDependencies, manifest.optionalDependencies]) {
     if (dependencies === undefined) continue
     for (const [name, range] of Object.entries(dependencies)) {
       if (range === 'workspace:*') {
@@ -169,7 +198,7 @@ for (const item of packages) {
   delete manifest.devDependencies
   delete manifest.scripts
   manifest.files = files
-  manifest.repository = { type: 'git', url: 'git+https://github.com/margelo/react-nitro.git', directory: `packages/${directoryName}` }
+  manifest.repository = { type: 'git', url: 'git+https://github.com/margelo/nitro-ui.git', directory: `packages/${directoryName}` }
   const contents = JSON.stringify(manifest, undefined, 2)
   const path = join(destination, 'package.json')
   await writeFile(path, `${contents}\n`)
@@ -185,11 +214,19 @@ if (values.publish) {
   const username = await response.text()
   const status = await identity.exited
   if (status !== 0 || username.trim() !== 'hannojg') throw new Error('Sign in to npm as hannojg before publishing.')
+  if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Publish the SDK from an Apple Silicon Mac.')
+  const linux = await publishedIntegrity(linuxCompilers, hostVersion)
+  if (linux === undefined) throw new Error(`Approve the Linux CI stage for ${linuxCompilers}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+  await hostCompilers(hostVersion, 'publish')
+  while (await publishedIntegrity(macCompilers, hostVersion) === undefined) {
+    console.log(`Waiting for npm to make ${macCompilers}@${hostVersion} available.`)
+    await Bun.sleep(30_000)
+  }
   for (const item of archives) {
     const published = await publishedIntegrity(item.name, item.version)
     if (published !== undefined) {
       const integrity = await archiveIntegrity(item.archive)
-      if (published !== integrity) throw new Error(`${item.name}@${item.version} already exists with different contents. Use a new alpha version.`)
+      if (published !== integrity) throw new Error(`${item.name}@${item.version} already exists with different contents. Use a new release version.`)
       console.log(`Already published ${item.name}@${item.version}`)
       continue
     }
@@ -197,20 +234,35 @@ if (values.publish) {
     await run(['npm', 'publish', item.archive, '--access', 'public', '--tag', item.tag, '--loglevel', 'warn'], root)
   }
 }
+if (values.verify) {
+  for (const name of [linuxCompilers, macCompilers]) {
+    const available = await publishedIntegrity(name, hostVersion)
+    if (available === undefined) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
+  }
+}
 if (values.publish || values.verify) {
-  const unavailable = []
-  for (const item of archives) {
-    const published = await publishedIntegrity(item.name, item.version)
-    if (published === undefined) {
-      unavailable.push(`${item.name}@${item.version}`)
-    } else {
+  const pending = new Set(archives)
+  while (pending.size !== 0) {
+    for (const item of pending) {
+      const published = await publishedIntegrity(item.name, item.version)
+      if (published === undefined) continue
       const integrity = await archiveIntegrity(item.archive)
       if (published !== integrity) throw new Error(`Published contents differ for ${item.name}@${item.version}.`)
+      pending.delete(item)
     }
-  }
-  if (unavailable.length !== 0) {
+    if (pending.size === 0) break
+    const unavailable = Array.from(pending, (item) => `${item.name}@${item.version}`)
     const names = unavailable.join(', ')
-    throw new Error(`npm has not made these versions public yet: ${names}. Check again with bun run release --verify; do not republish the same version.`)
+    if (values.publish === false) throw new Error(`Still awaiting publication on npm: ${names}.`)
+    console.log(`Waiting 30 seconds for npm to make these versions public: ${names}.`)
+    await Bun.sleep(30_000)
   }
   console.log(`Verified all ${archives.length} package versions and their contents on npm.`)
+}
+if (release !== undefined) {
+  if (alreadyReleased) {
+    console.log(`GitHub release ${release.tag} is already published.`)
+  } else {
+    await publishGitHubRelease(release.tag, release.commit, release.notes, release.prerelease, outputDirectory)
+  }
 }

@@ -3,17 +3,17 @@ title: Navigating between screens
 description: Give each screen a route and present it on a native stack.
 ---
 
-`react-nitro-navigation` uses React Navigation's router and presents screens with UIKit navigation controllers on iOS and AndroidX Fragments on Android. Add it as a direct app dependency matching your renderer version. For the starter used in the installation guide, run `bun add --exact react-nitro-navigation@0.0.1-alpha.11`.
+`nitro-ui-navigation` uses React Navigation's router and presents screens with UIKit navigation controllers on iOS and AndroidX Fragments on Android. Add it as a direct app dependency matching your renderer version.
 
 Start with a route map. A route with no parameters has the value `undefined`. For a detail screen, describe the data it needs when opened.
 
 ```tsx title="src/App.tsx"
-import { useCallback } from 'react'
+import { useMemo } from 'react'
 import {
   createStackNavigator, NavigationContainer, useNavigation,
   type StackNavigationProp,
-} from 'react-nitro-navigation'
-import { TapGestureRecognizer, Text } from 'react-nitro-renderer'
+} from 'nitro-ui-navigation'
+import { TapGestureRecognizer, Text } from 'nitro-ui-renderer'
 
 type Routes = {
   Notebook: undefined
@@ -24,12 +24,12 @@ const Stack = createStackNavigator<Routes>()
 
 function Notebook() {
   const navigation = useNavigation<StackNavigationProp<Routes>>()
-  const attachTap = useCallback(() => {
-    const tap = new TapGestureRecognizer()
-    tap.onTap = () => navigation.push('Note', { title: 'River walk' })
-    return [tap]
+  const tap = useMemo(() => {
+    const recognizer = new TapGestureRecognizer()
+    recognizer.onTap = () => navigation.push('Note', { title: 'River walk' })
+    return recognizer
   }, [navigation])
-  return <Text layout={{ padding: 20 }} gestureRecognizers={attachTap}>Open River walk</Text>
+  return <Text layout={{ padding: 20 }} gestureRecognizers={[tap]}>Open River walk</Text>
 }
 
 function Note({ route }: { route: { params: Routes['Note'] } }) {
@@ -54,7 +54,7 @@ Tap **Open River walk** to push the detail screen. The native back action return
 
 Animate the selected thumbnail into the detail screen and back by matching a native view on each screen. [Shared element transitions](/docs/navigation/shared-element-transitions)
 
-## On main · Bottom tabs
+## Bottom tabs
 
 Use `createBottomTabNavigator` to switch between top-level destinations. Declare a `Tab.Screen` for each destination inside `Tab.Navigator`, under the same `NavigationContainer`. Each tab can contain its own stack. By default a screen first renders when its tab opens. Set `lazy: false` in its options to mount it earlier. The `title`, `tabBarIcon`, and `tabBarBadge` options configure the native tab bar.
 

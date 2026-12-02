@@ -1,44 +1,22 @@
 ---
 title: Local storage
-description: On main, keep settings and small values across app launches with MMKV.
+description: Keep settings and small values across app launches with MMKV.
 ---
 
-React state holds a draft while its screen is mounted. To reopen the same draft on the next launch, save it in an app-owned store. On `main`, `react-nitro-mmkv` exposes synchronous MMKV storage on iOS and 64-bit Android. The store is unencrypted.
+React state holds a draft while its screen is mounted. To reopen the same draft on the next launch, save it in an app-owned store. `nitro-mmkv` exposes synchronous MMKV storage on iOS and 64-bit Android. The store is unencrypted.
 
 ## Link the module
 
-Use a build of `react-nitro-mmkv` from the same SDK release as your app. This module is separate from the `0.0.1-alpha.11` starter. Add the package as an app dependency, then include its path in the `modules` array in `app.json`. Keep the entries for your other modules.
+Install `nitro-mmkv` as a direct app dependency matching your renderer version. The starter runs `nitro-ui prepare` during installation to discover the module. Rebuild the native app after installation.
 
-```json title="app.json"
-{
-  "name": "FieldNotes",
-  "modules": ["Modules/*", "node_modules/react-nitro-mmkv"]
-}
-```
-
-On iOS, the starter registers linked app modules at startup. On Android, initialize MMKV before the activity starts running JavaScript. In the app's `MainActivity.kt`, keep the existing package declaration and add the initialization to the activity.
-
-```kotlin
-import android.os.Bundle
-import com.margelo.nitro.storage.StorageModule
-import com.margelo.reactnitro.runtime.NitroActivity
-
-class MainActivity : NitroActivity() {
-  override fun onCreate(savedInstanceState: Bundle?) {
-    StorageModule.initialize(applicationContext)
-    super.onCreate(savedInstanceState)
-  }
-}
-```
-
-Run `bun run react-nitro prepare` and rebuild the native app after registering the module.
+On iOS, the starter registers linked app modules at startup. On Android, `NitroActivity` initializes MMKV before it runs JavaScript. If your app hosts the Android runtime outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` before evaluating JavaScript. [Android Activity initializer](/docs/native-modules#initialize-an-android-sdk-when-the-activity-starts)
 
 ## Save and reopen a draft
 
 ```ts
-import { createMMKV } from 'react-nitro-mmkv'
+import { MMKV } from 'nitro-mmkv'
 
-const drafts = createMMKV({ id: 'drafts' })
+const drafts = new MMKV({ id: 'drafts' })
 
 export function saveDraft(text: string) {
   drafts.set('current', text)
