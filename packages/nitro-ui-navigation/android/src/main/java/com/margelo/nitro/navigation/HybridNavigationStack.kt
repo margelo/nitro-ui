@@ -85,6 +85,7 @@ private constructor(
           val preview = gesture.preview
           if (preview != null && handler == null) {
             gesture.phase = BackGesturePhase.COMMITTING
+            updateBackEnabled(cards())
             preview.commit { finishBackGesture(gesture) }
             return
           }
@@ -94,8 +95,7 @@ private constructor(
           handler != null -> handler.callOnUI()
           isEnabled -> popTopScreen()
           // Finishing the previous pop can leave this callback disabled at the root of its window.
-          else -> boundFragment?.view?.findViewTreeOnBackPressedDispatcherOwner()
-            ?.onBackPressedDispatcher?.onBackPressed()
+          else -> backDispatcher()?.onBackPressed()
         }
       }
     }
@@ -205,10 +205,12 @@ private constructor(
   // Back goes to the window the stack is in, and a stack inside a modal is in the sheet's window.
   private fun listenForBack() {
     val fragment = boundFragment!!
-    val owner = fragment.requireView().findViewTreeOnBackPressedDispatcherOwner()!!
     back.remove()
-    owner.onBackPressedDispatcher.addCallback(fragment, back)
+    checkNotNull(backDispatcher()).addCallback(fragment, back)
   }
+
+  private fun backDispatcher() =
+    boundFragment?.view?.findViewTreeOnBackPressedDispatcherOwner()?.onBackPressedDispatcher
 
   override fun onActivityAttached(activity: FragmentActivity) {
     bindActivity()
@@ -289,7 +291,7 @@ private constructor(
       if (index >= 0) {
         val active = index == cards.lastIndex
         updateScreenHeader(index, screen, active)
-        if (active) updateBackEnabled(cards)
+        updateBackEnabled(cards)
       }
       presentedModals.firstOrNull { it.screen === screen }?.let { sheet ->
         sheet.updateHeader()
@@ -329,10 +331,18 @@ private constructor(
 
   private fun updateBackEnabled(cards: List<HybridNavigationScreen>) {
     val screen = cards.lastOrNull()
-    val canGoBack = cards.size > 1
     val resumed = boundFragment?.lifecycle?.currentState == Lifecycle.State.RESUMED
-    back.isEnabled = resumed && (canGoBack || screen?.onAndroidBackPress != null)
+    val enabled = resumed && (cards.size > 1 || screen?.onAndroidBackPress != null)
     val gesture = backGesture
+    val finishingRootPop =
+      gesture?.phase == BackGesturePhase.COMMITTING &&
+        cards.size == 2 && gesture.incoming === cards.first() && cards.first().onAndroidBackPress == null
+    if (enabled && finishingRootPop) {
+      // Let the dispatcher pick the next handler at gesture start, even while this pop is finishing.
+      back.isEnabled = false
+      if (backDispatcher()?.hasEnabledCallbacks() == true) return
+    }
+    back.isEnabled = enabled
     if (gesture?.phase == BackGesturePhase.TRACKING && screen?.onAndroidBackPress != null) {
       gesture.preview?.restore()
       gesture.preview = null

@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentContainerView
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.renderer.AndroidHost
+import com.margelo.nitro.renderer.Frame
 import com.margelo.nitro.renderer.HybridViewController
 import com.margelo.nitro.renderer.LayoutNode
 import java.time.Duration
@@ -205,5 +206,116 @@ class PredictiveBackTest {
     val visibility = incoming.fragment.requireView().visibility
     assertEquals("Preview still visible after 96 ms and $extraFrames extra frames", View.GONE, visibility)
     assertEquals("Interpolator calls after the gesture returned to rest", 0, extraFrames)
+  }
+
+  @Test fun parentPreviewsBackDuringFinalChildPop() {
+    checkParentPreview(framesAfterChildCommit = 1)
+  }
+
+  @Test fun parentPreviewsBackAfterFinalChildPop() {
+    checkParentPreview(framesAfterChildCommit = 20)
+  }
+
+  private fun scaleWithProgress(inputs: MutableList<AndroidBackTransitionInput>) =
+    Callback.native { input: AndroidBackTransitionInput ->
+      inputs.add(input)
+      val style = AndroidBackTransitionStyle(
+        scale = 1.0 - 0.2 * input.progress,
+        translateX = null,
+        translateY = null,
+        opacity = null,
+        cornerRadius = null,
+      )
+      AndroidBackTransitionFrame(outgoing = style, incoming = null)
+    }
+
+  private fun checkParentPreview(framesAfterChildCommit: Int) {
+    val child = HybridNavigationStack.constructor()
+    val childRoot = HybridNavigationScreen.constructor()
+    val childDetail = HybridNavigationScreen.constructor()
+    val childFrames = mutableListOf<AndroidBackTransitionInput>()
+    childDetail.androidBackTransition = scaleWithProgress(childFrames)
+    outgoing.androidBackTransition = scaleWithProgress(frames)
+    var childPops = 0.0
+    val listener = Callback.native { count: Double -> childPops += count }
+    child.addOnPopListener(listener)
+    child.appendChild(childRoot)
+    child.appendChild(childDetail)
+    outgoing.appendChild(child)
+    val bounds = Frame(0.0, 0.0, 320.0, 480.0)
+    child.setFrame(bounds)
+    child.attachTo(outgoing.viewController)
+    advanceFrames(60)
+
+    val start = swipeEvent(0f)
+    val halfway = swipeEvent(0.5f)
+    dispatcher.dispatchOnBackStarted(start)
+    dispatcher.dispatchOnBackProgressed(halfway)
+    advanceFrames(1)
+    val childTracked = childFrames.any { it.progress == 0.5 }
+    assertTrue("Child must track the first swipe", childTracked)
+    dispatcher.onBackPressed()
+    advanceFrames(framesAfterChildCommit)
+
+    val next = swipeEvent(0.65f)
+    dispatcher.dispatchOnBackStarted(start)
+    dispatcher.dispatchOnBackProgressed(next)
+    advanceFrames(2)
+    val parentProgress = frames.map { it.progress }
+    dispatcher.onBackPressed()
+    advanceFrames(20)
+    assertEquals("Child pops", 1.0, childPops, 0.0)
+    assertEquals("Parent pops", 1.0, poppedScreens, 0.0)
+    val parentTracked = parentProgress.any { it > 0.6 }
+    assertTrue("Parent progress before release: $parentProgress", parentTracked)
+  }
+
+  @Test fun diagonalCancelCleansUpWhenBothSurfacesAreAtRest() {
+    outgoing.androidBackTransition = scaleWithProgress(frames)
+    startSwipe()
+    val surface = outgoing.fragment.requireView()
+    val previousSurface = incoming.fragment.requireView()
+    assertEquals(0.9f, surface.scaleX, 0.00001f)
+    val diagonal = BackEventCompat(15f, 60f, 0.5f, BackEventCompat.EDGE_LEFT)
+    val atEdge = BackEventCompat(0f, 60f, 0f, BackEventCompat.EDGE_LEFT)
+    dispatcher.dispatchOnBackProgressed(diagonal)
+    dispatcher.dispatchOnBackProgressed(atEdge)
+    assertEquals(1f, surface.scaleX, 0f)
+    val lastFrame = frames.last()
+    assertTrue("Finger must finish below the starting point", lastFrame.touchOffsetY > 0)
+    dispatcher.dispatchOnBackCancelled()
+    val frameCount = frames.size
+    advanceFrames(6)
+    val extraFrames = frames.size - frameCount
+    assertEquals("Incoming visibility after 96 ms and $extraFrames extra calls", View.GONE, previousSurface.visibility)
+    assertEquals("Interpolator calls after cancellation", 0, extraFrames)
+  }
+
+  @Test fun diagonalCancelSettlesAnIncomingSurfaceStillFollowingTheFinger() {
+    outgoing.androidBackTransition = Callback.native { input: AndroidBackTransitionInput ->
+      frames.add(input)
+      val style = AndroidBackTransitionStyle(
+        scale = null,
+        translateX = null,
+        translateY = input.touchOffsetY,
+        opacity = null,
+        cornerRadius = null,
+      )
+      AndroidBackTransitionFrame(outgoing = null, incoming = style)
+    }
+    startSwipe()
+    val previousSurface = incoming.fragment.requireView()
+    dispatcher.dispatchOnBackProgressed(BackEventCompat(0f, 60f, 0f, BackEventCompat.EDGE_LEFT))
+    val initialTranslation = previousSurface.translationY
+    assertTrue(initialTranslation > 0f)
+
+    dispatcher.dispatchOnBackCancelled()
+    advanceFrames(3)
+    assertEquals(View.VISIBLE, previousSurface.visibility)
+    assertTrue(previousSurface.translationY < initialTranslation)
+
+    advanceFrames(20)
+    assertEquals(View.GONE, previousSurface.visibility)
+    assertEquals(0f, previousSurface.translationY, 0f)
   }
 }

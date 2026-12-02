@@ -70,7 +70,7 @@ internal class PredictiveBackPreview(
   fun commit(onComplete: () -> Unit) = settle(true, onComplete)
 
   fun cancel(onComplete: () -> Unit) {
-    if (progress == 0.0 && touchOffsetY == 0.0) onComplete()
+    if (progress == 0.0 && (touchOffsetY == 0.0 || outgoingSurface.isAtRest && incomingSurface.isAtRest)) onComplete()
     else settle(false, onComplete)
   }
 
@@ -156,6 +156,10 @@ internal class PredictiveBackPreview(
     private val clipToOutline = view.clipToOutline
     private val originalOutline = view.outlineProvider
     private var radius = 0f
+    val isAtRest: Boolean
+      get() = view.translationX == translationX && view.translationY == translationY &&
+        view.scaleX == scaleX && view.scaleY == scaleY && view.alpha == alpha && radius == 0f
+
     private val roundedOutline = object : ViewOutlineProvider() {
       override fun getOutline(view: View, outline: Outline) {
         outline.setRoundRect(0, 0, view.width, view.height, radius)
