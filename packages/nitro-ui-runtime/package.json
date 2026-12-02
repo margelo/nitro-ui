@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-runtime",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "dependencies": {
     "nitro-core": "catalog:",
     "nitro-ui-core": "workspace:*",
