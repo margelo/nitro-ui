@@ -1,6 +1,7 @@
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { z } from 'zod'
+import { isRange } from '../semver'
 
 /**
  * Packages that hosts always share. A second copy would split React's or the renderer's state.
@@ -31,6 +32,30 @@ const signingSchema = z.strictObject({
   verify: z.enum(['strict', 'lax']).default('strict'),
 })
 
+/** How a remote accepts the host's copy of a shared package. */
+const sharedConfigSchema = z.strictObject({
+  /**
+   * The versions of the host's copy that the remote runs with, such as `^19.3.0`. By default, the range in the remote's
+   * package.json, or `^` and the version the remote builds with.
+   */
+  requiredVersion: z.string().min(1).refine(isRange, 'Use a semver range, such as "^19.3.0".').optional(),
+})
+
+export type SharedConfig = z.infer<typeof sharedConfigSchema>
+
+/** A list of packages, or packages with their settings as in Module Federation. */
+const sharedSchema = z
+  .union([z.array(z.string().min(1)), z.record(z.string().min(1), sharedConfigSchema)])
+  .default([])
+  .transform((shared): Record<string, SharedConfig> => {
+    if (!Array.isArray(shared)) {
+      return shared
+    }
+
+    const entries = shared.map((specifier) => [specifier, {}] as const)
+    return Object.fromEntries(entries)
+  })
+
 /** The nitro-ui-mf plugin's options in app.json, shaped like Module Federation's. */
 export const federationOptionsSchema = z.strictObject({
   name: containerName,
@@ -38,8 +63,11 @@ export const federationOptionsSchema = z.strictObject({
   remotes: z.record(remoteAlias, remoteEntry).default({}),
   /** Modules this remote exposes, such as `{ "./Greeting": "./src/Greeting.tsx" }`. */
   exposes: z.record(z.string().min(1), z.string().min(1)).default({}),
-  /** More packages to share, such as nitro-ui-navigation. A remote's list must be part of its host's list. */
-  shared: z.array(z.string().min(1)).default([]),
+  /**
+   * More packages to share, such as nitro-ui-navigation, as a list or with settings such as `requiredVersion`.
+   * A remote's list must be part of its host's list.
+   */
+  shared: sharedSchema,
   /** Lets a host verify remote bundles. Release builds only run signed remotes. */
   signing: signingSchema.optional(),
 })
@@ -59,8 +87,8 @@ export function runtimeModulePath(name: string): string {
 }
 
 /** Returns the specifiers a host or remote shares: the defaults and the listed ones. */
-export function sharedSpecifiers(shared: string[]): string[] {
-  const specifiers = new Set([...defaultShared, ...shared])
+export function sharedSpecifiers(shared: Record<string, SharedConfig>): string[] {
+  const specifiers = new Set([...defaultShared, ...Object.keys(shared)])
   return [...specifiers]
 }
 

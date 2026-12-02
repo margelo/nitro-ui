@@ -1,6 +1,8 @@
 import { extname, join, resolve } from 'node:path'
 import type { BundlerPluginContext } from 'nitro-ui-bundler'
 import type { Plugin, PluginContext } from 'rolldown'
+import { z } from 'zod'
+import { isRange } from '../semver'
 import { inlineAssets } from './assets'
 import { hotVersionVariable } from './devServer'
 import { configuredRemotes, importRemotes } from './importRemotes'
@@ -111,11 +113,51 @@ function containerModule(federation: FederationOptions, context: BundlerPluginCo
   ].join('\n')
 }
 
+const remoteManifestSchema = z.looseObject({
+  dependencies: z.record(z.string(), z.string()).optional(),
+  peerDependencies: z.record(z.string(), z.string()).optional(),
+  devDependencies: z.record(z.string(), z.string()).optional(),
+})
+
+/** Reads the version ranges that the remote's package.json declares, by package. */
+async function declaredRanges(root: string): Promise<Map<string, string>> {
+  const file = Bun.file(join(root, 'package.json'))
+  if (!(await file.exists())) {
+    return new Map()
+  }
+
+  const contents: unknown = await file.json()
+  const manifest = remoteManifestSchema.parse(contents)
+  const declared = { ...manifest.devDependencies, ...manifest.peerDependencies, ...manifest.dependencies }
+
+  return new Map(Object.entries(declared))
+}
+
+/**
+ * Returns the versions of the host's copy that the remote accepts, as Module Federation's `requiredVersion`: the
+ * configured range, the range in the remote's package.json, or `^` and the version the remote builds with.
+ */
+async function requiredVersion(federation: FederationOptions, declared: Map<string, string>, specifier: string, moduleId: string): Promise<string> {
+  const name = packageName(specifier)
+  const configured = federation.shared[specifier]?.requiredVersion ?? federation.shared[name]?.requiredVersion
+  if (configured !== undefined) {
+    return configured
+  }
+
+  // Specifiers such as `workspace:*` and `catalog:` aren't version ranges.
+  const range = declared.get(name)
+  if (range !== undefined && isRange(range)) {
+    return range
+  }
+
+  const version = await packageVersion(moduleId, name)
+  return `^${version}`
+}
+
 /** Generates the module that a remote imports in place of a shared package. */
-async function sharedModuleCode(context: PluginContext, specifier: string, moduleId: string): Promise<string> {
+async function sharedModuleCode(context: PluginContext, specifier: string, moduleId: string, range: string): Promise<string> {
   const containerPath = JSON.stringify(runtimeModulePath('container'))
-  const version = await packageVersion(moduleId, packageName(specifier))
-  const lookup = `sharedModule(${JSON.stringify(specifier)}, ${JSON.stringify(version)})`
+  const lookup = `sharedModule(${JSON.stringify(specifier)}, ${JSON.stringify(range)})`
 
   // Read only for its format and export names. Nothing imports it, so the remote leaves it out.
   const info = await context.load({ id: moduleId })
@@ -148,6 +190,9 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
 
   // The module each shared specifier resolved to when first imported, which gives its version and exports.
   const sharedModules = new Map<string, string>()
+
+  // The version ranges in the remote's package.json, which it reads when it first needs one.
+  let declared: Promise<Map<string, string>> | undefined
 
   // Modules of shared packages that the remote imports by a specifier it does not share, by module id.
   const unsharedImports = new Map<string, { source: string; importer: string | undefined }>()
@@ -208,7 +253,10 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
         throw new Error(`nitro-ui-mf did not resolve ${specifier} before loading it.`)
       }
 
-      return sharedModuleCode(this, specifier, moduleId)
+      declared ??= declaredRanges(context.root)
+      const range = await requiredVersion(federation, await declared, specifier, moduleId)
+
+      return sharedModuleCode(this, specifier, moduleId, range)
     },
 
     generateBundle(_outputOptions, bundle) {

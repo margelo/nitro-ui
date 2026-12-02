@@ -28,7 +28,7 @@ Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui
 
 `[platform]` in a remote's URL becomes `ios` or `android`, for remotes from `app.json` and from `registerRemotes`. `remotes` is optional when the app registers remotes at runtime. On a simulator, `http://localhost` reaches your computer. An Android emulator needs `adb reverse tcp:<port> tcp:<port>` for that.
 
-The host always shares `nitro-ui-renderer`, `nitro-ui-renderer/hybrids`, `nitro-ui-core`, `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react/compiler-runtime` and `nitro-ui-mf`. List any other package that remotes use and that keeps state, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use.
+The host always shares `nitro-ui-renderer`, `nitro-ui-renderer/hybrids`, `nitro-ui-core`, `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react/compiler-runtime` and `nitro-ui-mf`. List any other package that remotes use and that keeps state, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use. `shared` also takes packages with settings, as in Module Federation, such as `{ "nitro-ui-navigation": { "requiredVersion": "^0.3.0" } }`.
 
 Import a remote listed in `app.json` with `import()`, for example with `React.lazy`. A static `import` of a remote module is a build error, because remote modules load asynchronously.
 
@@ -126,7 +126,7 @@ nitro-ui-mf sign dist/mini.ios.js --private-key private.pem
 
 A remote's PNG, JPEG and WebP images and its TrueType and OpenType fonts are part of its bundle, because the host's app build doesn't include them. They download, cache and verify with the remote's code, so keep them small. An image loads at scale 1 from its smallest file, like images from a dev server. A font registers when the module that imports it first runs.
 
-The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package. When a remote module first runs, it checks that the host shares each package at the version the remote was built with.
+The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package. A remote runs with the host's copy of a shared package when its version satisfies the remote's `requiredVersion`, as in Module Federation. That is the range in the remote's `shared` settings, else the range in its package.json, else `^` and the version the remote builds with. A remote built with React 19.3.0 then runs with a host on React 19.4.2, but not on React 20. Ranges work as in npm, and a remote checks them when a module that imports the package first runs.
 
 ### Development server
 

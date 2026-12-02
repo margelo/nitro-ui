@@ -1,5 +1,6 @@
 import type { types } from '@module-federation/runtime-core'
 import { containerGlobal, containerProtocol, type ContainerInfo } from './protocol'
+import { highestSatisfying } from './semver'
 
 type ShareScope = types.ShareScopeMap[string]
 
@@ -70,21 +71,25 @@ export function exposeContainer(name: string, modules: ExposedModules, options: 
   Reflect.set(globalThis, containerGlobal(name), container)
 }
 
-/** Called by the modules that nitro-ui-mf puts in place of shared packages in a remote. */
-export function sharedModule(name: string, version: string): unknown {
+/**
+ * Called by the modules that nitro-ui-mf puts in place of shared packages in a remote.
+ * @param range The versions of the host's copy that the remote accepts, as Module Federation's `requiredVersion`.
+ */
+export function sharedModule(name: string, range: string): unknown {
   if (shareScope === undefined) {
     throw new Error(`The host has not initialized this remote, so it cannot provide ${name}. Load the remote with loadRemote.`)
   }
 
   const versions = shareScope[name]
-  const shared = versions?.[version]
+  const available = versions === undefined ? [] : Object.keys(versions)
+  if (versions === undefined || available.length === 0) {
+    throw new Error(`The host does not share ${name}. Add it to the shared list of the host's nitro-ui-mf plugin.`)
+  }
 
-  if (shared === undefined) {
-    const available = versions === undefined ? [] : Object.keys(versions)
-    if (available.length === 0) {
-      throw new Error(`The host does not share ${name}. Add it to the shared list of the host's nitro-ui-mf plugin.`)
-    }
-    throw new Error(`This remote was built with ${name} ${version}, but the host shares ${available.join(', ')}. Build the remote with the host's version.`)
+  const version = highestSatisfying(available, range)
+  const shared = version === undefined ? undefined : versions[version]
+  if (version === undefined || shared === undefined) {
+    throw new Error(`This remote needs ${name} ${range}, but the host shares ${available.join(', ')}. Build the remote with a version the host shares, or widen its requiredVersion.`)
   }
 
   if (shared.lib === undefined) {
