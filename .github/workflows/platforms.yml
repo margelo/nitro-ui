@@ -18,7 +18,7 @@ env:
 
 jobs:
   changes:
-    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    runs-on: ubuntu-latest
     outputs:
       android: ${{ steps.select.outputs.android }}
       ios: ${{ steps.select.outputs.ios }}
@@ -36,12 +36,19 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: python3 .github/scripts/app-changes.py >> "$GITHUB_OUTPUT"
 
-  # The Example app workflow builds the example APK on Linux.
-  example-android-macos:
-    name: Example APK (macOS)
+  example-android:
+    name: Example APK (${{ matrix.name }})
     needs: changes
     if: needs.changes.outputs.android == 'true'
-    runs-on: xcode-27
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            runner: ubuntu-latest
+          - name: macOS
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +59,15 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+
+      - name: Use Clang for the Linux host tools
+        if: runner.os == 'Linux'
+        run: printf 'CC=clang\nCXX=clang++\n' >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v6
+        if: runner.os == 'Linux'
+        with:
+          python-version: '3.10'
 
       - uses: actions/setup-java@v6
         with:
@@ -107,10 +123,10 @@ jobs:
       matrix:
         include:
           - name: Linux
-            runner: '["self-hosted", "linux", "X64", "hetzner-cx23"]'
+            runner: ubuntu-latest
           - name: macOS
-            runner: '"xcode-27"'
-    runs-on: ${{ fromJSON(matrix.runner) }}
+            runner: xcode-27
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v7
@@ -127,9 +143,9 @@ jobs:
           node-version: 24
           package-manager-cache: false
 
-      - name: Match the Linux Android build settings
+      - name: Use Clang for the Linux host tools
         if: runner.os == 'Linux'
-        run: printf 'CC=clang\nCXX=clang++\nCMAKE_BUILD_PARALLEL_LEVEL=2\n' >> "$GITHUB_ENV"
+        run: printf 'CC=clang\nCXX=clang++\n' >> "$GITHUB_ENV"
 
       - uses: actions/setup-python@v6
         if: runner.os == 'Linux'
