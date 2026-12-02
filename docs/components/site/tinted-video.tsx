@@ -19,9 +19,9 @@ export interface HeroVideo {
  *
  * The page opens on the small poster. The clip itself starts loading only once
  * the page has finished loading and the browser is idle, and its sharp first
- * frame then replaces the poster. It plays, muted and looping, only while the
- * pointer is over its hero, and pauses where it is when the pointer leaves.
- * With reduced motion it never plays.
+ * frame then replaces the poster. It plays, muted and looping, only while a
+ * mouse or pen pointer is over its hero, and pauses where it is when the
+ * pointer leaves or the tab is hidden. With reduced motion it never plays.
  */
 export function TintedVideo({ video }: { video: HeroVideo }) {
   const ref = useRef<HTMLVideoElement>(null)
@@ -29,7 +29,7 @@ export function TintedVideo({ video }: { video: HeroVideo }) {
   useEffect(() => {
     const element = ref.current
     const hero = element?.closest('[data-hero]')
-    if (!element || !hero) return
+    if (!element || !(hero instanceof HTMLElement)) return
 
     // Seeking to the start hides the poster in favour of the clip's own first frame.
     const showFirstFrame = () => {
@@ -59,18 +59,55 @@ export function TintedVideo({ video }: { video: HeroVideo }) {
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
     const play = () => {
-      if (!reduce.matches) element.play().catch(() => {})
+      if (!reduce.matches && !document.hidden) element.play().catch(() => {})
     }
     const pause = () => element.pause()
-    hero.addEventListener('pointerenter', play)
-    hero.addEventListener('pointerleave', pause)
+    // A tap fires enter and leave back to back, so only a hovering pointer plays the clip.
+    const onPointerEnter = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') play()
+    }
+    const onPointerLeave = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') pause()
+    }
+    // Safari refuses play() without a user gesture in Low Power Mode or with
+    // auto-play turned off for the site. A press in the hero is one, so try again then.
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' && element.paused) play()
+    }
+    // Safari pauses the clip in a hidden tab and can drop its frame, leaving
+    // the hero blank when the tab comes back. Pause on the way out. On the way
+    // back, play again if the pointer is still over the hero, or else redraw the
+    // paused frame with a seek. WebKit skips a seek to the current time, so it
+    // moves by a millisecond.
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        pause()
+      } else if (hero.matches(':hover')) {
+        play()
+      } else if (element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+        const time = element.currentTime
+        element.currentTime = time >= 0.001 ? time - 0.001 : time + 0.001
+      }
+    }
+    // A page restored from the back-forward cache comes back the same way.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) onVisibilityChange()
+    }
+    hero.addEventListener('pointerenter', onPointerEnter)
+    hero.addEventListener('pointerleave', onPointerLeave)
+    hero.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    window.addEventListener('pageshow', onPageShow)
     reduce.addEventListener('change', pause)
     return () => {
       window.removeEventListener('load', startLoading)
       cancel()
       element.removeEventListener('loadeddata', showFirstFrame)
-      hero.removeEventListener('pointerenter', play)
-      hero.removeEventListener('pointerleave', pause)
+      hero.removeEventListener('pointerenter', onPointerEnter)
+      hero.removeEventListener('pointerleave', onPointerLeave)
+      hero.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      window.removeEventListener('pageshow', onPageShow)
       reduce.removeEventListener('change', pause)
     }
   }, [])
