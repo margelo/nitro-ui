@@ -7,7 +7,7 @@ The plugin is configured like Re.Pack's `ModuleFederationPluginV2`, and loading 
 Current limits:
 
 - Remotes can't add native code. They can use the native modules the host ships.
-- Remotes can't include SVG images.
+- Remotes can't include SVG images, because neither platform renders SVG data at runtime. App builds compile SVGs into native resources instead. [#985](https://github.com/margelo/nitro-ui/issues/985) tracks rendering them at runtime.
 
 ## Host
 

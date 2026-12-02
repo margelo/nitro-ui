@@ -66,7 +66,7 @@ export function inlineAssets(): Plugin {
 
         // Neither platform decodes SVG data at runtime. App builds convert SVGs to native resources instead.
         if (asset.kind === 'vector') {
-          this.error(`Remotes can't include SVG images yet, but the remote imports ${id}. Use a PNG, JPEG or WebP image.`)
+          this.error(`Remotes can't include SVG images yet, but the remote imports ${id}. Use a PNG, JPEG or WebP image. See https://github.com/margelo/nitro-ui/issues/985.`)
         }
 
         let module: AssetModule
