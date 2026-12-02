@@ -76,7 +76,6 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
   if (mode === 'stage' && host === 'darwin-arm64') throw new Error('Stage the Linux and Windows compilers from their x64 CI runners.')
   if (mode === 'publish' && host !== 'darwin-arm64') throw new Error('Publish the Mac compilers from an Apple Silicon Mac.')
   const directory = join(root, 'compilers', host)
-  const name = `nitro-hermes-${host}`
   const bin = join(directory, 'bin')
   const markerPath = join(bin, 'version')
   const marker = Bun.file(markerPath)
@@ -88,6 +87,11 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
   const hermescFile = Bun.file(hermesc)
   const ready = previous === version && await shermesFile.exists() && await hermescFile.exists()
   if (ready && mode === 'prepare' && packDirectory === undefined) return
+  const manifestPath = join(directory, 'package.json')
+  const manifestFile = Bun.file(manifestPath)
+  const contents: unknown = await manifestFile.json()
+  const { private: privateWorkspace, ...manifest } = manifestSchema.parse(contents)
+  const name = manifest.name
   const published = await publishedIntegrity(name, version)
   if (mode !== 'prepare' && published !== undefined) {
     console.log(`Already published ${name}@${version}`)
@@ -98,10 +102,6 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
   try {
     if (ready === false) await prepare(version, name, bin, temporary, published)
     if (mode === 'prepare' && packDirectory === undefined) return
-    const manifestPath = join(directory, 'package.json')
-    const manifestFile = Bun.file(manifestPath)
-    const contents: unknown = await manifestFile.json()
-    const { private: privateWorkspace, ...manifest } = manifestSchema.parse(contents)
     const pkg = join(temporary, 'package')
     const packagedBin = join(pkg, 'bin')
     await mkdir(packagedBin, { recursive: true })

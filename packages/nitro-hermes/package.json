@@ -35,6 +35,6 @@
   "optionalDependencies": {
     "nitro-hermes-darwin-arm64": "workspace:*",
     "nitro-hermes-linux-x64": "workspace:*",
-    "nitro-hermes-win32-x64": "workspace:*"
+    "nitro-hermes-windows64": "workspace:*"
   }
 }

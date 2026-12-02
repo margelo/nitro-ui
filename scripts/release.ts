@@ -82,7 +82,7 @@ const versions = new Map(versionEntries)
 const hostVersion = await compilerVersion()
 const linuxCompilers = 'nitro-hermes-linux-x64'
 const macCompilers = 'nitro-hermes-darwin-arm64'
-const windowsCompilers = 'nitro-hermes-win32-x64'
+const windowsCompilers = 'nitro-hermes-windows64'
 versions.set(linuxCompilers, hostVersion)
 versions.set(macCompilers, hostVersion)
 versions.set(windowsCompilers, hostVersion)

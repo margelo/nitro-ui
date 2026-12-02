@@ -174,7 +174,7 @@
       "optionalDependencies": {
         "nitro-hermes-darwin-arm64": "workspace:*",
         "nitro-hermes-linux-x64": "workspace:*",
-        "nitro-hermes-win32-x64": "workspace:*",
+        "nitro-hermes-windows64": "workspace:*",
       },
     },
     "packages/nitro-hermes/compilers/darwin-arm64": {
@@ -186,7 +186,7 @@
       "version": "0.0.0",
     },
     "packages/nitro-hermes/compilers/win32-x64": {
-      "name": "nitro-hermes-win32-x64",
+      "name": "nitro-hermes-windows64",
       "version": "0.0.0",
     },
     "packages/nitro-ui-layout": {
@@ -604,7 +604,7 @@
 
     "nitro-hermes-linux-x64": ["nitro-hermes-linux-x64@workspace:packages/nitro-hermes/compilers/linux-x64"],
 
-    "nitro-hermes-win32-x64": ["nitro-hermes-win32-x64@workspace:packages/nitro-hermes/compilers/win32-x64"],
+    "nitro-hermes-windows64": ["nitro-hermes-windows64@workspace:packages/nitro-hermes/compilers/win32-x64"],
 
     "nitro-ui-layout": ["nitro-ui-layout@workspace:packages/nitro-ui-layout"],
 
