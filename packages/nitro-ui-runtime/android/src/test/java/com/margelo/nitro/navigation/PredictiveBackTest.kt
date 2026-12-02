@@ -3,6 +3,8 @@ package com.margelo.nitro.navigation
 import android.os.Looper
 import android.view.View
 import android.window.BackEvent
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.activity.BackEventCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
@@ -41,6 +43,7 @@ class PredictiveBackTest {
   private val frameTime = Duration.ofMillis(16)
   private val frames = mutableListOf<AndroidBackTransitionInput>()
   private var poppedScreens = 0.0
+  private lateinit var stack: HybridNavigationStack
   private lateinit var root: HybridNavigationScreen
   private lateinit var incoming: HybridNavigationScreen
   private lateinit var outgoing: HybridNavigationScreen
@@ -57,7 +60,7 @@ class PredictiveBackTest {
     RuntimeResources.setActive(true)
 
     val parent = HybridViewController()
-    val stack = HybridNavigationStack.constructor()
+    stack = HybridNavigationStack.constructor()
     parent.fragment.content = stack.nativeState.view
     val transaction = activity.supportFragmentManager.beginTransaction()
     transaction.add(host.id, parent.fragment)
@@ -150,8 +153,10 @@ class PredictiveBackTest {
     dispatcher.onBackPressed()
     advanceFrames(1)
     dispatcher.onBackPressed()
-    assertEquals(2.0, poppedScreens, 0.0)
     assertTrue(activity.isFinishing)
+    // The Activity handles Back directly. Pausing must still finish the confirmed pop.
+    controller.pause()
+    assertEquals(2.0, poppedScreens, 0.0)
   }
 
   @Test fun cancellingPreservesAnOpacityChangeMadeDuringTheSwipe() {
@@ -317,5 +322,42 @@ class PredictiveBackTest {
     advanceFrames(20)
     assertEquals(View.GONE, previousSurface.visibility)
     assertEquals(0f, previousSurface.translationY, 0f)
+  }
+
+  @Test fun finalCardCommitReleasesPlatformBackForTheNextSwipe() {
+    // Install the recorder at the root, before AndroidX registers the callback for the next card.
+    stack.removeChild(outgoing)
+    stack.removeChild(incoming)
+    advanceFrames(20)
+    val rootInterceptsBack = dispatcher.hasEnabledCallbacks()
+    assertEquals(false, rootInterceptsBack)
+    val platform = activity.onBackInvokedDispatcher
+    val interceptors = mutableSetOf<OnBackInvokedCallback>()
+    val recorder = object : OnBackInvokedDispatcher by platform {
+      override fun registerOnBackInvokedCallback(priority: Int, callback: OnBackInvokedCallback) {
+        platform.registerOnBackInvokedCallback(priority, callback)
+        if (priority == OnBackInvokedDispatcher.PRIORITY_DEFAULT) interceptors.add(callback)
+      }
+
+      override fun unregisterOnBackInvokedCallback(callback: OnBackInvokedCallback) {
+        platform.unregisterOnBackInvokedCallback(callback)
+        interceptors.remove(callback)
+      }
+    }
+    dispatcher.setOnBackInvokedDispatcher(recorder)
+    val detail = HybridNavigationScreen.constructor()
+    detail.androidBackTransition = scaleWithProgress(frames)
+    stack.appendChild(detail)
+    advanceFrames(60)
+    assertEquals("The detail screen handles Back", 1, interceptors.size)
+
+    startSwipe()
+    dispatcher.onBackPressed()
+    advanceFrames(6)
+    val registeredAt96ms = interceptors.size
+    advanceFrames(14)
+    assertEquals("The final card popped", 1.0, poppedScreens, 0.0)
+    assertEquals("Platform callbacks at +320 ms", 0, interceptors.size)
+    assertEquals("Platform callbacks at +96 ms, before a second swipe to Home", 0, registeredAt96ms)
   }
 }
