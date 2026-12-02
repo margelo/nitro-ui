@@ -11,7 +11,7 @@ import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
-import { basename, dirname, resolve } from 'node:path'
+import { basename } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
@@ -31,7 +31,8 @@ if (entry === undefined || iosProject === undefined || iosScheme === undefined |
   throw new Error('Start the dev server with nitro-ui start.')
 }
 const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
-const project = dirname(dirname(resolve(entry)))
+// nitro-ui start runs the dev server in the app's root, which a custom entry can be anywhere below.
+const project = process.cwd()
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
@@ -266,7 +267,7 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
+startTerminal(project, { project: iosProject, scheme: iosScheme }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
