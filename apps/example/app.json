@@ -1,5 +1,14 @@
 {
   "name": "NitroUIExample",
+  "bundler": {
+    "plugins": [
+      ["nitro-ui-mf/plugin", {
+        "name": "nitroUIExample",
+        "remotes": { "example": "example@http://localhost:8082/example.[platform].js" },
+        "shared": ["nitro-ui-navigation"]
+      }]
+    ]
+  },
   "ios": {
     "project": "NitroUI Example.xcodeproj",
     "scheme": "NitroUI Example"

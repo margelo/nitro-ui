@@ -1,0 +1,93 @@
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { z } from 'zod'
+
+/** Packages that hosts always share. A second copy would split React's or the renderer's state. */
+const defaultShared = [
+  'react',
+  'react/jsx-runtime',
+  'react/jsx-dev-runtime',
+  'react/compiler-runtime',
+  'nitro-ui-core',
+  'nitro-ui-renderer',
+  'nitro-ui-renderer/hybrids',
+]
+
+// A remote publishes its container under its name as a global.
+const containerName = z.string().regex(/^[A-Za-z_$][\w$]*$/, 'Use a JavaScript identifier.')
+const remoteAlias = z.string().regex(/^[^/@]+$/, 'Use an alias without "/" or "@".')
+const remoteEntry = z.string().regex(/^[A-Za-z_$][\w$]*@.+$/, 'Use "name@url".')
+
+/** The nitro-ui-mf plugin's options in app.json, shaped like Module Federation's. */
+export const federationOptionsSchema = z.strictObject({
+  name: containerName,
+  /** Remotes this host imports as `alias/expose`, such as `{ "mini": "mini@http://localhost:8082/mini.[platform].js" }`. */
+  remotes: z.record(remoteAlias, remoteEntry).default({}),
+  /** Modules this remote exposes, such as `{ "./Greeting": "./src/Greeting.tsx" }`. */
+  exposes: z.record(z.string().min(1), z.string().min(1)).default({}),
+  /** More packages to share, such as nitro-ui-navigation. A remote's list must be part of its host's list. */
+  shared: z.array(z.string().min(1)).default([]),
+})
+
+export type FederationOptions = z.infer<typeof federationOptionsSchema>
+
+// Folders inside a package can have their own package.json without a name, such as one that only sets `type`.
+const packageManifestSchema = z.looseObject({
+  name: z.string().optional(),
+  version: z.string().min(1).optional(),
+})
+
+/** Returns a module of this package by absolute path, so generated code finds it from any importer. */
+export function runtimeModulePath(name: string): string {
+  const url = new URL(`../${name}.ts`, import.meta.url)
+  return fileURLToPath(url)
+}
+
+/** Returns the specifiers a host or remote shares: the defaults and the listed ones. */
+export function sharedSpecifiers(shared: string[]): string[] {
+  const specifiers = new Set([...defaultShared, ...shared])
+  return [...specifiers]
+}
+
+/** Returns the package that a bare specifier names, such as `react` for `react/jsx-runtime`. */
+export function packageName(specifier: string): string {
+  const segments = specifier.split('/')
+  const length = specifier.startsWith('@') ? 2 : 1
+  return segments.slice(0, length).join('/')
+}
+
+/** Whether a specifier names a package, rather than a path, a virtual module or a built-in such as `node:fs`. */
+export function isBareSpecifier(specifier: string): boolean {
+  const first = specifier[0]
+  if (first === undefined || first === '.' || first === '/' || first === '#' || first === '\0') {
+    return false
+  }
+  return !specifier.includes(':')
+}
+
+/** Reads the version of the package named `name` that contains the module `id`. */
+export async function packageVersion(id: string, name: string): Promise<string> {
+  let directory = dirname(id)
+
+  while (true) {
+    const file = Bun.file(join(directory, 'package.json'))
+
+    if (await file.exists()) {
+      const contents: unknown = await file.json()
+      const manifest = packageManifestSchema.parse(contents)
+
+      if (manifest.name === name) {
+        if (manifest.version === undefined) {
+          throw new Error(`The package.json of ${name} in ${directory} has no version.`)
+        }
+        return manifest.version
+      }
+    }
+
+    const parent = dirname(directory)
+    if (parent === directory) {
+      throw new Error(`nitro-ui-mf cannot find the package.json of ${name} above ${id}.`)
+    }
+    directory = parent
+  }
+}

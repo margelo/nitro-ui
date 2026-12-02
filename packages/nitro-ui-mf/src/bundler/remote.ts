@@ -1,0 +1,213 @@
+import { extname, resolve } from 'node:path'
+import type { BundlerPluginContext } from 'nitro-ui-bundler'
+import type { Plugin, PluginContext } from 'rolldown'
+import { isBareSpecifier, packageName, packageVersion, runtimeModulePath, sharedSpecifiers, type FederationOptions } from './shared'
+
+const containerId = '\0nitro-ui-mf:container'
+const sharedPrefix = '\0nitro-ui-mf:shared:'
+const runtimeId = '\0nitro-ui-mf:runtime'
+
+function sourceLanguage(id: string) {
+  const extension = extname(id)
+  if (extension === '.tsx') {
+    return 'tsx'
+  }
+  if (extension === '.ts' || extension === '.mts' || extension === '.cts') {
+    return 'ts'
+  }
+  if (extension === '.jsx') {
+    return 'jsx'
+  }
+  return 'js'
+}
+
+/** Lists the names a module exports at runtime, following `export * from` into the modules it re-exports. */
+async function exportNames(context: PluginContext, id: string, visited: Set<string>): Promise<string[]> {
+  if (visited.has(id)) {
+    return []
+  }
+  visited.add(id)
+
+  const info = await context.load({ id: id })
+
+  // Rolldown lists `export * from` as `*`, and adds a `*` to names that start with one.
+  const names = info.exports
+    .filter((name) => name !== '*')
+    .map((name) => (name.startsWith('**') ? name.slice(1) : name))
+  if (!info.exports.includes('*')) {
+    return names
+  }
+
+  if (info.code === null) {
+    throw new Error(`nitro-ui-mf cannot read ${id} to list its exports.`)
+  }
+
+  const program = context.parse(info.code, { lang: sourceLanguage(id) })
+  for (const statement of program.body) {
+    if (statement.type !== 'ExportAllDeclaration') {
+      continue
+    }
+    if (statement.exported !== null || statement.exportKind === 'type') {
+      continue
+    }
+
+    const source = statement.source.value
+    const resolved = await context.resolve(source, id)
+    if (resolved === null || resolved.external) {
+      throw new Error(`nitro-ui-mf cannot resolve ${source}, which ${id} re-exports.`)
+    }
+
+    const reexported = await context.load({ id: resolved.id })
+    if (reexported.inputFormat === 'cjs') {
+      throw new Error(`nitro-ui-mf cannot list the exports of ${resolved.id}, a CommonJS module that ${id} re-exports with export *.`)
+    }
+
+    // `export *` leaves out the default export.
+    const reexportedNames = await exportNames(context, resolved.id, visited)
+    names.push(...reexportedNames.filter((name) => name !== 'default'))
+  }
+
+  const unique = new Set(names)
+  return [...unique]
+}
+
+/** Generates the container that replaces the remote's entry and exposes the modules from app.json. */
+function containerModule(federation: FederationOptions, context: BundlerPluginContext): string {
+  const loaders = Object.entries(federation.exposes).map(([request, path]) => {
+    // Module Federation requests exposes as `./name`.
+    const key = request.startsWith('./') ? request : `./${request}`
+    const module = resolve(context.root, path)
+    return `  ${JSON.stringify(key)}: () => import(${JSON.stringify(module)}),`
+  })
+
+  const containerPath = JSON.stringify(runtimeModulePath('container'))
+  const name = JSON.stringify(federation.name)
+
+  return [
+    `import { exposeContainer } from ${containerPath}`,
+    `exposeContainer(${name}, {`,
+    ...loaders,
+    `})`,
+    '',
+  ].join('\n')
+}
+
+/** Generates the module that a remote imports in place of a shared package. */
+async function sharedModuleCode(context: PluginContext, specifier: string, moduleId: string): Promise<string> {
+  const containerPath = JSON.stringify(runtimeModulePath('container'))
+  const version = await packageVersion(moduleId, packageName(specifier))
+  const lookup = `sharedModule(${JSON.stringify(specifier)}, ${JSON.stringify(version)})`
+
+  // Read only for its format and export names. Nothing imports it, so the remote leaves it out.
+  const info = await context.load({ id: moduleId })
+
+  if (info.inputFormat === 'cjs') {
+    // Importers get the host's module.exports, as they would from their own copy.
+    return `module.exports = require(${containerPath}).${lookup}.default\n`
+  }
+
+  const names = await exportNames(context, moduleId, new Set())
+  const lines = [
+    `import { sharedModule } from ${containerPath}`,
+    `const shared = ${lookup}`,
+  ]
+  for (const [index, name] of names.entries()) {
+    lines.push(`const export${index} = shared[${JSON.stringify(name)}]`)
+  }
+
+  const exported = names.map((name, index) => `export${index} as ${JSON.stringify(name)}`)
+  lines.push(`export { ${exported.join(', ')} }`)
+
+  return `${lines.join('\n')}\n`
+}
+
+/** Builds a remote's container, which uses its host's shared packages instead of bundling its own copies. */
+export function remotePlugins(federation: FederationOptions, context: BundlerPluginContext): Plugin[] {
+  const specifiers = new Set(sharedSpecifiers(federation.shared))
+  const sharedPackages = new Set([...specifiers].map(packageName))
+
+  // The module each shared specifier resolved to when first imported, which gives its version and exports.
+  const sharedModules = new Map<string, string>()
+
+  // Modules of shared packages that the remote imports by a specifier it does not share, by module id.
+  const unsharedImports = new Map<string, { source: string; importer: string | undefined }>()
+
+  const plugin: Plugin = {
+    name: 'nitro-ui-mf-remote',
+
+    async resolveId(source, importer, extraOptions) {
+      // The container replaces the app's entry, so the entry file from app.json doesn't need to exist.
+      if (importer === undefined && extraOptions.isEntry) {
+        return containerId
+      }
+
+      // The host has already installed the runtime globals, and a second copy would replace them.
+      if (source === 'nitro-ui-runtime') {
+        return runtimeId
+      }
+
+      if (specifiers.has(source)) {
+        if (!sharedModules.has(source)) {
+          // Resolving from the importer also finds packages that only another dependency installs.
+          const resolved = await this.resolve(source, importer, { ...extraOptions, skipSelf: true })
+          if (resolved === null || resolved.external) {
+            return null
+          }
+          sharedModules.set(source, resolved.id)
+        }
+        return `${sharedPrefix}${source}`
+      }
+
+      if (!isBareSpecifier(source) || !sharedPackages.has(packageName(source))) {
+        return null
+      }
+
+      const resolved = await this.resolve(source, importer, { ...extraOptions, skipSelf: true })
+      if (resolved !== null && !resolved.external) {
+        unsharedImports.set(resolved.id, { source: source, importer: importer })
+      }
+      return resolved
+    },
+
+    async load(id) {
+      if (id === containerId) {
+        return containerModule(federation, context)
+      }
+      if (id === runtimeId) {
+        return ''
+      }
+      if (!id.startsWith(sharedPrefix)) {
+        return null
+      }
+
+      const specifier = id.slice(sharedPrefix.length)
+      const moduleId = sharedModules.get(specifier)
+      if (moduleId === undefined) {
+        throw new Error(`nitro-ui-mf did not resolve ${specifier} before loading it.`)
+      }
+
+      return sharedModuleCode(this, specifier, moduleId)
+    },
+
+    generateBundle(_outputOptions, bundle) {
+      // Reading export names loads modules that the remote leaves out, so only warn about bundled ones.
+      for (const output of Object.values(bundle)) {
+        if (output.type !== 'chunk') {
+          continue
+        }
+
+        for (const id of output.moduleIds) {
+          const unshared = unsharedImports.get(id)
+          if (unshared === undefined) {
+            continue
+          }
+
+          const importer = unshared.importer ?? 'The remote'
+          this.warn(`${importer} imports ${unshared.source}, which nitro-ui-mf does not share, so the remote bundles its own copy. Share ${unshared.source} if it keeps state.`)
+        }
+      }
+    },
+  }
+
+  return [plugin]
+}

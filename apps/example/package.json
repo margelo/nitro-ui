@@ -12,6 +12,7 @@
     "react": "^19.3.0",
     "nitro-ui-core": "workspace:*",
     "nitro-mmkv": "workspace:*",
+    "nitro-ui-mf": "workspace:*",
     "nitro-ui-navigation": "workspace:*",
     "nitro-networking": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
