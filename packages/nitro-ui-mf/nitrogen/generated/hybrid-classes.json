@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "classes": {
+    "BundleSignature": {
+      "android": {
+        "implementation": {
+          "className": "HybridBundleSignature"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridBundleSignature"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

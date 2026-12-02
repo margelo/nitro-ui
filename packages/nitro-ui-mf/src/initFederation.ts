@@ -1,5 +1,5 @@
 import { init } from '@module-federation/runtime'
-import { nitroUIRuntimePlugin } from './runtimePlugin'
+import { nitroUIRuntimePlugin, type SigningOptions } from './runtimePlugin'
 
 /** A remote that the host's app.json lists. The runtime plugin replaces `[platform]` in its entry. */
 interface ConfiguredRemote {
@@ -21,6 +21,7 @@ interface FederationSetup {
   shared: Readonly<Record<string, SharedPackage>>
   /** `Platform.OS` from the app's nitro-ui-core. */
   platform: string
+  signing: SigningOptions | undefined
 }
 
 /** Called by the module that the nitro-ui-mf plugin adds to the start of the host app's entry. */
@@ -39,6 +40,6 @@ export function initFederation(setup: FederationSetup): void {
     name: setup.name,
     remotes: setup.remotes,
     shared: Object.fromEntries(sharedEntries),
-    plugins: [nitroUIRuntimePlugin({ platform: setup.platform })],
+    plugins: [nitroUIRuntimePlugin({ platform: setup.platform, signing: setup.signing })],
   })
 }

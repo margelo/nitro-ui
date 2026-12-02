@@ -25,6 +25,10 @@ const plugin: BundlerPluginFactory = (context, options) => {
     throw new Error('nitro-ui-mf does not support remotes that load other remotes yet. Set either "exposes" or "remotes".')
   }
 
+  if (exposes && federation.signing !== undefined) {
+    throw new Error('"signing" is a host option. Sign a remote after building it, with `nitro-ui-mf sign`.')
+  }
+
   return exposes ? remotePlugins(federation, context) : hostPlugins(federation, context)
 }
 

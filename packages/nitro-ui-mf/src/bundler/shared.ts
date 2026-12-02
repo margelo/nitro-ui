@@ -21,6 +21,14 @@ const containerName = z.string().regex(/^[A-Za-z_$][\w$]*$/, 'Use a JavaScript i
 const remoteAlias = z.string().regex(/^[^/@]+$/, 'Use an alias without "/" or "@".')
 const remoteEntry = z.string().regex(/^[A-Za-z_$][\w$]*@.+$/, 'Use "name@url".')
 
+/** How a host checks the code signatures of its remotes. */
+const signingSchema = z.strictObject({
+  /** Path to the RSA public key in PEM format, relative to the app's root. */
+  publicKey: z.string().min(1),
+  /** `strict` requires every remote to be signed. `lax` also runs unsigned JavaScript remotes in development builds. */
+  verify: z.enum(['strict', 'lax']).default('strict'),
+})
+
 /** The nitro-ui-mf plugin's options in app.json, shaped like Module Federation's. */
 export const federationOptionsSchema = z.strictObject({
   name: containerName,
@@ -30,6 +38,8 @@ export const federationOptionsSchema = z.strictObject({
   exposes: z.record(z.string().min(1), z.string().min(1)).default({}),
   /** More packages to share, such as nitro-ui-navigation. A remote's list must be part of its host's list. */
   shared: z.array(z.string().min(1)).default([]),
+  /** Lets a host verify remote bundles. Release builds only run signed remotes. */
+  signing: signingSchema.optional(),
 })
 
 export type FederationOptions = z.infer<typeof federationOptionsSchema>

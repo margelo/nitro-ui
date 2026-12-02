@@ -2,26 +2,27 @@
 
 Module Federation for NitroUI. A host app loads separately built bundles, called remotes, at runtime. Remotes use the host's React, renderer and other shared packages instead of their own copies, so their components render in the host's React tree.
 
-The plugin is configured like Re.Pack's `ModuleFederationPluginV2`, and loading uses [`@module-federation/runtime`](https://module-federation.io/guide/basic/runtime/runtime-api): `loadRemote`, `registerRemotes` and the runtime plugins work as they do elsewhere.
+The plugin is configured like Re.Pack's `ModuleFederationPluginV2`, and loading uses [`@module-federation/runtime`](https://module-federation.io/guide/basic/runtime/runtime-api): `loadRemote`, `registerRemotes` and the runtime plugins work as they do elsewhere. Remote bundles are signed in Re.Pack's format.
 
-This is an early version:
+Current limits:
 
-- Remotes load only in development builds. The host downloads a remote's JavaScript and evaluates it. Release builds will need signed Hermes bytecode from a native cache.
+- Hosts download remotes on every launch. There is no cache on disk yet, so a remote doesn't load offline.
 - Remotes have no hot reload. Rebuild the remote and reload the host.
-- Remotes can't add native code. They can use the native modules the host ships. Images and fonts in remotes aren't supported yet.
+- Remotes can't add native code or include images and fonts. They can use the native modules the host ships.
 - A remote can't load other remotes yet.
 
 ## Host
 
-Add the plugin to the app's `app.json`:
+Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui CLI only links its native module from there. Then add the plugin to `app.json`:
 
 ```json
 {
   "plugins": [
     ["nitro-ui-mf/plugin", {
       "name": "host",
-      "remotes": { "mini": "mini@http://localhost:8082/mini.[platform].js" },
-      "shared": ["nitro-ui-navigation"]
+      "remotes": { "mini": "mini@https://example.com/mini.[platform].js" },
+      "shared": ["nitro-ui-navigation"],
+      "signing": { "publicKey": "mf-public.pem" }
     }]
   ]
 }
@@ -66,6 +67,21 @@ const exports = await loadRemote<{ default: ComponentType }>('mini/Greeting')
 
 The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/example.<platform>.js`.
 
+## Signing
+
+Release builds only run signed remotes. With `signing`, a host checks every remote's signature with its RSA public key. `"verify": "lax"` also runs unsigned JavaScript remotes in development builds, which helps with a local remote server. Without `signing`, development builds run any remote.
+
+A host only runs Hermes bytecode with a signature that it verified, because Hermes doesn't check bytecode for safety.
+
+Create an RSA key pair of 2048 bits or more with OpenSSL. Keep the private key out of version control and give the host the public key:
+
+```sh
+openssl genrsa -out private.pem 2048
+openssl rsa -in private.pem -pubout -out mf-public.pem
+```
+
+A signature covers the bundle's bytes. It doesn't name the remote or its version, so a host also runs an older bundle signed with the same key, or another remote's bundle served at this remote's URL. Serve remotes over HTTPS from a location you control, and rotate the key when you need to retire old bundles.
+
 ## Remote
 
 A remote is a NitroUI project whose `app.json` exposes modules:
@@ -83,13 +99,15 @@ A remote is a NitroUI project whose `app.json` exposes modules:
 }
 ```
 
-With `exposes`, the build becomes a Module Federation container named `mini` instead of the app from `entry`. An exposed module runs the first time a host requests it. Build a bundle for each platform and serve the files over HTTP:
+With `exposes`, the build becomes a Module Federation container named `mini` instead of the app from `entry`. An exposed module runs the first time a host requests it.
+
+Build a bundle for each platform, then sign it. Sign after building, because the signature covers the final bytes:
 
 ```sh
-nitro-ui bundle --platform ios --output dist/mini.ios.js
-nitro-ui bundle --platform android --output dist/mini.android.js
+nitro-ui bundle --release --platform ios --output dist/mini.ios.js
+nitro-ui-mf sign dist/mini.ios.js --private-key private.pem
 ```
 
-The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package.
+`--release` builds Hermes bytecode for Release hosts. Without it, `nitro-ui bundle` builds JavaScript for development hosts. A host only runs a remote of its own build type. Signed bundles use Re.Pack's format: the bundle, then `/* RCSSB */` and an RS256 JWT whose `hash` is the bundle's SHA-256, padded to 1280 bytes. Signing a bundle again replaces its signature.
 
-The host checks that a remote is a nitro-ui-mf container of the same build type, development or production. When a remote module first runs, it checks that the host shares each package at the version the remote was built with.
+The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package. When a remote module first runs, it checks that the host shares each package at the version the remote was built with.

@@ -1,8 +1,20 @@
 import type { ModuleFederationRuntimePlugin } from '@module-federation/runtime'
 import type { types } from '@module-federation/runtime-core'
 import { containerGlobal, containerProtocol, type ContainerInfo } from './protocol'
+import { splitSignature, verifySignature, type SignedBundle } from './signature'
 
 type NitroContainer = types.RemoteEntryExports & { nitro: ContainerInfo }
+
+/** How a host checks the code signatures of its remotes. */
+export interface SigningOptions {
+  /** The RSA public key, in PEM format, that verifies remote bundles. */
+  publicKey: string
+  /**
+   * `strict` requires every remote to be signed.
+   * `lax` also runs unsigned JavaScript remotes in development builds. Release builds always require a signature.
+   */
+  verify: 'strict' | 'lax'
+}
 
 // The first bytes of a Hermes bytecode file.
 const hermesBytecodeMagic = [0xc6, 0x1f, 0xbc, 0x03, 0xc1, 0x03, 0x19, 0x1f]
@@ -15,10 +27,6 @@ function buildName(development: boolean) {
 }
 
 async function fetchBundle(name: string, entry: string): Promise<ArrayBuffer> {
-  if (!__DEV__) {
-    throw new Error('nitro-ui-mf only loads remotes in development builds. Release builds need signed bundles, which it does not verify yet.')
-  }
-
   const response = await fetch(entry)
   if (!response.ok) {
     throw new Error(`Loading remote ${name} from ${entry} failed with HTTP status ${response.status}.`)
@@ -56,6 +64,34 @@ function isHermesBytecode(code: ArrayBuffer): boolean {
   return hermesBytecodeMagic.every((byte, index) => start[index] === byte)
 }
 
+/**
+ * Rejects a remote that the host's signing options don't allow it to run.
+ * Returns whether the host verified the remote's signature.
+ */
+function checkSignature(bundle: SignedBundle, name: string, signing: SigningOptions | undefined): boolean {
+  if (signing === undefined) {
+    // Without a public key, development builds run remotes as they are, signed or not.
+    if (!__DEV__) {
+      throw new Error(`Release builds only run signed remotes. Set "signing" in the host's nitro-ui-mf options to load remote ${name}.`)
+    }
+
+    return false
+  }
+
+  if (bundle.token === undefined) {
+    // Release builds require a signature even with `lax`.
+    if (signing.verify !== 'lax' || !__DEV__) {
+      throw new Error(`Remote ${name} is not signed. Sign it with \`nitro-ui-mf sign\`, or set "verify": "lax" to load unsigned remotes in development builds.`)
+    }
+
+    return false
+  }
+
+  verifySignature(bundle.code, bundle.token, signing.publicKey, name)
+
+  return true
+}
+
 function isNitroContainer(value: unknown): value is NitroContainer {
   if (typeof value !== 'object' || value === null) {
     return false
@@ -81,6 +117,7 @@ function isNitroContainer(value: unknown): value is NitroContainer {
 export interface RuntimePluginOptions {
   /** `Platform.OS`, which replaces `[platform]` in remote entries. */
   platform: string
+  signing: SigningOptions | undefined
 }
 
 /**
@@ -88,7 +125,7 @@ export interface RuntimePluginOptions {
  * The nitro-ui-mf plugin registers it when it initializes the host.
  */
 export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFederationRuntimePlugin {
-  const { platform } = options
+  const { platform, signing } = options
 
   return {
     name: 'nitro-ui-mf',
@@ -133,18 +170,22 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
         throw new Error(`Loading remote ${name} needs the nitro-ui-runtime version of this nitro-ui-mf. Rebuild the app.`)
       }
 
-      const code = await downloadRemote(name, entry)
+      const bytes = await downloadRemote(name, entry)
       downloads.delete(entry)
 
-      // Hermes doesn't check bytecode for safety, so it may only run bytecode whose signature the host verified.
-      if (isHermesBytecode(code)) {
-        throw new Error(`Remote ${name} is Hermes bytecode, which nitro-ui-mf only runs once it can verify signatures. Build the remote without --release.`)
+      const bundle = splitSignature(bytes)
+      const verified = checkSignature(bundle, name, signing)
+
+      // Hermes doesn't check bytecode for safety, so only code that the host verified may be bytecode.
+      if (!verified && isHermesBytecode(bundle.code)) {
+        throw new Error(`Remote ${name} is Hermes bytecode, which only runs with a signature that the host verifies. Set "signing" in the host's nitro-ui-mf options.`)
       }
 
       // A container from an earlier version of the remote must not pass for this one.
       Reflect.deleteProperty(globalThis, entryGlobalName)
 
-      __nitroUIEvaluateBundle(code, entry)
+      // Runs JavaScript source or Hermes bytecode, which `nitro-ui bundle --release` builds.
+      __nitroUIEvaluateBundle(bundle.code, entry)
 
       const container: unknown = Reflect.get(globalThis, entryGlobalName)
       if (!isNitroContainer(container)) {
