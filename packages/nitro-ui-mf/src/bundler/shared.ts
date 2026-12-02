@@ -43,9 +43,21 @@ const sharedConfigSchema = z.strictObject({
 
 export type SharedConfig = z.infer<typeof sharedConfigSchema>
 
+/** Reads a string entry as the range it requires, as in Module Federation's `{ "react": "^19.3.0" }`. */
+function sharedEntry(value: unknown): unknown {
+  if (typeof value === 'string') {
+    return { requiredVersion: value }
+  }
+
+  return value
+}
+
+// A package's settings, or the range it requires.
+const sharedEntrySchema = z.preprocess(sharedEntry, sharedConfigSchema)
+
 /** A list of packages, or packages with their settings as in Module Federation. */
 const sharedSchema = z
-  .union([z.array(z.string().min(1)), z.record(z.string().min(1), sharedConfigSchema)])
+  .union([z.array(z.string().min(1)), z.record(z.string().min(1), sharedEntrySchema)])
   .default([])
   .transform((shared): Record<string, SharedConfig> => {
     if (!Array.isArray(shared)) {
@@ -106,6 +118,32 @@ export function isBareSpecifier(specifier: string): boolean {
     return false
   }
   return !specifier.includes(':')
+}
+
+const lockfiles = ['bun.lock', 'bun.lockb', 'package-lock.json', 'yarn.lock', 'pnpm-lock.yaml']
+
+/**
+ * Finds the lockfile of the project that contains `directory`. Installs that keep each version in its own directory,
+ * such as Bun's isolated installs, change the lockfile but not the package.json of the version they replace.
+ */
+export async function findLockfile(directory: string): Promise<string | undefined> {
+  let current = directory
+
+  while (true) {
+    for (const name of lockfiles) {
+      const path = join(current, name)
+      if (await Bun.file(path).exists()) {
+        return path
+      }
+    }
+
+    const parent = dirname(current)
+    if (parent === current) {
+      return undefined
+    }
+
+    current = parent
+  }
 }
 
 /**

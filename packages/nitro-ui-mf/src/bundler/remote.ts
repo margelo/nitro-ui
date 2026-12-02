@@ -2,7 +2,7 @@ import { extname, join, resolve } from 'node:path'
 import type { BundlerPluginContext } from 'nitro-ui-bundler'
 import type { Plugin, PluginContext } from 'rolldown'
 import { z } from 'zod'
-import { isRange } from '../semver'
+import { isRange, isVersion } from '../semver'
 import { inlineAssets } from './assets'
 import { hotVersionVariable } from './devServer'
 import { configuredRemotes, importRemotes } from './importRemotes'
@@ -137,7 +137,12 @@ async function declaredRanges(root: string): Promise<Map<string, string>> {
  * Returns the versions of the host's copy that the remote accepts, as Module Federation's `requiredVersion`: the
  * configured range, the range in the remote's package.json, or `^` and the version the remote builds with.
  */
-async function requiredVersion(federation: FederationOptions, declared: Map<string, string>, specifier: string, moduleId: string): Promise<string> {
+async function requiredVersion(
+  federation: FederationOptions,
+  declared: Map<string, string>,
+  specifier: string,
+  moduleId: string,
+): Promise<string> {
   const name = packageName(specifier)
   const configured = federation.shared[specifier]?.requiredVersion ?? federation.shared[name]?.requiredVersion
   if (configured !== undefined) {
@@ -151,6 +156,10 @@ async function requiredVersion(federation: FederationOptions, declared: Map<stri
   }
 
   const version = await packageVersion(moduleId, name)
+  if (!isVersion(version)) {
+    throw new Error(`${name} has the version ${version}, which isn't a semver version. Set its requiredVersion in the remote's shared settings.`)
+  }
+
   return `^${version}`
 }
 
@@ -220,8 +229,10 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
           if (resolved === null || resolved.external) {
             return null
           }
+
           sharedModules.set(source, resolved.id)
         }
+
         return `${sharedPrefix}${source}`
       }
 
@@ -233,6 +244,7 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
       if (resolved !== null && !resolved.external) {
         unsharedImports.set(resolved.id, { source: source, importer: importer })
       }
+
       return resolved
     },
 
