@@ -64,6 +64,8 @@ namespace margelo::nitro::renderer {
     void setNumberOfTapsRequired(double numberOfTapsRequired);
     double getNumberOfTouchesRequired();
     void setNumberOfTouchesRequired(double numberOfTouchesRequired);
+    swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> getGestureRecognizerShouldBegin();
+    void setGestureRecognizerShouldBegin(const swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& gestureRecognizerShouldBegin);
     swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> getOnLongPress();
     void setOnLongPress(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& onLongPress);
     // Methods

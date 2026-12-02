@@ -310,13 +310,8 @@ export function createNitroRenderer(rootView: View) {
     isLayoutPending = false;
     const node = getViewLayoutNode(rootView);
     const { width, height } = rootView.getFrame();
-    const start = performance.now();
     nitroLayout.NLSolve(node, width, height);
-    const end = performance.now();
-    console.log(`Layout calculation took ${end - start} ms`);
     nitroLayout.NLApplyLayout(node);
-    const applicationEnd = performance.now();
-    console.log(`Layout application took ${applicationEnd - end} ms`);
   }
 
   const reconciler = createReconciler(HostConfig);

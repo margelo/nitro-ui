@@ -2,6 +2,10 @@ package com.margelo.nitro.renderer
 
 import android.view.MotionEvent
 import android.view.View
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
+import com.margelo.nitro.core.callSync
 
 interface AndroidGesture {
   fun onTouch(host: ViewState, event: MotionEvent)
@@ -11,6 +15,19 @@ interface AndroidGesture {
   fun onClick(view: HybridViewSpec): Boolean = false
 
   fun onLongClick(view: HybridViewSpec): Boolean = false
+}
+
+internal fun <G : HybridGestureRecognizerSpec> G.shouldBegin(
+  view: HybridViewSpec,
+  predicate: Callback<(G, HybridViewSpec) -> Boolean>?,
+): Boolean {
+  val accepted = try {
+    predicate?.callSync(this, view) ?: true
+  } catch (error: Throwable) {
+    GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+    false
+  }
+  return accepted && isEnabled && state == GestureRecognizerState.POSSIBLE
 }
 
 class GestureDispatcher(private val host: ViewState, recognizers: Array<HybridGestureRecognizerSpec>) :

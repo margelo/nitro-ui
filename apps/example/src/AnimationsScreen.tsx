@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
+import { AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'
@@ -95,6 +95,20 @@ export function AnimationsScreen() {
     animator.startAnimation()
   }, [mode])
 
+  const swipe = useMemo(() => {
+    const pan = new PanGestureRecognizer()
+    pan.gestureRecognizerShouldBegin = (recognizer, view) => {
+      const { x, y } = recognizer.translation(view)
+      return Math.abs(x) > Math.abs(y)
+    }
+    pan.onPan = (recognizer, view) => {
+      if (recognizer.state !== GestureRecognizerState.Ended) return
+      const { x } = recognizer.translation(view)
+      animate(['translation'], () => x > 0)
+    }
+    return [pan]
+  }, [animate])
+
   const all = properties.map(({ property }) => property)
 
   const measure = useCallback(() => {
@@ -111,10 +125,12 @@ export function AnimationsScreen() {
         <View layout={{ height: 260, alignItems: 'center', justifyContent: 'center' }}>
           <View
             ref={box}
+            gestureRecognizers={swipe}
             layout={{ width: 100, height: 100, borderWidth: 4 }}
             style={{ background: orange, borderColor: 0xffffffff }}
           />
         </View>
+        <Text>Swipe the box left or right to translate it.</Text>
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Timing" selected={mode === 'timing'} onTap={() => setMode('timing')} />
           <Button label="Spring" selected={mode === 'spring'} onTap={() => setMode('spring')} />

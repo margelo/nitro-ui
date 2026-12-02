@@ -15,6 +15,7 @@ public protocol HybridTapGestureRecognizerSpec_protocol: HybridTapGestureRecogni
   // Properties
   var numberOfTapsRequired: Double { get set }
   var numberOfTouchesRequired: Double { get set }
+  var gestureRecognizerShouldBegin: (any Callback<(/* recognizer */ (any HybridTapGestureRecognizerSpec), /* view */ (any HybridViewSpec)), Bool>)? { get set }
   var onTap: (any Callback<(/* recognizer */ (any HybridTapGestureRecognizerSpec), /* view */ (any HybridViewSpec)), Void>)? { get set }
 
   // Methods

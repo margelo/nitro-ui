@@ -50,6 +50,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
+  swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getGestureRecognizerShouldBegin() {
+    return _swiftPart.getGestureRecognizerShouldBegin();
+  }
+
+  void HybridLongPressGestureRecognizerSpecSwift::setGestureRecognizerShouldBegin(const swift::Optional<Callback<bool(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& gestureRecognizerShouldBegin) {
+    return _swiftPart.setGestureRecognizerShouldBegin(gestureRecognizerShouldBegin);
+  }
+
   swift::Optional<Callback<void(const ::NitroUIRenderer::HybridLongPressGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridLongPressGestureRecognizerSpecSwift::getOnLongPress() {
     return _swiftPart.getOnLongPress();
   }
@@ -76,6 +84,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("allowableMovement", &HybridLongPressGestureRecognizerSpecSwift::getAllowableMovement, &HybridLongPressGestureRecognizerSpecSwift::setAllowableMovement);
       clazz.registerHybridProperty("numberOfTapsRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTapsRequired, &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTapsRequired);
       clazz.registerHybridProperty("numberOfTouchesRequired", &HybridLongPressGestureRecognizerSpecSwift::getNumberOfTouchesRequired, &HybridLongPressGestureRecognizerSpecSwift::setNumberOfTouchesRequired);
+      clazz.registerHybridProperty("gestureRecognizerShouldBegin", &HybridLongPressGestureRecognizerSpecSwift::getGestureRecognizerShouldBegin, &HybridLongPressGestureRecognizerSpecSwift::setGestureRecognizerShouldBegin);
       clazz.registerHybridProperty("onLongPress", &HybridLongPressGestureRecognizerSpecSwift::getOnLongPress, &HybridLongPressGestureRecognizerSpecSwift::setOnLongPress);
       clazz.registerHybridConstructor(&HybridLongPressGestureRecognizerSpecSwift::constructor);
     });

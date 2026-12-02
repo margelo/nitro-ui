@@ -23,7 +23,7 @@ class HybridFetchCancellation : HybridFetchCancellationSpec() {
   override fun cancel() {
     val pending = synchronized(this) {
       cancelled = true
-      val pending = requests.keys.toList()
+      val pending = buildList { for (request in requests.keys) add(request) }
       requests.clear()
       pending
     }

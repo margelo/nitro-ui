@@ -64,7 +64,7 @@ object AndroidHost {
     this.reload = reload
     val density = content.resources.displayMetrics.density.toDouble()
     viewportSize = Size(content.width / density, content.height / density)
-    val current = attachments.keys.toList()
+    val current = buildList { for (attachment in attachments.keys) add(attachment) }
     for (attachment in current) attachment.onActivityAttached(activity)
   }
 
@@ -72,7 +72,7 @@ object AndroidHost {
     if (currentActivity !== activity) return
     keyboardDismissal?.close()
     keyboardDismissal = null
-    val current = attachments.keys.toList()
+    val current = buildList { for (attachment in attachments.keys) add(attachment) }
     for (attachment in current) attachment.onActivityDetached()
     viewContext?.baseContext = activity.applicationContext
     reload = null

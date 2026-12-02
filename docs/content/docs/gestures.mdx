@@ -35,3 +35,17 @@ Use `useMemo` to keep the recognizer attached across renders. The array can be i
 | `LongPressGestureRecognizer` | Respond when a press begins, changes, ends, or is cancelled. Set `minimumPressDuration` in seconds. |
 
 For a press effect that returns to its starting scale on both release and cancellation, see [Animations](/docs/animations#animate-a-press).
+
+## Decide whether to recognize a gesture
+
+Set `gestureRecognizerShouldBegin` on a tap, pan, or long press to decide whether to recognize it. It runs synchronously once the recognizer meets its requirements: on the final tap, when a drag crosses the movement threshold, or when a press reaches its minimum duration. Returning `false` fails that attempt and skips the gesture's event callback. Omit the predicate to accept gestures normally.
+
+The Animations example accepts a drag on the box when it starts horizontally. Vertical drags can scroll the surrounding view.
+
+```ts
+const pan = new PanGestureRecognizer()
+pan.gestureRecognizerShouldBegin = (recognizer, view) => {
+  const { x, y } = recognizer.translation(view)
+  return Math.abs(x) > Math.abs(y)
+}
+```

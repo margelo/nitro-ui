@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["nitro-ui-bundler/client", "nitro-ui-runtime"]
   },
-  "include": ["src", "__tests__"]
+  "include": ["src", "__tests__", "Modules/*/src"]
 }

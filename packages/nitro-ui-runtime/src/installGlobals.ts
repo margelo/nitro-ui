@@ -27,18 +27,19 @@ globalThis.process = {
 const performance = new Performance()
 globalThis.performance = performance
 
+// Matching the DOM typings, the delay is optional and clearing an undefined ID does nothing.
 const timers = new Timers()
-globalThis.setTimeout = (callback, ms) => {
+globalThis.setTimeout = (callback, ms = 0) => {
   return timers.setTimeout(callback, ms)
 }
 globalThis.clearTimeout = (timeoutId) => {
-  return timers.clearTimeout(timeoutId)
+  if (timeoutId !== undefined) timers.clearTimeout(timeoutId)
 }
-globalThis.setInterval = (callback, ms) => {
+globalThis.setInterval = (callback, ms = 0) => {
   return timers.setInterval(callback, ms)
 }
-globalThis.clearInterval = (timeoutId) => {
-  return timers.clearInterval(timeoutId)
+globalThis.clearInterval = (intervalId) => {
+  if (intervalId !== undefined) timers.clearInterval(intervalId)
 }
 
 globalThis.URL = URL
@@ -51,7 +52,7 @@ globalThis.requestAnimationFrame = (callback) => {
   return animationFrameScheduler.requestAnimationFrame(callback)
 }
 globalThis.cancelAnimationFrame = (handle) => {
-  return animationFrameScheduler.cancelAnimationFrame(handle)
+  if (handle !== undefined) animationFrameScheduler.cancelAnimationFrame(handle)
 }
 
 globalThis.console = {

@@ -17,5 +17,8 @@ add_library(NitroLayoutProvider ALIAS NitroLayoutStarlight)
 target_compile_features(NitroLayoutStarlight PRIVATE cxx_std_20)
 target_link_libraries(NitroLayoutStarlight PUBLIC NitroLayout)
 target_include_directories(NitroLayoutStarlight PRIVATE Generated lynx)
-target_compile_options(NitroLayoutStarlight PRIVATE -fno-omit-frame-pointer)
+target_compile_options(NitroLayoutStarlight PRIVATE
+  -fno-omit-frame-pointer
+  $<$<CONFIG:Debug>:-O2>
+)
 set_target_properties(NitroLayoutStarlight PROPERTIES CXX_VISIBILITY_PRESET hidden)

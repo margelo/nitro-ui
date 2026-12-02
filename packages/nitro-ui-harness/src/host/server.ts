@@ -118,8 +118,8 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
   const output = await build({
     input: entryId,
     plugins: [
-      ...(options.reactCompiler ? [reactCompiler()] : []),
       entryPlugin(options.files), inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets }),
+      ...(options.reactCompiler ? [reactCompiler()] : []),
     ],
     platform: 'neutral',
     resolve: { mainFields: ['module', 'main'] },

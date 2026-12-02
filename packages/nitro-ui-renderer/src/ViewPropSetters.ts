@@ -6,7 +6,10 @@ import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
 
-export type ViewProps<Background = ColorValue> = {
+// Props other packages add to every component through declaration merging. Declare them optional.
+export interface ViewPropsExtension {}
+
+export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
   layout?: LayoutStyleProps;
   style?: SharedStyleProps<Background>;
 
