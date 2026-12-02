@@ -1,4 +1,4 @@
-import { readCachedBundle, removeCachedBundle, removeCachedBundles, writeCachedBundle } from './remoteCache'
+import { readCachedBundle, removeCachedBundle, removeCachedBundles, removeCachedRemote, writeCachedBundle, writeCachedManifest } from './remoteCache'
 import { splitSignature, verifySignature, type SignedBundle } from './signature'
 
 /** How a host checks the code signatures of its remotes. */
@@ -22,16 +22,38 @@ export interface PreparedBundle {
   cached: boolean
 }
 
+/** Where a remote's bundle comes from. */
+export interface RemoteSource {
+  /** The URL the host downloads the bundle from. */
+  url: string
+  /** Names the bundle in the cache: its URL, and its build version when a manifest lists one. */
+  key: string
+}
+
+/**
+ * Describes the bundle at `url`. A manifest's build version changes with the bundle, so a manifest that lists a new
+ * build for the same URL loads it instead of the cached one.
+ */
+export function remoteSource(url: string, buildVersion?: string): RemoteSource {
+  if (buildVersion === undefined || buildVersion === '') {
+    return { url: url, key: url }
+  }
+
+  return { url: url, key: `${url}#${buildVersion}` }
+}
+
 /** A prepared bundle that a container is about to run. */
 export interface LoadingBundle {
   bundle: PreparedBundle
+  /** The bundle's name in the cache. */
+  key: string
   /** The remote's generation when its load started. */
   generation: number
 }
 
-/** A bundle that `preloadRemote` started preparing, with the URL it loads from. */
+/** A bundle that `preloadRemote` started preparing, with the cache name of the bundle it loads. */
 interface PreparedRemote {
-  entry: string
+  key: string
   bundle: Promise<PreparedBundle>
 }
 
@@ -62,10 +84,10 @@ export function configureSigning(signing: SigningOptions | undefined): void {
   hostSigning = signing
 }
 
-async function fetchBundle(name: string, entry: string): Promise<ArrayBuffer> {
-  const response = await fetch(entry)
+async function fetchBundle(name: string, url: string): Promise<ArrayBuffer> {
+  const response = await fetch(url)
   if (!response.ok) {
-    throw new Error(`Loading remote ${name} from ${entry} failed with HTTP status ${response.status}.`)
+    throw new Error(`Loading remote ${name} from ${url} failed with HTTP status ${response.status}.`)
   }
 
   return response.arrayBuffer()
@@ -75,23 +97,23 @@ async function fetchBundle(name: string, entry: string): Promise<ArrayBuffer> {
  * Release builds use the bundle cached from the same URL, so a remote loads offline and a new URL loads a new version.
  * Development builds download it every time, because dev servers rebuild remotes at the same URL, and use the cache offline.
  */
-async function loadBundle(name: string, entry: string): Promise<LoadedBundle> {
+async function loadBundle(name: string, source: RemoteSource): Promise<LoadedBundle> {
   if (!__DEV__) {
-    const cached = await readCachedBundle(name, entry)
+    const cached = await readCachedBundle(name, source.key)
     if (cached !== undefined) {
       return { bytes: cached, cached: true }
     }
   }
 
   try {
-    const bytes = await fetchBundle(name, entry)
+    const bytes = await fetchBundle(name, source.url)
     return { bytes: bytes, cached: false }
   } catch (error) {
     if (!__DEV__) {
       throw error
     }
 
-    const cached = await readCachedBundle(name, entry)
+    const cached = await readCachedBundle(name, source.key)
     if (cached === undefined) {
       throw error
     }
@@ -159,8 +181,8 @@ export function bundleCode(bundle: PreparedBundle): ArrayBuffer {
   return bundle.bytes.slice(0, bundle.codeLength)
 }
 
-async function prepareBundle(name: string, entry: string): Promise<PreparedBundle> {
-  const loaded = await loadBundle(name, entry)
+async function prepareBundle(name: string, source: RemoteSource): Promise<PreparedBundle> {
+  const loaded = await loadBundle(name, source)
 
   try {
     return checkBundle(name, loaded)
@@ -171,20 +193,20 @@ async function prepareBundle(name: string, entry: string): Promise<PreparedBundl
 
     // A cached bundle can fail a check that it passed before, such as after the host's key changes.
     await removeCachedBundle(name)
-    const bytes = await fetchBundle(name, entry)
+    const bytes = await fetchBundle(name, source.url)
 
     return checkBundle(name, { bytes: bytes, cached: false })
   }
 }
 
 /** Loads and checks a remote's bundle once, without running it. */
-export function prepareRemote(name: string, entry: string): Promise<PreparedBundle> {
+export function prepareRemote(name: string, source: RemoteSource): Promise<PreparedBundle> {
   const existing = preparedBundles.get(name)
-  if (existing !== undefined && existing.entry === entry) {
+  if (existing !== undefined && existing.key === source.key) {
     return existing.bundle
   }
 
-  const prepared: PreparedRemote = { entry: entry, bundle: prepareBundle(name, entry) }
+  const prepared: PreparedRemote = { key: source.key, bundle: prepareBundle(name, source) }
   preparedBundles.set(name, prepared)
 
   // Let a later load retry a remote that failed.
@@ -198,27 +220,44 @@ export function prepareRemote(name: string, entry: string): Promise<PreparedBund
 }
 
 /** Returns a remote's prepared bundle for its container to run, and forgets it, so a later load prepares the remote again. */
-export async function takePreparedRemote(name: string, entry: string): Promise<LoadingBundle> {
+export async function takePreparedRemote(name: string, source: RemoteSource): Promise<LoadingBundle> {
   // Lists the remote, so that clearing every remote's cache also stops this load from caching its bundle.
   const started = generation(name)
   generations.set(name, started)
 
-  const bundle = prepareRemote(name, entry)
+  const bundle = prepareRemote(name, source)
   preparedBundles.delete(name)
 
-  return { bundle: await bundle, generation: started }
+  return { bundle: await bundle, key: source.key, generation: started }
+}
+
+/** A remote's manifest as the host downloaded it. */
+export interface LoadedManifest {
+  url: string
+  json: unknown
 }
 
 /**
  * Caches a bundle once a module from it loaded, so that a bundle that fails to start never reaches the cache.
- * A remote replaced during the load keeps its replacement's cache.
+ * A remote replaced or cleared during the load keeps its replacement's cache.
+ * @param manifest The manifest that listed the bundle. It goes into the cache after the bundle, so that an offline
+ * host reads the manifest of a bundle that ran.
  */
-export async function cacheRanBundle(name: string, entry: string, loading: LoadingBundle): Promise<void> {
-  if (loading.bundle.cached || generation(name) !== loading.generation) {
+export async function cacheRanBundle(name: string, loading: LoadingBundle, manifest: LoadedManifest | undefined): Promise<void> {
+  if (generation(name) !== loading.generation) {
     return
   }
 
-  await writeCachedBundle(name, entry, loading.bundle.bytes)
+  if (!loading.bundle.cached) {
+    await writeCachedBundle(name, loading.key, loading.bundle.bytes)
+  }
+
+  // The remote can be replaced or cleared while its bundle is written.
+  if (manifest === undefined || generation(name) !== loading.generation) {
+    return
+  }
+
+  await writeCachedManifest(name, manifest.url, manifest.json)
 }
 
 /**
@@ -227,7 +266,7 @@ export async function cacheRanBundle(name: string, entry: string, loading: Loadi
  */
 export async function removeFailedBundle(name: string, loading: LoadingBundle): Promise<void> {
   if (loading.bundle.cached) {
-    await removeCachedBundle(name)
+    await removeCachedRemote(name)
   }
 }
 

@@ -1,4 +1,5 @@
-import { extname, join, resolve } from 'node:path'
+import { createHash } from 'node:crypto'
+import { basename, dirname, extname, join, resolve } from 'node:path'
 import type { BundlerPluginContext } from 'nitro-ui-bundler'
 import type { Plugin, PluginContext } from 'rolldown'
 import { z } from 'zod'
@@ -6,6 +7,7 @@ import { isRange, isVersion } from '../semver'
 import { inlineAssets } from './assets'
 import { hotVersionVariable } from './devServer'
 import { configuredRemotes, importRemotes } from './importRemotes'
+import { federationManifest, type ManifestSharedPackage } from './manifest'
 import { refreshRemote } from './refresh'
 import { isBareSpecifier, packageName, packageVersion, runtimeModulePath, sharedSettings, sharedSpecifiers, type FederationOptions } from './shared'
 
@@ -150,7 +152,7 @@ async function sharedRequirement(
   declared: Map<string, string>,
   specifier: string,
   moduleId: string,
-): Promise<{ requirement: SharedRequirement; fallback: boolean }> {
+): Promise<{ requirement: SharedRequirement; fallback: boolean; version: string }> {
   const name = packageName(specifier)
   const settings = sharedSettings(federation, specifier)
 
@@ -178,7 +180,7 @@ async function sharedRequirement(
     requirement.version = version
   }
 
-  return { requirement: requirement, fallback: settings.fallback }
+  return { requirement: requirement, fallback: settings.fallback, version: version }
 }
 
 /**
@@ -238,6 +240,40 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
 
   // The version ranges in the remote's package.json, which it reads when it first needs one.
   let declared: Promise<Map<string, string>> | undefined
+
+  // The shared packages that the remote's manifest lists, by specifier.
+  const manifestShared = new Map<string, ManifestSharedPackage>()
+
+  /** Writes `mf-manifest.json` next to the bundle, for hosts that list the manifest instead of the bundle. */
+  async function writeManifest(code: string): Promise<void> {
+    const output = context.output
+    if (federation.manifest === false || output === undefined) {
+      return
+    }
+
+    const fileName = typeof federation.manifest === 'object' ? federation.manifest.fileName : 'mf-manifest.json'
+    if (fileName.includes('[platform]') && context.platform === undefined) {
+      throw new Error(`The manifest's file name ${fileName} names [platform], so build the remote with --platform.`)
+    }
+
+    const path = join(dirname(output), fileName.split('[platform]').join(context.platform ?? ''))
+
+    // Release builds compile this code to bytecode, which changes whenever the code does.
+    const buildVersion = createHash('sha256').update(code).digest('hex').slice(0, 16)
+    const pluginVersion = await packageVersion(runtimeModulePath('index'), 'nitro-ui-mf')
+
+    const manifest = federationManifest({
+      name: federation.name,
+      remoteEntry: basename(output),
+      buildVersion: buildVersion,
+      pluginVersion: pluginVersion,
+      exposes: federation.exposes,
+      shared: [...manifestShared.values()],
+      remotes: configuredRemotes(federation),
+    })
+
+    await Bun.write(path, `${JSON.stringify(manifest, null, 2)}\n`)
+  }
 
   // Modules of shared packages that the remote imports by a specifier it does not share, by module id.
   const unsharedImports = new Map<string, { source: string; importer: string | undefined }>()
@@ -302,16 +338,27 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
       }
 
       declared ??= declaredRanges(context.root)
-      const { requirement, fallback } = await sharedRequirement(federation, await declared, specifier, moduleId)
+      const { requirement, fallback, version } = await sharedRequirement(federation, await declared, specifier, moduleId)
+
+      manifestShared.set(specifier, {
+        specifier: specifier,
+        version: version,
+        singleton: requirement.singleton,
+        requiredVersion: requirement.requiredVersion,
+      })
 
       return sharedModuleCode(this, specifier, moduleId, requirement, fallback)
     },
 
-    generateBundle(_outputOptions, bundle) {
+    async generateBundle(_outputOptions, bundle) {
       // Reading export names loads modules that the remote leaves out, so only warn about bundled ones.
       for (const output of Object.values(bundle)) {
         if (output.type !== 'chunk') {
           continue
+        }
+
+        if (output.isEntry) {
+          await writeManifest(output.code)
         }
 
         for (const id of output.moduleIds) {

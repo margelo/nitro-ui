@@ -100,6 +100,11 @@ export const federationOptionsSchema = z.strictObject({
    * A remote's list must be part of its host's list.
    */
   shared: sharedSchema,
+  /**
+   * Whether a remote's build writes `mf-manifest.json` next to its bundle, and its file name, where `[platform]`
+   * becomes `ios` or `android`. Hosts can list the manifest's URL instead of the bundle's.
+   */
+  manifest: z.union([z.boolean(), z.strictObject({ fileName: z.string().min(1) })]).optional(),
   /** Lets a host verify remote bundles. Release builds only run signed remotes. */
   signing: signingSchema.optional(),
 })

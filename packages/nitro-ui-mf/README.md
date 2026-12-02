@@ -18,7 +18,7 @@ Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui
   "plugins": [
     ["nitro-ui-mf/plugin", {
       "name": "host",
-      "remotes": { "mini": "mini@https://example.com/mini.[platform].js" },
+      "remotes": { "mini": "mini@https://example.com/mini/[platform]/mf-manifest.json" },
       "shared": ["nitro-ui-navigation"],
       "signing": { "publicKey": "mf-public.pem" }
     }]
@@ -26,7 +26,7 @@ Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui
 }
 ```
 
-`[platform]` in a remote's URL becomes `ios` or `android`, for remotes from `app.json` and from `registerRemotes`. `remotes` is optional when the app registers remotes at runtime. On a simulator, `http://localhost` reaches your computer. An Android emulator needs `adb reverse tcp:<port> tcp:<port>` for that.
+A remote's URL is its `mf-manifest.json`, as in Re.Pack, or its bundle, such as `https://example.com/mini.[platform].js`. With a manifest, the host loads the bundle that the manifest lists, from the manifest's directory. `[platform]` in a remote's URL becomes `ios` or `android`, for remotes from `app.json` and from `registerRemotes`. `remotes` is optional when the app registers remotes at runtime. On a simulator, `http://localhost` reaches your computer. An Android emulator needs `adb reverse tcp:<port> tcp:<port>` for that.
 
 The host always shares `nitro-ui-renderer`, `nitro-ui-renderer/hybrids`, `nitro-ui-core`, `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `react/compiler-runtime` and `nitro-ui-mf`. List the other packages that the host shares with remotes, such as `nitro-ui-navigation`, `nitro-ui-glass`, `nitro-networking` or `@react-navigation/core`. The host bundles each shared package in full, because it can't know which exports remotes use. `shared` also takes packages with settings, as in Module Federation, such as `{ "nitro-ui-navigation": { "requiredVersion": "^0.3.0" } }` or `{ "nitro-ui-navigation": "^0.3.0" }`.
 
@@ -63,15 +63,20 @@ const exports = await loadRemote<{ default: ComponentType }>('mini/Greeting')
 
 `preloadRemote` loads and checks a remote's bundle without running it, and skips a remote that already runs. Import it from `nitro-ui-mf`: the one in `@module-federation/runtime` only preloads in browsers. With `force`, `registerRemotes` replaces a remote for later loads. Screens that already show the old version keep it. A remote can't have the host's name.
 
-The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/example.<platform>.js`.
+The example app's **Remote module** screen loads a remote named `example` from `http://localhost:8082/<platform>/mf-manifest.json`.
 
 ## Cache
 
 Hosts keep each remote's latest bundle on the device, in Application Support on iOS and in `noBackupFilesDir` on Android. Backups skip it, because hosts can download remotes again.
 
-Release builds load a remote from the cache while its URL stays the same, so it starts without the network and works offline. Give each version of a remote its own URL, such as `https://example.com/mini/1.4.0/mini.[platform].js`: a new URL downloads the new version and replaces the cached one. Development builds download a remote on every load, because dev servers rebuild remotes at the same URL, and use the cache only when the download fails.
+Release builds load a remote's bundle from the cache while it stays the same, so the remote starts without downloading it and works offline:
 
-A host caches a bundle once a module from it loads, so a bundle that fails to start never reaches the cache. It checks a cached bundle's signature on every load, like a downloaded one. When a cached bundle fails the check, such as after the host's key changes, the host downloads the remote again. When a cached bundle fails to start, such as after the host's shared packages change, the host removes it, so the next load downloads the remote. `registerRemotes` with `force` also downloads the remote again, even from the same URL. `clearRemoteCache` removes cached and preloaded bundles by remote name:
+- For a remote listed by its manifest, the host downloads the manifest on each launch, and downloads the bundle again when the manifest lists a new build. A launch waits for that download. When the manifest fails to download, such as offline, the host uses the manifest that it cached with the bundle.
+- For a remote listed by its bundle's URL, give each version its own URL, such as `https://example.com/mini/1.4.0/mini.[platform].js`. A new URL downloads the new version and replaces the cached one.
+
+Development builds download a remote on every load, because dev servers rebuild remotes at the same URL, and use the cache only when the download fails.
+
+A host caches a bundle once a module from it loads, so a bundle that fails to start never reaches the cache. It checks a cached bundle's signature on every load, like a downloaded one. When a cached bundle fails the check, such as after the host's key changes, the host downloads the remote again. When a cached bundle fails to start, such as after the host's shared packages change, the host removes it, so the next load downloads the remote. `registerRemotes` with `force` also downloads the remote again, even from the same URL. `clearRemoteCache` removes cached manifests and cached and preloaded bundles by remote name:
 
 ```ts
 import { clearRemoteCache } from 'nitro-ui-mf'
@@ -115,12 +120,14 @@ A remote is a NitroUI project whose `app.json` exposes modules:
 
 With `exposes`, the build becomes a Module Federation container named `mini` instead of the app from `entry`. An exposed module runs the first time a host requests it.
 
-Build a bundle for each platform, then sign it. Sign after building, because the signature covers the final bytes:
+Build a bundle for each platform into a directory of its own, then sign it. Sign after building, because the signature covers the final bytes:
 
 ```sh
-nitro-ui bundle --release --platform ios --output dist/mini.ios.js
-nitro-ui-mf sign dist/mini.ios.js --private-key private.pem
+nitro-ui bundle --release --platform ios --output dist/ios/mini.js
+nitro-ui-mf sign dist/ios/mini.js --private-key private.pem
 ```
+
+The build also writes `mf-manifest.json` next to the bundle, so a host can list `https://example.com/mini/[platform]/mf-manifest.json`. A manifest names its bundle by file name, and lists a build version that changes whenever the bundle's code does. Upload the bundle before its manifest, and serve both without HTTP caching, so that a host doesn't cache an older bundle under a newer manifest's build version. `"manifest": false` turns manifests off, and `"manifest": { "fileName": "[platform]-manifest.json" }` names them, where `[platform]` becomes the platform. A signature covers only the bundle, so a host still only runs bundles signed with its key, whatever a manifest lists. A host refuses a manifest with `getPublicPath`, which Module Federation would run as code.
 
 `--release` builds Hermes bytecode for Release hosts. Without it, `nitro-ui bundle` builds JavaScript for development hosts. A host only runs a remote of its own build type. Signed bundles use Re.Pack's format: the bundle, then `/* RCSSB */` and an RS256 JWT whose `hash` is the bundle's SHA-256, padded to 1280 bytes. Signing a bundle again replaces its signature.
 
@@ -147,7 +154,7 @@ Serve a remote to development hosts with `nitro-ui-mf start` in the remote's pro
 nitro-ui-mf start --port 8082 --private-key private.pem
 ```
 
-It serves the remote as `<name>.ios.js` and `<name>.android.js`, builds it when a host first requests it, and rebuilds it after a file changes. Changes in `node_modules`, in hidden files and directories, and in the top-level `dist`, `build`, `ios` and `android` directories don't count. A development host that loaded the remote from the server reloads the remote when it changes. React Refresh then renders the new versions of the remote's components in place and keeps their state, as hot updates do for the host's own code. `--private-key` signs each build for hosts with `signing`. `--release` serves Hermes bytecode for Release hosts, which don't reload.
+It serves the remote's manifest as `ios/mf-manifest.json` and `android/mf-manifest.json`, next to `ios/remote.js` and `android/remote.js`, and also serves the bundle as `<name>.ios.js` and `<name>.android.js`. It builds the remote when a host first requests it, and rebuilds it after a file changes. Changes in `node_modules`, in hidden files and directories, and in the top-level `dist`, `build`, `ios` and `android` directories don't count. A development host that loaded the remote from the server reloads the remote when it changes. React Refresh then renders the new versions of the remote's components in place and keeps their state, as hot updates do for the host's own code. `--private-key` signs each build for hosts with `signing`. `--release` serves Hermes bytecode for Release hosts, which don't reload.
 
 ### Remotes that load remotes
 
@@ -157,7 +164,7 @@ A remote can list `remotes` like a host and load them with `import()`, or with `
 ["nitro-ui-mf/plugin", {
   "name": "mini",
   "exposes": { "./Greeting": "./src/Greeting.tsx" },
-  "remotes": { "cards": "cards@https://example.com/cards.[platform].js" }
+  "remotes": { "cards": "cards@https://example.com/cards/[platform]/mf-manifest.json" }
 }]
 ```
 

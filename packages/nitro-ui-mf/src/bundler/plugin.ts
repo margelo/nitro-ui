@@ -20,6 +20,10 @@ const plugin: BundlerPluginFactory = (context, options) => {
   const federation = federationOptionsSchema.parse(options)
   const exposes = Object.keys(federation.exposes).length > 0
 
+  if (!exposes && federation.manifest !== undefined) {
+    throw new Error('"manifest" is a remote option. A host lists a remote\'s manifest URL in "remotes".')
+  }
+
   if (exposes && federation.signing !== undefined) {
     throw new Error('"signing" is a host option. Sign a remote after building it, with `nitro-ui-mf sign`.')
   }

@@ -45,18 +45,41 @@ function cliPath(root: string): string {
   return join(dirname(manifest), 'src', 'bin.js')
 }
 
-function requestPlatform(pathname: string): Platform | undefined {
+/** What a request asks for: the bundle or the manifest of a platform. */
+interface RemoteRequest {
+  platform: Platform
+  manifest: boolean
+}
+
+// A manifest names its bundle relative to its own URL, as `<platform>/remote.js` next to `<platform>/mf-manifest.json`.
+const bundleFileName = 'remote.js'
+const manifestFileName = 'mf-manifest.json'
+
+/** Reads `<anything>.<platform>.js`, `/<platform>/remote.js` or `/<platform>/mf-manifest.json`. */
+function remoteRequest(pathname: string): RemoteRequest | undefined {
   for (const platform of platforms) {
-    if (pathname.endsWith(`.${platform}.js`)) {
-      return platform
+    if (pathname.endsWith(`.${platform}.js`) || pathname === `/${platform}/${bundleFileName}`) {
+      return { platform: platform, manifest: false }
+    }
+
+    if (pathname === `/${platform}/${manifestFileName}`) {
+      return { platform: platform, manifest: true }
     }
   }
 
   return undefined
 }
 
+/** A build of the remote for one platform. */
+interface RemoteBuild {
+  bundle: Buffer
+  /** The manifest that the build wrote, unless the remote turned manifests off. */
+  manifest: string | undefined
+}
+
 /**
- * Serves a remote for development hosts, as `<anything>.ios.js` and `<anything>.android.js`.
+ * Serves a remote for development hosts, as `/<platform>/mf-manifest.json` next to `/<platform>/remote.js`,
+ * and as `<anything>.<platform>.js` for hosts that list the bundle.
  * It rebuilds the remote after a file changes and answers hosts that poll for changes, which then reload it.
  */
 export function startDevServer(options: DevServerOptions): void {
@@ -69,7 +92,7 @@ export function startDevServer(options: DevServerOptions): void {
 
   // Versions start at the server's start time, so a host still sees changes after the server restarts.
   let version = Date.now()
-  let builds = new Map<Platform, Promise<Buffer>>()
+  let builds = new Map<Platform, Promise<RemoteBuild>>()
   let waiting: (() => void)[] = []
   let changeTimer: ReturnType<typeof setTimeout> | undefined
   const changedFiles = new Set<string>()
@@ -103,10 +126,12 @@ export function startDevServer(options: DevServerOptions): void {
     changeTimer = setTimeout(changed, changeDelay)
   })
 
-  async function build(platform: Platform, buildVersion: number): Promise<Buffer> {
-    // Each build writes its own file, so a build that starts after a change doesn't overwrite one that a host still reads.
-    const output = join(outputDirectory, `remote.${platform}.${buildVersion}.js`)
-    mkdirSync(outputDirectory, { recursive: true })
+  async function build(platform: Platform, buildVersion: number): Promise<RemoteBuild> {
+    // Each build writes to its own directory, so a build that starts after a change doesn't overwrite one that a host
+    // still reads. The remote's manifest goes next to its bundle.
+    const directory = join(outputDirectory, `${platform}-${buildVersion}`)
+    const output = join(directory, bundleFileName)
+    mkdirSync(directory, { recursive: true })
 
     const command = [process.execPath, cli, 'bundle', '--root', root, '--platform', platform, '--output', output]
     if (release) {
@@ -121,6 +146,7 @@ export function startDevServer(options: DevServerOptions): void {
     })
 
     let bundle: Buffer
+    let manifest: string | undefined
     try {
       const status = await child.exited
       if (status !== 0) {
@@ -128,18 +154,23 @@ export function startDevServer(options: DevServerOptions): void {
       }
 
       bundle = Buffer.from(await Bun.file(output).arrayBuffer())
+
+      const manifestFile = Bun.file(join(directory, manifestFileName))
+      if (await manifestFile.exists()) {
+        manifest = await manifestFile.text()
+      }
     } finally {
-      rmSync(output, { force: true })
+      rmSync(directory, { recursive: true, force: true })
     }
 
-    if (privateKey === undefined) {
-      return bundle
+    if (privateKey !== undefined) {
+      bundle = signBundle(bundle, privateKey)
     }
 
-    return signBundle(bundle, privateKey)
+    return { bundle: bundle, manifest: manifest }
   }
 
-  function currentBuild(platform: Platform): Promise<Buffer> {
+  function currentBuild(platform: Platform): Promise<RemoteBuild> {
     const existing = builds.get(platform)
     if (existing !== undefined) {
       return existing
@@ -191,14 +222,22 @@ export function startDevServer(options: DevServerOptions): void {
         return changes(after)
       }
 
-      const platform = requestPlatform(url.pathname)
-      if (platform === undefined) {
-        return new Response('Request <name>.ios.js or <name>.android.js.', { status: 404 })
+      const remote = remoteRequest(url.pathname)
+      if (remote === undefined) {
+        return new Response('Request <name>.ios.js, /ios/mf-manifest.json or their Android versions.', { status: 404 })
       }
 
       try {
-        const bundle = await currentBuild(platform)
-        return new Response(bundle, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' } })
+        const result = await currentBuild(remote.platform)
+        if (!remote.manifest) {
+          return new Response(result.bundle, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' } })
+        }
+
+        if (result.manifest === undefined) {
+          return new Response('The remote turns manifests off with "manifest": false.', { status: 404 })
+        }
+
+        return new Response(result.manifest, { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/json' } })
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error)
         return new Response(message, { status: 500 })
@@ -207,5 +246,7 @@ export function startDevServer(options: DevServerOptions): void {
   })
 
   const kind = release ? 'Hermes bytecode' : 'development JavaScript'
-  console.log(`Serving the remote as ${kind} at http://localhost:${port}/<name>.ios.js and http://localhost:${port}/<name>.android.js.`)
+  const server = `http://localhost:${port}`
+  console.log(`Serving the remote as ${kind} at ${server}/[platform]/mf-manifest.json.`)
+  console.log(`Hosts that list the bundle instead load ${server}/<name>.[platform].js.`)
 }

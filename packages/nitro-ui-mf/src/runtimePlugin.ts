@@ -2,8 +2,8 @@ import type { ModuleFederationRuntimePlugin } from '@module-federation/runtime'
 import type { types } from '@module-federation/runtime-core'
 import { recordLoadedModule, watchRemote } from './hotReload'
 import { containerGlobal, containerProtocol, type ContainerInfo } from './protocol'
-import { bundleCode, cacheRanBundle, forgetRemote, removeFailedBundle, takePreparedRemote, type LoadingBundle } from './remoteBundle'
-import { removeCachedBundle } from './remoteCache'
+import { bundleCode, cacheRanBundle, forgetRemote, remoteSource, removeFailedBundle, takePreparedRemote, type LoadedManifest, type LoadingBundle } from './remoteBundle'
+import { readCachedManifest, removeCachedRemote } from './remoteCache'
 
 type NitroContainer = types.RemoteEntryExports & { nitro: ContainerInfo }
 
@@ -12,13 +12,17 @@ const replacements = new WeakSet<object>()
 
 /** A remote's bundle that runs in the host, and whether a module from it loaded yet. */
 interface RunningBundle {
-  entry: string
   loading: LoadingBundle
+  /** The manifest that listed the bundle, when the host lists the remote's manifest. */
+  manifest: LoadedManifest | undefined
   started: boolean
 }
 
 // The bundle each remote runs, by remote name.
 const runningBundles = new Map<string, RunningBundle>()
+
+// The manifest each remote last downloaded, by remote name, which goes into the cache once its bundle runs.
+const downloadedManifests = new Map<string, LoadedManifest>()
 
 function buildName(development: boolean) {
   return development ? 'development' : 'production'
@@ -116,11 +120,12 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
 
       forgetRemote(remote.name)
       runningBundles.delete(remote.name)
+      downloadedManifests.delete(remote.name)
 
       // A replacement downloads the remote again, also from the same URL.
       if (replacements.has(remote)) {
         replacements.delete(remote)
-        void removeCachedBundle(remote.name)
+        void removeCachedRemote(remote.name)
       }
 
       return args
@@ -134,7 +139,8 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
         throw new Error(`Loading remote ${name} needs the nitro-ui-runtime version of this nitro-ui-mf. Rebuild the app.`)
       }
 
-      const loading = await takePreparedRemote(name, entry)
+      // A remote listed by its manifest loads the bundle that the manifest names, at the build version it lists.
+      const loading = await takePreparedRemote(name, remoteSource(entry, remoteInfo.buildVersion))
 
       let container: NitroContainer
       try {
@@ -145,7 +151,7 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
       }
 
       // Module Federation initializes the container and loads a module from it next. The bundle is cached once that works.
-      runningBundles.set(name, { entry: entry, loading: loading, started: false })
+      runningBundles.set(name, { loading: loading, manifest: downloadedManifests.get(name), started: false })
 
       // A remote from `nitro-ui-mf start` reloads when its files change.
       const { hot } = container.nitro
@@ -168,15 +174,49 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
       const running = runningBundles.get(name)
       if (running !== undefined && !running.started) {
         running.started = true
-        void cacheRanBundle(name, running.entry, running.loading)
+        void cacheRanBundle(name, running.loading, running.manifest)
       }
     },
 
-    // Returns nothing, so Module Federation throws the error.
+    // A manifest names the container's global, which Module Federation deletes when it replaces the remote,
+    // so the host uses its own name for it, as for remotes listed by their bundle's URL.
+    loadRemoteSnapshot(args) {
+      const { remoteSnapshot, moduleInfo } = args
+
+      // Module Federation runs a manifest's `getPublicPath` as code before the host checks the bundle's signature,
+      // and nobody signs manifests. A manifest without `publicPath` gets an empty `getPublicPath`.
+      if ('getPublicPath' in remoteSnapshot) {
+        throw new Error(`The manifest of remote ${moduleInfo.name} must set publicPath. nitro-ui-mf doesn't run getPublicPath.`)
+      }
+
+      if ('globalName' in remoteSnapshot) {
+        remoteSnapshot.globalName = containerGlobal(moduleInfo.name)
+      }
+
+      return args
+    },
+
+    // Keeps each manifest that downloads, to cache it with its bundle, so that the remote still loads offline.
+    // Module Federation reports a manifest that it already has as cached, and one that `errorLoadRemote` read as recovered.
+    afterLoadManifest(args) {
+      const { manifestUrl, manifestJson, moduleInfo } = args
+      if (manifestJson === undefined || args.error !== undefined || args.cached === true || args.recovered === true) {
+        return
+      }
+
+      downloadedManifests.set(moduleInfo.name, { url: manifestUrl, json: manifestJson })
+    },
+
+    // Returns nothing, so Module Federation throws the error, unless an offline host recovers a cached manifest.
     async errorLoadRemote(args) {
       const name = args.remote?.name
       if (name === undefined) {
         return
+      }
+
+      // A manifest that fails to download, such as offline, is read from the cache, which Module Federation then uses.
+      if (args.lifecycle === 'afterResolve' && args.id.includes('.json')) {
+        return readCachedManifest(name, args.id)
       }
 
       // A cached bundle that never started, such as after the host's shared packages changed, downloads again next time.
@@ -185,6 +225,8 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
       if (running !== undefined && !running.started) {
         await removeFailedBundle(name, running.loading)
       }
+
+      return undefined
     },
   }
 }
