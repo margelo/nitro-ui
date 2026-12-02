@@ -15,6 +15,7 @@ import {
   createStackNavigator,
   NavigationContainer,
   useNavigation,
+  useNavigationState,
   type StackNavigationProp,
 } from 'nitro-ui-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
@@ -58,9 +59,11 @@ const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
 function ModalScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const depth = useNavigationState((state) => state.routes.length);
   return (
     <ScrollView>
       <ScrollViewContent>
+        <Text layout={{ margin: 10 }}>{`Screens in this stack: ${depth}`}</Text>
         <Item text="Open another modal" onTap={() => navigation.push('Modal')} />
         <Item text="Close" onTap={() => navigation.goBack()} />
         <Item text="Close all" onTap={() => navigation.popToTop()} />

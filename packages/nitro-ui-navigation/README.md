@@ -4,6 +4,10 @@ Uses React Navigation Core and Routers with native stacks backed by UIKit's
 `UINavigationController` and AndroidX Fragments.
 
 - `NavigationContainer` is the core's `BaseNavigationContainer`.
+- Hooks, actions and refs such as `useIsFocused`, `StackActions` and
+  `createNavigationContainerRef` are re-exported from the same copy of the core,
+  so apps don't add `@react-navigation/core` themselves. The navigation guide
+  lists them.
 - `createStackNavigator` supports the dynamic `Navigator` / `Screen` API and titles.
 - JS push/back actions update the native stack. Completed native back actions pop
   the router; cancelled gestures leave its state unchanged.

@@ -1,4 +1,18 @@
-export { BaseNavigationContainer as NavigationContainer, useNavigation, useRoute } from '@react-navigation/core'
+export {
+  BaseNavigationContainer as NavigationContainer,
+  CommonActions,
+  createNavigationContainerRef,
+  NavigationIndependentTree,
+  StackActions,
+  TabActions,
+  useFocusEffect,
+  useIsFocused,
+  useNavigation,
+  useNavigationContainerRef,
+  useNavigationState,
+  useRoute,
+} from '@react-navigation/core'
+export type { NavigationContainerRef, NavigationState, ParamListBase, RouteProp } from '@react-navigation/core'
 export { createBottomTabNavigator } from './createBottomTabNavigator'
 export { createStackNavigator } from './createStackNavigator'
 export { SharedElement, type SharedElementProps } from './SharedElement'

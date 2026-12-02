@@ -58,4 +58,19 @@ Animate the selected thumbnail into the detail screen and back by matching a nat
 
 Use `createBottomTabNavigator` to switch between top-level destinations. Declare a `Tab.Screen` for each destination inside `Tab.Navigator`, under the same `NavigationContainer`. Each tab can contain its own stack. By default a screen first renders when its tab opens. Set `lazy: false` in its options to mount it earlier. The `title`, `tabBarIcon`, and `tabBarBadge` options configure the native tab bar.
 
+## React Navigation APIs
+
+`nitro-ui-navigation` re-exports these from the copy of `@react-navigation/core` it depends on. Import them from `nitro-ui-navigation` instead of adding `@react-navigation/core` to your app. A different version installs a second copy with its own contexts, and its hooks can't find your navigators.
+
+| Export | Use |
+| --- | --- |
+| `useNavigation`, `useRoute` | Read the current screen's navigation object and route. |
+| `useIsFocused`, `useFocusEffect` | Check whether the screen is focused, or run an effect while it is. |
+| `useNavigationState` | Select a value from the navigator's state, such as `state.routes.length`. |
+| `CommonActions`, `StackActions`, `TabActions` | Build actions for `navigation.dispatch`, such as `StackActions.popTo('Home')`. |
+| `createNavigationContainerRef`, `useNavigationContainerRef` | Create a ref for `NavigationContainer` to read state or dispatch actions from outside a screen. |
+| `NavigationIndependentTree` | Render a `NavigationContainer` with its own routes inside a screen of another one. |
+
+The types `NavigationContainerRef`, `NavigationState`, `ParamListBase` and `RouteProp` are exported too.
+
 [Browse the navigation components](/docs/navigation/components).

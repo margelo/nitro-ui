@@ -43,4 +43,4 @@ To open a second screen with the native back action, follow the [navigation walk
 | `onUnhandledAction` | `(action) => void` | Handle an action that no navigator accepted. |
 | `theme` | `ReactNavigation.Theme` | Provide the theme available to navigation descendants and option callbacks. |
 | `navigationInChildEnabled` | `boolean` | Allow mounted child navigators to handle navigation by screen name. Deprecated in React Navigation. Defaults to `false`. |
-| `ref` | Navigation container ref | Read the root navigation state or dispatch actions imperatively. |
+| `ref` | `NavigationContainerRef` | Read the root navigation state or dispatch actions imperatively. Create it with `createNavigationContainerRef()`, or with `useNavigationContainerRef()` inside a component. |
