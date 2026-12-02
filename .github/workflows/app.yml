@@ -103,6 +103,10 @@ jobs:
         with:
           version: v0.20.1
 
+      - name: Run Android runtime unit tests
+        working-directory: apps/example/android
+        run: ./gradlew :runtime:testDebugUnitTest
+
       - name: Build Debug APK
         working-directory: apps/example
         env:

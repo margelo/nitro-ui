@@ -128,6 +128,7 @@ for (directory in moduleDirectories) {
 }
 
 dependencies {
+  testImplementation("junit:junit:4.13.2")
   api("androidx.appcompat:appcompat:1.8.0")
   api("androidx.fragment:fragment-ktx:1.8.9")
   implementation("androidx.annotation:annotation:1.9.1")
