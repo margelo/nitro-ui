@@ -16,3 +16,10 @@ Use the relevant skill:
 - [Nitrogen](.agents/skills/nitro-ui-nitrogen/SKILL.md) for generator changes.
 - [Swift/C++](.agents/skills/nitro-ui-swift-cxx/SKILL.md) for converters and bridge changes.
 - [Renderer ownership](.agents/skills/nitro-ui-renderer-ownership/SKILL.md) for renderer or navigation view, gesture, callback, and mount/unmount lifecycle changes.
+
+## Pull request titles
+
+Keep the existing Conventional Commits prefix, such as `fix(renderer):`. For bug fixes, name the observable symptom. Include the platform or trigger if it helps readers recognize the bug. Use the PR description to explain how the fix works. For other PRs, name the outcome for users or contributors.
+
+- Original title `fix(renderer): keep a covered Android screen's safe area insets across a resize`
+- Symptom-first title `fix(renderer): prevent blank Android screens on back navigation after a window resize`
