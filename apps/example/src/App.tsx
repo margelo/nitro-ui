@@ -7,10 +7,9 @@ import {
   ScrollViewContent,
   View,
   useSafeAreaInsets,
-  type ViewSpec,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useCallback, useLayoutEffect } from "react";
+import { useLayoutEffect, useMemo } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -46,18 +45,57 @@ type Routes = {
   Shadows: undefined
   MaskedView: undefined
   Platform: undefined
+  Modal: undefined
+  NestedModal: undefined
+  SheetOptions: undefined
 } & ImageRoutes
+
+type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
+const NestedModalStack = createStackNavigator<NestedModalRoutes>();
 
 const Stack = createStackNavigator<Routes>();
 const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined }>();
 const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
+function ModalScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  return (
+    <ScrollView>
+      <ScrollViewContent>
+        <Item text="Open another modal" onTap={() => navigation.push('Modal')} />
+        <Item text="Close" onTap={() => navigation.goBack()} />
+        <Item text="Close all" onTap={() => navigation.popToTop()} />
+        <Item text="Replace" onTap={() => navigation.replace('Modal')} />
+      </ScrollViewContent>
+    </ScrollView>
+  );
+}
+
+function NestedModalHome() {
+  const navigation = useNavigation<StackNavigationProp<NestedModalRoutes>>();
+  return (
+    <ScrollView>
+      <ScrollViewContent>
+        <Item text="Push a screen" onTap={() => navigation.push('NestedModalPlatform')} />
+      </ScrollViewContent>
+    </ScrollView>
+  );
+}
+
+function NestedModal() {
+  return (
+    <NestedModalStack.Navigator>
+      <NestedModalStack.Screen name="NestedModalHome" component={NestedModalHome} options={{ title: 'Nested modal' }} />
+      <NestedModalStack.Screen name="NestedModalPlatform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+    </NestedModalStack.Navigator>
+  );
+}
 
 function Item({ text, onTap }: { text: string; onTap?: () => void }) {
-  const gesture = useCallback((view: ViewSpec) => {
+  const press = useMemo(() => {
     const gesture = new LongPressGestureRecognizer();
     gesture.minimumPressDuration = 0;
-    gesture.onLongPress = ({ state }) => {
+    gesture.onLongPress = ({ state }, view) => {
       if (state === GestureRecognizerState.Began) {
         const animator = view.animate(0.2, AnimationCurve.Linear, () => {
           view.setScale(0.98, 0.98, 0.98);
@@ -79,7 +117,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
         onTap?.();
       }
     };
-    return [gesture];
+    return gesture;
   }, [onTap]);
 
   return (
@@ -95,7 +133,7 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
         cornerRadius: 4,
         cornerCurve: 'continuous',
       }}
-      gestureRecognizers={gesture}
+      gestureRecognizers={[press]}
     >
       {text}
     </Text>
@@ -132,6 +170,9 @@ function HomeScreen() {
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
+          <Item text="Modal" onTap={() => navigation.push('Modal')} />
+          <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
+          <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -176,11 +217,25 @@ function ExamplesTab() {
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
-          <Stack.Screen name="Colors" component={ColorsScreen} />
+          <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+          <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
+          <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
+          <Stack.Screen
+            name="SheetOptions"
+            component={ModalScreen}
+            options={{
+              title: 'Sheet options',
+              presentation: 'modal',
+              sheetAllowedDetents: [0.3, 0.6, 1],
+              sheetInitialDetentIndex: 1,
+              sheetGrabberVisible: true,
+              sheetCornerRadius: 16,
+            }}
+          />
         </Stack.Navigator>
   );
 }

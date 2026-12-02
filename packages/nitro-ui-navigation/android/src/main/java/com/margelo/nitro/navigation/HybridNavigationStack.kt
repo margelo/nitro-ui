@@ -4,8 +4,10 @@ import android.view.View
 import android.widget.ImageView
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.findViewTreeOnBackPressedDispatcherOwner
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
+import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -25,6 +27,7 @@ private constructor(
   private var boundFragment: NitroFragment? = null
   private var parentController: HybridViewController? = null
   private val screens = mutableListOf<HybridNavigationScreen>()
+  private val presentedModals = mutableListOf<ModalSheet>()
   private var displayedScreen: HybridNavigationScreen? = null
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private var backGesture: BackGesture? = null
@@ -90,8 +93,9 @@ private constructor(
         when {
           handler != null -> handler.callOnUI()
           isEnabled -> popTopScreen()
-          // Finishing the previous pop can leave this callback disabled at the root.
-          else -> boundFragment?.activity?.onBackPressedDispatcher?.onBackPressed()
+          // Finishing the previous pop can leave this callback disabled at the root of its window.
+          else -> boundFragment?.view?.findViewTreeOnBackPressedDispatcherOwner()
+            ?.onBackPressedDispatcher?.onBackPressed()
         }
       }
     }
@@ -147,13 +151,21 @@ private constructor(
     removed.nativeState.parentReference = null
     releaseScreenSurface(removed)
     updateScreens(animated)
+    notifyPop(1)
+  }
+
+  private fun notifyPop(removedCount: Int) {
     val current = listeners.toList()
-    for (listener in current) listener.callOnUI(1.0)
+    for (listener in current) listener.callOnUI(removedCount.toDouble())
   }
 
   private val lifecycle = LifecycleEventObserver { _, event ->
     when (event) {
-      Lifecycle.Event.ON_START, Lifecycle.Event.ON_RESUME -> updateScreens()
+      Lifecycle.Event.ON_START -> {
+        listenForBack()
+        updateScreens()
+      }
+      Lifecycle.Event.ON_RESUME -> updateScreens()
       Lifecycle.Event.ON_PAUSE -> {
         val gesture = backGesture
         if (gesture?.phase == BackGesturePhase.COMMITTING) finishBackGesture(gesture)
@@ -176,10 +188,10 @@ private constructor(
     }
     if (parentController === parent) return
     parentController = parent
-    bindActivity(AndroidHost.activity)
+    bindActivity()
   }
 
-  private fun bindActivity(activity: FragmentActivity) {
+  private fun bindActivity() {
     val parent = parentController ?: return
     val previous = boundFragment
     previous?.lifecycle?.removeObserver(lifecycle)
@@ -187,12 +199,19 @@ private constructor(
     back.remove()
     boundFragment = parent.fragment
     parent.fragment.lifecycle.addObserver(lifecycle)
-    activity.onBackPressedDispatcher.addCallback(parent.fragment, back)
     updateScreens()
   }
 
+  // Back goes to the window the stack is in, and a stack inside a modal is in the sheet's window.
+  private fun listenForBack() {
+    val fragment = boundFragment!!
+    val owner = fragment.requireView().findViewTreeOnBackPressedDispatcherOwner()!!
+    back.remove()
+    owner.onBackPressedDispatcher.addCallback(fragment, back)
+  }
+
   override fun onActivityAttached(activity: FragmentActivity) {
-    bindActivity(activity)
+    bindActivity()
   }
 
   override fun onActivityDetached() {
@@ -200,6 +219,8 @@ private constructor(
     boundFragment?.lifecycle?.removeObserver(lifecycle)
     boundFragment = null
     displayedScreen = null
+    // The sheets close with the old Activity, so the new one opens them again.
+    presentedModals.clear()
     back.remove()
   }
 
@@ -263,10 +284,16 @@ private constructor(
   private fun bindScreen(screen: HybridNavigationScreen) {
     screen.nativeState.parentReference = this
     screen.onOptionsChanged = {
-      val index = screens.indexOf(screen)
+      val cards = cards()
+      val index = cards.indexOf(screen)
       if (index >= 0) {
-        updateScreenHeader(index, screen)
-        if (index == screens.lastIndex) updateBackEnabled()
+        val active = index == cards.lastIndex
+        updateScreenHeader(index, screen, active)
+        if (active) updateBackEnabled(cards)
+      }
+      presentedModals.firstOrNull { it.screen === screen }?.let { sheet ->
+        sheet.updateHeader()
+        sheet.updateSheet()
       }
     }
   }
@@ -277,11 +304,21 @@ private constructor(
     fragment.wrapContent = null
   }
 
-  private fun updateScreenHeader(index: Int, screen: HybridNavigationScreen) {
+  // The first screen is always a card, so a modal always has a screen to cover.
+  private fun cards() =
+    screens.filter { it === screens.first() || it.presentation == ScreenPresentation.CARD }
+
+  private fun updateScreenHeaders(cards: List<HybridNavigationScreen>) {
+    cards.forEachIndexed { index, screen -> updateScreenHeader(index, screen, index == cards.lastIndex) }
+  }
+
+  private fun updateScreenHeader(index: Int, screen: HybridNavigationScreen, active: Boolean) {
     val surface = screen.fragment.view as? NavigationStackScreenView ?: return
     val canGoBack = index > 0
-    val action = if (canGoBack && index == screens.lastIndex) onToolbarBack else null
-    val visibilityChanged = surface.updateHeader(screen.title, screen.headerShown, canGoBack, action)
+    val action = if (canGoBack && active) onToolbarBack else null
+    val visibilityChanged = surface.updateHeader(
+      screen.title, screen.headerTintArgb, screen.headerShown, canGoBack, action,
+    )
     val gesture = backGesture
     if (visibilityChanged && gesture?.phase == BackGesturePhase.TRACKING &&
       (gesture.outgoing === screen || gesture.incoming === screen)) {
@@ -290,9 +327,9 @@ private constructor(
     }
   }
 
-  private fun updateBackEnabled() {
-    val screen = screens.lastOrNull()
-    val canGoBack = screens.size > 1
+  private fun updateBackEnabled(cards: List<HybridNavigationScreen>) {
+    val screen = cards.lastOrNull()
+    val canGoBack = cards.size > 1
     val resumed = boundFragment?.lifecycle?.currentState == Lifecycle.State.RESUMED
     back.isEnabled = resumed && (canGoBack || screen?.onAndroidBackPress != null)
     val gesture = backGesture
@@ -313,13 +350,14 @@ private constructor(
         clearBackGesture()
       }
     }
-    updateBackEnabled()
+    val cards = cards()
+    updateBackEnabled(cards)
     val parent = parentController ?: return
     if (!parent.fragment.isAdded) return
     val manager = parent.fragment.childFragmentManager
     if (manager.isStateSaved) return
-    val expected = screens.map { it.fragment }
-    val next = screens.lastOrNull()
+    val expected = cards.map { it.fragment }
+    val next = cards.lastOrNull()
     val active = next?.fragment
     val previous = displayedScreen
     val transaction = manager.beginTransaction()
@@ -353,10 +391,45 @@ private constructor(
     try {
       transaction.commitNow()
       displayedScreen = next
-      screens.forEachIndexed(::updateScreenHeader)
+      updateScreenHeaders(cards)
     } finally {
       active?.sharedElementEnterTransition = null
     }
+    updateModals(manager)
+  }
+
+  private fun updateModals(manager: FragmentManager) {
+    val modals = screens.filter { it !== screens.first() && it.presentation == ScreenPresentation.MODAL }
+    // Each sheet is its own window, so closing one leaves the sheets above it open.
+    val closing = presentedModals.filter { it.screen !in modals }
+    for (sheet in closing) sheet.dismiss()
+    presentedModals.removeAll(closing)
+    val opening = modals.filter { screen -> presentedModals.none { it.screen === screen } }
+    for (screen in opening) {
+      releaseScreenSurface(screen)
+      val sheet = ModalSheet()
+      sheet.screen = screen
+      sheet.onUserDismiss = { didDismissModal(sheet) }
+      sheet.showNow(manager, null)
+      presentedModals.add(sheet)
+    }
+  }
+
+  private fun didDismissModal(sheet: ModalSheet) {
+    val index = presentedModals.indexOf(sheet)
+    val position = screens.indexOf(sheet.screen)
+    while (presentedModals.size > index) presentedModals.removeAt(presentedModals.lastIndex)
+    val removed = screens.drop(position)
+    for (screen in removed) {
+      screen.onOptionsChanged = null
+      screen.nativeState.parentReference = null
+      releaseScreenSurface(screen)
+    }
+    while (screens.size > position) screens.removeAt(screens.lastIndex)
+    val cards = cards()
+    updateBackEnabled(cards)
+    updateScreenHeaders(cards)
+    notifyPop(removed.size)
   }
 
   private fun sharedElementTransition(

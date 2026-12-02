@@ -2,7 +2,7 @@ import { IconArrowRight, IconCheck, IconClone } from 'nucleo-micro-bold'
 import { IconBracketsCurlyFillDuo18, IconCodeFillDuo18, IconSparkle2FillDuo18 } from 'nucleo-ui-fill-duo-18'
 
 // Nucleo Micro Bold icons in their outline style. CSS sets each icon's size. The set has
-// no outline sun, no moon and no brand logos, so those are drawn here on its 20px grid.
+// no brand logos, so those are drawn here on its 20px grid.
 
 export function CopyIcon() {
   return <IconClone aria-hidden />
@@ -10,35 +10,6 @@ export function CopyIcon() {
 
 export function CheckIcon() {
   return <IconCheck aria-hidden />
-}
-
-export function SunIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden>
-      <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        d="M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.17 4.17l1.06 1.06M14.77 14.77l1.06 1.06M4.17 15.83l1.06-1.06M14.77 5.23l1.06-1.06"
-      />
-    </svg>
-  )
-}
-
-export function MoonIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-        d="M16.5 12.2A6.75 6.75 0 0 1 7.8 3.5a6.75 6.75 0 1 0 8.7 8.7Z"
-      />
-    </svg>
-  )
 }
 
 export function ArrowIcon() {

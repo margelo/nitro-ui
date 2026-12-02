@@ -10,6 +10,7 @@ export interface AstNode {
   kind: string;
   name?: string;
   type?: AstType;
+  decl?: AstNode;
   inner?: AstNode[];
   value?: string;
   variadic?: boolean;

@@ -51,7 +51,7 @@ internal object RuntimeResources {
     generation++
     phase = Phase.CLOSING
     pending.clear()
-    val current = resources.keys.toList()
+    val current = buildList { for (resource in resources.keys) add(resource) }
     resources.clear()
     try {
       for (resource in current) resource.close()

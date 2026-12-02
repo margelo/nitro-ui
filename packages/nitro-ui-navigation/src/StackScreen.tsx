@@ -1,17 +1,39 @@
 import { useLayoutEffect, useState, type ReactNode } from 'react'
-import { ViewControllerContext } from 'nitro-ui-renderer'
+import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
-import { NavigationScreen, type TabBarImage } from './specs/NavigationScreen.nitro'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
+import { NavigationScreen, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
 
-export function StackScreen({ children, title, headerShown, onAndroidBackPress, androidBackTransition, sharedElementId, tabBarImage, tabBarSFSymbol, tabBarBadge }: {
+export function StackScreen({
+  children,
+  title,
+  headerShown,
+  headerTintColor,
+  presentation,
+  onAndroidBackPress,
+  androidBackTransition,
+  sharedElementId,
+  sheetAllowedDetents,
+  sheetInitialDetentIndex,
+  sheetGrabberVisible,
+  sheetCornerRadius,
+  tabBarImage,
+  tabBarSFSymbol,
+  tabBarBadge,
+}: {
   children: ReactNode
   title: string
   headerShown: boolean
+  headerTintColor: ColorValue | undefined
+  presentation: ScreenPresentation
   onAndroidBackPress?: () => void
   androidBackTransition?: AndroidBackTransition
   sharedElementId: string | undefined
+  sheetAllowedDetents: number[] | undefined
+  sheetInitialDetentIndex: number | undefined
+  sheetGrabberVisible: boolean | undefined
+  sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
@@ -34,7 +56,13 @@ export function StackScreen({ children, title, headerShown, onAndroidBackPress, 
         screen={screen}
         title={title}
         headerShown={headerShown}
+        headerTintColor={headerTintColor}
+        presentation={presentation}
         sharedElementId={sharedElementId}
+        sheetAllowedDetents={sheetAllowedDetents}
+        sheetInitialDetentIndex={sheetInitialDetentIndex}
+        sheetGrabberVisible={sheetGrabberVisible}
+        sheetCornerRadius={sheetCornerRadius}
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}

@@ -13,7 +13,7 @@ export function buildOptions(entry: string, options: BundleOptions): RolldownOpt
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
   return {
     input: entry,
-    plugins: [...compiler, ...plugins, removeRuntimeImports()],
+    plugins: [...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       mainFields: ['module', 'main'],

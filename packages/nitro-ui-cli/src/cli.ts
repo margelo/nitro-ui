@@ -1,14 +1,6 @@
 #!/usr/bin/env bun
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { buildIOS } from './buildIOS'
-import { buildAndroid } from './buildAndroid'
-import { bundleApp } from './bundleApp'
-import { createModule } from './createModule'
-import { prepare } from './prepare'
-import { start } from './start'
-import { test } from './test'
-import { upgrade } from './upgrade'
 
 try {
   const { values, positionals } = parseArgs({
@@ -48,18 +40,23 @@ try {
   } else {
     switch (command) {
       case 'start':
+        const { start } = await import('./start')
         await start(root)
         break
       case 'prepare':
+        const { prepare } = await import('./prepare')
         await prepare(root, values.clean)
         break
       case 'ios':
+        const { buildIOS } = await import('./buildIOS')
         await buildIOS({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'] })
         break
       case 'android':
+        const { buildAndroid } = await import('./buildAndroid')
         await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant })
         break
       case 'bundle':
+        const { bundleApp } = await import('./bundleApp')
         await bundleApp({
           root: root,
           release: values.release,
@@ -73,6 +70,7 @@ try {
         })
         break
       case 'test':
+        const { test } = await import('./test')
         await test({
           root: root,
           platform: values.platform,
@@ -86,9 +84,11 @@ try {
         break
       case 'module':
         if (name === undefined) throw new Error('Specify a module name, for example: nitro-ui module Greeter')
+        const { createModule } = await import('./createModule')
         await createModule(root, name, values['no-install'] === false)
         break
       case 'upgrade':
+        const { upgrade } = await import('./upgrade')
         await upgrade(root, values.complete, values.json, values.platform)
         break
       default:

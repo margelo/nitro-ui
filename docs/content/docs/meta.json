@@ -9,15 +9,19 @@
     "...components",
     "---User interface---",
     "layout",
-    "text-input",
+    "layout-engine",
+    "safe-areas",
     "gestures",
     "animations",
+    "---Keyboard---",
+    "...keyboard",
     "---Navigation---",
     "...navigation",
     "---App development---",
-    "runtime",
-    "storage",
     "native-modules",
+    "runtime",
+    "networking",
+    "storage",
     "builds"
   ]
 }

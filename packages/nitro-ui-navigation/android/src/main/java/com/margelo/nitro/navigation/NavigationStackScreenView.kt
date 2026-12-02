@@ -1,6 +1,9 @@
 package com.margelo.nitro.navigation
 
 import android.content.Context
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +19,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
   private val toolbar = Toolbar(context)
   private val headerBackground =
     MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationStackScreen")
+  private var navigationIconTint: Int? = null
   private var systemInsets = Insets.NONE
 
   init {
@@ -32,14 +36,22 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     }
   }
 
-  fun updateHeader(title: String?, shown: Boolean, canGoBack: Boolean, onBack: View.OnClickListener?): Boolean {
-    toolbar.title = title.orEmpty()
-    if (canGoBack != (toolbar.navigationIcon != null)) {
+  fun updateHeader(
+    title: String?,
+    tint: Int?,
+    shown: Boolean,
+    canGoBack: Boolean,
+    onBack: View.OnClickListener?,
+  ): Boolean {
+    toolbar.title = headerTitle(title.orEmpty(), tint)
+    if (canGoBack != (toolbar.navigationIcon != null) || (canGoBack && tint != navigationIconTint)) {
       if (canGoBack) {
         toolbar.setNavigationIcon(com.margelo.nitroui.runtime.R.drawable.nitro_arrow_back)
+        if (tint != null) toolbar.navigationIcon?.mutate()?.setTint(tint)
       } else {
         toolbar.navigationIcon = null
       }
+      navigationIconTint = tint
     }
     toolbar.setNavigationOnClickListener(onBack)
     val visibility = if (shown) VISIBLE else GONE
@@ -52,6 +64,13 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
 
   fun clearBackAction() {
     toolbar.setNavigationOnClickListener(null)
+  }
+
+  private fun headerTitle(title: String, tint: Int?): CharSequence {
+    if (tint == null) return title
+    val styled = SpannableString(title)
+    styled.setSpan(ForegroundColorSpan(tint), 0, title.length, Spanned.SPAN_INCLUSIVE_INCLUSIVE)
+    return styled
   }
 
   private fun updatePadding() {

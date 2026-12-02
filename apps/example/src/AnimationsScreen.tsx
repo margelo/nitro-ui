@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { AnimationCurve, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
@@ -56,7 +56,7 @@ function apply(view: ViewRef, property: Property, changed: boolean) {
 }
 
 function Button({ label, selected = false, onTap }: { label: string; selected?: boolean; onTap: () => void }) {
-  const gestures = useCallback(() => {
+  const gestures = useMemo(() => {
     const tap = new TapGestureRecognizer()
     tap.onTap = onTap
     return [tap]
@@ -77,6 +77,7 @@ export function AnimationsScreen() {
   const box = useRef<ViewRef>(null)
   const changed = useRef<Changed>({ ...unchanged })
   const [mode, setMode] = useState<Mode>('timing')
+  const [measured, setMeasured] = useState('Tap Measure to read the box frame in the window.')
 
   const animate = useCallback((targets: readonly Property[], next: (property: Property) => boolean) => {
     const view = box.current
@@ -95,6 +96,14 @@ export function AnimationsScreen() {
   }, [mode])
 
   const all = properties.map(({ property }) => property)
+
+  const measure = useCallback(() => {
+    const view = box.current
+    if (view === null) return
+    const frame = view.getFrameInWindow()
+    const [x, y, width, height] = [frame.x, frame.y, frame.width, frame.height].map(Math.round)
+    setMeasured(`In window: x ${x}, y ${y}, ${width} × ${height}`)
+  }, [])
 
   return (
     <ScrollView layout={{ flex: 1 }}>
@@ -121,7 +130,9 @@ export function AnimationsScreen() {
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <Button label="All" onTap={() => animate(all, () => true)} />
           <Button label="Reset" onTap={() => animate(all, () => false)} />
+          <Button label="Measure" onTap={measure} />
         </View>
+        <Text fontSize={13} color="gray">{measured}</Text>
       </ScrollViewContent>
     </ScrollView>
   )

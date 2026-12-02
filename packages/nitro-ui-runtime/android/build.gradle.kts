@@ -122,9 +122,10 @@ android {
   }
 }
 
+// A module that also ships a React Native library keeps its Nitro UI dependencies in nitro-ui.gradle.
 for (directory in moduleDirectories) {
-  val script = directory.resolve("android/build.gradle")
-  if (script.isFile) apply(from = script)
+  val script = listOf("android/nitro-ui.gradle", "android/build.gradle").map(directory::resolve).firstOrNull { it.isFile }
+  if (script != null) apply(from = script)
 }
 
 dependencies {

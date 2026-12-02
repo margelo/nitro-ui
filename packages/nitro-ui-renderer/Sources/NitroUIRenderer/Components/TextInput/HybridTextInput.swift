@@ -146,6 +146,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   }
 
   func focus() throws -> Bool {
+    KeyboardDismissal.shared.restoreInput(for: view)
     return view.becomeFirstResponder()
   }
 

@@ -17,6 +17,7 @@
 #include <NitroModules/JSIConverter+JHybridObject.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUINavigation/private/JScreenPresentation.hpp>
 #include <NitroUINavigation/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -29,6 +30,8 @@
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <NitroUINavigation/private/JHybridNavigationScreenSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridNavigationScreenSpec` to properly resolve imports.
@@ -82,12 +85,16 @@ namespace margelo::nitro::navigation {
     jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart> getViewController();
     jboolean getHeaderShown();
     void setHeaderShown(jboolean headerShown);
+    jni::local_ref<JScreenPresentation> getPresentation();
+    void setPresentation(const jni::local_ref<JScreenPresentation>& presentation);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> getOnAndroidBackPress();
     void setOnAndroidBackPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>>& onAndroidBackPress);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> getAndroidBackTransition();
     void setAndroidBackTransition(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>>& androidBackTransition);
     jni::local_ref<JOptional<jni::JString>> getTitle();
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
+    jni::local_ref<JOptional<jni::JDouble>> getHeaderTintColor();
+    void setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();
     void setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId);
     jni::local_ref<JOptional<JTabBarImage>> getTabBarImage();
@@ -96,6 +103,14 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol);
     jni::local_ref<JOptional<jni::JString>> getTabBarBadge();
     void setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge);
+    jni::local_ref<JOptional<jni::JArrayDouble>> getSheetAllowedDetents();
+    void setSheetAllowedDetents(const jni::local_ref<JOptional<jni::JArrayDouble>>& sheetAllowedDetents);
+    jni::local_ref<JOptional<jni::JDouble>> getSheetInitialDetentIndex();
+    void setSheetInitialDetentIndex(const jni::local_ref<JOptional<jni::JDouble>>& sheetInitialDetentIndex);
+    jni::local_ref<JOptional<jni::JBoolean>> getSheetGrabberVisible();
+    void setSheetGrabberVisible(const jni::local_ref<JOptional<jni::JBoolean>>& sheetGrabberVisible);
+    jni::local_ref<JOptional<jni::JDouble>> getSheetCornerRadius();
+    void setSheetCornerRadius(const jni::local_ref<JOptional<jni::JDouble>>& sheetCornerRadius);
 
   public:
     // Methods

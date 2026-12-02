@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
     ::NitroUIRenderer::ContentInsetAdjustmentBehavior getContentInsetAdjustmentBehavior();
     void setContentInsetAdjustmentBehavior(::NitroUIRenderer::ContentInsetAdjustmentBehavior contentInsetAdjustmentBehavior);
+    swift::Optional<bool> getIsNestedScrollingEnabled();
+    void setIsNestedScrollingEnabled(const swift::Optional<bool>& isNestedScrollingEnabled);
     // Methods
     // Constructor
     static ::NitroUIRenderer::HybridScrollViewSpec_cxx constructor();

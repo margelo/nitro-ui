@@ -6,7 +6,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   typealias AllowedChildrenType = any View
 
   let layoutNode = LayoutNode()
-  var parentReference: (any HybridViewSpec)?
+  weak var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
   let viewController: any HybridViewControllerSpec
   var view: UIView { return viewController.viewController.view }
@@ -38,10 +38,20 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
+  var presentation: ScreenPresentation = .card
+
   var title: String? {
     get { return viewController.viewController.title }
     set { viewController.viewController.title = newValue }
   }
+
+  var headerTintColor: Double? {
+    didSet { needsHeaderTintUpdate = true }
+  }
+
+  /// The tint shown while this screen is on top of a stack, or `nil` for the system color.
+  private(set) var headerTint: UIColor?
+  private var needsHeaderTintUpdate = false
 
   var sharedElementId: String? {
     didSet {
@@ -66,10 +76,105 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set { viewController.viewController.tabBarItem.badgeValue = newValue }
   }
 
+  var sheetAllowedDetents: [Double]? {
+    didSet { needsSheetUpdate = true }
+  }
+
+  var sheetInitialDetentIndex: Double? {
+    didSet { needsSheetUpdate = true }
+  }
+
+  var sheetGrabberVisible: Bool? {
+    didSet { needsSheetUpdate = true }
+  }
+
+  var sheetCornerRadius: Double? {
+    didSet { needsSheetUpdate = true }
+  }
+
+  private var needsSheetUpdate = false
+
   func afterUpdate() throws {
-    guard needsTabBarIconUpdate else { return }
-    needsTabBarIconUpdate = false
-    try updateTabBarIcon()
+    if needsHeaderTintUpdate {
+      needsHeaderTintUpdate = false
+      try updateHeaderTint()
+    }
+    if needsSheetUpdate {
+      needsSheetUpdate = false
+      try updateSheet()
+    }
+    if needsTabBarIconUpdate {
+      needsTabBarIconUpdate = false
+      try updateTabBarIcon()
+    }
+  }
+
+  private func updateHeaderTint() throws {
+    let controller = viewController.viewController
+    if let headerTintColor {
+      guard let rgba = UInt32(exactly: headerTintColor) else {
+        throw RuntimeError("Invalid header tint color.")
+      }
+      let color = UIColor(rgba: rgba)
+      let appearance = UINavigationBarAppearance()
+      appearance.titleTextAttributes = [.foregroundColor: color]
+      appearance.largeTitleTextAttributes = [.foregroundColor: color]
+      headerTint = color
+      controller.navigationItem.standardAppearance = appearance
+    } else {
+      headerTint = nil
+      controller.navigationItem.standardAppearance = nil
+    }
+    // The stack tints the back button for the screen on top.
+    (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
+  }
+
+  /// The sheet's heights, where an empty list means the system's default, like no list.
+  private var sheetDetents: [Double]? {
+    guard let detents = sheetAllowedDetents, detents.isEmpty == false else { return nil }
+    return detents
+  }
+
+  private func updateSheet() throws {
+    let detents = sheetDetents ?? [1]
+    if detents != detents.sorted() {
+      throw RuntimeError("sheetAllowedDetents must go from lowest to highest.")
+    }
+    if detents.contains(where: { $0 <= 0 || $0 > 1 }) {
+      throw RuntimeError("sheetAllowedDetents heights must be above 0 and at most 1.")
+    }
+    if let index = sheetInitialDetentIndex, index != -1, detents.indices.contains(Int(index)) == false {
+      throw RuntimeError("sheetInitialDetentIndex \(Int(index)) is out of range for \(detents.count) sheet heights.")
+    }
+    // A sheet that's already open picks up the change here. One that isn't gets it when the stack opens it.
+    guard presentation == .modal, let sheet = viewController.viewController.navigationController?.sheetPresentationController else { return }
+    sheet.animateChanges { applySheetOptions(to: sheet) }
+  }
+
+  /// Sets the sheet's heights, grabber and corners.
+  func applySheetOptions(to sheet: UISheetPresentationController) {
+    if let fractions = sheetDetents {
+      var detents: [UISheetPresentationController.Detent] = []
+      for (index, fraction) in fractions.enumerated() {
+        detents.append(.custom(identifier: detentIdentifier(index)) { context in context.maximumDetentValue * fraction })
+      }
+      sheet.detents = detents
+    } else {
+      sheet.detents = [.large()]
+    }
+    sheet.prefersGrabberVisible = sheetGrabberVisible ?? false
+    sheet.preferredCornerRadius = sheetCornerRadius.map { CGFloat($0) }
+  }
+
+  /// The height the sheet opens at.
+  func initialSheetDetent() -> UISheetPresentationController.Detent.Identifier? {
+    guard let fractions = sheetDetents else { return nil }
+    let index = Int(sheetInitialDetentIndex ?? 0)
+    return detentIdentifier(index == -1 ? fractions.count - 1 : index)
+  }
+
+  private func detentIdentifier(_ index: Int) -> UISheetPresentationController.Detent.Identifier {
+    return UISheetPresentationController.Detent.Identifier("\(index)")
   }
 
   private func updateTabBarIcon() throws {

@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-harness",
-  "version": "0.0.1-alpha.19",
+  "version": "0.2.1",
   "description": "Runs tests inside a NitroUI app on an iOS simulator or Android emulator.",
   "type": "module",
   "module": "./src/index.ts",

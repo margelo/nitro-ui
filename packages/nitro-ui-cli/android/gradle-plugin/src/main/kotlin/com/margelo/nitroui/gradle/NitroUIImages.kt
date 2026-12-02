@@ -21,17 +21,16 @@ abstract class NitroUIImages : DefaultTask() {
       copy.from(input) { source -> source.include("drawable-*/**", "font/**") }
       copy.into(output)
     }
-    val fonts = File(output, "font")
-    if (fonts.isDirectory) {
-      val raw = File(output, "raw")
-      raw.mkdirs()
-      val keepFile = File(raw, "com_margelo_nitroui_fonts.xml")
-      keepFile.writeText(
-        """
-        <resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@font/nitro_font_*" />
-        """.trimIndent(),
-      )
-    }
+    // The native renderer resolves bundled assets by name at runtime.
+    val raw = File(output, "raw")
+    raw.mkdirs()
+    val keepFile = File(raw, "com_margelo_nitroui_assets.xml")
+    keepFile.writeText(
+      """
+      <resources xmlns:tools="http://schemas.android.com/tools"
+          tools:keep="@drawable/nitro_image_*,@drawable/nitro_webp_*,@font/nitro_font_*" />
+      """.trimIndent(),
+    )
     val drawables = File(output, "drawable")
     drawables.mkdirs()
     val vectorDirectory = File(input, "svg")

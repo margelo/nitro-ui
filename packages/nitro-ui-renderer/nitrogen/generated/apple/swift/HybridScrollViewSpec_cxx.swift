@@ -160,6 +160,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.contentInsetAdjustmentBehavior = contentInsetAdjustmentBehavior
   }
 
+  public final func getIsNestedScrollingEnabled() -> Bool? {
+    let value = __implementation.isNestedScrollingEnabled
+    return value
+  }
+
+  public final func setIsNestedScrollingEnabled(isNestedScrollingEnabled: Bool?) -> Void {
+    __implementation.isNestedScrollingEnabled = isNestedScrollingEnabled
+  }
+
   // Methods
 
   // Constructor

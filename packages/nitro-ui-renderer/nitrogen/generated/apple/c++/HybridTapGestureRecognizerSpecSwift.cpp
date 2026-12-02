@@ -34,11 +34,11 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
-  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&)>> HybridTapGestureRecognizerSpecSwift::getOnTap() {
+  swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridTapGestureRecognizerSpecSwift::getOnTap() {
     return _swiftPart.getOnTap();
   }
 
-  void HybridTapGestureRecognizerSpecSwift::setOnTap(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&)>>& onTap) {
+  void HybridTapGestureRecognizerSpecSwift::setOnTap(const swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>>& onTap) {
     return _swiftPart.setOnTap(onTap);
   }
 

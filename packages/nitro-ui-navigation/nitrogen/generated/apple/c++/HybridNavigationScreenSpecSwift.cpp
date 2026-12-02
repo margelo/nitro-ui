@@ -30,6 +30,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setHeaderShown(headerShown);
   }
 
+  ::NitroUINavigation::ScreenPresentation HybridNavigationScreenSpecSwift::getPresentation() {
+    return _swiftPart.getPresentation();
+  }
+
+  void HybridNavigationScreenSpecSwift::setPresentation(::NitroUINavigation::ScreenPresentation presentation) {
+    return _swiftPart.setPresentation(presentation);
+  }
+
   swift::Optional<Callback<void()>> HybridNavigationScreenSpecSwift::getOnAndroidBackPress() {
     return _swiftPart.getOnAndroidBackPress();
   }
@@ -52,6 +60,14 @@ namespace margelo::nitro::navigation {
 
   void HybridNavigationScreenSpecSwift::setTitle(const swift::Optional<swift::String>& title) {
     return _swiftPart.setTitle(title);
+  }
+
+  swift::Optional<double> HybridNavigationScreenSpecSwift::getHeaderTintColor() {
+    return _swiftPart.getHeaderTintColor();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderTintColor(const swift::Optional<double>& headerTintColor) {
+    return _swiftPart.setHeaderTintColor(headerTintColor);
   }
 
   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getSharedElementId() {
@@ -86,6 +102,38 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBadge(tabBarBadge);
   }
 
+  swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
+    return _swiftPart.getSheetAllowedDetents();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents) {
+    return _swiftPart.setSheetAllowedDetents(sheetAllowedDetents);
+  }
+
+  swift::Optional<double> HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex() {
+    return _swiftPart.getSheetInitialDetentIndex();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex(const swift::Optional<double>& sheetInitialDetentIndex) {
+    return _swiftPart.setSheetInitialDetentIndex(sheetInitialDetentIndex);
+  }
+
+  swift::Optional<bool> HybridNavigationScreenSpecSwift::getSheetGrabberVisible() {
+    return _swiftPart.getSheetGrabberVisible();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetGrabberVisible(const swift::Optional<bool>& sheetGrabberVisible) {
+    return _swiftPart.setSheetGrabberVisible(sheetGrabberVisible);
+  }
+
+  swift::Optional<double> HybridNavigationScreenSpecSwift::getSheetCornerRadius() {
+    return _swiftPart.getSheetCornerRadius();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetCornerRadius(const swift::Optional<double>& sheetCornerRadius) {
+    return _swiftPart.setSheetCornerRadius(sheetCornerRadius);
+  }
+
   // Methods
 
   // Constructor
@@ -102,13 +150,19 @@ namespace margelo::nitro::navigation {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
+      clazz.registerHybridProperty("presentation", &HybridNavigationScreenSpecSwift::getPresentation, &HybridNavigationScreenSpecSwift::setPresentation);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &HybridNavigationScreenSpecSwift::getAndroidBackTransition, &HybridNavigationScreenSpecSwift::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
+      clazz.registerHybridProperty("headerTintColor", &HybridNavigationScreenSpecSwift::getHeaderTintColor, &HybridNavigationScreenSpecSwift::setHeaderTintColor);
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
+      clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
+      clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
+      clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
+      clazz.registerHybridProperty("sheetCornerRadius", &HybridNavigationScreenSpecSwift::getSheetCornerRadius, &HybridNavigationScreenSpecSwift::setSheetCornerRadius);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
     });
     return hybridClass;

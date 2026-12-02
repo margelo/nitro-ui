@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-layout-yoga",
-  "version": "0.0.1-alpha.19",
+  "version": "0.2.1",
   "description": "Yoga provider for NitroUI layout",
   "dependencies": {
     "nitro-ui-layout": "workspace:*"

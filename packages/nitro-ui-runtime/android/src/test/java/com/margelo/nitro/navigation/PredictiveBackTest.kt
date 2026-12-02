@@ -49,11 +49,11 @@ class PredictiveBackTest {
     ShadowChoreographer.setFrameDelay(frameTime)
     activity.setTheme(com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar)
     controller.setup()
-    AndroidHost.attach(activity) {}
-    RuntimeResources.setActive(true)
     val host = FragmentContainerView(activity)
     host.id = View.generateViewId()
     activity.setContentView(host)
+    AndroidHost.attach(activity) {}
+    RuntimeResources.setActive(true)
 
     val parent = HybridViewController()
     val stack = HybridNavigationStack.constructor()

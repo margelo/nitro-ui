@@ -14,6 +14,9 @@ import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.createMainHandler
 import com.margelo.nitro.renderer.*
 
+/** Half the screen, then full, when a screen doesn't set its own heights. */
+private val DEFAULT_DETENTS = doubleArrayOf(0.5, 1.0)
+
 class HybridNavigationScreen private constructor(private val controller: HybridViewController) :
   HybridNavigationScreenSpec(), NativeView, ViewOperations by controller.rootState, ActivityAttachment {
   override val nativeState
@@ -41,11 +44,23 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       onOptionsChanged?.invoke()
     }
 
+  override var headerTintColor: Double? = null
+    set(value) {
+      headerTintArgb = value?.let(ViewState::colorToArgb)
+      field = value
+      onOptionsChanged?.invoke()
+    }
+
+  internal var headerTintArgb: Int? = null
+    private set
+
   override var headerShown: Boolean = true
     set(value) {
       field = value
       onOptionsChanged?.invoke()
     }
+
+  override var presentation: ScreenPresentation = ScreenPresentation.CARD
 
   internal var onOptionsChanged: (() -> Unit)? = null
 
@@ -91,13 +106,59 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
     nativeState.setBackgroundColor(ViewState.argbToColor(argb))
   }
 
+  /** The sheet's heights, where an empty list means the default, like no list. */
+  internal val sheetDetents: DoubleArray
+    get() = sheetAllowedDetents?.takeIf { it.isNotEmpty() } ?: DEFAULT_DETENTS
+
+  private fun checkSheetOptions() {
+    val detents = sheetDetents
+    require(detents.size <= 3) { "Android sheets can rest at 3 heights at most." }
+    require(detents.contentEquals(detents.sorted().toDoubleArray())) { "sheetAllowedDetents must go from lowest to highest." }
+    require(detents.all { it > 0 && it <= 1 }) { "sheetAllowedDetents heights must be above 0 and at most 1." }
+    val index = sheetInitialDetentIndex?.toInt() ?: return
+    require(index == -1 || index in detents.indices) {
+      "sheetInitialDetentIndex $index is out of range for ${detents.size} sheet heights."
+    }
+  }
+
   override fun setFrame(frame: Frame) {
     // FragmentManager owns screen placement during native transitions.
     nativeState.layoutFrame = frame
   }
 
+  override var sheetAllowedDetents: DoubleArray? = null
+    set(value) {
+      field = value
+      needsSheetUpdate = true
+    }
+
+  override var sheetInitialDetentIndex: Double? = null
+    set(value) {
+      field = value
+      needsSheetUpdate = true
+    }
+
+  override var sheetGrabberVisible: Boolean? = null
+    set(value) {
+      field = value
+      needsSheetUpdate = true
+    }
+
+  override var sheetCornerRadius: Double? = null
+    set(value) {
+      field = value
+      needsSheetUpdate = true
+    }
+
+  private var needsSheetUpdate = false
+
   override fun afterUpdate() {
     nativeState.afterUpdate()
+    if (needsSheetUpdate) {
+      needsSheetUpdate = false
+      checkSheetOptions()
+      onOptionsChanged?.invoke()
+    }
     if (!needsTabBarIconUpdate) return
     needsTabBarIconUpdate = false
     updateTabBarIcon()

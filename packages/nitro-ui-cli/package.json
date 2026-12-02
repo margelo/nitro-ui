@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-cli",
-  "version": "0.0.1-alpha.19",
+  "version": "0.2.1",
   "dependencies": {
     "nitro-core": "catalog:",
     "nitrogen": "catalog:",
@@ -31,7 +31,7 @@
   "type": "module",
   "license": "MIT",
   "bin": {
-    "nitro-ui": "./src/cli.ts"
+    "nitro-ui": "./src/bin.js"
   },
   "exports": {
     "./init-ios": "./src/initializeIOS.ts",

@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next'
 import { RootProvider } from 'fumadocs-ui/provider/next'
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body className="flex min-h-dvh flex-col">
         <link rel="stylesheet" href={switzerStylesheet} precedence="default" />
         <RootProvider>{children}</RootProvider>
+        <Analytics />
       </body>
     </html>
   )

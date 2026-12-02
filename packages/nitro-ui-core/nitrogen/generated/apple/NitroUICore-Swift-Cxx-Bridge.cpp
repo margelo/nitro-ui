@@ -7,6 +7,7 @@
 #include <NitroUICore/private/NitroUICore-Swift-Cxx-Umbrella.hpp>
 #include <NitroUICore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
+#include <NitroUICore/private/HybridLinkingSpecSwift.hpp>
 #include <NitroUICore/private/HybridLoggerSpecSwift.hpp>
 #include <NitroUICore/private/HybridPerformanceSpecSwift.hpp>
 #include <NitroUICore/private/HybridPlatformSpecSwift.hpp>
@@ -39,6 +40,16 @@ namespace margelo::nitro::core::swift_bridge {
         std::rethrow_exception(__result.error());
       }
     });
+  }
+
+  std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_ create_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridLinkingSpecSwift>(::NitroUICore::HybridLinkingSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridLinkingSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridLinkingSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_ create_std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_(void* NON_NULL pointer) {

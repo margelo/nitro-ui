@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-navigation",
-  "version": "0.0.1-alpha.19",
+  "version": "0.2.1",
   "dependencies": {
     "@react-navigation/core": "7.24.0",
     "@react-navigation/routers": "7.6.5",

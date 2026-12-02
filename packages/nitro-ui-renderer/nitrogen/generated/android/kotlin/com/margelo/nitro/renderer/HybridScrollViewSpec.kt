@@ -45,6 +45,12 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   @set:Keep
   abstract var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var isNestedScrollingEnabled: Boolean?
+
   // Methods
 
 

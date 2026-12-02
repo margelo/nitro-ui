@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-bundler",
-  "version": "0.0.1-alpha.19",
+  "version": "0.2.1",
   "dependencies": {
     "@vitejs/plugin-react": "6.3.0",
     "launch-editor": "^2.14.1",

@@ -1,7 +1,6 @@
 package com.margelo.nitro.renderer
 
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
@@ -10,7 +9,7 @@ import kotlin.math.hypot
 class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGesture {
   override var numberOfTapsRequired = 1.0
   override var numberOfTouchesRequired = 1.0
-  override var onTap: Callback<(HybridTapGestureRecognizerSpec) -> Unit>? = null
+  override var onTap: Callback<(HybridTapGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
     private set
@@ -24,9 +23,9 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
   private var lastUp = 0L
   private var maxTouches = 0
 
-  override fun onTouch(view: View, event: MotionEvent) {
+  override fun onTouch(host: ViewState, event: MotionEvent) {
     if (!isEnabled) {
-      cancel()
+      cancel(host.owner)
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
@@ -41,7 +40,7 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
       MotionEvent.ACTION_POINTER_DOWN -> maxTouches = maxOf(maxTouches, event.pointerCount)
       MotionEvent.ACTION_MOVE -> {
         val distance = hypot(event.x - x, event.y - y)
-        val slop = ViewConfiguration.get(view.context).scaledTouchSlop
+        val slop = ViewConfiguration.get(host.view.context).scaledTouchSlop
         if (distance > slop) state = GestureRecognizerState.FAILED
       }
       MotionEvent.ACTION_UP -> {
@@ -55,24 +54,24 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
           lastUp = event.eventTime
           if (taps.toDouble() == numberOfTapsRequired) {
             state = GestureRecognizerState.ENDED
-            onTap?.callOnUI(this)
+            onTap?.callOnUI(this, host.owner)
             taps = 0
           }
         }
         numberOfTouches = 0.0
       }
-      MotionEvent.ACTION_CANCEL -> cancel()
+      MotionEvent.ACTION_CANCEL -> cancel(host.owner)
     }
   }
 
-  override fun onClick(): Boolean {
+  override fun onClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 1.0 || numberOfTouchesRequired != 1.0) return false
     state = GestureRecognizerState.ENDED
-    onTap?.callOnUI(this)
+    onTap?.callOnUI(this, view)
     return true
   }
 
-  override fun cancel() {
+  override fun cancel(view: HybridViewSpec) {
     state = GestureRecognizerState.CANCELLED
     numberOfTouches = 0.0
     taps = 0

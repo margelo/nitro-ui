@@ -55,9 +55,7 @@ private constructor(
       return
     }
     activity.lifecycle.removeObserver(showOnStart)
-    val container = activity.findViewById<android.view.ViewGroup>(android.R.id.content)
-    check(container.childCount == 1) { "The Activity must contain the NitroUI root container." }
-    val root = container.getChildAt(0)
+    val root = AndroidHost.rootContainer
     val transaction = activity.supportFragmentManager.beginTransaction()
     transaction.replace(root.id, controller.fragment)
     transaction.commitNow()
