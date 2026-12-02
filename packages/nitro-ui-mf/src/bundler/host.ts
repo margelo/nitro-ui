@@ -108,7 +108,7 @@ function initializeFederation(federation: FederationOptions, context: BundlerPlu
           throw new Error(`nitro-ui-mf shares ${specifier}, but the app cannot resolve it. Add ${name} to the app's dependencies or remove ${specifier} from the shared list.`)
         }
 
-        const version = await packageVersion(resolved.id, name)
+        const version = await packageVersion(resolved.id, name, (path) => this.addWatchFile(path))
         imports.push(`import * as shared${index} from ${JSON.stringify(specifier)}`)
         shared.push(`  ${JSON.stringify(specifier)}: { version: ${JSON.stringify(version)}, module: shared${index} },`)
       }

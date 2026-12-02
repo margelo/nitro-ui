@@ -108,18 +108,24 @@ export function isBareSpecifier(specifier: string): boolean {
   return !specifier.includes(':')
 }
 
-/** Reads the version of the package named `name` that contains the module `id`. */
-export async function packageVersion(id: string, name: string): Promise<string> {
+/**
+ * Reads the version of the package named `name` that contains the module `id`.
+ * @param watch Called with the package.json it reads, so a dev server builds again when the version changes.
+ */
+export async function packageVersion(id: string, name: string, watch?: (path: string) => void): Promise<string> {
   let directory = dirname(id)
 
   while (true) {
-    const file = Bun.file(join(directory, 'package.json'))
+    const path = join(directory, 'package.json')
+    const file = Bun.file(path)
 
     if (await file.exists()) {
       const contents: unknown = await file.json()
       const manifest = packageManifestSchema.parse(contents)
 
       if (manifest.name === name) {
+        watch?.(path)
+
         if (manifest.version === undefined) {
           throw new Error(`The package.json of ${name} in ${directory} has no version.`)
         }
