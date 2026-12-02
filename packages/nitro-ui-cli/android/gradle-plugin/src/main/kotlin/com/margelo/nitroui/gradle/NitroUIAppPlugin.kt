@@ -79,6 +79,12 @@ class NitroUIAppPlugin : Plugin<Project> {
       val extension = entry.file.extension.lowercase()
       extension == "ttf" || extension == "otf"
     }
+    // The image extensions the bundler imports, in any letter case.
+    val imageExtensions = setOf("svg", "png", "jpg", "jpeg", "webp")
+    val imageSource = Spec<FileTreeElement> { entry ->
+      val extension = entry.file.extension.lowercase()
+      imageExtensions.contains(extension)
+    }
 
     components.onVariants { variant ->
       val capitalized = variant.name.replaceFirstChar { it.uppercase() }
@@ -106,7 +112,8 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
         val appSources = project.fileTree(applicationRoot) { tree ->
-          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
+          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json")
+          tree.include(imageSource)
           tree.include(fontSource)
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
