@@ -117,10 +117,25 @@ export function importRemotes(federation: FederationOptions, importFrom: string)
         const output = new RolldownMagicString(code)
         let replaced = false
 
+        // Whether each request resolves to a module in the app, such as a package named like a remote's alias.
+        const local = new Map<string, boolean>()
+        for (const remoteImport of imports) {
+          const { request } = remoteImport
+          if (local.has(request)) {
+            continue
+          }
+
+          const resolved = await this.resolve(request, id, { kind: 'dynamic-import', skipSelf: true })
+          local.set(request, resolved !== null)
+
+          if (resolved !== null) {
+            this.warn(`${id} imports ${request}, which resolves to ${resolved.id} in the app, so the build bundles it instead of loading the remote. Rename the package or the remote's alias to load the remote.`)
+          }
+        }
+
         for (const remoteImport of imports) {
           // As with static imports, a package named like a remote's alias keeps its `import()`.
-          const resolved = await this.resolve(remoteImport.request, id, { skipSelf: true })
-          if (resolved !== null) {
+          if (local.get(remoteImport.request) === true) {
             continue
           }
 

@@ -36,7 +36,9 @@ export async function preloadRemote(remotes: PreloadRemoteOptions[]): Promise<vo
     }
 
     // Module Federation doesn't load a running remote's bundle again, so a preloaded copy would stay in memory.
-    if (instance.moduleCache.has(remote.name)) {
+    // It lists a remote before its bundle loads, and keeps one that failed to load, so only a container means it runs.
+    const running = instance.moduleCache.get(remote.name)?.remoteEntryExports !== undefined
+    if (running) {
       return Promise.resolve()
     }
 

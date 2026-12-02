@@ -12,6 +12,9 @@ interface RefreshRuntime {
 // A failed poll, such as while the dev server restarts, tries again after this long.
 const retryDelay = 2000
 
+// The dev server holds a poll until the remote changes, so an answer without a change before this is unexpected.
+const shortestPoll = 1000
+
 // Modules that the host loaded from each remote, such as `mini/Greeting`, by remote name.
 const loadedModules = new Map<string, Set<string>>()
 
@@ -100,12 +103,20 @@ async function reloadRemote(name: string): Promise<void> {
   replaceRemote(remote)
 
   // Each module loads on its own, so one that fails, such as one the remote stopped exposing, doesn't stop the others.
+  const failed: string[] = []
+  let firstError: unknown
   for (const id of loadedModules.get(name) ?? []) {
     try {
       await loadRemote(id)
     } catch (error) {
-      console.error(`nitro-ui-mf: Reloading ${id} failed.`, error)
+      failed.push(id)
+      firstError ??= error
     }
+  }
+
+  // A remote that failed to build fails for every module, so this reports it once.
+  if (failed.length > 0) {
+    console.error(`nitro-ui-mf: Reloading ${failed.join(', ')} failed.`, firstError)
   }
 
   const refresh: unknown = Reflect.get(globalThis, '__reactRefresh')
@@ -138,6 +149,8 @@ async function poll(name: string, server: string, version: number): Promise<void
   let failed = false
 
   while (isWatched(name, server)) {
+    const started = Date.now()
+
     let latest: number
     try {
       latest = await latestVersion(server, current)
@@ -154,6 +167,11 @@ async function poll(name: string, server: string, version: number): Promise<void
     }
 
     if (latest <= current) {
+      // A server other than `nitro-ui-mf start` can answer at once, which would poll it without a pause.
+      if (Date.now() - started < shortestPoll) {
+        await delay(retryDelay)
+      }
+
       continue
     }
 

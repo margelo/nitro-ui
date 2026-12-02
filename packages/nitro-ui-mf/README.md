@@ -71,7 +71,7 @@ Hosts keep each remote's latest bundle on the device, in Application Support on 
 
 Release builds load a remote from the cache while its URL stays the same, so it starts without the network and works offline. Give each version of a remote its own URL, such as `https://example.com/mini/1.4.0/mini.[platform].js`: a new URL downloads the new version and replaces the cached one. Development builds download a remote on every load, because dev servers rebuild remotes at the same URL, and use the cache only when the download fails.
 
-A host caches a bundle once its container runs, so a bundle that fails to start never reaches the cache. It checks a cached bundle's signature on every load, like a downloaded one. When a cached bundle fails the check, such as after the host's key changes, the host downloads the remote again. When it fails to run, the host removes it, so the next load downloads the remote. `registerRemotes` with `force` also downloads the remote again, even from the same URL. `clearRemoteCache` removes cached and preloaded bundles by remote name:
+A host caches a bundle once a module from it loads, so a bundle that fails to start never reaches the cache. It checks a cached bundle's signature on every load, like a downloaded one. When a cached bundle fails the check, such as after the host's key changes, the host downloads the remote again. When a cached bundle fails to start, such as after the host's shared packages change, the host removes it, so the next load downloads the remote. `registerRemotes` with `force` also downloads the remote again, even from the same URL. `clearRemoteCache` removes cached and preloaded bundles by remote name:
 
 ```ts
 import { clearRemoteCache } from 'nitro-ui-mf'
@@ -136,7 +136,7 @@ Serve a remote to development hosts with `nitro-ui-mf start` in the remote's pro
 nitro-ui-mf start --port 8082 --private-key private.pem
 ```
 
-It serves the remote as `<name>.ios.js` and `<name>.android.js`, builds it when a host first requests it, and rebuilds it after a file changes. A development host that loaded the remote from the server reloads the remote when it changes. React Refresh then renders the new versions of the remote's components in place and keeps their state, as hot updates do for the host's own code. `--private-key` signs each build for hosts with `signing`. `--release` serves Hermes bytecode for Release hosts, which don't reload.
+It serves the remote as `<name>.ios.js` and `<name>.android.js`, builds it when a host first requests it, and rebuilds it after a file changes. Changes in `node_modules`, in hidden files and directories, and in the top-level `dist`, `build`, `ios` and `android` directories don't count. A development host that loaded the remote from the server reloads the remote when it changes. React Refresh then renders the new versions of the remote's components in place and keeps their state, as hot updates do for the host's own code. `--private-key` signs each build for hosts with `signing`. `--release` serves Hermes bytecode for Release hosts, which don't reload.
 
 ### Remotes that load remotes
 

@@ -2,13 +2,23 @@ import type { ModuleFederationRuntimePlugin } from '@module-federation/runtime'
 import type { types } from '@module-federation/runtime-core'
 import { recordLoadedModule, watchRemote } from './hotReload'
 import { containerGlobal, containerProtocol, type ContainerInfo } from './protocol'
-import { cacheRanBundle, forgetRemote, removeFailedBundle, takePreparedRemote } from './remoteBundle'
+import { bundleCode, cacheRanBundle, forgetRemote, removeFailedBundle, takePreparedRemote, type LoadingBundle } from './remoteBundle'
 import { removeCachedBundle } from './remoteCache'
 
 type NitroContainer = types.RemoteEntryExports & { nitro: ContainerInfo }
 
 // Remotes that `registerRemotes` with `force` is registering in place of a remote with the same name.
 const replacements = new WeakSet<object>()
+
+/** A remote's bundle that runs in the host, and whether a module from it loaded yet. */
+interface RunningBundle {
+  entry: string
+  loading: LoadingBundle
+  started: boolean
+}
+
+// The bundle each remote runs, by remote name.
+const runningBundles = new Map<string, RunningBundle>()
 
 function buildName(development: boolean) {
   return development ? 'development' : 'production'
@@ -105,6 +115,7 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
       const { remote } = args
 
       forgetRemote(remote.name)
+      runningBundles.delete(remote.name)
 
       // A replacement downloads the remote again, also from the same URL.
       if (replacements.has(remote)) {
@@ -127,13 +138,14 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
 
       let container: NitroContainer
       try {
-        container = runContainer(name, entry, entryGlobalName, loading.bundle.code)
+        container = runContainer(name, entry, entryGlobalName, bundleCode(loading.bundle))
       } catch (error) {
         await removeFailedBundle(name, loading)
         throw error
       }
 
-      await cacheRanBundle(name, entry, loading)
+      // Module Federation initializes the container and loads a module from it next. The bundle is cached once that works.
+      runningBundles.set(name, { entry: entry, loading: loading, started: false })
 
       // A remote from `nitro-ui-mf start` reloads when its files change.
       const { hot } = container.nitro
@@ -144,10 +156,34 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
       return container
     },
 
-    // Hot reloading loads these modules again when their remote changes.
     onLoad(args) {
+      const { name } = args.remote
+
+      // Hot reloading loads these modules again when their remote changes.
       if (__DEV__) {
-        recordLoadedModule(args.remote.name, args.id)
+        recordLoadedModule(name, args.id)
+      }
+
+      // The first module that loads shows that the bundle works with this host, so it goes into the cache.
+      const running = runningBundles.get(name)
+      if (running !== undefined && !running.started) {
+        running.started = true
+        void cacheRanBundle(name, running.entry, running.loading)
+      }
+    },
+
+    // Returns nothing, so Module Federation throws the error.
+    async errorLoadRemote(args) {
+      const name = args.remote?.name
+      if (name === undefined) {
+        return
+      }
+
+      // A cached bundle that never started, such as after the host's shared packages changed, downloads again next time.
+      // Once a module loaded, a failure belongs to that module, and the bundle stays cached.
+      const running = runningBundles.get(name)
+      if (running !== undefined && !running.started) {
+        await removeFailedBundle(name, running.loading)
       }
     },
   }

@@ -25,12 +25,10 @@ export interface DevServerOptions {
   privateKey: string | undefined
 }
 
-// Directories whose changes don't change the remote, at any depth.
-const ignoredDirectories = ['node_modules', '.git', '.nitro']
-
-// Top-level directories whose changes don't change the remote, such as build output and the native projects.
+// Top-level directories whose changes don't change the remote: build output and the native projects.
 const ignoredRootDirectories = ['dist', 'build', 'ios', 'android']
 
+/** Whether a changed file leaves the remote as it is, such as a dependency, build output or a hidden file. */
 function isIgnored(file: string): boolean {
   const segments = file.split(sep)
   const [first] = segments
@@ -38,7 +36,7 @@ function isIgnored(file: string): boolean {
     return true
   }
 
-  return segments.some((segment) => ignoredDirectories.includes(segment))
+  return segments.some((segment) => segment === 'node_modules' || segment.startsWith('.'))
 }
 
 /** Finds the nitro-ui CLI that the remote's project installs. */
@@ -64,6 +62,10 @@ function requestPlatform(pathname: string): Platform | undefined {
 export function startDevServer(options: DevServerOptions): void {
   const { root, port, release, privateKey } = options
   const cli = cliPath(root)
+
+  // Builds write here and remove their file. A server stopped during a build leaves its file behind.
+  const outputDirectory = join(root, '.nitro', 'nitro-ui-mf')
+  rmSync(outputDirectory, { recursive: true, force: true })
 
   // Versions start at the server's start time, so a host still sees changes after the server restarts.
   let version = Date.now()
@@ -103,8 +105,8 @@ export function startDevServer(options: DevServerOptions): void {
 
   async function build(platform: Platform, buildVersion: number): Promise<Buffer> {
     // Each build writes its own file, so a build that starts after a change doesn't overwrite one that a host still reads.
-    const output = join(root, '.nitro', 'nitro-ui-mf', `remote.${platform}.${buildVersion}.js`)
-    mkdirSync(dirname(output), { recursive: true })
+    const output = join(outputDirectory, `remote.${platform}.${buildVersion}.js`)
+    mkdirSync(outputDirectory, { recursive: true })
 
     const command = [process.execPath, cli, 'bundle', '--root', root, '--platform', platform, '--output', output]
     if (release) {
@@ -118,14 +120,17 @@ export function startDevServer(options: DevServerOptions): void {
       stderr: 'inherit',
     })
 
-    const status = await child.exited
-    if (status !== 0) {
-      rmSync(output, { force: true })
-      throw new Error(`The remote failed to build for ${platform}. See the dev server's output.`)
-    }
+    let bundle: Buffer
+    try {
+      const status = await child.exited
+      if (status !== 0) {
+        throw new Error(`The remote failed to build for ${platform}. See the dev server's output.`)
+      }
 
-    const bundle = Buffer.from(await Bun.file(output).arrayBuffer())
-    rmSync(output, { force: true })
+      bundle = Buffer.from(await Bun.file(output).arrayBuffer())
+    } finally {
+      rmSync(output, { force: true })
+    }
 
     if (privateKey === undefined) {
       return bundle
