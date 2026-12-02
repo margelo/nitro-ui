@@ -42,6 +42,10 @@ abstract class HybridTapGestureRecognizerSpec: HybridGestureRecognizerSpec() {
 
   @get:DoNotStrip
   @get:Keep
+  abstract val location: Point
+
+  @get:DoNotStrip
+  @get:Keep
   @set:DoNotStrip
   @set:Keep
   abstract var onTap: Callback<(recognizer: HybridTapGestureRecognizerSpec, view: HybridViewSpec) -> Unit>?

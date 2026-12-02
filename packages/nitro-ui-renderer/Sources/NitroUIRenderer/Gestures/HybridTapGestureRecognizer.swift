@@ -9,7 +9,7 @@ internal import NitroModules
 internal import UIKit
 
 final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridGestureRecognizer {
-  var gestureRecognizer: UITapGestureRecognizer = UITapGestureRecognizer()
+  let gestureRecognizer: UITapGestureRecognizer = RendererTapGestureRecognizer()
   weak var owner: (any HybridViewSpec)?
   var onTap: any Callback<(any HybridTapGestureRecognizerSpec, any HybridViewSpec), Void>?
   
@@ -24,6 +24,11 @@ final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridG
     disposeGestureRecognizer()
   }
   
+  var location: Point {
+    let position = gestureRecognizer.location(in: gestureRecognizer.view)
+    return Point(position)
+  }
+
   var numberOfTapsRequired: Double {
     get {
       return Double(gestureRecognizer.numberOfTapsRequired)
@@ -45,5 +50,16 @@ final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridG
   @objc private func handleTap(_ recognizer: UITapGestureRecognizer) throws {
     guard let owner else { return }
     try onTap?.callSync((self, owner))
+  }
+}
+
+private final class RendererTapGestureRecognizer: UITapGestureRecognizer {
+  override func shouldRequireFailure(of other: UIGestureRecognizer) -> Bool {
+    guard let tap = other as? RendererTapGestureRecognizer,
+          tap.view === view,
+          tap.numberOfTouchesRequired == numberOfTouchesRequired else {
+      return super.shouldRequireFailure(of: other)
+    }
+    return tap.numberOfTapsRequired > numberOfTapsRequired
   }
 }

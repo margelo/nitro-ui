@@ -34,6 +34,10 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setNumberOfTouchesRequired(numberOfTouchesRequired);
   }
 
+  ::NitroUIRenderer::Point HybridTapGestureRecognizerSpecSwift::getLocation() {
+    return _swiftPart.getLocation();
+  }
+
   swift::Optional<Callback<void(const ::NitroUIRenderer::HybridTapGestureRecognizerSpec_cxx&, const ::NitroUIRenderer::HybridViewSpec_cxx&)>> HybridTapGestureRecognizerSpecSwift::getOnTap() {
     return _swiftPart.getOnTap();
   }
@@ -58,6 +62,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("numberOfTapsRequired", &HybridTapGestureRecognizerSpecSwift::getNumberOfTapsRequired, &HybridTapGestureRecognizerSpecSwift::setNumberOfTapsRequired);
       clazz.registerHybridProperty("numberOfTouchesRequired", &HybridTapGestureRecognizerSpecSwift::getNumberOfTouchesRequired, &HybridTapGestureRecognizerSpecSwift::setNumberOfTouchesRequired);
+      clazz.registerHybridProperty("location", &HybridTapGestureRecognizerSpecSwift::getLocation);
       clazz.registerHybridProperty("onTap", &HybridTapGestureRecognizerSpecSwift::getOnTap, &HybridTapGestureRecognizerSpecSwift::setOnTap);
       clazz.registerHybridConstructor(&HybridTapGestureRecognizerSpecSwift::constructor);
     });
