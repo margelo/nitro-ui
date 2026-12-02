@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'nitro-ui-renderer'
+import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, useTapGesture, type ImageProps } from 'nitro-ui-renderer'
 import type { ImageLoader } from 'nitro-ui-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
@@ -72,12 +72,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
   imageId?: BundledImageId
   onTap?: () => void
 }) {
-  const gestures = useMemo(() => {
-    if (onTap === undefined) return undefined
-    const gesture = new TapGestureRecognizer()
-    gesture.onTap = onTap
-    return [gesture]
-  }, [onTap])
+  const gestures = useTapGesture(onTap)
   const thumbnail = (
     <Image
       image={image}
