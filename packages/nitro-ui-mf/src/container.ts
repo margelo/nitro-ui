@@ -24,6 +24,8 @@ export interface ContainerOptions {
   remotes: ContainerRemote[]
   /** Imports the host's nitro-ui-mf, which only resolves once the host shares it with this remote. */
   federation?: () => Promise<HostFederation>
+  /** The version of the remote that `nitro-ui-mf start` built. */
+  hot?: number
 }
 
 // Set by the host when it initializes the container, before any exposed module runs.
@@ -38,7 +40,7 @@ let shareScope: ShareScope | undefined
 export function exposeContainer(name: string, modules: ExposedModules, options: ContainerOptions): void {
   const entries = Object.entries(modules)
   const loaders = new Map(entries)
-  const info: ContainerInfo = { protocol: containerProtocol, development: __DEV__ }
+  const info: ContainerInfo = { protocol: containerProtocol, development: __DEV__, hot: options.hot }
 
   const container = {
     nitro: info,

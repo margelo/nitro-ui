@@ -6,7 +6,6 @@ The plugin is configured like Re.Pack's `ModuleFederationPluginV2`, and loading 
 
 Current limits:
 
-- Remotes have no hot reload. Rebuild the remote and reload the host.
 - Remotes can't add native code. They can use the native modules the host ships.
 - Remotes can't include SVG images.
 
@@ -128,6 +127,16 @@ nitro-ui-mf sign dist/mini.ios.js --private-key private.pem
 A remote's PNG, JPEG and WebP images and its TrueType and OpenType fonts are part of its bundle, because the host's app build doesn't include them. They download, cache and verify with the remote's code, so keep them small. An image loads at scale 1 from its smallest file, like images from a dev server. A font registers when the module that imports it first runs.
 
 The remote's shared list must be part of its host's. Imports of shared packages read the host's copies, and `nitro-ui-runtime` becomes an empty module because the host has already set up the runtime. The build warns when the remote bundles its own copy of another module from a shared package. When a remote module first runs, it checks that the host shares each package at the version the remote was built with.
+
+### Development server
+
+Serve a remote to development hosts with `nitro-ui-mf start` in the remote's project:
+
+```sh
+nitro-ui-mf start --port 8082 --private-key private.pem
+```
+
+It serves the remote as `<name>.ios.js` and `<name>.android.js`, builds it when a host first requests it, and rebuilds it after a file changes. A development host that loaded the remote from the server reloads the remote when it changes. React Refresh then renders the new versions of the remote's components in place and keeps their state, as hot updates do for the host's own code. `--private-key` signs each build for hosts with `signing`. `--release` serves Hermes bytecode for Release hosts, which don't reload.
 
 ### Remotes that load remotes
 

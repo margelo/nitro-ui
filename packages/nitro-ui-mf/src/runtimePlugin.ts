@@ -1,5 +1,6 @@
 import type { ModuleFederationRuntimePlugin } from '@module-federation/runtime'
 import type { types } from '@module-federation/runtime-core'
+import { recordLoadedModule, watchRemote } from './hotReload'
 import { containerGlobal, containerProtocol, type ContainerInfo } from './protocol'
 import { forgetPreparedRemote, takePreparedRemote } from './remoteBundle'
 import { removeCachedBundle } from './remoteCache'
@@ -126,12 +127,28 @@ export function nitroUIRuntimePlugin(options: RuntimePluginOptions): ModuleFeder
 
       const bundle = await takePreparedRemote(name, entry)
 
+      let container: NitroContainer
       try {
-        return runContainer(name, entry, entryGlobalName, bundle.code)
+        container = runContainer(name, entry, entryGlobalName, bundle.code)
       } catch (error) {
         // A cached bundle that fails to run would fail on every launch, so the next load downloads the remote again.
         await removeCachedBundle(name)
         throw error
+      }
+
+      // A remote from `nitro-ui-mf start` reloads when its files change.
+      const { hot } = container.nitro
+      if (__DEV__ && typeof hot === 'number') {
+        watchRemote(name, entry, hot)
+      }
+
+      return container
+    },
+
+    // Hot reloading loads these modules again when their remote changes.
+    onLoad(args) {
+      if (__DEV__) {
+        recordLoadedModule(args.remote.name, args.id)
       }
     },
   }

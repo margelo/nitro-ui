@@ -1,0 +1,161 @@
+import { getInstance, loadRemote, registerRemotes } from '@module-federation/runtime'
+import type { types } from '@module-federation/runtime-core'
+import { hotChangesPath } from './protocol'
+
+type Remote = types.Remote
+
+/** The part of React Refresh that the host's dev client installs as `globalThis.__reactRefresh`. */
+interface RefreshRuntime {
+  performReactRefresh(): unknown
+}
+
+// A failed poll, such as while the dev server restarts, tries again after this long.
+const retryDelay = 2000
+
+// Modules that the host loaded from each remote, such as `mini/Greeting`, by remote name.
+const loadedModules = new Map<string, Set<string>>()
+
+// Remotes whose dev server the host polls, keyed by name and server.
+const watchedRemotes = new Set<string>()
+
+function isRefreshRuntime(value: unknown): value is RefreshRuntime {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+
+  return 'performReactRefresh' in value && typeof value.performReactRefresh === 'function'
+}
+
+function readVersion(body: unknown): number | undefined {
+  if (typeof body !== 'object' || body === null || !('version' in body)) {
+    return undefined
+  }
+
+  return typeof body.version === 'number' ? body.version : undefined
+}
+
+/** Returns the scheme, host and port of an HTTP URL. */
+function serverOf(entry: string): string | undefined {
+  const match = /^https?:\/\/[^/?#]+/.exec(entry)
+  return match?.[0]
+}
+
+function delay(milliseconds: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds))
+}
+
+/** Whether the host still loads remote `name` from `server`. */
+function isWatched(name: string, server: string): boolean {
+  const remote = getInstance()?.options.remotes.find((registered) => registered.name === name)
+  if (remote === undefined || !('entry' in remote)) {
+    return false
+  }
+
+  return serverOf(remote.entry) === server
+}
+
+/** Remembers a module that the host loaded from a remote, to load it again when the remote changes. */
+export function recordLoadedModule(remote: string, id: string): void {
+  let modules = loadedModules.get(remote)
+  if (modules === undefined) {
+    modules = new Set()
+    loadedModules.set(remote, modules)
+  }
+
+  modules.add(id)
+}
+
+/**
+ * Registers a remote again, so that its next load runs its new bundle.
+ * Module Federation warns about every replacement, which this one doesn't need.
+ */
+function replaceRemote(remote: Remote): void {
+  const warn = console.warn
+  console.warn = (...data: unknown[]) => {
+    const [message] = data
+    if (typeof message === 'string' && message.includes('is already registered')) {
+      return
+    }
+
+    warn(...data)
+  }
+
+  try {
+    registerRemotes([{ ...remote }], { force: true })
+  } finally {
+    console.warn = warn
+  }
+}
+
+/**
+ * Loads a changed remote and the modules the host loaded from it again. React Refresh then renders the new versions
+ * of their components in place, keeping state as hot updates do for the host's own components.
+ */
+async function reloadRemote(name: string): Promise<void> {
+  const remote = getInstance()?.options.remotes.find((registered) => registered.name === name)
+  if (remote === undefined) {
+    return
+  }
+
+  replaceRemote(remote)
+
+  for (const id of loadedModules.get(name) ?? []) {
+    await loadRemote(id)
+  }
+
+  const refresh: unknown = Reflect.get(globalThis, '__reactRefresh')
+  if (!isRefreshRuntime(refresh)) {
+    console.warn(`nitro-ui-mf: Remote ${name} changed, but React Refresh is not running. Reload the app to see the change.`)
+    return
+  }
+
+  refresh.performReactRefresh()
+}
+
+async function poll(name: string, server: string, version: number): Promise<void> {
+  const key = `${name} ${server}`
+  let current = version
+  let failed = false
+
+  while (isWatched(name, server)) {
+    try {
+      const response = await fetch(`${server}${hotChangesPath}?after=${current}`)
+      const latest = readVersion(await response.json())
+      failed = false
+
+      if (latest !== undefined && latest > current) {
+        current = latest
+        await reloadRemote(name)
+      }
+    } catch (error) {
+      // Reports the first failure only, since the dev server can be stopped for a while.
+      if (!failed) {
+        console.error(`nitro-ui-mf: Reloading remote ${name} failed.`, error)
+      }
+
+      failed = true
+      await delay(retryDelay)
+    }
+  }
+
+  watchedRemotes.delete(key)
+}
+
+/**
+ * Reloads a development remote that `nitro-ui-mf start` serves whenever its files change.
+ * @param version The version of the remote that the host loaded.
+ */
+export function watchRemote(name: string, entry: string, version: number): void {
+  const server = serverOf(entry)
+  if (server === undefined) {
+    return
+  }
+
+  const key = `${name} ${server}`
+  if (watchedRemotes.has(key)) {
+    return
+  }
+
+  watchedRemotes.add(key)
+  void poll(name, server, version)
+}

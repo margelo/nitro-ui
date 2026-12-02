@@ -2,7 +2,9 @@ import { extname, join, resolve } from 'node:path'
 import type { BundlerPluginContext } from 'nitro-ui-bundler'
 import type { Plugin, PluginContext } from 'rolldown'
 import { inlineAssets } from './assets'
+import { hotVersionVariable } from './devServer'
 import { configuredRemotes, importRemotes } from './importRemotes'
+import { refreshRemote } from './refresh'
 import { isBareSpecifier, packageName, packageVersion, runtimeModulePath, sharedSpecifiers, type FederationOptions } from './shared'
 
 const containerId = '\0nitro-ui-mf:container'
@@ -90,6 +92,12 @@ function containerModule(federation: FederationOptions, context: BundlerPluginCo
   const options = [`  remotes: ${JSON.stringify(remotes)},`]
   if (remotes.length > 0) {
     options.push(`  federation: () => import("nitro-ui-mf"),`)
+  }
+
+  // `nitro-ui-mf start` sets the version, so that development hosts reload the remote when it changes.
+  const hot = process.env[hotVersionVariable]
+  if (context.mode === 'development' && hot !== undefined) {
+    options.push(`  hot: ${JSON.stringify(Number(hot))},`)
   }
 
   return [
@@ -224,5 +232,10 @@ export function remotePlugins(federation: FederationOptions, context: BundlerPlu
   }
 
   // A remote's `import()` of its own remotes loads them through the host's nitro-ui-mf, which it shares.
-  return [inlineAssets(), importRemotes(federation, 'nitro-ui-mf'), plugin]
+  const plugins = [inlineAssets(), importRemotes(federation, 'nitro-ui-mf'), plugin]
+  if (context.mode === 'development') {
+    plugins.push(refreshRemote(federation, context))
+  }
+
+  return plugins
 }
