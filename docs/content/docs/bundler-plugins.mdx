@@ -46,6 +46,7 @@ export default markdownFiles
 | `entry` | The app's entry module, as an absolute path. |
 | `platform` | `'ios'` or `'android'`. `undefined` for `nitro-ui bundle` without `--platform`. |
 | `mode` | `'development'` or `'production'`. |
+| `output` | The file that the build writes the bundle to, such as `nitro-ui bundle --output`. `undefined` for the dev server and `nitro-ui test`. |
 
 Use the hooks that Rollup and Vite also support, such as `resolveId`, `load` and `transform`. A `load` hook that turns another file type into JavaScript returns `moduleType: 'js'`.
 

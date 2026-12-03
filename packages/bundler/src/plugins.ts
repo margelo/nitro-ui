@@ -8,6 +8,8 @@ export type PluginEntry = string | [string, unknown]
 export interface AppPlugins {
   root: string
   entries: PluginEntry[]
+  /** The file that the build writes the bundle to, such as `nitro-ui bundle --output`. */
+  output?: string
 }
 
 export interface BundlerPluginContext {
@@ -17,6 +19,8 @@ export interface BundlerPluginContext {
   /** Undefined when the build doesn't target one platform. */
   platform: BundlePlatform | undefined
   mode: BundleMode
+  /** The file that the build writes the bundle to. Undefined for the dev server and `nitro-ui test`, which keep bundles in memory. */
+  output: string | undefined
 }
 
 /** The default export of a module listed in app.json's `bundler.plugins`. `options` is the JSON value listed with it. */
@@ -43,7 +47,7 @@ export function parsePluginEntries(json: string): PluginEntry[] {
 /** Imports each module in app.json's `bundler.plugins` and calls its default export for this build. */
 export async function appPlugins(plugins: AppPlugins | undefined, entry: string, platform: BundlePlatform | undefined, mode: BundleMode): Promise<RolldownPluginOption[]> {
   if (plugins === undefined) return []
-  const context: BundlerPluginContext = { root: plugins.root, entry: resolve(entry), platform: platform, mode: mode }
+  const context: BundlerPluginContext = { root: plugins.root, entry: resolve(entry), platform: platform, mode: mode, output: plugins.output }
   return Promise.all(plugins.entries.map(async (entry) => {
     const [specifier, options] = typeof entry === 'string' ? [entry, undefined] : entry
     const path = Bun.resolveSync(specifier, plugins.root)
