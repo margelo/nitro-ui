@@ -6,7 +6,7 @@ on:
   issue_comment:
     types: [created, edited, deleted]
   workflow_run:
-    workflows: [Notify NitroUI triage about a PR]
+    workflows: [Notify NitroUI triage about a PR, Runtime PR review]
     types: [completed]
 
 permissions: {}
@@ -21,7 +21,11 @@ jobs:
       contains(github.event.comment.body, '<!-- nitroui-triage:')))) &&
       (github.event_name != 'workflow_run' ||
       (github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.path == '.github/workflows/triage-pr.yml'))
+      github.event.workflow_run.path == '.github/workflows/triage-pr.yml') ||
+      (github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.path == '.github/workflows/review-runtime.yml' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.head_branch == 'triage-runtime'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -33,12 +37,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           RUN_TITLE: ${{ github.event.workflow_run.display_title }}
+          SOURCE_EVENT: ${{ github.event.workflow_run.event }}
           HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           number="$ISSUE_NUMBER"
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+          if [[ "$SOURCE_EVENT" == workflow_dispatch ]]; then
+            pattern='^Runtime PR ([1-9][0-9]*) at [0-9a-f]{40} on [0-9a-f]{40} \((focus|launch)\)$'
+            [[ "$RUN_TITLE" =~ $pattern ]]
+            number="${BASH_REMATCH[1]}"
+          elif [[ "$SOURCE_EVENT" == pull_request ]]; then
             [[ "$RUN_TITLE" =~ ^Triage\ PR\ ([1-9][0-9]*)$ ]]
             number="${BASH_REMATCH[1]}"
             source=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq '[.head.repo.full_name, .head.ref] | @tsv')
