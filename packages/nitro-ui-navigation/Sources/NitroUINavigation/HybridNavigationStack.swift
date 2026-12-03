@@ -52,6 +52,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     view.addSubview(navigationController.view)
     navigationController.didMove(toParent: parentController)
     delegate.updatePopGestures(in: navigationController)
+    updateContentPopGesture()
   }
 
   func removeFromParent() throws {
@@ -113,6 +114,21 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   func headerTintChanged(in controller: UIViewController) {
     guard navigationController.topViewController === controller else { return }
     applyBarTint(for: controller)
+  }
+
+  func fullScreenSwipeChanged(on screen: HybridNavigationScreen) {
+    guard navigationController.topViewController === screen.viewController.viewController,
+          navigationController.transitionCoordinator == nil else { return }
+    updateContentPopGesture()
+  }
+
+  private func updateContentPopGesture() {
+    guard #available(iOS 26.0, *),
+          let gesture = navigationController.interactiveContentPopGestureRecognizer else { return }
+    let top = navigationController.topViewController
+    let screen = screens.first { $0.viewController.viewController === top }
+    let enabled = navigationController.viewControllers.count > 1 && screen?.fullScreenSwipe == true
+    if gesture.isEnabled != enabled { gesture.isEnabled = enabled }
   }
 
   private func applyBarTint(for controller: UIViewController) {
@@ -182,6 +198,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private func didShow() {
     let top = navigationController.topViewController
     displayedCard = screens.first { $0.viewController.viewController === top }
+    updateContentPopGesture()
     let count = navigationController.viewControllers.count
     let removedCount = expectedCount - count
     expectedCount = count

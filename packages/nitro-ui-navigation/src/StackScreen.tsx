@@ -10,6 +10,7 @@ export function StackScreen({
   children,
   title,
   headerShown,
+  fullScreenSwipe = false,
   headerTintColor,
   presentation,
   onAndroidBackPress,
@@ -27,6 +28,7 @@ export function StackScreen({
   children: ReactNode
   title: string
   headerShown: boolean
+  fullScreenSwipe?: boolean | undefined
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
   onAndroidBackPress?: () => void
@@ -59,6 +61,7 @@ export function StackScreen({
         screen={screen}
         title={title}
         headerShown={headerShown}
+        fullScreenSwipe={fullScreenSwipe}
         headerTintColor={headerTintColor}
         presentation={presentation}
         stackTransition={stackTransition}

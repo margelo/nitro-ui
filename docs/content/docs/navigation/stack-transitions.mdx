@@ -89,6 +89,8 @@ const slideAndFade: StackTransitionInterpolator = ({ operation, progress, width,
 
 ## Back gestures and shared elements
 
+On iOS, back swipes use UIKit's interactive transition. Set `fullScreenSwipe: true` to let a swipe begin inside a card on iOS 26 and later. The leading-edge swipe is available with either setting.
+
 On Android 14 and later, a `transition` interpolator also drives predictive back. The gesture supplies the progress for the `pop` operation. Releasing to finish advances the same transition to `1`, and cancelling takes it back to `0`. Set `androidBackTransition` to override the gesture with a preset or your own interpolator. [Android predictive back](/docs/navigation/android-predictive-back)
 
 Screens configured with `sharedElementId` use their shared element transition. [Shared element transitions](/docs/navigation/shared-element-transitions)

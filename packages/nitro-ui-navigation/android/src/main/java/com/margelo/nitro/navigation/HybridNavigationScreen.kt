@@ -64,6 +64,8 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       onOptionsChanged?.invoke()
     }
 
+  override var fullScreenSwipe: Boolean = false
+
   override var presentation: ScreenPresentation = ScreenPresentation.CARD
 
   internal var onOptionsChanged: (() -> Unit)? = null

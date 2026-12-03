@@ -279,7 +279,7 @@ function ExamplesTab() {
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Animations" component={AnimationsScreen} options={{ androidBackTransition: AndroidBackTransitions.zoom }} />
-          <Stack.Screen name="StackTransitions" component={StackTransitionsScreen} options={{ title: 'Stack transitions' }} />
+          <Stack.Screen name="StackTransitions" component={StackTransitionsScreen} options={{ title: 'Stack transitions', fullScreenSwipe: true }} />
           <Stack.Screen
             name="StackTransitionPreview"
             component={StackTransitionPreviewScreen}
