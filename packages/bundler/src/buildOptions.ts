@@ -14,7 +14,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, entry, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],

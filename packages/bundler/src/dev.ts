@@ -73,7 +73,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     input: entry,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
+      clientRuntime, appPlugins(plugins, entry, platform, 'development'),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',
