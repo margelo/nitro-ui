@@ -11,18 +11,20 @@ Current limits:
 
 ## Host
 
-Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui CLI only links its native module from there. Then add the plugin to `app.json`:
+Add nitro-ui-mf to the app's `dependencies`, not `devDependencies`: the nitro-ui CLI only links its native module from there. Then add the plugin to the [bundler plugins](https://nitro-ui.com/docs/bundler-plugins) in `app.json`:
 
 ```json
 {
-  "plugins": [
-    ["nitro-ui-mf/plugin", {
-      "name": "host",
-      "remotes": { "mini": "mini@https://example.com/mini/[platform]/mf-manifest.json" },
-      "shared": ["nitro-ui-navigation"],
-      "signing": { "publicKey": "mf-public.pem" }
-    }]
-  ]
+  "bundler": {
+    "plugins": [
+      ["nitro-ui-mf/plugin", {
+        "name": "host",
+        "remotes": { "mini": "mini@https://example.com/mini/[platform]/mf-manifest.json" },
+        "shared": ["nitro-ui-navigation"],
+        "signing": { "publicKey": "mf-public.pem" }
+      }]
+    ]
+  }
 }
 ```
 
@@ -138,13 +140,15 @@ A remote is a NitroUI project whose `app.json` exposes modules:
 ```json
 {
   "name": "Mini",
-  "plugins": [
-    ["nitro-ui-mf/plugin", {
-      "name": "mini",
-      "exposes": { "./Greeting": "./src/Greeting.tsx" },
-      "shared": ["nitro-ui-navigation"]
-    }]
-  ]
+  "bundler": {
+    "plugins": [
+      ["nitro-ui-mf/plugin", {
+        "name": "mini",
+        "exposes": { "./Greeting": "./src/Greeting.tsx" },
+        "shared": ["nitro-ui-navigation"]
+      }]
+    ]
+  }
 }
 ```
 
