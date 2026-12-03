@@ -5,21 +5,46 @@ on:
     types: [opened, edited, reopened, closed]
   issue_comment:
     types: [created, edited, deleted]
-  pull_request_target:
-    types: [opened, edited, reopened, synchronize, ready_for_review, closed]
+  workflow_run:
+    workflows: [Notify NitroUI triage about a PR]
+    types: [completed]
 
 permissions: {}
 
 jobs:
   dispatch:
-    if: github.repository == 'margelo/nitro-ui' && github.event.sender.type != 'Bot'
+    if: >-
+      github.repository == 'margelo/nitro-ui' &&
+      (github.event_name == 'workflow_run' || github.event.sender.type != 'Bot') &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/triage-pr.yml'))
     runs-on: ubuntu-latest
     timeout-minutes: 3
+    permissions:
+      pull-requests: read
     steps:
+      - name: Resolve the item number
+        id: item
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RUN_TITLE: ${{ github.event.workflow_run.display_title }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          number="$ISSUE_NUMBER"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            [[ "$RUN_TITLE" =~ ^Triage\ PR\ ([1-9][0-9]*)$ ]]
+            number="${BASH_REMATCH[1]}"
+            source=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$number" --jq '[.head.repo.full_name, .head.ref] | @tsv')
+            [[ "$source" == "$HEAD_REPO"$'\t'"$HEAD_BRANCH" ]]
+          fi
+          [[ "$number" =~ ^[1-9][0-9]*$ ]]
+          echo "number=$number" >> "$GITHUB_OUTPUT"
       - name: Send the item number to the private triage workflow
         env:
           GH_TOKEN: ${{ secrets.TRIAGE_DISPATCH_TOKEN }}
-          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
-        run: |
-          [[ "$NUMBER" =~ ^[1-9][0-9]*$ ]]
-          gh workflow run live-triage.yml --repo margelo/nitro-ui-triage --ref main -f number="$NUMBER"
+          NUMBER: ${{ steps.item.outputs.number }}
+        run: gh workflow run live-triage.yml --repo margelo/nitro-ui-triage --ref main -f number="$NUMBER"
