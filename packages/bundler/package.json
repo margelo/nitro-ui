@@ -45,6 +45,7 @@
     ".": "./src/bundle.ts",
     "./release": "./src/release.ts",
     "./internal": "./src/internal.ts",
+    "./assets": "./src/assets.ts",
     "./client": {
       "types": "./src/client/globals.d.ts"
     }
