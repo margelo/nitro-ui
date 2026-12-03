@@ -3,7 +3,6 @@ package com.margelo.nitro.renderer
 import android.graphics.Matrix
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -31,6 +30,8 @@ class ViewState(
     private set
   internal val clipsContent: Boolean get() = clipsToBounds
   private val background = GradientDrawable()
+  // Drawn over the content, as a CALayer border is on iOS.
+  private val border = BorderDrawable()
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
@@ -41,6 +42,7 @@ class ViewState(
     this.owner = owner
     view.tag = this
     view.background = background
+    view.foreground = border
   }
 
   override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
@@ -101,7 +103,6 @@ class ViewState(
     updateSolidColor(argb)
     if (gradientBackground != null) {
       gradientBackground = null
-      updateBorder()
       view.background = background
     }
   }
@@ -114,13 +115,10 @@ class ViewState(
     }
     val next = GradientBackground()
     next.update(gradient)
-    val layers = arrayOf(next, next.border)
-    val drawable = LayerDrawable(layers)
     gradientBackground = next
     backgroundColorValue = null
-    updateBorder()
     updateCorners()
-    view.background = drawable
+    view.background = next
   }
 
   override var opacity: Double
@@ -193,6 +191,7 @@ class ViewState(
       background.cornerRadii = radii
     }
     gradientBackground?.setCorners(radii)
+    border.setCorners(radii)
     view.invalidateOutline()
   }
 
@@ -392,8 +391,7 @@ class ViewState(
   internal fun applyAnimatedBorder(color: Int, width: Double) {
     val pixels = (width * density).roundToInt()
     borderPixels = pixels.coerceAtLeast(0)
-    val border = gradientBackground?.border ?: background
-    border.setStroke(pixels, color)
+    border.setBorder(borderPixels, color)
   }
 
   internal fun applyAnimatedRadius(radius: Double) {

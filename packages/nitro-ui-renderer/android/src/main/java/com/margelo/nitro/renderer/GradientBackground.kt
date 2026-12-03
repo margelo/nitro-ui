@@ -4,13 +4,11 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Rect
 import android.graphics.Shader
-import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RectShape
 import android.graphics.drawable.shapes.RoundRectShape
 
 internal class GradientBackground : ShapeDrawable() {
-  val border = GradientDrawable()
   private var colors: IntArray? = null
   private var locations: FloatArray? = null
   private var startX = 0.5f
@@ -70,7 +68,6 @@ internal class GradientBackground : ShapeDrawable() {
   }
 
   fun setCorners(radii: FloatArray) {
-    border.cornerRadii = radii
     shape = RoundRectShape(radii, null, null)
   }
 
