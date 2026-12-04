@@ -1,7 +1,16 @@
 import { extname } from 'node:path'
 import { createHighlighter, type BundledLanguage } from 'shiki'
 
-const languages: Record<string, BundledLanguage> = { '.js': 'javascript', '.jsx': 'jsx', '.ts': 'typescript', '.tsx': 'tsx' }
+const languages: Record<string, BundledLanguage> = {
+  '.js': 'javascript',
+  '.cjs': 'javascript',
+  '.mjs': 'javascript',
+  '.jsx': 'jsx',
+  '.ts': 'typescript',
+  '.cts': 'typescript',
+  '.mts': 'typescript',
+  '.tsx': 'tsx',
+}
 const themes = { light: 'catppuccin-latte', dark: 'catppuccin-mocha' } as const
 
 // Highlighting from the file start takes hundreds of milliseconds in React's large files. Start
@@ -18,7 +27,8 @@ function highlightStart(lines: string[], firstLine: number) {
   return 0
 }
 
-const highlighter = createHighlighter({ langs: Object.values(languages), themes: Object.values(themes) })
+const langs: BundledLanguage[] = ['javascript', 'jsx', 'typescript', 'tsx']
+const highlighter = createHighlighter({ langs: langs, themes: Object.values(themes) })
 // Shiki compiles grammar rules when they first match, so warm them with typical code.
 const sample = `// comment
 /* block */
@@ -31,7 +41,7 @@ export function View<T extends object>(props: { value: T }): JSX.Element {
 }
 `
 void highlighter.then((syntax) => {
-  for (const lang of Object.values(languages)) syntax.codeToTokensWithThemes(sample, { lang, themes })
+  for (const lang of langs) syntax.codeToTokensWithThemes(sample, { lang, themes })
 })
 
 /** Highlights two lines on each side of `location.line` and trims their shared indentation. */

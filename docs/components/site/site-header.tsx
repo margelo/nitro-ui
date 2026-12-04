@@ -7,7 +7,6 @@ import { GitHubIcon } from './icons'
 import { Logo } from './logo'
 import { repositoryUrl } from './site-config'
 import styles from './site.module.css'
-import { ThemeToggle } from './theme-toggle'
 
 /**
  * The sticky header. Its rule meets the column's rules at the top of the page,
@@ -26,11 +25,10 @@ export function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={`${styles.col} ${atTop ? '' : styles.noCross}`}>
-        <Link className={styles.brand} href="/" aria-label="React Nitro home">
+        <Link className={styles.brand} href="/" aria-label="NitroUI home">
           <Logo />
         </Link>
         <div className={styles.headerActions}>
-          <ThemeToggle />
           <a className={`${styles.btn} ${styles.ghost} ${styles.small}`} href={repositoryUrl}>
             <GitHubIcon />
             GitHub

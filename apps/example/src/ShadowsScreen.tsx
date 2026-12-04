@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { Image, TapGestureRecognizer, Text, View, type BoxShadow, type ImageFilterStyle } from 'react-nitro-renderer'
+import { useMemo, useState } from 'react'
+import { Image, TapGestureRecognizer, Text, View, type BoxShadow, type ImageFilterStyle } from 'nitro-ui-renderer'
 import home from './assets/icons/home.svg'
 
 const boxShadows: BoxShadow[] = [
@@ -12,7 +12,7 @@ const imageStyle: ImageFilterStyle = {
 
 export function ShadowsScreen() {
   const [enabled, setEnabled] = useState(true)
-  const toggleShadows = useCallback(() => {
+  const toggleShadows = useMemo(() => {
     const tap = new TapGestureRecognizer()
     tap.onTap = () => setEnabled(current => !current)
     return [tap]

@@ -44,7 +44,7 @@ checkout = args.checkout.resolve()
 app = checkout / "apps/example"
 package = app / "package.json"
 manifest = json.loads(package.read_text())
-manifest["dependencies"]["@callstack/performance-analytics-react-nitro"] = SDK_VERSION
+manifest["dependencies"]["@callstack/nitro-performance-analytics"] = SDK_VERSION
 package.write_text(json.dumps(manifest, indent=2) + "\n")
 append_once(app / "android/app/build.gradle.kts", APP_ID.replace("SDK_VERSION", SDK_VERSION))
 stage = app / ".nitro/performance"
@@ -66,7 +66,7 @@ config["entry"] = "src/performance/entry.tsx"
 config_path.write_text(json.dumps(config, indent=2) + "\n")
 
 release = app / "android/app/src/release"
-kotlin = release / "java/com/margelo/reactnitro/example"
+kotlin = release / "java/com/margelo/nitroui/example"
 kotlin.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(sources / "BenchmarkSnapshot.kt", kotlin / "BenchmarkSnapshot.kt")
 shutil.copyfile(sources / "BenchmarkInteraction.kt", kotlin / "BenchmarkInteraction.kt")

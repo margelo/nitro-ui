@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'react-nitro-renderer'
+import { useMemo, useState } from 'react'
+import { ScrollView, ScrollViewContent, TapGestureRecognizer, View } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import abel from './assets/fonts/Abel-Regular.ttf'
 
@@ -12,19 +12,19 @@ export function TypographyScreen() {
   const font = customFont ? abel : undefined
   const numberOfLines = expanded ? 0 : 2
 
-  const fontToggle = useCallback(() => {
+  const fontToggle = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => { setCustomFont(value => !value) }
     return [gesture]
   }, [])
-  const linesToggle = useCallback(() => {
+  const linesToggle = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => { setExpanded(value => !value) }
     return [gesture]
   }, [])
 
   return (
-    <ScrollView layout={{ flex: 1 }}>
+    <ScrollView layout={{ flex: 1 }} showsVerticalScrollIndicator={false}>
       <ScrollViewContent layout={{ padding: 20 }}>
         <Text fontSize={30} font={abel} layout={{ marginBottom: 16 }}>Typography</Text>
         <Text fontSize={14} color="gray" layout={{ marginTop: 12, marginBottom: 12 }}>Tap the controls to change the font and line limit.</Text>
@@ -63,6 +63,13 @@ export function TypographyScreen() {
         <Text fontSize={22} lineHeight={30} numberOfLines={numberOfLines}>
           {longText}
         </Text>
+        <Text fontSize={14} color="gray" layout={{ marginTop: 20, marginBottom: 12 }}>Text alignment</Text>
+        {(['start', 'center', 'end', 'justify'] as const).map((align) => (
+          <View key={align} layout={{ marginBottom: 8 }}>
+            <Text fontSize={12} color="gray" layout={{ marginBottom: 2 }}>{align}</Text>
+            <Text fontSize={16} textAlign={align}>{longText}</Text>
+          </View>
+        ))}
       </ScrollViewContent>
     </ScrollView>
   )

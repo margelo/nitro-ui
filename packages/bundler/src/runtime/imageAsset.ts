@@ -1,4 +1,4 @@
-import { ImageLoader } from 'react-nitro-renderer/hybrids'
+import { ImageLoader } from 'nitro-ui-renderer/hybrids'
 import assetName from 'nitro:asset-name'
 
 const load = async () => ({ resourceName: assetName })

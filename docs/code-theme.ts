@@ -52,7 +52,7 @@ function theme(name: string, type: 'light' | 'dark', palette: Palette): ThemeReg
   }
 }
 
-export const nitroLight = theme('react-nitro-light', 'light', {
+export const nitroLight = theme('nitro-ui-light', 'light', {
   background: '#faf8f3',
   foreground: '#3b2720',
   keyword: '#d94a00',
@@ -64,7 +64,7 @@ export const nitroLight = theme('react-nitro-light', 'light', {
   comment: '#9a887d',
 })
 
-export const nitroDark = theme('react-nitro-dark', 'dark', {
+export const nitroDark = theme('nitro-ui-dark', 'dark', {
   background: '#22180f',
   foreground: '#f3f0e8',
   keyword: '#ff7a33',

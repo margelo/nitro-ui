@@ -1,0 +1,27 @@
+{
+  "ios": {
+    "version": 2,
+    "migrations": [
+      {
+        "version": 1,
+        "file": "upgrades/1-permanent-ios.md",
+        "summary": "Use a permanent iOS project with linked npm sources and local module registration."
+      },
+      {
+        "version": 2,
+        "file": "upgrades/2-nitro-ui.md",
+        "summary": "Update the iOS host to use the NitroUI SDK."
+      }
+    ]
+  },
+  "android": {
+    "version": 2,
+    "migrations": [
+      {
+        "version": 2,
+        "file": "upgrades/2-nitro-ui.md",
+        "summary": "Update the Android host to use the NitroUI SDK."
+      }
+    ]
+  }
+}

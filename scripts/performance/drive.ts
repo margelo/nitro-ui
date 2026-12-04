@@ -31,7 +31,7 @@ export type InteractionResult = z.infer<typeof reading>
 type Adb = (...command: string[]) => Promise<string>
 
 export async function driveInteraction(adb: Adb, applicationId: string, action: InteractionAction): Promise<InteractionResult> {
-  const receiver = `${applicationId}/com.margelo.reactnitro.example.BenchmarkInteraction`
+  const receiver = `${applicationId}/com.margelo.nitroui.example.BenchmarkInteraction`
   const response = await adb('shell', 'am', 'broadcast', '--receiver-foreground', '-n', receiver, '--es', 'scenario', action)
   const match = /^Broadcast completed: result=(\d+), data="([A-Za-z0-9+/=]+)"$/m.exec(response)
   if (match === null || match[2] === undefined) throw new Error('Android did not return the interaction result')

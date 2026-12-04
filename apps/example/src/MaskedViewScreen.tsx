@@ -1,12 +1,12 @@
-import { useCallback, useState } from 'react'
-import { Image, MaskedView, TapGestureRecognizer, View, useSafeAreaInsets } from 'react-nitro-renderer'
+import { useMemo, useState } from 'react'
+import { Image, MaskedView, TapGestureRecognizer, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 import { Text } from './Text'
 import landscape from './assets/images/landscape.png'
 
 export function MaskedViewScreen() {
   const insets = useSafeAreaInsets()
   const [round, setRound] = useState(true)
-  const toggleMask = useCallback(() => {
+  const toggleMask = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => setRound(value => !value)
     return [gesture]

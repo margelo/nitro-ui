@@ -3,35 +3,39 @@ title: Overview
 description: Build native iOS and Android apps with React, TypeScript, and Nitro.
 ---
 
-A React Nitro screen is a React component. Its elements become UIKit views on iOS and Android views on Android. You can start with two components from the renderer package.
+Key technical aspects of NitroUI:
+
+- NitroUI uses React to describe the UI
+- Renders synchronously on the main thread, which enables things like true native lists
+- Layout engine agnostic; default is Starlight (fastest in our benchmarks)
+- Maps to UIKit and Android views
+- Native code is bridged with [nitro v1](https://nitro.margelo.com/), primary languages are Swift and Kotlin
+- No Continuous Native Generation (CNG), android and iOS folders checked into your git
+
+Example for a screen in NitroUI:
 
 ```tsx title="src/App.tsx"
-import { Text, View } from 'react-nitro-renderer'
+import { Text, View } from "nitro-ui-renderer";
 
 export function App() {
   return (
-    <View layout={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
-      <Text fontSize={28} fontWeight="bold">Field notes</Text>
+    <View layout={{ flex: 1, justifyContent: "center", paddingHorizontal: 24 }}>
+      <Text fontSize={28} fontWeight="bold">
+        Field notes
+      </Text>
       <Text>A notebook for your next walk.</Text>
     </View>
-  )
+  );
 }
 ```
 
 [Create an app](/docs/installation) to run this screen on a simulator or emulator. Then [build your first screen](/docs/first-screen) to add an editable note and see how native input reaches React state.
 
-## How a screen reaches the device
-
-The starter gives you a TypeScript entry point, an Xcode project, and a Gradle project. The entry point registers the root component. React describes the view tree, the layout engine measures and positions the views, and the renderer applies the result to the native controls. Hermes runs the app's JavaScript. Nitro connects it to native objects such as a view, a gesture recognizer, or a module you write.
-
-If you know React Native, you can bring your React knowledge with you. React Nitro has its own runtime, renderer, and packages. Start with `View` and `Text` from `react-nitro-renderer`. When adding a library, check which host components and runtime APIs it imports.
-
 ## Where to go next
 
+- Bring an existing React Native or Expo app to NitroUI. [Migration guide](/docs/migrate-from-react-native)
 - Browse the component references by name. [View](/docs/components/view) · [Navigation components](/docs/navigation/components)
-- Arrange a screen inside the safe area and handle keyboard input. [Layout and safe areas](/docs/layout) · [Text and input](/docs/text-input)
+- Arrange a screen inside the safe area and handle keyboard input. [Safe areas](/docs/safe-areas) · [TextInput](/docs/components/text-input)
 - Display a collection and open a detail screen. [List](/docs/components/list) · [Navigation](/docs/navigation)
 - Call a platform API from Swift or Kotlin. [Native modules](/docs/native-modules)
 - Produce an app you can open with the dev server closed. [Builds and upgrades](/docs/builds)
-
-This guide covers React Nitro `0.0.1-alpha.17`.

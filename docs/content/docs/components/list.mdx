@@ -17,7 +17,7 @@ This notebook has two row types, a heading and a note. Each type selects its ren
 import { useState } from 'react'
 import {
   createListDataSource, List, Text, type ListRenderers,
-} from 'react-nitro-renderer'
+} from 'nitro-ui-renderer'
 
 type Rows = {
   heading: string
@@ -61,7 +61,7 @@ export function Notebook() {
 Make edits on the existing source. In the example above, a bookmark belongs to the note's data. This handler creates a new payload and updates the item at its current position.
 
 ```tsx
-import type { ListDataSource } from 'react-nitro-renderer'
+import type { ListDataSource } from 'nitro-ui-renderer'
 
 function toggleBookmark(notes: ListDataSource<Rows>, index: number) {
   const item = notes.getItem(index)
@@ -83,7 +83,7 @@ Individual insert, update, move, and remove calls request animated changes. Each
 
 ## Skip unnecessary row updates
 
-On `replaceData`, React Nitro matches each retained row by type and key. Without a comparator it treats the supplied content as changed. `isContentEqualByType` lets the native host keep an unchanged binding. Return `true` when all fields that affect the rendered row are equal. In the notebook example, changing a bookmark must invalidate the note even when the title stays the same. A change to an item's width or height also invalidates it.
+On `replaceData`, NitroUI matches each retained row by type and key. Without a comparator it treats the supplied content as changed. `isContentEqualByType` lets the native host keep an unchanged binding. Return `true` when all fields that affect the rendered row are equal. In the notebook example, changing a bookmark must invalidate the note even when the title stays the same. A change to an item's width or height also invalidates it.
 
 Treat item objects and their payloads as immutable. Mutating a shared object first can make the old and new snapshots both see the edited value. For a timestamp, thumbnail, or subtitle used by a row, include it in that type's comparison. Keep comparisons cheap because a full refresh can visit every retained item.
 
@@ -114,8 +114,32 @@ For a horizontal gallery, set `horizontal`, bound the viewport height, and give 
 
 Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to control the corresponding scroll indicator. Both default to visible. `contentPadding` adds space inside the scrolling content. Its `top`, `right`, `bottom`, and `left` edges accept non-negative point values. Include safe-area insets there when the list extends under a device edge.
 
+## Keep scrolling work small
+
+A recycled cell still needs to render the next item. On iOS this binding runs synchronously on the main thread, and several cells can enter the viewport in one frame. Keep the row renderer focused on visible content. For example, reuse a date formatter across rows and defer building a context menu until it opens.
+
+Avoid a separate `MaskedView` for every single-color badge. Use the image’s [`style.tintColor`](/docs/components/image#tint-an-icon) to preserve its alpha and apply the badge color. Repeated masks can add offscreen render passes on iOS, even if the row is quick to bind.
+
 ## Check performance on a device
 
 Profile a release build with representative data, row heights, and images. Try a fast scroll, a single-row edit, and a full refresh separately. If the list jumps to the start, check whether the source or axis changed. If a refresh rebinds unchanged rows, check stable keys and the per-type content comparison. If a bookmark or thumbnail appears on the wrong row after scrolling, inspect the recycled cell's state and image key.
 
 To isolate a scrolling hitch, temporarily render a plain `Text` row with the same data. Compare frame times on the same device, then restore images and the rest of the row in stages. This separates work done when binding and measuring a cell from work done when applying a new data snapshot.
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `dataSource` | `ListDataSource<Types>` | Required. Supplies items and notifies the list about updates. Replacing the source resets scroll position and cell state. |
+| `renderers` | `ListRenderers<Types>` | Required. Map each item type to a function that receives `{ item, index }` and returns the cell content. |
+| `anchorItem` | `{ type, key, alignment? }` | Keep the named row aligned until the user drags. Alignment ranges from 0 (leading edge) to 1 (trailing edge). Defaults to 0. |
+| `horizontal` | `boolean` | Scroll horizontally. Defaults to `false`. Switching axes resets scroll position and cell state. |
+| `estimatedItemSize` | `number` | Positive estimated size along the scroll axis for iOS Flow Layout. Defaults to 44 points on iOS. |
+| `contentPadding` | `Partial<EdgeInsets>` | Set `top`, `right`, `bottom` and `left` padding inside the scrollable area in non-negative points. |
+| `refreshControl` | `RefreshControl` | Enable pull-to-refresh on a vertical list. Supply `onRefresh` and `refreshing`, with optional `tintColor` and `progressViewOffset`. |
+| `showsVerticalScrollIndicator` | `boolean` | Show the vertical scroll indicator. Defaults to `true`. |
+| `showsHorizontalScrollIndicator` | `boolean` | Show the horizontal scroll indicator. Defaults to `true`. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |

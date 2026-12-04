@@ -7,7 +7,7 @@ Open the project from [Installation](/docs/installation). Replace `src/App.tsx` 
 
 ```tsx title="src/App.tsx"
 import { useState } from 'react'
-import { Text, TextInput, View, useSafeAreaInsets } from 'react-nitro-renderer'
+import { Text, TextInput, View, useSafeAreaInsets } from 'nitro-ui-renderer'
 
 export function App() {
   const [note, setNote] = useState('')
@@ -36,7 +36,7 @@ Run the app and type “First frost” in the field. The native input displays e
 The starter already registers the named `App` export in `src/index.tsx`. Keep this entry when replacing the screen.
 
 ```tsx title="src/index.tsx"
-import { registerApp } from 'react-nitro-renderer'
+import { registerApp } from 'nitro-ui-renderer'
 import { App } from './App'
 
 registerApp(App)

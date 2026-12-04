@@ -20,23 +20,12 @@ export const cheetahLinesPlacement = { top: 150, height: 520 }
 /** Where the copy sits over it: between the default top and centred. */
 export const cheetahLinesCopyTop = 130
 /**
- * The line cheetah animated: the strip of the clip the hero shows, full width and grey.
- * AV1 for browsers that play it (about 1 MB), H.264 for the rest (about 1.2 MB),
- * and a 35 KB half-width AVIF of the first frame to show until the clip loads.
- */
-export const cheetahLinesVideo: HeroVideo = {
-  sources: [
-    { src: '/video/cheetah-lines.av1.mp4', type: 'video/mp4; codecs="av01.0.08M.08"' },
-    { src: '/video/cheetah-lines.mp4', type: 'video/mp4' },
-  ],
-  poster: '/video/cheetah-lines-poster.avif',
-}
-
-/**
- * The same clip at half speed: ffmpeg generates a frame between each pair of
- * the original 24 fps, then it plays back at 24 fps for 10 seconds, so the
- * slow motion stays smooth, then sharpens it to firm up the generated frames.
- * AV1 about 1.6 MB, H.264 about 1.7 MB.
+ * The line cheetah animated in slow motion: the strip of the clip the hero
+ * shows, full width and grey. ffmpeg generates a frame between each pair of the
+ * original 24 fps, then it plays back at 24 fps for 10 seconds, so the slow
+ * motion stays smooth, then sharpens it to firm up the generated frames.
+ * AV1 for browsers that play it (about 1.6 MB), H.264 for the rest (about
+ * 1.7 MB), and a 35 KB half-width AVIF of the first frame to show until the clip loads.
  */
 export const cheetahLinesSlowVideo: HeroVideo = {
   sources: [
@@ -70,19 +59,9 @@ export const heroIdeas: {
   video?: HeroVideo
 }[] = [
   {
-    number: '11c',
-    name: 'Line cheetah, video',
-    note: 'Idea 11b with the drawing animated: a five-second loop that autoplays muted and is tinted orange like the still.',
-    art: cheetahLinesLow,
-    heroStyle: 'fade',
-    artPlacement: cheetahLinesPlacement,
-    copyTop: cheetahLinesCopyTop,
-    video: cheetahLinesVideo,
-  },
-  {
     number: '11d',
     name: 'Line cheetah, video, slow motion',
-    note: 'Idea 11c at half speed, with a generated frame between each original one so the slow motion stays smooth, and sharpened. This is the landing page hero.',
+    note: 'Idea 11b with the drawing animated in slow motion and tinted orange like the still, with a generated frame between each original one so it stays smooth. This is the landing page hero.',
     art: cheetahLinesLow,
     heroStyle: 'fade',
     artPlacement: cheetahLinesPlacement,

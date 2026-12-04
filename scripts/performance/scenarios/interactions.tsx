@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { expect, render } from 'react-nitro-harness'
-import { ScrollView, ScrollViewContent, Text, TextInput, View } from 'react-nitro-renderer'
+import { expect, render } from 'nitro-ui-harness'
+import { ScrollView, ScrollViewContent, Text, TextInput, View } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
 
 function EditingScreen(props: { changed: (text: string) => void }) {

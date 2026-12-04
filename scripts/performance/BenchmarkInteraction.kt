@@ -1,4 +1,4 @@
-package com.margelo.reactnitro.example
+package com.margelo.nitroui.example
 
 import android.content.BroadcastReceiver
 import android.content.Context

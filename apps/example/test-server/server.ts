@@ -1,7 +1,7 @@
 // An httpbin-style server for the networking harness tests in __tests__.
 // It implements the endpoints those tests use, ported from the Express test server of
 // react-native-nitro-fetch (MIT, see __tests__/THIRD_PARTY_LICENSES.md).
-// `react-nitro test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
+// `nitro-ui test` starts it through `harness.servers` in app.json and forwards its port to Android devices.
 import { Buffer } from 'node:buffer'
 
 const port = Number(process.env.PORT ?? 9876)
@@ -88,6 +88,57 @@ function textBody(url: URL) {
   return new Response(body, { headers: headers })
 }
 
+// Drip requests by `id`: whether the client went away before the last line.
+const dripAborted = new Map<string, boolean>()
+
+// Sends `count` lines of `size` bytes, `interval` milliseconds apart. `fail` drops the connection after that many lines.
+function drip(request: Request, url: URL, server: Bun.Server<SocketData>) {
+  const count = Number.parseInt(url.searchParams.get('count') ?? '5', 10)
+  const interval = Number.parseInt(url.searchParams.get('interval') ?? '100', 10)
+  const size = Math.max(1, Number.parseInt(url.searchParams.get('size') ?? '16', 10))
+  const fail = url.searchParams.get('fail')
+  const id = url.searchParams.get('id')
+  if (id !== null) dripAborted.set(id, false)
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      for (let index = 0; index < count; index++) {
+        if (index > 0) await Bun.sleep(interval)
+        if (request.signal.aborted) {
+          if (id !== null) dripAborted.set(id, true)
+          return
+        }
+        if (fail !== null && index === Number.parseInt(fail, 10)) {
+          // Goes idle past the connection timeout, so Bun drops the socket without ending the body.
+          server.timeout(request, 1)
+          await Bun.sleep(3000)
+          return
+        }
+        controller.enqueue(Buffer.from(`${String(index).padStart(size - 1, '0')}\n`))
+      }
+      controller.close()
+    },
+  })
+  return new Response(stream, { headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' } })
+}
+
+// Sends `text` as UTF-8, `step` bytes at a time, `interval` milliseconds apart, splitting multi-byte characters.
+function trickle(url: URL) {
+  const bytes = Buffer.from(url.searchParams.get('text') ?? '', 'utf8')
+  const step = Math.max(1, Number.parseInt(url.searchParams.get('step') ?? '1', 10))
+  const interval = Number.parseInt(url.searchParams.get('interval') ?? '20', 10)
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      for (let index = 0; index < bytes.length; index += step) {
+        if (index > 0) await Bun.sleep(interval)
+        controller.enqueue(bytes.subarray(index, index + step))
+      }
+      controller.close()
+    },
+  })
+  // Without nosniff, URLSession holds back the first 512 bytes of text/plain to sniff the content type.
+  return new Response(stream, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' } })
+}
+
 function delayed(request: Request, url: URL, seconds: number) {
   return new Promise<Response>((resolve) => {
     const timer = setTimeout(() => resolve(Response.json(baseInfo(request, url))), seconds * 1000)
@@ -130,7 +181,9 @@ const server = Bun.serve<SocketData>({
       return new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } })
     }
     if (path === '/text') return textBody(url)
-    if (path === '/not-modified') return new Response(null, { status: 304, headers: { 'Content-Length': '1000000' } })
+    if (path === '/drip') return drip(request, url, server)
+    if (path === '/drip/aborted') return Response.json({ aborted: dripAborted.get(url.searchParams.get('id') ?? '') ?? null })
+    if (path === '/trickle') return trickle(url)
     if (first === 'delay') return delayed(request, url, Math.min(60, Math.max(0, Number.parseInt(second ?? '0', 10) || 0)))
     return new Response('Not found', { status: 404 })
   },

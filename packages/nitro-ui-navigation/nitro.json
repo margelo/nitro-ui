@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["navigation"],
+  "apple": {
+    "moduleName": "NitroUINavigation"
+  },
+  "android": {
+    "namespace": ["navigation"],
+    "cxxLibName": "NitroUINavigation"
+  },
+  "ignorePaths": ["**/.build", "**/.swiftpm"]
+}

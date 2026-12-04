@@ -1,7 +1,7 @@
-import { PerformanceAnalytics, ThreadBenchmark } from '@callstack/performance-analytics-react-nitro'
-import { expect, it, render } from 'react-nitro-harness'
-import { MMKV } from 'react-nitro-mmkv'
-import { Text, View } from 'react-nitro-renderer'
+import { PerformanceAnalytics, ThreadBenchmark } from '@callstack/nitro-performance-analytics'
+import { expect, it, render } from 'nitro-ui-harness'
+import { MMKV } from 'nitro-mmkv'
+import { Text, View } from 'nitro-ui-renderer'
 
 const rows = Array.from({ length: 48 }, (_, index) => index)
 const keys = Array.from({ length: 256 }, (_, index) => `item-${index}`)

@@ -1,23 +1,29 @@
 {
-  "title": "React Nitro",
+  "title": "NitroUI",
   "pages": [
     "---Getting started---",
     "index",
     "installation",
     "first-screen",
+    "migrate-from-react-native",
     "---Components---",
     "...components",
     "---User interface---",
     "layout",
-    "text-input",
+    "layout-engine",
+    "safe-areas",
     "gestures",
     "animations",
+    "---Keyboard---",
+    "...keyboard",
     "---Navigation---",
     "...navigation",
     "---App development---",
-    "runtime",
-    "storage",
     "native-modules",
-    "builds"
+    "runtime",
+    "networking",
+    "storage",
+    "builds",
+    "bundler-plugins"
   ]
 }

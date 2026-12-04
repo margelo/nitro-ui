@@ -1,5 +1,5 @@
-import { ThreadBenchmark } from '@callstack/performance-analytics-react-nitro'
-import { it } from 'react-nitro-harness'
+import { ThreadBenchmark } from '@callstack/nitro-performance-analytics'
+import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'

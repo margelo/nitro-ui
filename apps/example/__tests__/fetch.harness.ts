@@ -2,11 +2,11 @@
 // (https://github.com/margelo/react-native-nitro-fetch). MIT License, Copyright (c) 2025 Szymon Kapala.
 // See THIRD_PARTY_LICENSES.md.
 //
-// Left out because react-nitro-networking does not have these features: prefetching, worklets,
-// streaming bodies, XMLHttpRequest, the HTTP cache, redirect and timeout options, request
-// priorities, FormData bodies, and the raw NitroFetch client.
-import { describe, expect, it } from 'react-nitro-harness'
-import { BASE, rejectionOf } from './testServer'
+// Left out because nitro-networking does not have these features: prefetching, worklets,
+// XMLHttpRequest, the HTTP cache, redirect and timeout options, request priorities, FormData
+// bodies, and the raw NitroFetch client. Streaming bodies are covered in streaming.harness.ts.
+import { describe, expect, it } from 'nitro-ui-harness'
+import { BASE, RAW_HEADERS_BASE, rejectionOf } from './testServer'
 
 const blockJsThread = (ms: number) => {
   const until = Date.now() + ms
@@ -241,7 +241,7 @@ describe('Fetch - Response bodies', () => {
   })
 
   it('304 with a Content-Length has an empty body', async () => {
-    const res = await fetch(`${BASE}/not-modified`)
+    const res = await fetch(`${RAW_HEADERS_BASE}/not-modified`)
     expect(res.status).toBe(304)
     expect(res.headers.get('content-length')).toBe('1000000')
     expect((await res.arrayBuffer()).byteLength).toBe(0)

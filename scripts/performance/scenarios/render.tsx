@@ -1,6 +1,6 @@
 import { createRef, type RefObject } from 'react'
-import { expect, render } from 'react-nitro-harness'
-import { Text, View, type ViewDefinitionMap, type ViewRef } from 'react-nitro-renderer'
+import { expect, render } from 'nitro-ui-harness'
+import { Text, View, type ViewDefinitionMap, type ViewRef } from 'nitro-ui-renderer'
 
 export async function prepareMount() {
   const tree = await render(null)

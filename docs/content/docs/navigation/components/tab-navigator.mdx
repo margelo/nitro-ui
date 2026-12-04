@@ -7,11 +7,11 @@ import { TabNavigatorExample } from '@/components/figures/navigation-examples'
 
 <TabNavigatorExample />
 
-Import `createBottomTabNavigator` from `react-nitro-navigation`. Create the navigator once at module scope and render its `Navigator` under a `NavigationContainer`.
+Import `createBottomTabNavigator` from `nitro-ui-navigation`. Create the navigator once at module scope and render its `Navigator` under a `NavigationContainer`.
 
 ```tsx
-import { createBottomTabNavigator } from 'react-nitro-navigation'
-import { Text } from 'react-nitro-renderer'
+import { createBottomTabNavigator } from 'nitro-ui-navigation'
+import { Text } from 'nitro-ui-renderer'
 
 const Tab = createBottomTabNavigator<{ Notes: undefined; Settings: undefined }>()
 
@@ -34,3 +34,17 @@ export function AppTabs() {
 ```
 
 Each registered screen gets a tab. Its contents mount when the user first opens it by default. A tab can itself render a stack so its detail screens have their own back navigation. [Tab.Screen](/docs/navigation/components/tab-screen)
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | Required. Declare screens and groups here. Fragments can wrap either. |
+| `initialRouteName` | Route name | Select the first route to open. Defaults to the first declared route. |
+| `backBehavior` | `BackBehavior` | Select how Back moves between tabs. Choose `firstRoute` (default), `initialRoute`, `order`, `history`, `fullHistory`, or `none`. |
+| `screenOptions` | `TabNavigationOptions` or callback | Set defaults for all screens. A callback receives the route, navigation and theme. [Tab screen options](/docs/navigation/components/tab-screen#screen-options) |
+| `screenListeners` | Listeners or callback | Subscribe to screen events, such as `focus`, `blur`, `state`, and `beforeRemove`. |
+| `layout` | Render callback | Wrap the navigator’s children with access to its state, navigation and screen descriptors. |
+| `screenLayout` | Render callback | Wrap the content of each screen. |
+| `UNSTABLE_router` | Router callback | Return overrides for the underlying router. |
+| `UNSTABLE_routeNamesChangeBehavior` | `'firstMatch'` or `'lastUnhandled'` | Choose how to resolve navigation state when the set of available route names changes. Defaults to `firstMatch`. |

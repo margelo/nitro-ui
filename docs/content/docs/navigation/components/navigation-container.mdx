@@ -7,11 +7,11 @@ import { NavigationContainerExample } from '@/components/figures/navigation-exam
 
 <NavigationContainerExample />
 
-Import `NavigationContainer` from `react-nitro-navigation` and wrap the app's outermost navigator. Nested navigators belong inside screens of that tree so their routes participate in the same navigation state.
+Import `NavigationContainer` from `nitro-ui-navigation` and wrap the app's outermost navigator. Nested navigators belong inside screens of that tree so their routes participate in the same navigation state.
 
 ```tsx
-import { createStackNavigator, NavigationContainer } from 'react-nitro-navigation'
-import { Text } from 'react-nitro-renderer'
+import { createStackNavigator, NavigationContainer } from 'nitro-ui-navigation'
+import { Text } from 'nitro-ui-renderer'
 
 const Stack = createStackNavigator<{ Notes: undefined }>()
 
@@ -31,3 +31,16 @@ export function App() {
 ```
 
 To open a second screen with the native back action, follow the [navigation walkthrough](/docs/navigation).
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `ReactNode` | Required. The root navigator and any providers wrapping it. |
+| `initialState` | `InitialState` | Restore the navigation tree from saved state. |
+| `onReady` | `() => void` | Run once the navigation tree is ready. |
+| `onStateChange` | `(state) => void` | Observe the latest navigation state after changes. |
+| `onUnhandledAction` | `(action) => void` | Handle an action that no navigator accepted. |
+| `theme` | `ReactNavigation.Theme` | Provide the theme available to navigation descendants and option callbacks. |
+| `navigationInChildEnabled` | `boolean` | Allow mounted child navigators to handle navigation by screen name. Deprecated in React Navigation. Defaults to `false`. |
+| `ref` | Navigation container ref | Read the root navigation state or dispatch actions imperatively. |

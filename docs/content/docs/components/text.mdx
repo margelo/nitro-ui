@@ -7,14 +7,44 @@ import { TextExample } from '@/components/figures/renderer-examples'
 
 <TextExample />
 
-Pass the label as a string child. Set typography directly on `Text`. The label measures its text within the width available to it.
+Pass a string child to display a native label. Format counts and dates as strings before rendering them. For an editable field, use [TextInput](/docs/components/text-input).
+
+## Format a label
+
+Set typography directly on `Text`. This title wraps to a second line before truncating.
 
 ```tsx
-import { Text } from 'react-nitro-renderer'
+import { Text } from 'nitro-ui-renderer'
 
 export function NoteTitle({ title }: { title: string }) {
-  return <Text fontSize={20} fontWeight="semibold" numberOfLines={1}>{title}</Text>
+  return (
+    <Text fontSize={20} fontWeight="semibold" numberOfLines={2} ellipsizeMode="tail">
+      {title}
+    </Text>
+  )
 }
 ```
 
-Use `color` for the text color and `style.background` for the fill behind it. `numberOfLines` limits wrapping and `ellipsizeMode` controls how to display text that exceeds the limit. To display a number, convert it to a string first. [Text and input](/docs/text-input)
+Text wraps to the available width. `numberOfLines` sets a line limit, and `ellipsizeMode="tail"` adds an ellipsis when the title exceeds it. `lineHeight` controls the distance between lines. To use a bundled typeface, import a `.ttf` or `.otf` file and pass it to `font`. Each file selects a specific face and weight. Rebuild the native app after adding or replacing the file.
+
+Use `color` for the text color and `style.background` for the fill behind it.
+
+## Props
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `children` | `string` or `string[]` | Label content. An array of strings is joined in order. |
+| `text` | `string` | Set the label content directly as an alternative to string children. |
+| `font` | `FontAsset` | A bundled `.ttf` or `.otf` import. The file selects the face and weight. |
+| `fontSize` | `number` | Text size in points on iOS and scaled pixels on Android. Defaults to 17. |
+| `fontWeight` | `FontWeight` | System face weight. Choose `regular` (default), `medium`, `semibold`, or `bold`. |
+| `color` | `ColorValue` | Text color. Defaults to opaque black. |
+| `textAlign` | `TextAlignment` | Use `start`, `center`, `end`, or `justify` within the label. |
+| `lineHeight` | `number` | Positive line spacing in the same units as `fontSize`. Defaults to the font’s metrics. |
+| `numberOfLines` | `number` | Maximum line count. The default of 0 allows unlimited lines. |
+| `ellipsizeMode` | `'tail'` or `'clip'` | Add a trailing ellipsis (default) or clip text at the line limit. |
+| `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
+| `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
+| `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
+| `isUserInteractionEnabled` | `boolean` | Set to `false` to disable touch interaction on the view. |
+| `ref` | React ref | Access the native label instance. |

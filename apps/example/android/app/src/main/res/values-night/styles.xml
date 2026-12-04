@@ -1,5 +1,5 @@
 <resources>
-  <style name="ReactNitroExampleTheme" parent="Theme.Material3.DayNight.NoActionBar">
+  <style name="NitroUIExampleTheme" parent="Theme.Material3.DayNight.NoActionBar">
     <item name="android:windowLightStatusBar">false</item>
     <item name="android:windowLightNavigationBar">false</item>
   </style>

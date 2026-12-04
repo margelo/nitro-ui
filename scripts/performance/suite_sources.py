@@ -2,7 +2,7 @@
 from hashlib import sha256
 from pathlib import Path
 
-INTERACTION_RECEIVER = Path("android/app/src/release/java/com/margelo/reactnitro/example/BenchmarkInteraction.kt")
+INTERACTION_RECEIVER = Path("android/app/src/release/java/com/margelo/nitroui/example/BenchmarkInteraction.kt")
 
 
 def suite_digest(workload):

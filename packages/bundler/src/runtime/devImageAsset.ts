@@ -1,5 +1,5 @@
-import { DevBundles } from 'react-nitro-dev'
-import { ImageFactory, ImageLoader } from 'react-nitro-renderer/hybrids'
+import { DevBundles } from 'nitro-ui-dev'
+import { ImageFactory, ImageLoader } from 'nitro-ui-renderer/hybrids'
 import assetName from 'nitro:asset-name'
 
 const load = async () => {

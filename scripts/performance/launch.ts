@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { driveInteraction } from './drive'
 
 const argsSchema = z.tuple([
-  z.string(), z.enum(['com.margelo.reactnitro.example.baseline', 'com.margelo.reactnitro.example.candidate']),
+  z.string(), z.enum(['com.margelo.nitroui.example.baseline', 'com.margelo.nitroui.example.candidate']),
   z.string(), z.coerce.number().int().positive().optional(), z.enum(['timing', 'counters', 'suite']).optional(),
 ])
 const [serial, applicationId, output, readPasses = 128, mode = 'timing'] = argsSchema.parse(process.argv.slice(2))
@@ -59,7 +59,7 @@ async function adb(...command: string[]) {
 }
 
 async function snapshotAtOrAfter(timestamp: number) {
-  const receiver = `${applicationId}/com.margelo.reactnitro.example.BenchmarkSnapshot`
+  const receiver = `${applicationId}/com.margelo.nitroui.example.BenchmarkSnapshot`
   const deadline = performance.now() + 15_000
   while (performance.now() < deadline) {
     const response = await adb('shell', 'am', 'broadcast', '--receiver-foreground', '-n', receiver)
@@ -102,10 +102,10 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   const window = { startedAt: timings.startedAt, endedAt: timings.endedAt, sdkStartedAt: before.cpu.timestamp, sdkEndedAt: after.cpu.timestamp }
   const readings = { metrics: metrics, window: window, sdk: after.sdk }
   if (mmkv === undefined || render === undefined) {
-    if (mode !== 'timing') throw new Error('The selected fixture did not return PerfKit thread counters')
+    if (mode !== 'timing') throw new Error('The selected fixture did not return PerformanceAnalytics thread counters')
     return readings
   }
-  if (mmkv.name !== 'mmkv' || render.name !== 'render') throw new Error('Unexpected PerfKit window names')
+  if (mmkv.name !== 'mmkv' || render.name !== 'render') throw new Error('Unexpected PerformanceAnalytics window names')
   return {
     ...readings,
     counters: { mmkv: mmkv, render: render },
@@ -226,7 +226,7 @@ const devicePort = 'tcp:9875'
 const deadline = setTimeout(() => completion.resolve(new Error('Release benchmark timed out')), 120_000)
 try {
   await adb('reverse', devicePort, `tcp:${receiver.port}`)
-  const component = `${applicationId}/com.margelo.reactnitro.example.MainActivity`
+  const component = `${applicationId}/com.margelo.nitroui.example.MainActivity`
   await adb('shell', 'am', 'start', '-W', '-S', '-n', component)
   const report = await completion.promise
   if (report instanceof Error) throw report

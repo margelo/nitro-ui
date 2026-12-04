@@ -1,12 +1,12 @@
-import 'react-nitro-runtime'
+import 'nitro-ui-runtime'
 import { useEffect } from 'react'
-import { Application, renderRoot, ViewController, Window } from 'react-nitro-renderer'
-import { finishCollection, resetCollection } from '../../../../packages/react-nitro-harness/src/collect'
-import { execute, serializeError } from '../../../../packages/react-nitro-harness/src/execute'
-import { restoreAllMocks } from '../../../../packages/react-nitro-harness/src/mock'
-import type { TestResultMessage } from '../../../../packages/react-nitro-harness/src/protocol'
-import { cleanup, HarnessRoot } from '../../../../packages/react-nitro-harness/src/render'
-import { captureUncaughtErrors, takeUncaughtErrors } from '../../../../packages/react-nitro-harness/src/uncaught'
+import { Application, renderRoot, ViewController, Window } from 'nitro-ui-renderer'
+import { finishCollection, resetCollection } from '../../../../packages/nitro-ui-harness/src/collect'
+import { execute, serializeError } from '../../../../packages/nitro-ui-harness/src/execute'
+import { restoreAllMocks } from '../../../../packages/nitro-ui-harness/src/mock'
+import type { TestResultMessage } from '../../../../packages/nitro-ui-harness/src/protocol'
+import { cleanup, HarnessRoot } from '../../../../packages/nitro-ui-harness/src/render'
+import { captureUncaughtErrors, takeUncaughtErrors } from '../../../../packages/nitro-ui-harness/src/uncaught'
 import { registerSuite } from './scenarios/suite'
 import { fixtureSha256, suiteSha256 } from './provenance'
 import { post, registerWorkloads, resultHost } from './workloads'
@@ -19,7 +19,7 @@ async function run() {
 
   try {
     if (__DEV__) throw new Error('The benchmark requires a production bundle')
-    const framework: unknown = Reflect.get(globalThis, '__reactNitroFramework')
+    const framework: unknown = Reflect.get(globalThis, '__nitroUIFramework')
     if (typeof framework !== 'object' || framework === null || !('id' in framework) || typeof framework.id !== 'string') {
       throw new Error('The benchmark requires the compiled Static Hermes framework')
     }

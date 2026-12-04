@@ -1,4 +1,4 @@
-import * as core from 'react-nitro-core'
-import * as renderer from 'react-nitro-renderer'
+import * as core from 'nitro-ui-core'
+import * as renderer from 'nitro-ui-renderer'
 
 export { core, renderer }

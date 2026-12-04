@@ -1,5 +1,5 @@
-import { addConsoleWarningAndErrorListener } from 'react-nitro-runtime/internal'
-import { DevErrors } from 'react-nitro-dev'
+import { addConsoleWarningAndErrorListener } from 'nitro-ui-runtime/internal'
+import { DevErrors } from 'nitro-ui-dev'
 
 /** Shows console warnings and errors in the app. */
 export function installErrors(serverURL: string) {
