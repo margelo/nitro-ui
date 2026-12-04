@@ -37,6 +37,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& JHybridListViewSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("scrollEnabled", &JHybridListViewSpec::getScrollEnabled, &JHybridListViewSpec::setScrollEnabled);
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridListViewSpec::getShowsVerticalScrollIndicator, &JHybridListViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
@@ -86,6 +87,15 @@ namespace margelo::nitro::renderer {
   }
 
   // Properties
+  jboolean JHybridListViewSpec::getScrollEnabled() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getScrollEnabled");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridListViewSpec::setScrollEnabled(jboolean scrollEnabled) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* scrollEnabled */)>("setScrollEnabled");
+    __method(_javaPart, CxxPart::getClass(), scrollEnabled);
+  }
   jboolean JHybridListViewSpec::getShowsVerticalScrollIndicator() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getShowsVerticalScrollIndicator");
     auto __result = __method(_javaPart, CxxPart::getClass());

@@ -20,6 +20,11 @@ final class HybridListView: HybridListViewSpec {
     self?.applyPendingUpdates()
   }
 
+  var scrollEnabled: Bool {
+    get { view.collectionView.isScrollEnabled }
+    set { view.collectionView.isScrollEnabled = newValue }
+  }
+
   var showsVerticalScrollIndicator: Bool {
     get { view.collectionView.showsVerticalScrollIndicator }
     set { view.collectionView.showsVerticalScrollIndicator = newValue }

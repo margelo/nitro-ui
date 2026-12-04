@@ -28,6 +28,9 @@ export declare class ListView extends View {
   /** Sets the scrolling axis before the first snapshot is applied. */
   setHorizontal(horizontal: boolean): void
 
+  /** Whether users can scroll by dragging. Programmatic positioning remains available. */
+  scrollEnabled: boolean
+
   /** Configures the vertical pull gesture and its native indicator. */
   setRefreshControl(onRefresh: () => void, refreshing: boolean, offset: number, tint: number | undefined): void
   clearRefreshControl(): void

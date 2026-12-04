@@ -18,6 +18,14 @@ namespace margelo::nitro::renderer {
 
   // Properties
 
+  bool HybridListViewSpecSwift::getScrollEnabled() {
+    return _swiftPart.getScrollEnabled();
+  }
+
+  void HybridListViewSpecSwift::setScrollEnabled(bool scrollEnabled) {
+    return _swiftPart.setScrollEnabled(scrollEnabled);
+  }
+
   bool HybridListViewSpecSwift::getShowsVerticalScrollIndicator() {
     return _swiftPart.getShowsVerticalScrollIndicator();
   }
@@ -112,6 +120,7 @@ namespace margelo::nitro::renderer {
 
   const std::shared_ptr<const HybridClass>& HybridListViewSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("scrollEnabled", &HybridListViewSpecSwift::getScrollEnabled, &HybridListViewSpecSwift::setScrollEnabled);
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridListViewSpecSwift::getShowsVerticalScrollIndicator, &HybridListViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridListViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridListViewSpecSwift::setShowsHorizontalScrollIndicator);
       clazz.registerHybridMethod("setHorizontal", &HybridListViewSpecSwift::setHorizontal);

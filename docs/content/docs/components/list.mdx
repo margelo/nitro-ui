@@ -134,6 +134,7 @@ To isolate a scrolling hitch, temporarily render a plain `Text` row with the sam
 | `renderers` | `ListRenderers<Types>` | Required. Map each item type to a function that receives `{ item, index }` and returns the cell content. |
 | `anchorItem` | `{ type, key, alignment? }` | Keep the named row aligned until the user drags. Alignment ranges from 0 (leading edge) to 1 (trailing edge). Defaults to 0. |
 | `horizontal` | `boolean` | Scroll horizontally. Defaults to `false`. Switching axes resets scroll position and cell state. |
+| `scrollEnabled` | `boolean` | Allow the user to drag the list. Defaults to `true`. Cells and programmatic positioning stay active when scrolling is disabled. |
 | `estimatedItemSize` | `number` | Positive estimated size along the scroll axis for iOS Flow Layout. Defaults to 44 points on iOS. |
 | `contentPadding` | `Partial<EdgeInsets>` | Set `top`, `right`, `bottom` and `left` padding inside the scrollable area in non-negative points. |
 | `refreshControl` | `RefreshControl` | Enable pull-to-refresh on a vertical list. Supply `onRefresh` and `refreshing`, with optional `tintColor` and `progressViewOffset`. |
