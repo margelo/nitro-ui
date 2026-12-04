@@ -31,6 +31,7 @@ import { Platform } from 'nitro-ui-core';
 import { PlatformScreen } from './PlatformScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
+import { BlurScreen } from './BlurScreen';
 import homeIcon from './assets/icons/home.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
 import textIcon from './assets/icons/text.svg';
@@ -45,6 +46,7 @@ type Routes = {
   Colors: undefined
   Appearance: undefined
   Shadows: undefined
+  Blur: undefined
   MaskedView: undefined
   Platform: undefined
   Modal: undefined
@@ -167,6 +169,7 @@ function HomeScreen() {
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
           {Application.supportsShadows && <Item text="Shadows" onTap={() => navigation.push('Shadows')} />}
+          <Item text="Blur" onTap={() => navigation.push('Blur')} />
           <Item text="Colors" onTap={() => navigation.push('Colors')} />
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
@@ -220,6 +223,7 @@ function ExamplesTab() {
           <Stack.Screen name="TextInput" component={TextInputScreen} options={{ title: 'Text Input' }} />
           <Stack.Screen name="LinearGradient" component={LinearGradientScreen} options={{ title: 'Linear gradients' }} />
           <Stack.Screen name="Shadows" component={ShadowsScreen} />
+          <Stack.Screen name="Blur" component={BlurScreen} />
           <Stack.Screen name="Colors" component={ColorsScreen} options={{ headerTintColor: '#e5484d' }} />
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />

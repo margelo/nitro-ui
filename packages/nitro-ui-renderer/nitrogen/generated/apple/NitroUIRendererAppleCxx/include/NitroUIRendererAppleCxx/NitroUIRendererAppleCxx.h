@@ -120,6 +120,16 @@ namespace NitroUIRenderer { class HybridListViewSpec_cxx; }
 namespace NitroUIRenderer { class ListItemDescriptor; }
 // Forward declaration of `HybridMaskedViewSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridMaskedViewSpec_cxx; }
+// Forward declaration of `HybridNativeBlurTargetViewSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridNativeBlurTargetViewSpec_cxx; }
+// Forward declaration of `HybridNativeBlurViewSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridNativeBlurViewSpec_cxx; }
+// Forward declaration of `BlurMaterial` to properly resolve imports.
+namespace NitroUIRenderer { class BlurMaterial; }
+// Forward declaration of `BlurAxis` to properly resolve imports.
+namespace NitroUIRenderer { class BlurAxis; }
+// Forward declaration of `BlurRadii` to properly resolve imports.
+namespace NitroUIRenderer { class BlurRadii; }
 // Forward declaration of `HybridScreenSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScreenSpec_cxx; }
 // Forward declaration of `Size` to properly resolve imports.
@@ -184,6 +194,10 @@ namespace margelo::nitro::renderer { class HybridLabelSpecSwift; }
 namespace margelo::nitro::renderer { class HybridListViewSpecSwift; }
 // Forward declaration of `HybridMaskedViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridMaskedViewSpecSwift; }
+// Forward declaration of `HybridNativeBlurTargetViewSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridNativeBlurTargetViewSpecSwift; }
+// Forward declaration of `HybridNativeBlurViewSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridNativeBlurViewSpecSwift; }
 // Forward declaration of `HybridScreenSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScreenSpecSwift; }
 // Forward declaration of `HybridScrollViewSpecSwift` to properly resolve imports.
@@ -451,6 +465,22 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_MaskedView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridMaskedViewSpec_& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridNativeBlurTargetViewSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridNativeBlurTargetViewSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeBlurTargetView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurTargetViewSpec_& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridNativeBlurViewSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridNativeBlurViewSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_(const std::shared_ptr<HybridObject>& value);
+  std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_NativeBlurView_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridNativeBlurViewSpec_& value);
   using std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridScreenSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridScreenSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridScreenSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridScreenSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridScreenSpec_& value) {

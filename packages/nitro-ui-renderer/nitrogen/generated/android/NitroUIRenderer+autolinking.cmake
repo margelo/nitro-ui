@@ -14,6 +14,9 @@ target_include_directories(NitroUIRenderer PRIVATE
 target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroUIRendererOnLoad.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAnimationCurve.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBlurAxis.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBlurMaterial.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBlurRadii.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBoxShadowOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__variant_std__shared_ptr_HybridImageSpec___ArrayBuffer__ImageResource__.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_bool_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.cpp"
@@ -60,6 +63,8 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridListViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridLongPressGestureRecognizerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridMaskedViewSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNativeBlurTargetViewSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridNativeBlurViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridPanGestureRecognizerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridScreenSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridScrollViewContentSpec.cpp"

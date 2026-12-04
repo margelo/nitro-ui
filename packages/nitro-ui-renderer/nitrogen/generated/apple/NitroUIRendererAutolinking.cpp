@@ -25,6 +25,8 @@
 #include <NitroUIRenderer/private/HybridLabelSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridListViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridMaskedViewSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridNativeBlurTargetViewSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridNativeBlurViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScreenSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
@@ -56,6 +58,8 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.Label", HybridLabelSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ListView", HybridListViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.MaskedView", HybridMaskedViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.NativeBlurTargetView", HybridNativeBlurTargetViewSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.NativeBlurView", HybridNativeBlurViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Screen", HybridScreenSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", HybridScrollViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", HybridScrollViewContentSpecSwift::Class::get());
