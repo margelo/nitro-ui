@@ -39,6 +39,9 @@ final class HybridLabel: HybridLabelSpec {
       }
 
       return NLSize(width: measuredWidth, height: measuredHeight)
+    }, baseline: { width, height in
+      let size = CGSize(width: CGFloat(width), height: CGFloat(height))
+      return Float(label.firstBaseline(in: size))
     })
     try super.init()
   }

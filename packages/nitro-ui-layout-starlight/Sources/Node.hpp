@@ -21,6 +21,8 @@ struct NLNode final : sl::LayoutObject {
   bool scrolls = false;
   NLMeasureCallback measure = nullptr;
   void* measureContext = nullptr;
+  NLBaselineCallback baseline = nullptr;
+  void* baselineContext = nullptr;
   NLFrameCallback applyFrame = nullptr;
   void* frameContext = nullptr;
   sl::Constraints previousConstraints;

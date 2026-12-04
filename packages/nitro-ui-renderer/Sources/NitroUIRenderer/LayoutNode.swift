@@ -3,6 +3,8 @@ internal import UIKit
 
 public struct LayoutNode: ~Copyable {
   typealias MeasureFunction = (Float, NLConstraintMode, Float, NLConstraintMode) -> NLSize
+  /// The distance from the top of a content box of this width and height to the first text baseline.
+  typealias BaselineFunction = (Float, Float) -> Float
 
   public let ref: NLNodeRef
   private let measureContext: MeasureContext?
@@ -12,9 +14,9 @@ public struct LayoutNode: ~Copyable {
     measureContext = nil
   }
 
-  init(measure: @escaping MeasureFunction) {
+  init(measure: @escaping MeasureFunction, baseline: BaselineFunction? = nil) {
     ref = NLCreate(1)
-    let context = MeasureContext(measure: measure)
+    let context = MeasureContext(measure: measure, baseline: baseline)
     measureContext = context
     let unmanaged = Unmanaged.passUnretained(context)
     let pointer = unmanaged.toOpaque()
@@ -23,6 +25,13 @@ public struct LayoutNode: ~Copyable {
       let unmanaged = Unmanaged<MeasureContext>.fromOpaque(pointer)
       let context = unmanaged.takeUnretainedValue()
       return context.measure(width, widthMode, height, heightMode)
+    }
+    guard baseline != nil else { return }
+    NLSetBaselineCallback(ref, pointer) { pointer, width, height in
+      guard let pointer else { fatalError("Missing layout measurement context") }
+      let unmanaged = Unmanaged<MeasureContext>.fromOpaque(pointer)
+      let context = unmanaged.takeUnretainedValue()
+      return context.baseline?(width, height) ?? 0
     }
   }
 
@@ -64,9 +73,11 @@ public struct LayoutNode: ~Copyable {
 
   private final class MeasureContext {
     let measure: MeasureFunction
+    let baseline: BaselineFunction?
 
-    init(measure: @escaping MeasureFunction) {
+    init(measure: @escaping MeasureFunction, baseline: BaselineFunction?) {
       self.measure = measure
+      self.baseline = baseline
     }
   }
 }

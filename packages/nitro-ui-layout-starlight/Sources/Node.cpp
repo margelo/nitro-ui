@@ -38,11 +38,13 @@ FloatSize measureView(void* context, const sl::Constraints& constraints, bool) {
   const auto heightMode = static_cast<NLConstraintMode>(vertical.Mode());
   const float width = widthMode == NLMeasureUndefined ? NAN : horizontal.Size();
   const float height = heightMode == NLMeasureUndefined ? NAN : vertical.Size();
-  if (widthMode == NLMeasureExactly && heightMode == NLMeasureExactly) {
-    return {width, height};
+  NLSize size{width, height};
+  if (widthMode != NLMeasureExactly || heightMode != NLMeasureExactly) {
+    size = node->measure(node->measureContext, width, widthMode, height, heightMode);
   }
-  const NLSize size = node->measure(node->measureContext, width, widthMode, height, heightMode);
-  return {size.width, size.height};
+  // Starlight reads the baseline from the measured size, relative to the content box.
+  const float baseline = node->baseline ? node->baseline(node->baselineContext, size.width, size.height) : 0.f;
+  return {size.width, size.height, baseline};
 }
 
 void apply(NLNode& node, const NLNode& root) {
@@ -98,6 +100,12 @@ void NLSetMeasureCallback(NLNodeRef node, void* context, NLMeasureCallback callb
   node->measureContext = context;
   node->measure = callback;
   node->SetSLMeasureFunc(callback ? measureView : nullptr);
+  node->MarkDirty();
+}
+
+void NLSetBaselineCallback(NLNodeRef node, void* context, NLBaselineCallback callback) {
+  node->baselineContext = context;
+  node->baseline = callback;
   node->MarkDirty();
 }
 

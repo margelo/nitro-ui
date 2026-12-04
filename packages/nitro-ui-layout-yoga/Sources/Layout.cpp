@@ -19,6 +19,8 @@ struct NLNode final {
   yoga::Node yoga{&config};
   NLMeasureCallback measure = nullptr;
   void* measureContext = nullptr;
+  NLBaselineCallback baseline = nullptr;
+  void* baselineContext = nullptr;
   NLFrameCallback applyFrame = nullptr;
   void* frameContext = nullptr;
   NLInsets appliedInsets{};
@@ -59,6 +61,17 @@ YGSize measureView(YGNodeConstRef node, float width, YGMeasureMode widthMode, fl
   const auto vertical = static_cast<NLConstraintMode>(heightMode);
   const auto size = view->measure(view->measureContext, width, horizontal, height, vertical);
   return {size.width, size.height};
+}
+
+// Yoga passes the node's border box and expects a distance from its top edge.
+float baselineView(YGNodeConstRef node, float width, float height) {
+  auto* view = static_cast<NLNode*>(YGNodeGetContext(node));
+  const float top = YGNodeLayoutGetPadding(node, YGEdgeTop) + YGNodeLayoutGetBorder(node, YGEdgeTop);
+  const float bottom = YGNodeLayoutGetPadding(node, YGEdgeBottom) + YGNodeLayoutGetBorder(node, YGEdgeBottom);
+  const float left = YGNodeLayoutGetPadding(node, YGEdgeLeft) + YGNodeLayoutGetBorder(node, YGEdgeLeft);
+  const float right = YGNodeLayoutGetPadding(node, YGEdgeRight) + YGNodeLayoutGetBorder(node, YGEdgeRight);
+  const float baseline = view->baseline(view->baselineContext, width - left - right, height - top - bottom);
+  return baseline > 0.f ? top + baseline : height;
 }
 
 void apply(NLNode& node, const NLNode& root) {
@@ -115,6 +128,13 @@ void NLSetMeasureCallback(NLNodeRef node, void* context, NLMeasureCallback callb
   node->measureContext = context;
   node->measure = callback;
   node->yoga.setMeasureFunc(callback ? measureView : nullptr);
+  node->yoga.markDirtyAndPropagate();
+}
+
+void NLSetBaselineCallback(NLNodeRef node, void* context, NLBaselineCallback callback) {
+  node->baselineContext = context;
+  node->baseline = callback;
+  node->yoga.setBaselineFunc(callback ? baselineView : nullptr);
   node->yoga.markDirtyAndPropagate();
 }
 

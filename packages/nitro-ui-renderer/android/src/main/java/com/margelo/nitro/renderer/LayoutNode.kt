@@ -12,6 +12,12 @@ class LayoutNode internal constructor(scale: Float, private val measure: Measure
   fun interface Measure {
     /** Width and height as two float bit patterns packed into one long. */
     fun measure(width: Float, widthMode: Int, height: Float, heightMode: Int): Long
+
+    /**
+     * The distance in points from the top of a content box of this size to the first text baseline.
+     * Zero means there is none, so baseline alignment uses the bottom edge.
+     */
+    fun baseline(width: Float, height: Float): Float = 0f
   }
 
   fun markDirty() = markDirtyNative()

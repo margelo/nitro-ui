@@ -27,6 +27,7 @@ private:
   void setLayoutConstraintsNative(float width, float height);
   void readInsetsNative(facebook::jni::alias_ref<facebook::jni::JArrayFloat> values);
   static NLSize measure(void* context, float width, NLConstraintMode widthMode, float height, NLConstraintMode heightMode);
+  static float baseline(void* context, float width, float height);
   static void applyFrame(void* context, float x, float y, float width, float height);
   facebook::jni::weak_ref<Measure> _measure;
   facebook::jni::weak_ref<ViewState> _owner;

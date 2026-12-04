@@ -43,6 +43,9 @@ typedef struct NLInsets {
   float top, right, bottom, left;
 } NLInsets;
 typedef NLSize (*NLMeasureCallback)(void* context, float width, NLConstraintMode widthMode, float height, NLConstraintMode heightMode);
+// Returns the distance from the top of a measured node's content box to its first text baseline, for that content size.
+// Zero means the node has no baseline, so its bottom edge is used.
+typedef float (*NLBaselineCallback)(void* context, float width, float height);
 typedef void (*NLFrameCallback)(void* context, float x, float y, float width, float height);
 
 // Bind these calls to the selected provider inside the Android runtime library.
@@ -55,6 +58,8 @@ NLNodeRef NLCreate(float pixelsPerPoint);
 void NLDestroy(NLNodeRef node);
 void NLSetScale(NLNodeRef node, float pixelsPerPoint);
 void NLSetMeasureCallback(NLNodeRef node, void* context, NLMeasureCallback callback);
+// For a node with a measure callback. Baseline alignment uses the node's bottom edge without it.
+void NLSetBaselineCallback(NLNodeRef node, void* context, NLBaselineCallback callback);
 void NLSetFrameCallback(NLNodeRef node, void* context, NLFrameCallback callback);
 void NLMarkDirty(NLNodeRef node);
 bool NLIsDirty(NLNodeRef node);
