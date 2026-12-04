@@ -32,7 +32,6 @@ jobs:
   compare:
     permissions:
       contents: read
-      packages: read
     if: github.event_name == 'workflow_dispatch' || (vars.ENABLE_ANDROID_PERFORMANCE == 'true' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: [self-hosted, linux, X64, hetzner-cx23]
     timeout-minutes: 240
@@ -83,9 +82,6 @@ jobs:
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
       - name: Build the Release benchmark APK from each revision
-        env:
-          PERF_MAVEN_USER: ${{ github.actor }}
-          PERF_MAVEN_TOKEN: ${{ github.token }}
         run: |
           (cd experiment && bun install --frozen-lockfile --ignore-scripts)
           for arm in baseline candidate; do

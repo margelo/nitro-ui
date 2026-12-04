@@ -9,23 +9,6 @@ import shutil
 
 SDK_VERSION = "0.2.1"
 
-MAVEN_REPOSITORY = """
-dependencyResolutionManagement.repositories {
-  exclusiveContent {
-    forRepository {
-      maven {
-        url = uri("https://maven.pkg.github.com/callstackincubator/performance-analytics")
-        credentials {
-          username = providers.environmentVariable("PERF_MAVEN_USER").get()
-          password = providers.environmentVariable("PERF_MAVEN_TOKEN").get()
-        }
-      }
-    }
-    filter { includeGroup("com.callstack") }
-  }
-}
-"""
-
 APP_ID = """
 android.defaultConfig {
   val arm = rootProject.file("../.nitro/performance/arm").readText().trim()
@@ -59,7 +42,6 @@ package = app / "package.json"
 manifest = json.loads(package.read_text())
 manifest["dependencies"]["@callstack/performance-analytics-react-nitro"] = SDK_VERSION
 package.write_text(json.dumps(manifest, indent=2) + "\n")
-append_once(app / "android/settings.gradle.kts", MAVEN_REPOSITORY)
 append_once(app / "android/app/build.gradle.kts", APP_ID.replace("SDK_VERSION", SDK_VERSION))
 stage = app / ".nitro/performance"
 stage.mkdir(parents=True, exist_ok=True)
