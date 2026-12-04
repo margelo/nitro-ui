@@ -30,6 +30,31 @@ jobs:
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run typecheck
 
+  benchmarks:
+    name: Typecheck benchmarks (${{ matrix.platform }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [android, ios]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Stage Android benchmarks
+        if: matrix.platform == 'android'
+        run: python3 scripts/performance/prepare.py . candidate
+      - name: Stage iOS benchmarks
+        if: matrix.platform == 'ios'
+        run: python3 scripts/performance/ios/harness/stage.py .
+      - run: bun install --ignore-scripts
+      - run: bun run prepare-native
+      - run: bun run typecheck
+        working-directory: apps/example
+
   docs:
     name: Typecheck docs
     runs-on: ubuntu-24.04
