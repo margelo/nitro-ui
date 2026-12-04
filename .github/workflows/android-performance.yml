@@ -89,7 +89,7 @@ jobs:
             (cd "$arm" && bun install && cd apps/example && bun run android --release --build-only --abi arm64-v8a)
             metadata="$arm/apps/example/.nitro/android/apks/release.json"
             id=$(jq -er .applicationId "$metadata")
-            test "$id" = "com.margelo.reactnitro.example.$arm"
+            test "$id" = "com.margelo.nitroui.example.$arm"
             apk=$(jq -er '.elements | select(length == 1) | .[0].outputFile' "$metadata")
             debuggable=$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest debuggable "$apk")
             test "$debuggable" = false
@@ -99,7 +99,7 @@ jobs:
       - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
         with:
           api-key: ${{ secrets.ADC_API_KEY }}
-          name: React Nitro performance ${{ github.run_id }}-${{ github.run_attempt }}
+          name: Nitro UI performance ${{ github.run_id }}-${{ github.run_attempt }}
           form-factor: phone
           api-level: '35'
           width: '720'

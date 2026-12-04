@@ -99,7 +99,7 @@ On the phone, the positive control's entire MMKV interval cleared the +5% regres
 
 ## ADC hardware counters in the Release app
 
-The original PoC used benchmark-only native bindings for the calibration below. The current harness obtains the same per-thread metrics from PerfKit 0.2.1. On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
+The original PoC used benchmark-only native bindings for the calibration below. The current harness obtains the same per-thread metrics from PerformanceAnalytics 0.2.1. On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
 
 | MMKV metric | Identical code | Candidate doing 10.15625% more reads |
 |---|---:|---:|
