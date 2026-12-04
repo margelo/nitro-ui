@@ -118,6 +118,60 @@ export function StackGroupExample() {
   )
 }
 
+export function SplitNavigatorExample() {
+  const [width, setWidth] = useState<'Narrow' | 'Wide'>('Narrow')
+  const [note, setNote] = useState<string>()
+  const wide = width === 'Wide'
+  const code = `<Split.Navigator>
+  <Split.Screen name="Notes"
+    component={Notes} />
+  <Split.Screen name="Note"
+    component={Note} />
+</Split.Navigator>`
+  const detail = note ?? 'Select a note'
+  return (
+    <ComponentExample
+      name="Split.Navigator"
+      title={wide || note === undefined ? 'Notes' : note}
+      caption="Open a note, then change the width. A wide window keeps the notes beside it. A narrow one shows one screen at a time."
+      code={code}
+      highlight={`name="${note === undefined ? 'Notes' : 'Note'}"`}
+    >
+      <Choices label="Window width" options={['Narrow', 'Wide']} value={width} onChange={setWidth} />
+      <div className={styles.card}>
+        <small>{wide ? 'Sidebar and detail' : 'One stack'}</small>
+        <strong>{wide ? `Notes | ${detail}` : note === undefined ? 'Notes' : `Notes → ${note}`}</strong>
+      </div>
+      {note === undefined
+        ? <Action onClick={() => setNote('River walk')}>Open River walk</Action>
+        : <Action onClick={() => setNote(undefined)}>{wide ? 'Close the note' : 'Back'}</Action>}
+    </ComponentExample>
+  )
+}
+
+export function SplitScreenExample() {
+  const [detail, setDetail] = useState<readonly string[]>([])
+  const code = `navigation.showDetail('Note', {
+  title: 'River walk',
+})
+navigation.push('Info')`
+  const last = detail[detail.length - 1]
+  return (
+    <ComponentExample
+      name="Split.Screen"
+      title={last ?? 'Notes'}
+      caption="Open a note, push its info, then open the other note. Showing a detail closes what was open beside the sidebar."
+      code={code}
+      highlight={last === 'Info' ? 'push' : 'showDetail'}
+    >
+      <div className={styles.card}><small>Beside the sidebar</small><strong>{detail.length === 0 ? 'Nothing open' : detail.join(' → ')}</strong></div>
+      <Action onClick={() => setDetail(['River walk'])}>Show River walk</Action>
+      <Action onClick={() => setDetail(['Old mill'])}>Show Old mill</Action>
+      {detail.length === 1 && <Action onClick={() => setDetail([...detail, 'Info'])}>Push its info</Action>}
+    </ComponentExample>
+  )
+}
+
 interface TabBarProps<T extends string> {
   names: readonly T[]
   active: T

@@ -12,7 +12,7 @@ dependencyResolutionManagement {
   repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
   repositories { google(); mavenCentral() }
 }
-rootProject.name = "ReactNitroExample"
+rootProject.name = "NitroUIExample"
 
 val nitro = java.util.Properties()
 val paths = file("../.nitro/android/paths.properties")
@@ -24,5 +24,5 @@ val runtimeDirectory = file(runtimePath)
 project(":runtime").projectDir = runtimeDirectory
 val configDirectory = nitro.getProperty("configDirectory")
 gradle.beforeProject {
-  extensions.extraProperties.set("reactNitroConfigDirectory", configDirectory)
+  extensions.extraProperties.set("nitroUIConfigDirectory", configDirectory)
 }

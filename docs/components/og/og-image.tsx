@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { bars, wordmark } from '@/components/site/logo'
+import { bars, logoHeight, logoViewBox, logoWidth, wordmark } from '@/components/site/logo'
 
 // Social preview images in the landing page's style, drawn with next/og at
 // build time: the logo, a serif title and its description on cream at the
@@ -63,7 +63,7 @@ function Mark() {
   const height = 52
   return (
     // Pulled left a little: the thin speed lines read as starting further in than the text below.
-    <svg width={(height * 1226) / 264} height={height} viewBox="0 0 1226 264" style={{ marginLeft: -6 }}>
+    <svg width={(height * logoWidth) / logoHeight} height={height} viewBox={logoViewBox} style={{ marginLeft: -6 }}>
       <path d={wordmark} fill={brown} />
       {bars.map(([x, y, width]) => (
         <rect key={`${x}:${y}`} x={x} y={y} width={width} height="12.7527" rx="6.37636" fill={orange} />

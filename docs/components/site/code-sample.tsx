@@ -31,7 +31,7 @@ export const fieldNotesLines: ReactNode[] = [
     <K>import</K> <P>{'{'}</P> useState <P>{'}'}</P> <K>from</K> <S>{"'react'"}</S>
   </>,
   <>
-    <K>import</K> <P>{'{'}</P> Text<P>,</P> TextInput<P>,</P> View <P>{'}'}</P> <K>from</K> <S>{"'react-nitro-renderer'"}</S>
+    <K>import</K> <P>{'{'}</P> Text<P>,</P> TextInput<P>,</P> View <P>{'}'}</P> <K>from</K> <S>{"'nitro-ui-renderer'"}</S>
   </>,
   '',
   <>

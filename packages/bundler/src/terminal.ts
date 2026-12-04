@@ -21,7 +21,7 @@ export function startTerminal(
  / /  /  __/ /_/ / /__/ /_   / / / / / /_/ /  / /_/ /
 /_/   \\___/\\__,_/\\___/\\__/  /_/ /_/_/\\__/_/   \\____/
 
-  › React Nitro waiting on ${devServerURL}
+  › NitroUI waiting on ${devServerURL}
 
   i        Build and open iOS
   shift+i  Open iOS without building

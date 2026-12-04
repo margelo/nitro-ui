@@ -4,7 +4,7 @@ import { siteDescription, siteName, socialMetadata } from '@/components/site/sit
 import { SiteShell } from '@/components/site/site-shell'
 import { HomeStructuredData } from '@/components/site/structured-data'
 
-const title = `${siteName}: native iOS and Android apps with React`
+const title = `${siteName} | Build native apps with React and TypeScript`
 
 export const metadata: Metadata = {
   title: { absolute: title },

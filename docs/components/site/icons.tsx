@@ -1,50 +1,46 @@
-import { IconArrowRight, IconCheck, IconClone } from 'nucleo-micro-bold'
-import { IconBracketsCurlyFillDuo18, IconCodeFillDuo18, IconSparkle2FillDuo18 } from 'nucleo-ui-fill-duo-18'
+import type { ReactNode } from 'react'
 
-// Nucleo Micro Bold icons in their outline style. CSS sets each icon's size. The set has
-// no outline sun, no moon and no brand logos, so those are drawn here on its 20px grid.
+// Icons copied from Nucleo (https://nucleoapp.com) so installing the docs needs no license key.
+// Copy new ones from the Nucleo app instead of adding the npm packages back.
 
-export function CopyIcon() {
-  return <IconClone aria-hidden />
-}
-
-export function CheckIcon() {
-  return <IconCheck aria-hidden />
-}
-
-export function SunIcon() {
+/** A Nucleo Micro Bold icon on its 20px grid, in its outline style. CSS sets the size. */
+function MicroIcon({ children }: { children: ReactNode }) {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden>
-      <circle cx="10" cy="10" r="3.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        d="M10 1.75v1.5M10 16.75v1.5M1.75 10h1.5M16.75 10h1.5M4.17 4.17l1.06 1.06M14.77 14.77l1.06 1.06M4.17 15.83l1.06-1.06M14.77 5.23l1.06-1.06"
-      />
+    <svg xmlns="http://www.w3.org/2000/svg" width="20px" height="20px" viewBox="0 0 20 20" aria-hidden>
+      <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2">
+        {children}
+      </g>
     </svg>
   )
 }
 
-export function MoonIcon() {
+export function CopyIcon() {
   return (
-    <svg viewBox="0 0 20 20" aria-hidden>
-      <path
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-        d="M16.5 12.2A6.75 6.75 0 0 1 7.8 3.5a6.75 6.75 0 1 0 8.7 8.7Z"
-      />
-    </svg>
+    <MicroIcon>
+      <path d="m13,7h2c1.105,0,2,.895,2,2v6c0,1.105-.895,2-2,2h-6c-1.105,0-2-.895-2-2v-2" />
+      <rect x="3" y="3" width="10" height="10" rx="2" ry="2" />
+    </MicroIcon>
+  )
+}
+
+export function CheckIcon() {
+  return (
+    <MicroIcon>
+      <polyline points="4 11 8 15 16 5" />
+    </MicroIcon>
   )
 }
 
 export function ArrowIcon() {
-  return <IconArrowRight aria-hidden />
+  return (
+    <MicroIcon>
+      <line x1="3" y1="10" x2="17" y2="10" />
+      <polyline points="12 15 17 10 12 5" />
+    </MicroIcon>
+  )
 }
 
+// Nucleo has no brand logos, so this one is drawn here.
 export function GitHubIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden>
@@ -56,15 +52,33 @@ export function GitHubIcon() {
   )
 }
 
-/** The Why cells' icons from Nucleo UI's 18px two-tone fill set, shown at 16px: braces for TypeScript, JSX tags for React and sparkles for skills. */
-export function ReasonIcon({ name }: { name: 'typescript' | 'react' | 'skills' }) {
-  // Inline, so the size wins over the cell's 24px icon rule.
-  const size = { width: 16, height: 16 }
-  if (name === 'typescript') {
-    return <IconBracketsCurlyFillDuo18 aria-hidden style={size} />
-  }
-  if (name === 'react') {
-    return <IconCodeFillDuo18 aria-hidden style={size} />
-  }
-  return <IconSparkle2FillDuo18 aria-hidden style={size} />
+// Nucleo UI 18px two-tone fill paths: the first is solid, the second is drawn at 40% opacity.
+const reasonPaths = {
+  // Braces for TypeScript.
+  typescript: [
+    'M5.25 3.5C4.55921 3.5 4 4.05921 4 4.75V7.375C4 8.00347 3.75561 8.5751 3.35673 9C3.75561 9.4249 4 9.99653 4 10.625V13.25C4 13.9408 4.55921 14.5 5.25 14.5H6.25C6.66421 14.5 7 14.8358 7 15.25C7 15.6642 6.66421 16 6.25 16H5.25C3.73079 16 2.5 14.7692 2.5 13.25V10.625C2.5 10.1422 2.10779 9.75 1.625 9.75C1.21079 9.75 0.875 9.41421 0.875 9C0.875 8.58579 1.21079 8.25 1.625 8.25C2.10779 8.25 2.5 7.85779 2.5 7.375V4.75C2.5 3.23079 3.73079 2 5.25 2H6.25C6.66421 2 7 2.33579 7 2.75C7 3.16421 6.66421 3.5 6.25 3.5H5.25Z',
+    'M11 2.75C11 2.33579 11.3358 2 11.75 2H12.75C14.2692 2 15.5 3.23079 15.5 4.75V7.375C15.5 7.85779 15.8922 8.25 16.375 8.25C16.7892 8.25 17.125 8.58579 17.125 9C17.125 9.41421 16.7892 9.75 16.375 9.75C15.8922 9.75 15.5 10.1422 15.5 10.625V13.25C15.5 14.7692 14.2692 16 12.75 16H11.75C11.3358 16 11 15.6642 11 15.25C11 14.8358 11.3358 14.5 11.75 14.5H12.75C13.4408 14.5 14 13.9408 14 13.25V10.625C14 9.99653 14.2444 9.4249 14.6433 9C14.2444 8.5751 14 8.00347 14 7.375V4.75C14 4.05921 13.4408 3.5 12.75 3.5H11.75C11.3358 3.5 11 3.16421 11 2.75Z',
+  ],
+  // JSX tags for React.
+  react: [
+    'M7.03033 3.71967C7.32322 4.01256 7.32322 4.48744 7.03033 4.78033L2.81066 9L7.03033 13.2197C7.32322 13.5126 7.32322 13.9874 7.03033 14.2803C6.73744 14.5732 6.26256 14.5732 5.96967 14.2803L1.21967 9.53033C0.926777 9.23744 0.926777 8.76256 1.21967 8.46967L5.96967 3.71967C6.26256 3.42678 6.73744 3.42678 7.03033 3.71967Z',
+    'M10.9697 3.71967C11.2626 3.42678 11.7374 3.42678 12.0303 3.71967L16.7803 8.46967C17.0732 8.76256 17.0732 9.23744 16.7803 9.53033L12.0303 14.2803C11.7374 14.5732 11.2626 14.5732 10.9697 14.2803C10.6768 13.9874 10.6768 13.5126 10.9697 13.2197L15.1893 9L10.9697 4.78033C10.6768 4.48744 10.6768 4.01256 10.9697 3.71967Z',
+  ],
+  // Sparkles for skills.
+  skills: [
+    'M4.75 9.5C5.09415 9.5 5.39414 9.73422 5.47761 10.0681L5.96847 12.0315L7.9319 12.5224C8.26578 12.6059 8.5 12.9058 8.5 13.25C8.5 13.5942 8.26578 13.8941 7.9319 13.9776L5.96847 14.4685L5.47761 16.4319C5.39414 16.7658 5.09415 17 4.75 17C4.40585 17 4.10586 16.7658 4.02239 16.4319L3.53153 14.4685L1.5681 13.9776C1.23422 13.8941 1 13.5942 1 13.25C1 12.9058 1.23422 12.6059 1.5681 12.5224L3.53153 12.0315L4.02239 10.0681C4.10586 9.73422 4.40585 9.5 4.75 9.5Z',
+    'M11.25 1C11.5577 1 11.8343 1.188 11.9474 1.47418L13.245 4.75506L16.5258 6.05256C16.812 6.16574 17 6.44225 17 6.75C17 7.05775 16.812 7.33426 16.5258 7.44744L13.245 8.74494L11.9474 12.0258C11.8343 12.312 11.5577 12.5 11.25 12.5C10.9423 12.5 10.6657 12.312 10.5526 12.0258L9.25505 8.74494L5.97418 7.44744C5.688 7.33426 5.5 7.05775 5.5 6.75C5.5 6.44225 5.688 6.16574 5.97418 6.05256L9.25505 4.75506L10.5526 1.47418C10.6657 1.188 10.9423 1 11.25 1Z',
+  ],
+} as const
+
+/** The Why cells' icons from Nucleo UI's 18px two-tone fill set, shown at 16px. */
+export function ReasonIcon({ name }: { name: keyof typeof reasonPaths }) {
+  const [solid, faded] = reasonPaths[name]
+  return (
+    // Inline size, so it wins over the cell's 24px icon rule.
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18" aria-hidden style={{ width: 16, height: 16 }}>
+      <path fillRule="evenodd" clipRule="evenodd" d={solid} fill="currentColor" />
+      <path fillRule="evenodd" clipRule="evenodd" d={faded} fill="currentColor" fillOpacity="0.4" />
+    </svg>
+  )
 }

@@ -2,10 +2,10 @@ import { execFileSync } from 'node:child_process'
 import { writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { z } from 'zod'
-import { run } from '../packages/react-nitro-cli/src/run'
+import { run } from '../packages/nitro-ui-cli/src/run'
 
 const root = resolve(import.meta.dir, '..')
-const repository = 'margelo/react-nitro'
+const repository = 'margelo/nitro-ui'
 const url = `https://github.com/${repository}`
 const sections = ['Breaking changes', 'Features', 'Fixes', 'Performance', 'Documentation', 'Other changes'] as const
 type Section = typeof sections[number]
@@ -28,8 +28,9 @@ function areaTitle(scope: string | undefined): string {
 
 export async function releaseNotes(version: string) {
   const tag = `v${version}`
+  const prerelease = version.includes('-')
   const commit = git('rev-parse', 'HEAD')
-  const previous = git('describe', '--tags', '--first-parent', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*-alpha.[0-9]*', '--exclude', tag, commit)
+  const previous = git('describe', '--tags', '--first-parent', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*', '--exclude', tag, commit)
   const history = git('log', '--no-merges', '--format=%H%x00%s%x00%b%x1e', `${previous}..${commit}`)
   const grouped = new Map<Section, Map<string, string[]>>()
   for (const record of history.split('\x1e')) {
@@ -39,8 +40,7 @@ export async function releaseNotes(version: string) {
     const header = /^(\w+)(?:\(([^)]+)\))?(!)?: (.+)$/.exec(subject)
     if (header === null) continue
     const [, type, scope, breaking, description] = header
-    if (type === undefined || description === undefined) continue
-    if (type === 'chore' && scope === 'release' && /^prepare \d+\.\d+\.\d+-alpha\.\d+(?: \(#\d+\))?$/.test(description)) continue
+    if (type === undefined || type === 'chore' || description === undefined) continue
     const footer = /^BREAKING[ -]CHANGE: ([\s\S]*?)(?=^(?:[\w-]+|BREAKING CHANGE)(?:: | #)|(?![\s\S]))/m.exec(body)
     const detail = footer?.[1]?.trim()
     const section = breaking !== undefined || footer !== null ? 'Breaking changes' : types.get(type) ?? 'Other changes'
@@ -80,7 +80,7 @@ export async function releaseNotes(version: string) {
   if (parts.length > 0) parts.push('')
   parts.push(`[Full changelog](${url}/compare/${previous}...${tag})`)
   const notes = parts.join('\n')
-  return { tag: tag, commit: commit, notes: notes }
+  return { tag: tag, commit: commit, notes: notes, prerelease: prerelease }
 }
 
 export async function checkReleaseSource(): Promise<void> {
@@ -95,28 +95,29 @@ const releaseResponse = z.object({
   data: z.object({ repository: z.object({ release: z.object({ isDraft: z.boolean(), isPrerelease: z.boolean() }).nullable() }) }),
 })
 
-export function checkGitHubRelease(tag: string, commit: string): boolean {
+export function checkGitHubRelease(tag: string, commit: string, prerelease: boolean): boolean {
   const localTag = git('tag', '--list', tag)
   if (localTag !== '') {
     const taggedCommit = git('rev-parse', `refs/tags/${tag}^{commit}`)
     if (taggedCommit !== commit) throw new Error(`${tag} already points to ${taggedCommit}. Check out that commit to resume.`)
   }
-  const query = 'query($tag: String!) { repository(owner: "margelo", name: "react-nitro") { release(tagName: $tag) { isDraft isPrerelease } } }'
+  const query = 'query($tag: String!) { repository(owner: "margelo", name: "nitro-ui") { release(tagName: $tag) { isDraft isPrerelease } } }'
   const output = execFileSync('gh', ['api', 'graphql', '-f', `query=${query}`, '-f', `tag=${tag}`], { cwd: root, encoding: 'utf8' })
   const json: unknown = JSON.parse(output)
   const result = releaseResponse.parse(json)
   const release = result.data.repository.release
   if (release === null) return false
-  if (localTag === '' || release.isDraft || release.isPrerelease === false) throw new Error(`Check the existing GitHub release for ${tag} before publishing.`)
+  if (localTag === '' || release.isDraft || release.isPrerelease !== prerelease) throw new Error(`Check the existing GitHub release for ${tag} before publishing.`)
   return true
 }
 
-export async function publishGitHubRelease(tag: string, commit: string, notes: string, outputDirectory: string): Promise<void> {
+export async function publishGitHubRelease(tag: string, commit: string, notes: string, prerelease: boolean, outputDirectory: string): Promise<void> {
   const localTag = git('tag', '--list', tag)
   const tagRef = `refs/tags/${tag}`
   const source = localTag === tag ? tagRef : commit
   await run(['git', 'push', 'origin', `${source}:${tagRef}`], root)
   const path = join(outputDirectory, `${tag}.md`)
   await writeFile(path, notes)
-  await run(['gh', 'release', 'create', tag, '--repo', repository, '--verify-tag', '--prerelease', '--title', tag, '--notes-file', path], root)
+  const releaseFlag = prerelease ? '--prerelease' : '--latest'
+  await run(['gh', 'release', 'create', tag, '--repo', repository, '--verify-tag', releaseFlag, '--title', tag, '--notes-file', path], root)
 }

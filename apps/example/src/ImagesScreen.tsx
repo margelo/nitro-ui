@@ -1,9 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useState, type PropsWithChildren } from 'react'
-import { SharedElement, useNavigation, type StackNavigationProp } from 'react-nitro-navigation'
-import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'react-nitro-renderer'
-import type { ImageLoader } from 'react-nitro-renderer/hybrids'
+import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { SharedElement, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
+import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'nitro-ui-renderer'
+import type { ImageLoader } from 'nitro-ui-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
+import homeIcon from './assets/icons/home.svg'
 import landscape from './assets/images/landscape.png'
 import landscapeJpg from './assets/images/landscape.jpg'
 import portraitJpeg from './assets/images/portrait.jpeg'
@@ -71,7 +72,8 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
   imageId?: BundledImageId
   onTap?: () => void
 }) {
-  const makeGesture = useCallback(() => {
+  const gestures = useMemo(() => {
+    if (onTap === undefined) return undefined
     const gesture = new TapGestureRecognizer()
     gesture.onTap = onTap
     return [gesture]
@@ -89,7 +91,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <View
       layout={{ flexDirection: 'row', alignItems: 'center', padding: 12, marginBottom: 12 }}
       style={{ background: 'rgba(120, 120, 128, 0.08)', cornerRadius: 8 }}
-      gestureRecognizers={onTap ? makeGesture : undefined}
+      gestureRecognizers={gestures}
     >
       {imageId ? <SharedElement id={imageId}>{thumbnail}</SharedElement> : thumbnail}
       <View layout={{ flex: 1, marginLeft: 12 }}>
@@ -141,7 +143,7 @@ export function ImagesScreen() {
   const insets = useSafeAreaInsets()
   const images = useContext(BundledImagesContext)
   const [showPreviews, setShowPreviews] = useState(true)
-  const togglePreviews = useCallback(() => {
+  const togglePreviews = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
       setShowPreviews(visible => !visible)
@@ -180,6 +182,12 @@ export function ImagesScreen() {
               <Text>{toggleLabel}</Text>
             </View>
             <SharedImagePreviews visible={showPreviews} />
+          </View>
+
+          <Text layout={{ marginBottom: 12 }}>Tint</Text>
+          <View layout={{ flexDirection: 'row', marginBottom: 24 }}>
+            <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48, marginRight: 12 }} style={{ tintColor: '#ff3b30' }} />
+            <Image image={homeIcon} resizeMode="contain" layout={{ width: 48, height: 48 }} style={{ tintColor: '#007aff' }} />
           </View>
 
           <Text layout={{ marginBottom: 12 }}>Remote image</Text>

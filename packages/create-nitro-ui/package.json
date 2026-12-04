@@ -1,0 +1,33 @@
+{
+  "name": "create-nitro-ui",
+  "version": "0.3.0",
+  "dependencies": {
+    "nitro-ui-cli": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "@types/react": "19.3.0",
+    "nitro-ui-core": "workspace:*",
+    "nitro-ui-glass": "workspace:*",
+    "nitro-ui-navigation": "workspace:*",
+    "nitro-ui-renderer": "workspace:*",
+    "react": "19.3.0"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p template"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "description": "Create a NitroUI application.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "create-nitro-ui": "./src/bin.js"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  }
+}

@@ -1,5 +1,5 @@
-import { Platform } from 'react-nitro-core'
-import { View } from 'react-nitro-renderer'
+import { Platform } from 'nitro-ui-core'
+import { View } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 export function PlatformScreen() {

@@ -1,0 +1,123 @@
+{
+  "version": 2,
+  "classes": {
+    "AnimationFrameScheduler": {
+      "android": {
+        "implementation": {
+          "className": "HybridAnimationFrameScheduler"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridAnimationFrameScheduler"
+        },
+        "language": "swift"
+      }
+    },
+    "Linking": {
+      "android": {
+        "implementation": {
+          "className": "HybridLinking"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridLinking"
+        },
+        "language": "swift"
+      }
+    },
+    "Logger": {
+      "android": {
+        "implementation": {
+          "className": "HybridLogger",
+          "include": "<NitroUICore/HybridLogger.hpp>"
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridLogger"
+        },
+        "language": "swift"
+      }
+    },
+    "NativeURL": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeURL",
+          "include": "<NitroUICore/HybridNativeURL.hpp>"
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeURL",
+          "include": "<NitroUICore/HybridNativeURL.hpp>"
+        },
+        "language": "c++"
+      }
+    },
+    "NativeURLSearchParams": {
+      "android": {
+        "implementation": {
+          "className": "HybridNativeURLSearchParams",
+          "include": "<NitroUICore/HybridNativeURLSearchParams.hpp>"
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeURLSearchParams",
+          "include": "<NitroUICore/HybridNativeURLSearchParams.hpp>"
+        },
+        "language": "c++"
+      }
+    },
+    "Performance": {
+      "android": {
+        "implementation": {
+          "className": "HybridPerformance",
+          "include": "<NitroUICore/HybridPerformance.hpp>"
+        },
+        "language": "c++"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPerformance"
+        },
+        "language": "swift"
+      }
+    },
+    "Platform": {
+      "android": {
+        "implementation": {
+          "className": "HybridPlatform"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPlatform"
+        },
+        "language": "swift"
+      }
+    },
+    "Timers": {
+      "android": {
+        "implementation": {
+          "className": "HybridTimers"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridTimers"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

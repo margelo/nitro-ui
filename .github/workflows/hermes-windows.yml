@@ -1,0 +1,70 @@
+name: Windows Hermes compilers
+
+on:
+  push:
+    branches: [main]
+    paths: &compiler-inputs
+      - packages/nitro-hermes/hermes
+      - packages/nitro-hermes/scripts/build-shermes.ts
+      - packages/nitro-hermes/compilers/*/package.json
+      - scripts/hermesCompilers.ts
+      - .github/workflows/hermes-windows.yml
+  pull_request:
+    paths: *compiler-inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hermes-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compilers:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 90
+    # npm trusted publishing stages the package with this job's OIDC token.
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Configure Git
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.longpaths true
+      - uses: actions/checkout@v7
+        with:
+          submodules: false
+          persist-credentials: false
+      - run: git submodule update --init --depth 1 packages/nitro-hermes/hermes
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install npm with staging support
+        run: |
+          npm install --prefix "$RUNNER_TEMP/npm-stage" --ignore-scripts --no-audit --no-fund npm@11.21.3
+          echo "$RUNNER_TEMP/npm-stage/node_modules/.bin" >> "$GITHUB_PATH"
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Test compiler package
+        if: github.event_name == 'pull_request'
+        run: |
+          output=$(mktemp -d "$(cygpath -u "$RUNNER_TEMP")/hermes.XXXXXX")
+          bun scripts/hermesCompilers.ts --pack "$output"
+          npm stage publish "$output"/*.tgz --dry-run --tag latest --access public --ignore-scripts
+          tar -xzf "$output"/*.tgz -C "$output"
+          echo 'print(42)' > "$output/test.js"
+          "$output/package/bin/hermesc.exe" -emit-binary -out "$output/test.hbc" "$output/test.js"
+          "$output/package/bin/shermes.exe" -emit-c -o "$output/test.c" "$output/test.js"
+          test -s "$output/test.hbc" && test -s "$output/test.c"
+      - name: Stage new Windows compiler version for approval
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: bun scripts/hermesCompilers.ts --stage

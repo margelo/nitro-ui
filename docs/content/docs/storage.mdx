@@ -3,18 +3,18 @@ title: Local storage
 description: Keep settings and small values across app launches with MMKV.
 ---
 
-React state holds a draft while its screen is mounted. To reopen the same draft on the next launch, save it in an app-owned store. `react-nitro-mmkv` exposes synchronous MMKV storage on iOS and 64-bit Android. The store is unencrypted.
+React state holds a draft while its screen is mounted. To reopen the same draft on the next launch, save it in an app-owned store. `nitro-mmkv` exposes synchronous MMKV storage on iOS and 64-bit Android. The store is unencrypted.
 
 ## Link the module
 
-Install `react-nitro-mmkv` as a direct app dependency matching your renderer version. The starter runs `react-nitro prepare` during installation to discover the module. Rebuild the native app after installation.
+Install `nitro-mmkv` as a direct app dependency matching your renderer version. The starter runs `nitro-ui prepare` during installation to discover the module. Rebuild the native app after installation.
 
-On iOS, the starter registers linked app modules at startup. On Android, `NitroActivity` initializes MMKV before it runs JavaScript. If your app hosts the Android runtime outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` before evaluating JavaScript.
+On iOS, the starter registers linked app modules at startup. On Android, `NitroActivity` initializes MMKV before it runs JavaScript. If your app hosts the Android runtime outside `NitroActivity`, call `StorageModule.initialize(applicationContext)` before evaluating JavaScript. [Android Activity initializer](/docs/native-modules#initialize-an-android-sdk-when-the-activity-starts)
 
 ## Save and reopen a draft
 
 ```ts
-import { MMKV } from 'react-nitro-mmkv'
+import { MMKV } from 'nitro-mmkv'
 
 const drafts = new MMKV({ id: 'drafts' })
 

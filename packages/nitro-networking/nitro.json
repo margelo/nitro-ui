@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": [
+    "networking"
+  ],
+  "apple": {
+    "moduleName": "NitroUINetworking"
+  },
+  "android": {
+    "namespace": [
+      "networking"
+    ],
+    "cxxLibName": "NitroUINetworking"
+  },
+  "ignorePaths": [
+    "**/.build",
+    "**/.swiftpm"
+  ]
+}

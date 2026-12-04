@@ -6,6 +6,8 @@ import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
+import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
+import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
@@ -20,14 +22,22 @@ type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Upd
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { 'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' } },
+  options: {
+    'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' },
+  },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
-if (entry === undefined || iosProject === undefined || iosScheme === undefined) {
-  throw new Error('Start the dev server with react-nitro start.')
+const reactCompilerSetting = values['react-compiler']
+const root = values.root
+const pluginsSetting = values.plugins
+if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
+  throw new Error('Start the dev server with nitro-ui start.')
 }
+const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
+const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSetting) }
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
@@ -51,7 +61,7 @@ function broadcast(bundle: BundleState, update: Update) {
 const clientRuntime: Plugin = {
   name: 'client-runtime',
   resolveId(source) {
-    return source === 'react-nitro-runtime' ? '\0client-runtime' : null
+    return source === 'nitro-ui-runtime' ? '\0client-runtime' : null
   },
   load(id) {
     return id === '\0client-runtime' ? '' : null
@@ -61,9 +71,14 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    plugins: [clientRuntime, inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), refreshPlugin],
+    // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
+    plugins: [
+      clientRuntime, appPlugins(plugins, platform, 'development'),
+      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
+    ],
     platform: 'neutral',
     resolve: {
+      conditionNames: ['nitro-ui'],
       mainFields: ['module', 'main'],
     },
     onLog(level, log, handler) {
@@ -245,7 +260,7 @@ const server = serve<Client>({
 })
 
 const advertisement = process.platform === 'darwin'
-  ? Bun.spawn(['dns-sd', '-R', basename(project), '_reactnitro._tcp', 'local.', String(devServerPort)], {
+  ? Bun.spawn(['dns-sd', '-R', basename(project), '_nitroui._tcp', 'local.', String(devServerPort)], {
     stdout: 'ignore', stderr: 'ignore',
   })
   : undefined

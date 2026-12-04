@@ -12,7 +12,7 @@ declare global {
 }
 
 test('re-runs an accepted module, disposes its old instance, and calls its handler', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'react-nitro-hmr-'))
+  const directory = await mkdtemp(join(tmpdir(), 'nitro-ui-hmr-'))
   const entry = join(directory, 'entry.ts')
   const dependency = join(directory, 'dependency.ts')
   const moduleSource = (value: string) => `

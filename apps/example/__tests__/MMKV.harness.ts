@@ -2,12 +2,12 @@
 // (https://github.com/mrousavy/react-native-mmkv). MIT License, Copyright (c) 2024 Marc Rousavy.
 // See THIRD_PARTY_LICENSES.md.
 //
-// react-nitro-mmkv opens stores with `new MMKV(configuration)` where upstream calls `createMMKV(configuration)`.
-// Left out because react-nitro-mmkv does not have these features: encryption, read-only,
+// nitro-mmkv opens stores with `new MMKV(configuration)` where upstream calls `createMMKV(configuration)`.
+// Left out because nitro-mmkv does not have these features: encryption, read-only,
 // multi-process and compare-before-set modes, recovery strategies, checkContentChanged,
 // importAllFrom, value change listeners, and deleting or checking for instances.
-import { afterEach, beforeEach, describe, expect, it } from 'react-nitro-harness'
-import { MMKV } from 'react-nitro-mmkv'
+import { afterEach, beforeEach, describe, expect, it } from 'nitro-ui-harness'
+import { MMKV } from 'nitro-mmkv'
 
 function defined<T>(value: T | undefined): T {
   if (value === undefined) throw new Error('Expected a value, but received undefined.')
