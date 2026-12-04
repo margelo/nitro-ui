@@ -27,6 +27,13 @@ class HybridScrollPanGestureRecognizer internal constructor(private val scrollVi
     }
 
   private val slop = ViewConfiguration.get(scrollView.context).scaledTouchSlop
+  private val touch = GestureLocation()
+
+  override fun location(inView: HybridViewSpec) = touch.locate(inView)
+
+  internal fun updateLocation(event: MotionEvent) {
+    if (isEnabled) touch.update(scrollView, event)
+  }
 
   /** Called when the scroll view receives `ACTION_DOWN`, before its content does. */
   internal fun touchStarted(event: MotionEvent) {

@@ -29,6 +29,7 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
     }
 
   private val handler = createMainHandler()
+  private val touch = GestureLocation()
   private var x = 0f
   private var y = 0f
   private var taps = 0
@@ -41,12 +42,15 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
   // Like UIKit, a tap that needs more taps fails when the next one does not start in time.
   private val failAfterTimeout = Runnable { if (state == GestureRecognizerState.POSSIBLE) fail() }
 
+  override fun location(inView: HybridViewSpec) = touch.locate(inView)
+
   override fun onTouch(host: ViewState, event: MotionEvent) {
     if (!isEnabled) {
       cancel(host.owner)
       return
     }
     numberOfTouches = event.pointerCount.toDouble()
+    touch.update(host.view, event)
     when (event.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
         handler.removeCallbacks(failAfterTimeout)
@@ -89,6 +93,7 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
 
   override fun onClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 1.0 || numberOfTouchesRequired != 1.0) return false
+    touch.center(ViewState.of(view).view)
     state = GestureRecognizerState.POSSIBLE
     return recognize(view)
   }
