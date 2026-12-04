@@ -40,7 +40,7 @@ Only the persistent supervisors have access to the cloud and runner-management c
 
 #### Credentials for the supervisors
 
-Use a GitHub Environment named `nitro-fork-infrastructure` restricted to the default branch. Store a dedicated read/write API token for the intended Hetzner project as `HETZNER_FORK_TOKEN`. Store a GitHub fine-grained access token scoped to this repository with the **Administration: write** permission as `FORK_RUNNER_ADMIN_TOKEN`. GitHub requires this permission to issue single-job runner registrations. The fork build container resolves PerfKit directly from Maven Central. ADC and private CI storage credentials stay in their respective upstream steps. [GitHub runner registration](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository)
+Use a GitHub Environment named `nitro-fork-infrastructure` restricted to the default branch. Store a dedicated read/write API token for the intended Hetzner project as `HETZNER_FORK_TOKEN`. Store a GitHub fine-grained access token scoped to this repository with the **Administration: write** permission as `FORK_RUNNER_ADMIN_TOKEN`. GitHub requires this permission to issue single-job runner registrations. The fork build container resolves PerformanceAnalytics directly from Maven Central. ADC and private CI storage credentials stay in their respective upstream steps. [GitHub runner registration](https://docs.github.com/en/rest/actions/self-hosted-runners#create-configuration-for-a-just-in-time-runner-for-a-repository)
 
 On this public repository, restrict access to persistent self-hosted runners to trusted workflow refs. Run fork code on disposable workers. A condition inside a fork-editable workflow cannot enforce that runner policy. [GitHub Actions security guidance](https://docs.github.com/en/actions/reference/security/secure-use)
 
@@ -115,7 +115,7 @@ On the phone, the positive control's entire MMKV interval cleared the +5% regres
 
 ## ADC hardware counters in the Release app
 
-The original PoC used benchmark-only native bindings for the calibration below. The current harness obtains the same per-thread metrics from PerfKit 0.2.1. On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
+The original PoC used benchmark-only native bindings for the calibration below. The current harness obtains the same per-thread metrics from PerformanceAnalytics 0.2.1. On November 30, 2026, the instrumented fixture ran twice on one native ARM64 Android 15 ADC VM in separate leases. Each comparison ran 64 pairs in alternating order. All 512 measured MMKV and React windows had full hardware-counter coverage. ADC also assigned an x86_64 VM for the same device request. Its native loader failed before the first warmup completed, so that attempt contributed no observations.
 
 | MMKV metric | Identical code | Candidate doing 10.15625% more reads |
 |---|---:|---:|

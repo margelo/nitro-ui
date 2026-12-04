@@ -52,7 +52,7 @@ def describe_apks(builds, staged_fixture=None):
             if not re.fullmatch(r"[a-f0-9]{40}", revision):
                 raise ValueError(f"Expected the immutable {variant} commit SHA for a prebuilt APK")
         arms[variant] = {
-            "applicationId": f"com.margelo.reactnitro.example.{variant}",
+            "applicationId": f"com.margelo.nitroui.example.{variant}",
             "ref": revision,
             "apkSha256": sha256(apk),
             "fixtureSha256": sha256(fixture),
@@ -70,7 +70,7 @@ def main():
     parser.add_argument("--staged-fixture", type=Path, help="Trusted fixture for prebuilt APKs, with a commit SHA per arm")
     parser.add_argument("--pairs", type=int, default=DEFAULT_MAX_PAIRS, help="Maximum number of measured pairs")
     parser.add_argument("--target-pp", type=float, default=5.0, help="Precision target in percentage points")
-    parser.add_argument("--thread-counters", action="store_true", help="Open PerfKit thread windows in each workload")
+    parser.add_argument("--thread-counters", action="store_true", help="Open PerformanceAnalytics thread windows in each workload")
     parser.add_argument("--fixed", action="store_true", help="Complete every pair for calibration")
     parser.add_argument("--candidate-read-passes", type=int, default=128, help="128 for ordinary PR comparisons")
     parser.add_argument("--first", choices=VARIANTS, default="baseline")

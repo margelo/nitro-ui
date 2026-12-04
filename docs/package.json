@@ -1,19 +1,19 @@
 {
-  "name": "react-nitro-docs",
+  "name": "nitro-ui-docs",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "fumadocs-mdx && next dev",
     "build": "fumadocs-mdx && next build",
+    "typecheck": "next typegen && tsc --noEmit",
     "start": "next start"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "fumadocs-core": "16.14.0",
     "fumadocs-mdx": "15.2.2",
     "fumadocs-ui": "16.14.0",
     "next": "16.2.12",
-    "nucleo-micro-bold": "^1.2.1",
-    "nucleo-ui-fill-duo-18": "^1.5.1",
     "react": "19.2.3",
     "react-dom": "19.2.3"
   },
@@ -26,10 +26,5 @@
     "postcss": "^8.5.1",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.9.3"
-  },
-  "trustedDependencies": [
-    "nucleo-micro-bold",
-    "nucleo-ui-fill-12",
-    "nucleo-ui-fill-duo-18"
-  ]
+  }
 }

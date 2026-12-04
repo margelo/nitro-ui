@@ -9,12 +9,12 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
   return {
     name: 'inline-platform',
     transform: {
-      filter: { code: 'react-nitro-core', moduleType: ['js', 'jsx', 'ts', 'tsx'] },
+      filter: { code: 'nitro-ui-core', moduleType: ['js', 'jsx', 'ts', 'tsx'] },
       handler(code, _id, meta) {
         const program = this.parse(code, { lang: meta.moduleType as 'js' | 'jsx' | 'ts' | 'tsx' })
         const names = new Set<string>()
         for (const statement of program.body) {
-          if (statement.type !== 'ImportDeclaration' || statement.source.value !== 'react-nitro-core') continue
+          if (statement.type !== 'ImportDeclaration' || statement.source.value !== 'nitro-ui-core') continue
           for (const specifier of statement.specifiers) {
             if (specifier.type === 'ImportSpecifier' && specifier.imported.type === 'Identifier' && specifier.imported.name === 'Platform') {
               names.add(specifier.local.name)

@@ -87,6 +87,11 @@
   position: relative;
   height: 52px;
   border-radius: 6px;
+  /*
+    Clips the sweep while it waits off the left edge. A square clip rather than
+    overflow: hidden, which would round the blocks' corners with the radius.
+  */
+  clip-path: inset(0);
   background: repeating-linear-gradient(-60deg, transparent 0 6px, color-mix(in srgb, var(--rule) 70%, transparent) 6px 7px);
 }
 .block {
@@ -112,24 +117,30 @@
 }
 .sweep {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 0;
+  inset: 0;
   border-right: 2px solid var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   pointer-events: none;
+  /*
+    Slides in with transform rather than growing its width. Safari runs the
+    opacity fade on the compositor and a width change on the main thread, so at
+    the loop's wrap it could paint a frame of the full overlay before both reset.
+    Transform and opacity both run on the compositor and reset together.
+  */
+  transform: translateX(-100%);
   animation: sweep 4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
 }
 @keyframes sweep {
   0% {
-    width: 0;
+    transform: translateX(-100%);
     opacity: 1;
   }
   80% {
-    width: 100%;
+    transform: translateX(0);
     opacity: 1;
   }
   100% {
-    width: 100%;
+    transform: translateX(0);
     opacity: 0;
   }
 }
@@ -465,7 +476,7 @@
     animation: none;
   }
   .sweep {
-    width: 80%;
+    transform: translateX(-20%);
   }
   .drop {
     display: none;

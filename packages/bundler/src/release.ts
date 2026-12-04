@@ -4,23 +4,24 @@ import { basename, dirname, join } from 'node:path'
 import { spawn } from 'bun'
 import { bundle, type BundleOptions } from './bundle'
 import type { BundlePlatform } from './inlinePlatform'
+import type { AppPlugins } from './plugins'
 import { splitStaticFramework } from './staticFramework'
 
 const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
 
 /** Build a single optimized Hermes bytecode bundle with the matching compiler. */
-export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform) {
-  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform })
+export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins) {
+  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
 }
 
 /** Emit application bytecode and its matching native framework for a Release build. */
-export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios') {
+export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios', reactCompiler?: boolean, appPlugins?: AppPlugins) {
   const assets = platform === 'ios' ? { assetCatalog: assetsDirectory } : { androidAssetsDirectory: assetsDirectory }
-  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform }, frameworkSource)
+  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins }, frameworkSource)
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
-  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall react-nitro-hermes to restore the matching compiler`)
+  if (!existsSync(compiler)) throw new Error(`${compiler} does not exist. Reinstall nitro-hermes to restore the matching compiler`)
   const process = spawn([compiler, ...compilerFlags, ...flags], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
   const status = await process.exited
   if (status !== 0) {
@@ -30,7 +31,7 @@ async function compile(compiler: string, flags: string[], directory: string) {
 }
 
 async function buildRelease(entry: string, file: string, options: BundleOptions, frameworkSource?: string) {
-  const { hermescPath, shermesPath } = await import('react-nitro-hermes')
+  const { hermescPath, shermesPath } = await import('nitro-hermes')
   const parent = dirname(file)
   await mkdir(parent, { recursive: true })
   const prefix = join(parent, '.bundle-')
@@ -49,10 +50,10 @@ async function buildRelease(entry: string, file: string, options: BundleOptions,
       await compile(shermesPath, ['-w', '-emit-c', '-exported-unit=nitro_framework', '-o', 'framework.c', 'framework.js'], directory)
       if (options.platform === 'ios') {
         await appendFile(unit, `
-#include <ReactNitroRuntimeCxx/StaticFramework.h>
+#include <NitroUIRuntimeCxx/StaticFramework.h>
 
-__attribute__((constructor)) static void registerReactNitroFramework(void) {
-  ReactNitroRegisterStaticFramework(sh_export_nitro_framework);
+__attribute__((constructor)) static void registerNitroUIFramework(void) {
+  NitroUIRegisterStaticFramework(sh_export_nitro_framework);
 }
 `)
       }

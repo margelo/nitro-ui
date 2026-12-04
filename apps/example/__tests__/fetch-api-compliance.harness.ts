@@ -5,7 +5,7 @@
 // Left out because the runtime's fetch does not have these features: Request, Response constructors
 // and static methods, body streams, blob(), bytes(), formData(), and the redirect, cache and
 // credentials options.
-import { describe, expect, it } from 'react-nitro-harness'
+import { describe, expect, it } from 'nitro-ui-harness'
 import { BASE, rejectionOf } from './testServer'
 
 describe('Headers - Construction', () => {

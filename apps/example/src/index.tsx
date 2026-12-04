@@ -3,7 +3,7 @@ import {
   renderRoot,
   ViewController,
   Window,
-} from "react-nitro-renderer";
+} from "nitro-ui-renderer";
 import { App } from "./App";
 
 Application.registerRoot((scene) => {

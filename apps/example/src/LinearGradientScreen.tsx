@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react'
-import { TapGestureRecognizer, View, useSafeAreaInsets, type StyleProps } from 'react-nitro-renderer'
+import { useMemo, useState } from 'react'
+import { TapGestureRecognizer, View, useSafeAreaInsets, type StyleProps } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type PreviewMode = 'horizontal' | 'vertical' | 'solid' | 'clear'
@@ -53,7 +53,7 @@ export function LinearGradientScreen() {
   const insets = useSafeAreaInsets()
   const [mode, setMode] = useState<PreviewMode>('horizontal')
   const preview = previews[mode]
-  const cycleBackground = useCallback(() => {
+  const cycleBackground = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => setMode(current => previews[current].next)
     return [gesture]

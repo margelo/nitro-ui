@@ -1,4 +1,4 @@
-import { registerApp, Text } from 'react-nitro-renderer'
+import { registerApp, Text } from 'nitro-ui-renderer'
 
 function App() {
   return <Text>Hello Nitro</Text>

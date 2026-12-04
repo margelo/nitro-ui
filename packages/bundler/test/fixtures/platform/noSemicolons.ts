@@ -1,4 +1,4 @@
-import { Platform } from 'react-nitro-core'
+import { Platform } from 'nitro-ui-core'
 
 export const marker = { name: 'marker' }
 Platform.select({ ios: () => console.log(marker), android: () => {} })()

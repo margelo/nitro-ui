@@ -13,7 +13,7 @@ from xml.etree import ElementTree
 
 root = ElementTree.parse(sys.argv[1]).getroot()
 android = "{http://schemas.android.com/apk/res/android}"
-if root.get("package") != "com.margelo.reactnitro.example." + sys.argv[2] or root.get(android + "sharedUserId"):
+if root.get("package") != "com.margelo.nitroui.example." + sys.argv[2] or root.get(android + "sharedUserId"):
     raise SystemExit("Expected the benchmark package with its own application UID.")
 app = root.find("application")
 if app is None or app.get(android + "debuggable", "false") != "false" or root.find("instrumentation") is not None:

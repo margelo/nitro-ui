@@ -1,13 +1,14 @@
 import { expect, test } from 'bun:test'
 import { resolve } from 'node:path'
 import { build } from 'rolldown'
+import { buildOptions } from '../src/buildOptions'
 import { inlinePlatform, type BundlePlatform } from '../src/inlinePlatform'
 
 async function bundledCode(fixture: string, platform: BundlePlatform) {
   const result = await build({
     input: resolve(import.meta.dir, 'fixtures/platform', fixture),
     plugins: [inlinePlatform(platform)],
-    external: ['react-nitro-core'],
+    external: ['nitro-ui-core'],
     write: false,
   })
   return result.output[0].code
@@ -68,4 +69,27 @@ test('Android bundles leave out iOS branches of Platform.OS checks', async () =>
   expect(code).toContain('android-value')
   expect(code).not.toContain('ios-value')
   expect(code).not.toContain('Platform.OS')
+})
+
+// Release builds run the other plugins too, including the React Compiler.
+async function releaseCode(fixture: string, platform: BundlePlatform) {
+  const options = buildOptions(resolve(import.meta.dir, 'fixtures/platform', fixture), { mode: 'production', platform })
+  const result = await build({ ...options, external: ['nitro-ui-core', 'nitro-ui-renderer', /^react/], write: false })
+  return result.output[0].code
+}
+
+test('iOS release bundles keep only the iOS value of Platform.select in a compiled component', async () => {
+  const code = await releaseCode('component.tsx', 'ios')
+  expect(code).toContain('ios-greeting')
+  expect(code).not.toContain('android-greeting')
+})
+
+test('Android release bundles keep only the Android value of Platform.select in a compiled component', async () => {
+  const code = await releaseCode('component.tsx', 'android')
+  expect(code).toContain('android-greeting')
+  expect(code).not.toContain('ios-greeting')
+})
+
+test('nested Platform.select errors in a compiled component point at the source', async () => {
+  await expect(releaseCode('nestedComponent.tsx', 'ios')).rejects.toThrow('nestedComponent.tsx:6:39')
 })

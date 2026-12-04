@@ -1,0 +1,128 @@
+package com.margelo.nitro.renderer
+
+import android.graphics.PorterDuff
+import android.widget.ImageView
+
+interface NativeImageView : NativeView {
+  fun setLoadedImage(image: HybridImageSpec?)
+}
+
+class HybridImageView
+private constructor(private val imageView: VisibleImageView, override val nativeState: ViewState) :
+  HybridImageViewSpec(), ViewOperations by nativeState {
+  private var loader: HybridImageLoaderSpec? = null
+  private var visible = false
+  private var needsUpdate = false
+  private var clearBeforeLoad = false
+
+  init {
+    nativeState.bind(this)
+    imageView.scaleType = ImageView.ScaleType.CENTER_CROP
+    imageView.onSizeChange = ::requestSizedImage
+    imageView.onVisibility = { next ->
+      visible = next
+      val current = loader
+      if (current != null) {
+        if (next) current.requestImage(this) else current.dropImage(this)
+      }
+    }
+  }
+
+  private fun requestSizedImage() {
+    val current = loader
+    if (visible && decodeSize != ImageDecodeSize.ORIGINAL && resizeMode != ResizeMode.CENTER) current?.requestImage(this)
+  }
+
+  override var image: Variant_HybridImageSpec_HybridImageLoaderSpec? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      needsUpdate = true
+    }
+
+  override var resizeMode: ResizeMode? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      imageView.scaleType =
+        when (value) {
+          ResizeMode.CONTAIN -> ImageView.ScaleType.FIT_CENTER
+          ResizeMode.CENTER -> ImageView.ScaleType.CENTER
+          ResizeMode.STRETCH -> ImageView.ScaleType.FIT_XY
+          ResizeMode.COVER,
+          null -> ImageView.ScaleType.CENTER_CROP
+        }
+      if (loader != null && decodeSize != ImageDecodeSize.ORIGINAL) needsUpdate = true
+    }
+
+  override var decodeSize: ImageDecodeSize? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      if (loader != null) needsUpdate = true
+    }
+
+  override var recyclingKey: String? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      clearBeforeLoad = true
+      needsUpdate = true
+    }
+
+  override fun setDropShadows(shadows: Array<DropShadowOptions>) {
+    imageView.setDropShadows(shadows)
+  }
+
+  override fun setTintColor(color: Double?) {
+    if (color == null) imageView.clearColorFilter()
+    else imageView.setColorFilter(ViewState.colorToArgb(color), PorterDuff.Mode.SRC_IN)
+  }
+
+  override fun setLoadedImage(image: HybridImageSpec?) {
+    if (image == null) imageView.setImageDrawable(null)
+    else {
+      val drawable = image.makeDrawable()
+      imageView.setImageDrawable(drawable)
+    }
+  }
+
+  override fun afterUpdate() {
+    nativeState.afterUpdate()
+    if (needsUpdate == false) return
+    needsUpdate = false
+    val previous = loader
+    loader = null
+    previous?.dropImage(this)
+    if (clearBeforeLoad) {
+      imageView.setImageDrawable(null)
+      clearBeforeLoad = false
+    }
+    when (val source = image) {
+      is Variant_HybridImageSpec_HybridImageLoaderSpec.First -> setLoadedImage(source.value)
+      is Variant_HybridImageSpec_HybridImageLoaderSpec.Second -> {
+        loader = source.value
+        if (visible) source.value.requestImage(this)
+      }
+      null -> imageView.setImageDrawable(null)
+    }
+  }
+
+  override fun dispose() {
+    loader?.dropImage(this)
+    loader = null
+    image = null
+    imageView.onSizeChange = null
+    imageView.onVisibility = null
+    imageView.setImageDrawable(null)
+    super.dispose()
+  }
+
+  companion object : HybridImageViewSpec.Companion {
+    override fun constructor(): HybridImageView {
+      val view = VisibleImageView(AndroidHost.context)
+      val state = ViewState(view)
+      return HybridImageView(view, state)
+    }
+  }
+}

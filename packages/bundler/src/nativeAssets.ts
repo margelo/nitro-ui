@@ -44,8 +44,8 @@ export function nativeAssets(
           const name = importer.slice(prefix.length)
           return `${namePrefix}${name}`
         }
-        // Apps depend on the renderer, but only the bundler depends on react-nitro-dev.
-        const importerPath = source.startsWith('.') || source === 'react-nitro-dev' ? templatePath : entryPath
+        // Apps depend on the renderer, but only the bundler depends on nitro-ui-dev.
+        const importerPath = source.startsWith('.') || source === 'nitro-ui-dev' ? templatePath : entryPath
         return this.resolve(source, importerPath)
       }
       return null
@@ -138,7 +138,7 @@ function devFontModule(name: string, data: Buffer) {
   const serializedName = JSON.stringify(name)
   const bytes = Array.from(data).join(',')
   const code = `
-import { Fonts } from 'react-nitro-renderer/hybrids';
+import { Fonts } from 'nitro-ui-renderer/hybrids';
 Fonts.registerFont(${serializedName}, new Uint8Array([${bytes}]).buffer);
 export default ${serializedName};
 `.trim()

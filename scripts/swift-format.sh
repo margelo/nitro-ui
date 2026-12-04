@@ -3,10 +3,10 @@
 set -e
 
 SWIFT_DIRS=(
-  "packages/react-nitro-core/Sources"
-  "packages/react-nitro-networking/Sources"
-  "packages/react-nitro-renderer/Sources"
-  "packages/react-nitro-runtime/Sources"
+  "packages/nitro-ui-core/Sources"
+  "packages/nitro-networking/Sources"
+  "packages/nitro-ui-renderer/Sources"
+  "packages/nitro-ui-runtime/Sources"
 )
 
 if which swift >/dev/null; then

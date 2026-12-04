@@ -48,7 +48,7 @@ export function HowItWorksIdeas() {
 function Layers() {
   const layers = [
     { name: 'Your components', note: 'TSX', className: styles.layerTop },
-    { name: 'React Nitro renderer', note: 'Main thread', className: '' },
+    { name: 'NitroUI renderer', note: 'Main thread', className: '' },
     { name: 'Nitro', note: 'Typed bindings', className: '' },
     { name: 'UIKit and Android views', note: 'Native', className: styles.layerBottom },
   ]

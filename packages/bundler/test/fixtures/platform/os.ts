@@ -1,4 +1,4 @@
-import { Platform } from 'react-nitro-core'
+import { Platform } from 'nitro-ui-core'
 import { androidValue } from './android'
 import { iosValue } from './ios'
 

@@ -1,14 +1,18 @@
 {
-  "name": "ReactNitroExample",
+  "name": "NitroUIExample",
   "ios": {
-    "project": "React Nitro Example.xcodeproj",
-    "scheme": "React Nitro Example"
+    "project": "NitroUI Example.xcodeproj",
+    "scheme": "NitroUI Example"
   },
   "harness": {
     "servers": [
       {
         "command": ["bun", "test-server/server.ts"],
         "port": 9876
+      },
+      {
+        "command": ["bun", "test-server/rawHeaders.ts"],
+        "port": 9877
       }
     ]
   }

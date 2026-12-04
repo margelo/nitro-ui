@@ -5,25 +5,30 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
-import { run } from '../packages/react-nitro-cli/src/run'
-import { buildCompilers } from '../packages/react-nitro-hermes/scripts/build-shermes'
+import { run } from '../packages/nitro-ui-cli/src/run'
+import { buildCompilers } from '../packages/nitro-hermes/scripts/build-shermes'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 
-const root = resolve(import.meta.dir, '../packages/react-nitro-hermes')
+const root = resolve(import.meta.dir, '../packages/nitro-hermes')
 const source = join(root, 'hermes')
-const hosts = ['darwin-arm64', 'linux-x64'] as const
+const hosts = ['darwin-arm64', 'linux-x64', 'win32-x64'] as const
+const suffix = process.platform === 'win32' ? '.exe' : ''
+const compilers = ['shermes', 'hermesc'].map(name => `${name}${suffix}`)
+// Windows runs npm through its npm.cmd shim.
+const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
 const manifestSchema = z.object({ name: z.string(), private: z.literal(true) }).passthrough()
 
 /** The SDK release number does not affect host compiler compatibility. */
 export async function compilerVersion() {
-  const pin = execFileSync('git', ['rev-parse', 'HEAD:packages/react-nitro-hermes/hermes'], { cwd: root, encoding: 'utf8' })
+  const pin = execFileSync('git', ['rev-parse', 'HEAD:packages/nitro-hermes/hermes'], { cwd: root, encoding: 'utf8' })
   const revision = pin.trim()
   const recipe = createHash('sha256')
   const inputs = ['scripts/build-shermes.ts', ...hosts.map(host => `compilers/${host}/package.json`)]
   for (const input of inputs) {
     const path = join(root, input)
-    const bytes = await readFile(path)
-    recipe.update(bytes)
+    // Windows checkouts may convert line endings, which must not change the version.
+    const text = await readFile(path, 'utf8')
+    recipe.update(text.replaceAll('\r\n', '\n'))
   }
   const digest = recipe.digest('hex')
   return `0.0.0-g${revision}.b${digest.slice(0, 16)}`
@@ -50,11 +55,13 @@ async function prepare(version: string, name: string, bin: string, temporary: st
     await Bun.write(archive, response)
     const integrity = await archiveIntegrity(archive)
     if (integrity !== published) throw new Error(`Invalid npm archive for ${name}@${version}.`)
-    await run(['tar', '-xzf', archive, '--strip-components=2', '-C', staged, 'package/bin/shermes', 'package/bin/hermesc'], temporary)
+    // Relative paths, because GNU tar on Windows reads `C:` in a path as a remote host.
+    const members = compilers.map(compiler => `package/bin/${compiler}`)
+    await run(['tar', '-xzf', filename, '--strip-components=2', '-C', 'bin', ...members], temporary)
   }
   await mkdir(bin, { recursive: true })
   await rm(marker, { force: true })
-  for (const compiler of ['shermes', 'hermesc']) {
+  for (const compiler of compilers) {
     const from = join(staged, compiler)
     const to = join(bin, compiler)
     await copyFile(from, to)
@@ -63,59 +70,42 @@ async function prepare(version: string, name: string, bin: string, temporary: st
   await writeFile(marker, version)
 }
 
-const stagedVersions = z.array(z.object({ packageName: z.string(), version: z.string() }))
-
-function isStaged(name: string, version: string) {
-  const result = execFileSync('npm', ['stage', 'list', name, '--json', '--registry=https://registry.npmjs.org'], {
-    cwd: tmpdir(),
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'inherit'],
-  })
-  const json: unknown = JSON.parse(result)
-  const stages = stagedVersions.parse(json)
-  return stages.some(stage => stage.packageName === name && stage.version === version)
-}
-
 export async function hostCompilers(version: string, mode: 'prepare' | 'stage' | 'publish', packDirectory?: string) {
   const host = `${process.platform}-${process.arch}`
-  if (host !== 'darwin-arm64' && host !== 'linux-x64') throw new Error(`Unsupported Hermes compiler host: ${host}`)
-  if (mode === 'stage' && host !== 'linux-x64') throw new Error('Stage the Linux compilers from the x64 CI runner.')
+  if (host !== 'darwin-arm64' && host !== 'linux-x64' && host !== 'win32-x64') throw new Error(`Unsupported Hermes compiler host: ${host}`)
+  if (mode === 'stage' && host === 'darwin-arm64') throw new Error('Stage the Linux and Windows compilers from their x64 CI runners.')
   if (mode === 'publish' && host !== 'darwin-arm64') throw new Error('Publish the Mac compilers from an Apple Silicon Mac.')
   const directory = join(root, 'compilers', host)
-  const name = `react-nitro-hermes-${host}`
   const bin = join(directory, 'bin')
   const markerPath = join(bin, 'version')
   const marker = Bun.file(markerPath)
   const stamped = await marker.exists()
   const previous = stamped ? await marker.text() : undefined
-  const shermes = join(bin, 'shermes')
-  const hermesc = join(bin, 'hermesc')
+  const shermes = join(bin, `shermes${suffix}`)
+  const hermesc = join(bin, `hermesc${suffix}`)
   const shermesFile = Bun.file(shermes)
   const hermescFile = Bun.file(hermesc)
   const ready = previous === version && await shermesFile.exists() && await hermescFile.exists()
   if (ready && mode === 'prepare' && packDirectory === undefined) return
+  const manifestPath = join(directory, 'package.json')
+  const manifestFile = Bun.file(manifestPath)
+  const contents: unknown = await manifestFile.json()
+  const { private: privateWorkspace, ...manifest } = manifestSchema.parse(contents)
+  const name = manifest.name
   const published = await publishedIntegrity(name, version)
   if (mode !== 'prepare' && published !== undefined) {
     console.log(`Already published ${name}@${version}`)
     return
   }
-  if (mode === 'stage' && isStaged(name, version)) {
-    console.log(`Already staged ${name}@${version}; awaiting maintainer approval on npm.`)
-    return
-  }
-  const prefix = join(tmpdir(), 'react-nitro-hermes-')
+  const prefix = join(tmpdir(), 'nitro-hermes-')
   const temporary = await mkdtemp(prefix)
   try {
     if (ready === false) await prepare(version, name, bin, temporary, published)
     if (mode === 'prepare' && packDirectory === undefined) return
-    const manifestPath = join(directory, 'package.json')
-    const manifestFile = Bun.file(manifestPath)
-    const contents: unknown = await manifestFile.json()
-    const { private: privateWorkspace, ...manifest } = manifestSchema.parse(contents)
     const pkg = join(temporary, 'package')
     const packagedBin = join(pkg, 'bin')
     await mkdir(packagedBin, { recursive: true })
-    for (const compiler of ['shermes', 'hermesc']) {
+    for (const compiler of compilers) {
       const from = join(bin, compiler)
       const to = join(packagedBin, compiler)
       await copyFile(from, to)
@@ -128,17 +118,18 @@ export async function hostCompilers(version: string, mode: 'prepare' | 'stage' |
     await writeFile(packagePath, serialized)
     if (packDirectory !== undefined) {
       await mkdir(packDirectory, { recursive: true })
-      await run(['npm', 'pack', '--pack-destination', packDirectory, '--ignore-scripts'], pkg)
+      await run([npm, 'pack', '--pack-destination', packDirectory, '--ignore-scripts'], pkg)
     }
     const flags = ['--tag', 'latest', '--access', 'public', '--registry=https://registry.npmjs.org', '--ignore-scripts']
-    if (mode === 'publish') await run(['npm', 'publish', ...flags], pkg)
+    if (mode === 'publish') await run([npm, 'publish', ...flags], pkg)
     if (mode === 'stage') {
+      // CI stages through npm trusted publishing, which can't list staged versions to skip one already waiting.
       try {
-        await run(['npm', 'stage', 'publish', ...flags], pkg)
+        await run([npm, 'stage', 'publish', ...flags], pkg)
       } catch (error) {
         const approved = await publishedIntegrity(name, version)
         if (approved !== undefined) return
-        if (isStaged(name, version) === false) throw error
+        throw new Error(`Could not stage ${name}@${version}. If it is already staged, approve it in npm's Staged Packages tab.`, { cause: error })
       }
       console.log(`Approve ${name}@${version} with 2FA in npm's Staged Packages tab before releasing the SDK.`)
     }

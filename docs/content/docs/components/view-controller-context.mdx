@@ -13,11 +13,20 @@ Use the provider when implementing a host that already owns a native controller.
 
 ```tsx
 import type { ReactNode } from 'react'
-import { ViewControllerContext, type ViewController } from 'react-nitro-renderer'
+import { ViewControllerContext, type ViewController } from 'nitro-ui-renderer'
 
 export function ScreenScope({ controller, children }: { controller: ViewController; children: ReactNode }) {
   return <ViewControllerContext.Provider value={controller}>{children}</ViewControllerContext.Provider>
 }
 ```
 
-Providing the context makes the controller available to descendants. The host manages the controller's native view hierarchy. [Layout and safe areas](/docs/layout)
+Providing the context makes the controller available to descendants. The host manages the controller's native view hierarchy. [Safe areas](/docs/safe-areas)
+
+## Props
+
+These props apply to `ViewControllerContext.Provider`.
+
+| Prop | Type | Use |
+| --- | --- | --- |
+| `value` | `ViewController` or `undefined` | Required. Supply the controller whose native view hosts this subtree. |
+| `children` | `ReactNode` | Descendants that read the controller from context. |
