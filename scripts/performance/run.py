@@ -124,6 +124,8 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
         "precisionPlan": plan.as_dict() if plan else None, "precisionLooks": [],
         "arms": arms,
     }
+    if suite:
+        metadata["paintBenchmarks"] = True
     write_json(directory / "session.json", metadata)
 
     device_abi = metadata["properties"]["ro.product.cpu.abi"]
@@ -176,6 +178,11 @@ def run_experiment(arms, apks, *, serial, session, device, directory, first, max
                     raise ValueError(f"{name} ran a different workload from the planned one")
                 if suite and result.get("suiteSha256") != arms[variant]["suiteSha256"]:
                     raise ValueError(f"{name} ran a different benchmark suite")
+                if suite:
+                    scheme = result["startupColorScheme"]
+                    previous_scheme = metadata.setdefault("startupColorScheme", scheme)
+                    if scheme != previous_scheme:
+                        raise ValueError(f"{name} started in {scheme} mode, expected {previous_scheme}")
                 if pair:
                     row = {
                         "session": session, "pair": pair, "position": position, "variant": variant,

@@ -1,6 +1,7 @@
 import 'nitro-ui-runtime'
-import { useEffect } from 'react'
-import { Application, renderRoot, ViewController, Window } from 'nitro-ui-renderer'
+import { PerformanceAnalytics } from '@callstack/nitro-performance-analytics'
+import { useEffect, useState } from 'react'
+import { Appearance, Application, renderRoot, ViewController, Window } from 'nitro-ui-renderer'
 import { finishCollection, resetCollection } from '../../../../packages/nitro-ui-harness/src/collect'
 import { execute, serializeError } from '../../../../packages/nitro-ui-harness/src/execute'
 import { restoreAllMocks } from '../../../../packages/nitro-ui-harness/src/mock'
@@ -8,10 +9,11 @@ import type { TestResultMessage } from '../../../../packages/nitro-ui-harness/sr
 import { cleanup, HarnessRoot } from '../../../../packages/nitro-ui-harness/src/render'
 import { captureUncaughtErrors, takeUncaughtErrors } from '../../../../packages/nitro-ui-harness/src/uncaught'
 import { registerSuite } from './scenarios/suite'
+import { PaintContent } from './scenarios/paint'
 import { fixtureSha256, suiteSha256 } from './provenance'
 import { post, registerWorkloads, resultHost } from './workloads'
 
-async function run() {
+async function run(showHarness: () => void) {
   const config = await fetch(`${resultHost}/config`)
   const text = await config.text()
   const [nonce, count, mode] = text.split(' ')
@@ -25,6 +27,24 @@ async function run() {
     }
     const readPasses = Number(count)
     if (!Number.isSafeInteger(readPasses) || readPasses < 1) throw new Error('Invalid MMKV pass count')
+    if (mode === 'suite' || mode === 'paint') {
+      const current = Appearance.getColorScheme()
+      await post('/startup-paint', { nonce: nonce, colorScheme: current })
+      const next = current === 'light' ? 'dark' : 'light'
+      Appearance.setColorScheme(next)
+      await post('/theme-paint', { nonce: nonce, colorScheme: next })
+    }
+
+    const report = {
+      nonce: nonce, fixtureSha256: fixtureSha256, suiteSha256: suiteSha256,
+      staticFrameworkId: framework.id, readPasses: readPasses,
+    }
+    if (mode === 'paint') {
+      await post('/complete', { ...report, tests: [], fileErrors: [] })
+      return
+    }
+
+    showHarness()
     captureUncaughtErrors()
     const root = resetCollection()
     const register: (nonce: string, passes: number, counters: boolean) => void = registerWorkloads
@@ -45,10 +65,7 @@ async function run() {
       },
       takeUncaughtErrors: () => takeUncaughtErrors(serializeError),
     })
-    await post('/complete', {
-      nonce: nonce, fixtureSha256: fixtureSha256, suiteSha256: suiteSha256, staticFrameworkId: framework.id, readPasses: readPasses,
-      tests: tests, fileErrors: fileErrors,
-    })
+    await post('/complete', { ...report, tests: tests, fileErrors: fileErrors })
   } catch (error) {
     const detail = serializeError(error)
     await post('/failure', { nonce: nonce, error: detail })
@@ -56,13 +73,21 @@ async function run() {
 }
 
 function BenchmarkRoot() {
+  const [harness, setHarness] = useState(false)
   useEffect(() => {
-    run().catch((error: unknown) => console.error(error))
+    run(() => setHarness(true)).catch((error: unknown) => console.error(error))
   }, [])
-  return <HarnessRoot />
+  return harness ? <HarnessRoot /> : <PaintContent />
 }
 
 Application.registerRoot((scene) => {
+  PerformanceAnalytics.init({
+    host: resultHost,
+    apiKey: 'ps_local_benchmark',
+    sampleIntervalMs: 60_000,
+    autoInjectFCP: true,
+    enableTouchTracking: false,
+  })
   const controller = new ViewController()
   controller.view.setBackgroundColor(0xffffffff)
   renderRoot(<BenchmarkRoot />, controller)

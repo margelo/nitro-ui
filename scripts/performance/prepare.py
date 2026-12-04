@@ -21,6 +21,7 @@ android.defaultConfig {
 
 dependencies {
   releaseImplementation("com.callstack:performance-analytics-android:SDK_VERSION")
+  releaseImplementation("com.google.android.material:material:1.14.0")
 }
 """
 
@@ -60,6 +61,7 @@ for source in (sources / "scenarios").glob("*.ts*"):
     destination = benchmark / "scenarios" / source.name
     destination.parent.mkdir(exist_ok=True)
     shutil.copyfile(source, destination)
+shutil.copytree(sources / "assets", benchmark / "assets", dirs_exist_ok=True)
 config_path = app / "app.json"
 config = json.loads(config_path.read_text())
 config["entry"] = "src/performance/entry.tsx"
@@ -70,6 +72,7 @@ kotlin = release / "java/com/margelo/nitroui/example"
 kotlin.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(sources / "BenchmarkSnapshot.kt", kotlin / "BenchmarkSnapshot.kt")
 shutil.copyfile(sources / "BenchmarkInteraction.kt", kotlin / "BenchmarkInteraction.kt")
+shutil.copyfile(sources / "BenchmarkPaintActivity.kt", kotlin / "BenchmarkPaintActivity.kt")
 suite_sha = suite_digest(workload)
 (benchmark / "provenance.ts").write_text(
     f"export const fixtureSha256 = '{digest}'\nexport const suiteSha256 = '{suite_sha}'\n"
@@ -84,6 +87,8 @@ xml.mkdir(parents=True, exist_ok=True)
 """)
 (release / "AndroidManifest.xml").write_text("""<manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application android:networkSecurityConfig="@xml/benchmark_network">
+    <activity android:name=".BenchmarkPaintActivity" android:exported="true" android:permission="android.permission.DUMP"
+      android:theme="@style/NitroUIExampleLaunchTheme" />
     <receiver android:name=".BenchmarkInteraction" android:exported="true" android:permission="android.permission.DUMP" />
     <receiver android:name=".BenchmarkSnapshot" android:exported="true" android:permission="android.permission.DUMP" />
   </application>

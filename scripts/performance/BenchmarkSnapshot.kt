@@ -8,6 +8,9 @@ import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 
 class BenchmarkSnapshot : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
+    // Avoid serializing the session on the UI thread during a measured draw.
+    val paintCount = intent.getIntExtra("paint-count", 0)
+    if (BenchmarkPaintActivity.completedPaintActivities < paintCount) return
     val files = CallstackPerformanceAnalytics.readStoredPayloadFilesForDebug(context)
     val session = files.current.singleOrNull() ?: return
     val bytes = session.content.toByteArray(Charsets.UTF_8)

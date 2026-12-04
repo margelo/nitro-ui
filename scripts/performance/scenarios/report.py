@@ -18,6 +18,7 @@ JANK = "scrollJankPct"
 CPU_CASES = ("mmkv", "mount", "update", "textInput")
 COUNTERS = tuple(case + suffix for case in CPU_CASES for suffix in ("Cycles", "Instructions"))
 PRIMARY = (*TIMINGS, JANK, *COUNTERS)
+PAINT = ("startupFcpMs", "startupLcpMs", "themeFirstDrawMs", "themeReadyMs")
 MARGIN = 5
 FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTimeMs", "DeadlineOverrunMs")
 DIAGNOSTICS = [case + "ThreadCpuMs" for case in ("mmkv", *SCENARIOS)]
@@ -67,6 +68,7 @@ def descriptive_metrics(pairs):
 def analyze(folder):
     metadata = (folder / "session.json").read_text()
     session = json.loads(metadata)
+    primary = (*PRIMARY, *PAINT) if session.get("paintBenchmarks") else PRIMARY
     count = session["pairs"]
     if type(count) is not int or session.get("adaptive") is not False:
         raise ValueError("expected a fixed pair count for the feature suite")
@@ -88,10 +90,15 @@ def analyze(folder):
             unavailable[name] = f"complete PMU coverage on {complete}/{2 * count} launches"
     if coverage["completeLaunches"] != 2 * count:
         unavailable[JANK] = "incomplete scroll frame coverage"
+    if session.get("paintBenchmarks"):
+        for name in PAINT:
+            complete = sum(name in metrics for metrics in launches)
+            if complete != 2 * count:
+                unavailable[name] = f"paint measurements on {complete}/{2 * count} launches"
 
     # Optional diagnostics and unavailable counters can differ between launches.
     # Keep all original pairs for every endpoint with complete evidence.
-    measured = [name for name in PRIMARY if name not in unavailable]
+    measured = [name for name in primary if name not in unavailable]
     primary_pairs = {}
     for number, pair in pairs.items():
         primary_pairs[number] = {}
@@ -103,14 +110,14 @@ def analyze(folder):
         raise ValueError("first measured pair differs from the registered order")
 
     metrics = {}
-    for name in PRIMARY:
+    for name in primary:
         if name in unavailable:
             outcome = {
                 "classification": "inconclusive", "changePct": None, "lowerPct": None, "upperPct": None,
                 "radiusPp": None, "reason": unavailable[name],
             }
         else:
-            outcome = metric_interval(samples, name, len(PRIMARY), MARGIN, absolute_pp=name == JANK)
+            outcome = metric_interval(samples, name, len(primary), MARGIN, absolute_pp=name == JANK)
         outcome["unit"] = "pp" if name == JANK else "%"
         metrics[name] = outcome
     diagnostics = descriptive_metrics(pairs)
@@ -124,13 +131,13 @@ def analyze(folder):
 
 
 def verdict(result):
-    outcomes = result["metrics"].values()
-    if any(metric["classification"] == "regression" for metric in outcomes):
+    metrics = result["metrics"]
+    if any(metric["classification"] == "regression" for metric in metrics.values()):
         return "regression"
     if not result["completeCoverage"]:
         return "incomplete coverage"
-    for metric in outcomes:
-        upper = metric["upperPct"]
+    for name in PRIMARY:
+        upper = metrics[name]["upperPct"]
         if upper is None or compare_margin(upper, MARGIN) > 0:
             return "needs review"
     return "within regression limits"
@@ -153,12 +160,17 @@ def markdown(result):
         if "reason" in metric:
             decision += " (" + metric["reason"] + ")"
         lines.append(f"| {name} | {change} | {interval} | {decision} |")
+    if PAINT[0] in result["metrics"]:
+        lines.extend([
+            "", "Startup and theme timings fail the check on a confirmed regression or missing readings. "
+            "The other primary metrics also require an upper bound within the regression margin.",
+        ])
     coverage = result["scrollFrameCoverage"]
     launches = 2 * result["pairs"]
     lines.extend([
         "", f"At the fixed endpoint of {result['pairs']} pairs, each of {result['blocks']} AB/BA blocks "
         "contributes a mean log ratio for durations and hardware counters and a mean candidate-minus-baseline difference for scroll jank. "
-        "Median rank intervals share the 5% error budget across 13 primary outcomes on this device, "
+        f"Median rank intervals share the 5% error budget across {len(result['metrics'])} primary outcomes on this device, "
         "assuming independent blocks with a common median effect. Regression requires the entire interval "
         "to exceed +5% time or CPU work, or +5 percentage points of janky frames.",
         "", "Scroll jank is the percentage of reported frames in the scroll interaction that exceeded their Android frame deadline.",

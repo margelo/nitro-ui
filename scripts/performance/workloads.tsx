@@ -32,13 +32,6 @@ export function registerWorkloads(nonce: string, readPasses: number, collectCoun
     for (const [value, key] of keys.entries()) store.set(key, value)
     const tree = await render(<Rows revision={0} />)
 
-    PerformanceAnalytics.init({
-      host: resultHost,
-      apiKey: 'ps_local_benchmark',
-      sampleIntervalMs: 60_000,
-      autoInjectFCP: false,
-      enableTouchTracking: false,
-    })
     const requestedAt = Date.now()
     PerformanceAnalytics.flushNow()
     await post('/before', { nonce: nonce, requestedAt: requestedAt })

@@ -2,14 +2,20 @@
 from hashlib import sha256
 from pathlib import Path
 
-INTERACTION_RECEIVER = Path("android/app/src/release/java/com/margelo/nitroui/example/BenchmarkInteraction.kt")
+ANDROID_SOURCES = Path("android/app/src/release/java/com/margelo/nitroui/example")
 
 
 def suite_digest(workload):
     directory = workload.parent
     app = directory.parents[1]
     files = sorted((directory / "scenarios").glob("*.ts*"))
-    files.extend([workload, directory / "entry.tsx", app / INTERACTION_RECEIVER])
+    files.extend(sorted((directory / "assets").glob("*.svg")))
+    files.extend([
+        workload, directory / "entry.tsx",
+        app / ANDROID_SOURCES / "BenchmarkInteraction.kt",
+        app / ANDROID_SOURCES / "BenchmarkPaintActivity.kt",
+        app / ANDROID_SOURCES / "BenchmarkSnapshot.kt",
+    ])
     digest = sha256()
     for source in files:
         digest.update(source.relative_to(app).as_posix().encode())
