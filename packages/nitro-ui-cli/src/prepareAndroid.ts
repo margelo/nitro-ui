@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { z } from 'zod'
 import { writeChanged } from './files'
+import type { HermesBuild } from './hermesPrebuilt'
 import { nativePackages } from './nativePackages'
 import type { NativeModule } from './nativeModules'
 import { packageDirectory, readPackageManifest } from './packageDirectory'
@@ -20,7 +21,7 @@ function cmakeString(value: string): string {
   return dollars.replaceAll(';', '\\;')
 }
 
-export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string): Promise<void> {
+export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string, hermes: HermesBuild): Promise<void> {
   const { hermescPath, shermesPath } = await import('nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
@@ -95,6 +96,10 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
   const hermesc = cmakeString(hermescPath)
   const shermes = cmakeString(shermesPath)
   configuration.push(`set(NITRO_HERMESC "${hermesc}")`, `set(NITRO_SHERMES "${shermes}")`)
+  if (hermes.kind === 'prebuilt') {
+    const prebuilt = cmakeString(join(hermes.directory, 'Prebuilt'))
+    configuration.push(`set(NITRO_HERMES_PREBUILT "${prebuilt}")`)
+  }
   const provider = cmakeString(layoutProvider)
   configuration.push(`set(NITRO_UI_LAYOUT_PROVIDER "${provider}")`)
   const sourceLines: string[] = []

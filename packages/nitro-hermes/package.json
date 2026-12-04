@@ -36,6 +36,7 @@
     "nitro-hermes-darwin-arm64": "workspace:*",
     "nitro-hermes-linux-x64": "workspace:*",
     "nitro-hermes-windows64": "workspace:*",
-    "nitro-hermes-apple": "workspace:*"
+    "nitro-hermes-apple": "workspace:*",
+    "nitro-hermes-android": "workspace:*"
   }
 }
