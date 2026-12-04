@@ -189,7 +189,7 @@ for (const item of packages) {
     })
     const guideList = guides.join('\n\n')
     const readmeList = packageDocs.join('\n')
-    const introduction = 'The `docs/` folder beside this file contains the guides for this SDK version. They are the same pages as https://nitro-ui.com/docs.'
+    const introduction = 'The guides for this SDK version are in `docs/` beside this file.'
     const index = join(destination, 'package-docs.md')
     await writeFile(index, `# NitroUI docs\n\n${introduction}\n\n## Guides\n\n${guideList}\n\n## Package READMEs\n\n${readmeList}\n`)
     files.push('docs', 'package-docs.md')

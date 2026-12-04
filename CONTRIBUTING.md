@@ -42,7 +42,7 @@ bun install
 bun run dev
 ```
 
-The release converts the guides to Markdown for the `nitro-ui-cli` package with `scripts/docsMarkdown.ts`. It fails on MDX syntax or `meta.json` entries that script does not handle, so new syntax in the content needs a matching change there.
+The release converts the guides to Markdown for the `nitro-ui-cli` package with `scripts/docsMarkdown.ts`. It fails on MDX syntax or `meta.json` entries it does not handle, so update it when adding new syntax.
 
 Run `bun run typecheck` in `docs/` to generate route types and check the site.
 

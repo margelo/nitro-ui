@@ -17,7 +17,7 @@ bun run android --device <adb-serial>
 
 Use `xcrun simctl list devices booted` to find a running simulator. You can also open `ios/NitroUI.xcodeproj` in Xcode, select a simulator, and run the app after installing dependencies. For Android, use `adb devices` to find a connected device or running emulator, or open `android/` in Android Studio.
 
-The published package includes the guides for its version as Markdown in `docs/`, the same pages as [nitro-ui.com/docs](https://nitro-ui.com/docs). `package-docs.md` indexes them along with the SDK package READMEs.
+The package includes the [guides](https://nitro-ui.com/docs) as Markdown in `docs/`. `package-docs.md` indexes them with the SDK package READMEs.
 
 ## App files
 

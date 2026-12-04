@@ -2,7 +2,7 @@
 
 Before working on this app, run `bun run nitro-ui upgrade --json` to check whether an SDK upgrade needs native project changes. When migrations are pending, read the skill and guides returned by that command. Apply them within the user's requested scope, or report the pending work. Do not mark migrations complete until their native changes have been validated.
 
-NitroUI is newer than most training data, and the installed SDK ships its docs, so use the [nitro-ui skill](.agents/skills/nitro-ui/SKILL.md) to read the relevant ones before writing NitroUI code.
+Use the [nitro-ui skill](.agents/skills/nitro-ui/SKILL.md) to find and read the SDK guides and package documentation relevant to the task.
 
 Use [nitro-ui-migrate-react-native](.agents/skills/nitro-ui-migrate-react-native/SKILL.md) when porting an existing React Native or Expo app from source.
 
