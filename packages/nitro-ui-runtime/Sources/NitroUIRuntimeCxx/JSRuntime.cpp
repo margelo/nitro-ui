@@ -5,6 +5,7 @@
 //  Created by Marc Rousavy on 17.09.26.
 //
 
+#include "JSErrorText.hpp"
 #include "MappedFileBuffer.hpp"
 #include "NitroUIDispatcher.hpp"
 #include <NitroModules/InstallNitro.hpp>
@@ -113,9 +114,13 @@ nitro::Result<PreparedJavaScript> JSRuntime::prepareJavaScriptFromFile(const std
 nitro::Result<std::string> JSRuntime::runPreparedJavaScript(PreparedJavaScript preparedJS) {
   try {
     return _dispatcher->withJSEntry(*_runtime, [&] {
-      installStaticFramework();
-      jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
-      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      try {
+        installStaticFramework();
+        jsi::Value result = _runtime->evaluatePreparedJavaScript(preparedJS.preparedJS);
+        return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      } catch (const jsi::JSError& error) {
+        throw withStackAsText(*_runtime, error);
+      }
     });
   } catch (...) {
     return nitro::Result<std::string>::withError(std::current_exception());
@@ -126,9 +131,13 @@ nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& f
   try {
     auto buffer = loadFile(filePath);
     return _dispatcher->withJSEntry(*_runtime, [&] {
-      installStaticFramework();
-      auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
-      return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      try {
+        installStaticFramework();
+        auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
+        return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
+      } catch (const jsi::JSError& error) {
+        throw withStackAsText(*_runtime, error);
+      }
     });
   } catch (...) {
     return nitro::Result<std::string>::withError(std::current_exception());
