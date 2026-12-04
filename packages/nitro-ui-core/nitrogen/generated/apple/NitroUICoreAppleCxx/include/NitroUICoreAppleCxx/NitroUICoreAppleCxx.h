@@ -23,6 +23,9 @@ namespace NitroUICore { class HybridPerformanceSpec_cxx; }
 namespace NitroUICore { class HybridPlatformSpec_cxx; }
 // Forward declaration of `PlatformOS` to properly resolve imports.
 namespace NitroUICore { class PlatformOS; }
+// Forward declaration of `HybridSecureRandomSpec_cxx` to properly resolve imports.
+namespace NitroUICore { class HybridSecureRandomSpec_cxx; }
+#include <NitroModules/ArrayBuffer.hpp>
 // Forward declaration of `HybridTimersSpec_cxx` to properly resolve imports.
 namespace NitroUICore { class HybridTimersSpec_cxx; }
 #include <NitroModules/HybridObject.hpp>
@@ -37,6 +40,8 @@ namespace margelo::nitro::core { class HybridLoggerSpecSwift; }
 namespace margelo::nitro::core { class HybridPerformanceSpecSwift; }
 // Forward declaration of `HybridPlatformSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridPlatformSpecSwift; }
+// Forward declaration of `HybridSecureRandomSpecSwift` to properly resolve imports.
+namespace margelo::nitro::core { class HybridSecureRandomSpecSwift; }
 // Forward declaration of `HybridTimersSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridTimersSpecSwift; }
 
@@ -85,6 +90,13 @@ namespace margelo::nitro::core::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_ create_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridPlatformSpec_(const std::shared_ptr<HybridObject>& value);
+  using std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_ = std::shared_ptr<margelo::nitro::core::HybridSecureRandomSpecSwift>;
+  using std__weak_ptr_margelo__nitro__core__HybridSecureRandomSpec_ = std::weak_ptr<margelo::nitro::core::HybridSecureRandomSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__core__HybridSecureRandomSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_(const std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_ create_std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridSecureRandomSpec_(const std::shared_ptr<HybridObject>& value);
   using std__shared_ptr_margelo__nitro__core__HybridTimersSpec_ = std::shared_ptr<margelo::nitro::core::HybridTimersSpecSwift>;
   using std__weak_ptr_margelo__nitro__core__HybridTimersSpec_ = std::weak_ptr<margelo::nitro::core::HybridTimersSpecSwift>;
   inline std__weak_ptr_margelo__nitro__core__HybridTimersSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(const std__shared_ptr_margelo__nitro__core__HybridTimersSpec_& value) {
