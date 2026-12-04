@@ -82,7 +82,7 @@ function ImageExample({ title, description, image, resizeMode = 'contain', image
     <Image
       image={image}
       resizeMode={resizeMode}
-      layout={{ width: 128, height: 128, overflow: 'hidden' }}
+      layout={{ width: 128, height: 128 }}
       style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
     />
   )
@@ -116,7 +116,7 @@ export function ImageDetailScreen({ route }: { route: { params: ImageRoutes['Ima
         <Image
           image={item.image}
           resizeMode="contain"
-          layout={{ height: 320, overflow: 'hidden' }}
+          layout={{ height: 320 }}
           style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
         />
       </SharedElement>

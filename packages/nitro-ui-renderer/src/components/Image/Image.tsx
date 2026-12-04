@@ -1,6 +1,7 @@
 import { ImageView, type DropShadowOptions } from "../../specs/Image/ImageView.nitro";
 import type { View as NativeView } from "../../specs/View.nitro";
 import type { PropertiesOf } from "../../types/PropertiesOf";
+import { applyLayoutProps } from "../../LayoutPropSetters";
 import { viewPropsSetters } from "../../ViewPropSetters";
 import { registerView } from "../../ViewRegistry";
 import type { SharedStyleProps, SharedViewProps } from "../View";
@@ -28,6 +29,10 @@ export type ImageProps = Omit<SharedViewProps, "children" | "style"> &
 
 export const Image = registerView("Image", () => new ImageView(), {
   ...viewPropsSetters,
+  layout(view, layout, previousLayout) {
+    applyLayoutProps(view, layout, previousLayout);
+    if (layout?.overflow === undefined && previousLayout?.overflow !== undefined) view.clipsToBounds = true;
+  },
   style(view, style, previousStyle) {
     applyStyleProps(view, style, previousStyle, imageStylePropSetters);
   },

@@ -45,7 +45,7 @@ export declare class View extends HybridObject {
   /** Bit pattern of the native layout node pointer, carried in a Hermes number. */
   readonly layoutNodePtr: number
 
-  /** Clips descendants to this view's bounds when layout.overflow is hidden. */
+  /** Clips content to this view's bounds and corner radius when layout.overflow is not visible. Images clip by default. */
   clipsToBounds: boolean
 
   /**

@@ -365,6 +365,8 @@ class ViewState(
     if (view is ViewGroup && view !is NitroViewGroup && view !is NitroScrollView) {
       view.clipChildren = clipsToBounds
     }
+    // Parents don't clip children, and an ImageView only clips its drawable with cropToPadding.
+    if (view is VisibleImageView) view.cropToPadding = clipsToBounds
   }
 
   override var isUserInteractionEnabled = true

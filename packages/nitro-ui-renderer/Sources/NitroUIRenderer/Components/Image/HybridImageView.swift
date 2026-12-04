@@ -24,6 +24,7 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   override init() throws {
     try super.init()
     imageView.delegate = self
+    imageView.clipsToBounds = true
   }
 
   func setDropShadows(shadows: [DropShadowOptions]) throws {

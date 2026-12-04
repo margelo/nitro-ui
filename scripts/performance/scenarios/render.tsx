@@ -1,6 +1,6 @@
 import { createRef, type RefObject } from 'react'
 import { expect, render } from 'nitro-ui-harness'
-import { Text, View, type ViewDefinitionMap, type ViewRef } from 'nitro-ui-renderer'
+import { Image, Text, View, type ViewDefinitionMap, type ViewRef } from 'nitro-ui-renderer'
 
 export async function prepareMount() {
   const tree = await render(null)
@@ -23,6 +23,32 @@ export async function prepareMount() {
         const label = row.label.current
         if (label === null || label.parent === undefined) throw new Error(`Did not mount ${row.title}`)
         expect(label.text).toBe(row.title)
+      }
+    },
+  }
+}
+
+const imageCornerRadius = 8
+
+export async function prepareImageMount() {
+  const tree = await render(null)
+  const images = Array.from({ length: 256 }, (_, index) => ({
+    key: index,
+    view: createRef<ViewDefinitionMap['Image']['view']>(),
+  }))
+
+  return {
+    async run() {
+      const children = images.map((image) => (
+        <Image key={image.key} ref={image.view} layout={{ width: 16, height: 16 }} style={{ cornerRadius: imageCornerRadius }} />
+      ))
+      await tree.rerender(<View>{children}</View>)
+    },
+    verify() {
+      for (const image of images) {
+        const view = image.view.current
+        if (view === null || view.parent === undefined) throw new Error(`Did not mount image ${image.key}`)
+        expect(view.cornerRadius).toBe(imageCornerRadius)
       }
     },
   }

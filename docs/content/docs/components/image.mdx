@@ -33,6 +33,16 @@ Give the view a frame with `layout`. Its `resizeMode` controls how an image with
 | `center` | Centers the image at its natural size. |
 | `stretch` | Scales each dimension to fill the frame, which can change the aspect ratio. |
 
+## Round the corners
+
+An `Image` clips its content to its frame and corner radius, so a `cornerRadius` in `style` rounds the image itself. Drop shadows from `filter` still draw outside the frame.
+
+```tsx
+<Image image={avatar} layout={{ width: 48, height: 48 }} style={{ cornerRadius: 24 }} />
+```
+
+This differs from a `View`, which clips its children only when `layout.overflow` is `hidden` or `scroll`. To let an image draw outside its frame, set `layout.overflow` to `visible`.
+
 ## Tint an icon
 
 Set `tintColor` in `style` to paint every visible pixel of the image in one color. Transparent pixels stay transparent, so this suits single-color icons.

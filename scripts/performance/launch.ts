@@ -167,8 +167,9 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const scenarioNames = ['mount', 'update', 'text-input', 'scroll'] as const
+const scenarioNames = ['mount', 'update', 'image-mount', 'text-input', 'scroll'] as const
 type ScenarioName = typeof scenarioNames[number]
+const metricKeys: Record<ScenarioName, string> = { mount: 'mount', update: 'update', 'image-mount': 'imageMount', 'text-input': 'textInput', scroll: 'scroll' }
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
 type ScenarioReading = { window: SdkWindow, frames?: NativeInteraction['frames'] }
@@ -187,7 +188,7 @@ function suiteMetrics() {
   for (const name of scenarioNames) {
     const sample = scenarios[name]
     if (sample === undefined) throw new Error(`Missing benchmark scenario: ${name}`)
-    const key = name === 'text-input' ? 'textInput' : name
+    const key = metricKeys[name]
     const window = sample.window
     if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)
     metrics[key + 'ElapsedMs'] = window.elapsedMs
@@ -249,7 +250,7 @@ const receiver = Bun.serve({
           break
         }
         case '/scenario': {
-          const record = base.extend({ name: z.enum(['mount', 'update']), window: recordedWindow }).parse(json)
+          const record = base.extend({ name: z.enum(['mount', 'update', 'image-mount']), window: recordedWindow }).parse(json)
           beginScenario(record.name)
           if (record.name !== record.window.name) throw new Error('The benchmark window name differs from the scenario')
           scenarios[record.name] = { window: record.window }

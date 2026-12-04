@@ -3,10 +3,10 @@ import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
-import { prepareMount, prepareUpdate } from './render'
+import { prepareImageMount, prepareMount, prepareUpdate } from './render'
 
 export function registerSuite(nonce: string) {
-  for (const [name, prepare] of [['mount', prepareMount], ['update', prepareUpdate]] as const) {
+  for (const [name, prepare] of [['mount', prepareMount], ['update', prepareUpdate], ['image-mount', prepareImageMount]] as const) {
     it(name, async () => {
       const scenario = await prepare()
       const window = new ThreadBenchmark(name)

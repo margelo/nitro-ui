@@ -17,6 +17,7 @@ private constructor(private val imageView: VisibleImageView, override val native
 
   init {
     nativeState.bind(this)
+    nativeState.clipsToBounds = true
     imageView.scaleType = ImageView.ScaleType.CENTER_CROP
     imageView.onSizeChange = ::requestSizedImage
     imageView.onVisibility = { next ->

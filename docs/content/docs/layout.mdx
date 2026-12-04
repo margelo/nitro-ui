@@ -68,7 +68,7 @@ A length is a number in points or a percentage string such as `'50%'`. Omit a di
 | `gap`, `rowGap`, `columnGap` | Lengths between rows and columns. |
 | `margin`, `marginHorizontal`, `marginVertical`, `marginTop`, `marginRight`, `marginBottom`, `marginLeft` | Space outside the view. Each accepts a length or `'auto'`. |
 | `padding`, `paddingHorizontal`, `paddingVertical`, `paddingTop`, `paddingRight`, `paddingBottom`, `paddingLeft` | Space inside the view. Each accepts a length. |
-| `borderWidth`, `overflow` | Set a border width in points. Use `visible`, `hidden`, or `scroll` for overflow. |
+| `borderWidth`, `overflow` | Set a border width in points. Use `visible`, `hidden`, or `scroll` for overflow. A `View` clips its children to its frame and corner radius when overflow is `hidden` or `scroll`. An `Image` clips its content unless overflow is `visible`. [Round the corners](/docs/components/image#round-the-corners) |
 
 ## Style properties
 
