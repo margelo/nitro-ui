@@ -48,7 +48,7 @@ jobs:
     concurrency:
       group: claude-conflicts-${{ github.event.issue.number }}
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
       issues: write
       id-token: write
@@ -68,6 +68,11 @@ jobs:
           pr=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json headRefName,headRefOid,baseRefName,isCrossRepository)
           if [ "$(jq -r .isCrossRepository <<< "$pr")" = true ]; then
             echo "::error::Pull requests from forks are not supported."
+            exit 1
+          fi
+          # The branch name goes into Claude's push rule below.
+          if ! jq -r .headRefName <<< "$pr" | grep -qxE '[A-Za-z0-9._/-]+'; then
+            echo "::error::Unsupported characters in the branch name."
             exit 1
           fi
           {
@@ -127,6 +132,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Resolve the conflicts
+        id: claude
         if: steps.merge.outputs.status == 'conflicts'
         uses: anthropics/claude-code-action@v1
         with:
@@ -142,14 +148,14 @@ jobs:
             ${{ steps.merge.outputs.conflicts }}
 
             1. For each conflict, work out what each side changed and why (`git log`, `git show`, `git diff HEAD^1...HEAD^2 -- <file>`). Resolve it so both sides' intent survives. Only edit inside the conflicted hunks.
-            2. Check that no markers are left: `git grep -nE '^(<<<<<<< |=======$|>>>>>>> )' -- <files>`.
+            2. Use the Grep tool to check that none of those files still has a line starting with `<<<<<<< `, `>>>>>>> `, or exactly `=======`.
             3. Stage only the files listed above with `git add <file>`, then run `git commit --amend --no-edit`. Don't stage anything else. The action replaced AGENTS.md, CLAUDE.md and .claude with the base branch's copies, and those changes must not be committed.
-            4. Push with `git push origin HEAD:${{ steps.pr.outputs.head }}`. Never force push.
+            4. Push with exactly `git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }}`. That is the only push command you're allowed to run.
 
-            If you can't resolve a conflict with confidence, stop without committing or pushing, and explain which conflict and why.
+            If you can't resolve a conflict with confidence, stop without committing or pushing. End with a short explanation of what blocked you, since the workflow posts your final message on the pull request.
           claude_args: >-
             --permission-mode acceptEdits
-            --allowedTools "Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git grep:*),Bash(git add:*),Bash(git commit --amend --no-edit),Bash(git push origin HEAD:*)"
+            --allowedTools "Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit --amend --no-edit),Bash(git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }})"
 
       - name: Report the result
         if: always()
@@ -160,6 +166,7 @@ jobs:
           HEAD_SHA: ${{ steps.pr.outputs.head_sha }}
           BASE: ${{ steps.pr.outputs.base }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           files=$(while read -r f; do printf -- "- \`%s\`\n" "$f"; done <<< "$CONFLICTS")
           case "$STATUS" in
@@ -175,6 +182,12 @@ jobs:
                 body=$(printf "Merged \`%s\` into \`%s\` and resolved conflicts in:\n\n%s\n\nCommit: %s" "$BASE" "$HEAD_REF" "$files" "$after")
               else
                 body="Claude couldn't resolve the conflicts, so nothing was pushed. See the [run]($RUN_URL) for details."
+                if [ -f "$EXECUTION_FILE" ]; then
+                  summary=$(jq -r '[.[] | select(.type == "result")] | last | .result // empty' "$EXECUTION_FILE" | head -c 3000)
+                  denials=$(jq -r '[.[] | select(.type == "result")] | last | .permission_denials // [] | map("- `" + .tool_name + "`: `" + ((.tool_input.command // (.tool_input | tostring)) | .[0:200]) + "`") | join("\n")' "$EXECUTION_FILE")
+                  [ -n "$summary" ] && body=$(printf '%s\n\n> %s' "$body" "${summary//$'\n'/$'\n'> }")
+                  [ -n "$denials" ] && body=$(printf '%s\n\nDenied tool calls:\n%s' "$body" "$denials")
+                fi
               fi ;;
             *)
               body="Resolving conflicts failed before Claude started. See the [run]($RUN_URL)." ;;
