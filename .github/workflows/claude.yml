@@ -27,9 +27,12 @@ jobs:
       id-token: write
       actions: read
     steps:
+      # Leave GITHUB_TOKEN out of git config so Claude pushes with the Claude app's token.
+      # Pushes made with GITHUB_TOKEN don't start CI on the pull request.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 1
+          persist-credentials: false
       - uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -85,6 +88,8 @@ jobs:
         with:
           ref: ${{ steps.pr.outputs.head }}
           fetch-depth: 0
+          # Claude has to push with the Claude app's token. This job's GITHUB_TOKEN can't push.
+          persist-credentials: false
 
       - name: Merge the base branch
         id: merge
@@ -148,14 +153,14 @@ jobs:
             ${{ steps.merge.outputs.conflicts }}
 
             1. For each conflict, work out what each side changed and why (`git log`, `git show`, `git diff HEAD^1...HEAD^2 -- <file>`). Resolve it so both sides' intent survives. Only edit inside the conflicted hunks.
-            2. Use the Grep tool to check that none of those files still has a line starting with `<<<<<<< `, `>>>>>>> `, or exactly `=======`.
+            2. Check that no markers are left: `grep -nE '^(<<<<<<< |=======$|>>>>>>> )' <files>`.
             3. Stage only the files listed above with `git add <file>`, then run `git commit --amend --no-edit`. Don't stage anything else. The action replaced AGENTS.md, CLAUDE.md and .claude with the base branch's copies, and those changes must not be committed.
             4. Push with exactly `git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }}`. That is the only push command you're allowed to run.
 
             If you can't resolve a conflict with confidence, stop without committing or pushing. End with a short explanation of what blocked you, since the workflow posts your final message on the pull request.
           claude_args: >-
             --permission-mode acceptEdits
-            --allowedTools "Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit --amend --no-edit),Bash(git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }})"
+            --allowedTools "Bash(grep:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit --amend --no-edit),Bash(git push origin HEAD:refs/heads/${{ steps.pr.outputs.head }})"
 
       - name: Report the result
         if: always()
