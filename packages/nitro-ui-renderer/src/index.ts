@@ -31,6 +31,7 @@ export {
 export * from './getViewLayoutNode'
 export * from './renderRoot'
 export { Keyboard, type KeyboardDismissOptions } from './specs/Keyboard.nitro'
+export { KeyboardAvoidingView, type KeyboardAvoidingViewProps } from './components/KeyboardAvoidingView'
 export { useKeyboardInset } from './hooks/useKeyboardInset'
 export { useKeyboardLayout, type KeyboardGeometry } from './hooks/useKeyboardLayout'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardLayout, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
+import { Keyboard, KeyboardAvoidingView, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const initialMessage = 'First line\nSecond line'
@@ -8,12 +8,6 @@ const initialMessage = 'First line\nSecond line'
 export function TextInputScreen() {
   const navigation = useNavigation<StackNavigationProp<{ TextInput: undefined }>>()
   const insets = useSafeAreaInsets()
-  const screen = useKeyboardLayout((keyboard) => ({
-    flex: 1,
-    paddingTop: insets.top,
-    // The content rests on the safe area until the keyboard reaches it, then stays on top of the keyboard.
-    paddingBottom: Math.max(insets.bottom, keyboard.height),
-  }))
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
@@ -92,7 +86,7 @@ export function TextInputScreen() {
   }
 
   return (
-    <View {...screen}>
+    <KeyboardAvoidingView contentLayout={{ paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right }}>
       <ScrollView>
         <ScrollViewContent layout={{ padding: 16 }}>
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
@@ -178,6 +172,6 @@ export function TextInputScreen() {
           gestureRecognizers={[doneGesture]}
         >Done editing</Text>
       </View>
-    </View>
+    </KeyboardAvoidingView>
   )
 }

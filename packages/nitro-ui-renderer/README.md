@@ -60,6 +60,8 @@ undocked keyboard leaves the bottom content available.
 `useKeyboardLayout(layout)` moves one view along a path you define: `layout` maps
 the keyboard's height to that view's layout. iOS runs it for every keyframe before
 a transition starts and animates the result, Android runs it on every frame.
+`KeyboardAvoidingView` is built on it: its content rests on the bottom safe area
+until the keyboard reaches it, then stays on top of the keyboard.
 
 The platform tracking follows the native Android window-inset animation and
 iOS keyboard-layout-guide techniques in
