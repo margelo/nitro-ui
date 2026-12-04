@@ -1,9 +1,13 @@
 import { join, resolve } from 'node:path'
+import { z } from 'zod'
 import { bundle } from 'nitro-ui-bundler'
 import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
+import { bundleWeb } from 'nitro-ui-bundler/web'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
-import { platformSchema } from './upgrade'
+import { webLayoutEngine } from './layoutProvider'
+
+const platformSchema = z.enum(['ios', 'android', 'web'])
 
 export async function bundleApp(options: {
   root: string
@@ -22,6 +26,15 @@ export async function bundleApp(options: {
   const entryPath = resolve(root, entry ?? config.entry)
   const { reactCompiler } = config
   const appPlugins = { root: root, entries: config.bundler.plugins }
+  if (platform === 'web') {
+    if (output === undefined) throw new Error('Specify --output <directory> for a web build.')
+    if (xcode || assetCatalog !== undefined || androidAssetsDirectory !== undefined || staticFrameworkOutput !== undefined) {
+      throw new Error('A web build takes only --output, --entry and --release.')
+    }
+    const layout = await webLayoutEngine(root, config)
+    await bundleWeb({ project: root, entry: entryPath, output: resolve(root, output), release: release, layout: layout, title: config.name, reactCompiler: reactCompiler, appPlugins: appPlugins })
+    return
+  }
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH

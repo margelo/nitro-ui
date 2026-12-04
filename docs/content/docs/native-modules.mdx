@@ -1,6 +1,6 @@
 ---
 title: Native modules
-description: Scaffold a local Nitro module and call its Swift and Kotlin implementations from React.
+description: Scaffold a local Nitro module and call its Swift, Kotlin, and web implementations from React.
 ---
 
 Nitro lets JavaScript call Swift, Kotlin, or C++ through a typed native object, called a **HybridObject**. For example, an app can call `greeter.getMessage()` and receive a string directly from Swift on iOS or Kotlin on Android. [Nitro Modules](https://nitro.margelo.com/)
@@ -66,6 +66,23 @@ class HybridGreeter : HybridGreeterSpec() {
 }
 ```
 
+### Web implementation
+
+In a [web browser](/docs/web), the module is a TypeScript class that runs in the page. The scaffold registers it under the spec's name, and `implements Greeter` makes TypeScript check it against the spec.
+
+```ts title="Modules/Greeter/web/index.ts"
+import { HybridObject, registerHybridClass } from 'nitro-ui-web'
+import type { Greeter } from '../src/Greeter.nitro'
+
+class WebGreeter extends HybridObject implements Greeter {
+  getMessage() { return 'Hello from Greeter' }
+}
+
+registerHybridClass('app.greeter.Greeter', WebGreeter)
+```
+
+The web host loads `web/index.ts` from every dependency that exports `./web`, so the module needs no other setup.
+
 ## Display the result
 
 Replace `src/App.tsx` with this screen, then rebuild and run the app. Constructing `Greeter` creates the native object for the current platform, and `getMessage()` calls its implementation.
@@ -130,6 +147,6 @@ Run `bun run nitro-ui prepare` from the app directory and rebuild Android. Prepa
 
 ## Change the API
 
-Edit the TypeScript spec when you add a method or change its signature. Run `bun run nitro-ui prepare` to regenerate bindings, update the Swift and Kotlin implementations, and rebuild. The CLI's `ios` and `android` commands also prepare the app. When building directly in Xcode or Android Studio, run preparation yourself after a spec or configuration change.
+Edit the TypeScript spec when you add a method or change its signature. Run `bun run nitro-ui prepare` to regenerate bindings, update the Swift, Kotlin, and web implementations, and rebuild. The CLI's `ios` and `android` commands also prepare the app. When building directly in Xcode or Android Studio, run preparation yourself after a spec or configuration change.
 
 Commit the spec, implementations, and module manifest. Nitrogen writes derived files under the module's `nitrogen/generated/` directory. The CLI writes build settings and links under the app's `.nitro/` directory. Edit the sources in `Modules/Greeter/`.

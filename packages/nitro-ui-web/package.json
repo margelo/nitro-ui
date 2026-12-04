@@ -1,0 +1,33 @@
+{
+  "name": "nitro-ui-web",
+  "version": "0.3.0",
+  "description": "Browser host for NitroUI apps.",
+  "type": "module",
+  "dependencies": {
+    "nitro-core": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./install": {
+      "types": "./src/install.ts",
+      "default": "./src/install.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-web"
+  }
+}

@@ -31,6 +31,29 @@ export async function writeAndroidAssets(directory: string, assets: Iterable<Nat
   }
 }
 
+/** The manifest a web build writes next to its assets, from resource name to files relative to the directory. */
+export const webResourcesFile = 'resources.json'
+
+// Bitmap files carry their scale in the name, which the browser host reads to pick one for the display.
+export async function writeWebAssets(directory: string, assets: Iterable<NativeAsset>): Promise<void> {
+  await rm(directory, { recursive: true, force: true })
+  await mkdir(directory, { recursive: true })
+  const resources: Record<string, string[]> = {}
+  for (const asset of assets) {
+    let files: { name: string; data: Buffer }[]
+    if (asset.kind === 'font') {
+      files = [{ name: `${asset.name}.${asset.format}`, data: asset.data }]
+    } else if (asset.kind === 'vector') {
+      files = [{ name: `${asset.name}.svg`, data: asset.data }]
+    } else {
+      files = asset.variants.map((variant) => ({ name: `${asset.name}@${variant.scale}x.${asset.format}`, data: variant.data }))
+    }
+    for (const file of files) await writeFile(join(directory, file.name), file.data)
+    resources[asset.name] = files.map((file) => file.name)
+  }
+  await writeFile(join(directory, webResourcesFile), JSON.stringify(resources))
+}
+
 export async function writeAssetCatalog(directory: string, assets: Iterable<NativeAsset>): Promise<void> {
   await rm(directory, { recursive: true, force: true })
   await mkdir(directory, { recursive: true })

@@ -17,7 +17,7 @@
   --><a href="CONTRIBUTING.md"><img alt="Contributing" src=".github/assets/readme-link-contributing.svg"></a>
 </p>
 
-**NitroUI** builds native iOS and Android apps with React and TypeScript.
+**NitroUI** builds native iOS and Android apps with React and TypeScript. The same app also runs in a web browser.
 
 - 📱 Renders real UIKit and Android views, synchronously on the main thread
 - 🔌 Calls Swift and Kotlin through typed bindings that [Nitro](https://nitro.margelo.com/) generates from your TypeScript spec
@@ -49,7 +49,7 @@ cd MyApp
 bun run start
 ```
 
-Press `i` for iOS or `a` for Android. iOS needs an Apple Silicon Mac with Xcode 27, and Android builds on a Mac, x86-64 Linux or x86-64 Windows. The [installation guide](https://nitro-ui.com/docs/installation) covers the full setup.
+Press `i` for iOS, `a` for Android, or `w` for a web browser. iOS needs an Apple Silicon Mac with Xcode 27, and Android builds on a Mac, x86-64 Linux or x86-64 Windows. The [installation guide](https://nitro-ui.com/docs/installation) covers the full setup.
 
 Coming from React Native or Expo? Give your coding agent the [migration skill](packages/nitro-ui-cli/skills/nitro-ui-migrate-react-native/SKILL.md).
 

@@ -27,12 +27,19 @@ export function startTerminal(
   shift+i  Open iOS without building
   a        Build and open Android
   shift+a  Open Android without building
+  w        Open in a web browser
   r        Reload apps
   m        Toggle dev menu
   c        Clear terminal
   ?        Show help
   q        Quit (or Ctrl+C)
 `)
+  }
+
+  function openWeb() {
+    const opener = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'explorer' : 'xdg-open'
+    Bun.spawn([opener, devServerURL], { stdout: 'ignore', stderr: 'ignore' })
+    console.log(`Opening ${devServerURL}`)
   }
 
   // Quit stops the build and log readers, then restores terminal input.
@@ -55,6 +62,7 @@ export function startTerminal(
       console.log('Reload requested.')
     }
     if (text === 'm' || text === 'M') return actions.toggleDevMenu()
+    if (text === 'w') return openWeb()
     if (['i', 'I', 'a', 'A'].includes(text) === false || building === true) return
     building = true
     try {

@@ -8,7 +8,7 @@ cd MyApp
 bun run start
 ```
 
-`bun run start` starts the dev server that Debug builds load JavaScript from. Press `i` or `a` in it to build and open the app on iOS or Android, or `shift+i` or `shift+a` to open the last build without building. To build without the dev server:
+`bun run start` starts the dev server that Debug builds load JavaScript from. Press `i` or `a` in it to build and open the app on iOS or Android, `w` to open it in a web browser, or `shift+i` or `shift+a` to open the last build without building. To build without the dev server:
 
 ```sh
 bun run ios --device <simulator-UDID>
@@ -44,8 +44,9 @@ This creates a private workspace package in `Modules/Greeter` and installs it as
 
 - `src/Greeter.nitro.ts` declares the JavaScript API and its platform implementations.
 - `ios/HybridGreeter.swift` and `android/src/main/java/…/HybridGreeter.kt` implement it.
+- `web/index.ts` implements it in a web browser.
 - `Package.swift` owns its native targets and dependencies.
-- `nitro.json` configures Nitrogen. The scaffold includes iOS and Android implementations.
+- `nitro.json` configures Nitrogen. The scaffold includes iOS, Android, and web implementations.
 
 Use it from your app:
 

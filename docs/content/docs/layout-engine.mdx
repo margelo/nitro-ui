@@ -15,7 +15,7 @@ Install `nitro-ui-layout-yoga` in your app at the same version as `nitro-ui-rend
 }
 ```
 
-From the app directory, run `bun run nitro-ui prepare` and rebuild the native app. To select Starlight again, remove the field, run prepare, and rebuild. When switching engines, check text baselines, pixel rounding, scroll content sizes, and absolutely positioned children inside static ancestors. These can produce different frames.
+From the app directory, run `bun run nitro-ui prepare` and rebuild the native app. The web build uses the same provider. To select Starlight again, remove the field, run prepare, and rebuild. When switching engines, check text baselines, pixel rounding, scroll content sizes, and absolutely positioned children inside static ancestors. These can produce different frames.
 
 ## Starlight and Yoga benchmarks
 
@@ -39,5 +39,6 @@ Start with the Yoga provider as a working example. Its native adapter, Swift pac
 2. Calculate frames in `NLSolve` and deliver pending frames synchronously in `NLApplyLayout`. Implement dirty tracking, scale-aware rounding and content insets. A portal can pass `NaN` for a viewport dimension so the engine measures its content.
 3. Ship the adapter and its engine in an npm package that exports `./package.json`. Expose a SwiftPM library product named `NitroLayoutProvider` that depends on `NitroLayout` from `../nitro-ui-layout`. On Android, expose a CMake target with the same name and link it to `NitroLayout`.
 4. Install the package in an app, set `layoutEngine` to its package name, run prepare, and rebuild. On iOS and Android, check a measured text node, a child insertion and removal, a change to one leaf, and an intrinsically sized portal. Check both the resulting frames and the insets after a padding change.
+5. To support the [web](/docs/web), compile the same adapter to WebAssembly. Add a `build:web` script that calls `buildWebLayout` from `nitro-ui-layout/web/build` with your sources and include directories, as the Yoga provider's `web/build.ts` does. It writes `web/layout.wasm`. Add that file to the package's `files` and export it as `./web/layout.wasm`. The build needs a WASI toolchain, such as [wasi-sdk](https://github.com/WebAssembly/wasi-sdk/releases), set through `WASM_CXX` and `WASI_SYSROOT`.
 
 If you maintain a native view from before alpha.16, expose its node as `layoutNodePtr`. Renderer extensions can call `getViewLayoutNode(view)` to obtain the opaque handle. Rebuild custom native modules against the updated view spec. [Provider contract](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-layout/README.md#provider-contract)

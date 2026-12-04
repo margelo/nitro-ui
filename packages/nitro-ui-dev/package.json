@@ -5,14 +5,15 @@
   "types": "./src/index.ts",
   "type": "module",
   "dependencies": {
-    "nitro-core": "catalog:"
+    "nitro-core": "catalog:",
+    "nitro-ui-web": "workspace:*"
   },
   "devDependencies": {
     "nitrogen": "catalog:",
     "nitro-ui-runtime": "workspace:*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -33,6 +34,7 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./web": "./web/index.ts",
     "./package.json": "./package.json"
   }
 }

@@ -4,7 +4,7 @@ import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
-import { nativeAssets, type DevServerAssets } from './nativeAssets'
+import { devAssetResponse, nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
@@ -15,6 +15,7 @@ import { refreshPlugin } from './refreshPlugin'
 import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
+import { bundleWebHost, webPage } from './web'
 
 type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
@@ -24,7 +25,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
-    root: { type: 'string' }, plugins: { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' }, 'web-layout': { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -33,6 +34,7 @@ const iosScheme = values['ios-scheme']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
+const webLayout = values['web-layout']
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
@@ -40,7 +42,7 @@ const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
 const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSetting) }
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
-const assets: DevServerAssets = { images: new Map() }
+const assets: DevServerAssets = { images: new Map(), vectors: false }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
 const bundles = new Map<BundlePlatform, PlatformBundle>()
 const fullReload: Update = { type: 'FullReload' }
@@ -73,8 +75,8 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     input: entry,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
-      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
+      clientRuntime, appPlugins(plugins, platform, 'development'), inlinePlatform(platform),
+      nativeAssets(entry, { devServer: { images: assets.images, vectors: platform === 'web' } }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',
     resolve: {
@@ -154,8 +156,19 @@ function platformBundle(platform: BundlePlatform) {
 
 function requestPlatform(url: URL) {
   const platform = url.searchParams.get('platform')
-  if (platform === 'ios' || platform === 'android') return platform
+  if (platform === 'ios' || platform === 'android' || platform === 'web') return platform
   return undefined
+}
+
+const platformMessage = 'Expected ?platform=ios, ?platform=android, or ?platform=web'
+
+// Browsers load the host page from the dev server, which stands in for the native app and then loads the dev client and app bundle.
+let webHost: Promise<string> | undefined
+async function buildWebHost() {
+  const result = await bundleWebHost(project, { layout: '/layout.wasm', scripts: ['/client.js', '/app.js?platform=web'], devServer: true })
+  const code = result.output[0]?.code
+  if (code === undefined) throw new Error('Web host bundle is empty.')
+  return code
 }
 
 const clientBundle = await bundleDevClient()
@@ -183,7 +196,7 @@ const server = serve<Client>({
 
     if (url.pathname === '/hmr') {
       const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      if (platform === undefined) return new Response(platformMessage, { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
       const id = crypto.randomUUID()
@@ -193,14 +206,24 @@ const server = serve<Client>({
       return new Response('WebSocket upgrade failed', { status: 400 })
     }
     if (url.pathname.startsWith('/assets/')) {
-      const name = url.pathname.slice('/assets/'.length)
-      const image = assets.images.get(name)
-      if (image === undefined) return new Response(`No image named ${name}`, { status: 404 })
-      // The app loads it at scale 1, so the smallest file shows at the right size.
-      const variant = image.variants[0]
-      if (variant === undefined) throw new Error(`Image ${name} has no files.`)
-      const contentType = image.format === 'jpg' ? 'image/jpeg' : `image/${image.format}`
-      return new Response(variant.data, { headers: { 'Content-Type': contentType } })
+      return devAssetResponse(assets, url.pathname.slice('/assets/'.length))
+    }
+
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      return new Response(webPage(basename(project)), { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'text/html' } })
+    }
+    if (url.pathname === '/host.js') {
+      if (webHost === undefined) {
+        webHost = buildWebHost()
+        webHost.catch(() => { webHost = undefined })
+      }
+      return new Response(await webHost, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      })
+    }
+    if (url.pathname === '/layout.wasm') {
+      if (webLayout === undefined) return new Response('Start the dev server with nitro-ui start to serve the layout engine.', { status: 404 })
+      return new Response(Bun.file(webLayout), { headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/wasm' } })
     }
 
     if (url.pathname === '/client.js') {
@@ -210,7 +233,7 @@ const server = serve<Client>({
     }
     if (url.pathname === '/app.js') {
       const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      if (platform === undefined) return new Response(platformMessage, { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
       // A failed hot update keeps the last good bundle, so build again to report the error.

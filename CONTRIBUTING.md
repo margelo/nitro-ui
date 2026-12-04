@@ -32,6 +32,19 @@ cd 'apps/example/android'
 
 This needs JDK 17, SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3 and Bun. Release builds link the React framework into the runtime and compile app code to Hermes bytecode. Host and lifecycle details are in [the runtime README](packages/nitro-ui-runtime/README.md).
 
+## Web example
+
+The browser host needs the layout engine compiled to WebAssembly. Build it once, then start the example and press `w`.
+
+```sh
+bun run --cwd packages/nitro-ui-layout-yoga build:web
+bun run packages/nitro-ui-cli/src/cli.ts start --root apps/example
+```
+
+`build:web` needs a `clang++` that targets `wasm32-wasip1` and a WASI sysroot with libc++. The simplest option on any OS is a [wasi-sdk](https://github.com/WebAssembly/wasi-sdk/releases) release: extract it, then set `WASM_CXX` to its `bin/clang++` and `WASI_SYSROOT` to its `share/wasi-sysroot`. CI does the same with `.github/scripts/install-wasi-sdk.ts`. On macOS you can instead run `brew install llvm lld wasi-libc wasi-runtimes` and set `WASM_CXX="$(brew --prefix llvm)/bin/clang++"`, since Apple's clang can't target WebAssembly. `scripts/release.ts` builds the web engines too, so packing needs the same toolchain.
+
+The web implementations are in each package's `web/` directory, and `nitro-ui-web` hosts them. The `Web` workflow bundles the example for the web and checks that it renders in headless Chrome.
+
 ## Docs site
 
 The [guides](docs/content/docs) are MDX. To preview them:

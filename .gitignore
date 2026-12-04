@@ -116,5 +116,6 @@ apps/*/.harness/
 /packages/nitro-hermes/compilers/*/bin/
 .release/
 .nitro/
+/packages/nitro-ui-layout-*/web/layout.wasm
 
 /.env

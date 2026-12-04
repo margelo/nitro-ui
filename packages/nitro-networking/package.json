@@ -4,13 +4,14 @@
   "dependencies": {
     "event-target-shim": "5.0.1",
     "nitro-core": "catalog:",
-    "web-streams-polyfill": "4.2.0"
+    "web-streams-polyfill": "4.2.0",
+    "nitro-ui-web": "workspace:*"
   },
   "devDependencies": {
     "nitrogen": "catalog:"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -34,6 +35,7 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./web": "./web/index.ts",
     "./package.json": "./package.json",
     "./installNetworkingGlobals": {
       "types": "./src/globals.d.ts",

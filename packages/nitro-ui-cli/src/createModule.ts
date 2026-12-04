@@ -42,14 +42,18 @@ export async function createModule(root: string, name: string, install: boolean)
   const nitroManifestPath = join(nitroCore, 'package.json')
   const nitroContents: unknown = await Bun.file(nitroManifestPath).json()
   const nitroManifest = versionSchema.parse(nitroContents)
+  const bundler = packageDirectory('nitro-ui-bundler', frameworkDirectory)
+  const webHost = packageDirectory('nitro-ui-web', bundler)
+  const webHostContents: unknown = await Bun.file(join(webHost, 'package.json')).json()
+  const webHostManifest = versionSchema.parse(webHostContents)
   const manifest = {
     name: packageName,
     version: '0.0.0',
     private: true,
     type: 'module',
-    exports: { '.': './src/index.ts' },
+    exports: { '.': './src/index.ts', './web': './web/index.ts' },
     imports: { '#nitro/*': './nitrogen/generated/shared/javascript/*.cjs' },
-    dependencies: { 'nitro-core': nitroManifest.version },
+    dependencies: { 'nitro-core': nitroManifest.version, 'nitro-ui-web': webHostManifest.version },
   }
   const config = {
     environment: 'bare',
@@ -91,6 +95,18 @@ class Hybrid${name} : Hybrid${name}Spec() {
   }
 }
 `.trim()
+  const web = `
+import { HybridObject, registerHybridClass } from 'nitro-ui-web'
+import type { ${name} } from '../src/${name}.nitro'
+
+class Web${name} extends HybridObject implements ${name} {
+  getMessage() {
+    return 'Hello from ${name}'
+  }
+}
+
+registerHybridClass('app.${lowercaseName}.${name}', Web${name})
+`.trim()
   const template = await readFile(templatePath, 'utf8')
   const swiftManifest = template.replaceAll('__NAME__', name)
   const manifestContents = JSON.stringify(manifest, undefined, 2)
@@ -103,6 +119,7 @@ class Hybrid${name} : Hybrid${name}Spec() {
     { path: 'src/index.ts', contents: `export { ${name} } from './${name}.nitro'` },
     { path: `ios/Hybrid${name}.swift`, contents: swift },
     { path: `android/src/main/java/com/margelo/nitro/app/${lowercaseName}/Hybrid${name}.kt`, contents: kotlin },
+    { path: 'web/index.ts', contents: web },
     { path: '.gitignore', contents: 'nitrogen/generated/\n.build/\n.swiftpm/' },
   ]
   const sourceDirectory = join(directory, 'src')

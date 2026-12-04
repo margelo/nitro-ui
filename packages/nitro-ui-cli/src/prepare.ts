@@ -3,18 +3,16 @@ import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { writeAppPackage } from './appPackage'
 import { directoryExists, writeChanged } from './files'
+import { layoutProviderDirectory } from './layoutProvider'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
-import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
 
 export async function prepare(root: string, clean: boolean): Promise<void> {
   const config = await readAppConfig(root)
   const frameworkDirectory = resolve(import.meta.dir, '..')
-  const providerName = config.layoutEngine ?? 'nitro-ui-layout-starlight'
-  const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
-  const provider = packageDirectory(providerName, providerRoot)
+  const provider = layoutProviderDirectory(root, config)
   const modules = await discoverModules(root, config.modules)
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)

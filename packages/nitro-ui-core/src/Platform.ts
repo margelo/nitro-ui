@@ -9,9 +9,18 @@ export const Platform = {
 
   /**
    * Returns the value for the platform the app runs on.
+   * The web uses the `android` value when `web` is omitted.
    * Release bundles keep only the value for their platform.
    */
-  select<IOS, Android>(values: { ios: IOS; android: Android }): IOS | Android {
-    return values[NativePlatform.OS]
+  select<IOS, Android, Web = Android>(values: { ios: IOS; android: Android; web?: Web }): IOS | Android | Web {
+    switch (NativePlatform.OS) {
+      case 'ios':
+        return values.ios
+      case 'android':
+        return values.android
+      case 'web':
+        if (values.web !== undefined) return values.web
+        return values.android
+    }
   },
 }

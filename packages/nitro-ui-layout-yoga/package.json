@@ -6,6 +6,8 @@
     "nitro-ui-layout": "workspace:*"
   },
   "files": [
+    "web/layout.wasm",
+    "third-party-notices",
     "CMakeLists.txt",
     "Package.swift",
     "Sources",
@@ -19,12 +21,16 @@
     "access": "public"
   },
   "exports": {
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./web/layout.wasm": "./web/layout.wasm"
   },
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
     "directory": "packages/nitro-ui-layout-yoga"
+  },
+  "scripts": {
+    "build:web": "bun web/build.ts"
   }
 }

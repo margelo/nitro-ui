@@ -21,6 +21,8 @@ Release builds compile React, its reconciler, and the NitroUI renderer to native
 
 Imported images and fonts become native resources during the build. To open a release on a target, run `bun run ios --device <simulator-UDID> --release` or `bun run android --device <adb-serial> --release`. Store signing and distribution stay with the app's native projects.
 
+For the web, `bun run nitro-ui bundle --platform web --output dist --release` writes a static site. See [Web](/docs/web) for details.
+
 ## Upgrade the SDK
 
 For an app upgrading from React Nitro, follow the [NitroUI migration guide](https://github.com/margelo/nitro-ui/blob/main/packages/nitro-ui-cli/upgrades/2-nitro-ui.md).

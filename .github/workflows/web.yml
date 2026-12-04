@@ -1,0 +1,51 @@
+name: Web
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUN_VERSION: 1.4.4
+
+jobs:
+  example:
+    name: Example web build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Only the layout engines are compiled for the web.
+      - name: Check out the layout engines
+        run: git submodule update --init --depth 1 packages/nitro-ui-layout-yoga/yoga packages/nitro-ui-layout-starlight/lynx
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+
+      - run: bun install --frozen-lockfile --ignore-scripts
+
+      - run: bun .github/scripts/install-wasi-sdk.ts
+
+      - name: Build the layout engines
+        run: |
+          bun run --cwd packages/nitro-ui-layout-yoga build:web
+          bun run --cwd packages/nitro-ui-layout-starlight build:web
+
+      - name: Bundle the example
+        working-directory: apps/example
+        run: bun run nitro-ui bundle --platform web --output "$RUNNER_TEMP/web" --release
+
+      - name: Load the example in Chrome
+        run: bun .github/scripts/web-smoke.ts "$RUNNER_TEMP/web" Home

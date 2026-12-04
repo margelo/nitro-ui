@@ -19,7 +19,8 @@
     ".": {
       "types": "./Generated/api.d.ts"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./web/build": "./web/build.ts"
   },
   "license": "MIT",
   "repository": {

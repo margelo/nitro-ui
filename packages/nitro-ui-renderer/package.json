@@ -7,7 +7,8 @@
     "react": "19.3.0",
     "nitro-ui-layout": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
-    "react-reconciler": "0.34.0"
+    "react-reconciler": "0.34.0",
+    "nitro-ui-web": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
@@ -15,7 +16,7 @@
   },
   "scripts": {
     "test": "bun test --isolate",
-    "typecheck": "tsc --noEmit && tsc --project tsconfig.test.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web && tsc --project tsconfig.test.json",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -33,6 +34,7 @@
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"
     },
+    "./web": "./web/index.ts",
     "./package.json": "./package.json"
   },
   "imports": {

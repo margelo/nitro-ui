@@ -6,7 +6,8 @@
     "nitro-ui-layout": "workspace:*"
   },
   "exports": {
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./web/layout.wasm": "./web/layout.wasm"
   },
   "license": "MIT",
   "publishConfig": {
@@ -19,6 +20,7 @@
     "directory": "packages/nitro-ui-layout-starlight"
   },
   "files": [
+    "web/layout.wasm",
     "Sources",
     "Generated",
     "include",
@@ -147,5 +149,11 @@
     "lynx/third_party/rapidjson/msinttypes/inttypes.h",
     "lynx/third_party/rapidjson/msinttypes/stdint.h",
     "lynx/third_party/rapidjson/rapidjson.h"
-  ]
+  ],
+  "scripts": {
+    "build:web": "bun web/build.ts"
+  },
+  "devDependencies": {
+    "zod": "4.6.7"
+  }
 }
