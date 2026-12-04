@@ -19,6 +19,9 @@
 #include <NitroUINavigation/private/JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput.hpp>
 #include <NitroUINavigation/private/JAndroidBackTransitionFrame.hpp>
 #include <NitroUINavigation/private/JAndroidBackTransitionInput.hpp>
+#include <NitroUINavigation/private/JCallback_std__optional_StackTransitionFrame__StackTransitionInput.hpp>
+#include <NitroUINavigation/private/JStackTransitionFrame.hpp>
+#include <NitroUINavigation/private/JStackTransitionInput.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUINavigation/private/JTabBarImage.hpp>
@@ -45,6 +48,8 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("presentation", &JHybridNavigationScreenSpec::getPresentation, &JHybridNavigationScreenSpec::setPresentation);
       clazz.registerHybridProperty("onAndroidBackPress", &JHybridNavigationScreenSpec::getOnAndroidBackPress, &JHybridNavigationScreenSpec::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
+      clazz.registerHybridProperty("useSystemStackTransition", &JHybridNavigationScreenSpec::getUseSystemStackTransition, &JHybridNavigationScreenSpec::setUseSystemStackTransition);
+      clazz.registerHybridProperty("stackTransitionInterpolator", &JHybridNavigationScreenSpec::getStackTransitionInterpolator, &JHybridNavigationScreenSpec::setStackTransitionInterpolator);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("headerTintColor", &JHybridNavigationScreenSpec::getHeaderTintColor, &JHybridNavigationScreenSpec::setHeaderTintColor);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
@@ -134,6 +139,24 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setAndroidBackTransition(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>>& androidBackTransition) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput::JavaPart>>> /* androidBackTransition */)>("setAndroidBackTransition");
     __method(_javaPart, CxxPart::getClass(), androidBackTransition);
+  }
+  jboolean JHybridNavigationScreenSpec::getUseSystemStackTransition() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getUseSystemStackTransition");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setUseSystemStackTransition(jboolean useSystemStackTransition) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* useSystemStackTransition */)>("setUseSystemStackTransition");
+    __method(_javaPart, CxxPart::getClass(), useSystemStackTransition);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_std__optional_StackTransitionFrame__StackTransitionInput::JavaPart>>> JHybridNavigationScreenSpec::getStackTransitionInterpolator() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_std__optional_StackTransitionFrame__StackTransitionInput::JavaPart>>>()>("getStackTransitionInterpolator");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setStackTransitionInterpolator(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_std__optional_StackTransitionFrame__StackTransitionInput::JavaPart>>>& stackTransitionInterpolator) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_std__optional_StackTransitionFrame__StackTransitionInput::JavaPart>>> /* stackTransitionInterpolator */)>("setStackTransitionInterpolator");
+    __method(_javaPart, CxxPart::getClass(), stackTransitionInterpolator);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getTitle() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getTitle");

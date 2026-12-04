@@ -1,0 +1,94 @@
+---
+title: Stack transitions
+description: Choose a preset or write an interpolator for stack pushes and pops on Android and iOS.
+---
+
+Set `transition` in the navigator's `screenOptions` to choose a transition for the stack. Override it in a screen's `options`. On a push, the destination route supplies the transition. On a pop, the route being removed supplies it.
+
+When `transition` is omitted, Android fades between screens and iOS uses the standard navigation controller animation. Set `StackTransitions.system` on Android to use the activity open and close animations from the app's theme.
+
+```tsx
+import { StackTransitions } from 'nitro-ui-navigation'
+
+<Stack.Navigator screenOptions={{ transition: StackTransitions.system }}>
+  <Stack.Screen name="Feed" component={FeedScreen} />
+  <Stack.Screen
+    name="Article"
+    component={ArticleScreen}
+    options={{ transition: StackTransitions.slideFromRight }}
+  />
+</Stack.Navigator>
+```
+
+## Presets
+
+Import `StackTransitions` from `nitro-ui-navigation`. In the example app, open **Home → Stack transitions** to try each preset.
+
+| Preset | Motion |
+| --- | --- |
+| `system` | Uses the platform's stack animation. |
+| `none` | Switches screens immediately. |
+| `fade` | Crossfades the screens. |
+| `fadeFromBottom`, `fadeFromTop` | Combines a fade with a short vertical slide. |
+| `slideFromRight`, `slideFromLeft` | The foreground enters from the named edge and exits toward it on pop. The background moves a shorter distance and dims. |
+| `slideFromBottom`, `slideFromTop` | The foreground screen travels vertically across the stack. |
+| `flip` | Flips the foreground and background around their vertical axes. |
+
+The horizontal presets use fixed screen edges. To follow the layout direction, choose the preset inside your interpolator.
+
+```tsx
+import { StackTransitions, type StackTransitionInterpolator } from 'nitro-ui-navigation'
+
+const slideByLayoutDirection: StackTransitionInterpolator = (input) => {
+  const slide = input.isRTL ? StackTransitions.slideFromLeft : StackTransitions.slideFromRight
+  return slide(input)
+}
+```
+
+## Write a custom preset
+
+A `StackTransitionInterpolator` is a synchronous function called on the UI thread. It receives the operation (`push` or `pop`), `progress` from `0` to `1`, the container's `width` and `height` in points or dp, and the `isRTL` and `isAndroid` flags. Keep the function focused on calculating styles.
+
+Return a `StackTransitionFrame` with `incoming` for the screen appearing and `outgoing` for the screen leaving. Each style and each property is optional. Omitted properties keep their resting values. Start the `outgoing` screen at rest at progress `0` and end the `incoming` screen at rest at progress `1` for a continuous transition. Return `undefined` at progress `0` to skip the animation for that operation.
+
+During a push, `incoming` draws above `outgoing`. During a pop, `outgoing` draws above `incoming`, so you can move just the outgoing screen to reveal the previous one. Android predictive back uses the same order when it plays the pop interpolator.
+
+The following function slides and crossfades the screens. The direction flips for a pop and follows the layout direction.
+
+```tsx
+import type { StackTransitionInterpolator } from 'nitro-ui-navigation'
+
+const slideAndFade: StackTransitionInterpolator = ({ operation, progress, width, isRTL }) => {
+  const forward = isRTL ? -1 : 1
+  const direction = operation === 'push' ? forward : -forward
+  const distance = width * 0.18 * direction
+
+  return {
+    incoming: {
+      translateX: distance * (1 - progress),
+      opacity: progress,
+    },
+    outgoing: {
+      translateX: -distance * progress,
+      opacity: 1 - progress,
+    },
+  }
+}
+
+<Stack.Screen name="Article" component={ArticleScreen} options={{ transition: slideAndFade }} />
+```
+
+| Style properties | Values |
+| --- | --- |
+| `translateX`, `translateY` | Offsets in points or dp. Positive X moves right, and positive Y moves down. |
+| `scale` | Scale factor. `1` preserves the resting size. |
+| `opacity` | Opacity multiplier from `0` to `1`. |
+| `rotationY` | Rotation around the vertical axis in degrees. |
+| `dimOpacity` | Opacity of a black overlay, from `0` to `1`. |
+| `clipLeft`, `clipRight`, `clipTop`, `clipBottom` | Insets as fractions of the screen width or height, from `0` to `1`. |
+
+## Back gestures and shared elements
+
+On Android 14 and later, a `transition` interpolator also drives predictive back. The gesture supplies the progress for the `pop` operation. Releasing to finish advances the same transition to `1`, and cancelling takes it back to `0`. Set `androidBackTransition` to override the gesture with a preset or your own interpolator. [Android predictive back](/docs/navigation/android-predictive-back)
+
+Screens configured with `sharedElementId` use their shared element transition. [Shared element transitions](/docs/navigation/shared-element-transitions)

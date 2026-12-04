@@ -65,6 +65,10 @@ namespace margelo::nitro::navigation {
     void setOnAndroidBackPress(const swift::Optional<Callback<void()>>& onAndroidBackPress);
     swift::Optional<Callback<::NitroUINavigation::AndroidBackTransitionFrame(const ::NitroUINavigation::AndroidBackTransitionInput&)>> getAndroidBackTransition();
     void setAndroidBackTransition(const swift::Optional<Callback<::NitroUINavigation::AndroidBackTransitionFrame(const ::NitroUINavigation::AndroidBackTransitionInput&)>>& androidBackTransition);
+    bool getUseSystemStackTransition();
+    void setUseSystemStackTransition(bool useSystemStackTransition);
+    swift::Optional<Callback<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const ::NitroUINavigation::StackTransitionInput&)>> getStackTransitionInterpolator();
+    void setStackTransitionInterpolator(const swift::Optional<Callback<::NitroUINavigation::SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_(const ::NitroUINavigation::StackTransitionInput&)>>& stackTransitionInterpolator);
     swift::Optional<swift::String> getTitle();
     void setTitle(const swift::Optional<swift::String>& title);
     swift::Optional<double> getHeaderTintColor();

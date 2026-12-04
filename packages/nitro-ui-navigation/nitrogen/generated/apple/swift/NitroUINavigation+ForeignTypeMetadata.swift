@@ -19,6 +19,13 @@ public func __nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__And
   return (unsafeBitCast(margelo.nitro.navigation.swift_bridge.Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput.self as Any.Type, to: UnsafeRawPointer.self), 0)
 }
 
+/// Exported copy of `$sSo7margeloO5nitroO00190Callback__cxxLRef__cxxConstNitroUINavigationStackTransitionInputNitroUINavigationSwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame__IsIJAeaCBjaJsoduCapesbFGplakGIaadHgVMa`, the type metadata accessor of `margelo.nitro.Callback<((__cxxLRef<__cxxConst<NitroUINavigation.StackTransitionInput>>) -> NitroUINavigation.SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame_)>`.
+@_silgen_name("nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput")
+public func __nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput(_ request: UInt) -> (UnsafeRawPointer, UInt) {
+  // Imported C++ records' metadata is always complete (MetadataState::Complete).
+  return (unsafeBitCast(margelo.nitro.navigation.swift_bridge.Callback___NitroUINavigation__SwiftContainer_swift__Optional___NitroUINavigation__StackTransitionFrame____NitroUINavigation__StackTransitionInput.self as Any.Type, to: UnsafeRawPointer.self), 0)
+}
+
 /// Exported copy of `$sSo7margeloO5nitroO0031CallbackVoid_dCJJcaCjargEexqtbgVMa`, the type metadata accessor of `margelo.nitro.Callback<(() -> Void)>`.
 @_silgen_name("nitro_NitroUINavigation_metadata_Callback_void")
 public func __nitro_NitroUINavigation_metadata_Callback_void(_ request: UInt) -> (UnsafeRawPointer, UInt) {
