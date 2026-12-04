@@ -253,6 +253,20 @@
         "language": "swift"
       }
     },
+    "PinchGestureRecognizer": {
+      "android": {
+        "implementation": {
+          "className": "HybridPinchGestureRecognizer"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridPinchGestureRecognizer"
+        },
+        "language": "swift"
+      }
+    },
     "Screen": {
       "android": {
         "implementation": {

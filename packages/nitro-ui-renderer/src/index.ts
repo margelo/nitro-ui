@@ -48,6 +48,7 @@ export type { TextRange } from './specs/TextRange'
 export { GestureRecognizerState, type GestureShouldBegin } from './specs/Gestures/GestureRecognizer.nitro'
 export * from './specs/Gestures/TapGestureRecognizer.nitro'
 export * from './specs/Gestures/PanGestureRecognizer.nitro'
+export * from './specs/Gestures/PinchGestureRecognizer.nitro'
 export * from './specs/Gestures/LongPressGestureRecognizer.nitro'
 
 // Animations
