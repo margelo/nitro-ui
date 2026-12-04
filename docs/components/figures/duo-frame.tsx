@@ -14,7 +14,6 @@ export function DuoFrame({ posture, children }: { posture: DuoPosture; children:
           <svg viewBox="284 25 89 15" fill="currentColor"><StatusIcons /></svg>
         </div>
         <div className={styles.duoContent}>{children}</div>
-        <span className={styles.hinge} aria-hidden="true" />
       </div>
     </div>
   )

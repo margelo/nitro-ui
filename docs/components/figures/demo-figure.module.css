@@ -204,21 +204,6 @@
   color: var(--ink);
 }
 
-.hinge {
-  position: absolute;
-  inset-block: 0;
-  left: 50%;
-  width: 8px;
-  translate: -50% 0;
-  background: linear-gradient(90deg, transparent, #0000000f, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.45s ease;
-}
-
-:global(.dark) .hinge { background: linear-gradient(90deg, transparent, #ffffff12, transparent); }
-.duo[data-posture='open'] .hinge { opacity: 1; }
-
 .controls {
   display: flex;
   align-items: center;
@@ -252,7 +237,7 @@
 .controls button:focus-visible { outline: 2px solid #d94a00; outline-offset: 2px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .duo, .hinge, .stage[data-duo] .editor { transition: none; }
+  .duo, .stage[data-duo] .editor { transition: none; }
 }
 
 .caption {
