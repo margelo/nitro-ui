@@ -1,6 +1,6 @@
 ---
 title: Bundler plugins
-description: Add Rolldown plugins to your app's build, write one, and ship a NitroUI build of a library.
+description: Add Rolldown plugins to your app's build, write one, use platform-specific files, and ship a NitroUI build of a library.
 ---
 
 NitroUI bundles your app with [Rolldown](https://rolldown.rs). You can add Rolldown plugins to every build: Debug and Release, the dev server on each platform, and `nitro-ui test`.
@@ -60,6 +60,26 @@ declare module '*.md' {
 ## Update the app when a file changes
 
 The dev server updates the app only for files it watches. Call `this.addWatchFile` with each file your plugin reads. Otherwise the app keeps the file's old contents until you restart the dev server. To pick up new files, watch their folder.
+
+## Use platform-specific files
+
+To use different code on each platform, add a `.ios` or `.android` file next to the shared one and import it without the suffix. iOS builds load `storage.ios.ts`, Android builds load `storage.android.ts`, and a platform without its own file loads `storage.ts`.
+
+```ts title="src/App.tsx"
+import { saveSession } from './storage'
+```
+
+For an import without a file extension, NitroUI tries each extension in turn (`.tsx`, `.ts`, `.jsx`, `.js`, `.json`) and checks the platform file before the shared one. On iOS, `./storage` tries `storage.ios.tsx`, `storage.tsx`, `storage.ios.ts`, `storage.ts` and so on. This is the same order as Metro, so `storage.tsx` wins over `storage.ios.ts`. Give the platform file the same extension as the shared file.
+
+- Folders work the same way: `./storage` can load `storage/index.ios.ts`.
+- It also applies to packages in `node_modules`, including a `main` entry without an extension.
+- An import that names a file extension, such as `./storage.ts`, and a package `exports` entry load exactly that file.
+- `nitro-ui bundle` without `--platform` loads only the shared files.
+- Restart the dev server after you add a platform file next to a file the app already imports.
+
+TypeScript in a NitroUI app checks `.ios` files first, then `.android` files, then shared files. When a module has only platform files, its types come from the `.ios` file, so keep the exports of both files the same.
+
+NitroUI doesn't load `.native` files or read the `browser` and `react-native` fields of `package.json`. Libraries often use them for code that imports `react-native`, which doesn't work in NitroUI.
 
 ## Ship a NitroUI build of a library
 

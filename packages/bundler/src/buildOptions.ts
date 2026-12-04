@@ -6,6 +6,7 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+import { resolveOptions } from './resolve-options'
 
 export function buildOptions(entry: string, options: BundleOptions): InputOptions {
   const mode = options.mode ?? 'development'
@@ -16,10 +17,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
     input: entry,
     plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
-    resolve: {
-      conditionNames: ['nitro-ui'],
-      mainFields: ['module', 'main'],
-    },
+    resolve: resolveOptions({ platform: options.platform }),
     transform: {
       // Selects React's development or production build.
       define: {
