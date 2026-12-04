@@ -39,6 +39,9 @@ jobs:
           # Commit through the GitHub API instead of git in the shell. Claude tends to
           # write commit messages with $(...), which the shell allow rules reject.
           use_commit_signing: true
+          # claude[bot] is already the author, so drop Claude Code's own co-author trailer
+          # and "Generated with Claude Code" line.
+          settings: '{"attribution": {"commit": "", "pr": ""}}'
 
   # The @claude mode above is told it can't merge or rebase. Here the workflow merges
   # the base branch itself and commits the result locally, conflict markers included.
