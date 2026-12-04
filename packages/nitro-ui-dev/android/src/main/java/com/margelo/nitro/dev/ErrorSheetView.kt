@@ -58,6 +58,7 @@ internal class ErrorSheetView(
   private val copyButton = actionButton(DevIcon.COPY, "Copy error") { copyError() }
   var isExpanded = false
     private set
+  private var subtitleIsWholeMessage = false
 
   init {
     orientation = VERTICAL
@@ -137,14 +138,25 @@ internal class ErrorSheetView(
     addView(toolbar, LayoutParams(LayoutParams.MATCH_PARENT, style.px(56f)))
   }
 
+  override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    // Show the message in the card only when the subtitle doesn't already show all of it.
+    val showsMessage = subtitleIsWholeMessage == false || subtitleLabel.layout.getEllipsisCount(0) > 0
+    if (card.showsMessage == showsMessage) return
+    card.showsMessage = showsMessage
+    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+  }
+
   fun update(report: ErrorReport, buildError: Boolean, index: Int, count: Int) {
     val accent = report.accentColor(style)
     sheetBackground.accent = accent
     val textColor = style.textColor(accent)
     titleLabel.text = report.title
     titleLabel.setTextColor(textColor)
-    subtitleLabel.text = report.summary.lines().first()
+    val lines = report.summary.lines()
+    subtitleLabel.text = if (lines.size == 1) lines[0] else lines[0] + "…"
     subtitleLabel.setTextColor(textColor)
+    subtitleIsWholeMessage = lines.size == 1
     card.update(report)
     stack.update(report.frames)
     details.scrollTo(0, 0)
