@@ -2,8 +2,10 @@ package com.margelo.nitro.renderer
 
 import android.graphics.Matrix
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -40,7 +42,12 @@ class ViewState(
     AndroidHost.register(this)
     this.owner = owner
     view.tag = this
-    view.background = background
+    showBackground(background)
+  }
+
+  // A TextureView throws on any background drawable, so it shows no background color, gradient or border.
+  private fun showBackground(drawable: Drawable) {
+    if (view !is TextureView) view.background = drawable
   }
 
   override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
@@ -102,7 +109,7 @@ class ViewState(
     if (gradientBackground != null) {
       gradientBackground = null
       updateBorder()
-      view.background = background
+      showBackground(background)
     }
   }
 
@@ -120,7 +127,7 @@ class ViewState(
     backgroundColorValue = null
     updateBorder()
     updateCorners()
-    view.background = drawable
+    showBackground(drawable)
   }
 
   override var opacity: Double

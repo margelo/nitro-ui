@@ -166,6 +166,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.onAndroidBackPress = onAndroidBackPress.map { $0 }
   }
 
+  public final func getAndroidBackTransition() -> (margelo.nitro.navigation.swift_bridge.Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput)? {
+    let value = __implementation.androidBackTransition
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setAndroidBackTransition(androidBackTransition: (margelo.nitro.navigation.swift_bridge.Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput)?) -> Void {
+    __implementation.androidBackTransition = androidBackTransition.map { $0 }
+  }
+
   public final func getTitle() -> String? {
     let value = __implementation.title
     return value

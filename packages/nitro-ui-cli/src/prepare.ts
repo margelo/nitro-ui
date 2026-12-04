@@ -18,7 +18,8 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
   const modules = await discoverModules(root, config.modules)
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)
-  if (await directoryExists(ios)) {
+  // Xcode doesn't run on Windows, and the Swift package links include file links that need Developer Mode there.
+  if (process.platform !== 'win32' && await directoryExists(ios)) {
     const iosModules: NativeModule[] = []
     for (const module of modules) {
       const header = join(module.directory, 'nitrogen/generated/apple/c++/include', module.name, `${module.name}Autolinking.hpp`)

@@ -84,8 +84,10 @@ const versions = new Map(versionEntries)
 const hostVersion = await compilerVersion()
 const linuxCompilers = 'nitro-hermes-linux-x64'
 const macCompilers = 'nitro-hermes-darwin-arm64'
+const windowsCompilers = 'nitro-hermes-windows64'
 versions.set(linuxCompilers, hostVersion)
 versions.set(macCompilers, hostVersion)
+versions.set(windowsCompilers, hostVersion)
 const packageDocs = []
 for (const { manifest, readme } of packages) {
   if (readme === undefined) continue
@@ -226,8 +228,10 @@ if (values.publish) {
   const status = await identity.exited
   if (status !== 0 || username.trim() !== 'hannojg') throw new Error('Sign in to npm as hannojg before publishing.')
   if (process.platform !== 'darwin' || process.arch !== 'arm64') throw new Error('Publish the SDK from an Apple Silicon Mac.')
-  const linux = await publishedIntegrity(linuxCompilers, hostVersion)
-  if (linux === undefined) throw new Error(`Approve the Linux CI stage for ${linuxCompilers}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+  for (const { name, host } of [{ name: linuxCompilers, host: 'Linux' }, { name: windowsCompilers, host: 'Windows' }]) {
+    const staged = await publishedIntegrity(name, hostVersion)
+    if (staged === undefined) throw new Error(`Approve the ${host} CI stage for ${name}@${hostVersion} with 2FA on npm before releasing the SDK.`)
+  }
   await hostCompilers(hostVersion, 'publish')
   while (await publishedIntegrity(macCompilers, hostVersion) === undefined) {
     console.log(`Waiting for npm to make ${macCompilers}@${hostVersion} available.`)
@@ -246,7 +250,7 @@ if (values.publish) {
   }
 }
 if (values.verify) {
-  for (const name of [linuxCompilers, macCompilers]) {
+  for (const name of [linuxCompilers, macCompilers, windowsCompilers]) {
     const available = await publishedIntegrity(name, hostVersion)
     if (available === undefined) throw new Error(`Awaiting publication of ${name}@${hostVersion}.`)
   }

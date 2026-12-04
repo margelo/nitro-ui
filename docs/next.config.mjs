@@ -15,4 +15,19 @@ export default withMDX({
       { source: '/docs/components', destination: '/docs/components/view', permanent: true },
     ]
   },
+  async rewrites() {
+    // beforeFiles so that the Markdown wins over the prerendered docs pages.
+    // The .md rules come first, as rewrites apply in order.
+    return {
+      beforeFiles: [
+        { source: '/docs.md', destination: '/llms.mdx/docs' },
+        { source: '/docs/:path*.md', destination: '/llms.mdx/docs/:path*' },
+        {
+          source: '/docs/:path*',
+          has: [{ type: 'header', key: 'accept', value: '.*text/markdown.*' }],
+          destination: '/llms.mdx/docs/:path*',
+        },
+      ],
+    }
+  },
 })

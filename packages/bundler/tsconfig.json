@@ -12,7 +12,7 @@
   "include": [
     "src",
     "test",
-    "tests/*.ts"
+    "tests"
   ],
   "exclude": ["src/client"]
 }

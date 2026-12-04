@@ -4,7 +4,8 @@ import { transform } from 'rolldown/utils'
 export const refreshPlugin: Plugin = {
   name: 'nitro-react-refresh',
   async transform(source, id) {
-    if (id.includes('/node_modules/') === true || /\.[jt]sx?$/.test(id) === false) return
+    const path = id.replaceAll('\\', '/')
+    if (path.includes('/node_modules/') === true || /\.[jt]sx?$/.test(id) === false) return
     // React uses component IDs and hook signatures to decide which state survives.
     const { code, map, errors } = await transform(id, source, {
       sourcemap: true,

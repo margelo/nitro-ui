@@ -6,7 +6,8 @@
 - Workarounds for upstream bugs must have an upstream issue report, ideally also a PR fixing the issue. Add a nearby `// TODO:` comment linking the issue and any fix PR, and stating when to remove the workaround after the fix is released. For Swift compiler or Swift/C++ interop bugs, use `swiftlang/swift`.
 - Weigh recovery complexity against practical benefit. Propagation or a runtime assertion can be acceptable for unexpected failures with no useful recovery, e.g. allocation failures in otherwise valid conversions. Check failure modes and caller behavior first; preserve errors for normal fallible calls instead of forcing success.
 - Put extra diagnostics for programming mistakes behind `NITRO_DEBUG`, including helpful assertions and early checks. Keep validation and error handling needed for release correctness or normal invalid input.
-- Keep new tests, fixtures, and benchmarks outside the repo unless requested otherwise. Do not remove existing tests.
+- Add or extend a paired Android Release performance scenario for new runtime features and changes to features without performance coverage. Exercise the public entry point and check the native result outside the measured window. See [contributing performance coverage](CONTRIBUTING.md#contributing-performance-coverage).
+- Keep other new tests, fixtures, and benchmarks outside the repo unless requested otherwise. Do not remove existing tests.
 - Use the user's Git identity; no AI author or co-author.
 - Use Humanizer for public prose when available. Keep PR descriptions short and concrete. Never use em dashes.
 
@@ -16,3 +17,10 @@ Use the relevant skill:
 - [Nitrogen](.agents/skills/nitro-ui-nitrogen/SKILL.md) for generator changes.
 - [Swift/C++](.agents/skills/nitro-ui-swift-cxx/SKILL.md) for converters and bridge changes.
 - [Renderer ownership](.agents/skills/nitro-ui-renderer-ownership/SKILL.md) for renderer or navigation view, gesture, callback, and mount/unmount lifecycle changes.
+
+## Pull request titles
+
+Keep the existing Conventional Commits prefix, such as `fix(renderer):`. For bug fixes, name the observable symptom. Include the platform or trigger if it helps readers recognize the bug. Use the PR description to explain how the fix works. For other PRs, name the outcome for users or contributors.
+
+- Original title `fix(renderer): keep a covered Android screen's safe area insets across a resize`
+- Symptom-first title `fix(renderer): prevent blank Android screens on back navigation after a window resize`

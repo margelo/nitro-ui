@@ -1,6 +1,7 @@
 package com.margelo.nitroui.runtime
 
 import android.content.ComponentCallbacks2
+import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
@@ -28,6 +29,9 @@ open class NitroActivity : AppCompatActivity() {
     // After process death there is no runtime, so JS reconstructs the application.
     super.onCreate(null)
     enableEdgeToEdge()
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
+    }
     for (initializer in activityInitializers) initializer.onCreate(this)
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
@@ -58,13 +62,9 @@ open class NitroActivity : AppCompatActivity() {
 
   private fun startBundled() {
     session.close()
-    val source = filesDir.resolve(bundleAsset)
-    assets.open(bundleAsset).use { input ->
-      source.outputStream().use { output -> input.copyTo(output) }
-    }
     val runtime = JSRuntime(this)
     session.runtime = runtime
-    runtime.evaluateFile(source.absolutePath)
+    runtime.evaluateAsset(applicationContext.assets, bundleAsset)
     val window = HybridApplication.createWindow()
     session.window = window
     window.makeKeyAndVisible()

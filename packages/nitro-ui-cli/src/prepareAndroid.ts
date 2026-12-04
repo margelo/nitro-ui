@@ -21,7 +21,7 @@ function cmakeString(value: string): string {
 }
 
 export async function prepareAndroid(root: string, frameworkDirectory: string, modules: NativeModule[], layoutProvider: string): Promise<void> {
-  const { hermesBinDirectory } = await import('nitro-hermes')
+  const { hermescPath, shermesPath } = await import('nitro-hermes')
   const directory = join(root, '.nitro/android')
   const packages: Record<string, string> = {}
   const names = nativePackages.map((item) => item.name)
@@ -67,7 +67,8 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     cliDirectory: frameworkDirectory,
     bundlerDirectory: bundlerDirectory,
     bun: process.execPath,
-    hermesBinDirectory: hermesBinDirectory,
+    hermescPath: hermescPath,
+    shermesPath: shermesPath,
     nitroVersion: manifest.version,
     packages: packages,
     modules: androidModules,
@@ -91,8 +92,9 @@ export async function prepareAndroid(root: string, frameworkDirectory: string, m
     const escaped = cmakeString(path)
     configuration.push(`set(${uppercase} "${escaped}")`)
   }
-  const hostCompilers = cmakeString(hermesBinDirectory)
-  configuration.push(`set(NITRO_HERMES_BIN "${hostCompilers}")`)
+  const hermesc = cmakeString(hermescPath)
+  const shermes = cmakeString(shermesPath)
+  configuration.push(`set(NITRO_HERMESC "${hermesc}")`, `set(NITRO_SHERMES "${shermes}")`)
   const provider = cmakeString(layoutProvider)
   configuration.push(`set(NITRO_UI_LAYOUT_PROVIDER "${provider}")`)
   const sourceLines: string[] = []

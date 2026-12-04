@@ -9,6 +9,7 @@ import kotlin.math.hypot
 class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGesture {
   override var numberOfTapsRequired = 1.0
   override var numberOfTouchesRequired = 1.0
+  override var gestureRecognizerShouldBegin: Callback<(HybridTapGestureRecognizerSpec, HybridViewSpec) -> Boolean>? = null
   override var onTap: Callback<(HybridTapGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
@@ -53,9 +54,8 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
           taps++
           lastUp = event.eventTime
           if (taps.toDouble() == numberOfTapsRequired) {
-            state = GestureRecognizerState.ENDED
-            onTap?.callOnUI(this, host.owner)
             taps = 0
+            recognize(host.owner)
           }
         }
         numberOfTouches = 0.0
@@ -66,6 +66,16 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
 
   override fun onClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 1.0 || numberOfTouchesRequired != 1.0) return false
+    state = GestureRecognizerState.POSSIBLE
+    return recognize(view)
+  }
+
+  private fun recognize(view: HybridViewSpec): Boolean {
+    val accepted = shouldBegin(view, gestureRecognizerShouldBegin)
+    if (!accepted) {
+      state = GestureRecognizerState.FAILED
+      return false
+    }
     state = GestureRecognizerState.ENDED
     onTap?.callOnUI(this, view)
     return true
@@ -75,6 +85,13 @@ class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec(), AndroidGest
     state = GestureRecognizerState.CANCELLED
     numberOfTouches = 0.0
     taps = 0
+  }
+
+  override fun dispose() {
+    gestureRecognizerShouldBegin = null
+    onTap = null
+    isEnabled = false
+    super.dispose()
   }
 
   companion object : HybridTapGestureRecognizerSpec.Companion {

@@ -23,6 +23,8 @@ private constructor(
   override val nativeState: ViewState,
 ) : HybridNavigationTabsSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
   private var boundFragment: NitroFragment? = null
+  // A fragment that is removed and added again has a new Lifecycle, which is the one to follow.
+  private var boundLifecycle: Lifecycle? = null
   private var parentController: HybridViewController? = null
   private val screens = mutableListOf<HybridNavigationScreen>()
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
@@ -47,6 +49,17 @@ private constructor(
     AndroidHost.register(this)
     nativeState.bind(this)
     listenToBar()
+    // A split moves a screen to another of its stacks by removing its fragment and adding it again. Tabs inside that screen then start over with it.
+    container.addOnAttachStateChangeListener(
+      object : View.OnAttachStateChangeListener {
+        override fun onViewAttachedToWindow(view: View) {
+          val fragment = parentController?.fragment ?: return
+          if (fragment.lifecycle !== boundLifecycle) bindFragment()
+        }
+
+        override fun onViewDetachedFromWindow(view: View) = Unit
+      }
+    )
   }
 
   private fun listenToBar() {
@@ -73,8 +86,9 @@ private constructor(
 
   private fun bindFragment() {
     val parent = parentController ?: return
-    boundFragment?.lifecycle?.removeObserver(lifecycle)
+    boundLifecycle?.removeObserver(lifecycle)
     boundFragment = parent.fragment
+    boundLifecycle = parent.fragment.lifecycle
     parent.fragment.lifecycle.addObserver(lifecycle)
     updateScreens()
   }
@@ -91,7 +105,8 @@ private constructor(
   }
 
   override fun onActivityDetached() {
-    boundFragment?.lifecycle?.removeObserver(lifecycle)
+    boundLifecycle?.removeObserver(lifecycle)
+    boundLifecycle = null
     boundFragment = null
   }
 
@@ -107,7 +122,8 @@ private constructor(
       }
       transaction.commitNow()
     }
-    parent.fragment.lifecycle.removeObserver(lifecycle)
+    boundLifecycle?.removeObserver(lifecycle)
+    boundLifecycle = null
     parentController = null
   }
 

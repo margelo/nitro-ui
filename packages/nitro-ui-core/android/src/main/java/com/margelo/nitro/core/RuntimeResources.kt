@@ -14,6 +14,8 @@ internal object RuntimeResources {
   private val resources = WeakHashMap<AutoCloseable, Unit>()
   private val pending = mutableListOf<() -> Unit>()
   private var phase = Phase.CLOSED
+  val isActive: Boolean
+    get() = phase == Phase.ACTIVE
   var generation = 0L
     private set
 

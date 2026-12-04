@@ -86,6 +86,7 @@ target_include_directories(NitroUICore PUBLIC "${NITRO_UI_CORE}/android/src/main
 add_library(NitroUIRuntime SHARED
   src/main/cpp/OnLoad.cpp
   src/main/cpp/AndroidRuntime.cpp
+  src/main/cpp/AssetBuffer.cpp
   src/main/cpp/AndroidDispatcher.cpp
   src/main/cpp/LayoutNode.cpp
   "${NITRO_UI_RUNTIME}/Sources/NitroUIRuntimeCxx/MappedFileBuffer.cpp"

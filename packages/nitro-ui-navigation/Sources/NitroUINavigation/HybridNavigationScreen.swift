@@ -22,6 +22,11 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set {}
   }
 
+  var androidBackTransition: (any Callback<AndroidBackTransitionInput, AndroidBackTransitionFrame>)? {
+    get { nil }
+    set {}
+  }
+
   var headerShown = true {
     didSet {
       let controller = viewController.viewController
@@ -120,8 +125,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
       headerTint = nil
       controller.navigationItem.standardAppearance = nil
     }
-    // The stack tints the back button for the screen on top.
+    // The stack or split that shows the screen tints the back button for it.
     (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
+    (parentReference as? HybridNavigationSplit)?.headerTintChanged(in: controller)
   }
 
   /// The sheet's heights, where an empty list means the system's default, like no list.

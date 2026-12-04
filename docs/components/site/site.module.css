@@ -394,14 +394,31 @@
   isolation: isolate;
   background: var(--accent);
 }
-.tintedVideo video {
+/*
+  Both overflow the box by 2px on every side. Safari draws a playing video in
+  its own layer, sized to the cover box rounded to device pixels and filled
+  aspect-fit, which can leave a transparent sliver under a pixel wide at the
+  sides. The orange box showed through it as a faded border, and the clip
+  looked to shift against the still. The overflow clips the sliver away.
+*/
+.tintedVideo video,
+.tintedVideo .still {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -2px;
+  width: calc(100% + 4px);
+  max-width: none;
+  height: calc(100% + 4px);
   object-fit: cover;
   object-position: center bottom;
   mix-blend-mode: screen;
+}
+/* Only one of the two prints at a time: blending both would print the frame twice. */
+.tintedVideo .still,
+.tintedVideo[data-still] video {
+  visibility: hidden;
+}
+.tintedVideo[data-still] .still {
+  visibility: visible;
 }
 .tintPaper {
   position: absolute;
@@ -409,7 +426,8 @@
   background: var(--bg);
   mix-blend-mode: multiply;
 }
-:global(.dark) .tintedVideo video {
+:global(.dark) .tintedVideo video,
+:global(.dark) .tintedVideo .still {
   filter: invert(1);
   mix-blend-mode: multiply;
 }

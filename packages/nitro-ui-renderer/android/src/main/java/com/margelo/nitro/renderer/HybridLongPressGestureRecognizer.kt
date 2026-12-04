@@ -13,6 +13,7 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   override var allowableMovement = 10.0
   override var numberOfTapsRequired = 0.0
   override var numberOfTouchesRequired = 1.0
+  override var gestureRecognizerShouldBegin: Callback<(HybridLongPressGestureRecognizerSpec, HybridViewSpec) -> Boolean>? = null
   override var onLongPress: Callback<(HybridLongPressGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
@@ -27,11 +28,22 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
   private var taps = 0
   private var lastUp = 0L
   private var pendingView: WeakReference<HybridViewSpec>? = null
-  private val begin = Runnable {
+  private val pendingBegin = Runnable {
     val view = pendingView?.get() ?: return@Runnable
     pendingView = null
-    if (state == GestureRecognizerState.POSSIBLE && numberOfTouches == numberOfTouchesRequired)
-      emit(GestureRecognizerState.BEGAN, view)
+    if (isEnabled && state == GestureRecognizerState.POSSIBLE && numberOfTouches == numberOfTouchesRequired)
+      begin(view)
+  }
+
+  private fun begin(view: HybridViewSpec): Boolean {
+    val accepted = shouldBegin(view, gestureRecognizerShouldBegin)
+    if (!accepted) {
+      taps = 0
+      state = GestureRecognizerState.FAILED
+      return false
+    }
+    emit(GestureRecognizerState.BEGAN, view)
+    return true
   }
 
   private fun emit(next: GestureRecognizerState, view: HybridViewSpec) {
@@ -58,10 +70,10 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
           }
           val delay = (minimumPressDuration * 1000).toLong()
           if (delay == 0L && numberOfTouches == numberOfTouchesRequired) {
-            emit(GestureRecognizerState.BEGAN, host.owner)
+            begin(host.owner)
           } else {
             pendingView = WeakReference(host.owner)
-            handler.postDelayed(begin, delay)
+            handler.postDelayed(pendingBegin, delay)
           }
         }
       }
@@ -76,7 +88,7 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
         if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED) {
           emit(GestureRecognizerState.ENDED, host.owner)
           taps = 0
-        } else {
+        } else if (state == GestureRecognizerState.POSSIBLE) {
           taps++
           lastUp = event.eventTime
           state = GestureRecognizerState.FAILED
@@ -94,7 +106,9 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
 
   override fun onLongClick(view: HybridViewSpec): Boolean {
     if (!isEnabled || numberOfTapsRequired != 0.0 || numberOfTouchesRequired != 1.0) return false
-    emit(GestureRecognizerState.BEGAN, view)
+    state = GestureRecognizerState.POSSIBLE
+    val accepted = begin(view)
+    if (!accepted) return false
     emit(GestureRecognizerState.ENDED, view)
     return true
   }
@@ -109,7 +123,15 @@ class HybridLongPressGestureRecognizer : HybridLongPressGestureRecognizerSpec(),
 
   private fun cancelPendingBegin() {
     pendingView = null
-    handler.removeCallbacks(begin)
+    handler.removeCallbacks(pendingBegin)
+  }
+
+  override fun dispose() {
+    gestureRecognizerShouldBegin = null
+    onLongPress = null
+    isEnabled = false
+    cancelPendingBegin()
+    super.dispose()
   }
 
   companion object : HybridLongPressGestureRecognizerSpec.Companion {

@@ -29,6 +29,20 @@
         "language": "swift"
       }
     },
+    "NavigationSplit": {
+      "android": {
+        "implementation": {
+          "className": "HybridNavigationSplit"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridNavigationSplit"
+        },
+        "language": "swift"
+      }
+    },
     "NavigationStack": {
       "android": {
         "implementation": {

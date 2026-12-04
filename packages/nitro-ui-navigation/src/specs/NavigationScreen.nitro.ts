@@ -1,5 +1,6 @@
 import { Android, iOS } from 'nitro-core'
 import type { Image, ImageLoader, View, ViewController } from 'nitro-ui-renderer/hybrids'
+import type { AndroidBackTransition } from './AndroidBackTransition'
 
 export * from '#nitro/NavigationScreen'
 
@@ -28,6 +29,8 @@ export declare class NavigationScreen extends View {
   presentation: ScreenPresentation
   /** Called instead of the default stack action when Android delivers system Back to this screen. */
   onAndroidBackPress?: () => void
+  /** Computes the Android predictive back transition for this screen. */
+  androidBackTransition?: AndroidBackTransition
   /** The native navigation bar title. */
   title: string | undefined
   /** The color of the navigation bar title and back button as an unsigned 32-bit 0xRRGGBBAA sRGB number. Defaults to the system color. */

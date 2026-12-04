@@ -11,6 +11,7 @@ import kotlin.math.hypot
 class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGesture {
   override var maximumNumberOfTouches = Double.MAX_VALUE
   override var minimumNumberOfTouches = 1.0
+  override var gestureRecognizerShouldBegin: Callback<(HybridPanGestureRecognizerSpec, HybridViewSpec) -> Boolean>? = null
   override var onPan: Callback<(HybridPanGestureRecognizerSpec, HybridViewSpec) -> Unit>? = null
   override var isEnabled = true
   override var numberOfTouches = 0.0
@@ -83,6 +84,11 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
         }
         val slop = ViewConfiguration.get(view.context).scaledTouchSlop / density
         if (state == GestureRecognizerState.POSSIBLE && hypot(dx, dy) > slop) {
+          val accepted = shouldBegin(host.owner, gestureRecognizerShouldBegin)
+          if (!accepted) {
+            state = GestureRecognizerState.FAILED
+            return
+          }
           view.parent?.requestDisallowInterceptTouchEvent(true)
           emit(GestureRecognizerState.BEGAN, host.owner)
         } else if (state == GestureRecognizerState.BEGAN || state == GestureRecognizerState.CHANGED)
@@ -107,6 +113,15 @@ class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec(), AndroidGest
     tracker?.recycle()
     tracker = null
     numberOfTouches = 0.0
+  }
+
+  override fun dispose() {
+    gestureRecognizerShouldBegin = null
+    onPan = null
+    isEnabled = false
+    tracker?.recycle()
+    tracker = null
+    super.dispose()
   }
 
   companion object : HybridPanGestureRecognizerSpec.Companion {

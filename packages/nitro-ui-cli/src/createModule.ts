@@ -9,11 +9,24 @@ const appManifestSchema = z.object({
   workspaces: z.array(z.string()).default([]),
 }).passthrough()
 const versionSchema = z.object({ version: z.string() })
+const reservedNamespaces = new Set([
+  'alignas', 'alignof', 'and', 'as', 'asm', 'associatedtype', 'auto', 'bitand', 'bitor', 'bool', 'break', 'case',
+  'catch', 'char', 'class', 'compl', 'concept', 'const', 'consteval', 'constexpr', 'constinit', 'continue',
+  'decltype', 'default', 'defer', 'deinit', 'delete', 'do', 'double', 'else', 'enum', 'explicit', 'export',
+  'extension', 'extern', 'fallthrough', 'false', 'fileprivate', 'float', 'for', 'friend', 'fun', 'func', 'goto',
+  'guard', 'if', 'import', 'in', 'init', 'inline', 'inout', 'int', 'interface', 'internal', 'is', 'let', 'linux',
+  'long', 'mutable', 'namespace', 'new', 'nil', 'noexcept', 'not', 'null', 'nullptr', 'object', 'operator', 'or',
+  'package', 'precedencegroup', 'private', 'protected', 'protocol', 'public', 'register', 'repeat', 'requires',
+  'rethrows', 'return', 'self', 'short', 'signed', 'sizeof', 'static', 'struct', 'subscript', 'super', 'switch',
+  'template', 'this', 'throw', 'throws', 'true', 'try', 'typealias', 'typedef', 'typeid', 'typename', 'typeof',
+  'union', 'unix', 'unsigned', 'using', 'val', 'var', 'virtual', 'void', 'volatile', 'when', 'where', 'while', 'xor',
+])
 
 export async function createModule(root: string, name: string, install: boolean): Promise<void> {
   const nameSchema = z.string().regex(/^[A-Z][A-Za-z0-9]*$/, 'Use a module name starting with an uppercase letter, containing letters and numbers.')
   nameSchema.parse(name)
   if (name.startsWith('NitroUI') || name.startsWith('NitroModules')) throw new Error('Choose a module name distinct from the framework.')
+  if (reservedNamespaces.has(name.toLowerCase())) throw new Error(`${name} becomes the namespace "${name.toLowerCase()}", a reserved word or macro in C++, Swift or Kotlin. Choose another module name.`)
   const appManifestPath = join(root, 'package.json')
   const appContents: unknown = await Bun.file(appManifestPath).json()
   const appManifest = appManifestSchema.parse(appContents)

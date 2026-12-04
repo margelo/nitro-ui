@@ -50,6 +50,10 @@ export function App() {
 
 Tap **Open River walk** to push the detail screen. The native back action returns to the notebook. Use `navigation.goBack()` to do the same from your own control. A cancelled back gesture leaves the detail route active.
 
+## Customize Android predictive back
+
+Preview the previous screen during the Android system back gesture. Choose a built-in effect or write an interpolator for your stack. [Android predictive back](/docs/navigation/android-predictive-back)
+
 ## Connect a thumbnail to its detail view
 
 Animate the selected thumbnail into the detail screen and back by matching a native view on each screen. [Shared element transitions](/docs/navigation/shared-element-transitions)
@@ -57,5 +61,9 @@ Animate the selected thumbnail into the detail screen and back by matching a nat
 ## Bottom tabs
 
 Use `createBottomTabNavigator` to switch between top-level destinations. Declare a `Tab.Screen` for each destination inside `Tab.Navigator`, under the same `NavigationContainer`. Each tab can contain its own stack. By default a screen first renders when its tab opens. Set `lazy: false` in its options to mount it earlier. The `title`, `tabBarIcon`, and `tabBarBadge` options configure the native tab bar.
+
+## Sidebar and detail
+
+Use `createSplitNavigator` when a list and the item it opens should sit side by side on a wide window, such as an iPad, an open iPhone Duo or an unfolded Android foldable. The first `Split.Screen` is the sidebar, and `navigation.showDetail` opens a screen beside it. On a narrow window the same routes are one stack. A screen can add an inspector, which shows in a third column or a sheet. [Split.Navigator](/docs/navigation/components/split-navigator)
 
 [Browse the navigation components](/docs/navigation/components).

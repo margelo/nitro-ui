@@ -38,6 +38,7 @@ class NitroUIAppPlugin : Plugin<Project> {
     android.defaultConfig.ndk.abiFilters.addAll(abis)
     val sharedLibraries = listOf("**/libc++_shared.so", "**/libfbjni.so")
     android.packaging.jniLibs.pickFirsts.addAll(sharedLibraries)
+    android.androidResources.noCompress.add("main.js")
     android.compileOptions.sourceCompatibility = JavaVersion.VERSION_17
     android.compileOptions.targetCompatibility = JavaVersion.VERSION_17
     val kotlin = project.extensions.getByType(KotlinAndroidProjectExtension::class.java)
@@ -92,9 +93,7 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.imageDirectory.set(imagesDirectory)
         if (production) {
           task.frameworkSource.set(frameworkSource)
-          val hermesc = File(config.hermesBinDirectory, "hermesc")
-          val shermes = File(config.hermesBinDirectory, "shermes")
-          task.inputs.files(hermesc, shermes)
+          task.inputs.files(File(config.hermescPath), File(config.shermesPath))
         }
         task.workingDir(applicationRoot)
         task.executable(config.bun)
@@ -108,7 +107,7 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
         val appSources = project.fileTree(applicationRoot) { tree ->
-          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
+          tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.css", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
           tree.include(fontSource)
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
@@ -161,7 +160,8 @@ private data class AppConfiguration(
   val cliDirectory: String,
   val bundlerDirectory: String,
   val bun: String,
-  val hermesBinDirectory: String,
+  val hermescPath: String,
+  val shermesPath: String,
   val packages: Map<String, String>,
   val modules: List<AppModule>,
 )

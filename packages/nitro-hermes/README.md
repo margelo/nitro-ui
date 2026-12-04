@@ -102,7 +102,7 @@ Recompile any persisted Hermes bytecode with the matching compiler as well.
 
 The root `bun install` prepares the two executables for the current host. It reuses the matching
 workspace binaries or installs the published compiler package. For a new Hermes version, it builds
-the compilers from the pinned submodule with CMake, Ninja, and Clang. To run that step by itself:
+the compilers from the pinned submodule with CMake, Ninja, and Clang, or with CMake and Visual Studio on Windows. To run that step by itself:
 
 ```sh
 bun run --cwd packages/nitro-hermes build
