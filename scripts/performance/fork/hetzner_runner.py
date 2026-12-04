@@ -175,14 +175,9 @@ def ready(ssh):
     subprocess.run([*ssh, check_access], timeout=15, check=True)
 
 
-def stage(ssh, maven):
+def bootstrap(ssh):
     with BOOTSTRAP.open("rb") as script:
         subprocess.run([*ssh, "bash -se"], stdin=script, timeout=30 * 60, check=True)
-    with tempfile.TemporaryFile() as dependencies:
-        subprocess.run(["tar", "-C", maven, "-cf", "-", "."], stdout=dependencies, check=True)
-        dependencies.seek(0)
-        subprocess.run([*ssh, "mkdir -p /opt/nitro-fork/maven && tar -xf - -C /opt/nitro-fork/maven"],
-                       stdin=dependencies, timeout=180, check=True)
 
 
 def receive(ssh, command, destination, limit, timeout):
@@ -290,8 +285,8 @@ def build(args, cloud, admin):
     control = os.environ["GITHUB_SHA"]
     if any(re.fullmatch("[0-9a-f]{40}", value) is None for value in (control, args.source_sha)):
         raise ValueError("Expected full immutable commit SHAs")
-    if not args.maven.is_dir() or args.output.exists():
-        raise ValueError("Expected a staged Maven directory and a new APK destination")
+    if args.output.exists():
+        raise ValueError("Expected a new APK destination")
     branch = actions.request("GET", "")["default_branch"]
     key = secrets.token_hex(16)
     name = name_for(key)
@@ -311,7 +306,7 @@ def build(args, cloud, admin):
             address = ipaddress.IPv4Address(server["public_net"]["ipv4"]["ip"])
             ssh.append("root@" + str(address))
             ready(ssh)
-            stage(ssh, args.maven)
+            bootstrap(ssh)
             jit = admin.request("POST", "/actions/runners/generate-jitconfig", {
                 "name": name, "runner_group_id": 1,
                 "labels": ["self-hosted", "linux", "X64", "nitro-fork-build", name], "work_folder": "_work"})
@@ -397,7 +392,6 @@ def main():
     create = commands.add_parser("build")
     create.add_argument("--arm", required=True, choices=("baseline", "candidate"))
     create.add_argument("--source-sha", required=True)
-    create.add_argument("--maven", required=True, type=Path)
     create.add_argument("--output", required=True, type=Path)
     commands.add_parser("reap")
     args = parser.parse_args()

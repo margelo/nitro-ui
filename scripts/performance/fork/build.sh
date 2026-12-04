@@ -21,7 +21,6 @@ docker run --name nitro-fork-arm --network nitro-build --cap-drop ALL \
   --security-opt no-new-privileges --pids-limit 4096 \
   --mount "type=bind,src=$root/source,dst=/source,readonly" \
   --mount "type=bind,src=$benchmark,dst=/benchmark,readonly" \
-  --mount "type=bind,src=$root/maven,dst=/maven,readonly" \
   --mount "type=bind,src=$ANDROID_HOME,dst=/opt/android,readonly" \
   --mount "type=bind,src=$(realpath "$(command -v bun)"),dst=/usr/local/bin/bun,readonly" \
   nitro-fork-builder bash /benchmark/fork/build-arm.sh "$arm"

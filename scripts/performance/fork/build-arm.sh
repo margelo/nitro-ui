@@ -5,7 +5,7 @@ set -euo pipefail
 cp -R /source checkout
 cd checkout
 git submodule update --init --depth 1 --recursive
-python3 -I /benchmark/prepare.py "$PWD" "$1" --local-maven /maven
+python3 -I /benchmark/prepare.py "$PWD" "$1"
 bun install
 cd apps/example
 bun run android --release --build-only --abi arm64-v8a
