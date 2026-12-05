@@ -342,6 +342,11 @@ public extension View {
     }
   }
 
+  var ariaHidden: Bool {
+    get { view.accessibilityElementsHidden }
+    set { view.accessibilityElementsHidden = newValue }
+  }
+
   /// A role replaces the view's own traits, such as a label's static text trait.
   private func updateAccessibilityTraits() {
     if accessibilityAttributes.defaultTraits == nil {

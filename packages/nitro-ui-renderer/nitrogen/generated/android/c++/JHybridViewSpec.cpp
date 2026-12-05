@@ -61,6 +61,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaChecked", &JHybridViewSpec::getAriaChecked, &JHybridViewSpec::setAriaChecked);
       clazz.registerHybridProperty("ariaExpanded", &JHybridViewSpec::getAriaExpanded, &JHybridViewSpec::setAriaExpanded);
       clazz.registerHybridProperty("ariaBusy", &JHybridViewSpec::getAriaBusy, &JHybridViewSpec::setAriaBusy);
+      clazz.registerHybridProperty("ariaHidden", &JHybridViewSpec::getAriaHidden, &JHybridViewSpec::setAriaHidden);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -296,6 +297,15 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAriaBusy(jboolean ariaBusy) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* ariaBusy */)>("setAriaBusy");
     __method(_javaPart, ariaBusy);
+  }
+  jboolean JHybridViewSpec::getAriaHidden() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAriaHidden");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaHidden(jboolean ariaHidden) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* ariaHidden */)>("setAriaHidden");
+    __method(_javaPart, ariaHidden);
   }
 
   // Methods

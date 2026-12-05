@@ -309,6 +309,15 @@ open class HybridViewSpec_cxx {
     __implementation.ariaBusy = ariaBusy
   }
 
+  public final func getAriaHidden() -> Bool {
+    let value = __implementation.ariaHidden
+    return value
+  }
+
+  public final func setAriaHidden(ariaHidden: Bool) -> Void {
+    __implementation.ariaHidden = ariaHidden
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

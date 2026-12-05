@@ -115,6 +115,8 @@ namespace margelo::nitro::renderer {
     void setAriaExpanded(const jni::local_ref<JOptional<jni::JBoolean>>& ariaExpanded);
     jboolean getAriaBusy();
     void setAriaBusy(jboolean ariaBusy);
+    jboolean getAriaHidden();
+    void setAriaHidden(jboolean ariaHidden);
 
   public:
     // Methods
