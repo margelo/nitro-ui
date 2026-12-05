@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
     swift::Optional<::NitroUIRenderer::TextRange> getMarkedTextRange();
     swift::Optional<swift::String> getPlaceholder();
     void setPlaceholder(const swift::Optional<swift::String>& placeholder);
+    ::NitroUIRenderer::KeyboardType getKeyboardType();
+    void setKeyboardType(::NitroUIRenderer::KeyboardType keyboardType);
     bool getIsFocused();
     // Methods
     void setText(const swift::String& text);

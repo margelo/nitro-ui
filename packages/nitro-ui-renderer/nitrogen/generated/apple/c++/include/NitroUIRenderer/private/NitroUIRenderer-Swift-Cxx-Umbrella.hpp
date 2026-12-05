@@ -105,6 +105,7 @@
 #include <NitroUIRenderer/private/ContentInsetAdjustmentBehavior-Swift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewContentSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/TextRange-Swift.hpp>
+#include <NitroUIRenderer/private/KeyboardType-Swift.hpp>
 #include <NitroUIRenderer/private/TextInputEdit-Swift.hpp>
 #include <NitroUIRenderer/private/TextInputChange-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>

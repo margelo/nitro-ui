@@ -8,6 +8,13 @@ import type { TextRange } from '../TextRange'
 
 export * from '#nitro/TextInput'
 
+/** On-screen keyboard layouts accepted by {@linkcode TextInput.keyboardType}. */
+export enum KeyboardType {
+  Default,
+  NumberPad,
+  DecimalPad,
+}
+
 /** An editable view created by {@linkcode Application.createTextInput}. */
 @Android({ language: 'kotlin', allowMultipleImplementations: true })
 @iOS({ language: 'swift', allowMultipleImplementations: true })
@@ -22,6 +29,11 @@ export declare class TextInput extends View {
   readonly markedTextRange?: TextRange
   /** The text displayed while empty. Defaults to undefined. */
   placeholder?: string
+  /**
+   * The keyboard shown while editing. Defaults to {@linkcode KeyboardType.Default}.
+   * {@linkcode KeyboardType.DecimalPad} uses the locale's decimal separator and has no return key on iOS.
+   */
+  keyboardType: KeyboardType
   /** Whether this input is the first responder. */
   readonly isFocused: boolean
 

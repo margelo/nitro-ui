@@ -19,6 +19,7 @@
 #include <NitroUIRenderer/private/JTextRange.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JKeyboardType.hpp>
 #include <NitroUIRenderer/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JCallback_std__string_TextInputEdit.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
@@ -74,6 +75,8 @@ namespace margelo::nitro::renderer {
     jni::local_ref<JOptional<JTextRange>> getMarkedTextRange();
     jni::local_ref<JOptional<jni::JString>> getPlaceholder();
     void setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder);
+    jni::local_ref<JKeyboardType> getKeyboardType();
+    void setKeyboardType(const jni::local_ref<JKeyboardType>& keyboardType);
     jboolean getIsFocused();
 
   public:
