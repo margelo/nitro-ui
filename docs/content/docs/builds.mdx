@@ -7,6 +7,8 @@ The starter creates two native projects that belong to your app. Commit `ios/` a
 
 `app.json` connects the CLI to those projects. The starter uses `src/index.tsx` as the JavaScript entry, `ios/NitroUI.xcodeproj` as the Xcode project, and `NitroUI` as the scheme. If you rename a project or scheme, update the corresponding `ios.project` or `ios.scheme` setting. Set `ios.target` if the scheme builds multiple app targets.
 
+iOS builds use Xcode's compilation cache, so a clean build reuses compiler outputs from earlier builds on the same Mac. CLI and dev server builds keep it in `~/Library/Caches/NitroUI/CompilationCache`, and builds from Xcode keep it in Xcode's derived data folder. Xcode limits its size. To turn it off, set `"ios": { "compilationCache": false }` in `app.json`.
+
 ## Build a release
 
 From the app directory, check the TypeScript and build the platform you want to test.

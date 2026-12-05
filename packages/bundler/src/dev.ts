@@ -24,7 +24,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
-    root: { type: 'string' }, plugins: { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' }, 'ios-build-setting': { type: 'string', multiple: true },
   },
 })
 const [entry] = positionals
@@ -33,6 +33,7 @@ const iosScheme = values['ios-scheme']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
+const iosBuildSettings = values['ios-build-setting'] ?? []
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
@@ -277,7 +278,7 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
+startTerminal(entry, { project: iosProject, scheme: iosScheme, buildSettings: iosBuildSettings }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
