@@ -50,6 +50,8 @@ function isUnmapped(mappings: string, line: number, column: number) {
 
 export class SourceMaps {
   private maps = new Map<string, SourceMap | Location>()
+  // The bundle each platform last loaded keeps running under any number of hot updates.
+  private loaded = new Map<string, string>()
 
   private editorLocations = new Map<string, string>()
 
@@ -76,9 +78,25 @@ export class SourceMaps {
     return `${code}\n//# sourceURL=${url}`
   }
 
+  /** Keeps the map of a bundle served to `key` until `key` loads another bundle. */
+  retain(key: string, code: string) {
+    const marker = '\n//# sourceURL='
+    const index = code.lastIndexOf(marker)
+    if (index === -1) return
+    const url = code.slice(index + marker.length)
+    if (this.maps.has(url)) this.loaded.set(key, url)
+  }
+
   private register(map: SourceMap | Location, url = `nitro:///${randomUUID()}.js`) {
     this.maps.set(url, map)
-    if (this.maps.size > maxMaps) this.maps.delete(this.maps.keys().next().value!)
+    if (this.maps.size > maxMaps) {
+      const retained = new Set(this.loaded.values())
+      for (const candidate of this.maps.keys()) {
+        if (retained.has(candidate)) continue
+        this.maps.delete(candidate)
+        break
+      }
+    }
     return url
   }
 
