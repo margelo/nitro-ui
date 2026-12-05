@@ -7,7 +7,7 @@ import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { SharedViewProps } from '../View'
 import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
-import { ListHost } from './ListHost'
+import { ListHost, type ListHostRefreshControl } from './ListHost'
 
 type CellSlot<Types> = {
   id: number
@@ -99,7 +99,7 @@ export function List<Types>(props: ListProps<Types>) {
 function ListInstance<Types>(props: ListProps<Types>) {
   // The React Compiler skips this component, because it changes the slots Map in place.
   'use no memo'
-  const { dataSource, renderers, anchorItem, horizontal = false, layout, ...viewProps } = props
+  const { dataSource, renderers, anchorItem, horizontal = false, layout, refreshControl, ...viewProps } = props
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a NitroUI root.')
@@ -109,6 +109,18 @@ function ListInstance<Types>(props: ListProps<Types>) {
     return new Map<number, CellSlot<Types>>()
   })
   const [, setRevision] = useState(0)
+  // UIRefreshControl and SwipeRefreshLayout show their indicator before calling onRefresh. Render
+  // again after each pull so the host applies `refreshing`, even if onRefresh leaves it unchanged.
+  const [pulls, setPulls] = useState(0)
+  const onRefresh = refreshControl?.onRefresh
+  const handleRefresh = useCallback(() => {
+    setPulls((count) => count + 1)
+    onRefresh?.()
+  }, [onRefresh])
+  let hostRefreshControl: ListHostRefreshControl | undefined
+  if (refreshControl !== undefined) {
+    hostRefreshControl = { ...refreshControl, onRefresh: handleRefresh, pulls: pulls }
+  }
 
   const attachList = useCallback((view: ListView | null) => {
     if (view === null) {
@@ -242,6 +254,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
       <ListHost
         {...viewProps}
         anchorItem={anchorItem}
+        refreshControl={hostRefreshControl}
         ref={attachList}
         horizontal={horizontal}
         layout={{ flex: 1, overflow: 'hidden', ...layout }}
