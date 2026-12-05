@@ -3,6 +3,7 @@
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="26000"/>
+        <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
@@ -15,15 +16,15 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" image="NitroMark" translatesAutoresizingMaskIntoConstraints="NO" id="splash-logo">
-                                <rect key="frame" x="136.5" y="366" width="120" height="120"/>
+                                <rect key="frame" x="116.5" y="389.33333333333331" width="160" height="73.333333333333329"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" constant="120" id="logo-width"/>
-                                    <constraint firstAttribute="height" constant="120" id="logo-height"/>
+                                    <constraint firstAttribute="width" constant="160" id="logo-width"/>
+                                    <constraint firstAttribute="height" constant="73.333333333333329" id="logo-height"/>
                                 </constraints>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="splash-safe-area"/>
-                        <color key="backgroundColor" red="0.1098039216" green="0.1137254902" blue="0.137254902" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+                        <color key="backgroundColor" name="LaunchBackground"/>
                         <constraints>
                             <constraint firstItem="splash-logo" firstAttribute="centerX" secondItem="splash-view" secondAttribute="centerX" id="logo-center-x"/>
                             <constraint firstItem="splash-logo" firstAttribute="centerY" secondItem="splash-view" secondAttribute="centerY" id="logo-center-y"/>
@@ -35,6 +36,9 @@
         </scene>
     </scenes>
     <resources>
-        <image name="NitroMark" width="120" height="120"/>
+        <image name="NitroMark" width="384" height="176"/>
+        <namedColor name="LaunchBackground">
+            <color red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
+        </namedColor>
     </resources>
 </document>
