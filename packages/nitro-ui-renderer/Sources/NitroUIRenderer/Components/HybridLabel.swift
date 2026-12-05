@@ -95,20 +95,25 @@ final class HybridLabel: HybridLabelSpec {
       }
     }
 
+    // Android sizes text in sp, so it follows the user's font scale. Dynamic Type is the same
+    // setting on iOS.
+    let metrics = UIFontMetrics.default
+    let scaledFontSize = metrics.scaledValue(for: fontSize)
     let resolvedFont: UIFont
     if let font {
-      resolvedFont = try AssetFonts.load(name: font, size: fontSize)
+      resolvedFont = try AssetFonts.load(name: font, size: scaledFontSize)
     } else {
       let weight = fontWeight.toUIFontWeight()
-      resolvedFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
+      resolvedFont = UIFont.systemFont(ofSize: scaledFontSize, weight: weight)
     }
     let textColor = UIColor(rgba: rgba)
     let paragraph = NSMutableParagraphStyle()
     paragraph.alignment = view.resolvedParagraphAlignment
     paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
     if let lineHeight {
-      paragraph.minimumLineHeight = lineHeight
-      paragraph.maximumLineHeight = lineHeight
+      let scaledLineHeight = metrics.scaledValue(for: lineHeight)
+      paragraph.minimumLineHeight = scaledLineHeight
+      paragraph.maximumLineHeight = scaledLineHeight
     }
     let attributes: [NSAttributedString.Key: Any] = [
       .font: resolvedFont,
