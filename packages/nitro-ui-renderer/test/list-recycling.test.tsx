@@ -195,7 +195,7 @@ const { createNitroRenderer } = await import('../src/NitroRendererHostConfig')
 const { RendererContext } = await import('../src/contexts/RendererContext')
 const { Text } = await import('../src/components/Text')
 const { List } = await import('../src/components/List/List')
-const { createListDataSource } = await import('../src/components/List/ListDataSource')
+const { ListDataSource } = await import('../src/components/List/ListDataSource')
 
 function mount() {
   const root = new FakeView('root')
@@ -239,7 +239,7 @@ test('requested cells render synchronously in the app context', () => {
   const app = mount()
   const Context = createContext('missing')
   type Types = { row: { id: string } }
-  const source = createListDataSource<Types>()
+  const source = new ListDataSource<Types>()
   const data: ListItem<Types>[] = Array.from({ length: 500 }, (_, index) => ({ key: `item-${index}`, type: 'row', data: { id: `item-${index}` }, height: 60 }))
   source.replaceData(data)
   const rendered: string[] = []
@@ -294,7 +294,7 @@ test('requested cells render synchronously in the app context', () => {
 test('same-key updates retain row state and keyed reuse resets it', () => {
   const app = mount()
   type Types = { row: { title: string } }
-  const source = createListDataSource<Types>()
+  const source = new ListDataSource<Types>()
   source.replaceData([
     { key: 'a', type: 'row', data: { title: 'A' }, height: 60 },
     { key: 'b', type: 'row', data: { title: 'B' }, height: 60 },

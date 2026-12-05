@@ -18,7 +18,7 @@ Check which native container already supplies safe-area padding. Test a software
 
 ## Recycled lists and remote images
 
-Port long feeds and timelines to the renderer's `List` with a stable `createListDataSource` instance and row identity derived from the source item's type and key. Keep item-specific state associated with its identity across cell reuse. Scroll a row offscreen and back. Press a nested control on a rebound row and check both the affected record and whether the parent press fired.
+Port long feeds and timelines to the renderer's `List` with a stable `ListDataSource` instance and row identity derived from the source item's type and key. Keep item-specific state associated with its identity across cell reuse. Scroll a row offscreen and back. Press a nested control on a rebound row and check both the affected record and whether the parent press fired.
 
 For a list that opens on a message, saved position or selected tab, check the first visible frame and the settled position. Use the installed SDK's anchoring support where it matches that behavior. Count bound rows relative to visible rows if opening is slow. Prepend earlier items and resize a visible row with streamed text or a late image while scrolling. Track a visible item's position as well as frame times. Rows can jump while every frame meets its deadline.
 

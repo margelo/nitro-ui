@@ -23,7 +23,6 @@ export * from './components/ScrollViewContent'
 export type { RefreshControl } from './components/RefreshControl'
 export { List, type ListProps, type ListRenderers } from './components/List/List'
 export {
-  createListDataSource,
   ListDataSource,
   type ListDataSourceConfig,
   type ListItem,

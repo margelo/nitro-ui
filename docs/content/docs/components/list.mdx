@@ -16,7 +16,7 @@ This notebook has two row types, a heading and a note. Each type selects its ren
 ```tsx
 import { useState } from 'react'
 import {
-  createListDataSource, List, Text, type ListRenderers,
+  List, ListDataSource, Text, type ListRenderers,
 } from 'nitro-ui-renderer'
 
 type Rows = {
@@ -33,7 +33,7 @@ const renderers: ListRenderers<Rows> = {
 }
 
 function createNotebook() {
-  const notes = createListDataSource<Rows>({
+  const notes = new ListDataSource<Rows>({
     isContentEqualByType: {
       heading: (before, after) => before.data === after.data,
       note: (before, after) =>
