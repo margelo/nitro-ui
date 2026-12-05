@@ -1,0 +1,43 @@
+---
+title: Clipboard
+description: Copy text to the system clipboard and read it back.
+---
+
+`Clipboard` is available from `nitro-ui-core`. It uses `UIPasteboard` on iOS and `ClipboardManager` on Android.
+
+## Copy text
+
+`setString()` replaces whatever is on the clipboard. On Android 13 and later, the system shows its own confirmation that text was copied.
+
+```tsx
+import { Clipboard } from 'nitro-ui-core'
+
+await Clipboard.setString('https://example.com/invite/42')
+```
+
+The promise resolves once the clipboard holds the text. On Android, it rejects for text over about 1 MB, the most the system clipboard accepts.
+
+Clipboard calls take milliseconds, because they go through a system service. They run on a background thread, so they don't hold up rendering. Calls still happen in order: reading right after `setString()` returns the new text, even if you don't wait for it.
+
+## Read text
+
+`getString()` resolves with the text on the clipboard, or `undefined` when it holds none.
+
+```tsx
+const text = await Clipboard.getString()
+```
+
+Reading text from another app is visible to the person:
+
+- iOS may ask them to allow pasting. If they don't, the promise resolves with `undefined`.
+- Android shows a notice that the app read the clipboard, and returns `undefined` while the app is in the background.
+
+So read the clipboard when the person asks for it, such as when they tap a Paste button.
+
+## Check for text
+
+`hasString()` resolves with whether the clipboard holds text without reading it, so it doesn't ask for permission or show a notice. Use it to decide whether to show a Paste button.
+
+```tsx
+const canPaste = await Clipboard.hasString()
+```
