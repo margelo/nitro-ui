@@ -5,7 +5,7 @@ import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
-import { removeRuntimeImports } from './removeRuntimeImports'
+import { rejectUnloadableImports } from './rejectUnloadableImports'
 
 export function buildOptions(entry: string, options: BundleOptions): InputOptions {
   const mode = options.mode ?? 'development'
@@ -14,7 +14,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode), rejectUnloadableImports(), ...plugins, ...compiler],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],
