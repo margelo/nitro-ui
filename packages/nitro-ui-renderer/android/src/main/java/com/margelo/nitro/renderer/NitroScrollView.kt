@@ -16,6 +16,9 @@ import kotlin.math.abs
 class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   override var observeTouch: ((MotionEvent) -> Unit)? = null
 
+  /** Called with the content offset in pixels when either axis scrolls. */
+  var onContentOffsetChange: ((x: Int, y: Int) -> Unit)? = null
+
   private val horizontal = HorizontalScroller(context)
   private var downX = 0f
   private var downY = 0f
@@ -67,7 +70,20 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   override fun computeHorizontalScrollExtent() = horizontal.horizontalExtent()
 
-  internal fun showHorizontalIndicator() = awakenScrollBars()
+  override fun onScrollChanged(left: Int, top: Int, oldLeft: Int, oldTop: Int) {
+    super.onScrollChanged(left, top, oldLeft, oldTop)
+    reportContentOffset()
+  }
+
+  internal fun horizontalOffsetChanged() {
+    awakenScrollBars()
+    reportContentOffset()
+  }
+
+  // The horizontal offset lives on the content scroller, the vertical one on this view.
+  private fun reportContentOffset() {
+    onContentOffsetChange?.invoke(horizontal.scrollX, scrollY)
+  }
 
   // clipChildren only clips each child to its own bounds, so clip the content at this view's edge.
   // The canvas is in scrolled content coordinates here.
@@ -96,7 +112,7 @@ private class HorizontalScroller(context: Context) : HorizontalScrollView(contex
 
   override fun onScrollChanged(left: Int, top: Int, oldLeft: Int, oldTop: Int) {
     super.onScrollChanged(left, top, oldLeft, oldTop)
-    (parent as? NitroScrollView)?.showHorizontalIndicator()
+    (parent as? NitroScrollView)?.horizontalOffsetChanged()
   }
 
   fun horizontalRange() = computeHorizontalScrollRange()
