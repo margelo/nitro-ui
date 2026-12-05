@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
+import { AnimationCurve, GestureRecognizerState, LongPressGestureRecognizer, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'
@@ -109,6 +109,19 @@ export function AnimationsScreen() {
     return [pan]
   }, [animate])
 
+  const [touch, setTouch] = useState('Hold the stage, then drag, to read the touch in the stage and in the box.')
+  const hold = useMemo(() => {
+    const press = new LongPressGestureRecognizer()
+    press.onLongPress = (recognizer, view) => {
+      const boxView = box.current
+      if (boxView === null) return
+      const stage = recognizer.location(view)
+      const inBox = recognizer.location(boxView)
+      setTouch(`Stage: ${Math.round(stage.x)}, ${Math.round(stage.y)} · Box: ${Math.round(inBox.x)}, ${Math.round(inBox.y)}`)
+    }
+    return [press]
+  }, [])
+
   const all = properties.map(({ property }) => property)
 
   const measure = useCallback(() => {
@@ -122,7 +135,7 @@ export function AnimationsScreen() {
   return (
     <ScrollView layout={{ flex: 1 }}>
       <ScrollViewContent layout={{ padding: 20, gap: 16 }}>
-        <View layout={{ height: 260, alignItems: 'center', justifyContent: 'center' }}>
+        <View layout={{ height: 260, alignItems: 'center', justifyContent: 'center' }} gestureRecognizers={hold}>
           <View
             ref={box}
             gestureRecognizers={swipe}
@@ -131,6 +144,7 @@ export function AnimationsScreen() {
           />
         </View>
         <Text>Swipe the box left or right to translate it.</Text>
+        <Text fontSize={13} color="gray">{touch}</Text>
         <View layout={{ flexDirection: 'row', gap: 8 }}>
           <Button label="Timing" selected={mode === 'timing'} onTap={() => setMode('timing')} />
           <Button label="Spring" selected={mode === 'spring'} onTap={() => setMode('spring')} />
