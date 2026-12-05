@@ -51,6 +51,30 @@ abstract class HybridTextInputSpec: HybridViewSpec() {
 
   @get:DoNotStrip
   @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var color: Double
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var fontSize: Double
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var font: String?
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var placeholderColor: Double?
+
+  @get:DoNotStrip
+  @get:Keep
   abstract val isFocused: Boolean
 
   // Methods
