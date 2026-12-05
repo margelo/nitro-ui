@@ -1,8 +1,8 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="288dp" android:height="288dp"
   android:viewportWidth="288" android:viewportHeight="288">
-  <!-- The splash screen shows only a 192dp circle, so the 384×176 logo is scaled to 160 wide. -->
-  <group android:translateX="64" android:translateY="107.3333" android:scaleX="0.4166667" android:scaleY="0.4166667">
+  <!-- The splash screen shows only a 192dp circle. The 384×176 logo is scaled to 104 wide to match iOS. -->
+  <group android:translateX="92" android:translateY="120.1667" android:scaleX="0.2708333" android:scaleY="0.2708333">
     <path android:fillColor="#ff5a0b" android:pathData="M143.196,0 H234.759 A6.37635,6.37635 0 0 1 234.759,12.7527 H143.196 A6.37635,6.37635 0 0 1 143.196,0 Z" />
     <path android:fillColor="#ff5a0b" android:pathData="M323.101,0 H369.309 A6.37635,6.37635 0 0 1 369.309,12.7527 H323.101 A6.37635,6.37635 0 0 1 323.101,0 Z" />
     <path android:fillColor="#ff5a0b" android:pathData="M107.667,20.4023 H377.624 A6.37635,6.37635 0 0 1 377.624,33.155 H107.667 A6.37635,6.37635 0 0 1 107.667,20.4023 Z" />
