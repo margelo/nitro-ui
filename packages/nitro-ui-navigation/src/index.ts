@@ -14,7 +14,7 @@ export { SharedElement, type SharedElementProps } from './SharedElement'
 export type { SplitNavigationOptions } from './SplitNavigationOptions'
 export type { SplitNavigationProp } from './SplitNavigationProp'
 export type { StackNavigationOptions } from './StackNavigationOptions'
-export type { StackNavigationProp } from './StackNavigationProp'
+export type { StackNavigationEventMap, StackNavigationProp } from './StackNavigationProp'
 export type {
   BottomSheetBehaviorOptions,
   BottomSheetState,

@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -68,6 +68,27 @@ function ModalScreen() {
         <Item text="Close" onTap={() => navigation.goBack()} />
         <Item text="Close all" onTap={() => navigation.popToTop()} />
         <Item text="Replace" onTap={() => navigation.replace('Modal')} />
+      </ScrollViewContent>
+    </ScrollView>
+  );
+}
+
+function SheetOptionsScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const [height, setHeight] = useState<string | undefined>(Platform.select({ ios: 'medium', android: 'halfExpanded' }));
+  useLayoutEffect(() => {
+    const unsubscribeDetent = navigation.addListener('selectedDetentIdentifierChange', (event) => setHeight(event.data.selectedDetentIdentifier));
+    const unsubscribeState = navigation.addListener('bottomSheetStateChange', (event) => setHeight(event.data.state));
+    return () => {
+      unsubscribeDetent();
+      unsubscribeState();
+    };
+  }, [navigation]);
+  return (
+    <ScrollView>
+      <ScrollViewContent>
+        <Item text={`Resting at: ${height ?? 'smallest'}`} />
+        <Item text="Close" onTap={() => navigation.goBack()} />
       </ScrollViewContent>
     </ScrollView>
   );
@@ -229,7 +250,7 @@ function ExamplesTab() {
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen
             name="SheetOptions"
-            component={ModalScreen}
+            component={SheetOptionsScreen}
             options={{
               title: 'Sheet options',
               presentation: 'modal',
