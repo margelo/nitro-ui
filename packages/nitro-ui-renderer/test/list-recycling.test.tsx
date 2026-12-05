@@ -63,6 +63,7 @@ class FakeView implements NativeView {
   ariaValueText?: string
   accessibilityActions?: AccessibilityAction[]
   onAccessibilityAction?: (actionName: string) => void
+  ariaModal = false
 
   constructor(readonly kind: string) {
     nodes.set(this.layoutNodePtr, { view: this, children: [] })

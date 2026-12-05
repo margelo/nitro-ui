@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -61,15 +61,33 @@ const TypographyStack = createStackNavigator<{ Typography: undefined }>();
 
 function ModalScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const [confirmingClose, setConfirmingClose] = useState(false);
   return (
-    <ScrollView>
-      <ScrollViewContent>
-        <Item text="Open another modal" onTap={() => navigation.push('Modal')} />
-        <Item text="Close" onTap={() => navigation.goBack()} />
-        <Item text="Close all" onTap={() => navigation.popToTop()} />
-        <Item text="Replace" onTap={() => navigation.replace('Modal')} />
-      </ScrollViewContent>
-    </ScrollView>
+    <View layout={{ flex: 1 }}>
+      <ScrollView layout={{ flex: 1 }}>
+        <ScrollViewContent>
+          <Item text="Open another modal" onTap={() => navigation.push('Modal')} />
+          <Item text="Close" onTap={() => navigation.goBack()} />
+          <Item text="Close all" onTap={() => setConfirmingClose(true)} />
+          <Item text="Replace" onTap={() => navigation.replace('Modal')} />
+        </ScrollViewContent>
+      </ScrollView>
+      {confirmingClose && (
+        // Screen readers skip the list behind this overlay while it's shown.
+        <View
+          aria-modal
+          aria-label="Close all modals?"
+          layout={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'center', padding: 24 }}
+          style={{ background: 'rgba(0, 0, 0, 0.4)' }}
+        >
+          <View layout={{ padding: 16 }} style={{ background: 'rgba(250, 250, 250, 1)', cornerRadius: 12 }}>
+            <Text role="heading" color="black" layout={{ marginBottom: 12 }}>Close all modals?</Text>
+            <Item text="Close all" onTap={() => navigation.popToTop()} />
+            <Item text="Cancel" onTap={() => setConfirmingClose(false)} />
+          </View>
+        </View>
+      )}
+    </View>
   );
 }
 

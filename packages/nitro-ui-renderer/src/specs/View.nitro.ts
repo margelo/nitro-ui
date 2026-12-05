@@ -214,6 +214,11 @@ export declare class View extends HybridObject {
   accessibilityActions?: AccessibilityAction[]
   /** Called with the action's name when a screen reader user performs one of `accessibilityActions`. */
   onAccessibilityAction?: (actionName: string) => void
+  /**
+   * Screen readers ignore this view's siblings, such as the screen behind a custom alert.
+   * Maps to `accessibilityViewIsModal` on iOS. Android hides the siblings and names the view as a pane.
+   */
+  ariaModal: boolean
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

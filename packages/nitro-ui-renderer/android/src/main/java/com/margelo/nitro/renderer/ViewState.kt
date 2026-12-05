@@ -390,6 +390,59 @@ class ViewState(
       updateImportantForAccessibility()
     }
 
+  // Like iOS, a modal view hides its siblings while it's attached. Props are set before the view is
+  // added to its parent, so hiding waits for the attach.
+  override var ariaModal = false
+    set(value) {
+      if (field == value) return
+      field = value
+      if (value) {
+        val listener = modalAttachListener ?: ModalAttachListener().also { modalAttachListener = it }
+        view.addOnAttachStateChangeListener(listener)
+        if (view.isAttachedToWindow) hideSiblingsFromAccessibility()
+      } else {
+        modalAttachListener?.let { view.removeOnAttachStateChangeListener(it) }
+        restoreSiblingsForAccessibility()
+      }
+    }
+
+  private var modalAttachListener: ModalAttachListener? = null
+  private var hiddenSiblings: List<Pair<View, Int>>? = null
+
+  private inner class ModalAttachListener : View.OnAttachStateChangeListener {
+    override fun onViewAttachedToWindow(v: View) = hideSiblingsFromAccessibility()
+
+    override fun onViewDetachedFromWindow(v: View) = restoreSiblingsForAccessibility()
+  }
+
+  // Siblings added while the view is shown stay visible to screen readers.
+  private fun hideSiblingsFromAccessibility() {
+    if (hiddenSiblings != null) return
+    val parent = view.parent as? ViewGroup ?: return
+    val hidden = mutableListOf<Pair<View, Int>>()
+    for (index in 0 until parent.childCount) {
+      val sibling = parent.getChildAt(index)
+      val importance = sibling.importantForAccessibility
+      if (sibling === view || importance == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) continue
+      hidden.add(sibling to importance)
+      sibling.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+    hiddenSiblings = hidden
+    // TalkBack announces a pane by its title when it appears.
+    view.contentDescription?.let { ViewCompat.setAccessibilityPaneTitle(view, it) }
+  }
+
+  private fun restoreSiblingsForAccessibility() {
+    val hidden = hiddenSiblings ?: return
+    hiddenSiblings = null
+    for ((sibling, importance) in hidden) {
+      if (sibling.importantForAccessibility == View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS) {
+        sibling.importantForAccessibility = importance
+      }
+    }
+    ViewCompat.setAccessibilityPaneTitle(view, null)
+  }
+
   private fun updateImportantForAccessibility() {
     view.importantForAccessibility = when {
       ariaHidden -> View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS

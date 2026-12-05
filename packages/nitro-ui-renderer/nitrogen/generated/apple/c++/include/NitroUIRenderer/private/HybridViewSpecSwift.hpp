@@ -110,6 +110,8 @@ namespace margelo::nitro::renderer {
     void setAccessibilityActions(const swift::Optional<swift::Array<::NitroUIRenderer::AccessibilityAction>>& accessibilityActions);
     swift::Optional<Callback<void(const swift::String&)>> getOnAccessibilityAction();
     void setOnAccessibilityAction(const swift::Optional<Callback<void(const swift::String&)>>& onAccessibilityAction);
+    bool getAriaModal();
+    void setAriaModal(bool ariaModal);
     // Methods
     void setBackgroundColor(const swift::Optional<double>& color);
     void setHidden(bool hidden);

@@ -197,6 +197,12 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var onAccessibilityAction: Callback<(actionName: String) -> Unit>?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var ariaModal: Boolean
+
   // Methods
   @DoNotStrip
   @Keep
