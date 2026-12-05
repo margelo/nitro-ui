@@ -44,7 +44,8 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
   fun update(w: Int, h: Int, state: ViewState) {
     val edge = state.borderPixels
     val radii = state.cornerPixels
-    if (w == width && h == height && edge == border && corners === radii && density == state.density) return
+    val unchanged = w == width && h == height && edge == border && corners === radii && density == state.density
+    if (unchanged && hasDisplayLists()) return
     width = w
     height = h
     border = edge
@@ -72,6 +73,9 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
       }
     }
   }
+
+  // Android can discard the display lists of these nodes, for example while the app is in the background.
+  private fun hasDisplayLists(): Boolean = outsets.all { it.hasDisplayList() } && insets.all { it.hasDisplayList() }
 
   private fun record(shadow: BoxShadowOptions, bounds: RectF, radii: FloatArray, nodes: MutableList<RenderNode>) {
     val spread = shadowPixels(shadow.spreadDistance, density)
