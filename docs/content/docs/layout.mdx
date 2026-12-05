@@ -78,7 +78,7 @@ A length is a number in points or a percentage string such as `'50%'`. Omit a di
 | `opacity` | Opacity from 0 to 1. Defaults to 1. |
 | `cornerRadius`, `maskedCorners`, `cornerCurve` | Radius in points, an array of corner names (`topLeft`, `topRight`, `bottomLeft`, `bottomRight`), and a `circular` or `continuous` curve. By default all four corners use the radius. |
 | `translateX`, `translateY`, `translateZ` | Move the drawn view along an axis. |
-| `scale`, `scaleX`, `scaleY`, `scaleZ` | Set a uniform scale or override individual axes. |
+| `scale`, `scaleX`, `scaleY`, `scaleZ` | Set a uniform scale or override individual axes. Setting `scaleX` or `scaleY` keeps Z at 1. On Android, `scaleZ` must be 1 or match X and Y. |
 | `rotate` | Clockwise rotation in degrees around the center. |
 
 A `View` also accepts `style.boxShadow`. An `Image` accepts `style.tintColor` and an ordered `style.filter` array of drop shadows. [View props](/docs/components/view#props) · [Image props](/docs/components/image#props)
