@@ -182,7 +182,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind'] as const
+const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'box-shadow-mount'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll'] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
@@ -207,6 +207,7 @@ function suiteMetrics() {
     if (name === 'text-input') key = 'textInput'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
+    else if (name === 'box-shadow-mount') key = 'boxShadowMount'
     else key = name
     const window = sample.window
     if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)

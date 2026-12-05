@@ -11,15 +11,18 @@ import android.graphics.Shader
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
+import java.lang.ref.WeakReference
 import kotlin.math.ceil
 
 @RequiresApi(31)
 internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
   val visualBounds = RectF()
   private val alphaBounds = RectF()
+  private val outsetClipBounds = RectF()
   private val childBounds = ArrayList<RectF>()
   private val outsets = ArrayList<RenderNode>()
   private val insets = ArrayList<RenderNode>()
+  private var windowRoot: WeakReference<View>? = null
   private var width = -1
   private var height = -1
   private var border = -1
@@ -42,14 +45,19 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
   }
 
   fun update(w: Int, h: Int, state: ViewState) {
-    val edge = state.borderPixels
-    val radii = state.cornerPixels
-    if (w == width && h == height && edge == border && corners === radii && density == state.density) return
+    val root = state.view.rootView
+    update(w, h, root, state.borderPixels, state.cornerPixels, state.density)
+  }
+
+  fun update(w: Int, h: Int, root: View, edge: Int, radii: FloatArray, scale: Float) {
+    val sameRoot = windowRoot?.get() === root
+    if (sameRoot && w == width && h == height && edge == border && corners === radii && density == scale) return
+    if (!sameRoot) windowRoot = WeakReference(root)
     width = w
     height = h
     border = edge
     corners = radii
-    density = state.density
+    density = scale
     outsets.clear()
     insets.clear()
     visualBounds.set(0f, 0f, w.toFloat(), h.toFloat())
@@ -66,14 +74,23 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
     for (index in options.indices.reversed()) {
       val shadow = options[index]
       if (shadow.inset) {
-        if (!padding.isEmpty) record(shadow, padding, innerRadii, insets)
+        if (!padding.isEmpty) record(root, shadow, padding, innerRadii, insets)
       } else {
-        record(shadow, bounds, outerRadii, outsets)
+        record(root, shadow, bounds, outerRadii, outsets)
       }
     }
+    // RenderNode rounds mask bounds outward. Keep the extra clip outside its coverage.
+    outsetClipBounds.set(visualBounds)
+    outsetClipBounds.inset(-2f, -2f)
   }
 
-  private fun record(shadow: BoxShadowOptions, bounds: RectF, radii: FloatArray, nodes: MutableList<RenderNode>) {
+  private fun record(
+    root: View,
+    shadow: BoxShadowOptions,
+    bounds: RectF,
+    radii: FloatArray,
+    nodes: MutableList<RenderNode>,
+  ) {
     val spread = shadowPixels(shadow.spreadDistance, density)
     val outset = if (shadow.inset) -spread else spread
     val silhouette = RectF(bounds)
@@ -84,7 +101,6 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
     if (!shadow.inset && silhouette.isEmpty) return
 
     val expandedRadii = FloatArray(8) { spreadRadius(radii[it], outset) }
-    val shape = roundedPath(silhouette, expandedRadii)
     val sigma = shadowPixels(shadow.blurRadius, density) / 2f
     val margin = ceil(4f * sigma)
     val effectBounds = if (shadow.inset) RectF(bounds) else RectF(silhouette)
@@ -95,18 +111,29 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
     val node = RenderNode("Box shadow")
     node.setPosition(pixels)
     val blur = androidBlurRadius(sigma)
+    val color = ViewState.colorToArgb(shadow.color)
+    if (!shadow.inset) {
+      val fittedRadii = fitRadii(silhouette.width(), silhouette.height(), expandedRadii)
+      val masks = ShadowMaskCache.forRoot(root)
+      val mask = ShadowMask(pixels, silhouette, fittedRadii, sigma, blur, color)
+      val canvas = node.beginRecording()
+      mask.record(canvas, masks, density)
+      node.endRecording()
+      nodes.add(node)
+      return
+    }
+
     if (blur > 0) {
       val effect = RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.DECAL)
       node.setRenderEffect(effect)
     }
+    val shape = roundedPath(silhouette, expandedRadii)
+    shape.fillType = Path.FillType.INVERSE_WINDING
     val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = ViewState.colorToArgb(shadow.color)
+    paint.color = color
     val canvas = node.beginRecording()
     canvas.translate(-pixels.left.toFloat(), -pixels.top.toFloat())
-    if (shadow.inset) {
-      shape.fillType = Path.FillType.INVERSE_WINDING
-      canvas.clipRect(effectBounds)
-    }
+    canvas.clipRect(effectBounds)
     canvas.drawPath(shape, paint)
     node.endRecording()
     nodes.add(node)
@@ -146,6 +173,7 @@ internal class BoxShadowRenderer(private val options: Array<BoxShadowOptions>) {
   fun drawOutsets(canvas: Canvas) {
     if (outsets.isEmpty()) return
     val save = canvas.save()
+    canvas.clipRect(outsetClipBounds)
     canvas.clipOutPath(borderPath)
     for (node in outsets) canvas.drawRenderNode(node)
     canvas.restoreToCount(save)
