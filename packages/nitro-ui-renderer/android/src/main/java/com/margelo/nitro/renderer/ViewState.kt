@@ -455,6 +455,30 @@ class ViewState(
       updateAccessibilityState(!value) { it.busy = value }
     }
 
+  override var ariaValueMin: Double?
+    get() = accessibilityNodeDelegate?.valueMin
+    set(value) {
+      updateAccessibilityState(value == null) { it.valueMin = value }
+    }
+
+  override var ariaValueMax: Double?
+    get() = accessibilityNodeDelegate?.valueMax
+    set(value) {
+      updateAccessibilityState(value == null) { it.valueMax = value }
+    }
+
+  override var ariaValueNow: Double?
+    get() = accessibilityNodeDelegate?.valueNow
+    set(value) {
+      updateAccessibilityState(value == null) { it.valueNow = value }
+    }
+
+  override var ariaValueText: String?
+    get() = accessibilityNodeDelegate?.valueText
+    set(value) {
+      updateAccessibilityState(value == null) { it.valueText = value }
+    }
+
   // State changes while a screen reader is on the view, so it re-reads the node.
   // sendAccessibilityEvent returns early when no accessibility service is running.
   private inline fun updateAccessibilityState(clearing: Boolean, update: (AccessibilityNodeDelegate) -> Unit) {

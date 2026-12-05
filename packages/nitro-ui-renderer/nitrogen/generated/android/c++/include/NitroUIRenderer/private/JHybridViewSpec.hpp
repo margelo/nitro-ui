@@ -117,6 +117,14 @@ namespace margelo::nitro::renderer {
     void setAriaBusy(jboolean ariaBusy);
     jboolean getAriaHidden();
     void setAriaHidden(jboolean ariaHidden);
+    jni::local_ref<JOptional<jni::JDouble>> getAriaValueMin();
+    void setAriaValueMin(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueMin);
+    jni::local_ref<JOptional<jni::JDouble>> getAriaValueMax();
+    void setAriaValueMax(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueMax);
+    jni::local_ref<JOptional<jni::JDouble>> getAriaValueNow();
+    void setAriaValueNow(const jni::local_ref<JOptional<jni::JDouble>>& ariaValueNow);
+    jni::local_ref<JOptional<jni::JString>> getAriaValueText();
+    void setAriaValueText(const jni::local_ref<JOptional<jni::JString>>& ariaValueText);
 
   public:
     // Methods

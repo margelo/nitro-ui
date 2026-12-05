@@ -68,4 +68,16 @@ export const viewPropsSetters: {
   'aria-hidden': (view, value) => {
     view.ariaHidden = value ?? false
   },
+  'aria-valuemin': (view, value) => {
+    view.ariaValueMin = value
+  },
+  'aria-valuemax': (view, value) => {
+    view.ariaValueMax = value
+  },
+  'aria-valuenow': (view, value) => {
+    view.ariaValueNow = value
+  },
+  'aria-valuetext': (view, value) => {
+    view.ariaValueText = value
+  },
 };

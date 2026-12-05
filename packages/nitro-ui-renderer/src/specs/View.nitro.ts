@@ -192,6 +192,14 @@ export declare class View extends HybridObject {
    * Maps to `accessibilityElementsHidden` on iOS and hidden descendants on Android.
    */
   ariaHidden: boolean
+  /** The lower bound of a range value, such as a slider's minimum. */
+  ariaValueMin?: number
+  /** The upper bound of a range value. */
+  ariaValueMax?: number
+  /** The current value in the range. */
+  ariaValueNow?: number
+  /** Read instead of `ariaValueNow`, such as "50 percent". */
+  ariaValueText?: string
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

@@ -318,6 +318,42 @@ open class HybridViewSpec_cxx {
     __implementation.ariaHidden = ariaHidden
   }
 
+  public final func getAriaValueMin() -> Double? {
+    let value = __implementation.ariaValueMin
+    return value
+  }
+
+  public final func setAriaValueMin(ariaValueMin: Double?) -> Void {
+    __implementation.ariaValueMin = ariaValueMin
+  }
+
+  public final func getAriaValueMax() -> Double? {
+    let value = __implementation.ariaValueMax
+    return value
+  }
+
+  public final func setAriaValueMax(ariaValueMax: Double?) -> Void {
+    __implementation.ariaValueMax = ariaValueMax
+  }
+
+  public final func getAriaValueNow() -> Double? {
+    let value = __implementation.ariaValueNow
+    return value
+  }
+
+  public final func setAriaValueNow(ariaValueNow: Double?) -> Void {
+    __implementation.ariaValueNow = ariaValueNow
+  }
+
+  public final func getAriaValueText() -> String? {
+    let value = __implementation.ariaValueText
+    return value
+  }
+
+  public final func setAriaValueText(ariaValueText: String?) -> Void {
+    __implementation.ariaValueText = ariaValueText
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

@@ -186,6 +186,38 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setAriaHidden(ariaHidden);
   }
 
+  swift::Optional<double> HybridViewSpecSwift::getAriaValueMin() {
+    return _swiftPart.getAriaValueMin();
+  }
+
+  void HybridViewSpecSwift::setAriaValueMin(const swift::Optional<double>& ariaValueMin) {
+    return _swiftPart.setAriaValueMin(ariaValueMin);
+  }
+
+  swift::Optional<double> HybridViewSpecSwift::getAriaValueMax() {
+    return _swiftPart.getAriaValueMax();
+  }
+
+  void HybridViewSpecSwift::setAriaValueMax(const swift::Optional<double>& ariaValueMax) {
+    return _swiftPart.setAriaValueMax(ariaValueMax);
+  }
+
+  swift::Optional<double> HybridViewSpecSwift::getAriaValueNow() {
+    return _swiftPart.getAriaValueNow();
+  }
+
+  void HybridViewSpecSwift::setAriaValueNow(const swift::Optional<double>& ariaValueNow) {
+    return _swiftPart.setAriaValueNow(ariaValueNow);
+  }
+
+  swift::Optional<swift::String> HybridViewSpecSwift::getAriaValueText() {
+    return _swiftPart.getAriaValueText();
+  }
+
+  void HybridViewSpecSwift::setAriaValueText(const swift::Optional<swift::String>& ariaValueText) {
+    return _swiftPart.setAriaValueText(ariaValueText);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -339,6 +371,10 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaExpanded", &HybridViewSpecSwift::getAriaExpanded, &HybridViewSpecSwift::setAriaExpanded);
       clazz.registerHybridProperty("ariaBusy", &HybridViewSpecSwift::getAriaBusy, &HybridViewSpecSwift::setAriaBusy);
       clazz.registerHybridProperty("ariaHidden", &HybridViewSpecSwift::getAriaHidden, &HybridViewSpecSwift::setAriaHidden);
+      clazz.registerHybridProperty("ariaValueMin", &HybridViewSpecSwift::getAriaValueMin, &HybridViewSpecSwift::setAriaValueMin);
+      clazz.registerHybridProperty("ariaValueMax", &HybridViewSpecSwift::getAriaValueMax, &HybridViewSpecSwift::setAriaValueMax);
+      clazz.registerHybridProperty("ariaValueNow", &HybridViewSpecSwift::getAriaValueNow, &HybridViewSpecSwift::setAriaValueNow);
+      clazz.registerHybridProperty("ariaValueText", &HybridViewSpecSwift::getAriaValueText, &HybridViewSpecSwift::setAriaValueText);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

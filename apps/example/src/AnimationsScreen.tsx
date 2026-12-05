@@ -55,6 +55,10 @@ function apply(view: ViewRef, property: Property, changed: boolean) {
   }
 }
 
+const minimumDuration = 0.2
+const maximumDuration = 2
+const durationStep = 0.2
+
 function Button({ label, selected = false, onTap }: { label: string; selected?: boolean; onTap: () => void }) {
   const gestures = useMemo(() => {
     const tap = new TapGestureRecognizer()
@@ -77,6 +81,14 @@ export function AnimationsScreen() {
   const box = useRef<ViewRef>(null)
   const changed = useRef<Changed>({ ...unchanged })
   const [mode, setMode] = useState<Mode>('timing')
+  const [duration, setDuration] = useState(0.6)
+  const durationLabel = duration.toFixed(1)
+  const shorter = useCallback(() => {
+    setDuration(value => Math.max(minimumDuration, Math.round((value - durationStep) * 10) / 10))
+  }, [])
+  const longer = useCallback(() => {
+    setDuration(value => Math.min(maximumDuration, Math.round((value + durationStep) * 10) / 10))
+  }, [])
   const [measured, setMeasured] = useState('Tap Measure to read the box frame in the window.')
 
   const animate = useCallback((targets: readonly Property[], next: (property: Property) => boolean) => {
@@ -90,10 +102,10 @@ export function AnimationsScreen() {
       }
     }
     const animator = mode === 'timing'
-      ? view.animate(0.6, AnimationCurve.EaseInOut, changes)
+      ? view.animate(duration, AnimationCurve.EaseInOut, changes)
       : view.animateSpring(0.8, 0.5, changes)
     animator.startAnimation()
-  }, [mode])
+  }, [mode, duration])
 
   const swipe = useMemo(() => {
     const pan = new PanGestureRecognizer()
@@ -136,8 +148,21 @@ export function AnimationsScreen() {
           <Button label="Spring" selected={mode === 'spring'} onTap={() => setMode('spring')} />
         </View>
         <Text fontSize={13} color="gray">
-          {mode === 'timing' ? 'animate(0.6, EaseInOut, changes)' : 'animateSpring(0.8, 0.5, changes)'}
+          {mode === 'timing' ? `animate(${durationLabel}, EaseInOut, changes)` : 'animateSpring(0.8, 0.5, changes)'}
         </Text>
+        <View layout={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Button label="Shorter" onTap={shorter} />
+          <Text
+            aria-label="Timing duration"
+            aria-valuemin={minimumDuration}
+            aria-valuemax={maximumDuration}
+            aria-valuenow={duration}
+            aria-valuetext={`${durationLabel} seconds`}
+          >
+            {`${durationLabel} s`}
+          </Text>
+          <Button label="Longer" onTap={longer} />
+        </View>
         <View layout={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {properties.map(({ property, label }) => (
             <Button key={property} label={label} onTap={() => animate([property], (p) => !changed.current[p])} />
