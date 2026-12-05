@@ -8,11 +8,9 @@ namespace sl = lynx::starlight;
 struct NLNode final : sl::LayoutObject {
   explicit NLNode(float pixelsPerPoint);
   void requestInitialFrame() {
-    // Pixel rounding clears the new-layout bit if the solved frame is unchanged.
-    if (is_layout_occurred) {
-      is_layout_occurred = false;
-      MarkHasNewLayout();
-    }
+    // Emission compares against the last sent frame, so a newly bound owner is
+    // sent the current frame by invalidating what was never sent to it.
+    appliedFrame.width = NAN;
   }
   void updateHeight();
 
@@ -23,5 +21,7 @@ struct NLNode final : sl::LayoutObject {
   void* measureContext = nullptr;
   NLFrameCallback applyFrame = nullptr;
   void* frameContext = nullptr;
+  NLFrame appliedFrame = {0, 0, NAN, 0};
+  NLInsets appliedInsets = {NAN, 0, 0, 0};
   sl::Constraints previousConstraints;
 };
