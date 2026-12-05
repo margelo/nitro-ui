@@ -44,6 +44,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridMethod("clearRefreshControl", &JHybridListViewSpec::clearRefreshControl);
       clazz.registerHybridMethod("setEstimatedItemSize", &JHybridListViewSpec::setEstimatedItemSize);
       clazz.registerHybridMethod("setAnchorItemId", &JHybridListViewSpec::setAnchorItemId);
+      clazz.registerHybridMethod("scrollToItemId", &JHybridListViewSpec::scrollToItemId);
       clazz.registerHybridMethod("setContentPadding", &JHybridListViewSpec::setContentPadding);
       clazz.registerHybridMethod("applySnapshot", &JHybridListViewSpec::applySnapshot);
       clazz.registerHybridMethod("clearDataSource", &JHybridListViewSpec::clearDataSource);
@@ -125,6 +126,10 @@ namespace margelo::nitro::renderer {
   void JHybridListViewSpec::setAnchorItemId(const jni::local_ref<JOptional<jni::JString>>& id, const jni::local_ref<JOptional<jni::JDouble>>& alignment) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JString>> /* id */, jni::alias_ref<JOptional<jni::JDouble>> /* alignment */)>("setAnchorItemId");
     __method(_javaPart, CxxPart::getClass(), id, alignment);
+  }
+  void JHybridListViewSpec::scrollToItemId(const jni::local_ref<jni::JString>& id, jdouble alignment, jboolean animated) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JString> /* id */, jdouble /* alignment */, jboolean /* animated */)>("scrollToItemId");
+    __method(_javaPart, CxxPart::getClass(), id, alignment, animated);
   }
   void JHybridListViewSpec::setContentPadding(const jni::local_ref<JEdgeInsets>& padding) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEdgeInsets> /* padding */)>("setContentPadding");

@@ -128,6 +128,8 @@ namespace NitroUIRenderer { class Size; }
 namespace NitroUIRenderer { class HybridScrollViewSpec_cxx; }
 // Forward declaration of `ContentInsetAdjustmentBehavior` to properly resolve imports.
 namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
+// Forward declaration of `ScrollToOptions` to properly resolve imports.
+namespace NitroUIRenderer { class ScrollToOptions; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `TextRange` to properly resolve imports.

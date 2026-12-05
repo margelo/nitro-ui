@@ -114,6 +114,25 @@ For a horizontal gallery, set `horizontal`, bound the viewport height, and give 
 
 Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to control the corresponding scroll indicator. Both default to visible. `contentPadding` adds space inside the scrolling content. Its `top`, `right`, `bottom`, and `left` edges accept non-negative point values. Include safe-area insets there when the list extends under a device edge.
 
+## Scroll to a row from JavaScript
+
+Attach a `ListRef<Rows>` to the list and call `scrollToItem` from an event handler. The row is identified by its `type` and `key`. Each call can scroll to the same row again. A missing row is ignored.
+
+```tsx
+import { useRef } from 'react'
+import { List, type ListRef } from 'nitro-ui-renderer'
+
+const listRef = useRef<ListRef<Rows>>(null)
+
+const showNote = (key: string) => {
+  listRef.current?.scrollToItem({ type: 'note', key: key, alignment: 0.5, animated: true })
+}
+
+<List ref={listRef} dataSource={notes} renderers={renderers} />
+```
+
+`alignment` uses the same range as `anchorItem`, from `0` (leading edge) to `1` (trailing edge). It defaults to `0`. Set `animated` to `true` for smooth scrolling or omit it to jump immediately. Scrolling to an existing row releases the current anchor.
+
 ## Keep scrolling work small
 
 A recycled cell still needs to render the next item. On iOS this binding runs synchronously on the main thread, and several cells can enter the viewport in one frame. Keep the row renderer focused on visible content. For example, reuse a date formatter across rows and defer building a context menu until it opens.

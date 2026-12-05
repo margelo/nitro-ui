@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
 import android.graphics.Color
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.recyclerview.widget.RecyclerView
@@ -32,6 +33,7 @@ class HybridListView private constructor(
   private var anchorId: String? = null
   private var anchorAlignment = 0.0
   private var anchorPosition = RecyclerView.NO_POSITION
+  private var pendingScroll: ScrollRequest? = null
   private var pendingSnapshot: PendingSnapshot? = null
   private var snapshotCompletion: Callback<() -> Unit>? = null
   private var snapshotGeneration = 0L
@@ -134,31 +136,53 @@ class HybridListView private constructor(
     scheduleApply()
   }
 
+  override fun scrollToItemId(id: String, alignment: Double, animated: Boolean) {
+    pendingScroll = ScrollRequest(id, alignment, animated)
+    scheduleApply()
+  }
+
   private fun updateAnchorPosition() {
     val id = anchorId
     anchorPosition = if (id == null) RecyclerView.NO_POSITION else items.indexOfFirst { it.descriptor.id == id }
   }
 
-  private fun positionMeasuredAnchor() {
-    if (anchorPosition == RecyclerView.NO_POSITION) return
-    val cell = layoutManager.findViewByPosition(anchorPosition) ?: return
+  private fun distanceToAlignment(
+    viewStart: Int, viewEnd: Int, boxStart: Int, boxEnd: Int, alignment: Double,
+  ): Int {
+    val viewport = boxEnd - boxStart
+    val size = viewEnd - viewStart
+    val offset = ((viewport - size) * alignment).roundToInt()
+    if (horizontal && recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+      return viewEnd - boxEnd + offset
+    }
+    return viewStart - boxStart - offset
+  }
+
+  private fun positionMeasuredItem(position: Int, alignment: Double) {
+    val cell = layoutManager.findViewByPosition(position) ?: return
     if (horizontal) {
-      val viewport = recyclerView.width - recyclerView.paddingLeft - recyclerView.paddingRight
-      val width = layoutManager.getDecoratedMeasuredWidth(cell)
-      val offset = ((viewport - width) * anchorAlignment).roundToInt()
-      val distance = if (recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
-        layoutManager.getDecoratedRight(cell) - recyclerView.width + recyclerView.paddingRight + offset
-      } else {
-        layoutManager.getDecoratedLeft(cell) - recyclerView.paddingLeft - offset
-      }
+      val distance = distanceToAlignment(
+        layoutManager.getDecoratedLeft(cell), layoutManager.getDecoratedRight(cell),
+        recyclerView.paddingLeft, recyclerView.width - recyclerView.paddingRight, alignment,
+      )
       if (distance != 0) recyclerView.scrollBy(distance, 0)
     } else {
-      val viewport = recyclerView.height - recyclerView.paddingTop - recyclerView.paddingBottom
-      val height = layoutManager.getDecoratedMeasuredHeight(cell)
-      val offset = ((viewport - height) * anchorAlignment).roundToInt()
-      val distance = layoutManager.getDecoratedTop(cell) - recyclerView.paddingTop - offset
+      val distance = distanceToAlignment(
+        layoutManager.getDecoratedTop(cell), layoutManager.getDecoratedBottom(cell),
+        recyclerView.paddingTop, recyclerView.height - recyclerView.paddingBottom, alignment,
+      )
       if (distance != 0) recyclerView.scrollBy(0, distance)
     }
+  }
+
+  private fun smoothScrollToItem(position: Int, alignment: Double) {
+    val scroller = object : LinearSmoothScroller(recyclerView.context) {
+      override fun calculateDtToFit(
+        viewStart: Int, viewEnd: Int, boxStart: Int, boxEnd: Int, snapPreference: Int,
+      ): Int = -distanceToAlignment(viewStart, viewEnd, boxStart, boxEnd, alignment)
+    }
+    scroller.targetPosition = position
+    layoutManager.startSmoothScroll(scroller)
   }
 
   override fun setContentPadding(padding: EdgeInsets) {
@@ -192,6 +216,7 @@ class HybridListView private constructor(
     pendingSnapshot = null
     snapshotCompletion = null
     cellRenderer = null
+    pendingScroll = null
     anchorId = null
     anchorPosition = RecyclerView.NO_POSITION
     needsClearDataSource = true
@@ -249,17 +274,37 @@ class HybridListView private constructor(
       if (snapshot != null) applySnapshotUpdate(snapshot)
       val generation = snapshotGeneration
       if (crossAxisChanged) adapter.notifyItemRangeChanged(0, items.size)
-      val hasAnchor = width > 0 && height > 0 && anchorPosition != RecyclerView.NO_POSITION
+      val hasViewport = width > 0 && height > 0
+      val request = if (hasViewport) pendingScroll else null
+      val targetPosition = if (request == null) RecyclerView.NO_POSITION
+        else items.indexOfFirst { it.descriptor.id == request.id }
+      if (request != null) pendingScroll = null
+      if (targetPosition != RecyclerView.NO_POSITION) {
+        recyclerView.stopScroll()
+        anchorId = null
+        anchorPosition = RecyclerView.NO_POSITION
+      }
+      val layoutPosition = if (request?.animated == false && targetPosition != RecyclerView.NO_POSITION) {
+        targetPosition
+      } else {
+        anchorPosition
+      }
       // An offscreen self-sizing cell must be attached before its alignment is known.
-      if (hasAnchor && layoutManager.findViewByPosition(anchorPosition) == null) {
-        layoutManager.scrollToPositionWithOffset(anchorPosition, 0)
+      if (hasViewport && layoutPosition != RecyclerView.NO_POSITION &&
+          layoutManager.findViewByPosition(layoutPosition) == null) {
+        layoutManager.scrollToPositionWithOffset(layoutPosition, 0)
       }
       val widthSpec = View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY)
       val heightSpec = View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY)
       val content = refreshLayout ?: recyclerView
       content.measure(widthSpec, heightSpec)
       content.layout(0, 0, width, height)
-      if (hasAnchor) positionMeasuredAnchor()
+      if (request != null && targetPosition != RecyclerView.NO_POSITION) {
+        if (request.animated) smoothScrollToItem(targetPosition, request.alignment)
+        else positionMeasuredItem(targetPosition, request.alignment)
+      } else if (hasViewport && anchorPosition != RecyclerView.NO_POSITION) {
+        positionMeasuredItem(anchorPosition, anchorAlignment)
+      }
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
         if (animator == null) {
@@ -400,6 +445,8 @@ class HybridListView private constructor(
     val renderer: Callback<(Double, HybridViewSpec, String, Double) -> Unit>,
     val onApplied: Callback<() -> Unit>,
   )
+
+  private data class ScrollRequest(val id: String, val alignment: Double, val animated: Boolean)
 
   private class CellHolder(
     view: CellView,

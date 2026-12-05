@@ -52,7 +52,9 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   abstract var isNestedScrollingEnabled: Boolean?
 
   // Methods
-
+  @DoNotStrip
+  @Keep
+  abstract fun scrollTo(options: ScrollToOptions): Unit
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

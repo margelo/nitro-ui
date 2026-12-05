@@ -4,6 +4,12 @@ internal import UIKit
 final class HybridListView: HybridListViewSpec {
   typealias AllowedChildrenType = Never
 
+  private struct ScrollRequest {
+    let id: String
+    let alignment: CGFloat
+    let animated: Bool
+  }
+
   let view = NativeListView()
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
@@ -14,6 +20,7 @@ final class HybridListView: HybridListViewSpec {
   private var contentPadding = UIEdgeInsets.zero
   private var onRefresh: (any Callback<(), Void>)?
   private var pendingUpdate: NativeListUpdate?
+  private var pendingScroll: ScrollRequest?
   private let queueMicrotask: any Callback<any Callback<(), Void>, Void>
   private var isApplyScheduled = false
   private lazy var applyUpdates: any Callback<(), Void> = .native { [weak self] in
@@ -49,6 +56,11 @@ final class HybridListView: HybridListViewSpec {
   func setAnchorItemId(id: String?, alignment: Double?) throws {
     let fraction = CGFloat(alignment ?? 0)
     view.collectionView.setAnchorItemId(id, alignment: fraction)
+  }
+
+  func scrollToItemId(id: String, alignment: Double, animated: Bool) throws {
+    pendingScroll = ScrollRequest(id: id, alignment: CGFloat(alignment), animated: animated)
+    try scheduleApply()
   }
 
   func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws {
@@ -127,6 +139,7 @@ final class HybridListView: HybridListViewSpec {
   }
 
   func clearDataSource() throws {
+    pendingScroll = nil
     view.collectionView.disconnectRenderer()
     pendingUpdate = .clear
     try scheduleApply()
@@ -164,6 +177,10 @@ final class HybridListView: HybridListViewSpec {
       collectionView.apply(update, crossAxisChanged: crossAxisChanged)
     } else {
       collectionView.updateContentLayout(crossAxisChanged: crossAxisChanged)
+    }
+    if let request = pendingScroll, collectionView.bounds.isEmpty == false {
+      pendingScroll = nil
+      collectionView.scrollToItemId(request.id, alignment: request.alignment, animated: request.animated)
     }
   }
 }

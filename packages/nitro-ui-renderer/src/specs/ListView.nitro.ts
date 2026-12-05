@@ -37,6 +37,9 @@ export declare class ListView extends View {
   /** Aligns the snapshot identifier inside the padded viewport until the user drags. Defaults to its leading edge. */
   setAnchorItemId(id: string | undefined, alignment?: number): void
 
+  /** Scrolls once to the snapshot identifier. */
+  scrollToItemId(id: string, alignment: number, animated: boolean): void
+
   /** Sets scrollable space inside the list in points. Each edge must be finite and non-negative. */
   setContentPadding(padding: EdgeInsets): void
 

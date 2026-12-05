@@ -198,6 +198,15 @@ public final class HybridListViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func scrollToItemId(id: String, alignment: Double, animated: Bool) -> bridge.Result_void {
+    do {
+      try __implementation.scrollToItemId(id: id, alignment: alignment, animated: animated)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public final func setContentPadding(padding: EdgeInsets) -> bridge.Result_void {
     do {
       try __implementation.setContentPadding(padding: padding)

@@ -1,6 +1,8 @@
 package com.margelo.nitro.renderer
 
-class HybridScrollView private constructor(override val nativeState: ViewState) :
+import kotlin.math.roundToInt
+
+class HybridScrollView private constructor(private val scrollView: NitroScrollView, override val nativeState: ViewState) :
   HybridScrollViewSpec(), NativeView, ViewOperations by nativeState {
   init {
     nativeState.bind(this)
@@ -23,6 +25,17 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
       nativeState.view.isNestedScrollingEnabled = value == true
     }
 
+  override fun scrollTo(options: ScrollToOptions) {
+    require(options.x?.isFinite() != false && options.y?.isFinite() != false) {
+      "ScrollView offsets must be finite."
+    }
+    if (options.x == null && options.y == null) return
+    val density = nativeState.density
+    val x = options.x?.let { (it * density).roundToInt() }
+    val y = options.y?.let { (it * density).roundToInt() }
+    scrollView.scrollToOffset(x, y, options.animated == true)
+  }
+
   override fun appendChild(child: HybridViewSpec) {
     require(child is HybridScrollViewContent) { "ScrollView only accepts ScrollViewContent." }
     nativeState.appendChild(child)
@@ -39,7 +52,7 @@ class HybridScrollView private constructor(override val nativeState: ViewState) 
       view.clipChildren = false
       view.clipToPadding = false
       val state = ViewState(view)
-      return HybridScrollView(state)
+      return HybridScrollView(view, state)
     }
   }
 }

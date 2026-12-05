@@ -33,6 +33,24 @@ export function NoteBody({ paragraphs }: { paragraphs: Paragraph[] }) {
 
 Place a header or toolbar beside the `ScrollView` in the outer layout to keep it fixed. Put it inside `ScrollViewContent` if it should scroll away with the page.
 
+## Scroll from JavaScript
+
+Attach a `ScrollViewRef` and call `scrollTo` from an event handler. Offsets are in logical units. An omitted axis keeps its current offset, and `animated` defaults to `false`.
+
+```tsx
+import { useRef } from 'react'
+import { ScrollView, ScrollViewContent, type ScrollViewRef } from 'nitro-ui-renderer'
+
+const scrollViewRef = useRef<ScrollViewRef>(null)
+
+// Pass this handler to a control outside the scroll view.
+const scrollDown = () => scrollViewRef.current?.scrollTo({ x: 0, y: 240, animated: true })
+
+<ScrollView ref={scrollViewRef}>
+  <ScrollViewContent>{children}</ScrollViewContent>
+</ScrollView>
+```
+
 ## Hide the scroll indicators
 
 Both scroll indicators show by default. Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to `false` to hide one, for example on a short page where the indicator only adds noise.

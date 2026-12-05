@@ -17,6 +17,7 @@
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JScrollToOptions.hpp>
 #include <NitroUIRenderer/private/JHybridScrollViewSpec.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -79,7 +80,7 @@ namespace margelo::nitro::renderer {
 
   public:
     // Methods
-
+    void scrollTo(const jni::local_ref<JScrollToOptions>& options);
 
   public:
     // Constructor and static members

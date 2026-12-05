@@ -7,6 +7,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private var diffableDataSource: UICollectionViewDiffableDataSource<Int, String>!
   private var anchorId: String?
   private var anchorAlignment: CGFloat = 0
+  private var animatedScrollTarget: (id: String, alignment: CGFloat)?
   private var snapshot: NativeListSnapshot?
   // UIKit can request outgoing identifiers until an animated snapshot finishes.
   private var itemsById: [String: ListItemDescriptor] = [:]
@@ -53,13 +54,42 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     setNeedsLayout()
   }
 
+  func scrollToItemId(_ id: String, alignment: CGFloat, animated: Bool) {
+    guard let offset = alignedOffset(for: id, alignment: alignment) else { return }
+    anchorId = nil
+    animatedScrollTarget = nil
+    if animated && offset != contentOffset {
+      animatedScrollTarget = (id: id, alignment: alignment)
+      setContentOffset(offset, animated: true)
+    } else {
+      setContentOffset(offset, animated: false)
+      finishScrolling(to: id, alignment: alignment)
+    }
+  }
+
   func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
     anchorId = nil
+    animatedScrollTarget = nil
   }
 
   func scrollViewShouldScrollToTop(_ scrollView: UIScrollView) -> Bool {
     anchorId = nil
+    animatedScrollTarget = nil
     return true
+  }
+
+  func scrollViewDidEndScrollingAnimation(_ scrollView: UIScrollView) {
+    guard let target = animatedScrollTarget else { return }
+    animatedScrollTarget = nil
+    finishScrolling(to: target.id, alignment: target.alignment)
+  }
+
+  private func finishScrolling(to id: String, alignment: CGFloat) {
+    // Offscreen self-sizing rows can still have estimated frames at the start of the scroll.
+    layoutIfNeeded()
+    if let offset = alignedOffset(for: id, alignment: alignment) {
+      setContentOffset(offset, animated: false)
+    }
   }
 
   // A cell can resize after its snapshot has finished applying. If it precedes the anchor,
@@ -67,16 +97,23 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   // the cells so the anchor stays aligned through those later size changes.
   override func layoutSubviews() {
     super.layoutSubviews()
-    guard let anchorId, bounds.width > 0, bounds.height > 0,
-          let indexPath = diffableDataSource.indexPath(for: anchorId),
-          let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return }
+    guard let anchorId, let offset = alignedOffset(for: anchorId, alignment: anchorAlignment) else { return }
+    let difference = isHorizontal ? abs(offset.x - contentOffset.x) : abs(offset.y - contentOffset.y)
+    guard difference >= 1 / traitCollection.displayScale else { return }
+    contentOffset = offset
+  }
+
+  private func alignedOffset(for id: String, alignment: CGFloat) -> CGPoint? {
+    guard bounds.isEmpty == false,
+          let indexPath = diffableDataSource.indexPath(for: id),
+          let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return nil }
     let insets = flowLayout.sectionInset
     let extent: CGFloat
     let desired: CGFloat
     if isHorizontal {
       extent = contentSize.width - bounds.width
       let viewport = bounds.width - insets.left - insets.right
-      let shift = (viewport - attributes.frame.width) * anchorAlignment
+      let shift = (viewport - attributes.frame.width) * alignment
       if effectiveUserInterfaceLayoutDirection == .rightToLeft {
         desired = attributes.frame.maxX + insets.right - bounds.width + shift
       } else {
@@ -85,24 +122,24 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     } else {
       extent = contentSize.height - bounds.height
       let viewport = bounds.height - insets.top - insets.bottom
-      let shift = (viewport - attributes.frame.height) * anchorAlignment
+      let shift = (viewport - attributes.frame.height) * alignment
       desired = attributes.frame.minY - insets.top - shift
     }
     let maximum = max(0, extent)
     let nonnegative = max(0, desired)
     let offset = min(maximum, nonnegative)
-    let previous = isHorizontal ? contentOffset.x : contentOffset.y
-    let difference = abs(offset - previous)
-    guard difference >= 1 / traitCollection.displayScale else { return }
+    var target = contentOffset
     if isHorizontal {
-      contentOffset.x = offset
+      target.x = offset
     } else {
-      contentOffset.y = offset
+      target.y = offset
     }
+    return target
   }
 
   func disconnectRenderer() {
     anchorId = nil
+    animatedScrollTarget = nil
     applyGeneration += 1
     cellRenderer = nil
     onApplied = nil

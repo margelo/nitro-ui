@@ -171,6 +171,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
 
   // Methods
 
+  public final func scrollTo(options: ScrollToOptions) -> bridge.Result_void {
+    do {
+      try __implementation.scrollTo(options: options)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

@@ -11,6 +11,7 @@
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JScrollToOptions.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -30,6 +31,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridScrollViewSpec::getShowsHorizontalScrollIndicator, &JHybridScrollViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &JHybridScrollViewSpec::getContentInsetAdjustmentBehavior, &JHybridScrollViewSpec::setContentInsetAdjustmentBehavior);
       clazz.registerHybridProperty("isNestedScrollingEnabled", &JHybridScrollViewSpec::getIsNestedScrollingEnabled, &JHybridScrollViewSpec::setIsNestedScrollingEnabled);
+      clazz.registerHybridMethod("scrollTo", &JHybridScrollViewSpec::scrollTo);
       clazz.registerHybridConstructor(&JHybridScrollViewSpec::constructor);
     });
     return hybridClass;
@@ -107,6 +109,9 @@ namespace margelo::nitro::renderer {
   }
 
   // Methods
-
+  void JHybridScrollViewSpec::scrollTo(const jni::local_ref<JScrollToOptions>& options) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JScrollToOptions> /* options */)>("scrollTo");
+    __method(_javaPart, CxxPart::getClass(), options);
+  }
 
 } // namespace margelo::nitro::renderer

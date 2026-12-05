@@ -22,6 +22,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   func clearRefreshControl() throws -> Void
   func setEstimatedItemSize(size: Double?) throws -> Void
   func setAnchorItemId(id: String?, alignment: Double?) throws -> Void
+  func scrollToItemId(id: String, alignment: Double, animated: Bool) throws -> Void
   func setContentPadding(padding: EdgeInsets) throws -> Void
   func applySnapshot(items: [ListItemDescriptor], animated: Bool, renderer: any Callback<(/* cellId */ Double, /* container */ (any HybridViewSpec), /* itemId */ String, /* index */ Double), Void>, onApplied: any Callback<(), Void>) throws -> Void
   func clearDataSource() throws -> Void

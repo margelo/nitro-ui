@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { RefreshControl } from '../RefreshControl'
@@ -6,8 +6,8 @@ import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { SharedViewProps } from '../View'
-import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
-import { ListHost } from './ListHost'
+import { listItemId, type ListDataSource, type ListDataSourceEntry, type ListDataSourceSnapshot, type ListItem } from './ListDataSource'
+import { ListHost, validateListAlignment } from './ListHost'
 
 type CellSlot<Types> = {
   id: number
@@ -22,8 +22,21 @@ export type ListRenderers<Types> = {
   [Type in keyof Types & string]: (info: { item: ListItem<Types, Type>; index: number }) => ReactNode
 }
 
+export type ScrollToItemOptions<Types> = Pick<ListItem<Types>, 'type' | 'key'> & {
+  /** From 0 (leading edge) to 1 (trailing edge). Defaults to 0. */
+  alignment?: number
+  /** Whether to animate the scroll. Defaults to false. */
+  animated?: boolean
+}
+
+export interface ListRef<Types> {
+  /** Scrolls once to a row in the list. Missing rows are ignored. */
+  scrollToItem(options: ScrollToItemOptions<Types>): void
+}
+
 /** Props for a self-sizing native {@linkcode List}. */
 export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
+  ref?: Ref<ListRef<Types>>
   /**
    * Borrowed by the list. Unmounting unsubscribes without releasing the source.
    * Changing its identity resets the scroll position and cell state.
@@ -99,7 +112,7 @@ export function List<Types>(props: ListProps<Types>) {
 function ListInstance<Types>(props: ListProps<Types>) {
   // The React Compiler skips this component, because it changes the slots Map in place.
   'use no memo'
-  const { dataSource, renderers, anchorItem, horizontal = false, layout, ...viewProps } = props
+  const { dataSource, renderers, anchorItem, horizontal = false, layout, ref, ...viewProps } = props
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a NitroUI root.')
@@ -109,6 +122,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
     return new Map<number, CellSlot<Types>>()
   })
   const [, setRevision] = useState(0)
+  const listRef = useRef<ListView | null>(null)
 
   const attachList = useCallback((view: ListView | null) => {
     if (view === null) {
@@ -215,7 +229,9 @@ function ListInstance<Types>(props: ListProps<Types>) {
     const unsubscribe = dataSource.subscribe(apply)
     const snapshot = dataSource.getSnapshot()
     apply(snapshot)
+    listRef.current = list
     return () => {
+      listRef.current = null
       connected = false
       unsubscribe()
       pending = undefined
@@ -224,6 +240,13 @@ function ListInstance<Types>(props: ListProps<Types>) {
       slots.clear()
     }
   }, [dataSource, renderer, slots])
+
+  useImperativeHandle(ref, (): ListRef<Types> => ({
+    scrollToItem({ type, key, alignment = 0, animated = false }) {
+      validateListAlignment(alignment)
+      listRef.current?.scrollToItemId(listItemId(type, key), alignment, animated)
+    },
+  }), [])
 
   const portals = []
   for (const slot of slots.values()) {

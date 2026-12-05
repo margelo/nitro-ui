@@ -42,4 +42,24 @@ final class HybridScrollView: HybridScrollViewSpec {
 
   // Only Android uses this.
   var isNestedScrollingEnabled: Bool?
+
+  func scrollTo(options: ScrollToOptions) throws {
+    guard options.x?.isFinite != false, options.y?.isFinite != false else {
+      throw RuntimeError("ScrollView offsets must be finite.")
+    }
+    guard options.x != nil || options.y != nil else { return }
+    let insets = view.adjustedContentInset
+    var offset = view.contentOffset
+    if let x = options.x {
+      let minimum = -insets.left
+      let maximum = max(minimum, view.contentSize.width - view.bounds.width + insets.right)
+      offset.x = min(max(CGFloat(x), minimum), maximum)
+    }
+    if let y = options.y {
+      let minimum = -insets.top
+      let maximum = max(minimum, view.contentSize.height - view.bounds.height + insets.bottom)
+      offset.y = min(max(CGFloat(y), minimum), maximum)
+    }
+    view.setContentOffset(offset, animated: options.animated == true)
+  }
 }

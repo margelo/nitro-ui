@@ -85,6 +85,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPoint3D.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JRawPixelData.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JResizeMode.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JScrollToOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSize.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextAlignment.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTextInputChange.cpp"
