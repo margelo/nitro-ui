@@ -11,12 +11,18 @@ declare global {
   /** Monotonic timing installed by `nitro-ui-runtime`. */
   var performance: Pick<Performance, 'now' | 'timeOrigin'>
 
-  /** Schedules a callback after the given delay in milliseconds, or 0 when omitted. Returns a numeric timer ID. */
-  var setTimeout: (callback: () => void, ms?: number) => number
+  /**
+   * Schedules a callback after the given delay in milliseconds, or 0 when omitted. Returns a numeric timer ID.
+   * Arguments after the delay are passed to the callback.
+   */
+  var setTimeout: <Args extends unknown[]>(callback: (...args: Args) => void, ms?: number, ...args: Args) => number
   /** Cancels a timeout or interval by its numeric ID. `undefined` is ignored. */
   var clearTimeout: (timeoutId: number | undefined) => void
-  /** Schedules a repeating callback with the given delay in milliseconds, or 0 when omitted. */
-  var setInterval: (callback: () => void, ms?: number) => number
+  /**
+   * Schedules a repeating callback with the given delay in milliseconds, or 0 when omitted.
+   * Arguments after the delay are passed to the callback each time.
+   */
+  var setInterval: <Args extends unknown[]>(callback: (...args: Args) => void, ms?: number, ...args: Args) => number
   /** Cancels an interval or timeout by its numeric ID. `undefined` is ignored. */
   var clearInterval: (intervalId: number | undefined) => void
 
