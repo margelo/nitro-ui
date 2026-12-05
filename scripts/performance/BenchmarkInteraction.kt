@@ -205,7 +205,8 @@ private fun photoRounds(root: View, deadline: Long): Gesture {
     JSONObject().apply {
       put("processCpuMs", cpuMs)
       put("hardwareBitmaps", shown.count { (it.drawable as BitmapDrawable).bitmap.config == Bitmap.Config.HARDWARE })
-      // Every round's decoded photo is still held by its loader here.
+      // Every round's decoded photo is still held by its loader here. So are the heap bitmaps the last decodes
+      // passed through, which are released half a second later.
       put("pssBytes", memory.totalPss * 1024L)
       put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
       put("graphicsBytes", memory.getMemoryStat("summary.graphics").toLong() * 1024)

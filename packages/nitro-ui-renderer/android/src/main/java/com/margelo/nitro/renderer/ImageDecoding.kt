@@ -11,6 +11,7 @@ import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import java.io.InputStream
 import java.nio.ByteBuffer
+import kotlin.math.ceil
 
 internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean)
 
@@ -25,7 +26,20 @@ internal object ImageDecoding {
     return decode { file.inputStream() }
   }
 
+  /**
+   * Decodes at the source size, or at [target]'s size for display. A view only draws its image, so a view-sized
+   * decode moves into a graphics buffer where it can. JS reads pixels from source-sized decodes, which stay on the
+   * heap.
+   */
   private fun decode(target: ImageDecodeTarget? = null, open: () -> InputStream): Bitmap {
+    val bitmap = decodePixels(target, open)
+    if (target == null) return bitmap
+    val buffered = ImagePixels.inGraphicsBuffer(bitmap) ?: return bitmap
+    ScratchBitmaps.put(bitmap)
+    return buffered
+  }
+
+  private fun decodePixels(target: ImageDecodeTarget?, open: () -> InputStream): Bitmap {
     val options = BitmapFactory.Options()
     options.inPreferredConfig = Bitmap.Config.ARGB_8888
     options.inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
@@ -36,8 +50,16 @@ internal object ImageDecoding {
       open().use { BitmapFactory.decodeStream(it, null, options) }
       require(options.outWidth > 0 && options.outHeight > 0) { "Invalid encoded image dimensions." }
       orientation = orientation(options.outMimeType, open)
-      configureSampling(options, orientation, target)
+      val scale = configureSampling(options, orientation, target)
       options.inJustDecodeBounds = false
+      // The decoder rounds the scaled size, so leave room for one more pixel on each axis.
+      val width = ceil(options.outWidth * scale).toInt() + 1
+      val height = ceil(options.outHeight * scale).toInt() + 1
+      if (ImagePixels.fitsGraphicsBuffer(width.toLong(), height.toLong())) {
+        // These pixels only pass through the heap, so they can land in a bitmap an earlier decode left behind.
+        options.inMutable = true
+        options.inBitmap = ScratchBitmaps.take(width, height)
+      }
       bitmap = decodeBitmap(options, open)
     } else {
       bitmap = decodeBitmap(options, open)
@@ -64,10 +86,25 @@ internal object ImageDecoding {
       }
       ExifInterface.ORIENTATION_ROTATE_270 -> matrix.setRotate(270f)
     }
-    return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    val rotated = Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
+    if (options.inMutable) ScratchBitmaps.put(bitmap)
+    return rotated
   }
 
   private fun decodeBitmap(options: BitmapFactory.Options, open: () -> InputStream): Bitmap {
+    val scratch = options.inBitmap
+    if (scratch != null) {
+      try {
+        val reused = open().use { BitmapFactory.decodeStream(it, null, options) }
+        if (reused != null) return reused
+      } catch (error: IllegalArgumentException) {
+        // The decoder reports every failure to reuse a bitmap this way. A 16-bit image, for one, decodes to twice
+        // the bytes per pixel and no longer fits.
+      }
+      options.inBitmap = null
+      options.inMutable = false
+      ScratchBitmaps.put(scratch)
+    }
     val bitmap = open().use { BitmapFactory.decodeStream(it, null, options) }
     return requireNotNull(bitmap) { "The image bytes could not be decoded." }
   }
@@ -83,7 +120,8 @@ internal object ImageDecoding {
     }
   }
 
-  private fun configureSampling(options: BitmapFactory.Options, orientation: Int, target: ImageDecodeTarget) {
+  /** Returns the factor the decode scales the source by. */
+  private fun configureSampling(options: BitmapFactory.Options, orientation: Int, target: ImageDecodeTarget): Double {
     val swapsAxes = orientation in ExifInterface.ORIENTATION_TRANSPOSE..ExifInterface.ORIENTATION_ROTATE_270
     val width = if (swapsAxes) options.outHeight else options.outWidth
     val height = if (swapsAxes) options.outWidth else options.outHeight
@@ -91,7 +129,7 @@ internal object ImageDecoding {
     val useWidth = widthRatioIsSmaller == target.contain
     val source = if (useWidth) width else height
     val destination = if (useWidth) target.width else target.height
-    if (destination >= source) return
+    if (destination >= source) return 1.0
 
     // Sample in the codec first, then scale the remaining fraction in the same decode.
     val sample = Integer.highestOneBit(source / destination)
@@ -99,6 +137,7 @@ internal object ImageDecoding {
     options.inScaled = true
     options.inDensity = source
     options.inTargetDensity = destination * sample
+    return destination.toDouble() / source
   }
 
   fun resourceImage(context: Context, name: String, target: ImageDecodeTarget?): HybridImage {
