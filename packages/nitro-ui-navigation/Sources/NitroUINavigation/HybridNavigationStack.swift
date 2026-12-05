@@ -18,6 +18,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   // Each presented modal sits in its own navigation controller, which shows its title bar.
   private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
   private var isClosingModals = false
+  private var updatesControllersSoon = false
   private var expectedCount = 0
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
 
@@ -35,6 +36,8 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   func attachTo(parent: any HybridViewControllerSpec) throws {
+    // The first screens show with the stack. A stack that moves updates when it is back in the window, where sheets can open.
+    if navigationController.viewControllers.isEmpty { updateControllersIfNeeded() }
     let parentController = parent.viewController
     parentController.addChild(navigationController)
     navigationController.view.frame = view.bounds
@@ -58,7 +61,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     screens.removeAll { $0 === screen }
     screens.append(screen)
     screen.parentReference = self
-    updateControllers()
+    updateControllersSoon()
   }
 
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
@@ -72,13 +75,13 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     }
     screens.insert(screen, at: index)
     screen.parentReference = self
-    updateControllers()
+    updateControllersSoon()
   }
 
   func removeChild(child: any HybridViewSpec) throws {
     screens.removeAll { $0 === child }
     child.parentReference = nil
-    updateControllers()
+    updateControllersSoon()
   }
 
   func addOnPopListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
@@ -108,6 +111,19 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private func applyBarTint(for controller: UIViewController) {
     let tint = screens.first { $0.viewController.viewController === controller }?.headerTint
     navigationController.applyHeaderTint(tint, for: controller)
+  }
+
+  // One commit can remove every screen and add others, and UIKit only handles the result.
+  private func updateControllersSoon() {
+    if updatesControllersSoon { return }
+    updatesControllersSoon = true
+    DispatchQueue.main.async { self.updateControllersIfNeeded() }
+  }
+
+  private func updateControllersIfNeeded() {
+    guard updatesControllersSoon else { return }
+    updatesControllersSoon = false
+    updateControllers()
   }
 
   private func updateControllers() {
@@ -160,8 +176,10 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
 
   private func didDismissModal(_ controller: UIViewController) {
     let index = presentedModals.firstIndex(where: { $0.controller === controller })!
-    let position = screens.firstIndex(where: { $0 === presentedModals[index].screen })!
+    let position = screens.firstIndex(where: { $0 === presentedModals[index].screen })
     presentedModals.removeLast(presentedModals.count - index)
+    // React can have removed the screen already.
+    guard let position else { return }
     let removed = Array(screens.dropFirst(position))
     for screen in removed { screen.parentReference = nil }
     screens.removeLast(removed.count)
@@ -169,6 +187,8 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   private func didShow() {
+    // The screens React wants aren't in the stack yet, so a difference is not a pop.
+    if updatesControllersSoon { return }
     let count = navigationController.viewControllers.count
     let removedCount = expectedCount - count
     expectedCount = count
