@@ -40,9 +40,17 @@
 #endif
 
 
-#include <NitroUIRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridAlertSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroModules/Promise.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroUIRenderer/private/AlertButtonStyle-Swift.hpp>
+#include <NitroUIRenderer/private/AlertButton-Swift.hpp>
+#include <NitroModules/JSIConverter+SwiftArray.hpp>
+#include <NitroUIRenderer/private/AlertOptions-Swift.hpp>
 #include <NitroModules/Result.hpp>
+#include <NitroUIRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridAppearanceSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/ColorSchemeName-Swift.hpp>
 #include <NitroModules/Callback.hpp>
@@ -56,7 +64,6 @@
 #include <NitroUIRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/EdgeInsets-Swift.hpp>
 #include <NitroUIRenderer/private/Corner-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroUIRenderer/private/CornerCurve-Swift.hpp>
 #include <NitroUIRenderer/private/Point3D-Swift.hpp>
 #include <NitroUIRenderer/private/Frame-Swift.hpp>
@@ -66,8 +73,6 @@
 #include <NitroUIRenderer/private/LinearGradientOptions-Swift.hpp>
 #include <NitroUIRenderer/private/BoxShadowOptions-Swift.hpp>
 #include <NitroUIRenderer/private/HybridFontsSpec_cxx-Swift.hpp>
-#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
-#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroUIRenderer/private/GestureRecognizerState-Swift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
@@ -76,7 +81,6 @@
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/PixelFormat-Swift.hpp>
 #include <NitroUIRenderer/private/RawPixelData-Swift.hpp>
-#include <NitroModules/Promise.hpp>
 #include <NitroUIRenderer/private/ImageFormat-Swift.hpp>
 #include <NitroUIRenderer/private/EncodedImageData-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageFactorySpec_cxx-Swift.hpp>

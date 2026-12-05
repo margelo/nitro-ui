@@ -20,6 +20,10 @@ object AndroidHost {
   val activity: FragmentActivity
     get() = checkNotNull(currentActivity) { "The NitroUI Activity is detached." }
 
+  /** The attached Activity, or `null` while none is attached. */
+  val attachedActivity: FragmentActivity?
+    get() = currentActivity
+
   internal val rootContainer: ViewGroup
     get() = checkNotNull(currentRootContainer) { "The NitroUI Activity is detached." }
 

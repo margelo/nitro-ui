@@ -5,6 +5,9 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <NitroUIRenderer/private/NitroUIRenderer-Swift-Cxx-Umbrella.hpp>
+#include <NitroUIRenderer/private/HybridAlertSpecSwift.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroModules/Promise.hpp>
 #include <NitroUIRenderer/private/HybridAnimatorSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridAppearanceSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
@@ -18,7 +21,6 @@
 #include <NitroUIRenderer/private/HybridWindowSceneSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridWindowSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
-#include <NitroModules/Promise.hpp>
 #include <NitroUIRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridFontsSpecSwift.hpp>
@@ -52,13 +54,40 @@
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
 #include <NitroUIRenderer/private/TextInputEdit-Swift.hpp>
 #include <NitroUIRenderer/private/TextRange-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroUIRenderer/private/TextInputChange-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <NitroUIRenderer/private/EdgeInsets-Swift.hpp>
 #include <NitroUIRenderer/private/Size-Swift.hpp>
 
 namespace margelo::nitro::renderer::swift_bridge {
+  std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridAlertSpecSwift>(::NitroUIRenderer::HybridAlertSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridAlertSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridAlertSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridAlertSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise_swift__Optional_double_ create_Promise_swift__Optional_double_() { return Promise_swift__Optional_double_::pending(); }
+
+  void reject_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<swift::Optional<double>>(value));
+  }
+
+  void listen_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::Optional<double>& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
   std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridAnimatorSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::renderer::HybridAnimatorSpecSwift>(::NitroUIRenderer::HybridAnimatorSpec_cxx::fromUnsafe(pointer));
   }

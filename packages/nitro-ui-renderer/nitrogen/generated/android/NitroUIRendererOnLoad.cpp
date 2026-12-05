@@ -7,6 +7,7 @@
 
 #include <NitroUIRenderer/private/NitroUIRendererOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
+#include <NitroUIRenderer/private/JHybridAlertSpec.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridAppearanceSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
@@ -52,6 +53,7 @@
 
 namespace margelo::nitro::renderer {
   void registerAllNatives() {
+    margelo::nitro::renderer::JHybridAlertSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridAnimatorSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridAppearanceSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_void::registerNatives();
@@ -95,6 +97,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JCallback_void_EdgeInsets::registerNatives();
     margelo::nitro::renderer::JCallback_void_Size::registerNatives();
 
+    HybridClassRegistry::registerHybridClass("renderer.Alert", JHybridAlertSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Animator", JHybridAnimatorSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Appearance", JHybridAppearanceSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.Application", JHybridApplicationSpec::Class::get());
