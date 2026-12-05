@@ -47,6 +47,7 @@ class FakeView implements NativeView {
   scale = { x: 1, y: 1, z: 1 }
   rotation = 0
   isUserInteractionEnabled = true
+  testID?: string
 
   constructor(readonly kind: string) {
     nodes.set(this.layoutNodePtr, { view: this, children: [] })

@@ -267,6 +267,11 @@ public extension View {
       view.isUserInteractionEnabled = newValue
     }
   }
+
+  var testID: String? {
+    get { view.accessibilityIdentifier }
+    set { view.accessibilityIdentifier = newValue }
+  }
 }
 
 public extension View where Self: HybridViewSpec {

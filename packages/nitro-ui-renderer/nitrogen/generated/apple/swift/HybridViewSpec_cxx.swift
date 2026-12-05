@@ -228,6 +228,15 @@ open class HybridViewSpec_cxx {
     __implementation.isUserInteractionEnabled = isUserInteractionEnabled
   }
 
+  public final func getTestID() -> String? {
+    let value = __implementation.testID
+    return value
+  }
+
+  public final func setTestID(testID: String?) -> Void {
+    __implementation.testID = testID
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

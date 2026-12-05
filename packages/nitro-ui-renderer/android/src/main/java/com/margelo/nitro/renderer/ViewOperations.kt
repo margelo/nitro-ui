@@ -18,6 +18,7 @@ interface ViewOperations {
   val scale: Point3D
   val rotation: Double
   var isUserInteractionEnabled: Boolean
+  var testID: String?
 
   fun setBackgroundColor(color: Double?)
 

@@ -59,6 +59,8 @@
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroUIRenderer/private/CornerCurve-Swift.hpp>
 #include <NitroUIRenderer/private/Point3D-Swift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/Frame-Swift.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/AnimationCurve-Swift.hpp>
@@ -66,8 +68,6 @@
 #include <NitroUIRenderer/private/LinearGradientOptions-Swift.hpp>
 #include <NitroUIRenderer/private/BoxShadowOptions-Swift.hpp>
 #include <NitroUIRenderer/private/HybridFontsSpec_cxx-Swift.hpp>
-#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
-#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroModules/ArrayBuffer.hpp>
 #include <NitroUIRenderer/private/GestureRecognizerState-Swift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>

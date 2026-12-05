@@ -45,6 +45,7 @@ namespace swift { template <class T> class Array; }
 namespace NitroUIRenderer { class CornerCurve; }
 // Forward declaration of `Point3D` to properly resolve imports.
 namespace NitroUIRenderer { class Point3D; }
+namespace swift { class String; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace NitroUIRenderer { class Frame; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
@@ -59,7 +60,6 @@ namespace NitroUIRenderer { class LinearGradientOptions; }
 namespace NitroUIRenderer { class BoxShadowOptions; }
 // Forward declaration of `HybridFontsSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridFontsSpec_cxx; }
-namespace swift { class String; }
 #include <NitroModules/ArrayBuffer.hpp>
 // Forward declaration of `GestureRecognizerState` to properly resolve imports.
 namespace NitroUIRenderer { class GestureRecognizerState; }

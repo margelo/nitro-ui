@@ -373,6 +373,26 @@ class ViewState(
       view.isEnabled = value
     }
 
+  // The view's tag holds this state, so the ID only goes on the accessibility node, where
+  // uiautomator, Maestro and Appium read it as the resource ID.
+  override var testID: String?
+    get() = testIdDelegate?.testID
+    set(value) {
+      val delegate = testIdDelegate
+      if (delegate == null) {
+        if (value == null) return
+        val installed = TestIdAccessibilityDelegate(ViewCompat.getAccessibilityDelegate(view))
+        ViewCompat.setAccessibilityDelegate(view, installed)
+        testIdDelegate = installed
+        installed.testID = value
+        return
+      }
+      delegate.testID = value
+    }
+
+  // Installed the first time a view gets an ID, so other views keep their default delegate.
+  private var testIdDelegate: TestIdAccessibilityDelegate? = null
+
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
     gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }

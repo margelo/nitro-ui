@@ -106,6 +106,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setIsUserInteractionEnabled(isUserInteractionEnabled);
   }
 
+  swift::Optional<swift::String> HybridViewSpecSwift::getTestID() {
+    return _swiftPart.getTestID();
+  }
+
+  void HybridViewSpecSwift::setTestID(const swift::Optional<swift::String>& testID) {
+    return _swiftPart.setTestID(testID);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -249,6 +257,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &HybridViewSpecSwift::getScale);
       clazz.registerHybridProperty("rotation", &HybridViewSpecSwift::getRotation);
       clazz.registerHybridProperty("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled, &HybridViewSpecSwift::setIsUserInteractionEnabled);
+      clazz.registerHybridProperty("testID", &HybridViewSpecSwift::getTestID, &HybridViewSpecSwift::setTestID);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

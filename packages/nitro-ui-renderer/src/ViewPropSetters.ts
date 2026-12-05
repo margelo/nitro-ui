@@ -17,6 +17,8 @@ export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
   /** Recognizers attached to this view. Each callback receives the view as its second argument. */
   gestureRecognizers?: GestureRecognizer[];
   isUserInteractionEnabled?: boolean
+  /** Finds this view in UI tests and automation tools such as XCUITest, Espresso, Maestro and Appium. */
+  testID?: string
 }
 
 export const viewPropsSetters: {
@@ -35,5 +37,8 @@ export const viewPropsSetters: {
   },
   isUserInteractionEnabled: (view: View, value?: boolean) => {
     view.isUserInteractionEnabled = value ?? true
+  },
+  testID: (view, value) => {
+    view.testID = value
   },
 };

@@ -30,6 +30,7 @@ function ListRow({ item, index }: ListRowProps) {
 
   return (
     <View
+      testID={`list-row-${index}`}
       layout={{ paddingHorizontal: 16, paddingVertical: 8, marginBottom: 1 }}
       style={{ background: backgroundColor }}
     >
