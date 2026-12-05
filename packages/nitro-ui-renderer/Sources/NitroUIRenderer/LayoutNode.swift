@@ -7,13 +7,20 @@ public struct LayoutNode: ~Copyable {
   public let ref: NLNodeRef
   private let measureContext: MeasureContext?
 
+  /// Layout rounds frames to the screen's pixels.
+  /// A node keeps the scale it was created with, also when its view moves to a screen with another scale.
+  private static var pixelsPerPoint: Float {
+    let scale = UITraitCollection.current.displayScale
+    return scale > 0 ? Float(scale) : 1
+  }
+
   public init() {
-    ref = NLCreate(1)
+    ref = NLCreate(Self.pixelsPerPoint)
     measureContext = nil
   }
 
   init(measure: @escaping MeasureFunction) {
-    ref = NLCreate(1)
+    ref = NLCreate(Self.pixelsPerPoint)
     let context = MeasureContext(measure: measure)
     measureContext = context
     let unmanaged = Unmanaged.passUnretained(context)
