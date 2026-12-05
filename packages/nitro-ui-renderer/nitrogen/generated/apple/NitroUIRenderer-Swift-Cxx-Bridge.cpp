@@ -50,9 +50,11 @@
 #include <NitroUIRenderer/private/HybridScreenSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridShareSpecSwift.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroUIRenderer/private/ShareResult-Swift.hpp>
 #include <NitroUIRenderer/private/TextInputEdit-Swift.hpp>
 #include <NitroUIRenderer/private/TextRange-Swift.hpp>
-#include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroUIRenderer/private/TextInputChange-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpecSwift.hpp>
 #include <NitroUIRenderer/private/EdgeInsets-Swift.hpp>
@@ -780,6 +782,34 @@ namespace margelo::nitro::renderer::swift_bridge {
 
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value) {
     return value;
+  }
+
+  std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::renderer::HybridShareSpecSwift>(::NitroUIRenderer::HybridShareSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::renderer::HybridShareSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridShareSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise___NitroUIRenderer__ShareResult create_Promise___NitroUIRenderer__ShareResult() { return Promise___NitroUIRenderer__ShareResult::pending(); }
+
+  void reject_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroUIRenderer::ShareResult>(value));
+  }
+
+  void listen_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroUIRenderer::ShareResult& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
   }
 
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_swift__String___NitroUIRenderer__TextInputEdit(const Callback_swift__String___NitroUIRenderer__TextInputEdit& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept {

@@ -130,6 +130,12 @@ namespace NitroUIRenderer { class HybridScrollViewSpec_cxx; }
 namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewContentSpec_cxx; }
+// Forward declaration of `HybridShareSpec_cxx` to properly resolve imports.
+namespace NitroUIRenderer { class HybridShareSpec_cxx; }
+// Forward declaration of `ShareResult` to properly resolve imports.
+namespace NitroUIRenderer { class ShareResult; }
+// Forward declaration of `ShareContent` to properly resolve imports.
+namespace NitroUIRenderer { class ShareContent; }
 // Forward declaration of `TextRange` to properly resolve imports.
 namespace NitroUIRenderer { class TextRange; }
 // Forward declaration of `TextInputEdit` to properly resolve imports.
@@ -190,6 +196,8 @@ namespace margelo::nitro::renderer { class HybridScreenSpecSwift; }
 namespace margelo::nitro::renderer { class HybridScrollViewSpecSwift; }
 // Forward declaration of `HybridScrollViewContentSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridScrollViewContentSpecSwift; }
+// Forward declaration of `HybridShareSpecSwift` to properly resolve imports.
+namespace margelo::nitro::renderer { class HybridShareSpecSwift; }
 // Forward declaration of `HybridViewControllerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewControllerSpecSwift; }
 
@@ -474,6 +482,19 @@ namespace margelo::nitro::renderer::swift_bridge {
   std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_(const std::shared_ptr<HybridObject>& value);
   std::shared_ptr<margelo::nitro::renderer::HybridViewSpecSwift> upcast_ScrollViewContent_to_View(const std__shared_ptr_margelo__nitro__renderer__HybridScrollViewContentSpec_& value);
+  using std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridShareSpecSwift>;
+  using std__weak_ptr_margelo__nitro__renderer__HybridShareSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridShareSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__renderer__HybridShareSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridShareSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise___NitroUIRenderer__ShareResult = Promise<::NitroUIRenderer::ShareResult>;
+  Promise___NitroUIRenderer__ShareResult create_Promise___NitroUIRenderer__ShareResult();
+  void reject_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, const void* NON_NULL value);
+  void listen_Promise___NitroUIRenderer__ShareResult(const Promise___NitroUIRenderer__ShareResult& promise, std::function<void(const void* NON_NULL)> listener);
   using Callback_swift__String___NitroUIRenderer__TextInputEdit = Callback<swift::String(const ::NitroUIRenderer::TextInputEdit&)>;
   Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_swift__String___NitroUIRenderer__TextInputEdit(const Callback_swift__String___NitroUIRenderer__TextInputEdit& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept;
   Promise<swift::String> callAsync_Callback_swift__String___NitroUIRenderer__TextInputEdit(const Callback_swift__String___NitroUIRenderer__TextInputEdit& callback, const void* NON_NULL param0);

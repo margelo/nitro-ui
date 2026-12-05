@@ -1,0 +1,37 @@
+---
+title: Sharing
+description: Send text and links to other apps with the system share sheet.
+---
+
+`Share` is available from `nitro-ui-renderer`. It shows `UIActivityViewController` on iOS and the Android share sheet, which list the installed apps that can receive the content, such as Messages, Mail, or a chat app.
+
+## share()
+
+Pass a `message`, a `url`, or both. A `subject` is used by apps that have one, such as email.
+
+```tsx
+import { Share } from 'nitro-ui-renderer'
+
+const result = await Share.share({
+  message: 'Join me on the trip',
+  url: 'https://example.com/trips/42',
+  subject: 'Trip invite',
+})
+```
+
+On Android, the message and the link are sent as one text, separated by a line break.
+
+The promise resolves when the share sheet closes. It rejects if another share sheet is still showing.
+
+## The result
+
+`completed` tells you whether the content was shared, and `activityType` tells you where:
+
+- On iOS, `completed` is `true` once the chosen app or action finishes, and `activityType` is the activity type, such as `com.apple.UIKit.activity.Message`.
+- On Android, `completed` is `true` when the person picks an app, and `activityType` is that app's package name. Actions built into the share sheet, such as Copy, report `false`.
+
+```tsx
+if (result.completed) {
+  console.log(`Shared to ${result.activityType}`)
+}
+```

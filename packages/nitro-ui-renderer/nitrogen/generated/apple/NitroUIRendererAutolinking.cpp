@@ -28,6 +28,7 @@
 #include <NitroUIRenderer/private/HybridScreenSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewContentSpecSwift.hpp>
+#include <NitroUIRenderer/private/HybridShareSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridTextInputSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridViewSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridViewControllerSpecSwift.hpp>
@@ -59,6 +60,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.Screen", HybridScreenSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", HybridScrollViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", HybridScrollViewContentSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Share", HybridShareSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TextInput", HybridTextInputSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.View", HybridViewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ViewController", HybridViewControllerSpecSwift::Class::get());

@@ -43,6 +43,7 @@
 #include <NitroUIRenderer/private/JHybridScreenSpec.hpp>
 #include <NitroUIRenderer/private/JHybridScrollViewSpec.hpp>
 #include <NitroUIRenderer/private/JHybridScrollViewContentSpec.hpp>
+#include <NitroUIRenderer/private/JHybridShareSpec.hpp>
 #include <NitroUIRenderer/private/JCallback_std__string_TextInputEdit.hpp>
 #include <NitroUIRenderer/private/JCallback_void_TextInputChange.hpp>
 #include <NitroUIRenderer/private/JHybridViewControllerSpec.hpp>
@@ -88,6 +89,7 @@ namespace margelo::nitro::renderer {
     margelo::nitro::renderer::JHybridScreenSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScrollViewSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JHybridScrollViewContentSpec::CxxPart::registerNatives();
+    margelo::nitro::renderer::JHybridShareSpec::CxxPart::registerNatives();
     margelo::nitro::renderer::JCallback_std__string_TextInputEdit::registerNatives();
     margelo::nitro::renderer::JCallback_void_TextInputChange::registerNatives();
     margelo::nitro::renderer::JHybridViewControllerSpec::CxxPart::registerNatives();
@@ -115,6 +117,7 @@ namespace margelo::nitro::renderer {
     HybridClassRegistry::registerHybridClass("renderer.Screen", JHybridScreenSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollView", JHybridScrollViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ScrollViewContent", JHybridScrollViewContentSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("renderer.Share", JHybridShareSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.TextInput", JHybridTextInputSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.View", JHybridViewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("renderer.ViewController", JHybridViewControllerSpec::Class::get());
