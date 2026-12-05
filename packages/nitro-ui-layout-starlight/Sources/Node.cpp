@@ -45,6 +45,28 @@ FloatSize measureView(void* context, const sl::Constraints& constraints, bool) {
   return {size.width, size.height};
 }
 
+float measuredExtent(float rounded, float measured, float pixelsPerPoint) {
+  // The measured size is already on the pixel grid, up to float error.
+  const float minimum = std::ceil(measured * pixelsPerPoint - 0.01f);
+  if (std::round(rounded * pixelsPerPoint) >= minimum)
+    return rounded;
+  return minimum / pixelsPerPoint;
+}
+
+NLFrame renderedFrame(const NLNode& node) {
+  const auto& result = node.GetLayoutResult();
+  NLFrame frame{result.offset_.X(), result.offset_.Y(), result.size_.width_, result.size_.height_};
+  if (node.measure == nullptr)
+    return frame;
+  // Starlight rounds both edges to the pixel grid separately, so float error at a half-pixel offset
+  // can make a box one pixel smaller than its measured content. Text that is one pixel too narrow
+  // wraps its last word onto a line its height clips. Like Yoga, never round a measured size down.
+  const float scale = node.style.PhysicalPixelsPerLayoutUnit();
+  frame.width = measuredExtent(frame.width, node.GetBorderBoundWidth(), scale);
+  frame.height = measuredExtent(frame.height, node.GetBorderBoundHeight(), scale);
+  return frame;
+}
+
 void apply(NLNode& node, const NLNode& root) {
   if (!node.IsDirty())
     return;
@@ -54,10 +76,10 @@ void apply(NLNode& node, const NLNode& root) {
   const bool changed = node.GetHasNewLayout();
   node.MarkUpdated();
   if (changed && node.applyFrame != nullptr) {
-    const auto& frame = node.GetLayoutResult();
-    const float x = &node == &root ? 0.f : frame.offset_.X();
-    const float y = &node == &root ? 0.f : frame.offset_.Y();
-    node.applyFrame(node.frameContext, x, y, frame.size_.width_, frame.size_.height_);
+    const auto frame = renderedFrame(node);
+    const float x = &node == &root ? 0.f : frame.x;
+    const float y = &node == &root ? 0.f : frame.y;
+    node.applyFrame(node.frameContext, x, y, frame.width, frame.height);
   }
   for (auto* child = node.FirstChild(); child; child = child->Next()) {
     apply(*static_cast<NLNode*>(child), root);
@@ -118,8 +140,7 @@ bool NLIsDirty(NLNodeRef node) {
 }
 
 NLFrame NLGetFrame(NLNodeRef node) {
-  const auto& frame = node->GetLayoutResult();
-  return {frame.offset_.X(), frame.offset_.Y(), frame.size_.width_, frame.size_.height_};
+  return renderedFrame(*node);
 }
 
 NLInsets NLGetInsets(NLNodeRef node) {
