@@ -48,8 +48,14 @@ final class HybridTapGestureRecognizer : HybridTapGestureRecognizerSpec, HybridG
     }
   }
   
-  @objc private func handleTap(_ recognizer: UITapGestureRecognizer) throws {
+  // UIKit calls the action with only the recognizer. A throwing @objc method also takes an error
+  // pointer, which UIKit never passes, so report the error instead of throwing it.
+  @objc private func handleTap(_ recognizer: UITapGestureRecognizer) {
     guard let owner else { return }
-    try onTap?.callSync((self, owner))
+    do {
+      try onTap?.callSync((self, owner))
+    } catch {
+      UIErrorHandler.report(error)
+    }
   }
 }

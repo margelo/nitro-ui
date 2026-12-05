@@ -59,8 +59,14 @@ final class HybridLongPressGestureRecognizer: HybridLongPressGestureRecognizerSp
     }
   }
 
-  @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) throws {
+  // UIKit calls the action with only the recognizer. A throwing @objc method also takes an error
+  // pointer, which UIKit never passes, so report the error instead of throwing it.
+  @objc private func handleLongPress(_ recognizer: UILongPressGestureRecognizer) {
     guard let owner else { return }
-    try onLongPress?.callSync((self, owner))
+    do {
+      try onLongPress?.callSync((self, owner))
+    } catch {
+      UIErrorHandler.report(error)
+    }
   }
 }
