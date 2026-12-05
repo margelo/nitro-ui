@@ -58,6 +58,10 @@ foreach(MODULE IN LISTS NITRO_UI_MODULES)
   string(TOUPPER "${MODULE}" PACKAGE_NAME)
   set(GENERATED "${NITRO_UI_${PACKAGE_NAME}}/nitrogen/generated")
   add_library(NitroUI${MODULE} STATIC)
+  # These targets are mostly generated bindings that share headers, so batches parse the headers once per
+  # 8 files. Larger batches make a rebuild after editing one file slower. Bare Nitro isn't unity-safe, and app
+  # module sources may not be, so they compile per file.
+  set_target_properties(NitroUI${MODULE} PROPERTIES UNITY_BUILD ON UNITY_BUILD_BATCH_SIZE 8)
   include("${GENERATED}/android/NitroUI${MODULE}+autolinking.cmake")
   target_include_directories(NitroUI${MODULE} PUBLIC "${GENERATED}/shared/c++/include" "${GENERATED}/android/c++/include" "${GENERATED}/android/include")
 endforeach()
