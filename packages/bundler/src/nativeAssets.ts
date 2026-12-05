@@ -1,11 +1,10 @@
-import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { extname, resolve } from 'node:path'
+import { resolve } from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 import type { Plugin } from 'rolldown'
 import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
-import { isImageAsset, readImageAsset } from './readImageAsset'
+import { readNativeAsset } from './readNativeAsset'
 import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
 
 /** Assets the dev server sends to the app instead of packaging them. */
@@ -75,23 +74,11 @@ export function nativeAssets(
         return { code: code, moduleType: 'ts', moduleSideEffects: false }
       }
 
-      const extension = extname(id)
-      const suffix = extension.slice(1)
-      const format = suffix.toLowerCase()
-      let asset: NativeAsset
-      if (format === 'ttf' || format === 'otf') {
-        this.addWatchFile(id)
-        const data = await readFile(id)
-        const hash = createHash('sha256')
-        hash.update(format)
-        hash.update(data)
-        const digest = hash.digest('hex')
-        asset = { kind: 'font', name: `nitro_font_${digest}`, format: format, data: data }
-      } else if (isImageAsset(id)) {
-        asset = await readImageAsset(id, path => this.addWatchFile(path))
-      } else {
+      const asset = await readNativeAsset(id, path => this.addWatchFile(path))
+      if (asset === undefined) {
         return null
       }
+
       const moduleId = `${prefix}${asset.name}`
       assets.set(moduleId, asset)
 

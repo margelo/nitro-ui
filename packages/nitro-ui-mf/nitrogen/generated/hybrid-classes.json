@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "classes": {
+    "BundleSignature": {
+      "android": {
+        "implementation": {
+          "className": "HybridBundleSignature"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridBundleSignature"
+        },
+        "language": "swift"
+      }
+    },
+    "RemoteCache": {
+      "android": {
+        "implementation": {
+          "className": "HybridRemoteCache"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridRemoteCache"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

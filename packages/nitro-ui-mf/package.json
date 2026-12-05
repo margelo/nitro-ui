@@ -1,0 +1,55 @@
+{
+  "name": "nitro-ui-mf",
+  "version": "0.3.0",
+  "description": "Module Federation for NitroUI: load separately built bundles that share the host app's React and renderer.",
+  "nitroUI": {
+    "android": {
+      "activityInitializer": "com.margelo.nitro.federation.RemoteCacheDirectory"
+    }
+  },
+  "dependencies": {
+    "@module-federation/runtime": "2.9.5",
+    "@module-federation/runtime-core": "2.9.5",
+    "nitro-core": "catalog:",
+    "oxc-walker": "^1.1.1",
+    "zod": "4.6.7"
+  },
+  "peerDependencies": {
+    "nitro-ui-bundler": "workspace:*",
+    "nitro-ui-runtime": "workspace:*",
+    "rolldown": "1.3.4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "nitro-ui-bundler": "workspace:*",
+    "nitro-ui-runtime": "workspace:*",
+    "nitrogen": "catalog:",
+    "rolldown": "1.3.4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit && tsc --noEmit -p src/bundler",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "bin": {
+    "nitro-ui-mf": "./src/bundler/bin.js"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./plugin": "./src/bundler/plugin.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-mf"
+  }
+}

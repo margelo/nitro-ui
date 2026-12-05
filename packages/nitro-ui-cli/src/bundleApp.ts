@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path'
-import { bundle } from 'nitro-ui-bundler'
+import { bundle, type AppPlugins } from 'nitro-ui-bundler'
 import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
@@ -21,7 +21,10 @@ export async function bundleApp(options: {
   const config = await readAppConfig(root)
   const entryPath = resolve(root, entry ?? config.entry)
   const { reactCompiler } = config
-  const appPlugins = { root: root, entries: config.bundler.plugins }
+  // Plugins learn which file the bundle goes to, such as to write files next to it.
+  const appPlugins = (destination: string): AppPlugins => {
+    return { root: root, entries: config.bundler.plugins, output: destination }
+  }
   if (xcode) {
     const directory = process.env.TARGET_BUILD_DIR
     const resources = process.env.UNLOCALIZED_RESOURCES_FOLDER_PATH
@@ -34,10 +37,10 @@ export async function bundleApp(options: {
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins(destination) })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins(destination))
     }
     return
   }
@@ -53,10 +56,10 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins)
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins(destination))
   } else if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins(destination))
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins(destination) })
   }
 }

@@ -29,6 +29,7 @@ import { AppearanceScreen } from './AppearanceScreen';
 import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { PlatformScreen } from './PlatformScreen';
+import { RemoteScreen } from './RemoteScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import homeIcon from './assets/icons/home.svg';
@@ -47,6 +48,7 @@ type Routes = {
   Shadows: undefined
   MaskedView: undefined
   Platform: undefined
+  Remote: undefined
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
@@ -172,6 +174,7 @@ function HomeScreen() {
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
+          <Item text="Remote module" onTap={() => navigation.push('Remote')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
@@ -225,6 +228,7 @@ function ExamplesTab() {
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+          <Stack.Screen name="Remote" component={RemoteScreen} options={{ title: 'Remote module' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen

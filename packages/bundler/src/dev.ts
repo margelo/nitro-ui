@@ -73,7 +73,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     input: entry,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
+      clientRuntime, appPlugins(plugins, entry, platform, 'development'),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',
@@ -138,7 +138,14 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     },
   })
   // Rolldown's run() starts the engine and returns while watching continues.
-  await engine.run()
+  try {
+    await engine.run()
+  } catch (error) {
+    // Report the build's error, even when closing the engine fails too.
+    await engine.close().catch(() => {})
+    throw error
+  }
+
   return engine
 }
 
@@ -149,6 +156,15 @@ function platformBundle(platform: BundlePlatform) {
   const state: BundleState = { code: '', clients: new Map() }
   const bundle = Object.assign(state, { engine: startEngine(platform, state) })
   bundles.set(platform, bundle)
+
+  // Let the next request retry an engine that fails to start, such as when an app.json plugin throws.
+  // The request that awaited it reports the error.
+  bundle.engine.catch(() => {
+    if (bundles.get(platform) === bundle) {
+      bundles.delete(platform)
+    }
+  })
+
   return bundle
 }
 
