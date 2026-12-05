@@ -67,6 +67,20 @@ private constructor(
       invalidateLayout()
     }
 
+  override var autoCorrect: Boolean? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      var type = editor.inputType and
+        (InputType.TYPE_TEXT_FLAG_AUTO_CORRECT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS).inv()
+      when (value) {
+        true -> type = type or InputType.TYPE_TEXT_FLAG_AUTO_CORRECT
+        false -> type = type or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        null -> {}
+      }
+      editor.inputType = type
+    }
+
   override val isFocused: Boolean
     get() = editor.hasFocus()
 
