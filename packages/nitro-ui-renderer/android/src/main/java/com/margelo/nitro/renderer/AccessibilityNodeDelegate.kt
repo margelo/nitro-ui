@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
 
 /**
@@ -17,11 +18,43 @@ internal class AccessibilityNodeDelegate(original: AccessibilityDelegateCompat?)
 
   var hint: String? = null
   var role: AccessibilityRole? = null
+  var disabled = false
+  var selected = false
+  var checked: AccessibilityCheckedState? = null
+  var expanded: Boolean? = null
+  var busy = false
 
   override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
     base.onInitializeAccessibilityNodeInfo(host, info)
     hint?.let { info.hintText = it }
     role?.let { applyRole(it, info) }
+    applyState(info)
+  }
+
+  private fun applyState(info: AccessibilityNodeInfoCompat) {
+    if (disabled) info.isEnabled = false
+    if (selected) info.isSelected = true
+    checked?.let {
+      info.isCheckable = true
+      info.isChecked = it == AccessibilityCheckedState.CHECKED
+    }
+    expanded?.let {
+      val action = if (it) AccessibilityActionCompat.ACTION_COLLAPSE else AccessibilityActionCompat.ACTION_EXPAND
+      info.addAction(action)
+    }
+    // Android has no node fields for these, so TalkBack reads them from the state description.
+    // A state description replaces TalkBack's own checked announcement, so it repeats it.
+    val parts = mutableListOf<String>()
+    if (checked == AccessibilityCheckedState.MIXED) parts.add("mixed")
+    expanded?.let { parts.add(if (it) "expanded" else "collapsed") }
+    if (busy) parts.add("busy")
+    if (parts.isEmpty()) return
+    when (checked) {
+      AccessibilityCheckedState.CHECKED -> parts.add(0, "checked")
+      AccessibilityCheckedState.UNCHECKED -> parts.add(0, "not checked")
+      else -> {}
+    }
+    info.stateDescription = parts.joinToString(", ")
   }
 
   // TalkBack names a node's kind from the widget class it reports. Roles without a matching

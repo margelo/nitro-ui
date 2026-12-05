@@ -9,8 +9,36 @@ public import UIKit
 /// Each hybrid view stores one so the props can be read back and cleared.
 public struct AccessibilityAttributes {
   var role: AccessibilityRole?
+  var disabled = false
+  var selected = false
+  var checked: AccessibilityCheckedState?
+  var expanded: Bool?
+  var busy = false
   /// The traits the view had before a prop first changed them, restored when the props are cleared.
   var defaultTraits: UIAccessibilityTraits?
+
+  var traits: UIAccessibilityTraits {
+    var traits = role?.traits ?? defaultTraits ?? []
+    if disabled { traits.insert(.notEnabled) }
+    if selected { traits.insert(.selected) }
+    return traits
+  }
+
+  /// The state VoiceOver reads after the label. UIKit has no traits for these.
+  var stateValue: String? {
+    var parts: [String] = []
+    switch checked {
+    case .checked: parts.append("checked")
+    case .unchecked: parts.append("unchecked")
+    case .mixed: parts.append("mixed")
+    case nil: break
+    }
+    if #unavailable(iOS 18.0), let expanded {
+      parts.append(expanded ? "expanded" : "collapsed")
+    }
+    if busy { parts.append("busy") }
+    return parts.isEmpty ? nil : parts.joined(separator: ", ")
+  }
 
   public init() {}
 }

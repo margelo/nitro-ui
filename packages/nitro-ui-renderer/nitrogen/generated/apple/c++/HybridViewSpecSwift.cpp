@@ -138,6 +138,46 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setRole(role);
   }
 
+  bool HybridViewSpecSwift::getAriaDisabled() {
+    return _swiftPart.getAriaDisabled();
+  }
+
+  void HybridViewSpecSwift::setAriaDisabled(bool ariaDisabled) {
+    return _swiftPart.setAriaDisabled(ariaDisabled);
+  }
+
+  bool HybridViewSpecSwift::getAriaSelected() {
+    return _swiftPart.getAriaSelected();
+  }
+
+  void HybridViewSpecSwift::setAriaSelected(bool ariaSelected) {
+    return _swiftPart.setAriaSelected(ariaSelected);
+  }
+
+  swift::Optional<::NitroUIRenderer::AccessibilityCheckedState> HybridViewSpecSwift::getAriaChecked() {
+    return _swiftPart.getAriaChecked();
+  }
+
+  void HybridViewSpecSwift::setAriaChecked(const swift::Optional<::NitroUIRenderer::AccessibilityCheckedState>& ariaChecked) {
+    return _swiftPart.setAriaChecked(ariaChecked);
+  }
+
+  swift::Optional<bool> HybridViewSpecSwift::getAriaExpanded() {
+    return _swiftPart.getAriaExpanded();
+  }
+
+  void HybridViewSpecSwift::setAriaExpanded(const swift::Optional<bool>& ariaExpanded) {
+    return _swiftPart.setAriaExpanded(ariaExpanded);
+  }
+
+  bool HybridViewSpecSwift::getAriaBusy() {
+    return _swiftPart.getAriaBusy();
+  }
+
+  void HybridViewSpecSwift::setAriaBusy(bool ariaBusy) {
+    return _swiftPart.setAriaBusy(ariaBusy);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -285,6 +325,11 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaLabel", &HybridViewSpecSwift::getAriaLabel, &HybridViewSpecSwift::setAriaLabel);
       clazz.registerHybridProperty("accessibilityHint", &HybridViewSpecSwift::getAccessibilityHint, &HybridViewSpecSwift::setAccessibilityHint);
       clazz.registerHybridProperty("role", &HybridViewSpecSwift::getRole, &HybridViewSpecSwift::setRole);
+      clazz.registerHybridProperty("ariaDisabled", &HybridViewSpecSwift::getAriaDisabled, &HybridViewSpecSwift::setAriaDisabled);
+      clazz.registerHybridProperty("ariaSelected", &HybridViewSpecSwift::getAriaSelected, &HybridViewSpecSwift::setAriaSelected);
+      clazz.registerHybridProperty("ariaChecked", &HybridViewSpecSwift::getAriaChecked, &HybridViewSpecSwift::setAriaChecked);
+      clazz.registerHybridProperty("ariaExpanded", &HybridViewSpecSwift::getAriaExpanded, &HybridViewSpecSwift::setAriaExpanded);
+      clazz.registerHybridProperty("ariaBusy", &HybridViewSpecSwift::getAriaBusy, &HybridViewSpecSwift::setAriaBusy);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

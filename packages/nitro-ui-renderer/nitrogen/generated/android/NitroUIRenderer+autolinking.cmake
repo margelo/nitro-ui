@@ -13,6 +13,7 @@ target_include_directories(NitroUIRenderer PRIVATE
 )
 target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/NitroUIRendererOnLoad.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAccessibilityCheckedState.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAccessibilityRole.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAnimationCurve.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JBoxShadowOptions.cpp"

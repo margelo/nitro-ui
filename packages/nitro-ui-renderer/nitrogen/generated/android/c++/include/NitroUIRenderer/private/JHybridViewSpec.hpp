@@ -27,6 +27,7 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JAccessibilityRole.hpp>
+#include <NitroUIRenderer/private/JAccessibilityCheckedState.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
@@ -104,6 +105,16 @@ namespace margelo::nitro::renderer {
     void setAccessibilityHint(const jni::local_ref<JOptional<jni::JString>>& accessibilityHint);
     jni::local_ref<JOptional<JAccessibilityRole>> getRole();
     void setRole(const jni::local_ref<JOptional<JAccessibilityRole>>& role);
+    jboolean getAriaDisabled();
+    void setAriaDisabled(jboolean ariaDisabled);
+    jboolean getAriaSelected();
+    void setAriaSelected(jboolean ariaSelected);
+    jni::local_ref<JOptional<JAccessibilityCheckedState>> getAriaChecked();
+    void setAriaChecked(const jni::local_ref<JOptional<JAccessibilityCheckedState>>& ariaChecked);
+    jni::local_ref<JOptional<jni::JBoolean>> getAriaExpanded();
+    void setAriaExpanded(const jni::local_ref<JOptional<jni::JBoolean>>& ariaExpanded);
+    jboolean getAriaBusy();
+    void setAriaBusy(jboolean ariaBusy);
 
   public:
     // Methods

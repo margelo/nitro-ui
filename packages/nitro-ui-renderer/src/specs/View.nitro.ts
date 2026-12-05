@@ -16,6 +16,9 @@ export type Point3D = {
   z: number
 }
 
+/** Whether a checkbox, switch or toggle button is on, off, or partly on. */
+export type AccessibilityCheckedState = 'checked' | 'unchecked' | 'mixed'
+
 /** The kind of element a view is to screen readers. Leave it unset for a plain view. */
 export type AccessibilityRole =
   | 'alert'
@@ -174,6 +177,16 @@ export declare class View extends HybridObject {
    * Maps to `accessibilityTraits` on iOS and the node's class name or heading on Android.
    */
   role?: AccessibilityRole
+  /** Screen readers read the view as disabled. It doesn't block touches. */
+  ariaDisabled: boolean
+  /** Screen readers read the view as selected, such as the current tab. */
+  ariaSelected: boolean
+  /** Whether a checkbox, switch or toggle button is on. Pass `undefined` for a view that can't be checked. */
+  ariaChecked?: AccessibilityCheckedState
+  /** Whether a disclosure is expanded. Pass `undefined` for a view that can't expand. */
+  ariaExpanded?: boolean
+  /** Screen readers read the view as busy, such as while it loads. */
+  ariaBusy: boolean
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

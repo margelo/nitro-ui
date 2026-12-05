@@ -6,6 +6,7 @@ import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
 import type { AccessibilityProps } from "./types/AccessibilityProps";
+import { toCheckedState } from "./AccessibilityPropSetters";
 
 // Props other packages add to every component through declaration merging. Declare them optional.
 export interface ViewPropsExtension {}
@@ -48,5 +49,20 @@ export const viewPropsSetters: {
   },
   role: (view, value) => {
     view.role = value === 'none' || value === 'presentation' ? undefined : value
+  },
+  'aria-disabled': (view, value) => {
+    view.ariaDisabled = value ?? false
+  },
+  'aria-selected': (view, value) => {
+    view.ariaSelected = value ?? false
+  },
+  'aria-checked': (view, value) => {
+    view.ariaChecked = toCheckedState(value)
+  },
+  'aria-expanded': (view, value) => {
+    view.ariaExpanded = value
+  },
+  'aria-busy': (view, value) => {
+    view.ariaBusy = value ?? false
   },
 };

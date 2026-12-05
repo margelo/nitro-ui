@@ -8,6 +8,7 @@ import android.graphics.drawable.LayerDrawable
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import android.widget.TextView
 import androidx.annotation.Keep
 import androidx.core.view.ViewCompat
@@ -410,6 +411,44 @@ class ViewState(
         ViewCompat.setAccessibilityLiveRegion(view, liveRegion)
       }
     }
+
+  override var ariaDisabled: Boolean
+    get() = accessibilityNodeDelegate?.disabled ?: false
+    set(value) {
+      updateAccessibilityState(!value) { it.disabled = value }
+    }
+
+  override var ariaSelected: Boolean
+    get() = accessibilityNodeDelegate?.selected ?: false
+    set(value) {
+      updateAccessibilityState(!value) { it.selected = value }
+    }
+
+  override var ariaChecked: AccessibilityCheckedState?
+    get() = accessibilityNodeDelegate?.checked
+    set(value) {
+      updateAccessibilityState(value == null) { it.checked = value }
+    }
+
+  override var ariaExpanded: Boolean?
+    get() = accessibilityNodeDelegate?.expanded
+    set(value) {
+      updateAccessibilityState(value == null) { it.expanded = value }
+    }
+
+  override var ariaBusy: Boolean
+    get() = accessibilityNodeDelegate?.busy ?: false
+    set(value) {
+      updateAccessibilityState(!value) { it.busy = value }
+    }
+
+  // State changes while a screen reader is on the view, so it re-reads the node.
+  // sendAccessibilityEvent returns early when no accessibility service is running.
+  private inline fun updateAccessibilityState(clearing: Boolean, update: (AccessibilityNodeDelegate) -> Unit) {
+    if (accessibilityNodeDelegate == null && clearing) return
+    updateAccessibilityNode(clearing, update)
+    view.sendAccessibilityEvent(AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED)
+  }
 
   // Installed the first time a prop needs node info, so other views keep their default delegate.
   private var accessibilityNodeDelegate: AccessibilityNodeDelegate? = null

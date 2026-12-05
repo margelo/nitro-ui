@@ -21,6 +21,7 @@
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JAccessibilityRole.hpp>
+#include <NitroUIRenderer/private/JAccessibilityCheckedState.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpec.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpec.hpp>
@@ -55,6 +56,11 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("ariaLabel", &JHybridViewSpec::getAriaLabel, &JHybridViewSpec::setAriaLabel);
       clazz.registerHybridProperty("accessibilityHint", &JHybridViewSpec::getAccessibilityHint, &JHybridViewSpec::setAccessibilityHint);
       clazz.registerHybridProperty("role", &JHybridViewSpec::getRole, &JHybridViewSpec::setRole);
+      clazz.registerHybridProperty("ariaDisabled", &JHybridViewSpec::getAriaDisabled, &JHybridViewSpec::setAriaDisabled);
+      clazz.registerHybridProperty("ariaSelected", &JHybridViewSpec::getAriaSelected, &JHybridViewSpec::setAriaSelected);
+      clazz.registerHybridProperty("ariaChecked", &JHybridViewSpec::getAriaChecked, &JHybridViewSpec::setAriaChecked);
+      clazz.registerHybridProperty("ariaExpanded", &JHybridViewSpec::getAriaExpanded, &JHybridViewSpec::setAriaExpanded);
+      clazz.registerHybridProperty("ariaBusy", &JHybridViewSpec::getAriaBusy, &JHybridViewSpec::setAriaBusy);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -245,6 +251,51 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setRole(const jni::local_ref<JOptional<JAccessibilityRole>>& role) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JAccessibilityRole>> /* role */)>("setRole");
     __method(_javaPart, role);
+  }
+  jboolean JHybridViewSpec::getAriaDisabled() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAriaDisabled");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaDisabled(jboolean ariaDisabled) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* ariaDisabled */)>("setAriaDisabled");
+    __method(_javaPart, ariaDisabled);
+  }
+  jboolean JHybridViewSpec::getAriaSelected() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAriaSelected");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaSelected(jboolean ariaSelected) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* ariaSelected */)>("setAriaSelected");
+    __method(_javaPart, ariaSelected);
+  }
+  jni::local_ref<JOptional<JAccessibilityCheckedState>> JHybridViewSpec::getAriaChecked() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<JAccessibilityCheckedState>>()>("getAriaChecked");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaChecked(const jni::local_ref<JOptional<JAccessibilityCheckedState>>& ariaChecked) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<JAccessibilityCheckedState>> /* ariaChecked */)>("setAriaChecked");
+    __method(_javaPart, ariaChecked);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridViewSpec::getAriaExpanded() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getAriaExpanded");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaExpanded(const jni::local_ref<JOptional<jni::JBoolean>>& ariaExpanded) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* ariaExpanded */)>("setAriaExpanded");
+    __method(_javaPart, ariaExpanded);
+  }
+  jboolean JHybridViewSpec::getAriaBusy() {
+    static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("getAriaBusy");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAriaBusy(jboolean ariaBusy) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jboolean /* ariaBusy */)>("setAriaBusy");
+    __method(_javaPart, ariaBusy);
   }
 
   // Methods
