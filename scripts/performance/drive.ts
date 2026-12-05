@@ -6,7 +6,7 @@ const count = z.number().int().nonnegative()
 
 const reading = z.object({
   window: z.object({
-    name: z.enum(['text-input', 'scroll']),
+    name: z.enum(['text-input', 'scroll', 'images']),
     threadId: count.positive(),
     elapsedMs: nonnegative.positive(),
     threadCpuMs: nonnegative.positive(),
@@ -24,6 +24,8 @@ const reading = z.object({
     totalFrameTimeMs: nonnegative.positive(),
     deadlineOverrunMs: nonnegative,
   }),
+  // Whatever else the native driver measured for this interaction.
+  readings: z.record(z.string(), nonnegative),
 })
 
 export type InteractionResult = z.infer<typeof reading>

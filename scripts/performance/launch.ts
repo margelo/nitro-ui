@@ -183,11 +183,11 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 }
 
 const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind'] as const
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll'] as const
+const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll', 'images'] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
-type ScenarioReading = { window: SdkWindow, frames?: NativeInteraction['frames'] }
+type ScenarioReading = { window: SdkWindow, frames?: NativeInteraction['frames'], readings?: NativeInteraction['readings'] }
 const scenarios: Partial<Record<ScenarioName, ScenarioReading>> = {}
 let nextScenario = 0
 
@@ -222,6 +222,9 @@ function suiteMetrics() {
       metrics[key + 'TotalFrameTimeMs'] = frames.totalFrameTimeMs
       metrics[key + 'DeadlineOverrunMs'] = frames.deadlineOverrunMs
       metrics[key + 'JankPct'] = 100 * frames.jankyFrames / frames.totalFrames
+    }
+    for (const [reading, value] of Object.entries(sample.readings ?? {})) {
+      metrics[key + reading.charAt(0).toUpperCase() + reading.slice(1)] = value
     }
   }
   return metrics
@@ -284,11 +287,11 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'scroll']) }).parse(json)
+          const request = base.extend({ action: z.enum(['text-input', 'scroll', 'images']) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)
-          scenarios[request.action] = { window: window, frames: record.frames }
+          scenarios[request.action] = { window: window, frames: record.frames, readings: record.readings }
           break
         }
         case '/complete': {

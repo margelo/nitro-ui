@@ -5,6 +5,7 @@ import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
+import { prepareImages } from './images'
 import { prepareMount, prepareUpdate } from './render'
 
 export function registerSuite(nonce: string) {
@@ -30,7 +31,7 @@ export function registerSuite(nonce: string) {
   async function drive(action: InteractionAction) {
     await post('/drive', { nonce: nonce, action: action })
   }
-  for (const [name, prepare] of [['text-input', prepareTextInput], ['scroll', prepareScroll]] as const) {
+  for (const [name, prepare] of [['text-input', prepareTextInput], ['scroll', prepareScroll], ['images', prepareImages]] as const) {
     it(name, async () => {
       const scenario = await prepare(drive)
       await scenario.run()
