@@ -16,6 +16,7 @@ interface LayoutNode {
 let nextNode = 1
 const nodes = new Map<number, LayoutNode>()
 const created: FakeView[] = []
+const layoutRuns: number[] = []
 
 function nodeFor(pointer: number): LayoutNode {
   const node = nodes.get(pointer)
@@ -167,7 +168,10 @@ const layoutImpl = {
     if (nodeFor(child).owner === parent) detachNode(child)
   },
   NLSolve() {},
-  NLApplyLayout: applyTestFrames,
+  NLApplyLayout(pointer: number) {
+    layoutRuns.push(pointer)
+    applyTestFrames(pointer)
+  },
 }
 const layoutMock = new Proxy(layoutImpl, {
   get(target, property): unknown {
@@ -203,12 +207,16 @@ function mount() {
   const reconciler = renderer.reconciler
   const fail = (error: unknown) => { throw error }
   const fiber = reconciler.createContainer({ rootView: root }, 1, null, false, false, 'test', fail, fail, fail, () => {}, null)
+  function schedule(content: ReactNode) {
+    const element = <RendererContext value={renderer}>{content}</RendererContext>
+    reconciler.updateContainerSync(element, fiber, null, null)
+  }
   return {
     root: root,
     renderer: renderer,
+    schedule: schedule,
     render(content: ReactNode) {
-      const element = <RendererContext value={renderer}>{content}</RendererContext>
-      reconciler.updateContainerSync(element, fiber, null, null)
+      schedule(content)
       reconciler.flushSyncWork()
     },
     unmount() {
@@ -233,7 +241,10 @@ function listView(): FakeListView {
   throw new Error('Expected a native list')
 }
 
-beforeEach(() => { created.length = 0 })
+beforeEach(() => {
+  created.length = 0
+  layoutRuns.length = 0
+})
 
 test('requested cells render synchronously in the app context', () => {
   const app = mount()
@@ -337,5 +348,68 @@ test('same-key updates retain row state and keyed reuse resets it', () => {
   const emptySecond = texts(second)
   expect(emptyFirst).toEqual([])
   expect(emptySecond).toEqual([])
+  app.unmount()
+})
+
+test('a recycled cell lays out its portal and other roots changed by the same flush', () => {
+  const app = mount()
+  type Rows = { row: { title: string } }
+  const source = createListDataSource<Rows>()
+  source.replaceData([
+    { key: 'a', type: 'row', data: { title: 'A' } },
+    { key: 'b', type: 'row', data: { title: 'B' } },
+    { key: 'c', type: 'row', data: { title: 'C' } },
+    { key: 'd', type: 'row', data: { title: 'D' } },
+  ])
+  const screenName = createContext('')
+  function ToggleRow(props: { title: string }) {
+    const name = useContext(screenName)
+    if (name === 'next') return null
+    return <Text>{props.title}</Text>
+  }
+  function Row(props: { item: ListItem<Rows> }) {
+    if (props.item.key === 'b') return <ToggleRow title={props.item.data.title} />
+    return <Text>{props.item.data.title}</Text>
+  }
+  const renderers = { row: ({ item }: { item: ListItem<Rows> }) => <Row item={item} /> }
+  function content(name: string) {
+    return (
+      <screenName.Provider value={name}>
+        <Text>{name}</Text>
+        <List dataSource={source} renderers={renderers} />
+      </screenName.Provider>
+    )
+  }
+  const first = new FakeView('cell')
+  const second = new FakeView('cell')
+  const unchanged = new FakeView('cell')
+  app.render(content('first'))
+  const list = listView()
+  list.requestCell(0, 0, first)
+  list.requestCell(1, 1, second)
+  list.requestCell(2, 2, unchanged)
+
+  layoutRuns.length = 0
+  list.requestCell(0, 3, first)
+  expect(layoutRuns).toEqual([first.layoutNodePtr])
+  expect(texts(first)).toEqual(['D'])
+
+  layoutRuns.length = 0
+  list.requestCell(0, 3, first)
+  expect(layoutRuns).toEqual([first.layoutNodePtr])
+
+  layoutRuns.length = 0
+  app.schedule(content('next'))
+  list.requestCell(0, 0, first)
+  expect(layoutRuns).toEqual([app.root.layoutNodePtr, first.layoutNodePtr, second.layoutNodePtr])
+  expect(texts(app.root)).toEqual(['next'])
+  expect(texts(first)).toEqual(['A'])
+  expect(texts(second)).toEqual([])
+  expect(texts(unchanged)).toEqual(['C'])
+
+  layoutRuns.length = 0
+  app.renderer.requestLayout()
+  list.requestCell(0, 3, first)
+  expect(layoutRuns).toEqual([app.root.layoutNodePtr, first.layoutNodePtr, unchanged.layoutNodePtr])
   app.unmount()
 })

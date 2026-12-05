@@ -21,6 +21,7 @@ android.defaultConfig {
 
 dependencies {
   releaseImplementation("com.callstack:performance-analytics-android:SDK_VERSION")
+  releaseImplementation("androidx.recyclerview:recyclerview:1.4.0")
   releaseImplementation("com.google.android.material:material:1.14.0")
 }
 """

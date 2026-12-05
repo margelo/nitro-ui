@@ -15,6 +15,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.ScrollView
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.callstack.performanceanalytics.ThreadBenchmark
 import java.util.UUID
@@ -58,6 +61,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root)
     "scroll" -> scrollDrag(root)
+    "list-rebind" -> listRebind(root)
     else -> error("Unknown interaction")
   }
   val window: ThreadBenchmark.Result
@@ -112,18 +116,50 @@ private fun textEdits(root: View): Gesture {
 
 private fun scrollDrag(root: View): Gesture {
   val scroll = root.descendants().filterIsInstance<ScrollView>().single()
+  val initialY = scroll.scrollY
+  return drag(root, scroll, moves = 48, repeats = 1, finalAction = MotionEvent.ACTION_UP) {
+    check(scroll.scrollY - initialY > scroll.height / 4) { "The scroll gesture did not move the native viewport" }
+  }
+}
+
+private fun listRebind(root: View): Gesture {
+  val list = root.descendants().filterIsInstance<RecyclerView>().single()
+  val manager = list.layoutManager as? LinearLayoutManager ?: error("Missing native List layout manager")
+  val initialIndex = manager.findFirstVisibleItemPosition()
+  check(initialIndex == 0) { "List rebind must start at the first row" }
+  var recycled = 0
+  val listener = RecyclerView.RecyclerListener { recycled++ }
+  list.addRecyclerListener(listener)
+  return drag(root, list, moves = 24, repeats = 2, finalAction = MotionEvent.ACTION_CANCEL) {
+    list.removeRecyclerListener(listener)
+    val index = manager.findFirstVisibleItemPosition()
+    check(index > initialIndex && recycled > 0) { "The List did not scroll through and recycle native cells" }
+    val row = manager.findViewByPosition(index) ?: error("Missing the newly visible List row")
+    val title = row.descendants().filterIsInstance<TextView>().first()
+    check(title.text.toString() == "List row $index") { "The recycled row did not display its bound item" }
+  }
+}
+
+private fun drag(
+  root: View,
+  scroll: View,
+  moves: Int,
+  repeats: Int,
+  finalAction: Int,
+  verify: () -> Unit,
+): Gesture {
   val viewport = scroll.height
-  check(viewport > 0 && scroll.canScrollVertically(1)) { "The mounted ScrollView has no scrollable content" }
+  check(viewport > 0 && scroll.canScrollVertically(1)) { "The mounted view has no scrollable content" }
   val location = IntArray(2)
   scroll.getLocationInWindow(location)
   val x = location[0] + scroll.width * 0.5f
-  val initialY = scroll.scrollY
   var downAt = 0L
-  val moves = 48
-  return Gesture(moves + 2, { frame ->
+  val steps = moves + 2
+  return Gesture(repeats * steps, { step ->
+    val frame = step % steps
     val action = when (frame) {
       0 -> MotionEvent.ACTION_DOWN
-      moves + 1 -> MotionEvent.ACTION_UP
+      moves + 1 -> finalAction
       else -> MotionEvent.ACTION_MOVE
     }
     val now = SystemClock.uptimeMillis()
@@ -137,9 +173,7 @@ private fun scrollDrag(root: View): Gesture {
     } finally {
       event.recycle()
     }
-  }, {
-    check(scroll.scrollY - initialY > viewport / 4) { "The scroll gesture did not move the native viewport" }
-  })
+  }, verify)
 }
 
 private fun View.descendants(): Sequence<View> = sequence {

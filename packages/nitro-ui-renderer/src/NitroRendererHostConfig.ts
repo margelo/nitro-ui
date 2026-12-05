@@ -40,6 +40,10 @@ export function createNitroRenderer(rootView: View) {
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
+  const portalsByView = new WeakMap<View, ReactRoot>();
+  const scopedPortalLayouts = new Set<ReactRoot>();
+  let isLayoutScoped = false;
+  let isRootLayoutDirty = false;
 
   const HostConfig: NitroUIReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -54,7 +58,7 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
-    createInstance(type, props) {
+    createInstance(type, props, container) {
       const viewFactory = reconcilerViewRegistry.factories[type];
       if (viewFactory == null) {
         throw new Error(`No view registered for type: ${type}`);
@@ -62,6 +66,9 @@ export function createNitroRenderer(rootView: View) {
       const viewInstance = viewFactory(props);
 
       updatePropsOnView(viewInstance, type, props);
+      if (container.rootView !== rootView) {
+        portalsByView.set(viewInstance, container);
+      }
       return viewInstance;
     },
 
@@ -84,11 +91,15 @@ export function createNitroRenderer(rootView: View) {
     },
     commitTextUpdate(textInstance, _oldText, newText) {
       textInstance.text = newText;
+      markViewLayout(textInstance);
     },
 
     appendInitialChild: appendChild,
 
-    appendChild,
+    appendChild(parent, child) {
+      appendChild(parent, child);
+      markViewLayout(parent);
+    },
 
     appendChildToContainer(container, child) {
       appendChild(container.rootView, child);
@@ -96,9 +107,13 @@ export function createNitroRenderer(rootView: View) {
       if (container.rootView !== rootView) {
         portalRoots.add(container);
       }
+      markContainerLayout(container);
     },
 
-    insertBefore,
+    insertBefore(parent, child, beforeChild) {
+      insertBefore(parent, child, beforeChild);
+      markViewLayout(parent);
+    },
 
     insertInContainerBefore(container, child, beforeChild) {
       insertBefore(container.rootView, child, beforeChild);
@@ -106,6 +121,7 @@ export function createNitroRenderer(rootView: View) {
       if (container.rootView !== rootView) {
         portalRoots.add(container);
       }
+      markContainerLayout(container);
     },
 
     removeChild(parentInstance, child) {
@@ -113,6 +129,7 @@ export function createNitroRenderer(rootView: View) {
       const parentLayoutNode = getViewLayoutNode(parentInstance);
       const childLayoutNode = getViewLayoutNode(child);
       nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
+      markViewLayout(parentInstance);
     },
 
     removeChildFromContainer(container, child) {
@@ -121,9 +138,10 @@ export function createNitroRenderer(rootView: View) {
       const childLayoutNode = getViewLayoutNode(child);
       nitroLayout.NLRemoveChild(parentLayoutNode, childLayoutNode);
       mountedViews.delete(childLayoutNode);
+      markContainerLayout(container);
       const childCount = nitroLayout.NLChildCount(parentLayoutNode);
       if (childCount === 0) {
-        if (container.rootView !== rootView) {
+        if (isLayoutScoped === false && container.rootView !== rootView) {
           performPortalLayout(container);
         }
         portalRoots.delete(container);
@@ -135,6 +153,7 @@ export function createNitroRenderer(rootView: View) {
       instance.setGestureRecognizers(undefined);
       const layoutNode = getViewLayoutNode(instance);
       mountedViews.delete(layoutNode);
+      portalsByView.delete(instance);
       // TODO: eagerly "gc", figure out if this is a good idea performance wise
       // TODO: disabled for now, measure memory impact of this!
       // instance.dispose();
@@ -153,7 +172,8 @@ export function createNitroRenderer(rootView: View) {
         mountedViews.delete(childNode);
         childNode = nitroLayout.NLFirstChild(rootLayoutNode);
       }
-      if (container.rootView !== rootView) {
+      markContainerLayout(container);
+      if (isLayoutScoped === false && container.rootView !== rootView) {
         performPortalLayout(container);
       }
     },
@@ -180,19 +200,28 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit() {
-      performLayout();
-      for (const container of portalRoots) {
-        performPortalLayout(container);
+      const layoutAllRoots = isLayoutScoped === false || isLayoutPending;
+      if (layoutAllRoots) {
+        performLayout();
+        for (const container of portalRoots) {
+          performPortalLayout(container);
+        }
+      }
+      if (isLayoutScoped) {
+        performScopedLayouts(layoutAllRoots);
       }
     },
     commitUpdate(instance, type, prevProps, nextProps) {
       updatePropsOnView(instance, type, nextProps, prevProps);
+      markViewLayout(instance);
     },
     hideInstance(instance) {
       setInstanceHidden(instance, true);
+      markViewLayout(instance);
     },
     unhideInstance(instance) {
       setInstanceHidden(instance, false);
+      markViewLayout(instance);
     },
 
     preparePortalMount() {},
@@ -285,6 +314,37 @@ export function createNitroRenderer(rootView: View) {
 
   let isLayoutPending = false;
 
+  function markViewLayout(view: View) {
+    if (isLayoutScoped === false) return;
+    const portal = portalsByView.get(view);
+    if (portal === undefined) {
+      isRootLayoutDirty = true;
+    } else {
+      scopedPortalLayouts.add(portal);
+    }
+  }
+
+  function markContainerLayout(container: ReactRoot) {
+    if (isLayoutScoped === false) return;
+    if (container.rootView === rootView) {
+      isRootLayoutDirty = true;
+    } else {
+      scopedPortalLayouts.add(container);
+    }
+  }
+
+  function performScopedLayouts(didLayoutAllRoots: boolean) {
+    if (didLayoutAllRoots === false && isRootLayoutDirty) performLayout();
+    for (const container of scopedPortalLayouts) {
+      // An emptied portal still needs to write its new size to its native host.
+      if (didLayoutAllRoots === false || portalRoots.has(container) === false) {
+        performPortalLayout(container);
+      }
+    }
+    scopedPortalLayouts.clear();
+    isRootLayoutDirty = false;
+  }
+
   function requestLayout() {
     if (isLayoutPending) {
       return;
@@ -308,10 +368,9 @@ export function createNitroRenderer(rootView: View) {
 
   function performLayout() {
     isLayoutPending = false;
-    const node = getViewLayoutNode(rootView);
     const { width, height } = rootView.getFrame();
-    nitroLayout.NLSolve(node, width, height);
-    nitroLayout.NLApplyLayout(node);
+    nitroLayout.NLSolve(layoutRootNode, width, height);
+    nitroLayout.NLApplyLayout(layoutRootNode);
   }
 
   const reconciler = createReconciler(HostConfig);
@@ -323,11 +382,30 @@ export function createNitroRenderer(rootView: View) {
     return reconciler.createPortal(children, container, null, key);
   }
 
-  function flushSync(update: () => void) {
+  function flushSync(update: () => void, bindingPortal?: ReactRoot) {
     if (reconciler.isAlreadyRendering()) {
       throw new Error("Cannot flush React updates during a render or commit.");
     }
-    reconciler.flushSyncFromReconciler(update);
+    if (bindingPortal === undefined) {
+      reconciler.flushSyncFromReconciler(update);
+      return;
+    }
+    const wasLayoutScoped = isLayoutScoped;
+    isLayoutScoped = true;
+    // The native host can change this portal's constraints without changing its React children.
+    scopedPortalLayouts.add(bindingPortal);
+    try {
+      reconciler.flushSyncFromReconciler(update);
+      if (isRootLayoutDirty || scopedPortalLayouts.size > 0) {
+        performScopedLayouts(false);
+      }
+    } finally {
+      isLayoutScoped = wasLayoutScoped;
+      if (wasLayoutScoped === false) {
+        scopedPortalLayouts.clear();
+        isRootLayoutDirty = false;
+      }
+    }
   }
 
   function requestPortalLayout(container: ReactRoot) {

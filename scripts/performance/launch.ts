@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { driveInteraction } from './drive'
+import { interactionActions } from './scenarios/interactionTypes'
 
 const argsSchema = z.tuple([
   z.string(), z.enum(['com.margelo.nitroui.example.baseline', 'com.margelo.nitroui.example.candidate']),
@@ -167,8 +168,15 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const scenarioNames = ['mount', 'update', 'text-input', 'scroll'] as const
+const scenarioNames = ['mount', 'update', ...interactionActions] as const
 type ScenarioName = typeof scenarioNames[number]
+const scenarioMetricStems: Record<ScenarioName, string> = {
+  mount: 'mount',
+  update: 'update',
+  'text-input': 'textInput',
+  scroll: 'scroll',
+  'list-rebind': 'listRebind',
+}
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
 type ScenarioReading = { window: SdkWindow, frames?: NativeInteraction['frames'] }
@@ -187,7 +195,7 @@ function suiteMetrics() {
   for (const name of scenarioNames) {
     const sample = scenarios[name]
     if (sample === undefined) throw new Error(`Missing benchmark scenario: ${name}`)
-    const key = name === 'text-input' ? 'textInput' : name
+    const key = scenarioMetricStems[name]
     const window = sample.window
     if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)
     metrics[key + 'ElapsedMs'] = window.elapsedMs
@@ -256,7 +264,7 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'scroll']) }).parse(json)
+          const request = base.extend({ action: z.enum(interactionActions) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)
@@ -294,7 +302,7 @@ try {
   const report = await completion.promise
   if (report instanceof Error) throw report
   let expectedTests = 1
-  if (mode === 'suite') expectedTests = 5
+  if (mode === 'suite') expectedTests = scenarioNames.length + 1
   if (mode === 'paint') expectedTests = 0
   if (report.tests.length !== expectedTests || report.tests.some((test) => test.status !== 'passed') || report.fileErrors.length !== 0) {
     throw new Error(`Harness failed: ${JSON.stringify(report)}`)

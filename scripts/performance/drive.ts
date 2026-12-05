@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import type { InteractionAction } from './scenarios/interactionTypes'
+import { interactionActions, type InteractionAction } from './scenarios/interactionTypes'
 
 const nonnegative = z.number().nonnegative()
 const count = z.number().int().nonnegative()
 
 const reading = z.object({
   window: z.object({
-    name: z.enum(['text-input', 'scroll']),
+    name: z.enum(interactionActions),
     threadId: count.positive(),
     elapsedMs: nonnegative.positive(),
     threadCpuMs: nonnegative.positive(),

@@ -12,40 +12,42 @@ sys.path.insert(0, str(performance_dir))
 from precision import compare_margin, metric_interval, ordered_pairs, read_sessions
 
 
-SCENARIOS = ("mount", "update", "textInput", "scroll")
+SCENARIOS = ("mount", "update", "textInput", "scroll", "listRebind")
 TIMINGS = tuple(scenario + "ElapsedMs" for scenario in SCENARIOS)
-JANK = "scrollJankPct"
-CPU_CASES = ("mmkv", "mount", "update", "textInput")
+SCROLL_CASES = ("scroll", "listRebind")
+JANK = tuple(case + "JankPct" for case in SCROLL_CASES)
+CPU_CASES = ("mmkv", "mount", "update", "textInput", "listRebind")
 COUNTERS = tuple(case + suffix for case in CPU_CASES for suffix in ("Cycles", "Instructions"))
-PRIMARY = (*TIMINGS, JANK, *COUNTERS)
+PRIMARY = (*TIMINGS, *JANK, *COUNTERS)
 PAINT = ("startupFcpMs", "startupLcpMs", "themeFirstDrawMs", "themeReadyMs")
 MARGIN = 5
 FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTimeMs", "DeadlineOverrunMs")
 DIAGNOSTICS = [case + "ThreadCpuMs" for case in ("mmkv", *SCENARIOS)]
 DIAGNOSTICS += ["scrollCycles", "scrollInstructions"]
-DIAGNOSTICS += [case + suffix for case in ("textInput", "scroll") for suffix in FRAME_SUFFIXES]
+DIAGNOSTICS += [case + suffix for case in ("textInput", *SCROLL_CASES) for suffix in FRAME_SUFFIXES]
 
 
-def scroll_coverage(pairs):
+def scroll_coverage(pairs, case):
     coverage = {"completeLaunches": 0, "emptyLaunches": 0, "droppedReports": 0}
+    rate_name = case + "JankPct"
     for number, launches in pairs.items():
         for position, (_, metrics) in launches.items():
-            total = metrics["scrollTotalFrames"]
-            janky = metrics["scrollJankyFrames"]
-            dropped = metrics["scrollDroppedReports"]
+            total = metrics[case + "TotalFrames"]
+            janky = metrics[case + "JankyFrames"]
+            dropped = metrics[case + "DroppedReports"]
             if any(value < 0 or int(value) != value for value in (total, janky, dropped)) or janky > total:
-                raise ValueError(f"invalid scroll frame counts at pair {number}, position {position}")
+                raise ValueError(f"invalid {case} frame counts at pair {number}, position {position}")
             coverage["droppedReports"] += dropped
             if total == 0:
                 coverage["emptyLaunches"] += 1
                 continue
             if dropped == 0:
                 coverage["completeLaunches"] += 1
-            if JANK in metrics or dropped == 0:
-                rate = metrics[JANK]
+            if rate_name in metrics or dropped == 0:
+                rate = metrics[rate_name]
                 expected = 100 * janky / total
                 if not 0 <= rate <= 100 or not math.isclose(rate, expected, rel_tol=1e-9, abs_tol=1e-9):
-                    raise ValueError(f"scroll jank percentage disagrees with frame counts at pair {number}, position {position}")
+                    raise ValueError(f"{case} jank percentage disagrees with frame counts at pair {number}, position {position}")
     return coverage
 
 
@@ -81,15 +83,16 @@ def analyze(folder):
     if set(sessions) != {lease}:
         raise ValueError("raw measurements must belong to the recorded lease")
     pairs = sessions[lease]
-    coverage = scroll_coverage(pairs)
+    coverage = {case: scroll_coverage(pairs, case) for case in SCROLL_CASES}
     launches = [metrics for pair in pairs.values() for _, metrics in pair.values()]
     counter_coverage = {name: sum(name in metrics for metrics in launches) for name in COUNTERS}
     unavailable = {}
     for name, complete in counter_coverage.items():
         if complete != 2 * count:
             unavailable[name] = f"complete PMU coverage on {complete}/{2 * count} launches"
-    if coverage["completeLaunches"] != 2 * count:
-        unavailable[JANK] = "incomplete scroll frame coverage"
+    for case, frames in coverage.items():
+        if frames["completeLaunches"] != 2 * count:
+            unavailable[case + "JankPct"] = "incomplete scroll frame coverage"
     if session.get("paintBenchmarks"):
         for name in PAINT:
             complete = sum(name in metrics for metrics in launches)
@@ -117,13 +120,14 @@ def analyze(folder):
                 "radiusPp": None, "reason": unavailable[name],
             }
         else:
-            outcome = metric_interval(samples, name, len(primary), MARGIN, absolute_pp=name == JANK)
-        outcome["unit"] = "pp" if name == JANK else "%"
+            outcome = metric_interval(samples, name, len(primary), MARGIN, absolute_pp=name in JANK)
+        outcome["unit"] = "pp" if name in JANK else "%"
         metrics[name] = outcome
     diagnostics = descriptive_metrics(pairs)
     result = {
         "lease": lease, "pairs": count, "blocks": count // 2, "familywiseConfidence": 0.95,
-        "margin": MARGIN, "metrics": metrics, "scrollFrameCoverage": coverage,
+        "margin": MARGIN, "metrics": metrics, "scrollFrameCoverage": coverage["scroll"],
+        "listRebindFrameCoverage": coverage["listRebind"],
         "counterLaunches": counter_coverage, "completeCoverage": not unavailable, "diagnostics": diagnostics,
     }
     result["verdict"] = verdict(result)
@@ -165,7 +169,6 @@ def markdown(result):
             "", "Startup and theme timings fail the check on a confirmed regression or missing readings. "
             "The other primary metrics also require an upper bound within the regression margin.",
         ])
-    coverage = result["scrollFrameCoverage"]
     launches = 2 * result["pairs"]
     lines.extend([
         "", f"At the fixed endpoint of {result['pairs']} pairs, each of {result['blocks']} AB/BA blocks "
@@ -173,10 +176,14 @@ def markdown(result):
         f"Median rank intervals share the 5% error budget across {len(result['metrics'])} primary outcomes on this device, "
         "assuming independent blocks with a common median effect. Regression requires the entire interval "
         "to exceed +5% time or CPU work, or +5 percentage points of janky frames.",
-        "", "Scroll jank is the percentage of reported frames in the scroll interaction that exceeded their Android frame deadline.",
-        f"Scroll frame reports covered {coverage['completeLaunches']}/{launches} launches in full. "
-        f"{coverage['emptyLaunches']} launches had zero frames and the collector dropped {coverage['droppedReports']} reports.",
+        "", "Scroll jank is the percentage of reported frames in each scroll interaction that exceeded its Android frame deadline.",
     ])
+    for title, key in (("ScrollView", "scrollFrameCoverage"), ("List rebind", "listRebindFrameCoverage")):
+        coverage = result[key]
+        lines.append(
+            f"{title} frame reports covered {coverage['completeLaunches']}/{launches} launches in full. "
+            f"{coverage['emptyLaunches']} launches had zero frames and the collector dropped {coverage['droppedReports']} reports."
+        )
     if result["diagnostics"]:
         lines.extend(["", "### Descriptive readings", "",
                       "| Metric | Baseline median (samples) | Candidate median (samples) |", "|---|---:|---:|"])

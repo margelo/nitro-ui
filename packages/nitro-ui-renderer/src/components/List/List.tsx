@@ -1,4 +1,4 @@
-import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { RefreshControl } from '../RefreshControl'
@@ -9,12 +9,33 @@ import type { SharedViewProps } from '../View'
 import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
 import { ListHost } from './ListHost'
 
-type CellSlot<Types> = {
-  id: number
+type CellBinding<Types> = {
   entry: ListDataSourceEntry<Types>
   index: number
-  container: ReactRoot
-  requestLayout: () => void
+}
+
+class CellSlot<Types> {
+  private readonly listeners = new Set<() => void>()
+
+  constructor(
+    readonly id: number,
+    readonly container: ReactRoot,
+    readonly requestLayout: () => void,
+    private binding: CellBinding<Types>,
+  ) {}
+
+  getBinding = () => this.binding
+
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener)
+    return () => { this.listeners.delete(listener) }
+  }
+
+  bind(entry: ListDataSourceEntry<Types>, index: number) {
+    if (this.binding.entry === entry && this.binding.index === index) return
+    this.binding = { entry: entry, index: index }
+    for (const listener of this.listeners) listener()
+  }
 }
 
 /** Renderers for {@linkcode List}. Component state belongs to the recycled cell. */
@@ -74,11 +95,11 @@ function renderItem<Types, Type extends keyof Types & string>(
   return render({ item: item, index: index })
 }
 
-function ListCell<Types>({ entry, index, renderers }: {
-  entry: ListDataSourceEntry<Types>
-  index: number
+function ListCell<Types>({ slot, renderers }: {
+  slot: CellSlot<Types>
   renderers: ListRenderers<Types>
 }) {
+  const { entry, index } = useSyncExternalStore(slot.subscribe, slot.getBinding)
   return useMemo(() => renderItem(renderers, entry.item, index), [entry, index, renderers])
 }
 
@@ -151,25 +172,19 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (entry === undefined) {
           throw new Error(`Native List requested an item outside its snapshot: ${itemId}`)
         }
+        const existing = slots.get(cellId)
+        const container: ReactRoot = existing?.container ?? { rootView: content }
         const start = __DEV__ ? performance.now() : 0
         renderer.flushSync(() => {
-          const existing = slots.get(cellId)
           if (existing === undefined) {
-            const container: ReactRoot = { rootView: content }
-            const slot: CellSlot<Types> = {
-              id: cellId,
-              entry: entry,
-              index: index,
-              container: container,
-              requestLayout: () => renderer.requestPortalLayout(container),
-            }
+            const requestLayout = () => renderer.requestPortalLayout(container)
+            const slot = new CellSlot(cellId, container, requestLayout, { entry: entry, index: index })
             slots.set(cellId, slot)
+            setRevision((revision) => revision + 1)
           } else {
-            existing.entry = entry
-            existing.index = index
+            existing.bind(entry, index)
           }
-          setRevision((revision) => revision + 1)
-        })
+        }, container)
         if (__DEV__ && warnedTypes !== undefined) {
           const elapsed = performance.now() - start
           const type = entry.item.type
@@ -198,7 +213,8 @@ function ListInstance<Types>(props: ListProps<Types>) {
           }
         }
         for (const [cellId, slot] of slots) {
-          if (retainedIds.has(slot.entry.id) === false) {
+          const binding = slot.getBinding()
+          if (retainedIds.has(binding.entry.id) === false) {
             slots.delete(cellId)
           }
         }
@@ -229,7 +245,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
   for (const slot of slots.values()) {
     const content = (
       <RootLayoutContext.Provider value={slot.requestLayout}>
-        <ListCell entry={slot.entry} index={slot.index} renderers={renderers} />
+        <ListCell slot={slot} renderers={renderers} />
       </RootLayoutContext.Provider>
     )
     const key = slot.id.toString()

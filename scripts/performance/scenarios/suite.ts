@@ -3,6 +3,7 @@ import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
+import { prepareListRebind } from './listRebind'
 import { prepareMount, prepareUpdate } from './render'
 
 export function registerSuite(nonce: string) {
@@ -20,7 +21,11 @@ export function registerSuite(nonce: string) {
   async function drive(action: InteractionAction) {
     await post('/drive', { nonce: nonce, action: action })
   }
-  for (const [name, prepare] of [['text-input', prepareTextInput], ['scroll', prepareScroll]] as const) {
+  for (const [name, prepare] of [
+    ['text-input', prepareTextInput],
+    ['scroll', prepareScroll],
+    ['list-rebind', prepareListRebind],
+  ] as const) {
     it(name, async () => {
       const scenario = await prepare(drive)
       await scenario.run()
