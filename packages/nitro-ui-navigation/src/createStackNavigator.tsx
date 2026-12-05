@@ -49,7 +49,7 @@ function StackNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const headerShown = descriptor.options.headerShown ?? true
     const presentation = descriptor.options.presentation ?? 'card'
-    const { modalPresentationStyle, sheetPresentationController, bottomSheetBehavior, sheetGrabberVisible, sheetCornerRadius } = descriptor.options
+    const { modalPresentationStyle, sheetPresentationController, bottomSheetBehavior, sheetGrabberVisible, sheetCornerRadius, sheetExpandsWhenScrolledToEdge } = descriptor.options
     const element = descriptor.render()
     const androidBackTransition = descriptor.options.androidBackTransition ?? defaultBackTransition
     const onSelectedDetentIdentifierChange = (selectedDetentIdentifier: string | undefined) => {
@@ -73,6 +73,7 @@ function StackNavigator(props: NavigatorProps) {
         bottomSheetBehavior={bottomSheetBehavior}
         sheetGrabberVisible={sheetGrabberVisible}
         sheetCornerRadius={sheetCornerRadius}
+        sheetExpandsWhenScrolledToEdge={sheetExpandsWhenScrolledToEdge}
         onSelectedDetentIdentifierChange={onSelectedDetentIdentifierChange}
         onBottomSheetStateChange={onBottomSheetStateChange}
         tabBarImage={undefined}

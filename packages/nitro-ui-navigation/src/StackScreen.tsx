@@ -19,6 +19,7 @@ export function StackScreen({
   bottomSheetBehavior,
   sheetGrabberVisible,
   sheetCornerRadius,
+  sheetExpandsWhenScrolledToEdge,
   onSelectedDetentIdentifierChange,
   onBottomSheetStateChange,
   tabBarImage,
@@ -38,6 +39,7 @@ export function StackScreen({
   bottomSheetBehavior: BottomSheetBehaviorOptions | undefined
   sheetGrabberVisible: boolean | undefined
   sheetCornerRadius: number | undefined
+  sheetExpandsWhenScrolledToEdge: boolean | undefined
   onSelectedDetentIdentifierChange?: (selectedDetentIdentifier: string | undefined) => void
   onBottomSheetStateChange?: (state: BottomSheetState) => void
   tabBarImage: TabBarImage | undefined
@@ -80,6 +82,7 @@ export function StackScreen({
         bottomSheetBehavior={bottomSheetBehavior}
         sheetGrabberVisible={sheetGrabberVisible}
         sheetCornerRadius={sheetCornerRadius}
+        sheetExpandsWhenScrolledToEdge={sheetExpandsWhenScrolledToEdge}
         tabBarImage={tabBarImage}
         tabBarSFSymbol={tabBarSFSymbol}
         tabBarBadge={tabBarBadge}

@@ -13,6 +13,7 @@ interface NativeScreenHostProps extends SharedViewProps {
   bottomSheetBehavior: BottomSheetBehaviorOptions | undefined
   sheetGrabberVisible: boolean | undefined
   sheetCornerRadius: number | undefined
+  sheetExpandsWhenScrolledToEdge: boolean | undefined
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
@@ -36,6 +37,7 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   bottomSheetBehavior: (screen, options) => { screen.bottomSheetBehavior = options },
   sheetGrabberVisible: (screen, visible) => { screen.sheetGrabberVisible = visible },
   sheetCornerRadius: (screen, radius) => { screen.sheetCornerRadius = radius },
+  sheetExpandsWhenScrolledToEdge: (screen, expands) => { screen.sheetExpandsWhenScrolledToEdge = expands },
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
   tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
   tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },
