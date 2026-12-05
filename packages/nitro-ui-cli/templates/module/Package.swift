@@ -14,7 +14,8 @@ let cxxSettings: [CXXSetting] = [
   .disableWarning("nullability-extension"),
 ]
 let swiftSources = ["ios", "\(generated)/apple/swift"]
-let bridgeSources = ["c++", "__NAME__-Swift-Cxx-Bridge.cpp", "__NAME__Autolinking.cpp"]
+// One translation unit that includes the generated bridge sources, written by nitro-ui-cli's swiftBridgeUnity.ts.
+let bridgeSources = ["unity"]
 // Handwritten C++ in cpp/ is shared with Android and compiles with the generated shared C++.
 let userCxxSources = ["cpp"].filter(exists)
 let cxxSources = ["\(generated)/shared/c++"] + userCxxSources

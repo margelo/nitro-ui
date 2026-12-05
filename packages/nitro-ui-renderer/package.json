@@ -16,7 +16,7 @@
   "scripts": {
     "test": "bun test --isolate",
     "typecheck": "tsc --noEmit && tsc --project tsconfig.test.json",
-    "specs": "bun run --bun nitrogen"
+    "specs": "bun run --bun nitrogen && bun ../nitro-ui-cli/src/swiftBridgeUnity.ts"
   },
   "publishConfig": {
     "tag": "latest",
