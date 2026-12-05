@@ -1,6 +1,6 @@
 internal import UIKit
 
-final class LabelView: UILabel {
+final class LabelView: UILabel, AccessibilityActionPerforming {
   var paragraphAlignment: TextAlignment?
   var resolvedParagraphAlignment: NSTextAlignment {
     switch paragraphAlignment {
@@ -28,5 +28,34 @@ final class LabelView: UILabel {
   override func drawText(in rect: CGRect) {
     let contentRect = rect.inset(by: contentInsets)
     super.drawText(in: contentRect)
+  }
+
+  // MARK: Accessibility actions
+
+  var performAccessibilityAction: ((String) -> Bool)?
+
+  override func accessibilityActivate() -> Bool {
+    if performAccessibilityAction?("activate") == true { return true }
+    return super.accessibilityActivate()
+  }
+
+  override func accessibilityIncrement() {
+    if performAccessibilityAction?("increment") == true { return }
+    super.accessibilityIncrement()
+  }
+
+  override func accessibilityDecrement() {
+    if performAccessibilityAction?("decrement") == true { return }
+    super.accessibilityDecrement()
+  }
+
+  override func accessibilityPerformEscape() -> Bool {
+    if performAccessibilityAction?("escape") == true { return true }
+    return super.accessibilityPerformEscape()
+  }
+
+  override func accessibilityPerformMagicTap() -> Bool {
+    if performAccessibilityAction?("magicTap") == true { return true }
+    return super.accessibilityPerformMagicTap()
   }
 }

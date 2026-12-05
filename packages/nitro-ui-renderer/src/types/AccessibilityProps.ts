@@ -1,7 +1,13 @@
-import type { AccessibilityRole } from "../specs/View.nitro"
+import type { AccessibilityAction, AccessibilityRole } from "../specs/View.nitro"
 
 /** The kind of element a view is to screen readers. `none` and `presentation` clear the role. */
 export type Role = AccessibilityRole | 'none' | 'presentation'
+
+/** Passed to `onAccessibilityAction` when a screen reader user performs an action. */
+export type AccessibilityActionEvent = {
+  /** The `name` of the action from `accessibilityActions`. */
+  actionName: string
+}
 
 /** Props that describe a view to screen readers such as VoiceOver and TalkBack. */
 export type AccessibilityProps = {
@@ -39,4 +45,11 @@ export type AccessibilityProps = {
   'aria-valuenow'?: number
   /** Read instead of `aria-valuenow` when set, e.g. "50 percent". */
   'aria-valuetext'?: string
+  /**
+   * Actions screen reader users can perform, such as `{ name: 'increment' }` on a slider
+   * or `{ name: 'delete', label: 'Delete message' }`. Requires `onAccessibilityAction`.
+   */
+  accessibilityActions?: readonly AccessibilityAction[]
+  /** Called when a screen reader user performs one of `accessibilityActions`. */
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void
 }

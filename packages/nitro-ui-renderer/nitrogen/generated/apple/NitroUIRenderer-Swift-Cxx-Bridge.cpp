@@ -20,6 +20,8 @@
 #include <NitroUIRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
 #include <NitroModules/Promise.hpp>
 #include <NitroUIRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridFontsSpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpecSwift.hpp>
@@ -35,8 +37,6 @@
 #include <NitroUIRenderer/private/RawPixelData-Swift.hpp>
 #include <NitroUIRenderer/private/ImageFormat-Swift.hpp>
 #include <NitroUIRenderer/private/EncodedImageData-Swift.hpp>
-#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
-#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageFactorySpecSwift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpecSwift.hpp>
@@ -239,6 +239,34 @@ namespace margelo::nitro::renderer::swift_bridge {
         std::rethrow_exception(__result.error());
       }
       return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<swift::String>(param0));
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void_swift__String::make([closure = std::move(closure)](const swift::String& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
     });
   }
 

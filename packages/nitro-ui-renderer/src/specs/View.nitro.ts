@@ -16,6 +16,16 @@ export type Point3D = {
   z: number
 }
 
+/**
+ * An action screen reader users can perform on a view.
+ * `activate`, `increment`, `decrement`, `longpress`, `escape`, `magicTap`, `expand` and `collapse`
+ * map to the platform's own actions. Any other name is a custom action, read as `label`.
+ */
+export type AccessibilityAction = {
+  name: string
+  label?: string
+}
+
 /** Whether a checkbox, switch or toggle button is on, off, or partly on. */
 export type AccessibilityCheckedState = 'checked' | 'unchecked' | 'mixed'
 
@@ -200,6 +210,10 @@ export declare class View extends HybridObject {
   ariaValueNow?: number
   /** Read instead of `ariaValueNow`, such as "50 percent". */
   ariaValueText?: string
+  /** The actions screen reader users can perform on this view. */
+  accessibilityActions?: AccessibilityAction[]
+  /** Called with the action's name when a screen reader user performs one of `accessibilityActions`. */
+  onAccessibilityAction?: (actionName: string) => void
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

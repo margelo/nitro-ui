@@ -50,6 +50,8 @@ namespace swift { class String; }
 namespace NitroUIRenderer { class AccessibilityRole; }
 // Forward declaration of `AccessibilityCheckedState` to properly resolve imports.
 namespace NitroUIRenderer { class AccessibilityCheckedState; }
+// Forward declaration of `AccessibilityAction` to properly resolve imports.
+namespace NitroUIRenderer { class AccessibilityAction; }
 // Forward declaration of `Frame` to properly resolve imports.
 namespace NitroUIRenderer { class Frame; }
 // Forward declaration of `HybridGestureRecognizerSpec_cxx` to properly resolve imports.
@@ -280,6 +282,11 @@ namespace margelo::nitro::renderer::swift_bridge {
   Promise<::NitroUIRenderer::HybridWindowSpec_cxx> callAsync_Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx(const Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx(const Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx& callback, const void* NON_NULL param0);
   Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx create_Callback___NitroUIRenderer__HybridWindowSpec_cxx___NitroUIRenderer__HybridWindowSceneSpec_cxx(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
+  using Callback_void_swift__String = Callback<void(const swift::String&)>;
+  Result<void, margelo::nitro::renderer::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::renderer::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridGestureRecognizerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridGestureRecognizerSpec_& value) {

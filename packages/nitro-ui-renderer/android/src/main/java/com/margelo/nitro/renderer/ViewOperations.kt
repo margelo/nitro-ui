@@ -32,6 +32,8 @@ interface ViewOperations {
   var ariaValueMax: Double?
   var ariaValueNow: Double?
   var ariaValueText: String?
+  var accessibilityActions: Array<AccessibilityAction>?
+  var onAccessibilityAction: Callback<(actionName: String) -> Unit>?
 
   fun setBackgroundColor(color: Double?)
 

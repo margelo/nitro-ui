@@ -8,6 +8,8 @@ import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.RangeInfoCompat
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callOnUI
 import java.text.NumberFormat
 import androidx.core.view.accessibility.AccessibilityNodeProviderCompat
 
@@ -29,12 +31,27 @@ internal class AccessibilityNodeDelegate(original: AccessibilityDelegateCompat?)
   var valueMax: Double? = null
   var valueNow: Double? = null
   var valueText: String? = null
+  var actions: Array<AccessibilityAction>? = null
+  var onAction: Callback<(actionName: String) -> Unit>? = null
 
   override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
     base.onInitializeAccessibilityNodeInfo(host, info)
     hint?.let { info.hintText = it }
     role?.let { applyRole(it, info) }
     applyState(info)
+    applyActions(info)
+  }
+
+  private fun applyActions(info: AccessibilityNodeInfoCompat) {
+    if (onAction == null) return
+    actions?.forEachIndexed { index, action ->
+      val id = actionId(action.name, index)
+      // A standard action keeps its system label unless the action names one.
+      val label = action.label ?: action.name.takeIf { id >= CUSTOM_ACTION_ID }
+      if (info.actionList.none { it.id == id }) {
+        info.addAction(AccessibilityActionCompat(id, label))
+      }
+    }
   }
 
   private fun applyState(info: AccessibilityNodeInfoCompat) {
@@ -137,6 +154,31 @@ internal class AccessibilityNodeDelegate(original: AccessibilityDelegateCompat?)
   }
 
   override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean {
+    val callback = onAction
+    actions?.forEachIndexed { index, declared ->
+      if (callback != null && actionId(declared.name, index) == action) {
+        callback.callOnUI(declared.name)
+        return true
+      }
+    }
     return base.performAccessibilityAction(host, action, args)
+  }
+
+  private fun actionId(name: String, index: Int): Int {
+    return when (name) {
+      "activate" -> AccessibilityNodeInfoCompat.ACTION_CLICK
+      "longpress" -> AccessibilityNodeInfoCompat.ACTION_LONG_CLICK
+      "increment" -> AccessibilityNodeInfoCompat.ACTION_SCROLL_FORWARD
+      "decrement" -> AccessibilityNodeInfoCompat.ACTION_SCROLL_BACKWARD
+      "expand" -> AccessibilityNodeInfoCompat.ACTION_EXPAND
+      "collapse" -> AccessibilityNodeInfoCompat.ACTION_COLLAPSE
+      "escape" -> AccessibilityNodeInfoCompat.ACTION_DISMISS
+      else -> CUSTOM_ACTION_ID + index
+    }
+  }
+
+  private companion object {
+    // Custom action ids sit outside the framework's (0x01) and the app's (0x7f) resource ids.
+    const val CUSTOM_ACTION_ID = 0x3f000000
   }
 }

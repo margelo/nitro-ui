@@ -354,6 +354,24 @@ open class HybridViewSpec_cxx {
     __implementation.ariaValueText = ariaValueText
   }
 
+  public final func getAccessibilityActions() -> [AccessibilityAction]? {
+    let value = __implementation.accessibilityActions
+    return value
+  }
+
+  public final func setAccessibilityActions(accessibilityActions: [AccessibilityAction]?) -> Void {
+    __implementation.accessibilityActions = accessibilityActions
+  }
+
+  public final func getOnAccessibilityAction() -> (margelo.nitro.renderer.swift_bridge.Callback_void_swift__String)? {
+    let value = __implementation.onAccessibilityAction
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnAccessibilityAction(onAccessibilityAction: (margelo.nitro.renderer.swift_bridge.Callback_void_swift__String)?) -> Void {
+    __implementation.onAccessibilityAction = onAccessibilityAction.map { $0 }
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

@@ -1,4 +1,5 @@
 import createReconciler from "react-reconciler";
+import { clearAccessibilityActionHandler } from "./AccessibilityPropSetters";
 import type {
   NLNodeRef,
 } from "nitro-ui-layout";
@@ -133,6 +134,7 @@ export function createNitroRenderer(rootView: View) {
     detachDeletedInstance(instance) {
       // Break native gesture callback cycles, including callbacks that capture this view.
       instance.setGestureRecognizers(undefined);
+      clearAccessibilityActionHandler(instance);
       const layoutNode = getViewLayoutNode(instance);
       mountedViews.delete(layoutNode);
       // TODO: eagerly "gc", figure out if this is a good idea performance wise

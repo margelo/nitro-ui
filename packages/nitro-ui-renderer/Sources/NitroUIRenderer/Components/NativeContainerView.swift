@@ -1,7 +1,7 @@
 internal import NitroModules
 internal import UIKit
 
-final class NativeContainerView: UIView, ShadowContentHost {
+final class NativeContainerView: UIView, ShadowContentHost, AccessibilityActionPerforming {
   private var shadowContent: UIView?
   private var shadows: [NativeBoxShadow] = []
   private var shadowGeometry: BoxShadowGeometry?
@@ -167,6 +167,35 @@ final class NativeContainerView: UIView, ShadowContentHost {
   override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
     super.traitCollectionDidChange(previousTraitCollection)
     if !shadows.isEmpty && previousTraitCollection?.displayScale != traitCollection.displayScale { setNeedsLayout() }
+  }
+
+  // MARK: Accessibility actions
+
+  var performAccessibilityAction: ((String) -> Bool)?
+
+  override func accessibilityActivate() -> Bool {
+    if performAccessibilityAction?("activate") == true { return true }
+    return super.accessibilityActivate()
+  }
+
+  override func accessibilityIncrement() {
+    if performAccessibilityAction?("increment") == true { return }
+    super.accessibilityIncrement()
+  }
+
+  override func accessibilityDecrement() {
+    if performAccessibilityAction?("decrement") == true { return }
+    super.accessibilityDecrement()
+  }
+
+  override func accessibilityPerformEscape() -> Bool {
+    if performAccessibilityAction?("escape") == true { return true }
+    return super.accessibilityPerformEscape()
+  }
+
+  override func accessibilityPerformMagicTap() -> Bool {
+    if performAccessibilityAction?("magicTap") == true { return true }
+    return super.accessibilityPerformMagicTap()
   }
 
   /// A grouped view without its own label reads its children's labels, as Android does.

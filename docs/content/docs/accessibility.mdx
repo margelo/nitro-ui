@@ -100,6 +100,35 @@ The value props describe the current value of a view such as a slider or a progr
 </View>
 ```
 
+## Add actions
+
+`accessibilityActions` lists what a screen reader user can do with a view, and `onAccessibilityAction` receives the action's name. These names map to the platform's own actions: `activate`, `increment`, `decrement`, `longpress`, `escape`, `magicTap`, `expand` and `collapse`. Any other name is a custom action that screen readers offer in their actions menu, read as its `label`.
+
+```tsx
+const actions = [
+  { name: 'increment' },
+  { name: 'decrement' },
+  { name: 'delete', label: 'Delete alarm' },
+]
+
+<View
+  accessible
+  role="slider"
+  aria-label="Snooze"
+  aria-valuetext={`${minutes} minutes`}
+  accessibilityActions={actions}
+  onAccessibilityAction={(event) => {
+    if (event.actionName === 'increment') setMinutes(minutes + 1)
+    if (event.actionName === 'decrement') setMinutes(minutes - 1)
+    if (event.actionName === 'delete') deleteAlarm()
+  }}
+>
+  <Text>{`Snooze ${minutes} min`}</Text>
+</View>
+```
+
+The renderer compares actions by name and label, so an inline array or handler doesn't call native on every render. On iOS, `View` and `Text` handle the standard actions. Other components get custom actions only.
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -111,3 +140,4 @@ The value props describe the current value of a view such as a slider or a progr
 | `aria-disabled`, `aria-selected`, `aria-checked`, `aria-expanded`, `aria-busy` | `boolean`, or `'mixed'` for `aria-checked` | Traits, value, and expanded status on iOS 18 | Node enabled, selected, checked, expand actions, state description |
 | `aria-hidden` | `boolean` | `accessibilityElementsHidden` | Important for accessibility, no, hiding descendants |
 | `aria-valuemin`, `aria-valuemax`, `aria-valuenow`, `aria-valuetext` | `number`, or `string` for `aria-valuetext` | `accessibilityValue` | Node range info, or state description for `aria-valuetext` |
+| `accessibilityActions`, `onAccessibilityAction` | `AccessibilityAction[]`, function | Standard actions and `accessibilityCustomActions` | Node actions |

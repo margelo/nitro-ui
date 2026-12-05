@@ -479,6 +479,18 @@ class ViewState(
       updateAccessibilityState(value == null) { it.valueText = value }
     }
 
+  override var accessibilityActions: Array<AccessibilityAction>?
+    get() = accessibilityNodeDelegate?.actions
+    set(value) {
+      updateAccessibilityState(value == null) { it.actions = value }
+    }
+
+  override var onAccessibilityAction: Callback<(actionName: String) -> Unit>?
+    get() = accessibilityNodeDelegate?.onAction
+    set(value) {
+      updateAccessibilityState(value == null) { it.onAction = value }
+    }
+
   // State changes while a screen reader is on the view, so it re-reads the node.
   // sendAccessibilityEvent returns early when no accessibility service is running.
   private inline fun updateAccessibilityState(clearing: Boolean, update: (AccessibilityNodeDelegate) -> Unit) {

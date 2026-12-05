@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import { AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type ViewRef } from 'nitro-ui-renderer'
+import { AnimationCurve, GestureRecognizerState, PanGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, type AccessibilityAction, type AccessibilityActionEvent, type ViewRef } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 type Mode = 'timing' | 'spring'
@@ -55,7 +55,13 @@ function apply(view: ViewRef, property: Property, changed: boolean) {
   }
 }
 
+const defaultDuration = 0.6
 const minimumDuration = 0.2
+const durationActions: AccessibilityAction[] = [
+  { name: 'increment' },
+  { name: 'decrement' },
+  { name: 'reset', label: 'Reset duration' },
+]
 const maximumDuration = 2
 const durationStep = 0.2
 
@@ -81,7 +87,7 @@ export function AnimationsScreen() {
   const box = useRef<ViewRef>(null)
   const changed = useRef<Changed>({ ...unchanged })
   const [mode, setMode] = useState<Mode>('timing')
-  const [duration, setDuration] = useState(0.6)
+  const [duration, setDuration] = useState(defaultDuration)
   const durationLabel = duration.toFixed(1)
   const shorter = useCallback(() => {
     setDuration(value => Math.max(minimumDuration, Math.round((value - durationStep) * 10) / 10))
@@ -89,6 +95,19 @@ export function AnimationsScreen() {
   const longer = useCallback(() => {
     setDuration(value => Math.min(maximumDuration, Math.round((value + durationStep) * 10) / 10))
   }, [])
+  const onDurationAction = useCallback((event: AccessibilityActionEvent) => {
+    switch (event.actionName) {
+      case 'increment':
+        longer()
+        break
+      case 'decrement':
+        shorter()
+        break
+      case 'reset':
+        setDuration(defaultDuration)
+        break
+    }
+  }, [longer, shorter])
   const [measured, setMeasured] = useState('Tap Measure to read the box frame in the window.')
 
   const animate = useCallback((targets: readonly Property[], next: (property: Property) => boolean) => {
@@ -154,6 +173,9 @@ export function AnimationsScreen() {
           <Button label="Shorter" onTap={shorter} />
           <Text
             aria-label="Timing duration"
+            role="slider"
+            accessibilityActions={durationActions}
+            onAccessibilityAction={onDurationAction}
             aria-valuemin={minimumDuration}
             aria-valuemax={maximumDuration}
             aria-valuenow={duration}
