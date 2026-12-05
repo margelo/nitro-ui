@@ -169,6 +169,32 @@ final class NativeContainerView: UIView, ShadowContentHost {
     if !shadows.isEmpty && previousTraitCollection?.displayScale != traitCollection.displayScale { setNeedsLayout() }
   }
 
+  /// A grouped view without its own label reads its children's labels, as Android does.
+  /// VoiceOver asks for this only while it runs, so the subtree walk costs nothing otherwise.
+  override var accessibilityLabel: String? {
+    get {
+      if let label = super.accessibilityLabel { return label }
+      guard isAccessibilityElement else { return nil }
+      var labels: [String] = []
+      appendAccessibilityLabels(in: styledContent, to: &labels)
+      if labels.isEmpty { return nil }
+      return labels.joined(separator: ", ")
+    }
+    set { super.accessibilityLabel = newValue }
+  }
+
+  private func appendAccessibilityLabels(in parent: UIView, to labels: inout [String]) {
+    for child in parent.subviews {
+      // The same alpha threshold UIKit uses to skip views when hit-testing.
+      if child.isHidden || child.alpha < 0.01 || child.accessibilityElementsHidden { continue }
+      guard child.isAccessibilityElement else {
+        appendAccessibilityLabels(in: child, to: &labels)
+        continue
+      }
+      if let label = child.accessibilityLabel, !label.isEmpty { labels.append(label) }
+    }
+  }
+
   private func updateCornerRadius() {
     let shortestSide = min(bounds.width, bounds.height)
     let maximumRadius = shortestSide / 2

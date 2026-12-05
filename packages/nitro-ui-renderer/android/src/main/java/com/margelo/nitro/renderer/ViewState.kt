@@ -373,6 +373,23 @@ class ViewState(
       view.isEnabled = value
     }
 
+  // TalkBack reads the text of a focusable group's unfocusable children together.
+  // Screen reader focus alone leaves a plain ViewGroup unimportant for accessibility,
+  // which keeps it out of the tree screen readers see, so mark it important too.
+  override var accessible: Boolean
+    get() = ViewCompat.isScreenReaderFocusable(view)
+    set(value) {
+      ViewCompat.setScreenReaderFocusable(view, value)
+      view.importantForAccessibility =
+        if (value) View.IMPORTANT_FOR_ACCESSIBILITY_YES else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+    }
+
+  override var ariaLabel: String?
+    get() = view.contentDescription?.toString()
+    set(value) {
+      view.contentDescription = value
+    }
+
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
     gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }

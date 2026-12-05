@@ -1,0 +1,40 @@
+---
+title: Accessibility
+description: Describe views to VoiceOver and TalkBack with ARIA-style accessibility props.
+---
+
+Every host component accepts the accessibility props, including `View`, `Text`, `Image`, `TextInput`, `List`, `ScrollView`, and the navigation hosts. Props with a web ARIA equivalent use its name, such as `aria-label`, as React Native does. A view that sets none of them behaves as it did before and makes no extra native calls.
+
+## Group content
+
+Set `accessible` to make a view one screen reader element. VoiceOver and TalkBack then focus the whole row once and read its children's text together, instead of stopping on each `Text`.
+
+```tsx
+import { Text, View } from 'nitro-ui-renderer'
+
+export function ContactRow({ name, phone }: { name: string; phone: string }) {
+  return (
+    <View accessible layout={{ padding: 16 }}>
+      <Text>{name}</Text>
+      <Text>{phone}</Text>
+    </View>
+  )
+}
+```
+
+`Text` and `TextInput` are accessible by default. Other views are not.
+
+## Label content
+
+`aria-label` replaces what the screen reader reads for a view. Use it when the visible content is unclear out of context, such as an icon or an abbreviation.
+
+```tsx
+<Text aria-label="3 unread messages">3 ✉︎</Text>
+```
+
+## Props
+
+| Prop | Type | iOS | Android |
+| --- | --- | --- | --- |
+| `accessible` | `boolean` | `isAccessibilityElement` | Screen reader focusable and important for accessibility |
+| `aria-label` | `string` | `accessibilityLabel` | `contentDescription` |

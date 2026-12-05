@@ -267,6 +267,18 @@ public extension View {
       view.isUserInteractionEnabled = newValue
     }
   }
+
+  //MARK: Accessibility
+
+  var accessible: Bool {
+    get { view.isAccessibilityElement }
+    set { view.isAccessibilityElement = newValue }
+  }
+
+  var ariaLabel: String? {
+    get { view.accessibilityLabel }
+    set { view.accessibilityLabel = newValue }
+  }
 }
 
 public extension View where Self: HybridViewSpec {

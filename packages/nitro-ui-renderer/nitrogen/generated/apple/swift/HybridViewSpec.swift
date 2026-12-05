@@ -28,6 +28,8 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   var scale: Point3D { get }
   var rotation: Double { get }
   var isUserInteractionEnabled: Bool { get set }
+  var accessible: Bool { get set }
+  var ariaLabel: String? { get set }
 
   // Methods
   func setBackgroundColor(color: Double?) throws -> Void

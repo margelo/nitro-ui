@@ -30,6 +30,7 @@ function ListRow({ item, index }: ListRowProps) {
 
   return (
     <View
+      accessible
       layout={{ paddingHorizontal: 16, paddingVertical: 8, marginBottom: 1 }}
       style={{ background: backgroundColor }}
     >
@@ -175,7 +176,9 @@ export function ListScreen() {
           }}
         >
           <View layout={{ padding: 16 }}>
-            <Text>{`${snapshot.entries.length} rows · ${sizeLabel}`}</Text>
+            <Text aria-label={`${snapshot.entries.length} rows, ${sizeLabel}`}>
+              {`${snapshot.entries.length} rows · ${sizeLabel}`}
+            </Text>
             <View layout={{ flexDirection: 'row', marginTop: 12 }}>
               <Text
                 layout={{ padding: 12, marginRight: 12 }}

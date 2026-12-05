@@ -5,11 +5,12 @@ import type { GestureRecognizer } from "./specs/Gestures/GestureRecognizer.nitro
 import type { LayoutStyleProps } from "./types/LayoutStyleProps";
 import type { View } from "./specs/View.nitro";
 import type { ColorValue } from "./ColorValue";
+import type { AccessibilityProps } from "./types/AccessibilityProps";
 
 // Props other packages add to every component through declaration merging. Declare them optional.
 export interface ViewPropsExtension {}
 
-export type ViewProps<Background = ColorValue> = ViewPropsExtension & {
+export type ViewProps<Background = ColorValue> = ViewPropsExtension & AccessibilityProps & {
   layout?: LayoutStyleProps;
   style?: SharedStyleProps<Background>;
 
@@ -35,5 +36,11 @@ export const viewPropsSetters: {
   },
   isUserInteractionEnabled: (view: View, value?: boolean) => {
     view.isUserInteractionEnabled = value ?? true
+  },
+  accessible: (view, value) => {
+    view.accessible = value ?? false
+  },
+  'aria-label': (view, value) => {
+    view.ariaLabel = value
   },
 };

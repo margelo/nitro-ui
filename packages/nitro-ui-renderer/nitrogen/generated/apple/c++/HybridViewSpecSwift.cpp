@@ -106,6 +106,22 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setIsUserInteractionEnabled(isUserInteractionEnabled);
   }
 
+  bool HybridViewSpecSwift::getAccessible() {
+    return _swiftPart.getAccessible();
+  }
+
+  void HybridViewSpecSwift::setAccessible(bool accessible) {
+    return _swiftPart.setAccessible(accessible);
+  }
+
+  swift::Optional<swift::String> HybridViewSpecSwift::getAriaLabel() {
+    return _swiftPart.getAriaLabel();
+  }
+
+  void HybridViewSpecSwift::setAriaLabel(const swift::Optional<swift::String>& ariaLabel) {
+    return _swiftPart.setAriaLabel(ariaLabel);
+  }
+
   // Methods
 
   void HybridViewSpecSwift::setBackgroundColor(const swift::Optional<double>& color) {
@@ -249,6 +265,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("scale", &HybridViewSpecSwift::getScale);
       clazz.registerHybridProperty("rotation", &HybridViewSpecSwift::getRotation);
       clazz.registerHybridProperty("isUserInteractionEnabled", &HybridViewSpecSwift::getIsUserInteractionEnabled, &HybridViewSpecSwift::setIsUserInteractionEnabled);
+      clazz.registerHybridProperty("accessible", &HybridViewSpecSwift::getAccessible, &HybridViewSpecSwift::setAccessible);
+      clazz.registerHybridProperty("ariaLabel", &HybridViewSpecSwift::getAriaLabel, &HybridViewSpecSwift::setAriaLabel);
       clazz.registerHybridMethod("setBackgroundColor", &HybridViewSpecSwift::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &HybridViewSpecSwift::setHidden);
       clazz.registerHybridMethod("setBorderColor", &HybridViewSpecSwift::setBorderColor);

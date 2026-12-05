@@ -12,10 +12,14 @@ final class MultilineTextInputView: UITextView, NativeTextInput, UITextViewDeleg
 
   var placeholder: String? {
     get { return placeholderLabel.text }
-    set {
-      placeholderLabel.text = newValue
-      accessibilityLabel = newValue
-    }
+    set { placeholderLabel.text = newValue }
+  }
+
+  /// UITextField reads its placeholder as the label; UITextView needs it supplied.
+  /// An explicit `accessibilityLabel` takes precedence.
+  override var accessibilityLabel: String? {
+    get { super.accessibilityLabel ?? placeholderLabel.text }
+    set { super.accessibilityLabel = newValue }
   }
 
   var contentInsets: UIEdgeInsets {

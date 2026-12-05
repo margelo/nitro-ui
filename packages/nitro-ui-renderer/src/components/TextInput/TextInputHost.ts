@@ -20,6 +20,9 @@ export const TextInputHost = registerView('TextInput', (props) => {
   return input
 }, {
   ...viewPropsSetters,
+  accessible(input, value) {
+    input.accessible = value ?? true
+  },
   placeholder(input, value) {
     input.placeholder = value
   },

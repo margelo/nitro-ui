@@ -124,6 +124,17 @@ export declare class View extends HybridObject {
   setGestureRecognizers(gestureRecognizers?: GestureRecognizer[]): void
   isUserInteractionEnabled: boolean
 
+  /**
+   * Whether screen readers treat this view as one element, reading its children together.
+   * Maps to `isAccessibilityElement` on iOS and screen reader focus on Android.
+   */
+  accessible: boolean
+  /**
+   * The text screen readers read for this view instead of its content.
+   * Pass `undefined` to fall back to the content.
+   */
+  ariaLabel?: string
+
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**
    * Animated the changes with spring.

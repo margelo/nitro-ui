@@ -23,6 +23,7 @@ export const Text = registerView(
   () => new Label(),
   {
     ...viewPropsSetters,
+    accessible(view, value) { view.accessible = value ?? true; },
     text: (view, newText) => {
       view.text = newText;
     },
