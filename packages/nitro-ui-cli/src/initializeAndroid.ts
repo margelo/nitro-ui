@@ -5,14 +5,33 @@ import manifest from '../package.json'
 import nativeProject from '../native-project.json'
 import { isMissingFile } from './files'
 
+// Java keywords and literals, which AGP rejects in a namespace, and Kotlin hard keywords, which
+// can't appear in the MainActivity package directive.
+const reservedSegments = new Set([
+  'abstract', 'as', 'assert', 'boolean', 'break', 'byte', 'case', 'catch', 'char', 'class', 'const', 'continue',
+  'default', 'do', 'double', 'else', 'enum', 'extends', 'false', 'final', 'finally', 'float', 'for', 'fun', 'goto',
+  'if', 'implements', 'import', 'in', 'instanceof', 'int', 'interface', 'is', 'long', 'native', 'new', 'null',
+  'object', 'package', 'private', 'protected', 'public', 'return', 'short', 'static', 'strictfp', 'super', 'switch',
+  'synchronized', 'this', 'throw', 'throws', 'transient', 'true', 'try', 'typealias', 'typeof', 'val', 'var', 'void',
+  'volatile', 'when', 'while',
+])
+
+/** Throws unless the application ID can also be the app's Java namespace and Kotlin package. */
+export function validateApplicationId(applicationId: string): void {
+  const identifier = z.string().regex(/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/)
+  identifier.parse(applicationId)
+  const segments = applicationId.split('.')
+  const reserved = segments.find((segment) => reservedSegments.has(segment))
+  if (reserved !== undefined) throw new Error(`The Android application ID ${applicationId} contains "${reserved}", a reserved word in Java or Kotlin. Choose another app name.`)
+}
+
 export async function initializeAndroid(options: {
   root: string
   applicationId: string
   name: string
 }): Promise<void> {
   const { root, applicationId, name } = options
-  const identifier = z.string().regex(/^[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+$/)
-  identifier.parse(applicationId)
+  validateApplicationId(applicationId)
   const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/)
   nameSchema.parse(name)
   const source = resolve(import.meta.dir, '../android/project')
