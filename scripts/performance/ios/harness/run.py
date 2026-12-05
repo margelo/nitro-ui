@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import time
 
+WORKLOADS = ["mount", "update", "text-update-label", "text-update-core-text"]
+
 
 class ReportHandler(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -47,12 +49,12 @@ def verify(report):
     if len(framework) != 64:
         raise ValueError("Missing compiled Static Hermes framework identity")
     tests = [(test["name"], test["status"], test["errors"]) for test in report["tests"]]
-    if tests != [(["mount"], "passed", []), (["update"], "passed", [])]:
-        raise ValueError(f"Expected both renderer workloads to pass: {tests}")
+    if tests != [([name], "passed", []) for name in WORKLOADS]:
+        raise ValueError(f"Expected every renderer workload to pass: {tests}")
     windows = report["windows"]
-    if [window["name"] for window in windows] != ["mount", "update"]:
+    if [window["name"] for window in windows] != WORKLOADS:
         raise ValueError("Missing or unexpected SDK timing windows")
-    if windows[0]["threadId"] != windows[1]["threadId"]:
+    if len({window["threadId"] for window in windows}) != 1:
         raise ValueError("The workloads ran on different Hermes threads")
     for window in windows:
         if window["threadId"] <= 0 or window["elapsedMs"] <= 0 or window["threadCpuMs"] <= 0:

@@ -90,6 +90,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setEllipsizeMode(ellipsizeMode);
   }
 
+  ::NitroUIRenderer::IOSTextRenderer HybridLabelSpecSwift::getIosRenderer() {
+    return _swiftPart.getIosRenderer();
+  }
+
+  void HybridLabelSpecSwift::setIosRenderer(::NitroUIRenderer::IOSTextRenderer iosRenderer) {
+    return _swiftPart.setIosRenderer(iosRenderer);
+  }
+
   // Methods
 
   // Constructor
@@ -113,6 +121,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("textAlign", &HybridLabelSpecSwift::getTextAlign, &HybridLabelSpecSwift::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);
+      clazz.registerHybridProperty("iosRenderer", &HybridLabelSpecSwift::getIosRenderer, &HybridLabelSpecSwift::setIosRenderer);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;

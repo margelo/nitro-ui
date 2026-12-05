@@ -11,6 +11,22 @@ Multiply the image's layout width and height by the screen's display scale to ge
 
 Set the size in the image request. The view's layout and `resizeMode` control how it draws the downloaded image. Requesting the original for a thumbnail wastes bandwidth and increases decoded image memory.
 
+## Draw one-line text with Core Text on iOS
+
+On iOS, `Text` measures and draws with a `UILabel` by default. For text that stays on one line, set `numberOfLines={1}` and `iosRenderer="core-text"`. The line is shaped once with Core Text, measured from that shape, and drawn directly. Layout runs again only when the line's size changes.
+
+```tsx
+<Text fontSize={12} fontWeight="medium" numberOfLines={1} iosRenderer="core-text">
+  {price.toFixed(2)}
+</Text>
+```
+
+Apply it to every `Text` that never wraps. It matters most where text changes often or many labels are visible, such as prices, counters, timers, and list rows. `core-text` accepts the same props as the default renderer and requires `numberOfLines={1}`. Android ignores the prop.
+
+The drawn line keeps a full-color bitmap, where the default label keeps a smaller single-channel one. That costs about 30 KB more memory for each small text on screen, or about 25 MB for 800 of them. Check the memory footprint before switching a screen that shows hundreds of labels at once.
+
+Development builds on iOS log a `[Text]` warning that names each component whose `Text` could switch. For text that has to wrap, set `iosRenderer="label"` to keep the default renderer and silence the warning.
+
 ## Keep list rows cheap to bind and draw
 
 On iOS, binding a recycled cell calls its React row renderer synchronously on the main thread. A fast fling can expose several new items in one frame. At 120 Hz the entire frame has about 8.3 ms for binding, layout, and display work. Reuse date and number formatters, prepare expensive derived values when their inputs change, and build menus when the user opens them. A memoized row still has to render when the cell receives a different item.

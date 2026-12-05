@@ -92,6 +92,9 @@ private constructor(private val label: ParagraphTextView, override val nativeSta
       nativeState.layoutNode.markDirty()
     }
 
+  // Only iOS uses this.
+  override var iosRenderer = IOSTextRenderer.LABEL
+
   override fun afterUpdate() {
     nativeState.afterUpdate()
     if (needsFontUpdate) {

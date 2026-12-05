@@ -96,6 +96,7 @@
 #include <NitroUIRenderer/private/FontWeight-Swift.hpp>
 #include <NitroUIRenderer/private/TextAlignment-Swift.hpp>
 #include <NitroUIRenderer/private/EllipsizeMode-Swift.hpp>
+#include <NitroUIRenderer/private/IOSTextRenderer-Swift.hpp>
 #include <NitroUIRenderer/private/HybridListViewSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/ListItemDescriptor-Swift.hpp>
 #include <NitroUIRenderer/private/HybridMaskedViewSpec_cxx-Swift.hpp>

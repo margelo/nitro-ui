@@ -5,22 +5,53 @@ import type { FontAsset } from "../types/FontAsset";
 import type { SharedViewProps } from "./View";
 import { processColor, type ColorValue } from "../ColorValue";
 
+/** Line limit and iOS renderer of a {@linkcode Text} that can wrap. */
+type LabelRendererProps = {
+  /**
+   * How iOS measures and draws the text. `label` is the default and supports every prop.
+   * Android ignores it.
+   * @platform iOS
+   */
+  iosRenderer?: "label";
+  /** Maximum number of lines. Zero allows unlimited lines. Defaults to zero. */
+  numberOfLines?: number;
+};
+
+/** Line limit and iOS renderer of a {@linkcode Text} drawn as a single line. */
+type CoreTextRendererProps = {
+  /**
+   * Draws the text as one line on iOS. It supports every other prop and costs less to measure
+   * and draw than `label`, most of all when the text changes often. Android ignores it.
+   * @platform iOS
+   */
+  iosRenderer: "core-text";
+  /** This renderer draws a single line, so the line limit must be 1. */
+  numberOfLines: 1;
+};
+
 /** Content and typography options for {@linkcode Text}. */
 export type TextProps = Omit<SharedViewProps, "children"> &
   Partial<Pick<Label,
     "text" | "fontSize" | "fontWeight" |
-    "lineHeight" | "textAlign" | "numberOfLines" | "ellipsizeMode"
+    "lineHeight" | "textAlign" | "ellipsizeMode"
   >> & {
     /** Text color. Defaults to opaque black. */
     color?: ColorValue;
     children?: string | string[];
     /** Font face imported from a .ttf or .otf file. Omit to use the system font. */
     font?: FontAsset;
-  };
+  } & (LabelRendererProps | CoreTextRendererProps);
 
 export const Text = registerView(
   "Text",
-  () => new Label(),
+  (props) => {
+    const label = new Label();
+    if (props.iosRenderer === "core-text") {
+      // Select the renderer before any other prop, so the native label never lays out text it will not draw.
+      label.iosRenderer = "core-text";
+    }
+    return label;
+  },
   {
     ...viewPropsSetters,
     text: (view, newText) => {
@@ -41,6 +72,7 @@ export const Text = registerView(
     lineHeight(view, value) { view.lineHeight = value; },
     numberOfLines(view, value) { view.numberOfLines = value ?? 0; },
     ellipsizeMode(view, value) { view.ellipsizeMode = value ?? "tail"; },
+    iosRenderer(view, value) { view.iosRenderer = value ?? "label"; },
     gestureRecognizers(view, propValue) {
       const enableInteractions = propValue !== undefined && propValue != null
       // UILabel has gesture recognizers but its user interaction must be enabled explicitly

@@ -81,6 +81,12 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   @set:Keep
   abstract var ellipsizeMode: EllipsizeMode
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var iosRenderer: IOSTextRenderer
+
   // Methods
 
 

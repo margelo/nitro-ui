@@ -70,6 +70,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridViewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridWindowSceneSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridWindowSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JIOSTextRenderer.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageDecodeSize.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageFormat.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageLoaderOptions.cpp"

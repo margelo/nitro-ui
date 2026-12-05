@@ -29,6 +29,30 @@ Text wraps to the available width. `numberOfLines` sets a line limit, and `ellip
 
 Use `color` for the text color and `style.background` for the fill behind it.
 
+## Draw one line faster on iOS
+
+On iOS, `Text` measures and draws with a `UILabel` by default. A label that stays on one line does not need most of that work. Set `numberOfLines={1}` and `iosRenderer="core-text"` to shape the line once with Core Text and draw it directly.
+
+```tsx
+import { Text } from 'nitro-ui-renderer'
+
+export function Price({ value }: { value: number }) {
+  return (
+    <Text fontSize={12} fontWeight="medium" numberOfLines={1} iosRenderer="core-text">
+      {value.toFixed(2)}
+    </Text>
+  )
+}
+```
+
+`core-text` accepts the same props as the default `label` renderer. It draws a single line, so it requires `numberOfLines={1}`. TypeScript rejects any other line limit, and the native label throws if one reaches it. Text after a line break is not drawn. Android ignores the prop.
+
+Every one-line label takes less main-thread time with `core-text`. The saving grows with how often the text changes, as with prices, counters, and timers. A change that keeps the measured size also skips layout.
+
+`core-text` uses more memory. It keeps a full-color bitmap of the line, where the default label keeps a smaller single-channel one. Expect about 30 KB more for each small text on screen, which is about 25 MB for 800 of them.
+
+In development builds on iOS, NitroUI logs a `[Text]` warning for a `Text` on the default renderer that sets `numberOfLines={1}` or fits on one line. The warning names the component that renders the `Text` and appears once per component. If the text never needs to wrap, add `numberOfLines={1}` and `iosRenderer="core-text"`. Otherwise set `iosRenderer="label"` to keep the default renderer and silence the warning.
+
 ## Props
 
 | Prop | Type | Use |
@@ -43,6 +67,7 @@ Use `color` for the text color and `style.background` for the fill behind it.
 | `lineHeight` | `number` | Positive line spacing in the same units as `fontSize`. Defaults to the font’s metrics. |
 | `numberOfLines` | `number` | Maximum line count. The default of 0 allows unlimited lines. |
 | `ellipsizeMode` | `'tail'` or `'clip'` | Add a trailing ellipsis (default) or clip text at the line limit. |
+| `iosRenderer` | `'label'` or `'core-text'` | iOS only. `core-text` draws one line faster and requires `numberOfLines={1}`. Defaults to `label`. [Draw one line faster on iOS](#draw-one-line-faster-on-ios) |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |

@@ -7,6 +7,7 @@
 - Weigh recovery complexity against practical benefit. Propagation or a runtime assertion can be acceptable for unexpected failures with no useful recovery, e.g. allocation failures in otherwise valid conversions. Check failure modes and caller behavior first; preserve errors for normal fallible calls instead of forcing success.
 - Put extra diagnostics for programming mistakes behind `NITRO_DEBUG`, including helpful assertions and early checks. Keep validation and error handling needed for release correctness or normal invalid input.
 - Add or extend a paired Android Release performance scenario for new runtime features and changes to features without performance coverage. Exercise the public entry point and check the native result outside the measured window. See [contributing performance coverage](CONTRIBUTING.md#contributing-performance-coverage).
+- A change made to improve performance needs a Release Harness performance scenario that measures it, on each platform it affects. Put the scenario in the same PR. If the PR is already open without one, add it there or open a stacked PR on top with it.
 - Keep other new tests, fixtures, and benchmarks outside the repo unless requested otherwise. Do not remove existing tests.
 - Use the user's Git identity; no AI author or co-author.
 - Use Humanizer for public prose when available. Keep PR descriptions short and concrete. Never use em dashes.

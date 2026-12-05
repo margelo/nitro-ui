@@ -9,6 +9,11 @@ export type FontWeight = 'regular' | 'medium' | 'semibold' | 'bold'
 export type EllipsizeMode = 'tail' | 'clip'
 /** Horizontal alignment relative to the view's layout direction. */
 export type TextAlignment = 'start' | 'center' | 'end' | 'justify'
+/**
+ * iOS text renderers accepted by {@linkcode Label.iosRenderer}.
+ * `label` supports every text property. `core-text` draws a single line and costs less to measure and draw.
+ */
+export type IOSTextRenderer = 'label' | 'core-text'
 
 @Android({
   language: 'kotlin',
@@ -44,4 +49,11 @@ export declare class Label extends View {
   numberOfLines: number
   /** Truncation at the line limit. Defaults to tail. */
   ellipsizeMode: EllipsizeMode
+  /**
+   * How iOS measures and draws the text. `core-text` supports every other property on a single line,
+   * so it requires {@linkcode numberOfLines} to be 1. Android ignores it. Defaults to `label`.
+   * @throws On the next update if `core-text` is combined with another {@linkcode numberOfLines}.
+   * @platform iOS
+   */
+  iosRenderer: IOSTextRenderer
 }

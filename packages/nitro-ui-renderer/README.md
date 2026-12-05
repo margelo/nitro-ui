@@ -284,6 +284,19 @@ natural line spacing. Changes invalidate native text measurement and layout.
 `fontWeight` accepts `regular`, `medium`, `semibold`, or `bold` for system fonts.
 Non-regular system weights require Android 9 or later.
 
+On iOS, `iosRenderer="core-text"` measures and draws a one-line label with Core
+Text instead of a `UILabel`. That takes less main-thread time and about 30 KB
+more memory for each small text on screen. It accepts the same props and
+requires `numberOfLines={1}`:
+
+```tsx
+<Text numberOfLines={1} iosRenderer="core-text">{price.toFixed(2)}</Text>
+```
+
+Android ignores the prop. Development builds on iOS warn about a `Text` that
+could switch. Set `iosRenderer="label"` to keep the default renderer and silence
+the warning.
+
 ### Bundled fonts
 
 Add a `.ttf` or `.otf` file to your app and import it where you render the text.

@@ -120,6 +120,8 @@ A recycled cell still needs to render the next item. On iOS this binding runs sy
 
 Avoid a separate `MaskedView` for every single-color badge. Use the image’s [`style.tintColor`](/docs/components/image#tint-an-icon) to preserve its alpha and apply the badge color. Repeated masks can add offscreen render passes on iOS, even if the row is quick to bind.
 
+Rows are mostly text, and a recycled cell measures and draws each label again. On iOS, give titles, counts, and timestamps that stay on one line `numberOfLines={1}` and [`iosRenderer="core-text"`](/docs/components/text#draw-one-line-faster-on-ios). They are then measured and drawn with Core Text instead of a `UILabel`.
+
 ## Check performance on a device
 
 Profile a release build with representative data, row heights, and images. Try a fast scroll, a single-row edit, and a full refresh separately. If the list jumps to the start, check whether the source or axis changed. If a refresh rebinds unchanged rows, check stable keys and the per-type content comparison. If a bookmark or thumbnail appears on the wrong row after scrolling, inspect the recycled cell's state and image key.

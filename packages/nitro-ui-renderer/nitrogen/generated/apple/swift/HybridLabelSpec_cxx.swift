@@ -214,6 +214,15 @@ public final class HybridLabelSpec_cxx: HybridViewSpec_cxx {
     __implementation.ellipsizeMode = ellipsizeMode
   }
 
+  public final func getIosRenderer() -> IOSTextRenderer {
+    let value = __implementation.iosRenderer
+    return value
+  }
+
+  public final func setIosRenderer(iosRenderer: IOSTextRenderer) -> Void {
+    __implementation.iosRenderer = iosRenderer
+  }
+
   // Methods
 
   // Constructor
