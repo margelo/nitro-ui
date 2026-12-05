@@ -45,6 +45,8 @@ namespace NitroUINetworking { class HybridWebSocketSpec_cxx; }
 #include <NitroModules/Callback.hpp>
 // Forward declaration of `ListenerSubscription` to properly resolve imports.
 namespace NitroUINetworking { class ListenerSubscription; }
+// Forward declaration of `WebSocketCloseEvent` to properly resolve imports.
+namespace NitroUINetworking { class WebSocketCloseEvent; }
 #include <exception>
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridFetchCancellationSpecSwift` to properly resolve imports.
@@ -124,6 +126,11 @@ namespace margelo::nitro::networking::swift_bridge {
   Promise<void> callAsync_Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx(const Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
   void callAndForget_Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx(const Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx& callback, const void* NON_NULL param0);
   Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx create_Callback_void___NitroUINetworking__Variant_ArrayBuffer_String_cxx(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
+  using Callback_void___NitroUINetworking__WebSocketCloseEvent = Callback<void(const ::NitroUINetworking::WebSocketCloseEvent&)>;
+  Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void___NitroUINetworking__WebSocketCloseEvent(const Callback_void___NitroUINetworking__WebSocketCloseEvent& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroUINetworking__WebSocketCloseEvent(const Callback_void___NitroUINetworking__WebSocketCloseEvent& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroUINetworking__WebSocketCloseEvent(const Callback_void___NitroUINetworking__WebSocketCloseEvent& callback, const void* NON_NULL param0);
+  Callback_void___NitroUINetworking__WebSocketCloseEvent create_Callback_void___NitroUINetworking__WebSocketCloseEvent(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using Callback_void_std__exception_ptr = Callback<void(const std::exception_ptr&)>;
   Result<void, margelo::nitro::networking::swift_bridge::ResultTag> callSync_Callback_void_std__exception_ptr(const Callback_void_std__exception_ptr& callback, const std::exception_ptr& param0) noexcept;
   Callback_void_std__exception_ptr create_Callback_void_std__exception_ptr(std::function<Result<void, margelo::nitro::networking::swift_bridge::ResultTag>(const std::exception_ptr& param0)> closure);

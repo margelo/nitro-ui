@@ -61,7 +61,7 @@ namespace margelo::nitro::networking {
     void close();
     ::NitroUINetworking::ListenerSubscription addOnOpenedListener(const Callback<void()>& listener);
     ::NitroUINetworking::ListenerSubscription addOnMessageReceivedListener(const Callback<void(const ::NitroUINetworking::Variant_ArrayBuffer_String_cxx&)>& listener);
-    ::NitroUINetworking::ListenerSubscription addOnClosedListener(const Callback<void()>& listener);
+    ::NitroUINetworking::ListenerSubscription addOnClosedListener(const Callback<void(const ::NitroUINetworking::WebSocketCloseEvent&)>& listener);
     ::NitroUINetworking::ListenerSubscription addOnErrorListener(const Callback<void(const std::exception_ptr&)>& listener);
     // Constructor
     static ::NitroUINetworking::HybridWebSocketSpec_cxx constructor(const swift::String& url);
