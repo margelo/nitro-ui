@@ -65,7 +65,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root)
     "scroll" -> scrollDrag(root)
-    "images" -> photoRounds(root, deadline)
+    "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
   }
   val window: ThreadBenchmark.Result
@@ -200,13 +200,16 @@ private fun photoRounds(root: View, deadline: Long): Gesture {
       }
     }
   }, {
+    // Free the photos an earlier scenario left unreferenced, so the readings cover this one's.
+    Runtime.getRuntime().gc()
+    System.runFinalization()
     val memory = Debug.MemoryInfo()
     Debug.getMemoryInfo(memory)
     JSONObject().apply {
       put("processCpuMs", cpuMs)
       put("hardwareBitmaps", shown.count { (it.drawable as BitmapDrawable).bitmap.config == Bitmap.Config.HARDWARE })
-      // Every round's decoded photo is still held by its loader here. So are the heap bitmaps the last decodes
-      // passed through, which are released half a second later.
+      // Every round's decoded photo is still held by its loader here. With hardware bitmaps, so are the heap bitmaps
+      // the last decodes passed through, which are released half a second later.
       put("pssBytes", memory.totalPss * 1024L)
       put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
       put("graphicsBytes", memory.getMemoryStat("summary.graphics").toLong() * 1024)

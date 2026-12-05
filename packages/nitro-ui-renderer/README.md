@@ -264,6 +264,13 @@ example when magnifying a photo. To edit or export the pixels, call
 view has displayed the same source as a thumbnail. A caller that supplies an
 already-decoded `Image` controls its resolution. Bundled SVGs remain vector-backed.
 
+Android holds a displayed bitmap twice by default: its pixels on the heap and the
+texture uploaded from them. Set `androidEnableHardwareBitmap` on an `Image` to keep
+its view-sized decode in graphics memory instead, which about halves the memory of a
+displayed photo. It applies to loader images of at least 128×128 px on Android 10
+and later. The prop is off by default: mount CPU time changes with the device, and
+a hardware bitmap cannot be drawn on a software canvas.
+
 ## Text typography
 
 `Text` accepts `color`, `fontSize`, `fontWeight`, `font`,

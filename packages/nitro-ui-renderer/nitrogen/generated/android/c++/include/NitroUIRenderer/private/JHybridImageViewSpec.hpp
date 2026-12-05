@@ -21,13 +21,13 @@
 #include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUIRenderer/private/JResizeMode.hpp>
 #include <NitroUIRenderer/private/JImageDecodeSize.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroUIRenderer/private/JDropShadowOptions.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroModules/JNIConverter+Primitives.hpp>
-#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroUIRenderer/private/JHybridImageViewSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridImageViewSpec` to properly resolve imports.
@@ -84,6 +84,8 @@ namespace margelo::nitro::renderer {
     void setResizeMode(const jni::local_ref<JOptional<JResizeMode>>& resizeMode);
     jni::local_ref<JOptional<JImageDecodeSize>> getDecodeSize();
     void setDecodeSize(const jni::local_ref<JOptional<JImageDecodeSize>>& decodeSize);
+    jni::local_ref<JOptional<jni::JBoolean>> getAndroidEnableHardwareBitmap();
+    void setAndroidEnableHardwareBitmap(const jni::local_ref<JOptional<jni::JBoolean>>& androidEnableHardwareBitmap);
     jni::local_ref<JOptional<jni::JString>> getRecyclingKey();
     void setRecyclingKey(const jni::local_ref<JOptional<jni::JString>>& recyclingKey);
 

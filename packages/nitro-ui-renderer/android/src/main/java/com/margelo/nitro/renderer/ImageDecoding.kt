@@ -13,7 +13,8 @@ import java.io.InputStream
 import java.nio.ByteBuffer
 import kotlin.math.ceil
 
-internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean)
+/** The view an image is decoded for. With [hardware] the decode ends up in a graphics buffer where it can. */
+internal data class ImageDecodeTarget(val width: Int, val height: Int, val contain: Boolean, val hardware: Boolean)
 
 internal object ImageDecoding {
   fun encoded(buffer: ByteBuffer, target: ImageDecodeTarget? = null): Bitmap = decode(target) {
@@ -27,13 +28,13 @@ internal object ImageDecoding {
   }
 
   /**
-   * Decodes at the source size, or at [target]'s size for display. A view only draws its image, so a view-sized
-   * decode moves into a graphics buffer where it can. JS reads pixels from source-sized decodes, which stay on the
-   * heap.
+   * Decodes at the source size, or at [target]'s size for display. A view only draws its image, so a view that
+   * enabled hardware bitmaps gets its decode in a graphics buffer where that is possible. JS reads pixels from
+   * source-sized decodes, which stay on the heap.
    */
   private fun decode(target: ImageDecodeTarget? = null, open: () -> InputStream): Bitmap {
     val bitmap = decodePixels(target, open)
-    if (target == null) return bitmap
+    if (target == null || !target.hardware) return bitmap
     val buffered = ImagePixels.inGraphicsBuffer(bitmap) ?: return bitmap
     ScratchBitmaps.put(bitmap)
     return buffered
@@ -55,7 +56,7 @@ internal object ImageDecoding {
       // The decoder rounds the scaled size, so leave room for one more pixel on each axis.
       val width = ceil(options.outWidth * scale).toInt() + 1
       val height = ceil(options.outHeight * scale).toInt() + 1
-      if (ImagePixels.fitsGraphicsBuffer(width.toLong(), height.toLong())) {
+      if (target.hardware && ImagePixels.fitsGraphicsBuffer(width.toLong(), height.toLong())) {
         // These pixels only pass through the heap, so they can land in a bitmap an earlier decode left behind.
         options.inMutable = true
         options.inBitmap = ScratchBitmaps.take(width, height)

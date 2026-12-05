@@ -63,6 +63,14 @@ private constructor(private val imageView: VisibleImageView, override val native
       if (loader != null) needsUpdate = true
     }
 
+  override var androidEnableHardwareBitmap: Boolean? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      // The loader decodes again, into the other kind of memory.
+      if (loader != null && decodeSize != ImageDecodeSize.ORIGINAL) needsUpdate = true
+    }
+
   override var recyclingKey: String? = null
     set(value) {
       if (field == value) return

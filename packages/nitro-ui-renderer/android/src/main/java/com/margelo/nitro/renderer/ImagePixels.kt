@@ -43,8 +43,9 @@ internal object ImagePixels {
 
   /**
    * Copies the pixels of an image that is only drawn into a graphics buffer, which the GPU samples directly. Heap
-   * pixels are otherwise held next to the texture the renderer uploads from them. Returns null when the image stays
-   * on the heap: before Android 10, for small images, and when no buffer can be allocated.
+   * pixels are otherwise held next to the texture the renderer uploads from them. Image views ask for this with
+   * `androidEnableHardwareBitmap`. Returns null when the image stays on the heap: before Android 10, for small
+   * images, and when no buffer can be allocated.
    */
   fun inGraphicsBuffer(bitmap: Bitmap): Bitmap? {
     if (!fitsGraphicsBuffer(bitmap.width.toLong(), bitmap.height.toLong())) return null
@@ -55,7 +56,7 @@ internal object ImagePixels {
     return buffer.use { Bitmap.wrapHardwareBuffer(it, bitmap.colorSpace) }
   }
 
-  /** Whether an image of this size moves into a graphics buffer when it is only drawn. */
+  /** Whether an image of this size can move into a graphics buffer. */
   fun fitsGraphicsBuffer(width: Long, height: Long): Boolean {
     // Bitmap.wrapHardwareBuffer needs Android 10.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false

@@ -11,6 +11,18 @@ Multiply the image's layout width and height by the screen's display scale to ge
 
 Set the size in the image request. The view's layout and `resizeMode` control how it draws the downloaded image. Requesting the original for a thumbnail wastes bandwidth and increases decoded image memory.
 
+## Hold displayed photos once on Android
+
+Android keeps a displayed image twice by default: its decoded pixels on the heap and the texture uploaded from them. On a screen that shows many photos, such as a gallery or a chat with attachments, set `androidEnableHardwareBitmap` on the `Image` views. Each decode then lives in graphics memory only, which about halves the memory of a displayed photo.
+
+```tsx
+<Image image={photo} recyclingKey={photo.url} androidEnableHardwareBitmap layout={{ width: 160, height: 200 }} />
+```
+
+The prop is off by default because it trades memory against CPU time, and the result depends on the device. Mounting 36 photos took 11% less time on a Galaxy S25 Ultra and about 4% more on a Pixel 8 and a Pixel 10 Pro. Process CPU time moved between 13% less and 9% more. Process memory dropped by 58 to 75 MiB on all three. Measure both settings in a Release build on the devices you target. Compare how long the photos take to appear, and the Native Heap and Graphics rows of `adb shell dumpsys meminfo <package>` with the photos on screen. Keep the prop where the saved memory matters more than the mount time.
+
+Leave it off for views that native code renders into a `Bitmap` through a software canvas, for example a snapshot library that calls `View.draw`. Drawing a hardware bitmap there throws. The prop affects view-sized decodes of at least 128 × 128 px from an `ImageLoader` on Android 10 and later. `decodeSize="original"`, the `center` resize mode and already loaded `Image` objects keep their pixels on the heap. iOS ignores it.
+
 ## Keep list rows cheap to bind and draw
 
 On iOS, binding a recycled cell calls its React row renderer synchronously on the main thread. A fast fling can expose several new items in one frame. At 120 Hz the entire frame has about 8.3 ms for binding, layout, and display work. Reuse date and number formatters, prepare expensive derived values when their inputs change, and build menus when the user opens them. A memoized row still has to render when the cell receives a different item.

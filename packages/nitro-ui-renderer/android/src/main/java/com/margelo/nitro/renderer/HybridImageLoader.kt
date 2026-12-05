@@ -125,7 +125,8 @@ private constructor(
         if (clearOnMiss) forView.setLoadedImage(null)
         return
       }
-      ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN)
+      val hardware = forView.androidEnableHardwareBitmap == true
+      ImageDecodeTarget(view.width, view.height, forView.resizeMode == ResizeMode.CONTAIN, hardware)
     } else null
     if (RuntimeResources.isActive && allowCaching && cachedTarget == size) {
       val image = cached

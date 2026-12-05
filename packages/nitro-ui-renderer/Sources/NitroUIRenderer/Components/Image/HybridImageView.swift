@@ -66,6 +66,9 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     }
   }
 
+  /// Android only. A displayed image is already held once on iOS.
+  var androidEnableHardwareBitmap: Bool?
+
   var resizeMode: ResizeMode? {
     didSet {
       let mode = resizeMode ?? .cover

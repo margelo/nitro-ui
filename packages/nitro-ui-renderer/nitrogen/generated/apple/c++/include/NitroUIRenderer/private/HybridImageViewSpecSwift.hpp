@@ -62,6 +62,8 @@ namespace margelo::nitro::renderer {
     void setResizeMode(const swift::Optional<::NitroUIRenderer::ResizeMode>& resizeMode);
     swift::Optional<::NitroUIRenderer::ImageDecodeSize> getDecodeSize();
     void setDecodeSize(const swift::Optional<::NitroUIRenderer::ImageDecodeSize>& decodeSize);
+    swift::Optional<bool> getAndroidEnableHardwareBitmap();
+    void setAndroidEnableHardwareBitmap(const swift::Optional<bool>& androidEnableHardwareBitmap);
     swift::Optional<swift::String> getRecyclingKey();
     void setRecyclingKey(const swift::Optional<swift::String>& recyclingKey);
     // Methods

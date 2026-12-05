@@ -183,7 +183,8 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 }
 
 const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind'] as const
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll', 'images'] as const
+const photoActions = ['images', 'hardware-images'] as const
+const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll', ...photoActions] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -207,6 +208,7 @@ function suiteMetrics() {
     if (name === 'text-input') key = 'textInput'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
+    else if (name === 'hardware-images') key = 'hardwareImages'
     else key = name
     const window = sample.window
     if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)
@@ -287,11 +289,19 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'scroll', 'images']) }).parse(json)
+          const request = base.extend({ action: z.enum(['text-input', 'scroll', ...photoActions]) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)
           scenarios[request.action] = { window: window, frames: record.frames, readings: record.readings }
+          break
+        }
+        case '/verify-photos': {
+          const request = base.extend({ action: z.enum(photoActions), hardwareBitmaps: z.number().int().nonnegative() }).parse(json)
+          const shown = scenarios[request.action]?.readings?.hardwareBitmaps
+          if (shown !== request.hardwareBitmaps) {
+            throw new Error(`Expected ${request.hardwareBitmaps} photos in graphics memory for ${request.action}, the image views show ${shown}`)
+          }
           break
         }
         case '/complete': {

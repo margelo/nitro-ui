@@ -28,7 +28,12 @@ DIAGNOSTICS += ["scrollCycles", "scrollInstructions", "androidViewLayoutElapsedM
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
 DIAGNOSTICS += [case + suffix for case in ("textInput", "scroll", "images") for suffix in FRAME_SUFFIXES]
 # Memory after the first workload, then with every decoded photo of the image scenario still loaded.
-DIAGNOSTICS += ["processPssBytes", "imagesPssBytes", "imagesNativeHeapBytes", "imagesGraphicsBytes", "imagesHardwareBitmaps"]
+PHOTO_MEMORY = ("PssBytes", "NativeHeapBytes", "GraphicsBytes", "HardwareBitmaps")
+DIAGNOSTICS += ["processPssBytes", *("images" + suffix for suffix in PHOTO_MEMORY)]
+# The same photos with `androidEnableHardwareBitmap`. This trades memory against a CPU cost that depends on the
+# device, so the readings describe the trade and do not decide the comparison.
+DIAGNOSTICS += ["hardwareImages" + suffix for suffix in ("ElapsedMs", "ProcessCpuMs", "ThreadCpuMs", "Cycles", "Instructions")]
+DIAGNOSTICS += ["hardwareImages" + suffix for suffix in (*FRAME_SUFFIXES, *PHOTO_MEMORY)]
 
 
 def scroll_coverage(pairs):
