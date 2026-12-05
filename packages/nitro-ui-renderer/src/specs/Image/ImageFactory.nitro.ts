@@ -55,6 +55,7 @@ export declare class ImageFactory extends HybridObject {
 
   /**
    * Synchronously loads an {@linkcode Image} from the given {@linkcode filePath}.
+   * A file name that ends in `@2x` or `@3x` before its extension loads at that scale.
    * @param filePath The filesystem path of the {@linkcode Image}, including its file extension. This is not a URL, so don't pass a `file://` prefix.
    * @throws If the {@linkcode filePath} is invalid.
    * @throws If the data at the given {@linkcode filePath} cannot be parsed as an {@linkcode Image}.
@@ -62,6 +63,7 @@ export declare class ImageFactory extends HybridObject {
   static loadFromFile(filePath: string): Image
   /**
    * Asynchronously loads an {@linkcode Image} from the given {@linkcode filePath}.
+   * A file name that ends in `@2x` or `@3x` before its extension loads at that scale.
    * @param filePath The filesystem path of the {@linkcode Image}, including its file extension. This is not a URL, so don't pass a `file://` prefix.
    * @throws If the {@linkcode filePath} is invalid.
    * @throws If the data at the given {@linkcode filePath} cannot be parsed as an {@linkcode Image}.

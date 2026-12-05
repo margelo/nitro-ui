@@ -47,6 +47,8 @@ local_ref<AndroidRuntime::jhybriddata> AndroidRuntime::initHybrid(alias_ref<jhyb
 std::string AndroidRuntime::evaluateFileNative(const std::string& path, const std::string& sourceURL) {
   auto source = std::make_shared<MappedFileBuffer>(path);
   return _dispatcher->withJSEntry(*_runtime, [&] {
+    // Lets the bundle find files next to itself, such as images the app build didn't package.
+    _runtime->global().setProperty(*_runtime, "__nitroUIBundlePath", jsi::String::createFromUtf8(*_runtime, path));
     auto result = _runtime->evaluateJavaScript(source, sourceURL);
     return result.toString(*_runtime).utf8(*_runtime);
   });

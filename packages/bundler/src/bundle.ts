@@ -16,6 +16,11 @@ export interface BundleOptions {
   assetCatalog?: string
   /** Generated Android inputs for native resource packaging. Replaced on each build. */
   androidAssetsDirectory?: string
+  /**
+   * Output directory for the images a downloaded bundle loads from `assets` next to itself
+   * when the app build didn't package them. Replaced on each build.
+   */
+  bundleAssetsDirectory?: string
   /** Keeps only this platform's values from `Platform.select` calls. */
   platform?: BundlePlatform
   /** Runs the React Compiler on the app's own code. Defaults to true. */
