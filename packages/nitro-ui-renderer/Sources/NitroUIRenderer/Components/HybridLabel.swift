@@ -110,11 +110,16 @@ final class HybridLabel: HybridLabelSpec {
       paragraph.minimumLineHeight = lineHeight
       paragraph.maximumLineHeight = lineHeight
     }
-    let attributes: [NSAttributedString.Key: Any] = [
+    var attributes: [NSAttributedString.Key: Any] = [
       .font: resolvedFont,
       .foregroundColor: textColor,
       .paragraphStyle: paragraph,
     ]
+    if let lineHeight {
+      // UIKit adds the extra line height above the glyphs. Raise them by half of it so each line
+      // centers its text, like Android.
+      attributes[.baselineOffset] = (lineHeight - resolvedFont.lineHeight) / 2
+    }
     let content = text ?? ""
     let attributedText = NSAttributedString(string: content, attributes: attributes)
     view.font = resolvedFont
