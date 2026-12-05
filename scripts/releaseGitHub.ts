@@ -18,6 +18,8 @@ function git(...args: string[]): string {
   return output.trimEnd()
 }
 
+type Area = { lines: string[], subareas: Map<string, string[]> }
+
 function areaTitle(scope: string | undefined): string {
   if (scope === undefined) return 'General'
   if (scope === 'ios') return 'iOS'
@@ -32,7 +34,7 @@ export async function releaseNotes(version: string) {
   const commit = git('rev-parse', 'HEAD')
   const previous = git('describe', '--tags', '--first-parent', '--abbrev=0', '--match', 'v[0-9]*.[0-9]*.[0-9]*', '--exclude', tag, commit)
   const history = git('log', '--no-merges', '--format=%H%x00%s%x00%b%x1e', `${previous}..${commit}`)
-  const grouped = new Map<Section, Map<string, string[]>>()
+  const grouped = new Map<Section, Map<string, Area>>()
   for (const record of history.split('\x1e')) {
     const fields = record.trim()
     const [sha, subject, body] = fields.split('\0')
@@ -48,16 +50,26 @@ export async function releaseNotes(version: string) {
     const summary = description.replace(/ \(#\d+\)$/, '')
     const shortSha = sha.slice(0, 7)
     const link = pr === null ? `[${shortSha}](${url}/commit/${sha})` : `[#${pr[1]}](${url}/pull/${pr[1]})`
-    let line = `  - ${summary} (${link})`
+    // A scope like `renderer/list` lists the commit under a List subarea of Renderer.
+    const [areaScope, subareaScope] = scope?.split('/', 2) ?? []
+    const indent = subareaScope === undefined ? '  ' : '    '
+    let line = `${indent}- ${summary} (${link})`
     if (detail) {
       const paragraph = detail.replace(/\s+/g, ' ')
-      line += `\n    ${paragraph}`
+      line += `\n${indent}  ${paragraph}`
     }
-    const areas = grouped.get(section) ?? new Map<string, string[]>()
-    const area = areaTitle(scope)
-    const lines = areas.get(area) ?? []
-    lines.push(line)
-    areas.set(area, lines)
+    const areas = grouped.get(section) ?? new Map<string, Area>()
+    const title = areaTitle(areaScope)
+    const area = areas.get(title) ?? { lines: [], subareas: new Map<string, string[]>() }
+    if (subareaScope === undefined) {
+      area.lines.push(line)
+    } else {
+      const subarea = areaTitle(subareaScope)
+      const lines = area.subareas.get(subarea) ?? []
+      lines.push(line)
+      area.subareas.set(subarea, lines)
+    }
+    areas.set(title, area)
     grouped.set(section, areas)
   }
   const parts = []
@@ -73,8 +85,12 @@ export async function releaseNotes(version: string) {
     if (areas === undefined) continue
     parts.push(`## ${section}`)
     const sortedAreas = [...areas].sort(([left], [right]) => left.localeCompare(right))
-    for (const [area, lines] of sortedAreas) {
-      parts.push(`- **${area}**`, ...lines)
+    for (const [title, area] of sortedAreas) {
+      parts.push(`- **${title}**`, ...area.lines)
+      const sortedSubareas = [...area.subareas].sort(([left], [right]) => left.localeCompare(right))
+      for (const [subarea, lines] of sortedSubareas) {
+        parts.push(`  - **${subarea}**`, ...lines)
+      }
     }
   }
   if (parts.length > 0) parts.push('')

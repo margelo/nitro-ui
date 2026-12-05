@@ -20,7 +20,7 @@ Use the relevant skill:
 
 ## Pull request titles
 
-Keep the existing Conventional Commits prefix, such as `fix(renderer):`. For bug fixes, name the observable symptom. Include the platform or trigger if it helps readers recognize the bug. Use the PR description to explain how the fix works. For other PRs, name the outcome for users or contributors.
+Keep the existing Conventional Commits prefix, such as `fix(renderer):`. When a change belongs to one component of an area, add it as a subscope, such as `feat(renderer/list):` or `perf(renderer/image):`. Release notes group commits by area, then by subscope. Use the plain area scope for changes across the area. For bug fixes, name the observable symptom. Include the platform or trigger if it helps readers recognize the bug. Use the PR description to explain how the fix works. For other PRs, name the outcome for users or contributors.
 
 - Original title `fix(renderer): keep a covered Android screen's safe area insets across a resize`
 - Symptom-first title `fix(renderer): prevent blank Android screens on back navigation after a window resize`
