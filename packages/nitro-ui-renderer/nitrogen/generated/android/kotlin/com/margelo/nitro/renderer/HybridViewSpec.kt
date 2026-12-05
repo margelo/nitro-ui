@@ -113,6 +113,12 @@ abstract class HybridViewSpec: HybridObject() {
   @set:Keep
   abstract var ariaLabel: String?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var accessibilityHint: String?
+
   // Methods
   @DoNotStrip
   @Keep

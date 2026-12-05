@@ -246,6 +246,15 @@ open class HybridViewSpec_cxx {
     __implementation.ariaLabel = ariaLabel
   }
 
+  public final func getAccessibilityHint() -> String? {
+    let value = __implementation.accessibilityHint
+    return value
+  }
+
+  public final func setAccessibilityHint(accessibilityHint: String?) -> Void {
+    __implementation.accessibilityHint = accessibilityHint
+  }
+
   // Methods
 
   public final func setBackgroundColor(color: Double?) -> bridge.Result_void {

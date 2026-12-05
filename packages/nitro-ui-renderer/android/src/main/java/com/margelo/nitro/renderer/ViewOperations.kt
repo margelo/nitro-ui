@@ -20,6 +20,7 @@ interface ViewOperations {
   var isUserInteractionEnabled: Boolean
   var accessible: Boolean
   var ariaLabel: String?
+  var accessibilityHint: String?
 
   fun setBackgroundColor(color: Double?)
 

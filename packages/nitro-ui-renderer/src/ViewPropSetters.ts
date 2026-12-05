@@ -43,4 +43,7 @@ export const viewPropsSetters: {
   'aria-label': (view, value) => {
     view.ariaLabel = value
   },
+  accessibilityHint: (view, value) => {
+    view.accessibilityHint = value
+  },
 };

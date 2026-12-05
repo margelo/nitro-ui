@@ -279,6 +279,11 @@ public extension View {
     get { view.accessibilityLabel }
     set { view.accessibilityLabel = newValue }
   }
+
+  var accessibilityHint: String? {
+    get { view.accessibilityHint }
+    set { view.accessibilityHint = newValue }
+  }
 }
 
 public extension View where Self: HybridViewSpec {

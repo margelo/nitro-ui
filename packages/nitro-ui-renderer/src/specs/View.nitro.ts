@@ -134,6 +134,11 @@ export declare class View extends HybridObject {
    * Pass `undefined` to fall back to the content.
    */
   ariaLabel?: string
+  /**
+   * Describes what happens when the user acts on this view, read after the label.
+   * Maps to `accessibilityHint` on iOS and the node's hint text on Android.
+   */
+  accessibilityHint?: string
 
   animate(duration: number, curve: AnimationCurve, animations: () => void): Animator
   /**

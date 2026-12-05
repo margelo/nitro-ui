@@ -184,6 +184,7 @@ export function ListScreen() {
                 layout={{ padding: 12, marginRight: 12 }}
                 style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 6 }}
                 gestureRecognizers={toggleRowColor}
+                accessibilityHint="Switches the background color of the rows"
               >
                 Change row color
               </Text>

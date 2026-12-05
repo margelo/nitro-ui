@@ -52,6 +52,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("isUserInteractionEnabled", &JHybridViewSpec::getIsUserInteractionEnabled, &JHybridViewSpec::setIsUserInteractionEnabled);
       clazz.registerHybridProperty("accessible", &JHybridViewSpec::getAccessible, &JHybridViewSpec::setAccessible);
       clazz.registerHybridProperty("ariaLabel", &JHybridViewSpec::getAriaLabel, &JHybridViewSpec::setAriaLabel);
+      clazz.registerHybridProperty("accessibilityHint", &JHybridViewSpec::getAccessibilityHint, &JHybridViewSpec::setAccessibilityHint);
       clazz.registerHybridMethod("setBackgroundColor", &JHybridViewSpec::setBackgroundColor);
       clazz.registerHybridMethod("setHidden", &JHybridViewSpec::setHidden);
       clazz.registerHybridMethod("setBorderColor", &JHybridViewSpec::setBorderColor);
@@ -224,6 +225,15 @@ namespace margelo::nitro::renderer {
   void JHybridViewSpec::setAriaLabel(const jni::local_ref<JOptional<jni::JString>>& ariaLabel) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* ariaLabel */)>("setAriaLabel");
     __method(_javaPart, ariaLabel);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridViewSpec::getAccessibilityHint() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JString>>()>("getAccessibilityHint");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridViewSpec::setAccessibilityHint(const jni::local_ref<JOptional<jni::JString>>& accessibilityHint) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* accessibilityHint */)>("setAccessibilityHint");
+    __method(_javaPart, accessibilityHint);
   }
 
   // Methods
