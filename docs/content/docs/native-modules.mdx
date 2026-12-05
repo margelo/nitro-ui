@@ -3,7 +3,7 @@ title: Native modules
 description: Scaffold a local Nitro module and call its Swift and Kotlin implementations from React.
 ---
 
-Nitro lets JavaScript call Swift, Kotlin, or C++ through a typed native object, called a **HybridObject**. For example, an app can call `greeter.getMessage()` and receive a string directly from Swift on iOS or Kotlin on Android. [Nitro Modules](https://nitro.margelo.com/)
+Nitro lets JavaScript call Swift, Kotlin, or C++ through a typed native object, called a **HybridObject**. For example, an app can read `greeter.message` and receive a string directly from Swift on iOS or Kotlin on Android. [Nitro Modules](https://nitro.margelo.com/)
 
 ## How Nitro v1 fits into NitroUI
 
@@ -19,7 +19,7 @@ bun run nitro-ui module Greeter
 
 ## Follow the call into native code
 
-Open `Modules/Greeter/src/Greeter.nitro.ts`. The spec defines what app code can construct and call. The decorators identify the implementation class on each platform.
+Open `Modules/Greeter/src/Greeter.nitro.ts`. The spec defines what app code can construct, read and call. The decorators identify the implementation class on each platform.
 
 ```ts title="Modules/Greeter/src/Greeter.nitro.ts"
 import { Android, iOS, type HybridObject } from 'nitro-core'
@@ -30,7 +30,7 @@ export * from '#nitro/Greeter'
 @Android({ language: 'kotlin', implementation: { className: 'HybridGreeter' } })
 export declare class Greeter extends HybridObject {
   public constructor()
-  getMessage(): string
+  readonly message: string
 }
 ```
 
@@ -42,9 +42,7 @@ Implement the generated `HybridGreeterSpec` in the module’s Swift source. Its 
 internal import NitroModules
 
 final class HybridGreeter: HybridGreeterSpec {
-  func getMessage() throws -> String {
-    return "Hello from Greeter"
-  }
+  let message = "Hello from Greeter"
 }
 ```
 
@@ -58,7 +56,7 @@ Implement `HybridGreeterSpec` in Kotlin. Its companion supplies the constructor 
 package com.margelo.nitro.app.greeter
 
 class HybridGreeter : HybridGreeterSpec() {
-  override fun getMessage(): String = "Hello from Greeter"
+  override val message = "Hello from Greeter"
 
   companion object : HybridGreeterSpec.Companion {
     override fun constructor() = HybridGreeter()
@@ -68,7 +66,7 @@ class HybridGreeter : HybridGreeterSpec() {
 
 ## Display the result
 
-Replace `src/App.tsx` with this screen, then rebuild and run the app. Constructing `Greeter` creates the native object for the current platform, and `getMessage()` calls its implementation.
+Replace `src/App.tsx` with this screen, then rebuild and run the app. Constructing `Greeter` creates the native object for the current platform, and reading `message` calls its implementation.
 
 ```tsx title="src/App.tsx"
 import { Greeter } from 'app-greeter'
@@ -77,7 +75,7 @@ import { Text, View } from 'nitro-ui-renderer'
 const greeter = new Greeter()
 
 export function App() {
-  const message = greeter.getMessage()
+  const message = greeter.message
   return (
     <View layout={{ flex: 1, justifyContent: 'center', paddingHorizontal: 24 }}>
       <Text>{message}</Text>
