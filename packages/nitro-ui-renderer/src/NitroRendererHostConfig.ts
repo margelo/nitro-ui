@@ -40,6 +40,7 @@ export function createNitroRenderer(rootView: View) {
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
+  const layoutListeners = new Set<() => void>();
 
   const HostConfig: NitroUIReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -180,10 +181,7 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit() {
-      performLayout();
-      for (const container of portalRoots) {
-        performPortalLayout(container);
-      }
+      performLayouts();
     },
     commitUpdate(instance, type, prevProps, nextProps) {
       updatePropsOnView(instance, type, nextProps, prevProps);
@@ -292,10 +290,7 @@ export function createNitroRenderer(rootView: View) {
     isLayoutPending = true;
     queueMicrotask(() => {
       if (isLayoutPending) {
-        performLayout();
-        for (const container of portalRoots) {
-          performPortalLayout(container);
-        }
+        performLayouts();
       }
     });
   }
@@ -312,6 +307,14 @@ export function createNitroRenderer(rootView: View) {
     const { width, height } = rootView.getFrame();
     nitroLayout.NLSolve(node, width, height);
     nitroLayout.NLApplyLayout(node);
+  }
+
+  function performLayouts() {
+    performLayout();
+    for (const container of portalRoots) {
+      performPortalLayout(container);
+    }
+    for (const listener of layoutListeners) listener();
   }
 
   const reconciler = createReconciler(HostConfig);
@@ -334,8 +337,14 @@ export function createNitroRenderer(rootView: View) {
     queueMicrotask(() => {
       if (portalRoots.has(container)) {
         performPortalLayout(container);
+        for (const listener of layoutListeners) listener();
       }
     });
+  }
+
+  function addLayoutListener(listener: () => void): () => void {
+    layoutListeners.add(listener);
+    return () => { layoutListeners.delete(listener); };
   }
 
   return {
@@ -344,6 +353,8 @@ export function createNitroRenderer(rootView: View) {
     createPortal: createPortal,
     flushSync: flushSync,
     requestPortalLayout: requestPortalLayout,
+    addLayoutListener: addLayoutListener,
+    flushLayout: performLayouts,
   };
 }
 

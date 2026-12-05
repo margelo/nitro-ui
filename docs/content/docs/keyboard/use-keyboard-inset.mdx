@@ -3,7 +3,9 @@ title: useKeyboardInset
 description: Keep bottom-aligned content above the software keyboard.
 ---
 
-To detect how much of a NitroUI screen's safe area the visible keyboard frame covers, use the `useKeyboardInset` hook. It returns the overlap in points for a docked software keyboard. The value comes from the nearest view controller and updates as the keyboard moves on iOS and Android. It is `0` when the screen's safe area is clear of the docked keyboard.
+To detect how much of a NitroUI screen's safe area the visible keyboard frame covers, use the `useKeyboardInset` hook. It returns the overlap in points for a docked software keyboard. The value comes from the nearest view controller. It is `0` when the screen's safe area is clear of the docked keyboard.
+
+The value updates on every frame while the keyboard moves, so what you derive from it stays in step with the keyboard. On iOS the hook predicts where the keyboard will be when the frame is shown. Each update renders the component on the main thread. When that thread is busy, the layout waits while the keyboard keeps moving. To move a view without rendering on every frame, use [`useKeyboardLayout`](/docs/keyboard/use-keyboard-layout).
 
 ## Keep a text field above the keyboard
 
