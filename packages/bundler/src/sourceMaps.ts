@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { SourceMap, type SourceMapPayload } from 'node:module'
-import { relative, resolve } from 'node:path'
+import { relative, resolve, sep } from 'node:path'
 import { stripVTControlCharacters } from 'node:util'
 import type { BundleError } from 'rolldown'
 import { highlightExcerpt } from './excerpt'
@@ -113,7 +113,8 @@ export class SourceMaps {
       if (Number(line) < 1 || Number(column) < 1) return frame
       const original = this.original(url, Number(line), Number(column))
       if (original == null) return frame
-      const file = relative(this.root, original.file)
+      // Forward slashes on every host, so Windows frames read the same and match the checks below.
+      const file = relative(this.root, original.file).split(sep).join('/')
       const editorFile = `${original.file}:${original.line}:${original.column}`
       const editorLocation = createHash('sha256').update(editorFile).digest('hex')
       this.editorLocations.delete(editorLocation)
