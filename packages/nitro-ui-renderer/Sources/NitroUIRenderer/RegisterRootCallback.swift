@@ -23,6 +23,7 @@ public struct RegisterRootCallback {
     guard let onSceneCreated = Self.onSceneCreated else {
       throw RuntimeError("No `onSceneCreated` listener was installed - was `registerRoot(..)` called?")
     }
+    ColorGlyphPreparation.register(scene)
     let hybridWindowScene = HybridWindowScene(scene: scene)
     let hybridWindow = try onSceneCreated.callSync(hybridWindowScene)
     return hybridWindow.window

@@ -122,6 +122,7 @@ final class HybridLabel: HybridLabelSpec {
     view.numberOfLines = lines
     view.lineBreakMode = paragraph.lineBreakMode
     view.attributedText = attributedText
+    ColorGlyphPreparation.prepare(content, font: resolvedFont, scale: view.traitCollection.displayScale)
     NLMarkDirty(layoutNode.ref)
     needsTextUpdate = false
   }
