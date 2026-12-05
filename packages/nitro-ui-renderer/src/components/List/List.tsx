@@ -3,6 +3,7 @@ import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { RefreshControl } from '../RefreshControl'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
+import type { ContentInsetAdjustmentBehavior } from '../../specs/ScrollView.nitro'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { SharedViewProps } from '../View'
@@ -63,6 +64,11 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
   showsVerticalScrollIndicator?: boolean
   /** Shows the horizontal scroll indicator. Defaults to true; removing the prop restores it. */
   showsHorizontalScrollIndicator?: boolean
+  /**
+   * How iOS adds safe-area insets to the scrollable area. Defaults to `never`, so `contentPadding` sets all of the space.
+   * Use `automatic` to start below a translucent navigation bar, like a ScrollView. Android ignores it.
+   */
+  contentInsetAdjustmentBehavior?: ContentInsetAdjustmentBehavior
 }
 
 function renderItem<Types, Type extends keyof Types & string>(

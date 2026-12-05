@@ -1,5 +1,6 @@
 import { Android, iOS } from 'nitro-core'
 import type { EdgeInsets } from './EdgeInsets'
+import type { ContentInsetAdjustmentBehavior } from './ScrollView.nitro'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ListView'
@@ -45,6 +46,9 @@ export declare class ListView extends View {
 
   /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
   showsHorizontalScrollIndicator: boolean
+
+  /** How iOS adds safe-area insets to the scrollable area. Defaults to `never`. Android ignores it. */
+  contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior
 
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(

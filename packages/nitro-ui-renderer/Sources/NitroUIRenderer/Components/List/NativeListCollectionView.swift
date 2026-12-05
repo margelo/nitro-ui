@@ -20,6 +20,13 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private weak var bindingCell: NativeListCell?
   private var hasScheduledLayoutInvalidation = false
   private(set) var crossAxisSize: CGFloat = 0
+  private var crossAxisInset: CGFloat = 0
+  var onCrossAxisInsetChange: (() -> Void)?
+
+  // UIRefreshControl also changes adjustedContentInset, so read it only when the app opted in.
+  private var safeAreaInset: UIEdgeInsets {
+    return contentInsetAdjustmentBehavior == .never ? .zero : adjustedContentInset
+  }
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -47,6 +54,18 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     flowLayout.scrollDirection = horizontal ? .horizontal : .vertical
   }
 
+  override func adjustedContentInsetDidChange() {
+    super.adjustedContentInsetDidChange()
+    guard contentInsetAdjustmentBehavior != .never else { return }
+    let inset = safeAreaInset
+    let next = isHorizontal ? inset.top + inset.bottom : inset.left + inset.right
+    if next != crossAxisInset {
+      onCrossAxisInsetChange?()
+    } else {
+      setNeedsLayout()
+    }
+  }
+
   func setAnchorItemId(_ id: String?, alignment: CGFloat) {
     anchorAlignment = alignment
     anchorId = id
@@ -71,26 +90,30 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
           let indexPath = diffableDataSource.indexPath(for: anchorId),
           let attributes = flowLayout.layoutAttributesForItem(at: indexPath) else { return }
     let insets = flowLayout.sectionInset
+    // Safe-area insets, such as a translucent navigation bar, move the scrollable range.
+    let adjusted = safeAreaInset
+    let minimum: CGFloat
     let extent: CGFloat
     let desired: CGFloat
     if isHorizontal {
-      extent = contentSize.width - bounds.width
-      let viewport = bounds.width - insets.left - insets.right
+      minimum = -adjusted.left
+      extent = contentSize.width - bounds.width + adjusted.right
+      let viewport = bounds.width - adjusted.left - adjusted.right - insets.left - insets.right
       let shift = (viewport - attributes.frame.width) * anchorAlignment
       if effectiveUserInterfaceLayoutDirection == .rightToLeft {
-        desired = attributes.frame.maxX + insets.right - bounds.width + shift
+        desired = attributes.frame.maxX + insets.right + adjusted.right - bounds.width + shift
       } else {
-        desired = attributes.frame.minX - insets.left - shift
+        desired = attributes.frame.minX - insets.left - adjusted.left - shift
       }
     } else {
-      extent = contentSize.height - bounds.height
-      let viewport = bounds.height - insets.top - insets.bottom
+      minimum = -adjusted.top
+      extent = contentSize.height - bounds.height + adjusted.bottom
+      let viewport = bounds.height - adjusted.top - adjusted.bottom - insets.top - insets.bottom
       let shift = (viewport - attributes.frame.height) * anchorAlignment
-      desired = attributes.frame.minY - insets.top - shift
+      desired = attributes.frame.minY - insets.top - adjusted.top - shift
     }
-    let maximum = max(0, extent)
-    let nonnegative = max(0, desired)
-    let offset = min(maximum, nonnegative)
+    let maximum = max(minimum, extent)
+    let offset = min(maximum, max(minimum, desired))
     let previous = isHorizontal ? contentOffset.x : contentOffset.y
     let difference = abs(offset - previous)
     guard difference >= 1 / traitCollection.displayScale else { return }
@@ -111,9 +134,12 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   }
 
   func updateFrame(_ frame: CGRect, estimatedItemSize: Double, contentPadding: UIEdgeInsets) -> Bool {
+    // UIKit updates the inset after this frame is laid out; adjustedContentInsetDidChange applies it again.
+    let inset = safeAreaInset
+    crossAxisInset = isHorizontal ? inset.top + inset.bottom : inset.left + inset.right
     let availableSize = isHorizontal
-      ? frame.height - contentPadding.top - contentPadding.bottom
-      : frame.width - contentPadding.left - contentPadding.right
+      ? frame.height - contentPadding.top - contentPadding.bottom - crossAxisInset
+      : frame.width - contentPadding.left - contentPadding.right - crossAxisInset
     let nextCrossAxisSize = max(0, availableSize)
     let crossAxisChanged = crossAxisSize != nextCrossAxisSize
     crossAxisSize = nextCrossAxisSize

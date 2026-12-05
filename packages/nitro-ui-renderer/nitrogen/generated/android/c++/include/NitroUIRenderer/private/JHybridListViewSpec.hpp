@@ -14,6 +14,7 @@
 #include <NitroUIRenderer/private/JHybridListViewSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <NitroUIRenderer/private/JCallback_void.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
@@ -83,6 +84,8 @@ namespace margelo::nitro::renderer {
     void setShowsVerticalScrollIndicator(jboolean showsVerticalScrollIndicator);
     jboolean getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator);
+    jni::local_ref<JContentInsetAdjustmentBehavior> getContentInsetAdjustmentBehavior();
+    void setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior);
 
   public:
     // Methods

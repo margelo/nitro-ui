@@ -34,6 +34,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setShowsHorizontalScrollIndicator(showsHorizontalScrollIndicator);
   }
 
+  ::NitroUIRenderer::ContentInsetAdjustmentBehavior HybridListViewSpecSwift::getContentInsetAdjustmentBehavior() {
+    return _swiftPart.getContentInsetAdjustmentBehavior();
+  }
+
+  void HybridListViewSpecSwift::setContentInsetAdjustmentBehavior(::NitroUIRenderer::ContentInsetAdjustmentBehavior contentInsetAdjustmentBehavior) {
+    return _swiftPart.setContentInsetAdjustmentBehavior(contentInsetAdjustmentBehavior);
+  }
+
   // Methods
 
   void HybridListViewSpecSwift::setHorizontal(bool horizontal) {
@@ -114,6 +122,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridListViewSpecSwift::getShowsVerticalScrollIndicator, &HybridListViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridListViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridListViewSpecSwift::setShowsHorizontalScrollIndicator);
+      clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridListViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridListViewSpecSwift::setContentInsetAdjustmentBehavior);
       clazz.registerHybridMethod("setHorizontal", &HybridListViewSpecSwift::setHorizontal);
       clazz.registerHybridMethod("setRefreshControl", &HybridListViewSpecSwift::setRefreshControl);
       clazz.registerHybridMethod("clearRefreshControl", &HybridListViewSpecSwift::clearRefreshControl);

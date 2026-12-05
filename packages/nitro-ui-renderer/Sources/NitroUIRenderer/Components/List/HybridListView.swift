@@ -30,6 +30,10 @@ final class HybridListView: HybridListViewSpec {
     set { view.collectionView.showsHorizontalScrollIndicator = newValue }
   }
 
+  var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior = .never {
+    didSet { view.collectionView.contentInsetAdjustmentBehavior = contentInsetAdjustmentBehavior.toUIKit() }
+  }
+
   init(queueMicrotask: any Callback<any Callback<(), Void>, Void>) throws {
     self.queueMicrotask = queueMicrotask
     try super.init()

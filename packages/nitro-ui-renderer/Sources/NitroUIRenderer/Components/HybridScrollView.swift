@@ -30,14 +30,7 @@ final class HybridScrollView: HybridScrollViewSpec {
   }
 
   var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior = .automatic {
-    didSet {
-      switch contentInsetAdjustmentBehavior {
-      case .automatic: view.contentInsetAdjustmentBehavior = .automatic
-      case .scrollableaxes: view.contentInsetAdjustmentBehavior = .scrollableAxes
-      case .never: view.contentInsetAdjustmentBehavior = .never
-      case .always: view.contentInsetAdjustmentBehavior = .always
-      }
-    }
+    didSet { view.contentInsetAdjustmentBehavior = contentInsetAdjustmentBehavior.toUIKit() }
   }
 
   // Only Android uses this.

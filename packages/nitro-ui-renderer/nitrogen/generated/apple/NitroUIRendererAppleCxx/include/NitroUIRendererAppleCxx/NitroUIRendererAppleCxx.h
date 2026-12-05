@@ -118,6 +118,8 @@ namespace NitroUIRenderer { class EllipsizeMode; }
 namespace NitroUIRenderer { class IOSTextRenderer; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridListViewSpec_cxx; }
+// Forward declaration of `ContentInsetAdjustmentBehavior` to properly resolve imports.
+namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.
 namespace NitroUIRenderer { class ListItemDescriptor; }
 // Forward declaration of `HybridMaskedViewSpec_cxx` to properly resolve imports.
@@ -128,8 +130,6 @@ namespace NitroUIRenderer { class HybridScreenSpec_cxx; }
 namespace NitroUIRenderer { class Size; }
 // Forward declaration of `HybridScrollViewSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewSpec_cxx; }
-// Forward declaration of `ContentInsetAdjustmentBehavior` to properly resolve imports.
-namespace NitroUIRenderer { class ContentInsetAdjustmentBehavior; }
 // Forward declaration of `HybridScrollViewContentSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridScrollViewContentSpec_cxx; }
 // Forward declaration of `TextRange` to properly resolve imports.

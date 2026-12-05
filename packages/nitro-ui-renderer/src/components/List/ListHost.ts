@@ -1,5 +1,6 @@
 import type { RefreshControl } from '../RefreshControl'
 import type { EdgeInsets } from '../../specs/EdgeInsets'
+import type { ContentInsetAdjustmentBehavior } from '../../specs/ScrollView.nitro'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import { registerView } from '../../ViewRegistry'
@@ -15,6 +16,7 @@ export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
   showsHorizontalScrollIndicator?: boolean
+  contentInsetAdjustmentBehavior?: ContentInsetAdjustmentBehavior
 }
 
 export const ListHost = registerView('ListView', (props) => {
@@ -68,6 +70,9 @@ export const ListHost = registerView('ListView', (props) => {
   },
   showsHorizontalScrollIndicator(list, value) {
     list.showsHorizontalScrollIndicator = value ?? true
+  },
+  contentInsetAdjustmentBehavior(list, value) {
+    list.contentInsetAdjustmentBehavior = value ?? 'never'
   },
   estimatedItemSize(list, value) {
     list.setEstimatedItemSize(value)
