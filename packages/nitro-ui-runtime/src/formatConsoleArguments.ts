@@ -8,6 +8,10 @@ function formatValue(value: unknown): string {
     const ancestors: object[] = []
     return JSON.stringify(value, function (_key, item: unknown) {
       if (typeof item === 'bigint') return `${item}n`
+      // JSON.stringify turns NaN and ±Infinity into null, and drops undefined (null in arrays).
+      if (item === undefined || (typeof item === 'number' && !Number.isFinite(item))) {
+        return String(item)
+      }
       if (typeof item === 'function' || typeof item === 'symbol' || item instanceof Error) {
         return formatValue(item)
       }
@@ -20,7 +24,7 @@ function formatValue(value: unknown): string {
         ancestors.push(item)
       }
       return item
-    }) ?? String(value)
+    })
   } catch {
     // A throwing getter, toJSON(), or Proxy must not break logging.
     return '[Unserializable value]'
