@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
+import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useColorScheme, useKeyboardInset, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const initialMessage = 'First line\nSecond line'
@@ -10,6 +10,8 @@ export function TextInputScreen() {
   const insets = useSafeAreaInsets()
   const keyboardInset = useKeyboardInset()
   const bottomPadding = insets.bottom + keyboardInset
+  const colorScheme = useColorScheme()
+  const inputStyle = { background: colorScheme === 'dark' ? 0x2c2c2eff : 0xf0f0f0ff, cornerRadius: 6 }
   const [name, setName] = useState('HANNO')
   const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
@@ -126,7 +128,7 @@ export function TextInputScreen() {
             }}
             placeholder="Name"
             layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}
-            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+            style={inputStyle}
           />
           <Text>{`Name: ${name}`}</Text>
           <Text layout={{ marginTop: 16 }}>Input wraps its content</Text>
@@ -134,7 +136,7 @@ export function TextInputScreen() {
             <TextInput
               defaultValue="Hello"
               layout={{ flexShrink: 1, padding: 10 }}
-              style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+              style={inputStyle}
             />
           </View>
           <Text layout={{ marginTop: 16 }}>Multiline input</Text>
@@ -150,7 +152,7 @@ export function TextInputScreen() {
               setSelection(change.selectedTextRange)
             }}
             layout={{ height: 100, padding: 10, marginTop: 8, marginBottom: 8 }}
-            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+            style={inputStyle}
           />
           <Text>{`Message: ${message}`}</Text>
           <Text>{selectionText}</Text>
@@ -161,7 +163,7 @@ export function TextInputScreen() {
               return edit.text
             }}
             layout={{ padding: 10, marginTop: 8 }}
-            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+            style={inputStyle}
           />
         </ScrollViewContent>
       </ScrollView>

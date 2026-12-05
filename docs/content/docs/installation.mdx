@@ -11,6 +11,7 @@ Install Bun on an Apple Silicon Mac for iOS or Android, or on x86-64 Linux or Wi
 | --- | --- | --- |
 | iOS | Xcode 27 with an iOS Simulator runtime | iOS 16 or newer |
 | Android | JDK 17, Android SDK 36, NDK 29.0.14206865, CMake 3.22.1, Ninja, Python 3 | Emulator or device running API 26 or newer |
+| Web | None | A current desktop or mobile browser |
 
 For Android, set `ANDROID_HOME` to your SDK directory and add its `platform-tools` directory to `PATH` so the CLI can find `adb`.
 
@@ -47,4 +48,4 @@ To build in Android Studio, open the generated `android/` directory. Both platfo
 
 ## Fast Refresh
 
-Run `bun run start` from the app directory. Press `i` or `a` to build and open the app on iOS or Android. Keep the server running and save `src/App.tsx` to see your edit. Shift+I and Shift+A reopen the last build.
+Run `bun run start` from the app directory. Press `i` or `a` to build and open the app on iOS or Android, or `w` to open it in a [web browser](/docs/web). Keep the server running and save `src/App.tsx` to see your edit. Shift+I and Shift+A reopen the last build.

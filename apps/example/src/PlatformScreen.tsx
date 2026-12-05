@@ -3,8 +3,8 @@ import { View } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 export function PlatformScreen() {
-  const greeting = Platform.select({ ios: 'Hello from iOS', android: 'Hello from Android' })
-  const color = Platform.select({ ios: 0x007affff, android: 0x3ddc84ff })
+  const greeting = Platform.select({ ios: 'Hello from iOS', android: 'Hello from Android', web: 'Hello from the web' })
+  const color = Platform.select({ ios: 0x007affff, android: 0x3ddc84ff, web: 0xff9500ff })
 
   return (
     <View layout={{ flex: 1, justifyContent: 'center', alignItems: 'center', padding: 20 }}>

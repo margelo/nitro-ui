@@ -1,0 +1,65 @@
+---
+title: Web
+description: Run the same app in a browser and build a static site.
+---
+
+NitroUI apps also run in a browser. Each native view becomes a DOM element, and the same layout engine, compiled to WebAssembly, places it. Your components, layout, and navigation work without changes.
+
+## Run in a browser
+
+Start the development server from the app directory and press `w`.
+
+```sh
+bun run start
+```
+
+The browser loads the app from the server and keeps Fast Refresh working. To open it in another browser, go to the address the server prints. Press `Ctrl+M` in the page to open the dev menu.
+
+Your code runs in the browser's JavaScript engine instead of Hermes. Globals such as `fetch`, `WebSocket`, `URL`, timers, and `performance` are the browser's own.
+
+## Build a static site
+
+Pass `--platform web` and an output directory to the bundle command.
+
+```sh
+bun run nitro-ui bundle --platform web --output dist --release
+```
+
+The output contains `index.html`, the host script, the app bundle, the layout engine, and an `assets/` directory. Upload the directory to any static host. Imported images keep their 1x, 2x, and 3x variants, and the browser picks one for the screen density. SVG images stay vectors.
+
+Every file except `index.html` has a content hash in its name, such as `app.1cb929defb52feaf.js`. A new deploy changes the names, so the host can cache those files indefinitely. Serve `index.html` without long caching so visitors get the new names.
+
+## Browser behavior
+
+The browser's Back button works like the Android back button. It closes the top sheet or pops the innermost stack. When the current screen sets `onAndroidBackPress`, that handler runs instead.
+
+Views with a tap gesture, or a long press gesture without a minimum duration, can be focused with `Tab` and activated with `Enter` or `Space`.
+
+## Platform checks
+
+`Platform.OS` is `'web'` in a browser. `Platform.select` uses the `web` key when you provide one and falls back to the `android` value otherwise.
+
+```tsx
+import { Platform } from 'nitro-ui-core'
+
+const shortcut = Platform.select({ ios: '⌘K', android: 'Ctrl+K', web: 'Ctrl+K' })
+```
+
+## Differences from native
+
+The web versions follow the native behavior where the browser allows it. These parts work differently:
+
+- Navigation uses its own header, tab bar, and sheets. Split navigators follow the Android layout and collapse to a single column below 600 by 480 points.
+- Sheets move between detents when you drag their header or grabber. Dragging the content scrolls it instead.
+- Shared element transitions don't animate.
+- Tab bar icons need an image. Setting only an SF Symbol throws, as on Android.
+- Pull to refresh works with touch input only.
+- `isLiquidGlassSupported` is `false`, and glass views draw as plain views.
+- Requests follow browser rules. A server on another origin has to allow the request with CORS headers, and this also applies to images loaded from a URL. Browsers drop headers they control, such as `Cookie` and `User-Agent`, and responses don't expose `Set-Cookie`.
+- Browsers decode images asynchronously. `loadFromEncodedImageData` throws, and `loadFromResources` only returns a resource that has already loaded. Use `loadFromEncodedImageDataAsync` and `loadFromResourcesAsync` instead.
+- There is no file system. Loading or saving image files fails, and form fields can't send a file URI.
+- Storage keeps its values in the browser's local storage.
+
+## Native modules
+
+Modules created with `nitro-ui module` include a `web/index.ts` file with a browser implementation of the module. Write the browser version there, or guard calls to the module with `Platform.OS`. Modules from other packages work in a browser only when the package provides a web version.

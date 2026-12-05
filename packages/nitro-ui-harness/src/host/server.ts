@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
+import { appPlugins, devAssetResponse, inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -150,7 +150,7 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
 /** Bundles the test files for one platform and starts serving them. */
 export async function startHarnessServer(options: HarnessServerOptions): Promise<HarnessServer> {
   const sourceMaps = new SourceMaps(options.root)
-  const assets: DevServerAssets = { images: new Map() }
+  const assets: DevServerAssets = { images: new Map(), vectors: false }
   const code = await bundleTests(options, sourceMaps, assets)
   const pending: HarnessConnection[] = []
   let waiter: ((connection: HarnessConnection) => void) | undefined
@@ -177,11 +177,7 @@ export async function startHarnessServer(options: HarnessServerOptions): Promise
         return request.text().then(async (body) => Response.json(await sourceMaps.symbolicate(body)))
       }
       if (url.pathname.startsWith('/assets/')) {
-        const name = url.pathname.slice('/assets/'.length)
-        const variant = assets.images.get(name)?.variants[0]
-        if (variant === undefined) return new Response(`No image named ${name}`, { status: 404 })
-        const image = assets.images.get(name)
-        return new Response(variant.data, { headers: { 'Content-Type': image?.format === 'png' ? 'image/png' : 'image/jpeg' } })
+        return devAssetResponse(assets, url.pathname.slice('/assets/'.length))
       }
       return new Response('Not found', { status: 404 })
     },

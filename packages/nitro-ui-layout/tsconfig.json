@@ -9,6 +9,7 @@
   },
   "include": [
     "ffi.config.ts",
-    "Generated/api.d.ts"
+    "Generated/api.d.ts",
+    "web/build.ts"
   ]
 }

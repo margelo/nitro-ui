@@ -6,22 +6,37 @@ import type { Plugin } from 'rolldown'
 import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
 import { isImageAsset, readImageAsset } from './readImageAsset'
-import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
+import { writeAndroidAssets, writeAssetCatalog, writeWebAssets } from './writeAssets'
 
 /** Assets the dev server sends to the app instead of packaging them. */
 export interface DevServerAssets {
-  /** Filled with every imported bitmap family, keyed by name, for the dev server's `/assets/<name>`. */
-  images: Map<string, Extract<ImageAsset, { kind: 'bitmap' }>>
+  /** Filled with every imported bitmap family, and for browsers every SVG, keyed by name, for the dev server's `/assets/<name>`. */
+  images: Map<string, ImageAsset>
+  /** Whether SVGs load from the dev server too. Debug native apps load them from the resources their build packages. */
+  vectors: boolean
+}
+
+/** Responds to a dev server's `/assets/<name>` request. */
+export function devAssetResponse(assets: DevServerAssets, name: string): Response {
+  const image = assets.images.get(name)
+  if (image === undefined) return new Response(`No image named ${name}`, { status: 404 })
+  if (image.kind === 'vector') return new Response(image.data, { headers: { 'Content-Type': 'image/svg+xml' } })
+  // The app loads it at scale 1, so the smallest file shows at the right size.
+  const variant = image.variants[0]
+  if (variant === undefined) throw new Error(`Image ${name} has no files.`)
+  const contentType = image.format === 'jpg' ? 'image/jpeg' : `image/${image.format}`
+  return new Response(variant.data, { headers: { 'Content-Type': contentType } })
 }
 
 /** Packages the images and fonts retained in the JavaScript bundle, or sends them from a dev server. */
 export function nativeAssets(
   entry: string,
-  options: { assetCatalog?: string; androidAssetsDirectory?: string; devServer?: DevServerAssets },
+  options: { assetCatalog?: string; androidAssetsDirectory?: string; webAssetsDirectory?: string; devServer?: DevServerAssets },
 ): Plugin {
-  const { assetCatalog, androidAssetsDirectory, devServer } = options
-  if (assetCatalog !== undefined && androidAssetsDirectory !== undefined) {
-    throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
+  const { assetCatalog, androidAssetsDirectory, webAssetsDirectory, devServer } = options
+  const outputs = [assetCatalog, androidAssetsDirectory, webAssetsDirectory].filter((output) => output !== undefined)
+  if (outputs.length > 1) {
+    throw new Error('Select one asset output: --asset-catalog, --android-assets-dir, or a web build.')
   }
   const assets = new Map<string, NativeAsset>()
   const prefix = '\0nitro-asset:'
@@ -61,8 +76,8 @@ export function nativeAssets(
           if (devServer === undefined) return assetNameModule(importedAsset.name)
           return devFontModule(importedAsset.name, importedAsset.data)
         }
-        // Debug apps still load SVGs from the native resources the app build packages.
-        if (devServer !== undefined && importedAsset.kind === 'bitmap') {
+        // Debug native apps still load SVGs from the native resources the app build packages.
+        if (devServer !== undefined && (importedAsset.kind === 'bitmap' || devServer.vectors)) {
           devServer.images.set(importedAsset.name, importedAsset)
           this.addWatchFile(devTemplatePath)
           if (devTemplate === undefined) devTemplate = readFile(devTemplatePath, 'utf8')
@@ -118,6 +133,11 @@ export { default } from ${serializedModuleId};
 
       if (androidAssetsDirectory !== undefined) {
         await writeAndroidAssets(androidAssetsDirectory, includedAssets)
+        return
+      }
+
+      if (webAssetsDirectory !== undefined) {
+        await writeWebAssets(webAssetsDirectory, includedAssets)
         return
       }
 

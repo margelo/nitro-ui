@@ -18,6 +18,7 @@ const manifestSchema = z.object({
   optionalDependencies: z.record(z.string(), z.string()).optional(),
   peerDependencies: z.record(z.string(), z.string()).optional(),
   scripts: z.record(z.string(), z.string()).optional(),
+  exports: z.record(z.string(), z.unknown()).optional(),
   files: z.array(z.string()).optional(),
   publishConfig: z.object({ tag: z.string() }).passthrough(),
 }).passthrough()
@@ -96,6 +97,9 @@ for (const { manifest, readme } of packages) {
   packageDocs.push(entry)
 }
 packageDocs.sort()
+for (const { source, manifest } of packages) {
+  if (manifest.scripts?.['build:web'] !== undefined) await run(['bun', 'run', 'build:web'], source)
+}
 const outputDirectory = join(root, '.release')
 await rm(outputDirectory, { recursive: true, force: true })
 await mkdir(outputDirectory, { recursive: true })
@@ -126,6 +130,10 @@ for (const item of packages) {
       files.splice(0, 1)
       break
   }
+  const exportTargets = Object.values(manifest.exports ?? {})
+  const exportsWeb = exportTargets.some((target) => typeof target === 'string' && target.startsWith('./web/'))
+  const includesWeb = files.some((file) => file === 'web' || file.startsWith('web/'))
+  if (exportsWeb && includesWeb === false) files.push('web')
   const nitroConfig = join(source, 'nitro.json')
   const hasNitroConfig = await Bun.file(nitroConfig).exists()
   if (hasNitroConfig) files.push('nitro.json')

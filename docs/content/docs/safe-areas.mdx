@@ -5,7 +5,7 @@ description: Use the current screen’s insets to keep content clear of system b
 
 NitroUI draws edge-to-edge by default on Android, including versions before Android 15. Use safe-area insets to keep interactive content clear of system bars and display cutouts.
 
-Call `useSafeAreaInsets()` inside an iOS or Android screen. It returns `top`, `right`, `bottom`, and `left` in points and updates when the screen’s safe area changes. This header keeps its background all the way to the top edge while placing its title below the inset.
+Call `useSafeAreaInsets()` inside a screen. It returns `top`, `right`, `bottom`, and `left` in points and updates when the screen’s safe area changes. On the web, the insets come from the browser's `env(safe-area-inset-*)` values. This header keeps its background all the way to the top edge while placing its title below the inset.
 
 ```tsx
 import { Text, View, useSafeAreaInsets } from 'nitro-ui-renderer'

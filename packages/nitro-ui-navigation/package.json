@@ -7,7 +7,8 @@
     "nitro-core": "catalog:",
     "react": "19.3.0",
     "nitro-ui-renderer": "workspace:*",
-    "sf-symbols-typescript": "2.2.0"
+    "sf-symbols-typescript": "2.2.0",
+    "nitro-ui-web": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
@@ -15,7 +16,7 @@
     "nitro-ui-runtime": "workspace:*"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web",
     "specs": "bun run --bun nitrogen"
   },
   "publishConfig": {
@@ -25,6 +26,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./web": "./web/index.ts",
     "./package.json": "./package.json"
   },
   "imports": {

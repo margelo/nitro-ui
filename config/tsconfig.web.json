@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.hermes.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  }
+}

@@ -166,6 +166,9 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      # Packing builds the layout providers' web engines.
+      - run: bun .github/scripts/install-wasi-sdk.ts
+
       - name: Pack the SDK and this host's Hermes compilers
         run: |
           bun scripts/release.ts
@@ -201,6 +204,15 @@ jobs:
       - name: Build unsigned Release IPA
         if: runner.os == 'macOS'
         run: bun .github/scripts/build-ipa.ts "$APP" "$RUNNER_TEMP/StarterApp.ipa"
+
+      - name: Bundle the new app for the web
+        if: runner.os == 'Linux'
+        working-directory: ${{ env.APP }}
+        run: bun run nitro-ui bundle --platform web --output "$RUNNER_TEMP/StarterWeb" --release
+
+      - name: Load the new app in Chrome
+        if: runner.os == 'Linux'
+        run: bun .github/scripts/web-smoke.ts "$RUNNER_TEMP/StarterWeb" NitroUI
 
   # Windows runs the example and a new app in one job, so the Hermes host compilers build at most once.
   windows:
@@ -282,6 +294,9 @@ jobs:
       - name: Build the example Debug APK
         working-directory: apps/example
         run: bun run android --build-only --abi x86_64
+
+      # Packing builds the layout providers' web engines.
+      - run: bun .github/scripts/install-wasi-sdk.ts
 
       - name: Pack the SDK and the Hermes compilers
         run: |
