@@ -9,6 +9,8 @@ import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 
+private val currentColor = Regex("(fillColor|strokeColor|android:color)=\"currentColor\"", RegexOption.IGNORE_CASE)
+
 abstract class NitroUIImages : DefaultTask() {
   @get:InputDirectory abstract val inputDirectory: DirectoryProperty
   @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
@@ -44,6 +46,11 @@ abstract class NitroUIImages : DefaultTask() {
         val diagnostics = Svg2Vector.parseSvgToXml(path, it)
         if (diagnostics.isBlank() == false) throw GradleException("Cannot convert ${source.name}:\n$diagnostics")
       }
+      // Svg2Vector copies currentColor, which Android rejects as a color.
+      // TODO: Remove this replacement after sdk-common releases a fix for
+      // https://issuetracker.google.com/issues/592833943 and the plugin uses that version.
+      val xml = destination.readText()
+      destination.writeText(xml.replace(currentColor, "$1=\"#000000\""))
     }
   }
 }
