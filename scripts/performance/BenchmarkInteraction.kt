@@ -3,7 +3,11 @@ package com.margelo.nitroui.example
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
+import android.os.Debug
+import android.os.Process
 import android.os.SystemClock
 import android.util.Base64
 import android.view.Choreographer
@@ -14,6 +18,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.ScrollView
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.callstack.performanceanalytics.ThreadBenchmark
@@ -23,9 +28,11 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.resume
 import kotlin.coroutines.startCoroutine
 import kotlin.coroutines.suspendCoroutine
+import kotlin.math.abs
+import kotlin.math.min
 import org.json.JSONObject
 
-/** Drives a mounted Nitro view on the Android main looper, one native edit or move per vsync. */
+/** Drives a mounted Nitro view on the Android main looper: one native edit or move per vsync, or one tap per round of photos. */
 class BenchmarkInteraction : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val pending = goAsync()
@@ -58,6 +65,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root)
     "scroll" -> scrollDrag(root)
+    "images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
   }
   val window: ThreadBenchmark.Result
@@ -85,6 +93,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   return JSONObject().apply {
     put("window", window.toJson())
     put("frames", frames)
+    put("readings", gesture.readings())
   }
 }
 
@@ -95,7 +104,22 @@ private suspend fun nextFrame(deadline: Long) {
   }
 }
 
-private class Gesture(val steps: Int, val step: (Int) -> Unit, val verify: () -> Unit)
+private class Gesture(
+  val steps: Int,
+  val step: suspend (Int) -> Unit,
+  val verify: () -> Unit,
+  val readings: () -> JSONObject = { JSONObject() },
+)
+
+private fun touch(root: View, downAt: Long, at: Long, action: Int, x: Float, y: Float, unhandled: String) {
+  val event = MotionEvent.obtain(downAt, at, action, x, y, 0)
+  try {
+    event.source = InputDevice.SOURCE_TOUCHSCREEN
+    check(root.dispatchTouchEvent(event)) { unhandled }
+  } finally {
+    event.recycle()
+  }
+}
 
 private fun textEdits(root: View): Gesture {
   val editor = root.descendants().filterIsInstance<EditText>().single()
@@ -130,16 +154,72 @@ private fun scrollDrag(root: View): Gesture {
     if (frame == 0) downAt = now
     val fraction = minOf(frame, moves).toFloat() / moves
     val y = location[1] + viewport * (0.8f - 0.6f * fraction)
-    val event = MotionEvent.obtain(downAt, now, action, x, y, 0)
-    try {
-      event.source = InputDevice.SOURCE_TOUCHSCREEN
-      check(root.dispatchTouchEvent(event)) { "The app did not handle the scroll gesture" }
-    } finally {
-      event.recycle()
-    }
+    touch(root, downAt, now, action, x, y, "The app did not handle the scroll gesture")
   }, {
     check(scroll.scrollY - initialY > viewport / 4) { "The scroll gesture did not move the native viewport" }
   })
+}
+
+// Keep both in step with scenarios/images.tsx.
+private const val PHOTO_ROUNDS = 6
+private const val PHOTOS_PER_ROUND = 6
+private const val PHOTO_WIDTH = 1200
+private const val PHOTO_HEIGHT = 1500
+
+/** Taps to mount each round of photos and waits for the frame that draws all of them. */
+private fun photoRounds(root: View, deadline: Long): Gesture {
+  val existing = root.descendants().filterIsInstance<ImageView>().toSet()
+  var shown = emptyList<ImageView>()
+  var cpuStartMs = 0L
+  var cpuMs = 0L
+  return Gesture(PHOTO_ROUNDS, { round ->
+    if (round == 0) cpuStartMs = Process.getElapsedCpuTime()
+    val now = SystemClock.uptimeMillis()
+    val x = root.width * 0.5f
+    val y = root.height * 0.5f
+    touch(root, now, now, MotionEvent.ACTION_DOWN, x, y, "The app did not handle the tap")
+    touch(root, now, now, MotionEvent.ACTION_UP, x, y, "The app did not handle the tap")
+    // One commit replaces the previous round's views with the next ones.
+    val previous = shown
+    do {
+      nextFrame(deadline)
+      val mounted = root.descendants().filterIsInstance<ImageView>()
+      shown = mounted.filter { it.isShown && it !in existing && it !in previous }.toList()
+    } while (shown.size != PHOTOS_PER_ROUND || shown.any { it.drawable == null })
+    frameCommitted(root, deadline)
+    // Decoding runs on worker threads and texture uploads on the render thread, so count the whole process.
+    if (round == PHOTO_ROUNDS - 1) cpuMs = Process.getElapsedCpuTime() - cpuStartMs
+  }, {
+    for (view in shown) {
+      val bitmap = (view.drawable as? BitmapDrawable)?.bitmap ?: error("An image view does not draw a decoded bitmap")
+      // The photo and its view share one aspect ratio, so a view-sized decode has the size of the smaller one.
+      val width = min(view.width, PHOTO_WIDTH)
+      val height = min(view.height, PHOTO_HEIGHT)
+      check(view.width > 0 && abs(bitmap.width - width) <= 2 && abs(bitmap.height - height) <= 2) {
+        "Expected a ${width}x$height decode, got ${bitmap.width}x${bitmap.height}"
+      }
+    }
+  }, {
+    val memory = Debug.MemoryInfo()
+    Debug.getMemoryInfo(memory)
+    JSONObject().apply {
+      put("processCpuMs", cpuMs)
+      put("hardwareBitmaps", shown.count { (it.drawable as BitmapDrawable).bitmap.config == Bitmap.Config.HARDWARE })
+      // Every round's decoded photo is still held by its loader here.
+      put("pssBytes", memory.totalPss * 1024L)
+      put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
+      put("graphicsBytes", memory.getMemoryStat("summary.graphics").toLong() * 1024)
+    }
+  })
+}
+
+/** Resumes after the render thread has drawn a frame with the view tree's current content. */
+private suspend fun frameCommitted(root: View, deadline: Long) {
+  check(SystemClock.uptimeMillis() < deadline) { "Timed out waiting for the photos to draw" }
+  suspendCoroutine<Unit> { continuation ->
+    root.viewTreeObserver.registerFrameCommitCallback { continuation.resume(Unit) }
+    root.invalidate()
+  }
 }
 
 private fun View.descendants(): Sequence<View> = sequence {

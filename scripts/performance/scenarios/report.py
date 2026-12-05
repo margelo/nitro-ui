@@ -12,18 +12,23 @@ sys.path.insert(0, str(performance_dir))
 from precision import compare_margin, metric_interval, ordered_pairs, read_sessions
 
 
-SCENARIOS = ("mount", "update", "imageCacheRebind", "textInput", "scroll")
+SCENARIOS = ("mount", "update", "imageCacheRebind", "textInput", "scroll", "images")
 TIMINGS = tuple(scenario + "ElapsedMs" for scenario in SCENARIOS)
 JANK = "scrollJankPct"
 CPU_CASES = ("mmkv", "mount", "update", "textInput", "androidViewLayout", "imageCacheRebind")
 COUNTERS = tuple(case + suffix for case in CPU_CASES for suffix in ("Cycles", "Instructions"))
-PRIMARY = (*TIMINGS, JANK, *COUNTERS)
+# Photos decode on worker threads and reach the GPU on others, so their CPU work is the whole process's CPU time.
+IMAGE_CPU = "imagesProcessCpuMs"
+PRIMARY = (*TIMINGS, JANK, *COUNTERS, IMAGE_CPU)
 PAINT = ("startupFcpMs", "startupLcpMs", "themeFirstDrawMs", "themeReadyMs")
 MARGIN = 5
 FRAME_SUFFIXES = ("TotalFrames", "JankyFrames", "DroppedReports", "TotalFrameTimeMs", "DeadlineOverrunMs")
 DIAGNOSTICS = [case + "ThreadCpuMs" for case in ("mmkv", *SCENARIOS)]
 DIAGNOSTICS += ["scrollCycles", "scrollInstructions", "androidViewLayoutElapsedMs", "androidViewLayoutThreadCpuMs"]
-DIAGNOSTICS += [case + suffix for case in ("textInput", "scroll") for suffix in FRAME_SUFFIXES]
+DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
+DIAGNOSTICS += [case + suffix for case in ("textInput", "scroll", "images") for suffix in FRAME_SUFFIXES]
+# Memory after the first workload, then with every decoded photo of the image scenario still loaded.
+DIAGNOSTICS += ["processPssBytes", "imagesPssBytes", "imagesNativeHeapBytes", "imagesGraphicsBytes", "imagesHardwareBitmaps"]
 
 
 def scroll_coverage(pairs):
