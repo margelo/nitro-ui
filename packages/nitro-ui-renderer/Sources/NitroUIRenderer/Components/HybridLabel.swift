@@ -77,6 +77,7 @@ final class HybridLabel: HybridLabelSpec {
   }
   var numberOfLines: Double = 0 { didSet { needsTextUpdate = true } }
   var ellipsizeMode: EllipsizeMode = .tail { didSet { needsTextUpdate = true } }
+  var lineCount: Double { Double(view.countLines()) }
 
   func afterUpdate() throws {
     guard needsTextUpdate else { return }

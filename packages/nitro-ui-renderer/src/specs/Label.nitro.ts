@@ -44,4 +44,9 @@ export declare class Label extends View {
   numberOfLines: number
   /** Truncation at the line limit. Defaults to tail. */
   ellipsizeMode: EllipsizeMode
+  /**
+   * Number of lines the text takes at the label's current width, up to {@linkcode numberOfLines}.
+   * Read it after layout. It is zero for empty text and before the label has a width.
+   */
+  readonly lineCount: number
 }

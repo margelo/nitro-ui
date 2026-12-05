@@ -90,6 +90,7 @@ namespace margelo::nitro::renderer {
     void setNumberOfLines(jdouble numberOfLines);
     jni::local_ref<JEllipsizeMode> getEllipsizeMode();
     void setEllipsizeMode(const jni::local_ref<JEllipsizeMode>& ellipsizeMode);
+    jdouble getLineCount();
 
   public:
     // Methods

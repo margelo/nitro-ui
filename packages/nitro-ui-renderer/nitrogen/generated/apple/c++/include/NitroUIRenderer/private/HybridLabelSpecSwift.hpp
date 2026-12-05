@@ -74,6 +74,7 @@ namespace margelo::nitro::renderer {
     void setNumberOfLines(double numberOfLines);
     ::NitroUIRenderer::EllipsizeMode getEllipsizeMode();
     void setEllipsizeMode(::NitroUIRenderer::EllipsizeMode ellipsizeMode);
+    double getLineCount();
     // Methods
     // Constructor
     static ::NitroUIRenderer::HybridLabelSpec_cxx constructor();

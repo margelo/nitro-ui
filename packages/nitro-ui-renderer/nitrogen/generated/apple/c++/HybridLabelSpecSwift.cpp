@@ -90,6 +90,10 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setEllipsizeMode(ellipsizeMode);
   }
 
+  double HybridLabelSpecSwift::getLineCount() {
+    return _swiftPart.getLineCount();
+  }
+
   // Methods
 
   // Constructor
@@ -113,6 +117,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("textAlign", &HybridLabelSpecSwift::getTextAlign, &HybridLabelSpecSwift::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);
+      clazz.registerHybridProperty("lineCount", &HybridLabelSpecSwift::getLineCount);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;

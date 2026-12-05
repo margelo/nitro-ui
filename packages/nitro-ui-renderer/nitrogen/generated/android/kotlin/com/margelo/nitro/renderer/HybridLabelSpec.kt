@@ -81,6 +81,10 @@ abstract class HybridLabelSpec: HybridViewSpec() {
   @set:Keep
   abstract var ellipsizeMode: EllipsizeMode
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val lineCount: Double
+
   // Methods
 
 

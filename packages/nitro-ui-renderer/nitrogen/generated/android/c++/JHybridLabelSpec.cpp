@@ -39,6 +39,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("textAlign", &JHybridLabelSpec::getTextAlign, &JHybridLabelSpec::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &JHybridLabelSpec::getNumberOfLines, &JHybridLabelSpec::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &JHybridLabelSpec::getEllipsizeMode, &JHybridLabelSpec::setEllipsizeMode);
+      clazz.registerHybridProperty("lineCount", &JHybridLabelSpec::getLineCount);
       clazz.registerHybridConstructor(&JHybridLabelSpec::constructor);
     });
     return hybridClass;
@@ -158,6 +159,11 @@ namespace margelo::nitro::renderer {
   void JHybridLabelSpec::setEllipsizeMode(const jni::local_ref<JEllipsizeMode>& ellipsizeMode) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JEllipsizeMode> /* ellipsizeMode */)>("setEllipsizeMode");
     __method(_javaPart, CxxPart::getClass(), ellipsizeMode);
+  }
+  jdouble JHybridLabelSpec::getLineCount() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jdouble()>("getLineCount");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
   }
 
   // Methods
