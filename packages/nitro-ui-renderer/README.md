@@ -360,6 +360,14 @@ observes the actual result; calling `setState` there does not decide the edit.
 />;
 ```
 
+Set `spellCheck={false}` to stop marking misspelled words, for example in code or
+search fields. Leaving it unset uses the platform default. On Android, `false`
+also turns off keyboard suggestions.
+
+```tsx
+<TextInput spellCheck={false} placeholder="Search" />;
+```
+
 `defaultValue` sets the initial text; later changes are ignored. Use
 `ref.setText(text)` for programmatic changes. These calls bypass the decision
 callback and do not emit edit events. Keep decision callbacks synchronous and do
