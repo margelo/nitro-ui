@@ -25,8 +25,9 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var tabBarImage: TabBarImage? { get set }
   var tabBarSFSymbol: String? { get set }
   var tabBarBadge: String? { get set }
-  var sheetAllowedDetents: [Double]? { get set }
-  var sheetInitialDetentIndex: Double? { get set }
+  var modalPresentationStyle: ModalPresentationStyle? { get set }
+  var sheetPresentationController: SheetPresentationControllerOptions? { get set }
+  var bottomSheetBehavior: BottomSheetBehaviorOptions? { get set }
   var sheetGrabberVisible: Bool? { get set }
   var sheetCornerRadius: Double? { get set }
 

@@ -3,7 +3,7 @@ import { ViewControllerContext, type ColorValue } from 'nitro-ui-renderer'
 import { NativeScreenHost } from './NativeScreenHost'
 import { useViewControllerSize } from './useViewControllerSize'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import { NavigationScreen, type ScreenPresentation, type TabBarImage } from './specs/NavigationScreen.nitro'
+import { NavigationScreen, type BottomSheetBehaviorOptions, type ModalPresentationStyle, type ScreenPresentation, type SheetPresentationControllerOptions, type TabBarImage } from './specs/NavigationScreen.nitro'
 
 export function StackScreen({
   children,
@@ -14,8 +14,9 @@ export function StackScreen({
   onAndroidBackPress,
   androidBackTransition,
   sharedElementId,
-  sheetAllowedDetents,
-  sheetInitialDetentIndex,
+  modalPresentationStyle,
+  sheetPresentationController,
+  bottomSheetBehavior,
   sheetGrabberVisible,
   sheetCornerRadius,
   tabBarImage,
@@ -30,8 +31,9 @@ export function StackScreen({
   onAndroidBackPress?: () => void
   androidBackTransition?: AndroidBackTransition
   sharedElementId: string | undefined
-  sheetAllowedDetents: number[] | undefined
-  sheetInitialDetentIndex: number | undefined
+  modalPresentationStyle: ModalPresentationStyle | undefined
+  sheetPresentationController: SheetPresentationControllerOptions | undefined
+  bottomSheetBehavior: BottomSheetBehaviorOptions | undefined
   sheetGrabberVisible: boolean | undefined
   sheetCornerRadius: number | undefined
   tabBarImage: TabBarImage | undefined
@@ -59,8 +61,9 @@ export function StackScreen({
         headerTintColor={headerTintColor}
         presentation={presentation}
         sharedElementId={sharedElementId}
-        sheetAllowedDetents={sheetAllowedDetents}
-        sheetInitialDetentIndex={sheetInitialDetentIndex}
+        modalPresentationStyle={modalPresentationStyle}
+        sheetPresentationController={sheetPresentationController}
+        bottomSheetBehavior={bottomSheetBehavior}
         sheetGrabberVisible={sheetGrabberVisible}
         sheetCornerRadius={sheetCornerRadius}
         tabBarImage={tabBarImage}

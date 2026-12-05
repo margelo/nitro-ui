@@ -2,7 +2,7 @@ import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
 import type { SharedElement } from './SharedElement'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
-import type { ScreenPresentation } from './specs/NavigationScreen.nitro'
+import type { BottomSheetBehaviorOptions, ModalPresentationStyle, ScreenPresentation, SheetPresentationControllerOptions } from './specs/NavigationScreen.nitro'
 
 /** Screen options accepted by {@link createStackNavigator}. */
 export interface StackNavigationOptions {
@@ -20,10 +20,24 @@ export interface StackNavigationOptions {
   presentation?: ScreenPresentation
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */
   sharedElementId?: string
-  /** Heights a `modal` sheet can rest at, as fractions of the screen height above 0 and at most 1, from lowest to highest. Android allows at most 3. Unset or empty, it defaults to full height on iOS, and half then full height on Android. */
-  sheetAllowedDetents?: number[]
-  /** The height a `modal` sheet opens at: an index into `sheetAllowedDetents`, or `'last'` for the highest. Defaults to the lowest height. */
-  sheetInitialDetentIndex?: number | 'last'
+  /**
+   * How a `modal` screen is presented. Defaults to `automatic`.
+   *
+   * @platform iOS
+   */
+  modalPresentationStyle?: ModalPresentationStyle
+  /**
+   * The heights of a `pageSheet` or `formSheet`: the heights it can rest at, and the one it's at.
+   *
+   * @platform iOS
+   */
+  sheetPresentationController?: SheetPresentationControllerOptions
+  /**
+   * The heights and state of a `modal` screen's bottom sheet.
+   *
+   * @platform Android
+   */
+  bottomSheetBehavior?: BottomSheetBehaviorOptions
   /** Whether a `modal` sheet shows a grabber at its top edge. Defaults to hidden on iOS and shown on Android. */
   sheetGrabberVisible?: boolean
   /** The corner radius of a `modal` sheet's top corners. Defaults to the platform's own. */

@@ -10,6 +10,88 @@ export type TabBarImage = Image | ImageLoader
 /** How a stack shows a screen: pushed onto it, or presented as a sheet over the screens below. */
 export type ScreenPresentation = 'card' | 'modal'
 
+/**
+ * How a `modal` screen is presented.
+ *
+ * @platform iOS
+ */
+export type ModalPresentationStyle = 'automatic' | 'pageSheet' | 'formSheet' | 'fullScreen' | 'overFullScreen'
+
+/**
+ * The values passed to a {@linkcode CustomSheetDetent}'s resolver.
+ *
+ * @platform iOS
+ */
+export type SheetDetentResolutionContext = {
+  /** The tallest the sheet can be, in points. */
+  maximumDetentValue: number
+}
+
+/**
+ * A sheet height returned by a function.
+ *
+ * @platform iOS
+ */
+export type CustomSheetDetent = {
+  /** Names the height for {@linkcode SheetPresentationControllerOptions.selectedDetentIdentifier}. Unset, iOS makes up a random name. */
+  identifier?: string
+  /** Returns the height in points, or `undefined` to turn the height off. iOS calls it whenever the sheet's layout changes. */
+  resolver: (context: SheetDetentResolutionContext) => number | undefined
+}
+
+/**
+ * The system's own sheet heights.
+ *
+ * @platform iOS
+ */
+export type SystemSheetDetent = 'medium' | 'large'
+
+/**
+ * A height a sheet can rest at.
+ *
+ * @platform iOS
+ */
+export type SheetDetent = SystemSheetDetent | CustomSheetDetent
+
+/**
+ * A sheet's heights.
+ *
+ * @platform iOS
+ */
+export type SheetPresentationControllerOptions = {
+  /** The heights the sheet can rest at. Defaults to `large`. */
+  detents?: SheetDetent[]
+  /** The height the sheet is at: `medium`, `large` or a custom height's identifier. Defaults to the smallest. */
+  selectedDetentIdentifier?: string
+}
+
+/**
+ * The position a bottom sheet is in.
+ *
+ * @platform Android
+ */
+export type BottomSheetState = 'collapsed' | 'halfExpanded' | 'expanded'
+
+/**
+ * A bottom sheet's heights and state.
+ *
+ * @platform Android
+ */
+export type BottomSheetBehaviorOptions = {
+  /** The height when collapsed, in dp. Defaults to Material's. */
+  peekHeight?: number
+  /** The half-expanded height as a fraction of the screen. Only used when `fitToContents` is false. Defaults to 0.5. */
+  halfExpandedRatio?: number
+  /** The gap above the expanded sheet, in dp. Only used when `fitToContents` is false. Defaults to 0. */
+  expandedOffset?: number
+  /** Whether the expanded sheet is as tall as its content, which also turns off the half-expanded state. Defaults to true. */
+  fitToContents?: boolean
+  /** Whether the sheet skips the collapsed state when dragged down. Defaults to false. */
+  skipCollapsed?: boolean
+  /** The state the sheet is in. Defaults to Material's. */
+  state?: BottomSheetState
+}
+
 /** A React host view whose native placement is managed by the stack controller. */
 @Android({
   language: 'kotlin',
@@ -43,10 +125,24 @@ export declare class NavigationScreen extends View {
   tabBarSFSymbol: string | undefined
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge: string | undefined
-  /** Heights a modal sheet can rest at, as fractions of the screen height, from lowest to highest. Android allows at most 3. */
-  sheetAllowedDetents: number[] | undefined
-  /** The height a modal sheet opens at: an index into {@linkcode sheetAllowedDetents}, or -1 for the highest. */
-  sheetInitialDetentIndex: number | undefined
+  /**
+   * How a `modal` screen is presented. Defaults to `automatic`.
+   *
+   * @platform iOS
+   */
+  modalPresentationStyle: ModalPresentationStyle | undefined
+  /**
+   * The heights of a `pageSheet` or `formSheet`.
+   *
+   * @platform iOS
+   */
+  sheetPresentationController: SheetPresentationControllerOptions | undefined
+  /**
+   * The heights and state of a `modal` screen's bottom sheet.
+   *
+   * @platform Android
+   */
+  bottomSheetBehavior: BottomSheetBehaviorOptions | undefined
   /** Whether a modal sheet shows a grabber at its top edge. */
   sheetGrabberVisible: boolean | undefined
   /** The corner radius of a modal sheet's top corners. */
