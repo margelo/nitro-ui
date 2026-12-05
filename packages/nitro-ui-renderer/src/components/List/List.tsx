@@ -264,7 +264,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
     }
   }, [dataSource, renderer, slots])
 
-  const portals = []
+  const portals: ReactNode[] = []
   for (const slot of slots.values()) {
     const content = (
       <RootLayoutContext.Provider value={slot.requestLayout}>
