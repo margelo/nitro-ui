@@ -1,0 +1,90 @@
+internal import Foundation
+internal import NitroModules
+internal import NitroModulesCxx
+internal import UIKit
+
+final class HybridAppState: HybridAppStateSpec {
+  private var listeners: [(id: Int, callback: any Callback<AppStateStatus, Void>)] = []
+  private var nextListenerId = 0
+  private var observers: [any NSObjectProtocol] = []
+  private var lastState = AppStateStatus.background
+
+  var currentState: AppStateStatus {
+    return AppStateStatus(UIApplication.shared.applicationState)
+  }
+
+  func addOnStateChangedListener(listener: any Callback<AppStateStatus, Void>) throws -> ListenerSubscription {
+    if listeners.isEmpty {
+      startObserving()
+    }
+    let id = nextListenerId
+    nextListenerId += 1
+    listeners.append((id: id, callback: listener))
+    return ListenerSubscription(remove: .native { [weak self] in
+      self?.removeListener(id: id)
+    })
+  }
+
+  // Deinit can run on Hermes' finalizer thread; NotificationCenter allows removal from any thread.
+  deinit {
+    stopObserving()
+  }
+
+  private func removeListener(id: Int) {
+    guard let index = listeners.firstIndex(where: { $0.id == id }) else { return }
+    listeners.remove(at: index)
+    if listeners.isEmpty {
+      stopObserving()
+    }
+  }
+
+  // Observing only while listeners exist keeps apps that never subscribe free of notification work.
+  private func startObserving() {
+    lastState = currentState
+    let center = NotificationCenter.default
+    observers = [
+      center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: nil) { [weak self] _ in
+        self?.emit(.active)
+      },
+      center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: nil) { [weak self] _ in
+        self?.emit(.inactive)
+      },
+      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: nil) { [weak self] _ in
+        self?.emit(.background)
+      },
+    ]
+  }
+
+  private func stopObserving() {
+    let center = NotificationCenter.default
+    for observer in observers {
+      center.removeObserver(observer)
+    }
+    observers.removeAll()
+  }
+
+  private func emit(_ state: AppStateStatus) {
+    guard state != lastState else { return }
+    lastState = state
+    // A listener may unsubscribe while it runs. Iterating a copy shares storage unless that happens.
+    let current = listeners
+    for listener in current {
+      do {
+        try listener.callback.callSync(state)
+      } catch {
+        margelo.nitro.GlobalErrorHandler.reportError(.uiCallback, error.toCpp())
+      }
+    }
+  }
+}
+
+private extension AppStateStatus {
+  init(_ state: UIApplication.State) {
+    switch state {
+    case .active: self = .active
+    case .inactive: self = .inactive
+    case .background: self = .background
+    @unknown default: self = .background
+    }
+  }
+}

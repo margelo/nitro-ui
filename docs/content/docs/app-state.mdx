@@ -1,0 +1,40 @@
+---
+title: App state
+description: Find out whether the app is in the foreground and react when it moves to the background.
+---
+
+`AppState` is available from `nitro-ui-core`. Use it to pause work, such as polling, while the app is in the background and to refresh data when it returns.
+
+## States
+
+| State | Meaning |
+| --- | --- |
+| `'active'` | The app is in the foreground and receiving events. |
+| `'inactive'` | The app is visible but not receiving events, such as while the app switcher or a system dialog is shown. |
+| `'background'` | The app is not visible. |
+
+## Read the current state
+
+```tsx
+import { AppState } from 'nitro-ui-core'
+
+if (AppState.currentState === 'active') refresh()
+```
+
+## Listen for changes
+
+`addOnStateChangedListener` calls the listener each time the state changes. Remove the subscription when you no longer need it.
+
+```tsx
+import { useEffect } from 'react'
+import { AppState } from 'nitro-ui-core'
+
+useEffect(() => {
+  const subscription = AppState.addOnStateChangedListener((state) => {
+    if (state === 'active') refresh()
+  })
+  return subscription.remove
+}, [])
+```
+
+On Android, the app reports leaving the foreground after a short delay. Rotating the screen recreates the Activity, and the delay keeps that from showing up as a change.
