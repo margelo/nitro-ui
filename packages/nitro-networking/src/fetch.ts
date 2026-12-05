@@ -1,5 +1,6 @@
 import {Networking, RequestMethod, type RequestBody, type RequestOptions, type Response as NativeResponse} from './index'
 import {abortReason, fetchCancellation, type FetchAbortSignal, type FetchCancellationGroup} from './AbortController'
+import {blobFromBytes, type Blob} from './Blob'
 import {Headers, requestHeaderFields, type HeadersInit} from './Headers'
 import {ReadableStream} from 'web-streams-polyfill'
 
@@ -72,6 +73,15 @@ export class FetchResponse {
 
   arrayBuffer() {
     return this.read(() => this.response.arrayBuffer())
+  }
+
+  /** Reads the whole body into a Blob whose type is the response's Content-Type. */
+  blob(): Promise<Blob> {
+    return this.read(async () => {
+      const buffer = await this.response.arrayBuffer()
+      const type = this.headers.get('content-type') ?? ''
+      return blobFromBytes(new Uint8Array(buffer), type)
+    })
   }
 
   text() {

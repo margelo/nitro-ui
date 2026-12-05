@@ -7,7 +7,7 @@ NitroUI installs a native `fetch` when the [runtime](/docs/runtime) starts. Use 
 
 ## Fetch a response
 
-Pass a URL string to `fetch` and check `ok` before reading the body. The response exposes the HTTP status and final URL. Read a header with `response.headers.get(name)`. Use `text()` for text, `json()` for JSON, or `arrayBuffer()` for binary data. If two consumers need the body, call `response.clone()` before either reads it.
+Pass a URL string to `fetch` and check `ok` before reading the body. The response exposes the HTTP status and final URL. Read a header with `response.headers.get(name)`. Use `text()` for text, `json()` for JSON, or `arrayBuffer()` or `blob()` for binary data. If two consumers need the body, call `response.clone()` before either reads it.
 
 ```ts
 export async function loadNoteText(url: string): Promise<string> {
@@ -28,6 +28,22 @@ const response = await fetch(url, {
   headers: { 'Content-Type': 'application/json' },
   body: body,
 })
+```
+
+## Upload a file
+
+Pass a `FormData` as the body to send a multipart request. A value is a string, a `Blob` or `File`, or a reference to a file on the device. The native transport reads a referenced file itself, so its bytes never enter JavaScript.
+
+```ts
+export async function uploadReceipt(url: string, photoUri: string): Promise<void> {
+  const form = new FormData()
+  form.append('title', 'Receipt')
+  form.append('photo', { uri: photoUri, name: 'receipt.jpg', type: 'image/jpeg' })
+  const response = await fetch(url, { method: 'POST', body: form })
+  if (response.ok === false) {
+    throw new Error(`Could not upload receipt (HTTP ${response.status})`)
+  }
+}
 ```
 
 ## Listen to a WebSocket
