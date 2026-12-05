@@ -32,7 +32,7 @@ const base = resolve(values.base)
 const shermes = resolve(values.shermes)
 const rounds = z.coerce.number().int().positive().parse(values.rounds)
 const threshold = z.coerce.number().positive().parse(values.threshold)
-const availability = z.boolean()
+const completedCalls = z.number().int().positive()
 
 async function run(command: string[], directory: string) {
   const child = spawn(command, { cwd: directory, stdout: 'pipe', stderr: 'inherit' })
@@ -78,21 +78,19 @@ function median(samples: number[]): number {
   return (lower + upper) / 2
 }
 
-/** Median CPU milliseconds of a binary, or undefined when its revision lacks the case. */
-type Measure = () => Promise<number | undefined>
-
-function measured(binary: string, directory: string): { run: Measure; median: () => number | undefined } {
+function measured(binary: string, calls: number, directory: string) {
   const samples: number[] = []
-  let available = true
   return {
     run: async () => {
       const result = await run([binary], directory)
       const parsed: unknown = JSON.parse(result.output)
-      available = availability.parse(parsed)
+      // A binary that did less than the whole case must not count as a fast run.
+      if (completedCalls.parse(parsed) !== calls) {
+        throw new Error(`${binary} did not complete its ${calls} calls`)
+      }
       samples.push(result.cpuMilliseconds)
-      return result.cpuMilliseconds
     },
-    median: () => (available ? median(samples) : undefined),
+    median: () => median(samples),
   }
 }
 
@@ -106,8 +104,8 @@ try {
     return {
       name: benchmark.name,
       calls: benchmark.calls,
-      base: measured(baseBinary, directory),
-      head: measured(headBinary, directory),
+      base: measured(baseBinary, benchmark.calls, directory),
+      head: measured(headBinary, benchmark.calls, directory),
     }
   }))
   for (let round = 0; round < rounds; round++) {
@@ -128,15 +126,7 @@ try {
   for (const benchmark of cases) {
     const headMedian = benchmark.head.median()
     const baseMedian = benchmark.base.median()
-    if (headMedian === undefined) {
-      throw new Error(`The head cannot run "${benchmark.name}".`)
-    }
     const headText = `${(headMedian * 1000 / benchmark.calls).toFixed(1)} µs`
-    if (baseMedian === undefined) {
-      // The base revision predates this case, so there is nothing to compare.
-      lines.push(`| ${benchmark.name} | not available | ${headText} | |`)
-      continue
-    }
     const change = (headMedian / baseMedian - 1) * 100
     const sign = change >= 0 ? '+' : ''
     lines.push(`| ${benchmark.name} | ${(baseMedian * 1000 / benchmark.calls).toFixed(1)} µs | ${headText} | ${sign}${change.toFixed(1)}% |`)

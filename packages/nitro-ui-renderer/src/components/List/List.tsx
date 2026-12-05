@@ -6,7 +6,7 @@ import type { EdgeInsets } from '../../specs/EdgeInsets'
 import type { ListItemDescriptor, ListView } from '../../specs/ListView.nitro'
 import type { ReactRoot } from '../../types/ReactRoot'
 import type { SharedViewProps } from '../View'
-import { hasSameIdsAndVersions, type ListDataSource, type ListDataSourceEntry, type ListDataSourceSnapshot, type ListItem } from './ListDataSource'
+import type { ListDataSource, ListDataSourceEntry, ListDataSourceSnapshot, ListItem } from './ListDataSource'
 import { ListHost } from './ListHost'
 
 type CellSlot<Types> = {
@@ -130,12 +130,24 @@ function ListInstance<Types>(props: ListProps<Types>) {
       }
       const previous = appliedEntries
       const incoming = snapshot.entries
-      if (previous !== undefined && hasSameIdsAndVersions(previous, incoming)) {
-        // Native already has these IDs, versions and order. The renderer it holds
-        // reads the new payloads by index for cells that bind later.
-        appliedEntries = snapshot.entries
-        refreshedEntries = snapshot.entries
-        return
+      if (previous !== undefined && previous.length === incoming.length) {
+        // This runs for every replacement. An indexed loop avoids a callback per row.
+        let equivalent = true
+        for (let index = 0; index < incoming.length; index++) {
+          const entry = incoming[index]
+          const oldEntry = previous[index]
+          if (entry === undefined || oldEntry === undefined || entry.id !== oldEntry.id || entry.version !== oldEntry.version) {
+            equivalent = false
+            break
+          }
+        }
+        if (equivalent) {
+          // Native already has these IDs, versions and order. The renderer it holds
+          // reads the new payloads by index for cells that bind later.
+          appliedEntries = snapshot.entries
+          refreshedEntries = snapshot.entries
+          return
+        }
       }
 
       applying = true
