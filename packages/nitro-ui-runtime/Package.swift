@@ -40,6 +40,7 @@ let package = Package(
             dependencies: [
                 "NitroUIRuntimeCxx",
                 .product(name: "NitroModules", package: "nitro-core"),
+                .product(name: "NitroUICore", package: "nitro-ui-core"),
                 .product(name: "NitroUIRenderer", package: "nitro-ui-renderer"),
             ],
             cxxSettings: [

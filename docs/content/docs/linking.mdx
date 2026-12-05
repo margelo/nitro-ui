@@ -1,0 +1,57 @@
+---
+title: Linking
+description: Open URLs, receive deep links and open app settings.
+---
+
+Import `Linking` from `nitro-ui-core`. All URL operations return promises and reject when the operation fails. Subscribe before reading the initial URL so links delivered during startup can also be handled.
+
+```ts
+import { Linking } from 'nitro-ui-core'
+
+const subscription = Linking.addEventListener('url', ({ url }) => {
+  console.log('Opened while running:', url)
+})
+
+const initialURL = await Linking.getInitialURL()
+if (initialURL !== null) {
+  console.log('Opened at launch:', initialURL)
+}
+
+// When the observer is no longer needed:
+subscription.remove()
+```
+
+`getInitialURL()` returns `null` for a launch without a URL. Reading it does not consume the URL. A link delivered to the running app produces a `{ url: string }` event. Links delivered without a listener are discarded. Each registration has its own subscription, even if the same handler is registered twice. Calling `remove()` again is safe.
+
+On iOS, the first scene supplies the initial URL. Additional scenes with a link notify current listeners. Before a scene connects, or when launched in the background without a scene, initial URL reads resolve to null. Custom application and scene delegates must forward launch and URL callbacks through `LinkingHost` in `NitroUICore`, as `NitroUIAppDelegate` and `NitroUISceneDelegate` do. Android's `NitroActivity` supplies its launch intent and forwards new intents. Custom hosts must call `HybridLinking.attachActivity`, `detachActivity` and `onNewIntent` at the corresponding lifecycle points. Android initial reads follow the attached Activity's launch intent; new intents produce events without replacing that intent.
+
+## Register incoming links
+
+Receiving links requires native app configuration. On iOS, add your custom scheme to `CFBundleURLTypes` in the app's `Info.plist`. Universal links also need the Associated Domains entitlement and an `apple-app-site-association` file on your HTTPS domain.
+
+On Android, add an intent filter to your Activity in `AndroidManifest.xml` with `android.intent.action.VIEW`, the `DEFAULT` and `BROWSABLE` categories, and your scheme or HTTPS host. Verified app links also need `android:autoVerify="true"` and your domain's `assetlinks.json`. Use `android:launchMode="singleTask"` to deliver repeated opens to the existing Activity through `onNewIntent`.
+
+The runtime receives URL view intents and NFC URL discovery intents on Android, and custom URL and browsing-web activities on iOS. It does not configure domain association or navigate to a screen automatically.
+
+## Open another app
+
+```ts
+const url = 'https://nitro-ui.com'
+if (await Linking.canOpenURL(url)) {
+  await Linking.openURL(url)
+}
+```
+
+`canOpenURL()` is subject to platform query restrictions. On iOS, list custom schemes in `LSApplicationQueriesSchemes`. A missing declaration or an unhandled scheme returns `false`. On Android 11 and later, declare queried intents or packages in the manifest's `<queries>` element. A handler hidden by package visibility can return `false` even when `openURL()` would succeed.
+
+An empty URL rejects. `openURL()` rejects if no app can open the URL; a prior successful capability check does not guarantee that opening will succeed. Wrap calls in `try`/`catch` when handling errors in the app.
+
+## Open app settings
+
+```ts
+await Linking.openSettings()
+```
+
+This opens the current app's page in the system settings. The promise resolves when the opening request succeeds. It does not wait for the user to return, and it rejects when the platform cannot open settings. Android requires an attached Activity.
+
+The example app registers `nitroui-example://`. Open its Linking screen to inspect the initial URL and incoming events. On a test simulator or emulator, open `nitroui-example://items/42` once from a stopped process and again while that screen is visible to check both delivery paths.

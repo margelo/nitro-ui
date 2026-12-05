@@ -4,9 +4,13 @@ import { post } from '../workloads'
 import { prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
 import { prepareMount, prepareUpdate } from './render'
+import { prepareLinkingCanOpenURL } from './linking'
 
 export function registerSuite(nonce: string) {
-  for (const [name, prepare] of [['mount', prepareMount], ['update', prepareUpdate]] as const) {
+  for (const [name, prepare] of [
+    ['mount', prepareMount], ['update', prepareUpdate],
+    ['linkingCanOpenURL', prepareLinkingCanOpenURL],
+  ] as const) {
     it(name, async () => {
       const scenario = await prepare()
       const window = new ThreadBenchmark(name)

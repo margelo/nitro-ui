@@ -6,14 +6,47 @@
 ///
 
 #include <NitroUICore/private/JHybridLinkingSpec.hpp>
-#include <NitroModules/JNIConverter+Promise.hpp>
-#include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroUICore/private/JListenerSubscription.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroModules/JNIConverter+Promise.hpp>
+#include <NitroModules/JSIConverter+JTypedPromise.hpp>
+#include <NitroModules/JNIConverter+Primitives.hpp>
+#include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUICore/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
+#include <memory>
+#include <NitroModules/JNIConverter+HybridObject.hpp>
 
 namespace margelo::nitro::core {
 
   JHybridLinkingSpec::~JHybridLinkingSpec() = default;
+
+  std::shared_ptr<JHybridLinkingSpec> JHybridLinkingSpec::constructor() {
+    static const auto __method = JHybridLinkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JHybridLinkingSpecJavaPart>()>("constructor_cxx");
+    auto __result = __method(JHybridLinkingSpec::JavaPart::javaClassStatic());
+    return JNIConverter<std::shared_ptr<JHybridLinkingSpec>, jni::local_ref<JHybridLinkingSpecJavaPart>>::fromJNI(__result);
+  }
+
+  jni::local_ref<JTypedPromise<jni::local_ref<JOptional<jni::JString>>>> JHybridLinkingSpec::getInitialURL() {
+    static const auto __method = JHybridLinkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<JOptional<jni::JString>>>>()>("getInitialURL_cxx");
+    auto __result = __method(JHybridLinkingSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridLinkingSpec::canOpenURL(const jni::local_ref<jni::JString>& url) {
+    static const auto __method = JHybridLinkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>(jni::alias_ref<jni::JString> /* url */)>("canOpenURL_cxx");
+    auto __result = __method(JHybridLinkingSpec::JavaPart::javaClassStatic(), url);
+    return __result;
+  }
+
+  jni::local_ref<JTypedPromise<void>> JHybridLinkingSpec::openSettings() {
+    static const auto __method = JHybridLinkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>()>("openSettings_cxx");
+    auto __result = __method(JHybridLinkingSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
 
   jni::local_ref<JTypedPromise<void>> JHybridLinkingSpec::openURL(const jni::local_ref<jni::JString>& url) {
     static const auto __method = JHybridLinkingSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* url */)>("openURL_cxx");
@@ -23,6 +56,11 @@ namespace margelo::nitro::core {
 
   const std::shared_ptr<const HybridClass>& JHybridLinkingSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridMethod("addOnURLReceivedListener", &JHybridLinkingSpec::addOnURLReceivedListener);
+      clazz.registerHybridConstructor(&JHybridLinkingSpec::constructor);
+      clazz.registerStaticHybridMethod("getInitialURL", &JHybridLinkingSpec::getInitialURL);
+      clazz.registerStaticHybridMethod("canOpenURL", &JHybridLinkingSpec::canOpenURL);
+      clazz.registerStaticHybridMethod("openSettings", &JHybridLinkingSpec::openSettings);
       clazz.registerStaticHybridMethod("openURL", &JHybridLinkingSpec::openURL);
     });
     return hybridClass;
@@ -65,6 +103,10 @@ namespace margelo::nitro::core {
 
 
   // Methods
-
+  jni::local_ref<JListenerSubscription> JHybridLinkingSpec::addOnURLReceivedListener(const jni::local_ref<JCallback<margelo::nitro::core::JCallback_void_std__string::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::core::JCallback_void_std__string::JavaPart>> /* listener */)>("addOnURLReceivedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
 
 } // namespace margelo::nitro::core

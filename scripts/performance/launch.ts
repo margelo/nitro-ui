@@ -167,7 +167,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const scenarioNames = ['mount', 'update', 'text-input', 'scroll'] as const
+const scenarioNames = ['mount', 'update', 'linkingCanOpenURL', 'text-input', 'scroll'] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -249,7 +249,7 @@ const receiver = Bun.serve({
           break
         }
         case '/scenario': {
-          const record = base.extend({ name: z.enum(['mount', 'update']), window: recordedWindow }).parse(json)
+          const record = base.extend({ name: z.enum(['mount', 'update', 'linkingCanOpenURL']), window: recordedWindow }).parse(json)
           beginScenario(record.name)
           if (record.name !== record.window.name) throw new Error('The benchmark window name differs from the scenario')
           scenarios[record.name] = { window: record.window }
@@ -294,7 +294,7 @@ try {
   const report = await completion.promise
   if (report instanceof Error) throw report
   let expectedTests = 1
-  if (mode === 'suite') expectedTests = 5
+  if (mode === 'suite') expectedTests = 6
   if (mode === 'paint') expectedTests = 0
   if (report.tests.length !== expectedTests || report.tests.some((test) => test.status !== 'passed') || report.fileErrors.length !== 0) {
     throw new Error(`Harness failed: ${JSON.stringify(report)}`)

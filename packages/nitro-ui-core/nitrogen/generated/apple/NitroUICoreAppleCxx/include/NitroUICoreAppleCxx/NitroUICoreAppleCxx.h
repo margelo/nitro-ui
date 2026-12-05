@@ -13,8 +13,13 @@ namespace NitroUICore { class HybridAnimationFrameSchedulerSpec_cxx; }
 #include <NitroModules/Result.hpp>
 // Forward declaration of `HybridLinkingSpec_cxx` to properly resolve imports.
 namespace NitroUICore { class HybridLinkingSpec_cxx; }
-#include <NitroModules/Promise.hpp>
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace NitroUICore { class ListenerSubscription; }
 namespace swift { class String; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
+#include <NitroModules/Promise.hpp>
 // Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
 namespace NitroUICore { class HybridLoggerSpec_cxx; }
 // Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
@@ -64,6 +69,21 @@ namespace margelo::nitro::core::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_ create_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(const std::shared_ptr<HybridObject>& value);
+  using Callback_void = Callback<void()>;
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure);
+  using Promise_swift__Optional_swift__String_ = Promise<swift::Optional<swift::String>>;
+  Promise_swift__Optional_swift__String_ create_Promise_swift__Optional_swift__String_();
+  void reject_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::exception_ptr error);
+  void listenRejected_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, const void* NON_NULL value);
+  void listen_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_bool = Promise<bool>;
+  using Callback_void_swift__String = Callback<void(const swift::String&)>;
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_ = std::shared_ptr<margelo::nitro::core::HybridLoggerSpecSwift>;
   using std__weak_ptr_margelo__nitro__core__HybridLoggerSpec_ = std::weak_ptr<margelo::nitro::core::HybridLoggerSpecSwift>;
   inline std__weak_ptr_margelo__nitro__core__HybridLoggerSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_(const std__shared_ptr_margelo__nitro__core__HybridLoggerSpec_& value) {
@@ -92,7 +112,4 @@ namespace margelo::nitro::core::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__core__HybridTimersSpec_ create_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(const std::shared_ptr<HybridObject>& value);
-  using Callback_void = Callback<void()>;
-  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure);
 } // namespace margelo::nitro::core::swift_bridge

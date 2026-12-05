@@ -1,3 +1,4 @@
+internal import NitroUICore
 public import NitroUIRenderer
 public import UIKit
 
@@ -10,6 +11,7 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
+    LinkingHost.didFinishLaunching(options: launchOptions)
     if let devLoader = Self.devLoader {
       devLoader.showLauncher { [weak self] in self?.mountRoots() }
     } else {
@@ -24,6 +26,33 @@ open class NitroUIAppDelegate: UIResponder, UIApplicationDelegate, @MainActor Ru
     options: UIScene.ConnectionOptions
   ) -> UISceneConfiguration {
     return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+  }
+
+  open func application(
+    _ application: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    guard Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") == nil else {
+      return false
+    }
+    LinkingHost.openFromApplication(url)
+    return true
+  }
+
+  open func application(
+    _ application: UIApplication,
+    continue userActivity: NSUserActivity,
+    restorationHandler: @escaping ([any UIUserActivityRestoring]?) -> Void
+  ) -> Bool {
+    guard Bundle.main.object(forInfoDictionaryKey: "UIApplicationSceneManifest") == nil else {
+      return false
+    }
+    return LinkingHost.open(userActivity)
+  }
+
+  open func applicationDidBecomeActive(_ application: UIApplication) {
+    LinkingHost.didBecomeActive()
   }
 
   open func applicationDidReceiveMemoryWarning(_ application: UIApplication) {

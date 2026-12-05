@@ -1,5 +1,5 @@
 export { AnimationFrameScheduler } from './specs/AnimationFrameScheduler.nitro'
-export { Linking } from './specs/Linking.nitro'
+export { Linking, type URLEvent, type ListenerSubscription } from './Linking'
 export { Logger } from './specs/Logger.nitro'
 export { Platform } from './Platform'
 export { Performance } from './specs/Performance.nitro'

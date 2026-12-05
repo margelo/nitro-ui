@@ -1,6 +1,7 @@
 package com.margelo.nitroui.runtime
 
 import android.content.ComponentCallbacks2
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -12,6 +13,7 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
+import com.margelo.nitro.core.HybridLinking
 import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
 
@@ -32,6 +34,7 @@ open class NitroActivity : AppCompatActivity() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
       splashScreen.setOnExitAnimationListener { splashView -> splashView.remove() }
     }
+    HybridLinking.attachActivity(this)
     for (initializer in activityInitializers) initializer.onCreate(this)
     // Library loads are serialized, so this starts after the initializers have loaded theirs.
     RuntimeLibrary.preload()
@@ -87,7 +90,13 @@ open class NitroActivity : AppCompatActivity() {
     start()
   }
 
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    HybridLinking.onNewIntent(intent)
+  }
+
   override fun onDestroy() {
+    HybridLinking.detachActivity(this)
     session.runtime?.setActive(false)
     super.onDestroy()
     AndroidHost.detach(this, isChangingConfigurations)

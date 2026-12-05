@@ -10,18 +10,21 @@ public import NitroModules
 /// See ``HybridLinkingSpec``
 public protocol HybridLinkingSpec_protocol: HybridLinkingSpec_base, HybridObject {
   // Constructor
-
+  init() throws
 
   // Properties
 
 
   // Methods
-
+  func addOnURLReceivedListener(listener: any Callback<(/* url */ String), Void>) throws -> ListenerSubscription
 
   // Static Properties
 
 
   // Static Methods
+  static func getInitialURL() throws -> any Promise<String?>
+  static func canOpenURL(url: String) throws -> any Promise<Bool>
+  static func openSettings() throws -> any Promise<Void>
   static func openURL(url: String) throws -> any Promise<Void>
 }
 

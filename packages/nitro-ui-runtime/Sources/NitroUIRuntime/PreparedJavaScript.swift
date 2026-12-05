@@ -1,3 +1,4 @@
+internal import NitroUICoreAppleCxx
 internal import NitroUIRuntimeCxx
 
 /// JavaScript prepared by a runtime for later execution.
