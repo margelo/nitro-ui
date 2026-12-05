@@ -1,3 +1,4 @@
+import { injectPlugin } from 'rolldown/plugins'
 import type { InputOptions } from 'rolldown'
 import type { BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
@@ -11,12 +12,22 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const mode = options.mode ?? 'development'
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
+  const hostTaskImport = 'nitro-ui-runtime/internal/reactHostTask'
+  const hostTaskModule = Bun.resolveSync(hostTaskImport, import.meta.dir)
+  const scheduler = options.platform === 'android' ? [] : [injectPlugin(
+    { setImmediate: [hostTaskImport, 'reactSetImmediate'] },
+    {
+      include: /[\\/]node_modules[\\/]scheduler[\\/]/,
+      exclude: /[\\/]node_modules[\\/]scheduler[\\/](?:.*[\\/])?node_modules[\\/]/,
+    },
+  )]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...scheduler, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
+      alias: { [hostTaskImport]: hostTaskModule },
       conditionNames: ['nitro-ui'],
       mainFields: ['module', 'main'],
     },

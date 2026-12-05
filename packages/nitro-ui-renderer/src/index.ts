@@ -29,7 +29,7 @@ export {
   type ListItem,
 } from './components/List/ListDataSource'
 export * from './getViewLayoutNode'
-export * from './renderRoot'
+export { renderRoot } from './renderRoot'
 export { Keyboard, type KeyboardDismissOptions } from './specs/Keyboard.nitro'
 export { useKeyboardInset } from './hooks/useKeyboardInset'
 export { useSafeAreaInsets } from './hooks/useSafeAreaInsets'

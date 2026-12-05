@@ -33,7 +33,10 @@ const reconcilerViewRegistry = viewRegistry as {
   >;
 };
 
-export function createNitroRenderer(rootView: View) {
+export function createNitroRenderer(
+  rootView: View,
+  firstScheduleMicrotask?: (callback: () => void) => void,
+) {
   let currentUpdatePriority = DefaultEventPriority;
 
   const mountedViews = new Map<NLNodeRef, View>();
@@ -216,7 +219,9 @@ export function createNitroRenderer(rootView: View) {
       return currentUpdatePriority;
     },
     scheduleMicrotask(fn) {
-      return globalThis.queueMicrotask(fn);
+      const schedule = firstScheduleMicrotask ?? globalThis.queueMicrotask;
+      firstScheduleMicrotask = undefined;
+      schedule(fn);
     },
     shouldAttemptEagerTransition() {
       // whether React should try rendering the current event’s transition synchronously.

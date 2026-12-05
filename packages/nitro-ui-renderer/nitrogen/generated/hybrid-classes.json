@@ -16,6 +16,14 @@
         "language": "swift"
       }
     },
+    "AppWindowFactory": {
+      "apple": {
+        "implementation": {
+          "className": "HybridAppWindowFactory"
+        },
+        "language": "swift"
+      }
+    },
     "Appearance": {
       "android": {
         "implementation": {

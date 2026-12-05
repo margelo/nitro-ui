@@ -43,16 +43,18 @@
 #include <NitroUIRenderer/private/HybridAnimatorSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroModules/Result.hpp>
+#include <NitroUIRenderer/private/HybridAppWindowFactorySpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridAppearanceSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/ColorSchemeName-Swift.hpp>
-#include <NitroModules/Callback.hpp>
 #include <NitroUIRenderer/private/ListenerSubscription-Swift.hpp>
 #include <NitroUIRenderer/private/ColorSchemeOverride-Swift.hpp>
 #include <NitroUIRenderer/private/HybridApplicationSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridContainerViewSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridTextInputSpec_cxx-Swift.hpp>
-#include <NitroUIRenderer/private/HybridWindowSpec_cxx-Swift.hpp>
-#include <NitroUIRenderer/private/HybridWindowSceneSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridViewSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/EdgeInsets-Swift.hpp>
 #include <NitroUIRenderer/private/Corner-Swift.hpp>
@@ -107,5 +109,4 @@
 #include <NitroUIRenderer/private/TextRange-Swift.hpp>
 #include <NitroUIRenderer/private/TextInputEdit-Swift.hpp>
 #include <NitroUIRenderer/private/TextInputChange-Swift.hpp>
-#include <NitroUIRenderer/private/HybridViewControllerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/ModifierKey-Swift.hpp>
