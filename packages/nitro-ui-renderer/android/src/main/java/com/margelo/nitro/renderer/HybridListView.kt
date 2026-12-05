@@ -80,6 +80,9 @@ class HybridListView private constructor(
     get() = recyclerView.isHorizontalScrollBarEnabled
     set(value) { recyclerView.isHorizontalScrollBarEnabled = value }
 
+  // Android does not add system insets to a list's content.
+  override var contentInsetAdjustmentBehavior = ContentInsetAdjustmentBehavior.NEVER
+
   override fun setHorizontal(horizontal: Boolean) {
     val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
     layoutManager.orientation = orientation

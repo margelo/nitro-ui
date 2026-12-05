@@ -15,6 +15,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   // Properties
   var showsVerticalScrollIndicator: Bool { get set }
   var showsHorizontalScrollIndicator: Bool { get set }
+  var contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior { get set }
 
   // Methods
   func setHorizontal(horizontal: Bool) throws -> Void

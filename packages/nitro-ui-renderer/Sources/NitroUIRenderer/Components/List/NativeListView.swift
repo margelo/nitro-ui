@@ -7,6 +7,10 @@ final class NativeListView: UIView {
   init() {
     super.init(frame: .zero)
     addSubview(collectionView)
+    // Safe-area insets change the space left for the cells.
+    collectionView.onCrossAxisInsetChange = { [weak self] in
+      self?.onLayoutNeeded?()
+    }
   }
 
   required init?(coder: NSCoder) {

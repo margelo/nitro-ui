@@ -34,4 +34,4 @@ Add the keyboard inset to the bottom safe-area inset when your screen needs to m
 
 ## Pad scrolling content
 
-For a `ScrollView`, put the inset on `ScrollViewContent` so it scrolls with the content. When you supply the insets yourself, set `contentInsetAdjustmentBehavior="never"` on iOS to avoid doubling the padding. For a `List`, add the inset to the corresponding edge of `contentPadding`. [ScrollView example](/docs/components/scroll-view#pad-for-the-safe-area-yourself) · [List props](/docs/components/list#props)
+For a `ScrollView`, put the inset on `ScrollViewContent` so it scrolls with the content. When you supply the insets yourself, set `contentInsetAdjustmentBehavior="never"` on iOS to avoid doubling the padding. For a `List`, add the inset to the corresponding edge of `contentPadding`, or set `contentInsetAdjustmentBehavior="automatic"` on iOS to let UIKit add it. [ScrollView example](/docs/components/scroll-view#pad-for-the-safe-area-yourself) · [List props](/docs/components/list#props)

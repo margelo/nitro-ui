@@ -60,6 +60,8 @@ namespace margelo::nitro::renderer {
     void setShowsVerticalScrollIndicator(bool showsVerticalScrollIndicator);
     bool getShowsHorizontalScrollIndicator();
     void setShowsHorizontalScrollIndicator(bool showsHorizontalScrollIndicator);
+    ::NitroUIRenderer::ContentInsetAdjustmentBehavior getContentInsetAdjustmentBehavior();
+    void setContentInsetAdjustmentBehavior(::NitroUIRenderer::ContentInsetAdjustmentBehavior contentInsetAdjustmentBehavior);
     // Methods
     void setHorizontal(bool horizontal);
     void setRefreshControl(const Callback<void()>& onRefresh, bool refreshing, double offset, const swift::Optional<double>& tint);
