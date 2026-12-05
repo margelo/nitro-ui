@@ -180,10 +180,7 @@ export function createNitroRenderer(rootView: View) {
       return null;
     },
     resetAfterCommit() {
-      performLayout();
-      for (const container of portalRoots) {
-        performPortalLayout(container);
-      }
+      performLayouts();
     },
     commitUpdate(instance, type, prevProps, nextProps) {
       updatePropsOnView(instance, type, nextProps, prevProps);
@@ -292,10 +289,7 @@ export function createNitroRenderer(rootView: View) {
     isLayoutPending = true;
     queueMicrotask(() => {
       if (isLayoutPending) {
-        performLayout();
-        for (const container of portalRoots) {
-          performPortalLayout(container);
-        }
+        performLayouts();
       }
     });
   }
@@ -312,6 +306,13 @@ export function createNitroRenderer(rootView: View) {
     const { width, height } = rootView.getFrame();
     nitroLayout.NLSolve(node, width, height);
     nitroLayout.NLApplyLayout(node);
+  }
+
+  function performLayouts() {
+    performLayout();
+    for (const container of portalRoots) {
+      performPortalLayout(container);
+    }
   }
 
   const reconciler = createReconciler(HostConfig);
@@ -344,6 +345,7 @@ export function createNitroRenderer(rootView: View) {
     createPortal: createPortal,
     flushSync: flushSync,
     requestPortalLayout: requestPortalLayout,
+    flushLayout: performLayouts,
   };
 }
 

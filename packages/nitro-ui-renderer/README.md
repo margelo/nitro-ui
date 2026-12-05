@@ -57,9 +57,15 @@ points. Its native subscription follows the system keyboard animation and
 excludes the bottom safe area already reserved by the app. An external or
 undocked keyboard leaves the bottom content available.
 
+`useKeyboardLayout(layout)` moves one view along a path you define: `layout` maps
+the keyboard's height to that view's layout. iOS runs it for every keyframe before
+a transition starts and animates the result, Android runs it on every frame.
+
 The platform tracking follows the native Android window-inset animation and
 iOS keyboard-layout-guide techniques in
 [React Native Keyboard Controller 1.22.7](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/1.22.7).
+The iOS models of the keyboard's animation, which give its position at any moment
+of a transition, are ported from [version 1.25.0](https://github.com/kirillzyusko/react-native-keyboard-controller/tree/1.25.0/ios/animations).
 Its [MIT license](./src/licenses/react-native-keyboard-controller.txt) is included.
 
 ## Light and dark mode

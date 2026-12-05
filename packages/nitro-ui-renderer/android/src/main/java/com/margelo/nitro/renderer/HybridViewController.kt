@@ -94,7 +94,14 @@ class HybridViewController : HybridViewControllerSpec(), ActivityAttachment {
     get() = keyboard.inset
 
   override fun addOnKeyboardInsetChangedListener(listener: Callback<(Double) -> Unit>): ListenerSubscription {
-    return keyboard.add(listener)
+    return keyboard.addInsetListener(listener)
+  }
+
+  override val keyboardHeight: Double
+    get() = keyboard.height
+
+  override fun addOnKeyboardHeightChangedListener(listener: Callback<(Double, Double) -> Unit>): ListenerSubscription {
+    return keyboard.addHeightListener(listener)
   }
 
   override fun addOnSizeChangedListener(listener: Callback<(Size) -> Unit>): ListenerSubscription {

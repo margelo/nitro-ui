@@ -1,0 +1,44 @@
+---
+title: useKeyboardLayout
+description: Move a view with the keyboard along a path you define.
+---
+
+To decide how a view moves while the keyboard opens and closes, use the `useKeyboardLayout` hook. Pass a function from the keyboard's height to the view's layout and spread the result on the view.
+
+The function receives `height`, how far the docked keyboard reaches above the bottom edge of the screen in points, and `targetHeight`, the height the keyboard is moving to.
+
+## Hold a button until the keyboard reaches it
+
+This button rests on the bottom safe area. It stays there until the keyboard reaches it, then moves with the keyboard's edge.
+
+```tsx
+import { Text, View, useKeyboardLayout, useSafeAreaInsets } from 'nitro-ui-renderer'
+
+export function ContinueButton() {
+  const safeArea = useSafeAreaInsets()
+  const button = useKeyboardLayout((keyboard) => ({
+    position: 'absolute',
+    right: 16,
+    bottom: Math.max(safeArea.bottom, keyboard.height) + 12,
+    left: 16,
+  }))
+
+  return (
+    <View {...button}>
+      <Text layout={{ padding: 12 }}>Continue</Text>
+    </View>
+  )
+}
+```
+
+## When the function runs
+
+No component renders while the keyboard moves. On iOS the function runs for every keyframe of a keyboard transition before the transition starts, and the view is animated through the frames that result. On Android it runs on every frame.
+
+The function can use its argument and values from the last render. A state update it causes takes effect once the keyboard rests.
+
+To read the keyboard's position in a component on every frame, use [`useKeyboardInset`](/docs/keyboard/use-keyboard-inset).
+
+## Android
+
+Set `android:windowSoftInputMode="adjustResize"` on the hosting activity. The starter does. NitroUI apps draw edge to edge, so the system keeps the window's bounds and hands the keyboard's insets to the app. Without a mode, Android pans the whole window while the keyboard opens on a screen with no scroll view, and the view moves twice. [Android keyboard layout](https://developer.android.com/develop/ui/views/layout/sw-keyboard)

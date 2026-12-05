@@ -138,11 +138,28 @@ public final class HybridViewControllerSpec_cxx {
     return value
   }
 
+  public final func getKeyboardHeight() -> Double {
+    let value = __implementation.keyboardHeight
+    return value
+  }
+
   // Methods
 
   public final func addOnKeyboardInsetChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try __implementation.addOnKeyboardInsetChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_double.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnKeyboardHeightChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnKeyboardHeightChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void_double_double.self))
       withUnsafePointer(to: value) { pointer in
         margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
       }
