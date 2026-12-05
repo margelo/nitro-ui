@@ -10,7 +10,7 @@ Two builds of the same revision differ by a few percent. The suite catches large
 
 ## What it cannot see
 
-The binaries contain no native views. Native work, layout, cell binding and frame pacing stay with the [device suite](../README.md), which also measures changes smaller than the limit here. Counts of native calls and renders belong in package tests, such as the [List count tests](../../../packages/nitro-ui-renderer/test/list-work.test.tsx).
+The binaries contain no native views. The repository has two kinds of benchmark, and this one fits the cost of framework JavaScript alone. Anything that involves native work, layout, cell binding or presented frames needs a scenario in the [Release harness on devices](../README.md), with [`scenarios`](../scenarios) as examples. The harness also measures changes smaller than the limit here. Counts of native calls and renders belong in package tests, such as the [List count tests](../../../packages/nitro-ui-renderer/test/list-work.test.tsx).
 
 ## Adding a case
 

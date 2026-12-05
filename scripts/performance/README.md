@@ -2,6 +2,10 @@
 
 The workflow builds the example app from the PR base and head. Each APK embeds the same benchmark entry and workload, compiled with that revision's Android Release pipeline. React, its reconciler and the Nitro renderer run through Static Hermes. The benchmark app loads its optimized Hermes bytecode from the APK. It uses the existing Harness test collector, executor, assertions and render root. The regular functional E2E suite has its own entry.
 
+## Choosing a benchmark
+
+The repository has two kinds of benchmark. Use this harness for anything that involves native work, layout or presented frames. For the cost of framework JavaScript alone, such as a data structure or a comparison that runs per update, add a case to the [JS performance tests](js/README.md). They compile the code with Static Hermes and run on the CI runner without a device.
+
 ## Running the comparison
 
 The comparison runs automatically when a same-repository PR opens, reopens, or receives new commits. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The npm SDK depends on `com.callstack:performance-analytics-android:0.2.1`. Gradle resolves it from Maven Central. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results.
