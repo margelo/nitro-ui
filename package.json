@@ -5,6 +5,7 @@
     "packages": [
       "packages/*",
       "packages/nitro-hermes/compilers/*",
+      "packages/nitro-hermes/prebuilt/*",
       "apps/*",
       "apps/example/Modules/*"
     ],

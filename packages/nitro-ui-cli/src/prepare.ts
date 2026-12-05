@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { writeAppPackage } from './appPackage'
 import { directoryExists, writeChanged } from './files'
+import { hermesBuildSettings, resolveHermesBuild } from './hermesPrebuilt'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
@@ -28,7 +29,10 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     const nativeDirectory = join(root, '.nitro/native')
     const moduleNames = iosModules.map((module) => module.wrapper)
     moduleNames.push('layout-provider')
-    await linkNativePackages({ directory: nativeDirectory, frameworkDirectory: frameworkDirectory, moduleNames: moduleNames })
+    const hermesDirectory = packageDirectory('nitro-hermes', frameworkDirectory)
+    const hermes = await resolveHermesBuild(hermesDirectory, config.hermes.fromSource)
+    if (hermes.kind === 'prebuilt') console.log(`Using prebuilt Hermes ${hermes.version} on iOS.`)
+    await linkNativePackages({ directory: nativeDirectory, frameworkDirectory: frameworkDirectory, moduleNames: moduleNames, hermes: hermes })
     const linkedProvider = join(nativeDirectory, 'layout-provider')
     await linkSwiftPackage(linkedProvider, provider, true)
     await linkIOSModules(root, iosModules)
@@ -38,6 +42,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
       `NITRO_PROJECT_ROOT = ${root}`,
       `NITRO_CLI_PATH = ${cli}`,
       `NITRO_BUN_BINARY = ${process.execPath}`,
+      ...hermesBuildSettings(hermes),
     ]
     const configuration = settings.join('\n')
     const configurationPath = join(root, '.nitro/NitroUI.xcconfig')
