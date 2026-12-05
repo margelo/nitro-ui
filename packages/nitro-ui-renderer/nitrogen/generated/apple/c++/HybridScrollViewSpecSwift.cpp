@@ -42,6 +42,22 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setContentInsetAdjustmentBehavior(contentInsetAdjustmentBehavior);
   }
 
+  bool HybridScrollViewSpecSwift::getAlwaysBounceVertical() {
+    return _swiftPart.getAlwaysBounceVertical();
+  }
+
+  void HybridScrollViewSpecSwift::setAlwaysBounceVertical(bool alwaysBounceVertical) {
+    return _swiftPart.setAlwaysBounceVertical(alwaysBounceVertical);
+  }
+
+  bool HybridScrollViewSpecSwift::getAlwaysBounceHorizontal() {
+    return _swiftPart.getAlwaysBounceHorizontal();
+  }
+
+  void HybridScrollViewSpecSwift::setAlwaysBounceHorizontal(bool alwaysBounceHorizontal) {
+    return _swiftPart.setAlwaysBounceHorizontal(alwaysBounceHorizontal);
+  }
+
   swift::Optional<bool> HybridScrollViewSpecSwift::getIsNestedScrollingEnabled() {
     return _swiftPart.getIsNestedScrollingEnabled();
   }
@@ -67,6 +83,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridScrollViewSpecSwift::getShowsVerticalScrollIndicator, &HybridScrollViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridScrollViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridScrollViewSpecSwift::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior);
+      clazz.registerHybridProperty("alwaysBounceVertical", &HybridScrollViewSpecSwift::getAlwaysBounceVertical, &HybridScrollViewSpecSwift::setAlwaysBounceVertical);
+      clazz.registerHybridProperty("alwaysBounceHorizontal", &HybridScrollViewSpecSwift::getAlwaysBounceHorizontal, &HybridScrollViewSpecSwift::setAlwaysBounceHorizontal);
       clazz.registerHybridProperty("isNestedScrollingEnabled", &HybridScrollViewSpecSwift::getIsNestedScrollingEnabled, &HybridScrollViewSpecSwift::setIsNestedScrollingEnabled);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });

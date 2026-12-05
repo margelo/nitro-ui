@@ -43,6 +43,16 @@ Both scroll indicators show by default. Set `showsVerticalScrollIndicator` or `s
 </ScrollView>
 ```
 
+## Bounce short content
+
+On iOS, content that fits inside the scroll view doesn't bounce when dragged. Set `alwaysBounceVertical` to let it bounce anyway, so a short page still responds to a drag the same way a long one does. `alwaysBounceHorizontal` does the same horizontally. Android ignores both props.
+
+```tsx
+<ScrollView layout={{ flex: 1 }} alwaysBounceVertical>
+  <ScrollViewContent layout={{ padding: 20 }}>{children}</ScrollViewContent>
+</ScrollView>
+```
+
 ## Pad for the safe area yourself
 
 On iOS the scroll view adds safe-area insets to its scrollable area, like `UIScrollView`'s `automatic` behavior. Inside a navigation stack this includes the space under the navigation bar. If the content already pads for the safe area, set `contentInsetAdjustmentBehavior` to `never` so the space is not added twice. Android ignores the prop.
@@ -67,6 +77,8 @@ Use this layout for an article, form, or short collection where you want every c
 | `showsVerticalScrollIndicator` | `boolean` | Show the vertical scroll indicator. Defaults to `true`. |
 | `showsHorizontalScrollIndicator` | `boolean` | Show the horizontal scroll indicator. Defaults to `true`. |
 | `contentInsetAdjustmentBehavior` | `ContentInsetAdjustmentBehavior` | On iOS, use `automatic` (default), `scrollableAxes`, `never`, or `always` to control safe-area adjustment. |
+| `alwaysBounceVertical` | `boolean` | On iOS, bounce vertically even when the content fits. Defaults to `false`. |
+| `alwaysBounceHorizontal` | `boolean` | On iOS, bounce horizontally even when the content fits. Defaults to `false`. |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |
