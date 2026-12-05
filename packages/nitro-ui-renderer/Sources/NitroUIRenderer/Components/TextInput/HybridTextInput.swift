@@ -10,6 +10,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   let layoutNode: LayoutNode
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
   let multiline: Bool
 
   private var pendingText: String?

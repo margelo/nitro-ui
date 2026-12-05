@@ -46,4 +46,7 @@ export const viewPropsSetters: {
   accessibilityHint: (view, value) => {
     view.accessibilityHint = value
   },
+  role: (view, value) => {
+    view.role = value === 'none' || value === 'presentation' ? undefined : value
+  },
 };

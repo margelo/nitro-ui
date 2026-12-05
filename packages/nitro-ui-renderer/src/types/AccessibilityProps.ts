@@ -1,3 +1,8 @@
+import type { AccessibilityRole } from "../specs/View.nitro"
+
+/** The kind of element a view is to screen readers. `none` and `presentation` clear the role. */
+export type Role = AccessibilityRole | 'none' | 'presentation'
+
 /** Props that describe a view to screen readers such as VoiceOver and TalkBack. */
 export type AccessibilityProps = {
   /**
@@ -12,4 +17,6 @@ export type AccessibilityProps = {
   'aria-label'?: string
   /** Describes what happens when the user acts on this view, e.g. "Opens the message". Read after the label. */
   accessibilityHint?: string
+  /** Tells screen readers what kind of element this view is, such as a button or a heading. */
+  role?: Role
 }

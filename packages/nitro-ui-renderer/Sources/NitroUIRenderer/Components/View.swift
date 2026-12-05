@@ -15,6 +15,7 @@ public protocol View: AnyObject {
   var layoutNode: LayoutNode { get }
   var parentReference: (any HybridViewSpec)? { get set }
   var gestureRecognizers: [any HybridGestureRecognizerSpec] { get set }
+  var accessibilityAttributes: AccessibilityAttributes { get set }
   var layoutNodePtr: Double { get }
   var cornerCurve: CornerCurve { get set }
 }
@@ -283,6 +284,21 @@ public extension View {
   var accessibilityHint: String? {
     get { view.accessibilityHint }
     set { view.accessibilityHint = newValue }
+  }
+
+  var role: AccessibilityRole? {
+    get { accessibilityAttributes.role }
+    set {
+      accessibilityAttributes.role = newValue
+      updateAccessibilityTraits()
+    }
+  }
+
+  /// A role replaces the view's own traits, such as a label's static text trait.
+  private func updateAccessibilityTraits() {
+    let defaultTraits = accessibilityAttributes.defaultTraits ?? view.accessibilityTraits
+    accessibilityAttributes.defaultTraits = defaultTraits
+    view.accessibilityTraits = accessibilityAttributes.role?.traits ?? defaultTraits
   }
 }
 

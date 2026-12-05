@@ -42,6 +42,19 @@ export function ContactRow({ name, phone }: { name: string; phone: string }) {
 </Text>
 ```
 
+## Describe the kind of element
+
+`role` tells the screen reader what a view is, so VoiceOver and TalkBack can say "button" or "heading" and let users jump between headings.
+
+```tsx
+<Text role="heading" fontSize={28}>Inbox</Text>
+<Text role="button" gestureRecognizers={[archiveTap]}>Archive</Text>
+```
+
+The roles use the web's ARIA names: `alert`, `button`, `checkbox`, `combobox`, `dialog`, `grid`, `group`, `heading`, `img`, `link`, `list`, `listitem`, `menu`, `menubar`, `menuitem`, `progressbar`, `radio`, `radiogroup`, `scrollbar`, `searchbox`, `slider`, `spinbutton`, `switch`, `tab`, `tablist`, `timer` and `toolbar`. `none` and `presentation` only clear the role. They don't hide the view from screen readers.
+
+On iOS each role maps to traits, and a role replaces the view's own traits, such as a label's static text trait. On Android a role reports the matching widget class, such as `Button` or `CheckBox`. `heading` marks the node as a heading, and `link` and `tab` set its role description. An `alert` is also an assertive live region on Android, so TalkBack announces its changes. Other roles without a matching widget, such as `menu` or `toolbar`, don't change the node on Android.
+
 ## Props
 
 | Prop | Type | iOS | Android |
@@ -49,3 +62,4 @@ export function ContactRow({ name, phone }: { name: string; phone: string }) {
 | `accessible` | `boolean` | `isAccessibilityElement` | Screen reader focusable and important for accessibility |
 | `aria-label` | `string` | `accessibilityLabel` | `contentDescription` |
 | `accessibilityHint` | `string` | `accessibilityHint` | Node hint text |
+| `role` | `Role` | `accessibilityTraits` | Node class name, heading, or role description |

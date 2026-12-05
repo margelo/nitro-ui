@@ -26,6 +26,7 @@
 #include <NitroUIRenderer/private/JPoint3D.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUIRenderer/private/JAccessibilityRole.hpp>
 #include <NitroUIRenderer/private/JFrame.hpp>
 #include <NitroUIRenderer/private/JHybridAnimatorSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridGestureRecognizerSpecJavaPart.hpp>
@@ -101,6 +102,8 @@ namespace margelo::nitro::renderer {
     void setAriaLabel(const jni::local_ref<JOptional<jni::JString>>& ariaLabel);
     jni::local_ref<JOptional<jni::JString>> getAccessibilityHint();
     void setAccessibilityHint(const jni::local_ref<JOptional<jni::JString>>& accessibilityHint);
+    jni::local_ref<JOptional<JAccessibilityRole>> getRole();
+    void setRole(const jni::local_ref<JOptional<JAccessibilityRole>>& role);
 
   public:
     // Methods

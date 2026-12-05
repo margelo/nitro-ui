@@ -9,6 +9,7 @@ final class HybridLabel: HybridLabelSpec {
   let layoutNode: LayoutNode
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
 
   override init() throws {
     let label = LabelView()

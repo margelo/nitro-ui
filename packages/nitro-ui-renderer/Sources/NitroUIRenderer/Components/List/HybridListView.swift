@@ -8,6 +8,7 @@ final class HybridListView: HybridListViewSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
 
   private static let defaultEstimatedItemSize = 44.0
   private var estimatedItemSize = defaultEstimatedItemSize

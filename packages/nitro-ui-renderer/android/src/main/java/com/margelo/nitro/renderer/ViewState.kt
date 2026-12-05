@@ -393,19 +393,35 @@ class ViewState(
   override var accessibilityHint: String?
     get() = accessibilityNodeDelegate?.hint
     set(value) {
-      if (value == null && accessibilityNodeDelegate == null) return
-      requireAccessibilityNodeDelegate().hint = value
+      updateAccessibilityNode(value == null) { it.hint = value }
+    }
+
+  override var role: AccessibilityRole?
+    get() = accessibilityNodeDelegate?.role
+    set(value) {
+      updateAccessibilityNode(value == null) { it.role = value }
+      // TalkBack announces an alert's changes.
+      val liveRegion = if (value == AccessibilityRole.ALERT) {
+        ViewCompat.ACCESSIBILITY_LIVE_REGION_ASSERTIVE
+      } else {
+        ViewCompat.ACCESSIBILITY_LIVE_REGION_NONE
+      }
+      if (ViewCompat.getAccessibilityLiveRegion(view) != liveRegion) {
+        ViewCompat.setAccessibilityLiveRegion(view, liveRegion)
+      }
     }
 
   // Installed the first time a prop needs node info, so other views keep their default delegate.
   private var accessibilityNodeDelegate: AccessibilityNodeDelegate? = null
 
-  private fun requireAccessibilityNodeDelegate(): AccessibilityNodeDelegate {
-    accessibilityNodeDelegate?.let { return it }
-    val delegate = AccessibilityNodeDelegate(ViewCompat.getAccessibilityDelegate(view))
-    ViewCompat.setAccessibilityDelegate(view, delegate)
-    accessibilityNodeDelegate = delegate
-    return delegate
+  private inline fun updateAccessibilityNode(clearing: Boolean, update: (AccessibilityNodeDelegate) -> Unit) {
+    val existing = accessibilityNodeDelegate
+    if (existing == null && clearing) return
+    val delegate = existing ?: AccessibilityNodeDelegate(ViewCompat.getAccessibilityDelegate(view)).also {
+      ViewCompat.setAccessibilityDelegate(view, it)
+      accessibilityNodeDelegate = it
+    }
+    update(delegate)
   }
 
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {

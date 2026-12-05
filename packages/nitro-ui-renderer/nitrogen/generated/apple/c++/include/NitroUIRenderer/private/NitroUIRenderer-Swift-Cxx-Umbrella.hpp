@@ -61,6 +61,7 @@
 #include <NitroUIRenderer/private/Point3D-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroUIRenderer/private/AccessibilityRole-Swift.hpp>
 #include <NitroUIRenderer/private/Frame-Swift.hpp>
 #include <NitroUIRenderer/private/HybridGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/AnimationCurve-Swift.hpp>

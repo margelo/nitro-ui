@@ -31,6 +31,7 @@ public protocol HybridViewSpec_protocol: HybridViewSpec_base, HybridObject, View
   var accessible: Bool { get set }
   var ariaLabel: String? { get set }
   var accessibilityHint: String? { get set }
+  var role: AccessibilityRole? { get set }
 
   // Methods
   func setBackgroundColor(color: Double?) throws -> Void

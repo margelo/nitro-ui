@@ -8,6 +8,7 @@ final class HybridMaskedView: HybridMaskedViewSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
   private var children: [UIView] = []
 
   override init() throws {

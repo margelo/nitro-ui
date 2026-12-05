@@ -10,6 +10,7 @@ final class HybridNavigationTabs: HybridNavigationTabsSpec {
   let layoutNode = LayoutNode()
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
+  var accessibilityAttributes = AccessibilityAttributes()
 
   private let tabBarController = UITabBarController()
   private let delegate = TabBarControllerDelegate()
