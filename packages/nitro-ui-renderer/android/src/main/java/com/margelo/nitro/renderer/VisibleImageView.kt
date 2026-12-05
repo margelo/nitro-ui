@@ -47,12 +47,12 @@ internal class VisibleImageView(context: Context) :
 
   override fun draw(canvas: Canvas) {
     val renderer = shadows
-    if (renderer == null || !HybridApplication.supportsShadows) {
+    // Software canvases, such as View.drawToBitmap snapshots, can't draw RenderNodes, so they get no shadows.
+    if (renderer == null || !HybridApplication.supportsShadows || !canvas.isHardwareAccelerated) {
       super.draw(canvas)
       return
     }
     val state = tag as ViewState
-    requireShadowCanvas(canvas)
     val recording = renderer.begin(width, height, state.density)
     if (state.clipsContent && state.cornerPixels.any { it > 0f }) {
       val clip = contentClip ?: ContentClip().also { contentClip = it }
