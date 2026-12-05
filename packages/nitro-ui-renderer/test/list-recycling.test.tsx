@@ -339,3 +339,45 @@ test('same-key updates retain row state and keyed reuse resets it', () => {
   expect(emptySecond).toEqual([])
   app.unmount()
 })
+
+test('equivalent replacements skip native and later binds read the new payloads', () => {
+  const app = mount()
+  type Types = { row: { title: string; revision: number } }
+  const source = createListDataSource<Types>({
+    isContentEqualByType: { row: (previous, next) => previous.data.title === next.data.title },
+  })
+  function rows(revision: number): ListItem<Types>[] {
+    return ['A', 'B', 'C'].map(title => ({ key: title, type: 'row', data: { title: title, revision: revision }, height: 60 }))
+  }
+  const initial = rows(0)
+  source.replaceData(initial)
+  const renderers = { row: ({ item }: { item: ListItem<Types> }) => <Text>{`${item.data.title}:${item.data.revision}`}</Text> }
+  app.render(<List dataSource={source} renderers={renderers} />)
+  const list = listView()
+  const first = new FakeView('cell')
+  list.requestCell(0, 0, first)
+  const applied = list.descriptors
+
+  // Only the payload revision changes, so the rows keep their versions.
+  const equivalent = rows(1)
+  source.replaceData(equivalent)
+  expect(list.descriptors).toBe(applied)
+  const boundText = texts(first)
+  expect(boundText).toEqual(['A:0'])
+  const second = new FakeView('cell')
+  list.requestCell(1, 1, second)
+  const lateText = texts(second)
+  expect(lateText).toEqual(['B:1'])
+
+  const changed = rows(2)
+  changed[0] = { key: 'A', type: 'row', data: { title: 'Changed', revision: 2 }, height: 60 }
+  source.replaceData(changed)
+  expect(list.descriptors).not.toBe(applied)
+  const changedText = texts(first)
+  expect(changedText).toEqual(['Changed:2'])
+  const third = new FakeView('cell')
+  list.requestCell(2, 2, third)
+  const lastText = texts(third)
+  expect(lastText).toEqual(['C:2'])
+  app.unmount()
+})

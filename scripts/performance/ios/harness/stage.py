@@ -12,9 +12,13 @@ args = parser.parse_args()
 app = args.checkout / "apps/example"
 destination = app / "src/performance"
 destination.mkdir()
-workload = args.checkout / "scripts/performance/scenarios/render.tsx"
-staged = destination / "render.tsx"
-shutil.copyfile(workload, staged)
+scenario_sources = args.checkout / "scripts/performance/scenarios"
+digest = hashlib.sha256()
+for name in ("render.tsx", "listEquivalentUpdate.tsx"):
+    workload = scenario_sources / name
+    staged = destination / name
+    shutil.copyfile(workload, staged)
+    digest.update(staged.read_bytes())
 entry = Path(__file__).with_name("entry.tsx")
 shutil.copyfile(entry, destination / entry.name)
 # The example Xcode target explicitly passes --entry src/index.tsx.
@@ -24,5 +28,4 @@ package = json.loads(manifest.read_text())
 package["dependencies"]["@callstack/nitro-performance-analytics"] = "0.2.1"
 contents = json.dumps(package, indent=2)
 manifest.write_text(contents + "\n")
-digest = hashlib.sha256(staged.read_bytes()).hexdigest()
-print(f"Staged mount/update workload SHA-256 {digest}")
+print(f"Staged renderer workloads SHA-256 {digest.hexdigest()}")

@@ -118,21 +118,50 @@ function ListInstance<Types>(props: ListProps<Types>) {
     const warnedTypes = __DEV__ ? new Set<string>() : undefined
     let connected = true
     let applying = false
-    let appliedEntries: readonly ListDataSourceEntry<Types>[] = []
+    let appliedEntries: readonly ListDataSourceEntry<Types>[] | undefined
     let pending: ListDataSourceSnapshot<Types> | undefined
+    // Payloads from an equivalent replacement that native never received.
+    let refreshedEntries: readonly ListDataSourceEntry<Types>[] | undefined
 
     function apply(snapshot: ListDataSourceSnapshot<Types>) {
       if (applying) {
         pending = snapshot
         return
       }
+      const previous = appliedEntries
+      const incoming = snapshot.entries
+      if (previous !== undefined && previous.length === incoming.length) {
+        // This runs for every replacement. An indexed loop avoids a callback per row.
+        let equivalent = true
+        for (let index = 0; index < incoming.length; index++) {
+          const entry = incoming[index]
+          const oldEntry = previous[index]
+          if (entry === undefined || oldEntry === undefined || entry.id !== oldEntry.id || entry.version !== oldEntry.version) {
+            equivalent = false
+            break
+          }
+        }
+        if (equivalent) {
+          // Native already has these IDs, versions and order. The renderer it holds
+          // reads the new payloads by index for cells that bind later.
+          appliedEntries = snapshot.entries
+          refreshedEntries = snapshot.entries
+          return
+        }
+      }
+
       applying = true
+      refreshedEntries = undefined
       const entries = new Map<string, ListDataSourceEntry<Types>>()
       // UIKit can ask for outgoing cells while an animated snapshot is applying.
       // Those are rare, so the lookup of previous rows is built only on the first miss.
       let outgoingEntries: readonly ListDataSourceEntry<Types>[] | undefined = appliedEntries
       let outgoing: Map<string, ListDataSourceEntry<Types>> | undefined
-      function findEntry(itemId: string): ListDataSourceEntry<Types> | undefined {
+      function findEntry(itemId: string, index: number): ListDataSourceEntry<Types> | undefined {
+        const refreshed = refreshedEntries?.[index]
+        if (refreshed !== undefined && refreshed.id === itemId) {
+          return refreshed
+        }
         const entry = entries.get(itemId)
         if (entry !== undefined || outgoingEntries === undefined) {
           return entry
@@ -160,7 +189,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (connected === false) {
           return
         }
-        const entry = findEntry(itemId)
+        const entry = findEntry(itemId, index)
         if (entry === undefined) {
           throw new Error(`Native List requested an item outside its snapshot: ${itemId}`)
         }

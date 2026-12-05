@@ -46,13 +46,14 @@ def verify(report):
     framework = report["frameworkId"]
     if len(framework) != 64:
         raise ValueError("Missing compiled Static Hermes framework identity")
+    names = ["mount", "update", "list-equivalent-update"]
     tests = [(test["name"], test["status"], test["errors"]) for test in report["tests"]]
-    if tests != [(["mount"], "passed", []), (["update"], "passed", [])]:
-        raise ValueError(f"Expected both renderer workloads to pass: {tests}")
+    if tests != [([name], "passed", []) for name in names]:
+        raise ValueError(f"Expected all renderer workloads to pass: {tests}")
     windows = report["windows"]
-    if [window["name"] for window in windows] != ["mount", "update"]:
+    if [window["name"] for window in windows] != names:
         raise ValueError("Missing or unexpected SDK timing windows")
-    if windows[0]["threadId"] != windows[1]["threadId"]:
+    if len({window["threadId"] for window in windows}) != 1:
         raise ValueError("The workloads ran on different Hermes threads")
     for window in windows:
         if window["threadId"] <= 0 or window["elapsedMs"] <= 0 or window["threadCpuMs"] <= 0:
