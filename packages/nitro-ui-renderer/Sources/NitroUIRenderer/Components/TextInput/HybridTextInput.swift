@@ -56,6 +56,21 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
+  var secureTextEntry: Bool? {
+    get {
+      guard let field = view as? UITextField else { return nil }
+      return field.isSecureTextEntry
+    }
+    set {
+      // UITextView has no secure entry, so multiline inputs ignore it.
+      guard let field = view as? UITextField else { return }
+      let secure = newValue ?? false
+      guard field.isSecureTextEntry != secure else { return }
+      field.isSecureTextEntry = secure
+      invalidateLayout()
+    }
+  }
+
   var isFocused: Bool {
     return view.isFirstResponder
   }

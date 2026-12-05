@@ -67,6 +67,19 @@ private constructor(
       invalidateLayout()
     }
 
+  override var secureTextEntry: Boolean? = null
+    set(value) {
+      if (field == value) return
+      field = value
+      // Multiline EditText has no password variation, matching iOS.
+      if (multiline) return
+      val variation =
+        if (value == true) InputType.TYPE_TEXT_VARIATION_PASSWORD
+        else InputType.TYPE_TEXT_VARIATION_NORMAL
+      editor.replaceInputType((editor.inputType and InputType.TYPE_MASK_VARIATION.inv()) or variation)
+      invalidateLayout()
+    }
+
   override val isFocused: Boolean
     get() = editor.hasFocus()
 

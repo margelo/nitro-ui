@@ -34,6 +34,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &JHybridTextInputSpec::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &JHybridTextInputSpec::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &JHybridTextInputSpec::getPlaceholder, &JHybridTextInputSpec::setPlaceholder);
+      clazz.registerHybridProperty("secureTextEntry", &JHybridTextInputSpec::getSecureTextEntry, &JHybridTextInputSpec::setSecureTextEntry);
       clazz.registerHybridProperty("isFocused", &JHybridTextInputSpec::getIsFocused);
       clazz.registerHybridMethod("setText", &JHybridTextInputSpec::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &JHybridTextInputSpec::setOnBeforeTextChange);
@@ -106,6 +107,15 @@ namespace margelo::nitro::renderer {
   void JHybridTextInputSpec::setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* placeholder */)>("setPlaceholder");
     __method(_javaPart, placeholder);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridTextInputSpec::getSecureTextEntry() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getSecureTextEntry");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setSecureTextEntry(const jni::local_ref<JOptional<jni::JBoolean>>& secureTextEntry) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* secureTextEntry */)>("setSecureTextEntry");
+    __method(_javaPart, secureTextEntry);
   }
   jboolean JHybridTextInputSpec::getIsFocused() {
     static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("isFocused");
