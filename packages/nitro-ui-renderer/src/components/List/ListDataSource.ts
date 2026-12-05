@@ -54,6 +54,27 @@ export interface ListDataSourceSnapshot<Types> {
 }
 
 /**
+ * @internal True when both snapshots hold the same row IDs and versions in the same order.
+ * A List runs this for every replacement, so an indexed loop avoids a callback per row.
+ */
+export function hasSameIdsAndVersions<Types>(
+  previous: readonly ListDataSourceEntry<Types>[],
+  incoming: readonly ListDataSourceEntry<Types>[],
+): boolean {
+  if (previous.length !== incoming.length) {
+    return false
+  }
+  for (let index = 0; index < incoming.length; index++) {
+    const entry = incoming[index]
+    const oldEntry = previous[index]
+    if (entry === undefined || oldEntry === undefined || entry.id !== oldEntry.id || entry.version !== oldEntry.version) {
+      return false
+    }
+  }
+  return true
+}
+
+/**
  * Owns rows independently of React renders. A row's identity is its type and key;
  * changing either replaces the row. Treat item objects and their data as immutable.
  *

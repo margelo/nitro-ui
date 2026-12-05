@@ -7,7 +7,8 @@ import type { BundlePlatform } from './inlinePlatform'
 import type { AppPlugins } from './plugins'
 import { splitStaticFramework } from './staticFramework'
 
-const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
+/** Static Hermes and Hermes bytecode flags of a Release build. */
+export const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
 
 /** Build a single optimized Hermes bytecode bundle with the matching compiler. */
 export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins) {
