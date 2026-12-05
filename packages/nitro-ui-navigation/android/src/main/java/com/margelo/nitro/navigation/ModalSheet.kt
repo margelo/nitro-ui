@@ -43,7 +43,9 @@ class ModalSheet : BottomSheetDialogFragment() {
 
   override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
     val dialog = super.onCreateDialog(savedInstanceState) as BottomSheetDialog
-    dialog.dismissWithAnimation = true
+    val animate = screen.animation != ScreenAnimation.NONE
+    dialog.dismissWithAnimation = animate
+    if (!animate) dialog.window?.setWindowAnimations(0)
     // Back goes to the sheet's window while it's open, so the screen's own Back handler is listened for here.
     dialog.onBackPressedDispatcher.addCallback(this, back)
     return dialog

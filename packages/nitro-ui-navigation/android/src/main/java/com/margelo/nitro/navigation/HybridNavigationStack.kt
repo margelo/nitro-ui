@@ -35,7 +35,10 @@ private constructor(
   private var displayedScreen: HybridNavigationScreen? = null
   private val listeners = mutableSetOf<Callback<(Double) -> Unit>>()
   private var backGesture: BackGesture? = null
-  private val onToolbarBack = View.OnClickListener { popTopScreen() }
+  private val onToolbarBack = View.OnClickListener {
+    val handler = cards().lastOrNull()?.onAndroidBackPress
+    if (handler != null) handler.callOnUI() else popTopScreen()
+  }
 
   // Back pops down to this many screens. A split in one column has its sidebar under this stack, so there Back pops them all.
   internal var minimumScreens = 1
@@ -139,7 +142,7 @@ private constructor(
   ): PredictiveBackPreview? {
     if (incoming == null || displayedScreen !== outgoing || !content.isAttachedToWindow) return null
     // A custom back handler can veto the pop, and so can React in a split. Shared elements still use the fragment transition.
-    if (!popsOnBack || outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
+    if (outgoing.animation == ScreenAnimation.NONE || !popsOnBack || outgoing.onAndroidBackPress != null || outgoing.sharedElementId != null) return null
     val swipeEdge = when (backEvent.swipeEdge) {
       BackEventCompat.EDGE_LEFT -> AndroidBackSwipeEdge.LEFT
       BackEventCompat.EDGE_RIGHT -> AndroidBackSwipeEdge.RIGHT
@@ -384,9 +387,9 @@ private constructor(
     fragment.wrapContent = null
   }
 
-  // The first screen is always a card, so a modal always has a screen to cover.
+  // The first screen is always in the stack container, and transparent modals stay there so overlays remain in the same window.
   private fun cards() =
-    screens.filter { it === screens.first() || it.presentation == ScreenPresentation.CARD }
+    screens.filter { it === screens.first() || it.presentation != ScreenPresentation.MODAL }
 
   private fun updateScreenHeaders(cards: List<HybridNavigationScreen>) {
     cards.forEachIndexed { index, screen -> updateScreenHeader(index, screen, index == cards.lastIndex) }
@@ -397,7 +400,8 @@ private constructor(
     val canGoBack = index >= minimumScreens
     val action = if (canGoBack && active) onToolbarBack else null
     val visibilityChanged = surface.updateHeader(
-      screen.title, screen.headerTintArgb, screen.headerShown, canGoBack, action,
+      screen.title, screen.headerTintArgb, screen.headerShown,
+      screen.presentation == ScreenPresentation.TRANSPARENTMODAL, canGoBack, action,
     )
     val gesture = backGesture
     if (visibilityChanged && gesture?.phase == BackGesturePhase.TRACKING &&
@@ -445,27 +449,42 @@ private constructor(
     val active = next?.fragment
     val activeState = if (isCovered) Lifecycle.State.STARTED else Lifecycle.State.RESUMED
     val previous = displayedScreen
+    val transitioning = if (previous == null || previous in screens) next else previous
+    val animate =
+      animated && content.isAttachedToWindow &&
+        previous !== next &&
+        transitioning?.animation != ScreenAnimation.NONE
     val transaction = manager.beginTransaction()
     transaction.setReorderingAllowed(true)
     val sharedTransition =
-      if (animated && previous != null && next != null && previous !== next && content.isLaidOut) {
+      if (animate && previous != null && next != null && content.isLaidOut) {
         sharedElementTransition(transaction, previous, next)
       } else {
         null
       }
-    if (animated && content.isAttachedToWindow)
+    if (animate)
       transaction.setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out)
     for (fragment in manager.fragments) {
       if (fragment.id == content.id && fragment !in expected) transaction.remove(fragment)
     }
-    for (fragment in expected) {
+    // Keep screens underneath transparent modals visible so crossfades and gestures reveal them.
+    var firstVisibleIndex = cards.lastIndex
+    while (
+      firstVisibleIndex > 0 &&
+        cards[firstVisibleIndex].presentation == ScreenPresentation.TRANSPARENTMODAL
+    ) {
+      firstVisibleIndex -= 1
+    }
+    for ((index, card) in cards.withIndex()) {
+      val fragment = card.fragment
       if (!fragment.isAdded) {
         fragment.wrapContent = ::NavigationStackScreenView
         transaction.add(content.id, fragment)
       }
-      if (fragment === active) {
+      if (index >= firstVisibleIndex) {
         transaction.show(fragment)
-        transaction.setMaxLifecycle(fragment, activeState)
+        val state = if (fragment === active) activeState else Lifecycle.State.STARTED
+        transaction.setMaxLifecycle(fragment, state)
       } else {
         transaction.hide(fragment)
         transaction.setMaxLifecycle(fragment, Lifecycle.State.STARTED)

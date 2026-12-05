@@ -7,8 +7,11 @@ export * from '#nitro/NavigationScreen'
 /** An image shown in the native tab bar. */
 export type TabBarImage = Image | ImageLoader
 
-/** How a stack shows a screen: pushed onto it, or presented as a sheet over the screens below. */
-export type ScreenPresentation = 'card' | 'modal'
+/** How a stack shows a screen: pushed onto it, presented as a sheet, or overlaid transparently without hiding the screen below. */
+export type ScreenPresentation = 'card' | 'modal' | 'transparentModal'
+
+/** Whether the stack animates transitions into and out of a screen. */
+export type ScreenAnimation = 'default' | 'none'
 
 /** A React host view whose native placement is managed by the stack controller. */
 @Android({
@@ -27,7 +30,11 @@ export declare class NavigationScreen extends View {
   headerShown: boolean
   /** How the stack shows this screen. */
   presentation: ScreenPresentation
-  /** Called instead of the default stack action when Android delivers system Back to this screen. */
+  /** Whether the stack animates transitions into and out of this screen. */
+  animation: ScreenAnimation
+  /** Whether iOS allows swipe-back on a card or swipe-to-dismiss on a modal sheet. */
+  gestureEnabled: boolean
+  /** Called instead of the default stack action when Android delivers Back to this screen. */
   onAndroidBackPress?: () => void
   /** Computes the Android predictive back transition for this screen. */
   androidBackTransition?: AndroidBackTransition

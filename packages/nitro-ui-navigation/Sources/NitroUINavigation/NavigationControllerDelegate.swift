@@ -3,13 +3,15 @@ internal import UIKit
 final class NavigationControllerDelegate: NSObject, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
   var onWillShow: ((UIViewController, Bool) -> Void)?
   var onDidShow: (() -> Void)?
+  var isGestureEnabled: ((UIViewController) -> Bool)?
 
   private weak var navigationController: UINavigationController?
   private weak var systemEdgeDelegate: (any UIGestureRecognizerDelegate)?
   private weak var systemContentDelegate: (any UIGestureRecognizerDelegate)?
 
   func updatePopGestures(in controller: UINavigationController) {
-    guard controller.isNavigationBarHidden else {
+    let gestureEnabled = controller.topViewController.map { isGestureEnabled?($0) ?? true } ?? true
+    guard controller.isNavigationBarHidden || !gestureEnabled else {
       restorePopGestures()
       return
     }
@@ -41,7 +43,8 @@ final class NavigationControllerDelegate: NSObject, UINavigationControllerDelega
 
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
     guard let controller = navigationController else { return false }
-    return controller.viewControllers.count > 1 && controller.transitionCoordinator == nil
+    let gestureEnabled = controller.topViewController.map { isGestureEnabled?($0) ?? true } ?? true
+    return gestureEnabled && controller.viewControllers.count > 1 && controller.transitionCoordinator == nil
   }
 
   func navigationController(_ navigationController: UINavigationController,
