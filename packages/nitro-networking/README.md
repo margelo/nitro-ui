@@ -113,7 +113,7 @@ const messages = socket.addOnMessageReceivedListener((data) => {
 })
 socket.addOnOpenedListener(() => console.log('Connected'))
 socket.addOnErrorListener((error) => console.error(error))
-socket.addOnClosedListener(() => console.log('Closed'))
+socket.addOnClosedListener(({ code, reason }) => console.log('Closed', code, reason))
 
 try {
   // send() waits for the handshake if the connection is still opening.
@@ -138,6 +138,10 @@ Invalid URLs throw from the constructor. Handshake and transport failures notify
 then closed listeners. Late opened listeners are notified if the socket is still open; late error
 and closed listeners receive the terminal outcome. `close()` is idempotent, releases listeners,
 and reports local shutdown without waiting for a peer acknowledgement. Reconnecting requires a new socket.
+
+Closed listeners receive a `{ code, reason }` event, like the DOM `CloseEvent`. A peer close reports
+the peer's code and reason, `close()` reports `1000`, and a failure reports `1006`. On Android, a
+connection that drops without a close frame reports `1006` without notifying error listeners.
 
 Receiving starts immediately. Until the first message listener is registered, up to 64 messages
 or 1 MiB are buffered. Exceeding either limit closes the connection with an error. After the first
