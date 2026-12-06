@@ -21,6 +21,7 @@
     "---App development---",
     "native-modules",
     "runtime",
+    "clipboard",
     "networking",
     "storage",
     "builds",

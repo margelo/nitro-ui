@@ -7,6 +7,11 @@
 #include <NitroUICore/private/NitroUICore-Swift-Cxx-Umbrella.hpp>
 #include <NitroUICore/private/HybridAnimationFrameSchedulerSpecSwift.hpp>
 #include <NitroModules/Callback.hpp>
+#include <NitroUICore/private/HybridClipboardSpecSwift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroModules/JSIConverter+SwiftOptional.hpp>
+#include <NitroModules/Promise.hpp>
 #include <NitroUICore/private/HybridLinkingSpecSwift.hpp>
 #include <NitroUICore/private/HybridLoggerSpecSwift.hpp>
 #include <NitroUICore/private/HybridPerformanceSpecSwift.hpp>
@@ -39,6 +44,34 @@ namespace margelo::nitro::core::swift_bridge {
       if (__result.hasError()) [[unlikely]] {
         std::rethrow_exception(__result.error());
       }
+    });
+  }
+
+  std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_ create_std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::core::HybridClipboardSpecSwift>(::NitroUICore::HybridClipboardSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::core::HybridClipboardSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridClipboardSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise_swift__Optional_swift__String_ create_Promise_swift__Optional_swift__String_() { return Promise_swift__Optional_swift__String_::pending(); }
+
+  void reject_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<swift::Optional<swift::String>>(value));
+  }
+
+  void listen_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::Optional<swift::String>& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
     });
   }
 

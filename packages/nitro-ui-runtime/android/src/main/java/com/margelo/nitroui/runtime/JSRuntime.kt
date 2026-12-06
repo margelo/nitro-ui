@@ -6,6 +6,7 @@ import android.os.Looper
 import com.facebook.jni.HybridData
 import com.facebook.soloader.nativeloader.NativeLoader
 import com.facebook.soloader.nativeloader.SystemDelegate
+import com.margelo.nitro.core.HybridClipboard
 import com.margelo.nitro.core.HybridLinking
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.networking.HybridNetworking
@@ -19,6 +20,7 @@ class JSRuntime(context: Context) : AutoCloseable {
     checkMainThread()
     HybridNetworking.initialize(context)
     HybridLinking.initialize(context)
+    HybridClipboard.initialize(context)
     mHybridData = initHybrid()
     RuntimeResources.setActive(true)
   }

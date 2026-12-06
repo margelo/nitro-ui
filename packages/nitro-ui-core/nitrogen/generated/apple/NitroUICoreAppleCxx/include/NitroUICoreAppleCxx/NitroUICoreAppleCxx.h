@@ -11,10 +11,15 @@
 namespace NitroUICore { class HybridAnimationFrameSchedulerSpec_cxx; }
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
+// Forward declaration of `HybridClipboardSpec_cxx` to properly resolve imports.
+namespace NitroUICore { class HybridClipboardSpec_cxx; }
+namespace swift { class String; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
+#include <NitroModules/Promise.hpp>
 // Forward declaration of `HybridLinkingSpec_cxx` to properly resolve imports.
 namespace NitroUICore { class HybridLinkingSpec_cxx; }
-#include <NitroModules/Promise.hpp>
-namespace swift { class String; }
 // Forward declaration of `HybridLoggerSpec_cxx` to properly resolve imports.
 namespace NitroUICore { class HybridLoggerSpec_cxx; }
 // Forward declaration of `HybridPerformanceSpec_cxx` to properly resolve imports.
@@ -29,6 +34,8 @@ namespace NitroUICore { class HybridTimersSpec_cxx; }
 // Forward declaration of `HybridAnimationFrameSchedulerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpecSwift; }
 #include <NitroModules/NitroDefines.hpp>
+// Forward declaration of `HybridClipboardSpecSwift` to properly resolve imports.
+namespace margelo::nitro::core { class HybridClipboardSpecSwift; }
 // Forward declaration of `HybridLinkingSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridLinkingSpecSwift; }
 // Forward declaration of `HybridLoggerSpecSwift` to properly resolve imports.
@@ -57,6 +64,20 @@ namespace margelo::nitro::core::swift_bridge {
   Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(double param0)> closure);
   using Result_double = Result<double, margelo::nitro::core::swift_bridge::ResultTag>;
   using Result_void_ = Result<void*, margelo::nitro::core::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_ = std::shared_ptr<margelo::nitro::core::HybridClipboardSpecSwift>;
+  using std__weak_ptr_margelo__nitro__core__HybridClipboardSpec_ = std::weak_ptr<margelo::nitro::core::HybridClipboardSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__core__HybridClipboardSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_(const std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_ create_std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridClipboardSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_swift__Optional_swift__String_ = Promise<swift::Optional<swift::String>>;
+  Promise_swift__Optional_swift__String_ create_Promise_swift__Optional_swift__String_();
+  void reject_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::exception_ptr error);
+  void listenRejected_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, const void* NON_NULL value);
+  void listen_Promise_swift__Optional_swift__String_(const Promise_swift__Optional_swift__String_& promise, std::function<void(const void* NON_NULL)> listener);
+  using Promise_bool = Promise<bool>;
   using std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_ = std::shared_ptr<margelo::nitro::core::HybridLinkingSpecSwift>;
   using std__weak_ptr_margelo__nitro__core__HybridLinkingSpec_ = std::weak_ptr<margelo::nitro::core::HybridLinkingSpecSwift>;
   inline std__weak_ptr_margelo__nitro__core__HybridLinkingSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(const std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_& value) {
