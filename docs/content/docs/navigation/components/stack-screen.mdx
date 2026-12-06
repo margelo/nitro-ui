@@ -59,7 +59,7 @@ These fields go inside `options` or `screenOptions`.
 
 | Properties | Values and effect |
 | --- | --- |
-| `detents` | The heights the sheet can rest at, from smallest to largest: `'medium'`, `'large'` or a custom height `{ identifier, resolver }`. A custom height's `resolver` receives `maximumDetentValue` and returns the height in points, or `undefined` to turn the height off. `identifier` is optional. Set it to select the height with `selectedDetentIdentifier`. Defaults to `['large']`. |
+| `detents` | The heights the sheet can rest at, from smallest to largest: `'medium'`, `'large'` or a custom height `{ identifier, resolver }`. A custom height's `resolver` receives `maximumDetentValue` and returns the height in points, or `undefined` to turn the height off. `identifier` is optional. Set it to select the height with `selectedDetentIdentifier`, or to recognize it in the `selectedDetentIdentifierChange` event. Defaults to `['large']`. |
 | `selectedDetentIdentifier` | `'medium'`, `'large'` or a custom height's `identifier`. The sheet opens at this height, and moves to it when the value changes. Defaults to the smallest height. |
 ### Bottom sheet behavior properties
 
@@ -93,4 +93,32 @@ Use `Platform.select` to set each platform's sheet options.
     }),
   }}
 />
+```
+
+## Events
+
+A stack sends these events to a `modal` screen. Listen with `navigation.addListener` inside the screen, or with the `listeners` prop.
+
+| Event | Data | Use |
+| --- | --- | --- |
+| `selectedDetentIdentifierChange` | `{ selectedDetentIdentifier: string \| undefined }` | Sent after the user drags the sheet to another detent. Not sent when code changes `selectedDetentIdentifier`. iOS only. |
+| `bottomSheetStateChange` | `{ state: 'collapsed' \| 'halfExpanded' \| 'expanded' }` | Sent when the bottom sheet comes to rest in a new state, after the user drags it or code sets `state`. Android only. |
+
+```tsx
+function Station() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>()
+  useLayoutEffect(() => {
+    const unsubscribeDetent = navigation.addListener('selectedDetentIdentifierChange', (event) => {
+      console.log(event.data.selectedDetentIdentifier)
+    })
+    const unsubscribeState = navigation.addListener('bottomSheetStateChange', (event) => {
+      console.log(event.data.state)
+    })
+    return () => {
+      unsubscribeDetent()
+      unsubscribeState()
+    }
+  }, [navigation])
+  // …
+}
 ```

@@ -102,6 +102,34 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     didSet { needsSheetUpdate = true }
   }
 
+  private var selectedDetentListeners: [UUID: any Callback<String?, Void>] = [:]
+
+  func addOnSelectedDetentIdentifierChangedListener(listener: any Callback<String?, Void>) throws -> ListenerSubscription {
+    let id = UUID()
+    selectedDetentListeners[id] = listener
+    let remove: any Callback<(), Void> = .native { [weak self] in
+      self?.selectedDetentListeners.removeValue(forKey: id)
+    }
+    return ListenerSubscription(remove: remove)
+  }
+
+  // Android only. iOS never calls this listener.
+  func addOnBottomSheetStateChangedListener(listener: any Callback<BottomSheetState, Void>) throws -> ListenerSubscription {
+    let remove: any Callback<(), Void> = .native {}
+    return ListenerSubscription(remove: remove)
+  }
+
+  func notifySelectedDetentIdentifierChanged(_ identifier: UISheetPresentationController.Detent.Identifier?) {
+    let name = identifier.map(detentName)
+    for listener in Array(selectedDetentListeners.values) {
+      do {
+        try listener.callSync(name)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
+  }
+
   private var needsSheetUpdate = false
   private var needsSelectedDetentUpdate = false
 
@@ -171,6 +199,15 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     case "medium": return .medium
     case "large": return .large
     default: return UISheetPresentationController.Detent.Identifier(identifier)
+    }
+  }
+
+  /// Turns the system heights' identifiers back into `medium` and `large`, so JS gets the names it set.
+  private func detentName(_ identifier: UISheetPresentationController.Detent.Identifier) -> String {
+    switch identifier {
+    case .medium: return "medium"
+    case .large: return "large"
+    default: return identifier.rawValue
     }
   }
 

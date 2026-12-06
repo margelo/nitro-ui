@@ -127,7 +127,13 @@ abstract class HybridNavigationScreenSpec: com.margelo.nitro.renderer.HybridView
   abstract var sheetCornerRadius: Double?
 
   // Methods
+  @DoNotStrip
+  @Keep
+  abstract fun addOnSelectedDetentIdentifierChangedListener(listener: Callback<(selectedDetentIdentifier: String?) -> Unit>): ListenerSubscription
 
+  @DoNotStrip
+  @Keep
+  abstract fun addOnBottomSheetStateChangedListener(listener: Callback<(state: BottomSheetState) -> Unit>): ListenerSubscription
 
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {

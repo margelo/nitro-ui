@@ -27,6 +27,10 @@
 #include <NitroUINavigation/private/JModalPresentationStyle.hpp>
 #include <NitroUINavigation/private/JSheetPresentationControllerOptions.hpp>
 #include <NitroUINavigation/private/JBottomSheetBehaviorOptions.hpp>
+#include <NitroUINavigation/private/JListenerSubscription.hpp>
+#include <NitroUINavigation/private/JCallback_void_std__optional_std__string_.hpp>
+#include <NitroUINavigation/private/JCallback_void_BottomSheetState.hpp>
+#include <NitroUINavigation/private/JBottomSheetState.hpp>
 #include <memory>
 
 namespace margelo::nitro::navigation {
@@ -57,6 +61,8 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("bottomSheetBehavior", &JHybridNavigationScreenSpec::getBottomSheetBehavior, &JHybridNavigationScreenSpec::setBottomSheetBehavior);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &JHybridNavigationScreenSpec::getSheetCornerRadius, &JHybridNavigationScreenSpec::setSheetCornerRadius);
+      clazz.registerHybridMethod("addOnSelectedDetentIdentifierChangedListener", &JHybridNavigationScreenSpec::addOnSelectedDetentIdentifierChangedListener);
+      clazz.registerHybridMethod("addOnBottomSheetStateChangedListener", &JHybridNavigationScreenSpec::addOnBottomSheetStateChangedListener);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
     });
     return hybridClass;
@@ -238,6 +244,15 @@ namespace margelo::nitro::navigation {
   }
 
   // Methods
-
+  jni::local_ref<JListenerSubscription> JHybridNavigationScreenSpec::addOnSelectedDetentIdentifierChangedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_std__optional_std__string_::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::navigation::JCallback_void_std__optional_std__string_::JavaPart>> /* listener */)>("addOnSelectedDetentIdentifierChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
+  jni::local_ref<JListenerSubscription> JHybridNavigationScreenSpec::addOnBottomSheetStateChangedListener(const jni::local_ref<JCallback<margelo::nitro::navigation::JCallback_void_BottomSheetState::JavaPart>>& listener) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JListenerSubscription>(jni::alias_ref<JCallback<margelo::nitro::navigation::JCallback_void_BottomSheetState::JavaPart>> /* listener */)>("addOnBottomSheetStateChangedListener");
+    auto __result = __method(_javaPart, CxxPart::getClass(), listener);
+    return __result;
+  }
 
 } // namespace margelo::nitro::navigation

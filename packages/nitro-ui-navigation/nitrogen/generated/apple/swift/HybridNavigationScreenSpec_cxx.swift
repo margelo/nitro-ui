@@ -8,6 +8,7 @@ internal import NitroModules
 internal import CxxStdlib
 internal import NitroUINavigationAppleCxx
 public import NitroUIRenderer
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridNavigationScreenSpec over to C++.
@@ -275,6 +276,30 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
   }
 
   // Methods
+
+  public final func addOnSelectedDetentIdentifierChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnSelectedDetentIdentifierChangedListener(listener: listener.load(as: margelo.nitro.navigation.swift_bridge.Callback_void_swift__Optional_swift__String_.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func addOnBottomSheetStateChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnBottomSheetStateChangedListener(listener: listener.load(as: margelo.nitro.navigation.swift_bridge.Callback_void___NitroUINavigation__BottomSheetState.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   // Constructor
 
