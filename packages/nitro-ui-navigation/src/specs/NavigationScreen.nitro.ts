@@ -43,6 +43,8 @@ export declare class NavigationScreen extends View {
   tabBarSFSymbol: string | undefined
   /** Text shown in a badge on the native tab bar icon. */
   tabBarBadge: string | undefined
+  /** Whether pressing this screen's tab while it is selected scrolls the screen back to the top. */
+  scrollToTopOnTabPress: boolean
   /** Heights a modal sheet can rest at, as fractions of the screen height, from lowest to highest. Android allows at most 3. */
   sheetAllowedDetents: number[] | undefined
   /** The height a modal sheet opens at: an index into {@linkcode sheetAllowedDetents}, or -1 for the highest. */
