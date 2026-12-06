@@ -77,6 +77,10 @@ namespace margelo::nitro::renderer {
     void setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator);
     jni::local_ref<JContentInsetAdjustmentBehavior> getContentInsetAdjustmentBehavior();
     void setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior);
+    jboolean getAlwaysBounceVertical();
+    void setAlwaysBounceVertical(jboolean alwaysBounceVertical);
+    jboolean getAlwaysBounceHorizontal();
+    void setAlwaysBounceHorizontal(jboolean alwaysBounceHorizontal);
     jni::local_ref<JOptional<jni::JBoolean>> getIsNestedScrollingEnabled();
     void setIsNestedScrollingEnabled(const jni::local_ref<JOptional<jni::JBoolean>>& isNestedScrollingEnabled);
 

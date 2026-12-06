@@ -47,6 +47,16 @@ final class HybridScrollView: HybridScrollViewSpec {
     }
   }
 
+  var alwaysBounceVertical: Bool {
+    get { view.alwaysBounceVertical }
+    set { view.alwaysBounceVertical = newValue }
+  }
+
+  var alwaysBounceHorizontal: Bool {
+    get { view.alwaysBounceHorizontal }
+    set { view.alwaysBounceHorizontal = newValue }
+  }
+
   // Only Android uses this.
   var isNestedScrollingEnabled: Bool?
 }

@@ -22,6 +22,10 @@ export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollVi
    * Use `never` when the content already pads for the safe area. Android ignores it.
    */
   contentInsetAdjustmentBehavior?: ContentInsetAdjustmentBehavior;
+  /** Bounces vertically on iOS even when the content is shorter than the view. Defaults to false. Android ignores it. */
+  alwaysBounceVertical?: boolean;
+  /** Bounces horizontally on iOS even when the content is narrower than the view. Defaults to false. Android ignores it. */
+  alwaysBounceHorizontal?: boolean;
   /**
    * Lets this view scroll before a scrolling parent, such as a modal sheet, takes over the drag.
    * Android only. iOS ignores it. Defaults to false.
@@ -42,6 +46,12 @@ const ScrollViewHostComponent = registerView(
     },
     contentInsetAdjustmentBehavior(view, propValue) {
       view.contentInsetAdjustmentBehavior = propValue ?? "automatic";
+    },
+    alwaysBounceVertical(view, propValue) {
+      view.alwaysBounceVertical = propValue ?? false;
+    },
+    alwaysBounceHorizontal(view, propValue) {
+      view.alwaysBounceHorizontal = propValue ?? false;
     },
     isNestedScrollingEnabled(view, propValue) {
       view.isNestedScrollingEnabled = propValue;

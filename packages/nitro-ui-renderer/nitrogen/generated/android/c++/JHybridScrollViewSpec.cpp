@@ -32,6 +32,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridScrollViewSpec::getShowsVerticalScrollIndicator, &JHybridScrollViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridScrollViewSpec::getShowsHorizontalScrollIndicator, &JHybridScrollViewSpec::setShowsHorizontalScrollIndicator);
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &JHybridScrollViewSpec::getContentInsetAdjustmentBehavior, &JHybridScrollViewSpec::setContentInsetAdjustmentBehavior);
+      clazz.registerHybridProperty("alwaysBounceVertical", &JHybridScrollViewSpec::getAlwaysBounceVertical, &JHybridScrollViewSpec::setAlwaysBounceVertical);
+      clazz.registerHybridProperty("alwaysBounceHorizontal", &JHybridScrollViewSpec::getAlwaysBounceHorizontal, &JHybridScrollViewSpec::setAlwaysBounceHorizontal);
       clazz.registerHybridProperty("isNestedScrollingEnabled", &JHybridScrollViewSpec::getIsNestedScrollingEnabled, &JHybridScrollViewSpec::setIsNestedScrollingEnabled);
       clazz.registerHybridMethod("setOnScroll", &JHybridScrollViewSpec::setOnScroll);
       clazz.registerHybridConstructor(&JHybridScrollViewSpec::constructor);
@@ -99,6 +101,24 @@ namespace margelo::nitro::renderer {
   void JHybridScrollViewSpec::setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JContentInsetAdjustmentBehavior> /* contentInsetAdjustmentBehavior */)>("setContentInsetAdjustmentBehavior");
     __method(_javaPart, CxxPart::getClass(), contentInsetAdjustmentBehavior);
+  }
+  jboolean JHybridScrollViewSpec::getAlwaysBounceVertical() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getAlwaysBounceVertical");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setAlwaysBounceVertical(jboolean alwaysBounceVertical) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* alwaysBounceVertical */)>("setAlwaysBounceVertical");
+    __method(_javaPart, CxxPart::getClass(), alwaysBounceVertical);
+  }
+  jboolean JHybridScrollViewSpec::getAlwaysBounceHorizontal() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getAlwaysBounceHorizontal");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridScrollViewSpec::setAlwaysBounceHorizontal(jboolean alwaysBounceHorizontal) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* alwaysBounceHorizontal */)>("setAlwaysBounceHorizontal");
+    __method(_javaPart, CxxPart::getClass(), alwaysBounceHorizontal);
   }
   jni::local_ref<JOptional<jni::JBoolean>> JHybridScrollViewSpec::getIsNestedScrollingEnabled() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("isNestedScrollingEnabled");

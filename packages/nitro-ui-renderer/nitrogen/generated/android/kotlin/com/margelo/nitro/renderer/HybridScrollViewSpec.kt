@@ -50,6 +50,18 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   @get:Keep
   @set:DoNotStrip
   @set:Keep
+  abstract var alwaysBounceVertical: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var alwaysBounceHorizontal: Boolean
+
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
   abstract var isNestedScrollingEnabled: Boolean?
 
   // Methods

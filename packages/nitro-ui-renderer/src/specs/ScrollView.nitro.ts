@@ -37,6 +37,12 @@ export declare class ScrollView extends View {
   /** How iOS adds safe-area insets to the scrollable area. Defaults to `automatic`. Android ignores it. */
   contentInsetAdjustmentBehavior: ContentInsetAdjustmentBehavior
 
+  /** Whether iOS bounces vertically when the content is shorter than the view. Defaults to false. Android ignores it. */
+  alwaysBounceVertical: boolean
+
+  /** Whether iOS bounces horizontally when the content is narrower than the view. Defaults to false. Android ignores it. */
+  alwaysBounceHorizontal: boolean
+
   /**
    * Lets this view scroll before a scrolling parent, such as a modal sheet, takes over the drag.
    * Android only. iOS ignores it.
