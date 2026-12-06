@@ -382,6 +382,15 @@ observes the actual result; calling `setState` there does not decide the edit.
 />;
 ```
 
+Set `secureTextEntry` for password fields. The input obscures typed characters
+and the keyboard offers password autofill. Multiline inputs ignore it. Toggling
+it keeps the text and selection. As in other iOS apps, typing into a field that
+was just obscured again replaces its text.
+
+```tsx
+<TextInput secureTextEntry placeholder="Password" />;
+```
+
 `defaultValue` sets the initial text; later changes are ignored. Use
 `ref.setText(text)` for programmatic changes. These calls bypass the decision
 callback and do not emit edit events. Keep decision callbacks synchronous and do
