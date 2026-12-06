@@ -22,6 +22,10 @@ export const appConfigSchema = z.object({
     debugVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('debug'),
     releaseVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('release'),
   }).prefault({}),
+  hermes: z.object({
+    /** Builds Hermes from source on iOS instead of linking the prebuilt libraries. */
+    fromSource: z.boolean().default(false),
+  }).prefault({}),
   harness: z.object({
     /** Host processes that tests reach at `http://localhost:<port>`, such as a local HTTP test server. */
     servers: z.array(z.object({

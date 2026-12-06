@@ -98,6 +98,22 @@ Commit changes to `packages/nitro-ui-layout/Generated/nitroLayout.c` with the He
 upgrade, then rebuild the app so that the generated C and VM use matching headers.
 Recompile any persisted Hermes bytecode with the matching compiler as well.
 
+## Prebuilt iOS libraries
+
+Apps link prebuilt Hermes libraries from `nitro-hermes-apple` instead of compiling
+the engine. `nitro-ui prepare` then uses `Package.prebuilt.swift`, which keeps
+the headers and links `libHermesDebug.a` or `libHermesRelease.a` for the build
+configuration. Set `hermes.fromSource` in `app.json` to build from source. The
+NitroUI workspace always builds from source.
+
+The release publishes the libraries for the current Hermes pin and `Package.swift`.
+To build them into `prebuilt/apple/Prebuilt/` or pack them for a local test:
+
+```sh
+bun scripts/hermesApple.ts
+bun scripts/hermesApple.ts --pack <directory>
+```
+
 ## Verification
 
 The root `bun install` prepares the two executables for the current host. It reuses the matching

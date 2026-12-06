@@ -178,6 +178,7 @@
         "@types/bun": "^1.4.2",
       },
       "optionalDependencies": {
+        "nitro-hermes-apple": "workspace:*",
         "nitro-hermes-darwin-arm64": "workspace:*",
         "nitro-hermes-linux-x64": "workspace:*",
         "nitro-hermes-windows64": "workspace:*",
@@ -193,6 +194,10 @@
     },
     "packages/nitro-hermes/compilers/win32-x64": {
       "name": "nitro-hermes-windows64",
+      "version": "0.0.0",
+    },
+    "packages/nitro-hermes/prebuilt/apple": {
+      "name": "nitro-hermes-apple",
       "version": "0.0.0",
     },
     "packages/nitro-ui-layout": {
@@ -606,6 +611,8 @@
     "nitro-ui-harness": ["nitro-ui-harness@workspace:packages/nitro-ui-harness"],
 
     "nitro-hermes": ["nitro-hermes@workspace:packages/nitro-hermes"],
+
+    "nitro-hermes-apple": ["nitro-hermes-apple@workspace:packages/nitro-hermes/prebuilt/apple"],
 
     "nitro-hermes-darwin-arm64": ["nitro-hermes-darwin-arm64@workspace:packages/nitro-hermes/compilers/darwin-arm64"],
 
