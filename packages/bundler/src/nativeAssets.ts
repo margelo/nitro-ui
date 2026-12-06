@@ -6,7 +6,7 @@ import type { Plugin } from 'rolldown'
 import type { ImageAsset } from './ImageAsset'
 import type { NativeAsset } from './NativeAsset'
 import { isImageAsset, readImageAsset } from './readImageAsset'
-import { writeAndroidAssets, writeAssetCatalog } from './writeAssets'
+import { bundleAssetFile, writeAndroidAssets, writeAssetCatalog, writeBundleAssets } from './writeAssets'
 
 /** Assets the dev server sends to the app instead of packaging them. */
 export interface DevServerAssets {
@@ -17,9 +17,9 @@ export interface DevServerAssets {
 /** Packages the images and fonts retained in the JavaScript bundle, or sends them from a dev server. */
 export function nativeAssets(
   entry: string,
-  options: { assetCatalog?: string; androidAssetsDirectory?: string; devServer?: DevServerAssets },
+  options: { assetCatalog?: string; androidAssetsDirectory?: string; bundleAssetsDirectory?: string; devServer?: DevServerAssets },
 ): Plugin {
-  const { assetCatalog, androidAssetsDirectory, devServer } = options
+  const { assetCatalog, androidAssetsDirectory, bundleAssetsDirectory, devServer } = options
   if (assetCatalog !== undefined && androidAssetsDirectory !== undefined) {
     throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
   }
@@ -27,6 +27,8 @@ export function nativeAssets(
   const prefix = '\0nitro-asset:'
   const namePrefix = '\0nitro-image-name:'
   const nameModule = 'nitro:asset-name'
+  const filePrefix = '\0nitro-image-file:'
+  const fileModule = 'nitro:asset-file'
   const templateUrl = new URL('./runtime/imageAsset.ts', import.meta.url)
   const templatePath = fileURLToPath(templateUrl)
   const devTemplateUrl = new URL('./runtime/devImageAsset.ts', import.meta.url)
@@ -38,11 +40,15 @@ export function nativeAssets(
   return {
     name: 'native-assets',
     resolveId(source, importer) {
-      if (source.startsWith(prefix) || source.startsWith(namePrefix)) return source
+      if (source.startsWith(prefix) || source.startsWith(namePrefix) || source.startsWith(filePrefix)) return source
       if (importer !== undefined && assets.has(importer)) {
         if (source === nameModule) {
           const name = importer.slice(prefix.length)
           return `${namePrefix}${name}`
+        }
+        if (source === fileModule) {
+          const name = importer.slice(prefix.length)
+          return `${filePrefix}${name}`
         }
         // Apps depend on the renderer, but only the bundler depends on nitro-ui-dev.
         const importerPath = source.startsWith('.') || source === 'nitro-ui-dev' ? templatePath : entryPath
@@ -54,6 +60,12 @@ export function nativeAssets(
       if (id.startsWith(namePrefix)) {
         const name = id.slice(namePrefix.length)
         return assetNameModule(name)
+      }
+      if (id.startsWith(filePrefix)) {
+        const asset = assets.get(`${prefix}${id.slice(filePrefix.length)}`)
+        // SVGs need native resources, so their bundles carry no file.
+        if (asset === undefined || asset.kind !== 'bitmap') return assetNameModule('')
+        return assetNameModule(bundleAssetFile(asset))
       }
       const importedAsset = assets.get(id)
       if (importedAsset !== undefined) {
@@ -116,14 +128,21 @@ export { default } from ${serializedModuleId};
         }
       }
 
+      if (bundleAssetsDirectory !== undefined) {
+        await writeBundleAssets(bundleAssetsDirectory, includedAssets)
+      }
+
       if (androidAssetsDirectory !== undefined) {
         await writeAndroidAssets(androidAssetsDirectory, includedAssets)
         return
       }
 
       if (assetCatalog === undefined) {
-        if (includedAssets.size > 0) {
+        if (includedAssets.size > 0 && bundleAssetsDirectory === undefined) {
           this.error('Image and font imports require --asset-catalog or --android-assets-dir. Rebuild the app to package its native assets.')
+        }
+        if (Array.from(includedAssets).some((asset) => asset.kind !== 'bitmap')) {
+          this.error('Font and SVG imports require --asset-catalog or --android-assets-dir, as a bundle carries only bitmap images. Rebuild the app to package its native assets.')
         }
         return
       }

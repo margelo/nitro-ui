@@ -12,6 +12,7 @@ try {
       entry: { type: 'string' },
       'asset-catalog': { type: 'string' },
       'android-assets-dir': { type: 'string' },
+      'bundle-assets-dir': { type: 'string' },
       'static-framework-output': { type: 'string' },
       device: { type: 'string' },
       abi: { type: 'string' },
@@ -36,7 +37,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c>]')
+    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--bundle-assets-dir <directory>] [--static-framework-output <file.c>]')
   } else {
     switch (command) {
       case 'start':
@@ -64,6 +65,7 @@ try {
           entry: values.entry,
           assetCatalog: values['asset-catalog'],
           androidAssetsDirectory: values['android-assets-dir'],
+          bundleAssetsDirectory: values['bundle-assets-dir'],
           staticFrameworkOutput: values['static-framework-output'],
           platform: values.platform,
           xcode: values.xcode,

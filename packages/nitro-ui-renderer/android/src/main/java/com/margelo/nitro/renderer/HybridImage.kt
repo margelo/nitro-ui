@@ -20,6 +20,7 @@ interface NativeImage {
 class HybridImage private constructor(private val content: ImageContent) :
   HybridImageSpec() {
   constructor(bitmap: Bitmap) : this(ImageContent.Pixels(bitmap))
+  internal constructor(bitmap: Bitmap, targetDensity: Int) : this(ImageContent.Pixels(bitmap, targetDensity))
 
   override val bitmap: Bitmap
     get() = content.pixels()
@@ -37,7 +38,7 @@ class HybridImage private constructor(private val content: ImageContent) :
     val destination = buffer.getBuffer(false)
     bitmap.copyPixelsToBuffer(destination)
     val format = if (bitmap.hasAlpha()) PixelFormat.RGBA else PixelFormat.RGBX
-    return RawPixelData(buffer, width, height, format)
+    return RawPixelData(buffer, bitmap.width.toDouble(), bitmap.height.toDouble(), format)
   }
 
   override fun toRawPixelDataAsync(allowGpu: Boolean?): Promise<RawPixelData> =
@@ -48,7 +49,7 @@ class HybridImage private constructor(private val content: ImageContent) :
     ImageBitmaps.encode(bitmap, format, quality, output)
     val bytes = output.toByteArray()
     val buffer = ArrayBuffer.copy(bytes)
-    return EncodedImageData(buffer, width, height, format)
+    return EncodedImageData(buffer, bitmap.width.toDouble(), bitmap.height.toDouble(), format)
   }
 
   override fun toEncodedImageDataAsync(

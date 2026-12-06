@@ -2,11 +2,15 @@ package com.margelo.nitro.renderer
 
 import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
+import android.util.DisplayMetrics
 import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Promise
+import java.io.File
 
 class HybridImageFactory : HybridImageFactorySpec() {
   companion object : HybridImageFactorySpec.Companion {
+    private val fileScale = Regex("@([1-9])x\\.[^.]+$")
+
     override fun createBlankImage(
       width: Double,
       height: Double,
@@ -45,7 +49,9 @@ class HybridImageFactory : HybridImageFactorySpec() {
     override fun loadFromFile(filePath: String): HybridImageSpec {
       require(filePath.startsWith("file:") == false) { "Pass a filesystem path without file://." }
       val bitmap = ImageDecoding.file(filePath)
-      return HybridImage(bitmap)
+      val scale = fileScale.find(File(filePath).name)?.groupValues?.get(1)?.toInt() ?: return HybridImage(bitmap)
+      bitmap.density = DisplayMetrics.DENSITY_DEFAULT * scale
+      return HybridImage(bitmap, DisplayMetrics.DENSITY_DEFAULT)
     }
 
     override fun loadFromFileAsync(filePath: String): Promise<HybridImageSpec> =
