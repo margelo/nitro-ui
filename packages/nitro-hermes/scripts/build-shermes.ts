@@ -20,7 +20,8 @@ export async function buildCompilers(source: string, directory: string, destinat
     ? [...platform, '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded', '-DHERMES_MSVC_MP=OFF', '-DHERMES_ENABLE_INTL=OFF']
     : process.platform === 'linux'
       ? ['-G', 'Ninja', '-DHERMES_STATIC_LINK=ON', '-DHERMES_ENABLE_INTL=OFF']
-      : ['-G', 'Ninja', '-DHERMES_APPLE_TARGET_PLATFORM=macosx', '-DHERMES_ENABLE_INTL=ON']
+      // Without a deployment target the compilers only run on the build machine's macOS version or newer.
+      : ['-G', 'Ninja', '-DHERMES_APPLE_TARGET_PLATFORM=macosx', '-DCMAKE_OSX_DEPLOYMENT_TARGET=13.0', '-DHERMES_ENABLE_INTL=ON']
 
   // Configure an optimized host compiler build from the pinned Hermes sources.
   await run([
