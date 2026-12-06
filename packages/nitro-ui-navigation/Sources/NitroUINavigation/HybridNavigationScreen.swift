@@ -76,12 +76,22 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set { viewController.viewController.tabBarItem.badgeValue = newValue }
   }
 
-  var sheetAllowedDetents: [Double]? {
-    didSet { needsSheetUpdate = true }
+  /// Read when the stack presents the screen.
+  var modalPresentationStyle: ModalPresentationStyle?
+
+  var sheetPresentationController: SheetPresentationControllerOptions? {
+    didSet {
+      needsSheetUpdate = true
+      // Setting the height again would move a sheet the user dragged, so it's only set when it changes.
+      if sheetPresentationController?.selectedDetentIdentifier != oldValue?.selectedDetentIdentifier {
+        needsSelectedDetentUpdate = true
+      }
+    }
   }
 
-  var sheetInitialDetentIndex: Double? {
-    didSet { needsSheetUpdate = true }
+  var bottomSheetBehavior: BottomSheetBehaviorOptions? {
+    get { nil }
+    set {}
   }
 
   var sheetGrabberVisible: Bool? {
@@ -93,6 +103,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   private var needsSheetUpdate = false
+  private var needsSelectedDetentUpdate = false
 
   func afterUpdate() throws {
     if needsHeaderTintUpdate {
@@ -101,7 +112,7 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
     if needsSheetUpdate {
       needsSheetUpdate = false
-      try updateSheet()
+      updateSheet()
     }
     if needsTabBarIconUpdate {
       needsTabBarIconUpdate = false
@@ -130,52 +141,56 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     (parentReference as? HybridNavigationSplit)?.headerTintChanged(in: controller)
   }
 
-  /// The sheet's heights, where an empty list means the system's default, like no list.
-  private var sheetDetents: [Double]? {
-    guard let detents = sheetAllowedDetents, detents.isEmpty == false else { return nil }
-    return detents
-  }
-
-  private func updateSheet() throws {
-    let detents = sheetDetents ?? [1]
-    if detents != detents.sorted() {
-      throw RuntimeError("sheetAllowedDetents must go from lowest to highest.")
-    }
-    if detents.contains(where: { $0 <= 0 || $0 > 1 }) {
-      throw RuntimeError("sheetAllowedDetents heights must be above 0 and at most 1.")
-    }
-    if let index = sheetInitialDetentIndex, index != -1, detents.indices.contains(Int(index)) == false {
-      throw RuntimeError("sheetInitialDetentIndex \(Int(index)) is out of range for \(detents.count) sheet heights.")
-    }
+  private func updateSheet() {
     // A sheet that's already open picks up the change here. One that isn't gets it when the stack opens it.
+    // Only page and form sheets have a sheet controller.
     guard presentation == .modal, let sheet = viewController.viewController.navigationController?.sheetPresentationController else { return }
-    sheet.animateChanges { applySheetOptions(to: sheet) }
+    sheet.animateChanges {
+      applySheetOptions(to: sheet)
+      if needsSelectedDetentUpdate { selectDetent(in: sheet) }
+    }
   }
 
   /// Sets the sheet's heights, grabber and corners.
   func applySheetOptions(to sheet: UISheetPresentationController) {
-    if let fractions = sheetDetents {
-      var detents: [UISheetPresentationController.Detent] = []
-      for (index, fraction) in fractions.enumerated() {
-        detents.append(.custom(identifier: detentIdentifier(index)) { context in context.maximumDetentValue * fraction })
-      }
-      sheet.detents = detents
-    } else {
-      sheet.detents = [.large()]
-    }
+    let options = sheetPresentationController
+    sheet.detents = options?.detents?.map(makeDetent) ?? [.large()]
     sheet.prefersGrabberVisible = sheetGrabberVisible ?? false
     sheet.preferredCornerRadius = sheetCornerRadius.map { CGFloat($0) }
   }
 
-  /// The height the sheet opens at.
-  func initialSheetDetent() -> UISheetPresentationController.Detent.Identifier? {
-    guard let fractions = sheetDetents else { return nil }
-    let index = Int(sheetInitialDetentIndex ?? 0)
-    return detentIdentifier(index == -1 ? fractions.count - 1 : index)
+  /// Moves the sheet to its selected height, or the smallest when none is selected.
+  func selectDetent(in sheet: UISheetPresentationController) {
+    needsSelectedDetentUpdate = false
+    sheet.selectedDetentIdentifier = sheetPresentationController?.selectedDetentIdentifier.map(detentIdentifier)
   }
 
-  private func detentIdentifier(_ index: Int) -> UISheetPresentationController.Detent.Identifier {
-    return UISheetPresentationController.Detent.Identifier("\(index)")
+  /// The system heights' identifiers are `com.apple.UIKit.medium` and `com.apple.UIKit.large`, so `medium` and `large` are turned into those.
+  private func detentIdentifier(_ identifier: String) -> UISheetPresentationController.Detent.Identifier {
+    switch identifier {
+    case "medium": return .medium
+    case "large": return .large
+    default: return UISheetPresentationController.Detent.Identifier(identifier)
+    }
+  }
+
+  private func makeDetent(_ detent: SheetDetent) -> UISheetPresentationController.Detent {
+    switch detent {
+    case .first(.medium):
+      return .medium()
+    case .first(.large):
+      return .large()
+    case .second(let custom):
+      return .custom(identifier: custom.identifier.map { UISheetPresentationController.Detent.Identifier($0) }) { context in
+        do {
+          let height = try custom.resolver.callSync(SheetDetentResolutionContext(maximumDetentValue: context.maximumDetentValue))
+          return height.map { CGFloat($0) }
+        } catch {
+          UIErrorHandler.report(error)
+          return nil
+        }
+      }
+    }
   }
 
   private func updateTabBarIcon() throws {
@@ -243,5 +258,17 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
 
   func setFrame(frame: Frame) throws {
     // UIKit positions the screen root during transitions. The layout engine positions its children.
+  }
+}
+
+extension ModalPresentationStyle {
+  var uiStyle: UIModalPresentationStyle {
+    switch self {
+    case .automatic: return .automatic
+    case .pagesheet: return .pageSheet
+    case .formsheet: return .formSheet
+    case .fullscreen: return .fullScreen
+    case .overfullscreen: return .overFullScreen
+    }
   }
 }

@@ -253,10 +253,23 @@ function ExamplesTab() {
             options={{
               title: 'Sheet options',
               presentation: 'modal',
-              sheetAllowedDetents: [0.3, 0.6, 1],
-              sheetInitialDetentIndex: 1,
               sheetGrabberVisible: true,
               sheetCornerRadius: 16,
+              ...Platform.select({
+                ios: {
+                  sheetPresentationController: {
+                    detents: [
+                      { identifier: 'small', resolver: ({ maximumDetentValue }) => maximumDetentValue * 0.3 },
+                      'medium',
+                      'large',
+                    ],
+                    selectedDetentIdentifier: 'medium',
+                  },
+                },
+                android: {
+                  bottomSheetBehavior: { peekHeight: 240, fitToContents: false, halfExpandedRatio: 0.6, state: 'halfExpanded' },
+                },
+              }),
             }}
           />
         </Stack.Navigator>

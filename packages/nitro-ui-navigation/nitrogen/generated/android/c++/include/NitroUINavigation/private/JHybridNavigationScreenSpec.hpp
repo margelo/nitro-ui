@@ -30,8 +30,9 @@
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
-#include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
+#include <NitroUINavigation/private/JModalPresentationStyle.hpp>
+#include <NitroUINavigation/private/JSheetPresentationControllerOptions.hpp>
+#include <NitroUINavigation/private/JBottomSheetBehaviorOptions.hpp>
 #include <NitroUINavigation/private/JHybridNavigationScreenSpec.hpp>
 #include <memory>
 // Forward declaration of `JHybridNavigationScreenSpec` to properly resolve imports.
@@ -103,10 +104,12 @@ namespace margelo::nitro::navigation {
     void setTabBarSFSymbol(const jni::local_ref<JOptional<jni::JString>>& tabBarSFSymbol);
     jni::local_ref<JOptional<jni::JString>> getTabBarBadge();
     void setTabBarBadge(const jni::local_ref<JOptional<jni::JString>>& tabBarBadge);
-    jni::local_ref<JOptional<jni::JArrayDouble>> getSheetAllowedDetents();
-    void setSheetAllowedDetents(const jni::local_ref<JOptional<jni::JArrayDouble>>& sheetAllowedDetents);
-    jni::local_ref<JOptional<jni::JDouble>> getSheetInitialDetentIndex();
-    void setSheetInitialDetentIndex(const jni::local_ref<JOptional<jni::JDouble>>& sheetInitialDetentIndex);
+    jni::local_ref<JOptional<JModalPresentationStyle>> getModalPresentationStyle();
+    void setModalPresentationStyle(const jni::local_ref<JOptional<JModalPresentationStyle>>& modalPresentationStyle);
+    jni::local_ref<JOptional<JSheetPresentationControllerOptions>> getSheetPresentationController();
+    void setSheetPresentationController(const jni::local_ref<JOptional<JSheetPresentationControllerOptions>>& sheetPresentationController);
+    jni::local_ref<JOptional<JBottomSheetBehaviorOptions>> getBottomSheetBehavior();
+    void setBottomSheetBehavior(const jni::local_ref<JOptional<JBottomSheetBehaviorOptions>>& bottomSheetBehavior);
     jni::local_ref<JOptional<jni::JBoolean>> getSheetGrabberVisible();
     void setSheetGrabberVisible(const jni::local_ref<JOptional<jni::JBoolean>>& sheetGrabberVisible);
     jni::local_ref<JOptional<jni::JDouble>> getSheetCornerRadius();

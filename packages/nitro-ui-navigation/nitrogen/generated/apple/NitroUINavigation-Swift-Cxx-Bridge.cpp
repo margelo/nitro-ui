@@ -16,6 +16,7 @@
 #include <NitroUINavigation/private/AndroidBackSwipeEdge-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackTransitionInput-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
+#include <NitroUINavigation/private/SheetDetentResolutionContext-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpecSwift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
@@ -150,6 +151,55 @@ namespace margelo::nitro::navigation::swift_bridge {
 
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std::shared_ptr<HybridObject>& value) {
     return margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(value);
+  }
+
+  Promise_swift__Optional_double_ create_Promise_swift__Optional_double_() { return Promise_swift__Optional_double_::pending(); }
+
+  void reject_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<swift::Optional<double>>(value));
+  }
+
+  void listen_Promise_swift__Optional_double_(const Promise_swift__Optional_double_& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::Optional<double>& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(const Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext& callback, const void* NON_NULL param0, void* NON_NULL __outResult) noexcept {
+    try {
+      NitroModules::initializeSwiftValue(__outResult, callback.callSync(NitroModules::copySwiftValue<::NitroUINavigation::SheetDetentResolutionContext>(param0)));
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<swift::Optional<double>> callAsync_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(const Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<::NitroUINavigation::SheetDetentResolutionContext>(param0));
+  }
+
+  void callAndForget_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(const Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<::NitroUINavigation::SheetDetentResolutionContext>(param0));
+  }
+
+  Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext create_Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure) {
+    return Callback_swift__Optional_double____NitroUINavigation__SheetDetentResolutionContext::make([closure = std::move(closure)](const ::NitroUINavigation::SheetDetentResolutionContext& param0) -> swift::Optional<double> {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return withSwiftResult<swift::Optional<double>>([&](void* __outResult) {
+          return closure(param0, __outResult);
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
   }
 
   std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_ create_std__shared_ptr_margelo__nitro__navigation__HybridNavigationSharedElementSpec_(void* NON_NULL pointer) {

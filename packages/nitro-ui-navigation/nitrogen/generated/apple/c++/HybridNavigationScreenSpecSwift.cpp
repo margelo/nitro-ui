@@ -102,20 +102,28 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setTabBarBadge(tabBarBadge);
   }
 
-  swift::Optional<swift::Array<double>> HybridNavigationScreenSpecSwift::getSheetAllowedDetents() {
-    return _swiftPart.getSheetAllowedDetents();
+  swift::Optional<::NitroUINavigation::ModalPresentationStyle> HybridNavigationScreenSpecSwift::getModalPresentationStyle() {
+    return _swiftPart.getModalPresentationStyle();
   }
 
-  void HybridNavigationScreenSpecSwift::setSheetAllowedDetents(const swift::Optional<swift::Array<double>>& sheetAllowedDetents) {
-    return _swiftPart.setSheetAllowedDetents(sheetAllowedDetents);
+  void HybridNavigationScreenSpecSwift::setModalPresentationStyle(const swift::Optional<::NitroUINavigation::ModalPresentationStyle>& modalPresentationStyle) {
+    return _swiftPart.setModalPresentationStyle(modalPresentationStyle);
   }
 
-  swift::Optional<double> HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex() {
-    return _swiftPart.getSheetInitialDetentIndex();
+  swift::Optional<::NitroUINavigation::SheetPresentationControllerOptions> HybridNavigationScreenSpecSwift::getSheetPresentationController() {
+    return _swiftPart.getSheetPresentationController();
   }
 
-  void HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex(const swift::Optional<double>& sheetInitialDetentIndex) {
-    return _swiftPart.setSheetInitialDetentIndex(sheetInitialDetentIndex);
+  void HybridNavigationScreenSpecSwift::setSheetPresentationController(const swift::Optional<::NitroUINavigation::SheetPresentationControllerOptions>& sheetPresentationController) {
+    return _swiftPart.setSheetPresentationController(sheetPresentationController);
+  }
+
+  swift::Optional<::NitroUINavigation::BottomSheetBehaviorOptions> HybridNavigationScreenSpecSwift::getBottomSheetBehavior() {
+    return _swiftPart.getBottomSheetBehavior();
+  }
+
+  void HybridNavigationScreenSpecSwift::setBottomSheetBehavior(const swift::Optional<::NitroUINavigation::BottomSheetBehaviorOptions>& bottomSheetBehavior) {
+    return _swiftPart.setBottomSheetBehavior(bottomSheetBehavior);
   }
 
   swift::Optional<bool> HybridNavigationScreenSpecSwift::getSheetGrabberVisible() {
@@ -159,8 +167,9 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);
       clazz.registerHybridProperty("tabBarBadge", &HybridNavigationScreenSpecSwift::getTabBarBadge, &HybridNavigationScreenSpecSwift::setTabBarBadge);
-      clazz.registerHybridProperty("sheetAllowedDetents", &HybridNavigationScreenSpecSwift::getSheetAllowedDetents, &HybridNavigationScreenSpecSwift::setSheetAllowedDetents);
-      clazz.registerHybridProperty("sheetInitialDetentIndex", &HybridNavigationScreenSpecSwift::getSheetInitialDetentIndex, &HybridNavigationScreenSpecSwift::setSheetInitialDetentIndex);
+      clazz.registerHybridProperty("modalPresentationStyle", &HybridNavigationScreenSpecSwift::getModalPresentationStyle, &HybridNavigationScreenSpecSwift::setModalPresentationStyle);
+      clazz.registerHybridProperty("sheetPresentationController", &HybridNavigationScreenSpecSwift::getSheetPresentationController, &HybridNavigationScreenSpecSwift::setSheetPresentationController);
+      clazz.registerHybridProperty("bottomSheetBehavior", &HybridNavigationScreenSpecSwift::getBottomSheetBehavior, &HybridNavigationScreenSpecSwift::setBottomSheetBehavior);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &HybridNavigationScreenSpecSwift::getSheetCornerRadius, &HybridNavigationScreenSpecSwift::setSheetCornerRadius);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);
