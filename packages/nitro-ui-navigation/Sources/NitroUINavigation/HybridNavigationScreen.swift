@@ -27,6 +27,9 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     set {}
   }
 
+  var useSystemStackTransition = false
+  var stackTransitionInterpolator: (any Callback<StackTransitionInput, StackTransitionFrame?>)?
+
   var headerShown = true {
     didSet {
       let controller = viewController.viewController

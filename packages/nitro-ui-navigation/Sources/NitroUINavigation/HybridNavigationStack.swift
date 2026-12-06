@@ -15,6 +15,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private let delegate = NavigationControllerDelegate()
   private let modalDelegate = ModalPresentationDelegate()
   private var screens: [HybridNavigationScreen] = []
+  private var displayedCard: HybridNavigationScreen?
   // Each presented modal sits in its own navigation controller, which shows its title bar.
   private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
   private var isClosingModals = false
@@ -31,6 +32,15 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
       updateBarTint(for: controller)
     }
     delegate.onDidShow = { [weak self] in self?.didShow() }
+    delegate.stackAnimator = { [weak self] operation, from, to in
+      guard let self, operation == .push || operation == .pop else { return nil }
+      let controller = operation == .push ? to : from
+      let screen = screens.first { $0.viewController.viewController === controller }
+        ?? displayedCard.flatMap { $0.viewController.viewController === controller ? $0 : nil }
+      guard let screen, !screen.useSystemStackTransition, screen.sharedElementId == nil,
+            let interpolate = screen.stackTransitionInterpolator else { return nil }
+      return StackTransitionAnimator(operation: operation, view: navigationController.view, interpolate: interpolate)
+    }
     modalDelegate.onDidDismiss = { [weak self] controller in self?.didDismissModal(controller) }
   }
 
@@ -117,6 +127,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     expectedCount = controllers.count
     let animated = navigationController.view.window != nil
     navigationController.setViewControllers(controllers, animated: animated)
+    displayedCard = cards.last
     updateModals(animated: animated)
   }
 
@@ -169,6 +180,8 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   private func didShow() {
+    let top = navigationController.topViewController
+    displayedCard = screens.first { $0.viewController.viewController === top }
     let count = navigationController.viewControllers.count
     let removedCount = expectedCount - count
     expectedCount = count

@@ -33,3 +33,8 @@ export const zoomBackTransition: AndroidBackTransition = ({ progress, completion
     },
   }
 }
+
+export const AndroidBackTransitions = {
+  default: defaultBackTransition,
+  zoom: zoomBackTransition,
+} as const

@@ -2,7 +2,7 @@ export { BaseNavigationContainer as NavigationContainer, useNavigation, useRoute
 export { createBottomTabNavigator } from './createBottomTabNavigator'
 export { createSplitNavigator } from './createSplitNavigator'
 export { createStackNavigator } from './createStackNavigator'
-export { defaultBackTransition, zoomBackTransition } from './androidBackTransitions'
+export { AndroidBackTransitions, defaultBackTransition, zoomBackTransition } from './androidBackTransitions'
 export {
   AndroidBackSwipeEdge,
   type AndroidBackTransition,
@@ -10,6 +10,15 @@ export {
   type AndroidBackTransitionInput,
   type AndroidBackTransitionStyle,
 } from './specs/AndroidBackTransition'
+export type {
+  StackTransition,
+  StackTransitionFrame,
+  StackTransitionInput,
+  StackTransitionInterpolator,
+  StackTransitionOperation,
+  StackTransitionStyle,
+} from './specs/StackTransition'
+export { StackTransitions } from './stackTransitions'
 export { SharedElement, type SharedElementProps } from './SharedElement'
 export type { SplitNavigationOptions } from './SplitNavigationOptions'
 export type { SplitNavigationProp } from './SplitNavigationProp'
