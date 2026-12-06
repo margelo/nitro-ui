@@ -55,6 +55,7 @@ type Routes = {
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
+  TransparentModal: undefined
 } & ImageRoutes
 
 type NestedModalRoutes = { NestedModalHome: undefined; NestedModalPlatform: undefined }
@@ -63,6 +64,29 @@ const NestedModalStack = createStackNavigator<NestedModalRoutes>();
 const Stack = createStackNavigator<Routes>();
 const Tab = createBottomTabNavigator<{ Examples: undefined; TypographyTab: undefined; SplitTab: undefined }>();
 const TypographyStack = createStackNavigator<{ Typography: undefined }>();
+
+function TransparentModalScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  return (
+    <View
+      layout={{ flex: 1, justifyContent: 'center', padding: 24 }}
+      style={{ background: 'rgba(0, 0, 0, 0.45)' }}
+    >
+      <View
+        layout={{ padding: 20 }}
+        style={{ background: '#ffffff', cornerRadius: 16, cornerCurve: 'continuous' }}
+      >
+        <Text fontSize={18} fontWeight="semibold" color="#111111" layout={{ marginBottom: 8 }}>
+          Transparent modal
+        </Text>
+        <Text fontSize={14} color="#555555" layout={{ marginBottom: 16 }}>
+          Presented without native animation while keeping the previous screen visible underneath.
+        </Text>
+        <Item text="Close" onTap={() => navigation.goBack()} />
+      </View>
+    </View>
+  );
+}
 
 function ModalScreen() {
   const navigation = useNavigation<StackNavigationProp<Routes>>();
@@ -183,6 +207,7 @@ function HomeScreen() {
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
+          <Item text="Transparent modal" onTap={() => navigation.push('TransparentModal')} />
         </ScrollViewContent>
       </ScrollView>
     </View>
@@ -252,11 +277,22 @@ function ExamplesTab() {
             component={ModalScreen}
             options={{
               title: 'Sheet options',
+              gestureEnabled: false,
               presentation: 'modal',
               sheetAllowedDetents: [0.3, 0.6, 1],
               sheetInitialDetentIndex: 1,
               sheetGrabberVisible: true,
               sheetCornerRadius: 16,
+            }}
+          />
+          <Stack.Screen
+            name="TransparentModal"
+            component={TransparentModalScreen}
+            options={{
+              presentation: 'transparentModal',
+              animation: 'none',
+              headerShown: false,
+              gestureEnabled: false,
             }}
           />
         </Stack.Navigator>

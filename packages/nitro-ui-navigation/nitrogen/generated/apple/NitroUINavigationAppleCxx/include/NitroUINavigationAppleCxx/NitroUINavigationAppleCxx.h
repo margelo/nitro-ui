@@ -42,6 +42,8 @@ namespace NitroUINavigation { class HybridNavigationScreenSpec_cxx; }
 namespace NitroUIRenderer { class HybridViewControllerSpec_cxx; }
 // Forward declaration of `ScreenPresentation` to properly resolve imports.
 namespace NitroUINavigation { class ScreenPresentation; }
+// Forward declaration of `ScreenAnimation` to properly resolve imports.
+namespace NitroUINavigation { class ScreenAnimation; }
 // Forward declaration of `AndroidBackTransitionStyle` to properly resolve imports.
 namespace NitroUINavigation { class AndroidBackTransitionStyle; }
 // Forward declaration of `AndroidBackTransitionFrame` to properly resolve imports.

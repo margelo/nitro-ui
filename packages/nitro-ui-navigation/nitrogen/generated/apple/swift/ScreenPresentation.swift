@@ -14,6 +14,7 @@
 public enum ScreenPresentation: Int32, CaseIterable, Sendable, CustomStringConvertible {
   case `card` = 0
   case `modal` = 1
+  case `transparentmodal` = 2
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -31,6 +32,8 @@ public extension ScreenPresentation {
         self = .card
       case "modal":
         self = .modal
+      case "transparentModal":
+        self = .transparentmodal
       default:
         return nil
     }
@@ -45,6 +48,8 @@ public extension ScreenPresentation {
         return "card"
       case .modal:
         return "modal"
+      case .transparentmodal:
+        return "transparentModal"
     }
   }
 

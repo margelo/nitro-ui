@@ -48,6 +48,8 @@ function StackNavigator(props: NavigatorProps) {
     const title = descriptor.options.title ?? route.name
     const headerShown = descriptor.options.headerShown ?? true
     const presentation = descriptor.options.presentation ?? 'card'
+    const animation = descriptor.options.animation ?? 'default'
+    const gestureEnabled = descriptor.options.gestureEnabled ?? true
     const { sheetAllowedDetents, sheetGrabberVisible, sheetCornerRadius } = descriptor.options
     // Native code only takes numbers, so 'last' is sent as -1.
     const sheetInitialDetentIndex = descriptor.options.sheetInitialDetentIndex === 'last' ? -1 : descriptor.options.sheetInitialDetentIndex
@@ -60,6 +62,8 @@ function StackNavigator(props: NavigatorProps) {
         headerShown={headerShown}
         headerTintColor={descriptor.options.headerTintColor}
         presentation={presentation}
+        animation={animation}
+        gestureEnabled={gestureEnabled}
         onAndroidBackPress={descriptor.options.onAndroidBackPress}
         androidBackTransition={androidBackTransition}
         sharedElementId={descriptor.options.sharedElementId}
