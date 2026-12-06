@@ -142,6 +142,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setSheetCornerRadius(sheetCornerRadius);
   }
 
+  swift::Optional<bool> HybridNavigationScreenSpecSwift::getSheetExpandsWhenScrolledToEdge() {
+    return _swiftPart.getSheetExpandsWhenScrolledToEdge();
+  }
+
+  void HybridNavigationScreenSpecSwift::setSheetExpandsWhenScrolledToEdge(const swift::Optional<bool>& sheetExpandsWhenScrolledToEdge) {
+    return _swiftPart.setSheetExpandsWhenScrolledToEdge(sheetExpandsWhenScrolledToEdge);
+  }
+
   // Methods
 
   ::NitroUINavigation::ListenerSubscription HybridNavigationScreenSpecSwift::addOnSelectedDetentIdentifierChangedListener(const Callback<void(const swift::Optional<swift::String>&)>& listener) {
@@ -196,6 +204,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("bottomSheetBehavior", &HybridNavigationScreenSpecSwift::getBottomSheetBehavior, &HybridNavigationScreenSpecSwift::setBottomSheetBehavior);
       clazz.registerHybridProperty("sheetGrabberVisible", &HybridNavigationScreenSpecSwift::getSheetGrabberVisible, &HybridNavigationScreenSpecSwift::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &HybridNavigationScreenSpecSwift::getSheetCornerRadius, &HybridNavigationScreenSpecSwift::setSheetCornerRadius);
+      clazz.registerHybridProperty("sheetExpandsWhenScrolledToEdge", &HybridNavigationScreenSpecSwift::getSheetExpandsWhenScrolledToEdge, &HybridNavigationScreenSpecSwift::setSheetExpandsWhenScrolledToEdge);
       clazz.registerHybridMethod("addOnSelectedDetentIdentifierChangedListener", &HybridNavigationScreenSpecSwift::addOnSelectedDetentIdentifierChangedListener);
       clazz.registerHybridMethod("addOnBottomSheetStateChangedListener", &HybridNavigationScreenSpecSwift::addOnBottomSheetStateChangedListener);
       clazz.registerHybridConstructor(&HybridNavigationScreenSpecSwift::constructor);

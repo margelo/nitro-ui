@@ -61,6 +61,7 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("bottomSheetBehavior", &JHybridNavigationScreenSpec::getBottomSheetBehavior, &JHybridNavigationScreenSpec::setBottomSheetBehavior);
       clazz.registerHybridProperty("sheetGrabberVisible", &JHybridNavigationScreenSpec::getSheetGrabberVisible, &JHybridNavigationScreenSpec::setSheetGrabberVisible);
       clazz.registerHybridProperty("sheetCornerRadius", &JHybridNavigationScreenSpec::getSheetCornerRadius, &JHybridNavigationScreenSpec::setSheetCornerRadius);
+      clazz.registerHybridProperty("sheetExpandsWhenScrolledToEdge", &JHybridNavigationScreenSpec::getSheetExpandsWhenScrolledToEdge, &JHybridNavigationScreenSpec::setSheetExpandsWhenScrolledToEdge);
       clazz.registerHybridMethod("addOnSelectedDetentIdentifierChangedListener", &JHybridNavigationScreenSpec::addOnSelectedDetentIdentifierChangedListener);
       clazz.registerHybridMethod("addOnBottomSheetStateChangedListener", &JHybridNavigationScreenSpec::addOnBottomSheetStateChangedListener);
       clazz.registerHybridConstructor(&JHybridNavigationScreenSpec::constructor);
@@ -241,6 +242,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setSheetCornerRadius(const jni::local_ref<JOptional<jni::JDouble>>& sheetCornerRadius) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* sheetCornerRadius */)>("setSheetCornerRadius");
     __method(_javaPart, CxxPart::getClass(), sheetCornerRadius);
+  }
+  jni::local_ref<JOptional<jni::JBoolean>> JHybridNavigationScreenSpec::getSheetExpandsWhenScrolledToEdge() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JBoolean>>()>("getSheetExpandsWhenScrolledToEdge");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setSheetExpandsWhenScrolledToEdge(const jni::local_ref<JOptional<jni::JBoolean>>& sheetExpandsWhenScrolledToEdge) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JBoolean>> /* sheetExpandsWhenScrolledToEdge */)>("setSheetExpandsWhenScrolledToEdge");
+    __method(_javaPart, CxxPart::getClass(), sheetExpandsWhenScrolledToEdge);
   }
 
   // Methods

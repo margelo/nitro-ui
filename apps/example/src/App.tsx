@@ -90,10 +90,11 @@ function SheetOptionsScreen() {
     };
   }, [navigation]);
   return (
-    <ScrollView>
+    <ScrollView isNestedScrollingEnabled>
       <ScrollViewContent>
         <Item text={`Resting at: ${height ?? 'smallest'}`} />
         <Item text="Close" onTap={() => navigation.goBack()} />
+        {Array.from({ length: 20 }, (_, index) => <Item key={index} text={`Row ${index + 1}`} />)}
       </ScrollViewContent>
     </ScrollView>
   );
@@ -276,6 +277,7 @@ function ExamplesTab() {
               presentation: 'modal',
               sheetGrabberVisible: true,
               sheetCornerRadius: 16,
+              sheetExpandsWhenScrolledToEdge: false,
               ...Platform.select({
                 ios: {
                   sheetPresentationController: {

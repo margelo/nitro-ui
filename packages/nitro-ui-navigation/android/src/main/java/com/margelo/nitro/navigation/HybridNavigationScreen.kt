@@ -135,6 +135,12 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
       needsSheetUpdate = true
     }
 
+  override var sheetExpandsWhenScrolledToEdge: Boolean? = null
+    set(value) {
+      field = value
+      needsSheetUpdate = true
+    }
+
   private val bottomSheetStateListeners = mutableSetOf<Callback<(BottomSheetState) -> Unit>>()
 
   // iOS only. Android never calls this listener.
