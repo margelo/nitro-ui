@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { URL } from 'node:url'
-import { build, type OutputChunk, type Plugin } from 'rolldown'
+import { build, type OutputChunk, type Plugin, type SourceMap } from 'rolldown'
 import { buildOptions } from './buildOptions'
 import type { BundleOptions } from './bundle'
 
@@ -42,15 +42,29 @@ function collectNativeChunks(chunks: Map<string, OutputChunk>, roots: Set<string
   return native
 }
 
-function chunkFactories(chunks: OutputChunk[]): string {
-  const factories = chunks.map((chunk) => {
-    const name = JSON.stringify(`./${chunk.fileName}`)
-    return `${name}: function(require, module, exports) {\n${chunk.code}\n}`
-  })
-  return factories.join(',\n')
+interface AppChunkMap {
+  /** Zero-based line where the chunk starts in the assembled application script. */
+  line: number
+  map: SourceMap
 }
 
-export async function splitStaticFramework(entry: string, options: BundleOptions) {
+function chunkFactories(chunks: OutputChunk[], prefix = '') {
+  let code = prefix
+  let line = prefix.split('\n').length - 1
+  const maps: AppChunkMap[] = []
+  for (const [index, chunk] of chunks.entries()) {
+    const header = `${index === 0 ? '' : ',\n'}${JSON.stringify(`./${chunk.fileName}`)}: function(require, module, exports) {\n`
+    code += header
+    line += header.split('\n').length - 1
+    if (chunk.map !== null) maps.push({ line: line, map: chunk.map })
+    const body = `${chunk.code}\n}`
+    code += body
+    line += body.split('\n').length - 1
+  }
+  return { code: code, maps: maps }
+}
+
+export async function splitStaticFramework(entry: string, options: BundleOptions, sourceMaps = false) {
   const roots = new Set<string>()
   const input = buildOptions(entry, options)
   const collectRoots = collectFrameworkRoots(roots)
@@ -60,6 +74,7 @@ export async function splitStaticFramework(entry: string, options: BundleOptions
     write: false,
     output: {
       format: 'cjs',
+      sourcemap: sourceMaps ? 'hidden' : false,
       entryFileNames: 'app.js',
       chunkFileNames: '[name]-[hash].js',
       strictExecutionOrder: true,
@@ -80,8 +95,7 @@ export async function splitStaticFramework(entry: string, options: BundleOptions
   const native = collectNativeChunks(chunks, roots)
   const allChunks = Array.from(chunks.values())
   const app = allChunks.filter((chunk) => !native.has(chunk))
-  const frameworkFactories = chunkFactories([...native])
-  const appFactories = chunkFactories(app)
+  const frameworkFactories = chunkFactories([...native]).code
   const loaderURL = new URL('./runtime/staticFramework.js', import.meta.url)
   const loader = await readFile(loaderURL, 'utf8')
   const frameworkCode = `${loader}
@@ -98,12 +112,14 @@ function start(factories, entry) {
   const hasExports = entryChunk.exports.length > 0
   const assignExports = hasExports ? 'var NitroExample = ' : ''
   const returnExports = hasExports ? 'return ' : ''
-  return {
-    framework: `(function () {\n${frameworkCode}\nglobalThis.__nitroUIFramework = { id: ${id}, start: start }\n})()\n`,
-    app: `${assignExports}(function () {
+  const appFactories = chunkFactories(app, `${assignExports}(function () {
   const framework = globalThis.__nitroUIFramework
   if (framework?.id !== ${id}) throw new Error('Rebuild the app and its bytecode with the same native framework.')
-  ${returnExports}framework.start({${appFactories}}, ${entryId})
+  ${returnExports}framework.start({`)
+  return {
+    appMaps: appFactories.maps,
+    framework: `(function () {\n${frameworkCode}\nglobalThis.__nitroUIFramework = { id: ${id}, start: start }\n})()\n`,
+    app: `${appFactories.code}}, ${entryId})
 })()\n`,
   }
 }
