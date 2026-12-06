@@ -10,7 +10,7 @@ bun run start
 
 Press `i` or `a` in the dev server to build and open the app on iOS or Android. Press `shift+i` or `shift+a` to open the last build without building.
 
-Install Bun on an Apple Silicon Mac or an x86-64 Linux or Windows host. Linux and Windows support Android builds. iOS builds use Xcode 27; Android builds use JDK 17, Android SDK 36, NDK 29.0.14206865 and CMake 3.22.1. Use `--no-install` to generate files without installing dependencies. The destination must be empty; its name must start with a letter and contain only letters and numbers.
+Install Bun on an Apple Silicon Mac or an x86-64 Linux or Windows host. Linux and Windows support Android builds. iOS builds use Xcode 27; Android builds use JDK 17, Android SDK 36, NDK 29.0.14206865 and CMake 3.22.1. Use `--no-install` to generate files without installing dependencies. The destination must be empty; its name must start with a letter and contain only letters and numbers. The lowercase name becomes the Android package `com.example.<name>`, so it can't be a Java or Kotlin keyword such as `switch` or `fun`.
 
 The starter uses `nitro-ui-renderer` for components and app registration, `nitro-ui-navigation` for its native bottom tabs, `nitro-ui-core` for `Platform` and `Linking`, `nitro-ui-glass` for its Liquid Glass button, and `nitro-ui-cli` for native build integration. See [NitroUI CLI](https://www.npmjs.com/package/nitro-ui-cli) for app configuration, builds, and upgrades.
 
