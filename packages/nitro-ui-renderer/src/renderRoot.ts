@@ -1,3 +1,4 @@
+import { createFirstReactHostTask } from "nitro-ui-runtime/internal/reactHostTask";
 import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
@@ -6,14 +7,15 @@ import { RootContext } from "./contexts/RootContext";
 import { RootLayoutContext } from "./contexts/RootLayoutContext";
 import { RendererContext } from "./contexts/RendererContext";
 
-export function renderRoot(
+function updateRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
+  firstScheduleMicrotask?: (callback: () => void) => void,
 ) {
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
   };
-  const renderer = createNitroRenderer(reactRootView.rootView);
+  const renderer = createNitroRenderer(reactRootView.rootView, firstScheduleMicrotask);
   const NitroUIRenderer = renderer.reconciler;
   rootViewController.addOnSizeChangedListener(renderer.requestLayout);
   const reactContainer = NitroUIRenderer.createContainer(
@@ -56,4 +58,20 @@ export function renderRoot(
     contextElement,
   );
   NitroUIRenderer.updateContainer(rootElement, reactContainer);
+}
+
+export function renderRoot(
+  reactElement: React.ReactElement,
+  rootViewController: ViewController,
+) {
+  updateRoot(reactElement, rootViewController);
+}
+
+export function renderAppRoot(
+  reactElement: React.ReactElement,
+  rootViewController: ViewController,
+): () => void {
+  const firstTask = createFirstReactHostTask();
+  updateRoot(reactElement, rootViewController, firstTask.scheduleMicrotask);
+  return firstTask.run;
 }

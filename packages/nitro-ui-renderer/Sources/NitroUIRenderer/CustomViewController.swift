@@ -14,18 +14,24 @@ final class CustomViewController: UIViewController {
     return observer
   }
 
+  weak var initialLayoutWindow: SplashScreenWindow?
   private var previousSize: CGSize?
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     keyboardObserver?.emit()
     let nativeSize = view.bounds.size
-    guard previousSize != nativeSize else { return }
-    previousSize = nativeSize
-    let width = Double(nativeSize.width)
-    let height = Double(nativeSize.height)
-    let size = Size(width: width, height: height)
-    sizeListeners.emit(size)
+    if previousSize != nativeSize {
+      previousSize = nativeSize
+      let width = Double(nativeSize.width)
+      let height = Double(nativeSize.height)
+      let size = Size(width: width, height: height)
+      sizeListeners.emit(size)
+    }
+    if let window = initialLayoutWindow, view.window === window {
+      initialLayoutWindow = nil
+      window.mountInitialRoot()
+    }
   }
 
   func addOnSizeChangedListener(_ listener: @escaping (Size) -> Void) -> ListenerSubscription {
