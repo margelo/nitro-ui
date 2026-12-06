@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET" />
-  <application android:label="NitroUI" android:theme="@style/NitroUIExampleTheme">
+  <application android:icon="@mipmap/ic_launcher" android:label="NitroUI" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/NitroUIExampleTheme">
     <activity android:name=".MainActivity" android:enableOnBackInvokedCallback="true" android:exported="true" android:launchMode="singleTask" android:theme="@style/NitroUIExampleLaunchTheme">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />
