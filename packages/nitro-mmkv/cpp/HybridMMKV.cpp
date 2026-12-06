@@ -1,6 +1,8 @@
 #include "MMKVCore.hpp"
 #include <NitroStorage/HybridMMKV.hpp>
 
+#include <algorithm>
+#include <cctype>
 #include <stdexcept>
 #include <string_view>
 #include <type_traits>
@@ -8,15 +10,35 @@
 namespace margelo::nitro::storage {
 namespace {
 
-  MMKVStore& openStore(const std::string& id) {
+  MMKVStore& openStore(const std::string& id, bool hashId) {
     if (id.empty()) {
       throw std::invalid_argument("MMKV ID must be a nonempty string.");
     }
     initializeMMKVPlatform();
 
+    constexpr std::string_view hashedPrefix = "nitro-ui-storage-";
+    if (!hashId) {
+      // A hashed store's file name used as a raw ID would open that store's data under another name.
+      // Compare without case, since the file system may ignore it, as on the iOS Simulator.
+      const auto lowercaseStart = [&] {
+        std::string start(id.substr(0, hashedPrefix.size()));
+        std::transform(start.begin(), start.end(), start.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+        return start;
+      }();
+      if (lowercaseStart == hashedPrefix) {
+        throw std::invalid_argument("An MMKV ID opened with hashId: false cannot start with \"nitro-ui-storage-\", in any case.");
+      }
+      // react-native-mmkv names a store's file after its ID, in the same directory.
+      auto* store = MMKVStore::mmkvWithID(id);
+      if (store == nullptr) {
+        throw std::runtime_error("Could not open MMKV.");
+      }
+      return *store;
+    }
+
     const auto digest = digestMMKVId(id);
     constexpr std::string_view hex = "0123456789abcdef";
-    std::string identifier = "nitro-ui-storage-";
+    std::string identifier(hashedPrefix);
     identifier.reserve(identifier.size() + digest.size() * 2);
     for (const auto byte : digest) {
       identifier.push_back(hex[byte >> 4]);
@@ -33,7 +55,8 @@ namespace {
 } // namespace
 
 HybridMMKV::HybridMMKV(const std::optional<Configuration>& configuration)
-    : _id(configuration && configuration->id ? *configuration->id : "mmkv.default"), _store(openStore(_id)) {}
+    : _id(configuration && configuration->id ? *configuration->id : "mmkv.default"),
+      _store(openStore(_id, !configuration || configuration->hashId.value_or(true))) {}
 
 std::string HybridMMKV::getId() {
   return _id;
@@ -54,28 +77,30 @@ void HybridMMKV::set(const std::string& key, const std::variant<bool, ArrayBuffe
 
   std::string encodedKey;
   const auto nativeKey = encodeMMKVString(key, encodedKey);
-  const bool saved = std::visit([&](const auto& payload) {
-    using Payload = std::decay_t<decltype(payload)>;
-    if constexpr (std::is_same_v<Payload, ArrayBuffer>) {
-      const size_t size = payload.size();
-      if (size == 0) {
-        const mmkv::MMBuffer empty;
-        return _store.set(empty, nativeKey);
-      }
-      auto* data = payload.data();
-      if (data == nullptr) {
-        throw std::invalid_argument("MMKV buffer is unavailable.");
-      }
-      mmkv::MMBuffer bytes(data, size, mmkv::MMBufferNoCopy);
-      return _store.set(bytes, nativeKey);
-    } else if constexpr (std::is_same_v<Payload, std::string>) {
-      std::string encodedValue;
-      const auto nativeValue = encodeMMKVString(payload, encodedValue);
-      return _store.set(nativeValue, nativeKey);
-    } else {
-      return _store.set(payload, nativeKey);
-    }
-  }, value);
+  const bool saved = std::visit(
+      [&](const auto& payload) {
+        using Payload = std::decay_t<decltype(payload)>;
+        if constexpr (std::is_same_v<Payload, ArrayBuffer>) {
+          const size_t size = payload.size();
+          if (size == 0) {
+            const mmkv::MMBuffer empty;
+            return _store.set(empty, nativeKey);
+          }
+          auto* data = payload.data();
+          if (data == nullptr) {
+            throw std::invalid_argument("MMKV buffer is unavailable.");
+          }
+          mmkv::MMBuffer bytes(data, size, mmkv::MMBufferNoCopy);
+          return _store.set(bytes, nativeKey);
+        } else if constexpr (std::is_same_v<Payload, std::string>) {
+          std::string encodedValue;
+          const auto nativeValue = encodeMMKVString(payload, encodedValue);
+          return _store.set(nativeValue, nativeKey);
+        } else {
+          return _store.set(payload, nativeKey);
+        }
+      },
+      value);
 
   if (saved == false) {
     throw std::runtime_error("Could not write to MMKV.");
@@ -87,7 +112,8 @@ std::optional<std::string> HybridMMKV::getString(const std::string& key) {
   const auto nativeKey = encodeMMKVString(key, encodedKey);
   std::string value;
   const bool found = _store.getString(nativeKey, value);
-  if (found == false) return std::nullopt;
+  if (found == false)
+    return std::nullopt;
   decodeMMKVString(value);
   return value;
 }
@@ -97,7 +123,8 @@ std::optional<double> HybridMMKV::getNumber(const std::string& key) {
   const auto nativeKey = encodeMMKVString(key, encodedKey);
   bool found = false;
   const double value = _store.getDouble(nativeKey, 0, &found);
-  if (found == false) return std::nullopt;
+  if (found == false)
+    return std::nullopt;
   return value;
 }
 
@@ -106,7 +133,8 @@ std::optional<bool> HybridMMKV::getBoolean(const std::string& key) {
   const auto nativeKey = encodeMMKVString(key, encodedKey);
   bool found = false;
   const bool value = _store.getBool(nativeKey, false, &found);
-  if (found == false) return std::nullopt;
+  if (found == false)
+    return std::nullopt;
   return value;
 }
 
@@ -115,7 +143,8 @@ std::optional<ArrayBuffer> HybridMMKV::getBuffer(const std::string& key) {
   const auto nativeKey = encodeMMKVString(key, encodedKey);
   mmkv::MMBuffer bytes;
   const bool found = _store.getBytes(nativeKey, bytes);
-  if (found == false) return std::nullopt;
+  if (found == false)
+    return std::nullopt;
   const auto* data = static_cast<const std::uint8_t*>(bytes.getPtr());
   const size_t size = bytes.length();
   return ArrayBuffer::copy(data, size);

@@ -28,3 +28,15 @@ export function readDraft() {
 ```
 
 Open the same store ID on the next launch and pass `readDraft()` as a text input's `defaultValue`. A missing key returns `undefined`. Use the getter matching the stored type. The module supports strings, numbers, booleans, and `ArrayBuffer` values. Call `drafts.remove('current')` when the user discards the draft.
+
+## Keep data from react-native-mmkv
+
+A store's file is named after a hash of its ID. If your app used react-native-mmkv, pass `hashId: false` to open the file react-native-mmkv wrote for the same ID. Both packages keep stores in MMKV's default directory, so when the NitroUI build installs over the React Native one with the same app identifier, it reads the existing data in place.
+
+This covers stores react-native-mmkv kept in its default directory without encryption. nitro-mmkv can't open an encrypted store, or one in an App Group or another custom path.
+
+```ts
+const settings = new MMKV({ id: 'settings', hashId: false })
+```
+
+The default store is `mmkv.default` in both packages, so `new MMKV({ hashId: false })` opens react-native-mmkv's default store.
