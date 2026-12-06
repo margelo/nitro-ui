@@ -29,7 +29,10 @@ const scalePropSetter = groupPropSetter<View, CommonStyleProps>(
     const scale = props.scale ?? 1;
     const scaleX = props.scaleX ?? scale;
     const scaleY = props.scaleY ?? scale;
-    const scaleZ = props.scaleZ ?? scale;
+    let scaleZ: number;
+    if (props.scaleZ !== undefined) scaleZ = props.scaleZ;
+    else if (props.scaleX !== undefined || props.scaleY !== undefined) scaleZ = 1;
+    else scaleZ = scale;
     view.setScale(scaleX, scaleY, scaleZ);
   },
 );
