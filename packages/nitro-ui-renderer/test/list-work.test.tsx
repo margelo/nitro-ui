@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { useState } from 'react'
 import type { ListDataSourceConfig, ListItem } from '../src/components/List/ListDataSource'
 import { FakeView, List, Text, createListDataSource, listView, mount } from './listHarness'
 
@@ -181,4 +182,30 @@ test('a parent render with unchanged props renders no rows and keeps the native 
   const work = measure(render)
   expect(work).toEqual({ applySnapshotCalls: 0, renderCalls: 0, portals: BOUND_COUNT, rowRenders: [] })
   unmount()
+})
+
+// Repro for margelo/nitro-ui#1200 (the iOS-only part cannot be tested here).
+// A bound row that grows from its own state sends nothing to the native list:
+// no snapshot, no rebind. The native cell is only told through its content
+// view's bounds, which reach NativeListCollectionView.contentSizeChanged.
+test('a bound row that grows from its own state sends no snapshot to native', () => {
+  const app = mount()
+  const source = createListDataSource<Types>({
+    isContentEqualByType: { row: (previous, next) => previous.data.title === next.data.title },
+  })
+  source.replaceData(rows())
+  let grow = () => {}
+  function Row({ item }: { item: ListItem<Types> }) {
+    const [lines, setLines] = useState(1)
+    grow = () => setLines(value => value + 2)
+    return <Text>{`${item.data.title} ${lines}`}</Text>
+  }
+  const renderers = { row: ({ item }: { item: ListItem<Types> }) => <Row item={item} /> }
+  app.render(<List dataSource={source} renderers={renderers} />)
+  const list = listView()
+  list.requestCell(1, 1, new FakeView('cell'))
+  list.applySnapshotCalls = 0
+  app.renderer.flushSync(() => grow())
+  expect(list.applySnapshotCalls).toBe(0)
+  app.unmount()
 })

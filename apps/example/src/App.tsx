@@ -21,6 +21,7 @@ import {
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
 import { TextInputScreen } from "./TextInputScreen";
 import { ListScreen } from './ListScreen';
+import { ListRowGrowthScreen } from './ListRowGrowthScreen';
 import { TypographyScreen } from './TypographyScreen';
 import { LinearGradientScreen } from './LinearGradientScreen';
 import { ColorsScreen } from './ColorsScreen';
@@ -43,6 +44,7 @@ type Routes = {
   TextInput: undefined
   Typography: undefined
   List: undefined
+  ListRowGrowth: undefined
   ScrollView: undefined
   ScrollViewSheet: undefined
   LinearGradient: undefined
@@ -177,6 +179,7 @@ function HomeScreen() {
           <Item text="Appearance" onTap={() => navigation.push('Appearance')} />
           <Item text="Alpha masks" onTap={() => navigation.push('MaskedView')} />
           <Item text="Native List" onTap={() => navigation.push('List')} />
+          <Item text="List row growth (#1200 repro)" onTap={() => navigation.push('ListRowGrowth')} />
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
           <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
@@ -232,6 +235,7 @@ function ExamplesTab() {
           <Stack.Screen name="Appearance" component={AppearanceScreen} />
           <Stack.Screen name="MaskedView" component={MaskedViewScreen} options={{ title: 'Alpha masks' }} />
           <Stack.Screen name="List" component={ListScreen} options={{ title: 'Native List' }} />
+          <Stack.Screen name="ListRowGrowth" component={ListRowGrowthScreen} options={{ title: 'List row growth' }} />
           <Stack.Screen name="ScrollContentOffset" component={ScrollContentOffsetScreen} options={{ title: 'Scroll content offsets' }} />
           <Stack.Screen name="ScrollView" component={ScrollViewScreen} options={{ title: 'Scroll view' }} />
           <Stack.Screen
