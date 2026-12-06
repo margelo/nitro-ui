@@ -15,6 +15,8 @@ export const appConfigSchema = z.object({
     project: z.string().min(1).default('ios/NitroUI.xcodeproj'),
     scheme: z.string().min(1).default('NitroUI'),
     target: z.string().min(1).optional(),
+    /** Reuses compiler outputs from earlier builds with Xcode's compilation cache. Set to false to turn it off. */
+    compilationCache: z.boolean().default(true),
   }).prefault({}),
   android: z.object({
     project: z.string().min(1).default('android'),

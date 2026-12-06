@@ -1,5 +1,6 @@
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
+import { compilationCacheSettings } from './compilationCache'
 import { packageDirectory } from './packageDirectory'
 
 export async function start(root: string): Promise<void> {
@@ -12,6 +13,7 @@ export async function start(root: string): Promise<void> {
     '--react-compiler', String(config.reactCompiler),
     '--root', root,
     '--plugins', JSON.stringify(config.bundler.plugins),
+    ...compilationCacheSettings(config).flatMap((setting) => ['--ios-build-setting', setting]),
   ], { cwd: root, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' })
   process.exitCode = await server.exited
 }

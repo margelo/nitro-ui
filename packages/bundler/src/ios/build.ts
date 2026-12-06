@@ -3,7 +3,8 @@ import { dirname, join, resolve } from 'node:path'
 import { run } from '../run'
 
 type Device = { name: string; udid: string; state: string }
-export type IOSProject = { project: string; scheme: string }
+/** `buildSettings` are extra `NAME=value` xcodebuild settings. */
+export type IOSProject = { project: string; scheme: string; buildSettings: string[] }
 export type IOSBuild = { udid: string; app: string }
 
 function isDevice(value: unknown): value is Device {
@@ -41,13 +42,13 @@ async function bootIPhone(signal: AbortSignal) {
 
 /** Builds the Debug app for a booted iPhone simulator. */
 export async function buildIOS(entry: string, ios: IOSProject, signal: AbortSignal): Promise<IOSBuild> {
-  const { project, scheme } = ios
+  const { project, scheme, buildSettings } = ios
   const device = await bootIPhone(signal)
   console.log(`Building for ${device.name}…`)
   await run([
     'xcrun', 'xcodebuild', '-quiet', '-project', project, '-scheme', scheme,
     '-configuration', 'Debug', '-destination', `id=${device.udid}`,
-    '-derivedDataPath', derivedDataPath(entry), 'build',
+    '-derivedDataPath', derivedDataPath(entry), ...buildSettings, 'build',
   ], { signal })
   return { udid: device.udid, app: appPath(entry, scheme) }
 }
