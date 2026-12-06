@@ -14,9 +14,10 @@ struct NLNode final : sl::LayoutObject {
       MarkHasNewLayout();
     }
   }
-  void updateHeight();
+  void updateSize();
 
   sl::LayoutComputedStyle style;
+  sl::NLength width = sl::NLength::MakeAutoNLength();
   sl::NLength height = sl::NLength::MakeAutoNLength();
   bool scrolls = false;
   NLMeasureCallback measure = nullptr;
