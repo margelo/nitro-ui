@@ -7,7 +7,8 @@ import NitroUIRuntime
 public final class DevSession {
   public static let shared = DevSession()
 
-  private var runtime = JSRuntime()
+  // Created when the first bundle loads, so the launcher does not keep an idle Hermes runtime.
+  private var runtime: JSRuntime?
   private var loadTask: Task<Void, Never>?
   private var loadGeneration = 0
   private var onAppLoaded: (() -> Void)?
@@ -20,7 +21,7 @@ public final class DevSession {
   private init() {}
 
   public func handleMemoryPressure() {
-    runtime.handleMemoryPressure()
+    runtime?.handleMemoryPressure()
   }
 
   public func showLauncher(onAppLoaded: @escaping () -> Void) {
