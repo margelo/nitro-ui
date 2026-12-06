@@ -50,7 +50,7 @@ hook.onCommitFiberRoot = (...args) => {
 }
 
 function reload() {
-  bundles.openAfterRestart(serverURL, false)
+  bundles.openAfterRestart(serverURL)
   restart()
 }
 
@@ -63,8 +63,8 @@ function restart() {
   Application.reloadRuntime()
 }
 
-function open(url: string, useSavedBundle: boolean) {
-  bundles.openAfterRestart(url, useSavedBundle)
+function open(url: string) {
+  bundles.openAfterRestart(url)
   restart()
 }
 
@@ -134,7 +134,15 @@ function connect(reconnecting = false) {
       menu.setConnected(true)
       disconnectedShown = false
       toast.hide()
-      if (reconnecting || bundles.isSavedBundle()) return reload()
+      // The running app keeps running only when the server would send the same bundle. That covers a stored
+      // bundle, code edited before the socket connected, and updates missed while disconnected. A missing ID on
+      // either side can't be compared, so it reloads.
+      if (bundles.hasAppBundle()) {
+        const isCurrent = update.bundleID !== undefined && update.bundleID === bundles.getBundleID()
+        if (isCurrent === false) return reload()
+      } else if (reconnecting) return reload()
+      // The server numbers patches for each connection, so a kept app starts counting again.
+      sequence = 0
       globalThis.__rolldown_runtime__.clientId = update.clientId
       socket.send(bundles.hasAppBundle() ? 'ready:app' : 'ready:empty').catch(console.error)
       return
@@ -177,10 +185,15 @@ function connect(reconnecting = false) {
   }
 }
 
+// An offline bundle always has an app, even while it is still starting.
+function hasApp() {
+  return bundles.hasAppBundle() || bundles.isOfflineBundle()
+}
+
 function showDisconnected() {
-  if (connected || launcherOpen || reloading || bundles.hasAppBundle() === false) return
+  if (connected || launcherOpen || reloading || hasApp() === false) return
   disconnectedShown = true
-  toast.show(bundles.isSavedBundle() ? 'Cached bundle · Offline' : 'Bundler disconnected', 'wifi.slash', showLauncher)
+  toast.show(bundles.isOfflineBundle() ? 'Cached bundle · Offline' : 'Bundler disconnected', 'wifi.slash', showLauncher)
 }
 
 errors.setOnReload(reload)
@@ -190,3 +203,6 @@ menu.setOnSwitchServer(() => {
   showLauncher()
 })
 connect()
+// An offline bundle runs because its server didn't answer, so say so now. The socket can take minutes to give up
+// on an address that drops packets.
+if (bundles.isOfflineBundle()) showDisconnected()

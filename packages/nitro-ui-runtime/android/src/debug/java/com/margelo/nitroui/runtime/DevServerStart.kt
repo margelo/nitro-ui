@@ -27,16 +27,16 @@ internal object DevServerStart {
       return open(activity, result)
     }
     if (waiting != null) waiting = activity
-    else DevSession.showLauncher(activity.cacheDir) { serverURL, useSavedBundle -> load(activity, serverURL, useSavedBundle) }
+    else DevSession.showLauncher(activity) { serverURL -> load(activity, serverURL) }
     // A reload's server opens right away, so the old runtime closes while the new scripts download.
     activity.session.close()
   }
 
-  private fun load(activity: NitroActivity, serverURL: String, useSavedBundle: Boolean) {
+  private fun load(activity: NitroActivity, serverURL: String) {
     waiting = activity
     DevSession.hideLauncher()
     DevSession.downloads.execute {
-      val result = runCatching { DevSession.load(serverURL, useSavedBundle) }
+      val result = runCatching { DevSession.load(serverURL) }
       main.post {
         val current = checkNotNull(waiting)
         waiting = null
@@ -56,7 +56,7 @@ internal object DevServerStart {
   private fun runScripts(activity: NitroActivity, load: DevBundleLoad) {
     val runtime = JSRuntime(activity)
     activity.session.runtime = runtime
-    DevSession.prepare(load.serverURL, load is DevBundleLoad.Ready && load.fromCache)
+    DevSession.prepare(load)
     try {
       runtime.evaluateFile(load.client.absolutePath, "${load.serverURL}/client.js")
     } catch (error: CppException) {

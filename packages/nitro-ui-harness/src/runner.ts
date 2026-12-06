@@ -102,7 +102,7 @@ export function startHarness(files: Record<string, TestFileLoader>): void {
     }
     if (message.type === 'reload') {
       // The next runtime opens the same server without the launcher.
-      DevBundles.openAfterRestart(serverURL, false)
+      DevBundles.openAfterRestart(serverURL)
       socket.close()
       Application.reloadRuntime()
       return
