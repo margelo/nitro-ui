@@ -24,6 +24,7 @@ target_sources(NitroUICore PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAnimationFrameSchedulerSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridLinkingSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridPlatformSpec.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridSecureRandomSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridTimersSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JPlatformOS.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/HybridNativeURLSearchParamsSpec.cpp"

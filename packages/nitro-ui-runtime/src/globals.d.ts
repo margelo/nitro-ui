@@ -1,6 +1,7 @@
 /// <reference path="./url.d.ts" />
 
 import type { AnimationFrameScheduler, Performance } from 'nitro-ui-core'
+import type { IntegerArray } from './webCrypto'
 
 export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'nitro-networking/installNetworkingGlobals'
 
@@ -55,6 +56,14 @@ declare global {
     readonly encoding: 'utf-8'
     encode(input?: string): Uint8Array<ArrayBuffer>
     encodeInto(source: string, destination: Uint8Array): { read: number; written: number }
+  }
+
+  /** Random values from the operating system's cryptographically secure generator. There is no `crypto.subtle`. */
+  var crypto: {
+    /** Fills an integer typed array of at most 65536 bytes with random values and returns it. */
+    getRandomValues<T extends IntegerArray>(array: T): T
+    /** Returns a random version 4 UUID. */
+    randomUUID(): string
   }
 
   /** Schedules a callback on the Hermes job queue. */
