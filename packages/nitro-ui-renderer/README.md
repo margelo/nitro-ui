@@ -174,7 +174,7 @@ Offsets, blur and spread use logical units. Box shadows accept a nonnegative `bl
 
 On Android, outset box shadows default to shared, bilinearly filtered alpha masks. Set `style.androidBoxShadowRenderer` to `'renderEffect'` on an individual view to use the previous outset renderer when you need its visual behavior. Inset box shadows and image drop shadows use `RenderEffect`.
 
-Android shadows require Android 12 (API 31) or later and hardware-accelerated drawing. Check `Application.supportsShadows` before applying them in an app that runs on older Android versions. Setting a nonempty shadow list on an unsupported version throws. On iOS, shadows use Core Animation and the Android override is ignored. Shadows leave layout and hit targets unchanged.
+Android shadows require Android 12 (API 31) or later. Check `Application.supportsShadows` before applying them in an app that runs on older Android versions. Setting a nonempty shadow list on an unsupported version throws. Drawing a view into a software canvas, such as `View.drawToBitmap`, renders it without its shadows. On iOS, shadows use Core Animation and the Android override is ignored. Shadows leave layout and hit targets unchanged.
 
 ## View transforms
 
