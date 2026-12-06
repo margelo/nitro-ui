@@ -67,16 +67,14 @@ export * from '#nitro/${name}'
 @Android({ language: 'kotlin', implementation: { className: 'Hybrid${name}' } })
 export declare class ${name} extends HybridObject {
   public constructor()
-  getMessage(): string
+  readonly message: string
 }
 `.trim()
   const swift = `
 internal import NitroModules
 
 final class Hybrid${name}: Hybrid${name}Spec {
-  func getMessage() throws -> String {
-    return "Hello from ${name}"
-  }
+  let message = "Hello from ${name}"
 }
 `.trim()
   const templatePath = join(frameworkDirectory, 'templates/module/Package.swift')
@@ -84,7 +82,7 @@ final class Hybrid${name}: Hybrid${name}Spec {
 package com.margelo.nitro.app.${lowercaseName}
 
 class Hybrid${name} : Hybrid${name}Spec() {
-  override fun getMessage(): String = "Hello from ${name}"
+  override val message = "Hello from ${name}"
 
   companion object : Hybrid${name}Spec.Companion {
     override fun constructor() = Hybrid${name}()
