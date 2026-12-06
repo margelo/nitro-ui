@@ -154,6 +154,13 @@ export function TextInputScreen() {
           />
           <Text>{`Message: ${message}`}</Text>
           <Text>{selectionText}</Text>
+          <Text layout={{ marginTop: 16 }}>Input without spell check</Text>
+          <TextInput
+            spellCheck={false}
+            defaultValue="Teh qick brown fox"
+            layout={{ padding: 10, marginTop: 8 }}
+            style={{ background: 0xf0f0f0ff, cornerRadius: 6 }}
+          />
           <Text layout={{ marginTop: 16 }}>Input that rejects edits</Text>
           <TextInput
             defaultValue="locked"
