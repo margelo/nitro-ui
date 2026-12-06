@@ -1,6 +1,6 @@
 # NitroUI Networking
 
-The runtime calls `installNetworkingGlobals()` from `nitro-networking/installNetworkingGlobals` at startup to install `fetch`, `Headers`, `AbortController`, `AbortSignal`, and `ReadableStream`. Importing `nitro-networking` on its own leaves globals untouched.
+The runtime calls `installNetworkingGlobals()` from `nitro-networking/installNetworkingGlobals` at startup to install `fetch`, `Headers`, `Blob`, `File`, `FormData`, `AbortController`, `AbortSignal`, and `ReadableStream`. Importing `nitro-networking` on its own leaves globals untouched.
 
 ## Fetch
 
@@ -42,11 +42,26 @@ A body on GET or HEAD rejects the promise. Strings use UTF-8 and default to `tex
 An `ArrayBuffer`, typed array, or `DataView` sends its byte range and defaults
 to `application/octet-stream`.
 
-Apps can also pass `URLSearchParams`, `Blob`, or `FormData` from their web API
-polyfills. Search parameters use URL-encoded form data. A blob uses its MIME
-type. For multipart uploads, Swift and Kotlin assemble the body and set its
-content type. React Native form parts can reference files by URI. The native
-transport reads those files directly.
+A body can also be a `URLSearchParams`, `Blob`, or `FormData`, from the runtime
+or from a web API polyfill. Search parameters use URL-encoded form data. A blob
+uses its MIME type. For multipart uploads, Swift and Kotlin assemble the body
+and set its content type.
+
+A `FormData` value is a string, a `Blob` or `File`, or a file reference with a
+`uri`: a path, a `file://` URL or an HTTP(S) URL. The native transport reads a
+referenced file itself, so its bytes never enter JavaScript:
+
+```ts
+const form = new FormData()
+form.append('title', 'Receipt')
+form.append('notes', new Blob(['Paid in full'], { type: 'text/plain' }), 'notes.txt')
+form.append('photo', { uri: 'file:///path/to/receipt.jpg', name: 'receipt.jpg', type: 'image/jpeg' })
+const response = await fetch('https://example.com/upload', { method: 'POST', body: form })
+```
+
+A `Blob` copies its parts when it is created and keeps them in JavaScript
+memory. `slice()` shares that memory. `response.blob()` reads the whole body
+into a blob with the response's content type.
 
 The runtime's global `fetch` accepts the same body types, a URL object, and request
 headers supplied as `Headers`, a headers polyfill with `get` and `forEach`,
@@ -91,7 +106,7 @@ while (true) {
 
 While a reader falls behind, Android stops reading at 1 MiB of unread data and Apple platforms suspend the URLSession task, which can still deliver data it already queued.
 
-Streaming uses the same native request as `text()`, `json()`, and `arrayBuffer()`. The first body method decides how the body is read: streamed chunks are not retained, so the other body methods reject after streaming starts, and the stream errors after one of them was called. A cloned response reads the whole body once, so every clone receives all of it. Cancelling the reader or aborting the signal cancels the native request. Without a `fetch` wrapper, call `readBodyChunk()` on a `Networking.fetch` response until it resolves `undefined`.
+Streaming uses the same native request as `text()`, `json()`, `arrayBuffer()`, and `blob()`. The first body method decides how the body is read: streamed chunks are not retained, so the other body methods reject after streaming starts, and the stream errors after one of them was called. A cloned response reads the whole body once, so every clone receives all of it. Cancelling the reader or aborting the signal cancels the native request. Without a `fetch` wrapper, call `readBodyChunk()` on a `Networking.fetch` response until it resolves `undefined`.
 
 Platform differences:
 

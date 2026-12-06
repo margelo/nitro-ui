@@ -16,7 +16,8 @@ interface RequestFormData {
   forEach(callback: (value: string | RequestFile | FileReference, name: string) => void): void
 }
 
-type FileReference = ({ uri: string, fileUri?: string } | { uri?: string, fileUri: string }) & {
+/** A file that the native transport reads itself, from a path, a `file://` URL or an HTTP(S) URL. */
+export type FileReference = ({ uri: string, fileUri?: string } | { uri?: string, fileUri: string }) & {
   name?: string
   fileName?: string
   type?: string
