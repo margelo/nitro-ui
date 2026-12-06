@@ -32,7 +32,8 @@ async function startAndroid(entry: string, signal: AbortSignal, build: boolean) 
   // The CLI's Android build installs and opens the app.
   const command = [join(root, 'node_modules', '.bin', 'nitro-ui'), 'android', '--device', serial]
   if (build === false) command.push('--launch-only')
-  await run(command, { signal, cwd: root })
+  // Bun.spawn snapshots the environment, so pass the dev server port explicitly.
+  await run(command, { signal, cwd: root, env: process.env })
   startAndroidLogs(adb, serial, signal)
   console.log('Android app running.')
 }
