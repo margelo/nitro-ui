@@ -6,6 +6,8 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
@@ -250,7 +252,24 @@ private constructor(
 
     private fun makeBar(context: Context): BottomNavigationView {
       val theme = com.google.android.material.R.style.Theme_Material3_DayNight_NoActionBar
-      return BottomNavigationView(ContextThemeWrapper(context, theme))
+      val bar = BottomNavigationView(ContextThemeWrapper(context, theme))
+      padForSystemBars(bar)
+      return bar
+    }
+
+    // Material pads the bar with the system window insets. They include the keyboard while the window
+    // resizes for it, which lifts the bar above the keyboard. The bar stays at the bottom instead, under the keyboard.
+    private fun padForSystemBars(bar: View) {
+      val left = bar.paddingLeft
+      val top = bar.paddingTop
+      val right = bar.paddingRight
+      val bottom = bar.paddingBottom
+      ViewCompat.setOnApplyWindowInsetsListener(bar) { view, insets ->
+        val types = WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+        val bars = insets.getInsets(types)
+        view.setPadding(left + bars.left, top, right + bars.right, bottom + bars.bottom)
+        insets
+      }
     }
   }
 }
