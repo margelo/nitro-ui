@@ -1,5 +1,5 @@
 export type PhotoAction = 'images' | 'hardware-images'
-export type InteractionAction = 'text-input' | 'scroll' | PhotoAction
+export type InteractionAction = 'text-input' | 'scroll' | 'header-buttons' | PhotoAction
 export type DriveInteraction = (action: InteractionAction) => Promise<void>
 /** Asks the host to compare the photos the native driver found in graphics memory with this count. */
 export type VerifyPhotos = (action: PhotoAction, hardwareBitmaps: number) => Promise<void>

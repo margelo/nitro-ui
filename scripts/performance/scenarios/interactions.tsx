@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { expect, render } from 'nitro-ui-harness'
+import { createStackNavigator, NavigationContainer, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
 import { ScrollView, ScrollViewContent, Text, TextInput, View } from 'nitro-ui-renderer'
 import type { DriveInteraction } from './interactionTypes'
 
@@ -55,5 +56,42 @@ export async function prepareScroll(drive: DriveInteraction) {
     run: () => drive('scroll'),
     // The native driver verifies the actual view's offset after the drag.
     verify: () => {},
+  }
+}
+
+// Keep in step with HEADER_PRESSES in BenchmarkInteraction.kt.
+const headerPresses = 24
+const HeaderStack = createStackNavigator<{ Counter: undefined }>()
+
+export async function prepareHeaderButtons(drive: DriveInteraction) {
+  let presses = 0
+  function Counter() {
+    const navigation = useNavigation<StackNavigationProp<{ Counter: undefined }>>()
+    const [count, setCount] = useState(0)
+    useLayoutEffect(() => {
+      navigation.setOptions({
+        title: String(count),
+        headerRightItems: [{
+          type: 'button',
+          label: 'Add',
+          onPress: () => {
+            presses++
+            setCount((value) => value + 1)
+          },
+        }],
+      })
+    }, [navigation, count])
+    return <View layout={{ flex: 1 }} />
+  }
+  await render(
+    <NavigationContainer>
+      <HeaderStack.Navigator>
+        <HeaderStack.Screen name="Counter" component={Counter} />
+      </HeaderStack.Navigator>
+    </NavigationContainer>,
+  )
+  return {
+    run: () => drive('header-buttons'),
+    verify: () => { expect(presses).toBe(headerPresses) },
   }
 }

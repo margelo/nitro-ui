@@ -28,6 +28,7 @@ DIAGNOSTICS += ["scrollCycles", "scrollInstructions", "androidViewLayoutElapsedM
 DIAGNOSTICS += ["listEquivalentUpdateElapsedMs", "listEquivalentUpdateThreadCpuMs"]
 DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
+DIAGNOSTICS += ["headerButtons" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions", *FRAME_SUFFIXES)]
 DIAGNOSTICS += [case + suffix for case in ("textInput", "scroll", "images") for suffix in FRAME_SUFFIXES]
 # Memory after the first workload, then with every decoded photo of the image scenario still loaded.
 PHOTO_MEMORY = ("PssBytes", "NativeHeapBytes", "GraphicsBytes", "HardwareBitmaps")

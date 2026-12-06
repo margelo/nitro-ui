@@ -4,7 +4,7 @@ import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
-import { prepareScroll, prepareTextInput } from './interactions'
+import { prepareHeaderButtons, prepareScroll, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
@@ -41,6 +41,7 @@ export function registerSuite(nonce: string) {
   const interactions = [
     ['text-input', prepareTextInput],
     ['scroll', prepareScroll],
+    ['header-buttons', prepareHeaderButtons],
     ['images', prepareImages],
     ['hardware-images', prepareHardwareImages],
   ] as const

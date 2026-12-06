@@ -20,6 +20,7 @@ import android.view.inspector.WindowInspector
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.ScrollView
+import android.widget.Toolbar
 import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
 import com.callstack.performanceanalytics.ThreadBenchmark
 import java.util.UUID
@@ -65,6 +66,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   val gesture = when (action) {
     "text-input" -> textEdits(root)
     "scroll" -> scrollDrag(root)
+    "header-buttons" -> headerPresses(root, deadline)
     "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
   }
@@ -157,6 +159,21 @@ private fun scrollDrag(root: View): Gesture {
     touch(root, downAt, now, action, x, y, "The app did not handle the scroll gesture")
   }, {
     check(scroll.scrollY - initialY > viewport / 4) { "The scroll gesture did not move the native viewport" }
+  })
+}
+
+// Keep in step with scenarios/interactions.tsx.
+private const val HEADER_PRESSES = 24
+
+/** Presses a header button and waits for the toolbar to show React's update, which replaces the buttons. */
+private fun headerPresses(root: View, deadline: Long): Gesture {
+  fun toolbar() = root.descendants().filterIsInstance<Toolbar>().single { it.isShown }
+  fun button() = toolbar().descendants().single { it.contentDescription == "Add" }
+  return Gesture(HEADER_PRESSES, { press ->
+    check(button().performClick()) { "The header button did not handle the press" }
+    while (toolbar().title?.toString() != "${press + 1}") nextFrame(deadline)
+  }, {
+    check(toolbar().title?.toString() == "$HEADER_PRESSES") { "The toolbar did not show every press" }
   })
 }
 
