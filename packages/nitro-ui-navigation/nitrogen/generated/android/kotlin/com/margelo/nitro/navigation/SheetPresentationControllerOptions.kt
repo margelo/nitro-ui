@@ -22,18 +22,23 @@ data class SheetPresentationControllerOptions(
   val detents: Array<SheetDetent>?,
   @DoNotStrip
   @Keep
-  val selectedDetentIdentifier: String?
+  val selectedDetentIdentifier: String?,
+  @DoNotStrip
+  @Keep
+  val largestUndimmedDetentIdentifier: String?
 ) {
   override fun equals(other: Any?): Boolean {
     if (this === other) return true
     if (other !is SheetPresentationControllerOptions) return false
     return (this.detents == null && other.detents == null || this.detents != null && other.detents != null && this.detents.contentDeepEquals(other.detents))
       && (this.selectedDetentIdentifier == null && other.selectedDetentIdentifier == null || this.selectedDetentIdentifier != null && other.selectedDetentIdentifier != null && this.selectedDetentIdentifier == other.selectedDetentIdentifier)
+      && (this.largestUndimmedDetentIdentifier == null && other.largestUndimmedDetentIdentifier == null || this.largestUndimmedDetentIdentifier != null && other.largestUndimmedDetentIdentifier != null && this.largestUndimmedDetentIdentifier == other.largestUndimmedDetentIdentifier)
   }
 
   override fun hashCode(): Int {
     var result = (if (this.detents != null) this.detents.contentDeepHashCode() else 0)
     result = 31 * result + (if (this.selectedDetentIdentifier != null) this.selectedDetentIdentifier.hashCode() else 0)
+    result = 31 * result + (if (this.largestUndimmedDetentIdentifier != null) this.largestUndimmedDetentIdentifier.hashCode() else 0)
     return result
   }
 
@@ -45,8 +50,8 @@ data class SheetPresentationControllerOptions(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(detents: Array<SheetDetent>?, selectedDetentIdentifier: String?): SheetPresentationControllerOptions {
-      return SheetPresentationControllerOptions(detents, selectedDetentIdentifier)
+    private fun fromCpp(detents: Array<SheetDetent>?, selectedDetentIdentifier: String?, largestUndimmedDetentIdentifier: String?): SheetPresentationControllerOptions {
+      return SheetPresentationControllerOptions(detents, selectedDetentIdentifier, largestUndimmedDetentIdentifier)
     }
   }
 }

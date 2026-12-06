@@ -22,13 +22,14 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::navigation::JSheetPresentationControllerOptions> JSIConverter<jni::local_ref<margelo::nitro::navigation::JSheetPresentationControllerOptions>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::navigation::JSheetPresentationControllerOptions::create(JSIConverter<jni::local_ref<JOptional<jni::JArrayClass<margelo::nitro::navigation::JSheetDetent>>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"))));
+    return margelo::nitro::navigation::JSheetPresentationControllerOptions::create(JSIConverter<jni::local_ref<JOptional<jni::JArrayClass<margelo::nitro::navigation::JSheetDetent>>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"))), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "largestUndimmedDetentIdentifier"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::navigation::JSheetPresentationControllerOptions>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::navigation::JSheetPresentationControllerOptions> value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "detents"), JSIConverter<jni::local_ref<JOptional<jni::JArrayClass<margelo::nitro::navigation::JSheetDetent>>>>::toJSI(runtime, value->getDetents()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::toJSI(runtime, value->getSelectedDetentIdentifier()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "largestUndimmedDetentIdentifier"), JSIConverter<jni::local_ref<JOptional<jni::JString>>>::toJSI(runtime, value->getLargestUndimmedDetentIdentifier()));
     return object;
   }
 
@@ -36,7 +37,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<JOptional<jni::JArrayClass<margelo::nitro::navigation::JSheetDetent>>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))) && JSIConverter<jni::local_ref<JOptional<jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier")));
+    return JSIConverter<jni::local_ref<JOptional<jni::JArrayClass<margelo::nitro::navigation::JSheetDetent>>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "detents"))) && JSIConverter<jni::local_ref<JOptional<jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "selectedDetentIdentifier"))) && JSIConverter<jni::local_ref<JOptional<jni::JString>>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "largestUndimmedDetentIdentifier")));
   }
 
 } // namespace margelo::nitro
