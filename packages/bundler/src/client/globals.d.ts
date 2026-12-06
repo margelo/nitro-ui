@@ -21,6 +21,8 @@ declare global {
   }
 
   var __rolldown_runtime__: DevRuntime
+  /** The dev server's ID for the running app bundle and its dev client. Bundles saved by older dev servers have none. */
+  var __nitroBundleID: string | undefined
   var __reactRefresh: typeof Refresh
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }
