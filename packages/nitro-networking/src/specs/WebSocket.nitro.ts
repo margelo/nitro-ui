@@ -24,9 +24,22 @@ export * from '#nitro/WebSocket'
 export declare class WebSocket extends HybridObject {
   /**
    * Starts connecting to an absolute `ws://` or `wss://` URL.
-   * Throws for invalid URLs. Connection failures are delivered to the socket's error listeners.
+   * `protocols` lists the subprotocols to offer in the `Sec-WebSocket-Protocol` header, in order
+   * of preference. Each must be a non-empty HTTP token and appear once. As on the web, connecting
+   * fails if the server selects none of them or one that wasn't offered.
+   * Throws for invalid URLs or protocols. Connection failures are delivered to the socket's error
+   * listeners.
    */
-  public constructor(url: string)
+  public constructor(url: string, protocols?: string[])
+
+  // Not `protocol` like the DOM: Nitrogen emits Swift property names unescaped and `protocol` is a
+  // Swift keyword. TODO: Rename to `protocol` if Nitrogen escapes keywords
+  // (https://github.com/margelo/nitro/issues/124).
+  /**
+   * The subprotocol the server selected, or an empty string until the socket opens or when no
+   * subprotocols were offered.
+   */
+  readonly selectedProtocol: string
 
   /**
    * Sends one text or binary message, waiting for the connection if it is still opening.

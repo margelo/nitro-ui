@@ -18,6 +18,10 @@ namespace margelo::nitro::networking {
 
   // Properties
 
+  swift::String HybridWebSocketSpecSwift::getSelectedProtocol() {
+    return _swiftPart.getSelectedProtocol();
+  }
+
   // Methods
 
   Promise<void> HybridWebSocketSpecSwift::send(const ::NitroUINetworking::Variant_ArrayBuffer_String_cxx& data) {
@@ -87,8 +91,8 @@ namespace margelo::nitro::networking {
 
   // Constructor
 
-  ::NitroUINetworking::HybridWebSocketSpec_cxx HybridWebSocketSpecSwift::constructor(const swift::String& url) {
-    auto __result = ::NitroUINetworking::HybridWebSocketSpec_cxx::constructor(url);
+  ::NitroUINetworking::HybridWebSocketSpec_cxx HybridWebSocketSpecSwift::constructor(const swift::String& url, const swift::Optional<swift::Array<swift::String>>& protocols) {
+    auto __result = ::NitroUINetworking::HybridWebSocketSpec_cxx::constructor(url, protocols);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -97,6 +101,7 @@ namespace margelo::nitro::networking {
 
   const std::shared_ptr<const HybridClass>& HybridWebSocketSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
+      clazz.registerHybridProperty("selectedProtocol", &HybridWebSocketSpecSwift::getSelectedProtocol);
       clazz.registerHybridMethod("send", &HybridWebSocketSpecSwift::send);
       clazz.registerHybridMethod("close", &HybridWebSocketSpecSwift::close);
       clazz.registerHybridMethod("addOnOpenedListener", &HybridWebSocketSpecSwift::addOnOpenedListener);
