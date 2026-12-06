@@ -9,7 +9,7 @@ import {
   useSafeAreaInsets,
 } from "nitro-ui-renderer";
 import { Text } from './Text';
-import { useLayoutEffect, useMemo } from "react";
+import { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
 import {
   createBottomTabNavigator,
   createStackNavigator,
@@ -147,7 +147,10 @@ function Item({ text, onTap }: { text: string; onTap?: () => void }) {
   );
 }
 
+const TabColorsContext = createContext({ custom: true, toggle: () => {} });
+
 function HomeScreen() {
+  const tabColors = useContext(TabColorsContext);
   const navigation = useNavigation<StackNavigationProp<Routes>>();
   const insets = useSafeAreaInsets();
   return (
@@ -166,6 +169,7 @@ function HomeScreen() {
             flexGrow: 1,
           }}
         >
+          <Item text={tabColors.custom ? 'Requested tab colors: custom' : 'Requested tab colors: system'} onTap={tabColors.toggle} />
           <Item text="Scroll content offsets" onTap={() => navigation.push('ScrollContentOffset')} />
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
@@ -199,17 +203,26 @@ function TypographyTab() {
 
 export function App({ onReady }: { onReady: () => void }) {
   useLayoutEffect(onReady, [onReady]);
+  const [customTabColors, setCustomTabColors] = useState(true);
+  const tabColors = customTabColors ? {
+    tabBarActiveTintColor: '#f97316',
+    tabBarInactiveTintColor: '#d1d5db',
+    tabBarBackgroundColor: '#132238',
+    tabBarActiveIndicatorColor: '#334155',
+  } : {};
 
   return (
+    <TabColorsContext.Provider value={{ custom: customTabColors, toggle: () => setCustomTabColors((value) => !value) }}>
     <BundledImagesProvider>
       <NavigationContainer>
-        <Tab.Navigator>
+        <Tab.Navigator {...tabColors}>
           <Tab.Screen name="Examples" component={ExamplesTab} options={{ tabBarIcon: Platform.select({ ios: { sfSymbol: 'house' }, android: homeIcon }) }} />
           <Tab.Screen name="TypographyTab" component={TypographyTab} options={{ title: 'Typography', tabBarIcon: Platform.select({ ios: { sfSymbol: 'textformat' }, android: textIcon }), tabBarBadge: 'cool' }} />
           <Tab.Screen name="SplitTab" component={SplitViewScreen} options={{ title: 'Split', tabBarIcon: Platform.select({ ios: { sfSymbol: 'sidebar.left' }, android: sidebarIcon }) }} />
         </Tab.Navigator>
       </NavigationContainer>
     </BundledImagesProvider>
+    </TabColorsContext.Provider>
   );
 }
 

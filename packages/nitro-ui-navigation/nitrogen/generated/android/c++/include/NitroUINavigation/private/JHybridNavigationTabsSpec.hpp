@@ -14,6 +14,9 @@
 #include <NitroUINavigation/private/JHybridNavigationTabsSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUINavigation/private/JTabBarColors.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUINavigation/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridViewControllerSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -72,6 +75,8 @@ namespace margelo::nitro::navigation {
     // Properties
     jdouble getSelectedIndex();
     void setSelectedIndex(jdouble selectedIndex);
+    jni::local_ref<JOptional<JTabBarColors>> getColors();
+    void setColors(const jni::local_ref<JOptional<JTabBarColors>>& colors);
 
   public:
     // Methods

@@ -35,11 +35,33 @@ export function AppTabs() {
 
 Each registered screen gets a tab. Its contents mount when the user first opens it by default. A tab can itself render a stack so its detail screens have their own back navigation. [Tab.Screen](/docs/navigation/components/tab-screen)
 
+## Tab bar colors
+
+Set colors on the navigator to theme its native bar at runtime. Omit a color, or set it to `undefined`, to restore its platform default. The Android bar keeps these colors when its Activity is recreated.
+
+```tsx
+<Tab.Navigator
+  tabBarActiveTintColor="#f97316"
+  tabBarInactiveTintColor="#d1d5db"
+  tabBarBackgroundColor="#132238"
+  tabBarActiveIndicatorColor="#334155"
+>
+  <Tab.Screen name="Home" component={Home} />
+  <Tab.Screen name="Settings" component={Settings} />
+</Tab.Navigator>
+```
+
+The active indicator color applies only on Android. On iOS, the other colors use the native tint and tab bar appearance APIs. With the iOS 27.2 Liquid Glass appearance, the selected tint changes, while UIKit retains its system background and unselected-item appearance.
+
 ## Props
 
 | Prop | Type | Use |
 | --- | --- | --- |
 | `children` | `ReactNode` | Required. Declare screens and groups here. Fragments can wrap either. |
+| `tabBarActiveTintColor` | `ColorValue` | Selected icon and label color. |
+| `tabBarInactiveTintColor` | `ColorValue` | Unselected icon and label color. |
+| `tabBarBackgroundColor` | `ColorValue` | Native bar background color. |
+| `tabBarActiveIndicatorColor` | `ColorValue` | Selected item indicator color. Android only. |
 | `initialRouteName` | Route name | Select the first route to open. Defaults to the first declared route. |
 | `backBehavior` | `BackBehavior` | Select how Back moves between tabs. Choose `firstRoute` (default), `initialRoute`, `order`, `history`, `fullHistory`, or `none`. |
 | `screenOptions` | `TabNavigationOptions` or callback | Set defaults for all screens. A callback receives the route, navigation and theme. [Tab screen options](/docs/navigation/components/tab-screen#screen-options) |

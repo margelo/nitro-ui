@@ -8,6 +8,9 @@
 #include <NitroUINavigation/private/JHybridNavigationTabsSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUINavigation/private/JTabBarColors.hpp>
+#include <NitroModules/JNIConverter+Optional.hpp>
+#include <NitroModules/JSIConverter+JOptional.hpp>
 #include <NitroUINavigation/private/JListenerSubscription.hpp>
 #include <NitroUIRenderer/private/JHybridViewControllerSpec.hpp>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
@@ -29,6 +32,7 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& JHybridNavigationTabsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &JHybridNavigationTabsSpec::getSelectedIndex, &JHybridNavigationTabsSpec::setSelectedIndex);
+      clazz.registerHybridProperty("colors", &JHybridNavigationTabsSpec::getColors, &JHybridNavigationTabsSpec::setColors);
       clazz.registerHybridMethod("attachTo", &JHybridNavigationTabsSpec::attachTo);
       clazz.registerHybridMethod("removeFromParent", &JHybridNavigationTabsSpec::removeFromParent);
       clazz.registerHybridMethod("addOnTabSelectedListener", &JHybridNavigationTabsSpec::addOnTabSelectedListener);
@@ -79,6 +83,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationTabsSpec::setSelectedIndex(jdouble selectedIndex) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jdouble /* selectedIndex */)>("setSelectedIndex");
     __method(_javaPart, CxxPart::getClass(), selectedIndex);
+  }
+  jni::local_ref<JOptional<JTabBarColors>> JHybridNavigationTabsSpec::getColors() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JTabBarColors>>()>("getColors");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationTabsSpec::setColors(const jni::local_ref<JOptional<JTabBarColors>>& colors) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JTabBarColors>> /* colors */)>("setColors");
+    __method(_javaPart, CxxPart::getClass(), colors);
   }
 
   // Methods

@@ -182,7 +182,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount'] as const
+const measuredScenarioNames = ['mount', 'update', 'tab-colors', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount'] as const
 const photoActions = ['images', 'hardware-images'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll', ...photoActions] as const
 type ScenarioName = typeof scenarioNames[number]
@@ -205,7 +205,8 @@ function suiteMetrics() {
     const sample = scenarios[name]
     if (sample === undefined) throw new Error(`Missing benchmark scenario: ${name}`)
     let key: string
-    if (name === 'text-input') key = 'textInput'
+    if (name === 'tab-colors') key = 'tabColors'
+    else if (name === 'text-input') key = 'textInput'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'

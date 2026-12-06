@@ -9,11 +9,13 @@ import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
+import { prepareTabColors } from './tabColors'
 
 export function registerSuite(nonce: string) {
   const measuredScenarios = [
     ['mount', prepareMount],
     ['update', prepareUpdate],
+    ['tab-colors', prepareTabColors],
     ['android-view-layout', prepareAndroidViewLayout],
     ['image-cache-rebind', () => prepareImageCacheRebind(async (color, count) => {
       await post('/verify-image-cache', { nonce: nonce, color: color, count: count })

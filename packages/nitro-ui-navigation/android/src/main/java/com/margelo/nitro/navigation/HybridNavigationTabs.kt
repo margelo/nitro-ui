@@ -1,5 +1,7 @@
 package com.margelo.nitro.navigation
 
+import android.content.res.ColorStateList
+import android.graphics.drawable.ColorDrawable
 import android.content.Context
 import android.view.ContextThemeWrapper
 import android.view.Menu
@@ -11,6 +13,7 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.color.MaterialColors
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callOnUI
 import com.margelo.nitro.renderer.*
@@ -22,6 +25,43 @@ private constructor(
   private var bar: BottomNavigationView,
   override val nativeState: ViewState,
 ) : HybridNavigationTabsSpec(), NativeView, ViewOperations by nativeState, ActivityAttachment {
+  private var defaultIconTint = bar.itemIconTintList
+  private var defaultTextTint = bar.itemTextColor
+  private var defaultBackground = bar.background
+  private var defaultBackgroundTint = bar.backgroundTintList
+  private var defaultIndicator = bar.itemActiveIndicatorColor
+
+  override var colors: TabBarColors? = null
+    set(value) {
+      field = value
+      updateColors()
+    }
+
+  private fun updateColors() {
+    val active = colors?.activeTint?.let { ViewState.colorToArgb(it) }
+    val inactive = colors?.inactiveTint?.let { ViewState.colorToArgb(it) }
+    fun tint(default: ColorStateList?): ColorStateList? {
+      if (active == null && inactive == null) return default
+      val disabled = intArrayOf(-android.R.attr.state_enabled)
+      val checked = intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked)
+      val normal = intArrayOf(android.R.attr.state_enabled, -android.R.attr.state_checked)
+      val fallback = MaterialColors.getColor(bar, com.google.android.material.R.attr.colorOnSurface)
+      fun color(state: IntArray) = default?.getColorForState(state, default.defaultColor) ?: fallback
+      return ColorStateList(arrayOf(disabled, checked, intArrayOf()), intArrayOf(color(disabled), active ?: color(checked), inactive ?: color(normal)))
+    }
+    bar.itemIconTintList = tint(defaultIconTint)
+    bar.itemTextColor = tint(defaultTextTint)
+    val background = colors?.background?.let { ViewState.colorToArgb(it) }
+    if (background == null) {
+      bar.background = defaultBackground
+      bar.backgroundTintList = defaultBackgroundTint
+    } else {
+      bar.background = ColorDrawable(background)
+      bar.backgroundTintList = null
+    }
+    bar.itemActiveIndicatorColor = colors?.indicator?.let { ColorStateList.valueOf(ViewState.colorToArgb(it)) } ?: defaultIndicator
+  }
+
   private var boundFragment: NitroFragment? = null
   // A fragment that is removed and added again has a new Lifecycle, which is the one to follow.
   private var boundLifecycle: Lifecycle? = null
@@ -99,6 +139,12 @@ private constructor(
     container.removeView(bar)
     container.addView(replacement, bar.layoutParams)
     bar = replacement
+    defaultIconTint = bar.itemIconTintList
+    defaultTextTint = bar.itemTextColor
+    defaultBackground = bar.background
+    defaultBackgroundTint = bar.backgroundTintList
+    defaultIndicator = bar.itemActiveIndicatorColor
+    updateColors()
     listenToBar()
     updateMenu()
     bindFragment()
