@@ -162,6 +162,11 @@ dependencies {
   implementation("com.google.android.material:material:1.14.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
   compileOnly("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+  constraints {
+    // A module can bring an older version at runtime. The runtime classpath must not resolve
+    // below the compile classpath, or AGP fails the build.
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+  }
   implementation("org.chromium.net:cronet-embedded:143.7445.0")
 }
 
