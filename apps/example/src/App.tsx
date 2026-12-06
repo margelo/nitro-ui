@@ -30,6 +30,7 @@ import { MaskedViewScreen } from './MaskedViewScreen';
 import { Platform } from 'nitro-ui-core';
 import { ScrollContentOffsetScreen } from './ScrollContentOffsetScreen';
 import { PlatformScreen } from './PlatformScreen';
+import { RootMountsScreen } from './RootMountsScreen';
 import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
@@ -52,6 +53,7 @@ type Routes = {
   MaskedView: undefined
   ScrollContentOffset: undefined
   Platform: undefined
+  RootMounts: undefined
   Modal: undefined
   NestedModal: undefined
   SheetOptions: undefined
@@ -180,6 +182,7 @@ function HomeScreen() {
           <Item text="Scroll view" onTap={() => navigation.push('ScrollView')} />
           <Item text="Scroll view in a sheet" onTap={() => navigation.push('ScrollViewSheet')} />
           <Item text="Platform select" onTap={() => navigation.push('Platform')} />
+          <Item text="Root mounts (#1231)" onTap={() => navigation.push('RootMounts')} />
           <Item text="Modal" onTap={() => navigation.push('Modal')} />
           <Item text="Nested modal" onTap={() => navigation.push('NestedModal')} />
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
@@ -245,6 +248,7 @@ function ExamplesTab() {
             }}
           />
           <Stack.Screen name="Platform" component={PlatformScreen} options={{ title: 'Platform select' }} />
+          <Stack.Screen name="RootMounts" component={RootMountsScreen} options={{ title: 'Root mounts' }} />
           <Stack.Screen name="Modal" component={ModalScreen} options={{ presentation: 'modal' }} />
           <Stack.Screen name="NestedModal" component={NestedModal} options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen
