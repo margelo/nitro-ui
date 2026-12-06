@@ -46,7 +46,11 @@ def verify(report):
     framework = report["frameworkId"]
     if len(framework) != 64:
         raise ValueError("Missing compiled Static Hermes framework identity")
-    names = ["mount", "update", "list-equivalent-update", "text-update-label", "text-update-core-text"]
+    names = [
+        "mount", "update", "list-equivalent-update",
+        "text-update-label", "text-update-core-text",
+        "text-mount-label", "text-mount-core-text",
+    ]
     tests = [(test["name"], test["status"], test["errors"]) for test in report["tests"]]
     if tests != [([name], "passed", []) for name in names]:
         raise ValueError(f"Expected all renderer workloads to pass: {tests}")

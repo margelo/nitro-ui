@@ -166,11 +166,23 @@ final class HybridLabel: HybridLabelSpec {
 
   /// Shows `content` as the `core-text` line and requests layout when the line's size changed.
   private func showLine(style: TextLine.Style) {
-    let line = TextLine(text: content, style: style, reusing: view.line)
+    let scale = view.displayScale
+    if !view.hasLine, lineSize == nil, let content, !content.isEmpty {
+      // Nothing has measured a new label yet, so its first line can be shaped and drawn in the background.
+      let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+      let preparation = TextLinePreparation(text: content, style: style, isRightToLeft: isRightToLeft, displayScale: scale)
+      view.showLine(preparedBy: preparation)
+      NLMarkDirty(layoutNode.ref)
+      return
+    }
+    let previous = view.line
+    // A prepared first line was measured by layout without passing through here.
+    let previousSize = lineSize ?? previous?.size(displayScale: scale)
+    let line = TextLine(text: content, style: style, reusing: previous)
     view.line = line
-    let size = line?.size(displayScale: view.displayScale) ?? .zero
-    guard size != lineSize else { return }
+    let size = line?.size(displayScale: scale) ?? .zero
     lineSize = size
+    guard size != previousSize else { return }
     NLMarkDirty(layoutNode.ref)
   }
 }

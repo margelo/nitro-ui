@@ -8,7 +8,7 @@ import { execute, serializeError } from '../../../../packages/nitro-ui-harness/s
 import { cleanup, HarnessRoot } from '../../../../packages/nitro-ui-harness/src/render'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
-import { prepareTextUpdate } from './text'
+import { prepareTextMount, prepareTextUpdate } from './text'
 
 async function send(report: unknown) {
   const body = JSON.stringify(report)
@@ -29,6 +29,8 @@ async function run() {
     // The same text updates with each iOS renderer, so one launch shows what core-text saves.
     ['text-update-label', () => prepareTextUpdate('label')],
     ['text-update-core-text', () => prepareTextUpdate('core-text')],
+    ['text-mount-label', () => prepareTextMount('label')],
+    ['text-mount-core-text', () => prepareTextMount('core-text')],
   ] as const
   for (const [name, prepare] of workloads) {
     it(name, async () => {
