@@ -21,10 +21,14 @@
 #include <NitroUINavigation/private/JAndroidBackTransitionInput.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUINavigation/private/JNativeHeaderItem.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroUINavigation/private/JCallback_void_std__string.hpp>
+#include <NitroUINavigation/private/JNativeHeaderSearchBar.hpp>
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpec.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpec.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <memory>
 
@@ -47,6 +51,14 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &JHybridNavigationScreenSpec::getTitle, &JHybridNavigationScreenSpec::setTitle);
       clazz.registerHybridProperty("headerTintColor", &JHybridNavigationScreenSpec::getHeaderTintColor, &JHybridNavigationScreenSpec::setHeaderTintColor);
+      clazz.registerHybridProperty("headerLeftItems", &JHybridNavigationScreenSpec::getHeaderLeftItems, &JHybridNavigationScreenSpec::setHeaderLeftItems);
+      clazz.registerHybridProperty("headerRightItems", &JHybridNavigationScreenSpec::getHeaderRightItems, &JHybridNavigationScreenSpec::setHeaderRightItems);
+      clazz.registerHybridProperty("onHeaderItemPress", &JHybridNavigationScreenSpec::getOnHeaderItemPress, &JHybridNavigationScreenSpec::setOnHeaderItemPress);
+      clazz.registerHybridProperty("headerLargeTitle", &JHybridNavigationScreenSpec::getHeaderLargeTitle, &JHybridNavigationScreenSpec::setHeaderLargeTitle);
+      clazz.registerHybridProperty("headerTransparent", &JHybridNavigationScreenSpec::getHeaderTransparent, &JHybridNavigationScreenSpec::setHeaderTransparent);
+      clazz.registerHybridProperty("headerSearchBar", &JHybridNavigationScreenSpec::getHeaderSearchBar, &JHybridNavigationScreenSpec::setHeaderSearchBar);
+      clazz.registerHybridProperty("onSearchTextChange", &JHybridNavigationScreenSpec::getOnSearchTextChange, &JHybridNavigationScreenSpec::setOnSearchTextChange);
+      clazz.registerHybridProperty("onSearchSubmit", &JHybridNavigationScreenSpec::getOnSearchSubmit, &JHybridNavigationScreenSpec::setOnSearchSubmit);
       clazz.registerHybridProperty("sharedElementId", &JHybridNavigationScreenSpec::getSharedElementId, &JHybridNavigationScreenSpec::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &JHybridNavigationScreenSpec::getTabBarImage, &JHybridNavigationScreenSpec::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &JHybridNavigationScreenSpec::getTabBarSFSymbol, &JHybridNavigationScreenSpec::setTabBarSFSymbol);
@@ -152,6 +164,78 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* headerTintColor */)>("setHeaderTintColor");
     __method(_javaPart, CxxPart::getClass(), headerTintColor);
+  }
+  jni::local_ref<jni::JArrayClass<JNativeHeaderItem>> JHybridNavigationScreenSpec::getHeaderLeftItems() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JNativeHeaderItem>>()>("getHeaderLeftItems");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderLeftItems(const jni::local_ref<jni::JArrayClass<JNativeHeaderItem>>& headerLeftItems) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JNativeHeaderItem>> /* headerLeftItems */)>("setHeaderLeftItems");
+    __method(_javaPart, CxxPart::getClass(), headerLeftItems);
+  }
+  jni::local_ref<jni::JArrayClass<JNativeHeaderItem>> JHybridNavigationScreenSpec::getHeaderRightItems() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<jni::JArrayClass<JNativeHeaderItem>>()>("getHeaderRightItems");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderRightItems(const jni::local_ref<jni::JArrayClass<JNativeHeaderItem>>& headerRightItems) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<jni::JArrayClass<JNativeHeaderItem>> /* headerRightItems */)>("setHeaderRightItems");
+    __method(_javaPart, CxxPart::getClass(), headerRightItems);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> JHybridNavigationScreenSpec::getOnHeaderItemPress() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>()>("getOnHeaderItemPress");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setOnHeaderItemPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>& onHeaderItemPress) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> /* onHeaderItemPress */)>("setOnHeaderItemPress");
+    __method(_javaPart, CxxPart::getClass(), onHeaderItemPress);
+  }
+  jboolean JHybridNavigationScreenSpec::getHeaderLargeTitle() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getHeaderLargeTitle");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderLargeTitle(jboolean headerLargeTitle) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* headerLargeTitle */)>("setHeaderLargeTitle");
+    __method(_javaPart, CxxPart::getClass(), headerLargeTitle);
+  }
+  jboolean JHybridNavigationScreenSpec::getHeaderTransparent() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getHeaderTransparent");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderTransparent(jboolean headerTransparent) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* headerTransparent */)>("setHeaderTransparent");
+    __method(_javaPart, CxxPart::getClass(), headerTransparent);
+  }
+  jni::local_ref<JOptional<JNativeHeaderSearchBar>> JHybridNavigationScreenSpec::getHeaderSearchBar() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JNativeHeaderSearchBar>>()>("getHeaderSearchBar");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setHeaderSearchBar(const jni::local_ref<JOptional<JNativeHeaderSearchBar>>& headerSearchBar) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JNativeHeaderSearchBar>> /* headerSearchBar */)>("setHeaderSearchBar");
+    __method(_javaPart, CxxPart::getClass(), headerSearchBar);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> JHybridNavigationScreenSpec::getOnSearchTextChange() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>()>("getOnSearchTextChange");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setOnSearchTextChange(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>& onSearchTextChange) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> /* onSearchTextChange */)>("setOnSearchTextChange");
+    __method(_javaPart, CxxPart::getClass(), onSearchTextChange);
+  }
+  jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> JHybridNavigationScreenSpec::getOnSearchSubmit() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>()>("getOnSearchSubmit");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setOnSearchSubmit(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>& onSearchSubmit) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> /* onSearchSubmit */)>("setOnSearchSubmit");
+    __method(_javaPart, CxxPart::getClass(), onSearchSubmit);
   }
   jni::local_ref<JOptional<jni::JString>> JHybridNavigationScreenSpec::getSharedElementId() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JOptional<jni::JString>>()>("getSharedElementId");

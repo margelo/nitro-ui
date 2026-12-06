@@ -193,6 +193,78 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.headerTintColor = headerTintColor
   }
 
+  public final func getHeaderLeftItems() -> [NativeHeaderItem] {
+    let value = __implementation.headerLeftItems
+    return value
+  }
+
+  public final func setHeaderLeftItems(headerLeftItems: [NativeHeaderItem]) -> Void {
+    __implementation.headerLeftItems = headerLeftItems
+  }
+
+  public final func getHeaderRightItems() -> [NativeHeaderItem] {
+    let value = __implementation.headerRightItems
+    return value
+  }
+
+  public final func setHeaderRightItems(headerRightItems: [NativeHeaderItem]) -> Void {
+    __implementation.headerRightItems = headerRightItems
+  }
+
+  public final func getOnHeaderItemPress() -> (margelo.nitro.navigation.swift_bridge.Callback_void_swift__String)? {
+    let value = __implementation.onHeaderItemPress
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnHeaderItemPress(onHeaderItemPress: (margelo.nitro.navigation.swift_bridge.Callback_void_swift__String)?) -> Void {
+    __implementation.onHeaderItemPress = onHeaderItemPress.map { $0 }
+  }
+
+  public final func getHeaderLargeTitle() -> Bool {
+    let value = __implementation.headerLargeTitle
+    return value
+  }
+
+  public final func setHeaderLargeTitle(headerLargeTitle: Bool) -> Void {
+    __implementation.headerLargeTitle = headerLargeTitle
+  }
+
+  public final func getHeaderTransparent() -> Bool {
+    let value = __implementation.headerTransparent
+    return value
+  }
+
+  public final func setHeaderTransparent(headerTransparent: Bool) -> Void {
+    __implementation.headerTransparent = headerTransparent
+  }
+
+  public final func getHeaderSearchBar() -> NativeHeaderSearchBar? {
+    let value = __implementation.headerSearchBar
+    return value
+  }
+
+  public final func setHeaderSearchBar(headerSearchBar: NativeHeaderSearchBar?) -> Void {
+    __implementation.headerSearchBar = headerSearchBar
+  }
+
+  public final func getOnSearchTextChange() -> (margelo.nitro.navigation.swift_bridge.Callback_void_swift__String)? {
+    let value = __implementation.onSearchTextChange
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnSearchTextChange(onSearchTextChange: (margelo.nitro.navigation.swift_bridge.Callback_void_swift__String)?) -> Void {
+    __implementation.onSearchTextChange = onSearchTextChange.map { $0 }
+  }
+
+  public final func getOnSearchSubmit() -> (margelo.nitro.navigation.swift_bridge.Callback_void_swift__String)? {
+    let value = __implementation.onSearchSubmit
+    return value.map { $0.toCpp() }
+  }
+
+  public final func setOnSearchSubmit(onSearchSubmit: (margelo.nitro.navigation.swift_bridge.Callback_void_swift__String)?) -> Void {
+    __implementation.onSearchSubmit = onSearchSubmit.map { $0 }
+  }
+
   public final func getSharedElementId() -> String? {
     let value = __implementation.sharedElementId
     return value

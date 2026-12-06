@@ -16,6 +16,8 @@
 #include <NitroUINavigation/private/AndroidBackSwipeEdge-Swift.hpp>
 #include <NitroUINavigation/private/AndroidBackTransitionInput-Swift.hpp>
 #include <NitroModules/SwiftResult.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpecSwift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSplitSpecSwift.hpp>
 #include <NitroUINavigation/private/SplitDisplayMode-Swift.hpp>
@@ -142,6 +144,34 @@ namespace margelo::nitro::navigation::swift_bridge {
 
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std::shared_ptr<HybridObject>& value) {
     return margelo::nitro::renderer::swift_bridge::get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(value);
+  }
+
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<swift::String>(param0));
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void_swift__String::make([closure = std::move(closure)](const swift::String& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 
   std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(void* NON_NULL pointer) {

@@ -1,4 +1,5 @@
 import { processColor, registerView, viewPropsSetters, type ColorValue, type SharedViewProps } from 'nitro-ui-renderer'
+import type { NativeHeaderItem, NativeHeaderSearchBar } from './specs/HeaderItem'
 import type { NavigationScreen, ScreenPresentation, TabBarImage } from './specs/NavigationScreen.nitro'
 
 interface NativeScreenHostProps extends SharedViewProps {
@@ -15,6 +16,11 @@ interface NativeScreenHostProps extends SharedViewProps {
   tabBarImage: TabBarImage | undefined
   tabBarSFSymbol: string | undefined
   tabBarBadge: string | undefined
+  headerLeftItems: NativeHeaderItem[]
+  headerRightItems: NativeHeaderItem[]
+  headerLargeTitle: boolean
+  headerTransparent: boolean
+  headerSearchBar: NativeHeaderSearchBar | undefined
 }
 
 declare module 'nitro-ui-renderer' {
@@ -37,4 +43,9 @@ export const NativeScreenHost = registerView('NavigationScreen', (props) => prop
   tabBarImage: (screen, image) => { screen.tabBarImage = image },
   tabBarSFSymbol: (screen, symbol) => { screen.tabBarSFSymbol = symbol },
   tabBarBadge: (screen, badge) => { screen.tabBarBadge = badge },
+  headerLeftItems: (screen, items) => { screen.headerLeftItems = items },
+  headerRightItems: (screen, items) => { screen.headerRightItems = items },
+  headerLargeTitle: (screen, large) => { screen.headerLargeTitle = large },
+  headerTransparent: (screen, transparent) => { screen.headerTransparent = transparent },
+  headerSearchBar: (screen, searchBar) => { screen.headerSearchBar = searchBar },
 })

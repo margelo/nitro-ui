@@ -62,6 +62,45 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   override var presentation: ScreenPresentation = ScreenPresentation.CARD
 
+  override var headerTransparent: Boolean = false
+    set(value) {
+      field = value
+      onOptionsChanged?.invoke()
+    }
+
+  override var headerLargeTitle: Boolean = false
+
+  override var headerLeftItems: Array<NativeHeaderItem> = emptyArray()
+    set(value) {
+      field = value
+      headerActionsChanged()
+    }
+
+  override var headerRightItems: Array<NativeHeaderItem> = emptyArray()
+    set(value) {
+      field = value
+      headerActionsChanged()
+    }
+
+  override var headerSearchBar: NativeHeaderSearchBar? = null
+    set(value) {
+      field = value
+      headerActionsChanged()
+    }
+
+  override var onHeaderItemPress: Callback<(String) -> Unit>? = null
+  override var onSearchTextChange: Callback<(String) -> Unit>? = null
+  override var onSearchSubmit: Callback<(String) -> Unit>? = null
+
+  /** Changes whenever the toolbar's actions need to be rebuilt. */
+  internal var headerActionsVersion = 0
+    private set
+
+  private fun headerActionsChanged() {
+    headerActionsVersion += 1
+    onOptionsChanged?.invoke()
+  }
+
   internal var onOptionsChanged: (() -> Unit)? = null
 
   override var tabBarImage: TabBarImage? = null

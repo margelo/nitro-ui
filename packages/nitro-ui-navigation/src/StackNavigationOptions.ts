@@ -1,5 +1,6 @@
 import type { ColorValue } from 'nitro-ui-renderer'
 import type { createStackNavigator } from './createStackNavigator'
+import type { HeaderItem, HeaderSearchBarOptions } from './HeaderOptions'
 import type { SharedElement } from './SharedElement'
 import type { AndroidBackTransition } from './specs/AndroidBackTransition'
 import type { ScreenPresentation } from './specs/NavigationScreen.nitro'
@@ -16,6 +17,16 @@ export interface StackNavigationOptions {
   title?: string
   /** The color of the native navigation bar title and back button. Defaults to the system color, which follows light and dark mode. */
   headerTintColor?: ColorValue
+  /** Buttons and menus at the leading edge of the native navigation bar, in reading order. Android shows them as actions before `headerRightItems`, since Material top app bars keep actions at the trailing edge. */
+  headerLeftItems?: HeaderItem[]
+  /** Buttons and menus at the trailing edge of the native navigation bar, in reading order. */
+  headerRightItems?: HeaderItem[]
+  /** Shows a large title that collapses into the navigation bar as the content scrolls. iOS only. Defaults to false. */
+  headerLargeTitle?: boolean
+  /** Draws the navigation bar over the screen's content without a background, such as over a cover image. Defaults to false. */
+  headerTransparent?: boolean
+  /** Adds a native search field to the navigation bar: a search controller on iOS and a collapsible search action on Android. */
+  headerSearchBarOptions?: HeaderSearchBarOptions
   /** `card` pushes the screen onto the stack. `modal` shows it as a sheet over the screens below: a page sheet on iOS and a bottom sheet on Android. Defaults to `card`. */
   presentation?: ScreenPresentation
   /** The ID of the {@link SharedElement} on both screens for the transition into and out of this screen. Available on iOS 18+ and Android. */

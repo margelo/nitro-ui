@@ -396,9 +396,7 @@ private constructor(
     val surface = screen.fragment.view as? NavigationStackScreenView ?: return
     val canGoBack = index >= minimumScreens
     val action = if (canGoBack && active) onToolbarBack else null
-    val visibilityChanged = surface.updateHeader(
-      screen.title, screen.headerTintArgb, screen.headerShown, canGoBack, action,
-    )
+    val visibilityChanged = surface.updateHeader(screen, canGoBack, action)
     val gesture = backGesture
     if (visibilityChanged && gesture?.phase == BackGesturePhase.TRACKING &&
       (gesture.outgoing === screen || gesture.incoming === screen)) {

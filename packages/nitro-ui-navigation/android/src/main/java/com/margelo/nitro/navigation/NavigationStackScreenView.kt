@@ -19,13 +19,17 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
   private val toolbar = Toolbar(context)
   private val headerBackground =
     MaterialColors.getColor(context, android.R.attr.colorBackground, "NavigationStackScreen")
+  private val toolbarHeight = (56 * resources.displayMetrics.density).toInt()
+  private val actions = HeaderActions(toolbar)
   private var navigationIconTint: Int? = null
   private var systemInsets = Insets.NONE
+  private var transparent = false
 
   init {
     orientation = VERTICAL
     toolbar.visibility = GONE
-    val toolbarHeight = (56 * resources.displayMetrics.density).toInt()
+    // A transparent header draws over the content.
+    toolbar.translationZ = 1f
     addView(toolbar, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, toolbarHeight))
     addView(content, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
@@ -37,12 +41,19 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
   }
 
   fun updateHeader(
-    title: String?,
-    tint: Int?,
-    shown: Boolean,
+    screen: HybridNavigationScreen,
     canGoBack: Boolean,
     onBack: View.OnClickListener?,
   ): Boolean {
+    val title = screen.title
+    val tint = screen.headerTintArgb
+    val shown = screen.headerShown
+    actions.update(screen)
+    if (transparent != screen.headerTransparent) {
+      transparent = screen.headerTransparent
+      if (shown) updateBackground()
+      updatePadding()
+    }
     toolbar.title = headerTitle(title.orEmpty(), tint)
     if (canGoBack != (toolbar.navigationIcon != null) || (canGoBack && tint != navigationIconTint)) {
       if (canGoBack) {
@@ -57,7 +68,7 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     val visibility = if (shown) VISIBLE else GONE
     if (toolbar.visibility == visibility) return false
     toolbar.visibility = visibility
-    if (shown) setBackgroundColor(headerBackground) else background = null
+    updateBackground()
     updatePadding()
     return true
   }
@@ -73,9 +84,19 @@ internal class NavigationStackScreenView(context: Context, val content: View) : 
     return styled
   }
 
+  private fun updateBackground() {
+    if (toolbar.visibility == VISIBLE && !transparent) setBackgroundColor(headerBackground) else background = null
+  }
+
   private fun updatePadding() {
-    val insets = if (toolbar.visibility == VISIBLE) systemInsets else Insets.NONE
-    setPadding(insets.left, insets.top, insets.right, 0)
+    val shown = toolbar.visibility == VISIBLE
+    val insets = if (shown) systemInsets else Insets.NONE
+    // A transparent header leaves the status bar to the content, which starts at the top edge.
+    val overlays = shown && transparent
+    setPadding(insets.left, if (overlays) 0 else insets.top, insets.right, 0)
+    (toolbar.layoutParams as LayoutParams).topMargin = if (overlays) insets.top else 0
+    (content.layoutParams as LayoutParams).topMargin = if (overlays) -(toolbarHeight + insets.top) else 0
+    requestLayout()
   }
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {

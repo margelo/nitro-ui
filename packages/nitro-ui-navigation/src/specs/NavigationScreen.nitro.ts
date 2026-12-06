@@ -1,6 +1,7 @@
 import { Android, iOS } from 'nitro-core'
 import type { Image, ImageLoader, View, ViewController } from 'nitro-ui-renderer/hybrids'
 import type { AndroidBackTransition } from './AndroidBackTransition'
+import type { NativeHeaderItem, NativeHeaderSearchBar } from './HeaderItem'
 
 export * from '#nitro/NavigationScreen'
 
@@ -35,6 +36,22 @@ export declare class NavigationScreen extends View {
   title: string | undefined
   /** The color of the navigation bar title and back button as an unsigned 32-bit 0xRRGGBBAA sRGB number. Defaults to the system color. */
   headerTintColor: number | undefined
+  /** Buttons at the leading edge of the navigation bar. Android shows them with the trailing ones. */
+  headerLeftItems: NativeHeaderItem[]
+  /** Buttons at the trailing edge of the navigation bar, in reading order. */
+  headerRightItems: NativeHeaderItem[]
+  /** Called with the ID of a pressed header button or chosen menu action. */
+  onHeaderItemPress?: (id: string) => void
+  /** Whether the navigation bar shows a large title that collapses as the content scrolls. iOS only. */
+  headerLargeTitle: boolean
+  /** Whether the navigation bar draws over the screen's content without a background. */
+  headerTransparent: boolean
+  /** A search field in the navigation bar. */
+  headerSearchBar: NativeHeaderSearchBar | undefined
+  /** Called with the search field's text after each change. */
+  onSearchTextChange?: (text: string) => void
+  /** Called with the search field's text when the keyboard's search key is pressed. */
+  onSearchSubmit?: (text: string) => void
   /** Identifies the view pair used when entering and leaving this screen. */
   sharedElementId: string | undefined
   /** The native tab bar image. */

@@ -27,10 +27,14 @@
 #include <NitroUINavigation/private/JAndroidBackTransitionInput.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
+#include <NitroUINavigation/private/JNativeHeaderItem.hpp>
+#include <NitroModules/JNIConverter+Array.hpp>
+#include <NitroModules/JSIConverter+JArrayClass.hpp>
+#include <NitroUINavigation/private/JCallback_void_std__string.hpp>
+#include <NitroUINavigation/private/JNativeHeaderSearchBar.hpp>
 #include <NitroUINavigation/private/JTabBarImage.hpp>
 #include <NitroUIRenderer/private/JHybridImageSpecJavaPart.hpp>
 #include <NitroUIRenderer/private/JHybridImageLoaderSpecJavaPart.hpp>
-#include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JPrimitiveArray.hpp>
 #include <NitroUINavigation/private/JHybridNavigationScreenSpec.hpp>
 #include <memory>
@@ -95,6 +99,22 @@ namespace margelo::nitro::navigation {
     void setTitle(const jni::local_ref<JOptional<jni::JString>>& title);
     jni::local_ref<JOptional<jni::JDouble>> getHeaderTintColor();
     void setHeaderTintColor(const jni::local_ref<JOptional<jni::JDouble>>& headerTintColor);
+    jni::local_ref<jni::JArrayClass<JNativeHeaderItem>> getHeaderLeftItems();
+    void setHeaderLeftItems(const jni::local_ref<jni::JArrayClass<JNativeHeaderItem>>& headerLeftItems);
+    jni::local_ref<jni::JArrayClass<JNativeHeaderItem>> getHeaderRightItems();
+    void setHeaderRightItems(const jni::local_ref<jni::JArrayClass<JNativeHeaderItem>>& headerRightItems);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> getOnHeaderItemPress();
+    void setOnHeaderItemPress(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>& onHeaderItemPress);
+    jboolean getHeaderLargeTitle();
+    void setHeaderLargeTitle(jboolean headerLargeTitle);
+    jboolean getHeaderTransparent();
+    void setHeaderTransparent(jboolean headerTransparent);
+    jni::local_ref<JOptional<JNativeHeaderSearchBar>> getHeaderSearchBar();
+    void setHeaderSearchBar(const jni::local_ref<JOptional<JNativeHeaderSearchBar>>& headerSearchBar);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> getOnSearchTextChange();
+    void setOnSearchTextChange(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>& onSearchTextChange);
+    jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>> getOnSearchSubmit();
+    void setOnSearchSubmit(const jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void_std__string::JavaPart>>>& onSearchSubmit);
     jni::local_ref<JOptional<jni::JString>> getSharedElementId();
     void setSharedElementId(const jni::local_ref<JOptional<jni::JString>>& sharedElementId);
     jni::local_ref<JOptional<JTabBarImage>> getTabBarImage();

@@ -14,6 +14,7 @@
 #pragma clang diagnostic ignored "-Wdollar-in-identifier-extension"
 #pragma redefine_extname $sSo7margeloO5nitroO00149Callback__cxxLRef__cxxConstNitroUINavigationAndroidBackTransitionInputNitroUINavigationAndroidBackTransitionFrame_kbBFCcaIHfaEpubGFaGcCbxIjlakABaadAcVMa _nitro_NitroUINavigation_metadata_Callback___NitroUINavigation__AndroidBackTransitionFrame___NitroUINavigation__AndroidBackTransitionInput
 #pragma redefine_extname $sSo7margeloO5nitroO0031CallbackVoid_dCJJcaCjargEexqtbgVMa _nitro_NitroUINavigation_metadata_Callback_void
+#pragma redefine_extname $sSo7margeloO5nitroO0071Callback__cxxLRef__cxxConstswiftStringVoid_ixBFqaCEaaBfgEqqbBJclakEjadgVMa _nitro_NitroUINavigation_metadata_Callback_void_swift__String
 #pragma clang diagnostic pop
 // Private C++ implementation includes. Never import this umbrella from Swift.
 // Include Swift defined types. They define swift::Optional and swift::Array,
@@ -58,6 +59,9 @@
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
+#include <NitroUINavigation/private/NativeHeaderMenuAction-Swift.hpp>
+#include <NitroUINavigation/private/NativeHeaderItem-Swift.hpp>
+#include <NitroUINavigation/private/NativeHeaderSearchBar-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageLoaderSpec_cxx-Swift.hpp>
 #include <NitroUINavigation/private/TabBarImage-Swift.hpp>
 #include <NitroUINavigation/private/HybridNavigationSharedElementSpec_cxx-Swift.hpp>

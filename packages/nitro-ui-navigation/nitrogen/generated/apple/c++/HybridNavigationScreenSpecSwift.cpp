@@ -70,6 +70,70 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setHeaderTintColor(headerTintColor);
   }
 
+  swift::Array<::NitroUINavigation::NativeHeaderItem> HybridNavigationScreenSpecSwift::getHeaderLeftItems() {
+    return _swiftPart.getHeaderLeftItems();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderLeftItems(const swift::Array<::NitroUINavigation::NativeHeaderItem>& headerLeftItems) {
+    return _swiftPart.setHeaderLeftItems(headerLeftItems);
+  }
+
+  swift::Array<::NitroUINavigation::NativeHeaderItem> HybridNavigationScreenSpecSwift::getHeaderRightItems() {
+    return _swiftPart.getHeaderRightItems();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderRightItems(const swift::Array<::NitroUINavigation::NativeHeaderItem>& headerRightItems) {
+    return _swiftPart.setHeaderRightItems(headerRightItems);
+  }
+
+  swift::Optional<Callback<void(const swift::String&)>> HybridNavigationScreenSpecSwift::getOnHeaderItemPress() {
+    return _swiftPart.getOnHeaderItemPress();
+  }
+
+  void HybridNavigationScreenSpecSwift::setOnHeaderItemPress(const swift::Optional<Callback<void(const swift::String&)>>& onHeaderItemPress) {
+    return _swiftPart.setOnHeaderItemPress(onHeaderItemPress);
+  }
+
+  bool HybridNavigationScreenSpecSwift::getHeaderLargeTitle() {
+    return _swiftPart.getHeaderLargeTitle();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderLargeTitle(bool headerLargeTitle) {
+    return _swiftPart.setHeaderLargeTitle(headerLargeTitle);
+  }
+
+  bool HybridNavigationScreenSpecSwift::getHeaderTransparent() {
+    return _swiftPart.getHeaderTransparent();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderTransparent(bool headerTransparent) {
+    return _swiftPart.setHeaderTransparent(headerTransparent);
+  }
+
+  swift::Optional<::NitroUINavigation::NativeHeaderSearchBar> HybridNavigationScreenSpecSwift::getHeaderSearchBar() {
+    return _swiftPart.getHeaderSearchBar();
+  }
+
+  void HybridNavigationScreenSpecSwift::setHeaderSearchBar(const swift::Optional<::NitroUINavigation::NativeHeaderSearchBar>& headerSearchBar) {
+    return _swiftPart.setHeaderSearchBar(headerSearchBar);
+  }
+
+  swift::Optional<Callback<void(const swift::String&)>> HybridNavigationScreenSpecSwift::getOnSearchTextChange() {
+    return _swiftPart.getOnSearchTextChange();
+  }
+
+  void HybridNavigationScreenSpecSwift::setOnSearchTextChange(const swift::Optional<Callback<void(const swift::String&)>>& onSearchTextChange) {
+    return _swiftPart.setOnSearchTextChange(onSearchTextChange);
+  }
+
+  swift::Optional<Callback<void(const swift::String&)>> HybridNavigationScreenSpecSwift::getOnSearchSubmit() {
+    return _swiftPart.getOnSearchSubmit();
+  }
+
+  void HybridNavigationScreenSpecSwift::setOnSearchSubmit(const swift::Optional<Callback<void(const swift::String&)>>& onSearchSubmit) {
+    return _swiftPart.setOnSearchSubmit(onSearchSubmit);
+  }
+
   swift::Optional<swift::String> HybridNavigationScreenSpecSwift::getSharedElementId() {
     return _swiftPart.getSharedElementId();
   }
@@ -155,6 +219,14 @@ namespace margelo::nitro::navigation {
       clazz.registerHybridProperty("androidBackTransition", &HybridNavigationScreenSpecSwift::getAndroidBackTransition, &HybridNavigationScreenSpecSwift::setAndroidBackTransition);
       clazz.registerHybridProperty("title", &HybridNavigationScreenSpecSwift::getTitle, &HybridNavigationScreenSpecSwift::setTitle);
       clazz.registerHybridProperty("headerTintColor", &HybridNavigationScreenSpecSwift::getHeaderTintColor, &HybridNavigationScreenSpecSwift::setHeaderTintColor);
+      clazz.registerHybridProperty("headerLeftItems", &HybridNavigationScreenSpecSwift::getHeaderLeftItems, &HybridNavigationScreenSpecSwift::setHeaderLeftItems);
+      clazz.registerHybridProperty("headerRightItems", &HybridNavigationScreenSpecSwift::getHeaderRightItems, &HybridNavigationScreenSpecSwift::setHeaderRightItems);
+      clazz.registerHybridProperty("onHeaderItemPress", &HybridNavigationScreenSpecSwift::getOnHeaderItemPress, &HybridNavigationScreenSpecSwift::setOnHeaderItemPress);
+      clazz.registerHybridProperty("headerLargeTitle", &HybridNavigationScreenSpecSwift::getHeaderLargeTitle, &HybridNavigationScreenSpecSwift::setHeaderLargeTitle);
+      clazz.registerHybridProperty("headerTransparent", &HybridNavigationScreenSpecSwift::getHeaderTransparent, &HybridNavigationScreenSpecSwift::setHeaderTransparent);
+      clazz.registerHybridProperty("headerSearchBar", &HybridNavigationScreenSpecSwift::getHeaderSearchBar, &HybridNavigationScreenSpecSwift::setHeaderSearchBar);
+      clazz.registerHybridProperty("onSearchTextChange", &HybridNavigationScreenSpecSwift::getOnSearchTextChange, &HybridNavigationScreenSpecSwift::setOnSearchTextChange);
+      clazz.registerHybridProperty("onSearchSubmit", &HybridNavigationScreenSpecSwift::getOnSearchSubmit, &HybridNavigationScreenSpecSwift::setOnSearchSubmit);
       clazz.registerHybridProperty("sharedElementId", &HybridNavigationScreenSpecSwift::getSharedElementId, &HybridNavigationScreenSpecSwift::setSharedElementId);
       clazz.registerHybridProperty("tabBarImage", &HybridNavigationScreenSpecSwift::getTabBarImage, &HybridNavigationScreenSpecSwift::setTabBarImage);
       clazz.registerHybridProperty("tabBarSFSymbol", &HybridNavigationScreenSpecSwift::getTabBarSFSymbol, &HybridNavigationScreenSpecSwift::setTabBarSFSymbol);

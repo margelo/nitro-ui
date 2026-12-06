@@ -15,6 +15,8 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     viewController = try HybridViewController()
     try super.init()
     view.backgroundColor = .systemBackground
+    // Stacks prefer large titles, so each screen opts in with headerLargeTitle.
+    viewController.viewController.navigationItem.largeTitleDisplayMode = .never
   }
 
   var onAndroidBackPress: (any Callback<(), Void>)? {
@@ -46,12 +48,40 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   }
 
   var headerTintColor: Double? {
-    didSet { needsHeaderTintUpdate = true }
+    didSet { needsHeaderAppearanceUpdate = true }
   }
 
   /// The tint shown while this screen is on top of a stack, or `nil` for the system color.
   private(set) var headerTint: UIColor?
-  private var needsHeaderTintUpdate = false
+  private var needsHeaderAppearanceUpdate = false
+
+  var headerTransparent = false {
+    didSet { needsHeaderAppearanceUpdate = true }
+  }
+
+  var headerLargeTitle = false {
+    didSet { viewController.viewController.navigationItem.largeTitleDisplayMode = headerLargeTitle ? .always : .never }
+  }
+
+  var headerLeftItems: [NativeHeaderItem] = [] {
+    didSet { needsHeaderItemsUpdate = true }
+  }
+
+  var headerRightItems: [NativeHeaderItem] = [] {
+    didSet { needsHeaderItemsUpdate = true }
+  }
+
+  var onHeaderItemPress: (any Callback<String, Void>)?
+  private var needsHeaderItemsUpdate = false
+
+  var headerSearchBar: NativeHeaderSearchBar? {
+    didSet { needsSearchBarUpdate = true }
+  }
+
+  var onSearchTextChange: (any Callback<String, Void>)?
+  var onSearchSubmit: (any Callback<String, Void>)?
+  private var search: HeaderSearchController?
+  private var needsSearchBarUpdate = false
 
   var sharedElementId: String? {
     didSet {
@@ -95,9 +125,17 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   private var needsSheetUpdate = false
 
   func afterUpdate() throws {
-    if needsHeaderTintUpdate {
-      needsHeaderTintUpdate = false
-      try updateHeaderTint()
+    if needsHeaderAppearanceUpdate {
+      needsHeaderAppearanceUpdate = false
+      try updateHeaderAppearance()
+    }
+    if needsHeaderItemsUpdate {
+      needsHeaderItemsUpdate = false
+      try updateHeaderItems()
+    }
+    if needsSearchBarUpdate {
+      needsSearchBarUpdate = false
+      updateSearchBar()
     }
     if needsSheetUpdate {
       needsSheetUpdate = false
@@ -109,25 +147,112 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
     }
   }
 
-  private func updateHeaderTint() throws {
+  private func updateHeaderAppearance() throws {
     let controller = viewController.viewController
     if let headerTintColor {
       guard let rgba = UInt32(exactly: headerTintColor) else {
         throw RuntimeError("Invalid header tint color.")
       }
-      let color = UIColor(rgba: rgba)
-      let appearance = UINavigationBarAppearance()
-      appearance.titleTextAttributes = [.foregroundColor: color]
-      appearance.largeTitleTextAttributes = [.foregroundColor: color]
-      headerTint = color
-      controller.navigationItem.standardAppearance = appearance
+      headerTint = UIColor(rgba: rgba)
     } else {
       headerTint = nil
-      controller.navigationItem.standardAppearance = nil
+    }
+    let item = controller.navigationItem
+    if headerTint == nil && !headerTransparent {
+      item.standardAppearance = nil
+      item.scrollEdgeAppearance = nil
+      item.compactAppearance = nil
+    } else {
+      let appearance = UINavigationBarAppearance()
+      if headerTransparent { appearance.configureWithTransparentBackground() }
+      if let headerTint {
+        appearance.titleTextAttributes = [.foregroundColor: headerTint]
+        appearance.largeTitleTextAttributes = [.foregroundColor: headerTint]
+      }
+      item.standardAppearance = appearance
+      // A transparent bar stays transparent when content scrolls under it.
+      item.scrollEdgeAppearance = headerTransparent ? appearance : nil
+      item.compactAppearance = headerTransparent ? appearance : nil
     }
     // The stack or split that shows the screen tints the back button for it.
     (parentReference as? HybridNavigationStack)?.headerTintChanged(in: controller)
     (parentReference as? HybridNavigationSplit)?.headerTintChanged(in: controller)
+  }
+
+  private func updateHeaderItems() throws {
+    let item = viewController.viewController.navigationItem
+    item.leftBarButtonItems = try headerLeftItems.map(barButtonItem)
+    // UIKit lists trailing items from the edge inward.
+    item.rightBarButtonItems = try headerRightItems.reversed().map(barButtonItem)
+  }
+
+  private func barButtonItem(_ item: NativeHeaderItem) throws -> UIBarButtonItem {
+    let image = try headerImage(sfSymbol: item.sfSymbol, image: item.image)
+    let title = image == nil ? item.label : nil
+    let button: UIBarButtonItem
+    if let actions = item.menu {
+      button = UIBarButtonItem(title: title, image: image, primaryAction: nil, menu: UIMenu(children: try actions.map(menuAction)))
+    } else {
+      let id = item.id
+      let action = UIAction { [weak self] _ in self?.headerItemPressed(id) }
+      button = UIBarButtonItem(title: title, image: image, primaryAction: action, menu: nil)
+    }
+    button.accessibilityLabel = item.label
+    button.isEnabled = !item.disabled
+    if item.prominent, #available(iOS 26, *) {
+      button.style = .prominent
+    }
+    return button
+  }
+
+  private func menuAction(_ action: NativeHeaderMenuAction) throws -> UIAction {
+    var attributes: UIMenuElement.Attributes = []
+    if action.destructive { attributes.insert(.destructive) }
+    if action.disabled { attributes.insert(.disabled) }
+    let image = try headerImage(sfSymbol: action.sfSymbol, image: action.image)
+    let id = action.id
+    return UIAction(title: action.label, image: image, attributes: attributes, state: action.checked ? .on : .off) { [weak self] _ in
+      self?.headerItemPressed(id)
+    }
+  }
+
+  private func headerImage(sfSymbol: String?, image: (any HybridImageSpec)?) throws -> UIImage? {
+    guard let sfSymbol else { return image?.uiImage }
+    guard let symbol = UIImage(systemName: sfSymbol) else {
+      throw RuntimeError("No SF Symbol named \"\(sfSymbol)\" found.")
+    }
+    return symbol
+  }
+
+  private func headerItemPressed(_ id: String) {
+    call(onHeaderItemPress, with: id)
+  }
+
+  private func updateSearchBar() {
+    let controller = viewController.viewController
+    guard let options = headerSearchBar else {
+      controller.navigationItem.searchController = nil
+      search = nil
+      return
+    }
+    let search = self.search ?? HeaderSearchController(
+      onTextChange: { [weak self] text in self?.call(self?.onSearchTextChange, with: text) },
+      onSubmit: { [weak self] text in self?.call(self?.onSearchSubmit, with: text) }
+    )
+    self.search = search
+    search.controller.searchBar.placeholder = options.placeholder
+    controller.navigationItem.searchController = search.controller
+    controller.navigationItem.hidesSearchBarWhenScrolling = options.hidesWhenScrolling
+    // Keeps the active search field inside this screen instead of covering the whole stack.
+    controller.definesPresentationContext = true
+  }
+
+  private func call(_ callback: (any Callback<String, Void>)?, with value: String) {
+    do {
+      try callback?.callSync(value)
+    } catch {
+      UIErrorHandler.report(error)
+    }
   }
 
   /// The sheet's heights, where an empty list means the system's default, like no list.

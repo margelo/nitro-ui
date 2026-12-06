@@ -48,3 +48,31 @@ These fields go inside `options` or `screenOptions`.
 | `headerShown` | `boolean` | Show the native navigation bar. Defaults to `true`. |
 | `onAndroidBackPress` | `() => void` | Handle Android system Back while this screen is focused, including at the root of a stack. |
 | `sharedElementId` | `string` | Select the shared element for the transition into and out of this screen. Supported on iOS 18+ and Android. |
+| `headerLeftItems` | `HeaderItem[]` | Buttons and menus at the leading edge of the navigation bar. Android shows them with the trailing actions. |
+| `headerRightItems` | `HeaderItem[]` | Buttons and menus at the trailing edge of the navigation bar, in reading order. |
+| `headerLargeTitle` | `boolean` | Show a large title that collapses into the bar as the content scrolls. iOS only. Defaults to `false`. |
+| `headerTransparent` | `boolean` | Draw the navigation bar over the content without a background. Defaults to `false`. |
+| `headerSearchBarOptions` | `HeaderSearchBarOptions` | Add a search field to the navigation bar. |
+
+### Header items
+
+A header item is a button with an `onPress`, or a menu with `actions`. Give each one a `label`: it is the button's text, and its accessibility label when it shows an icon. Set `sfSymbol` for an icon on iOS and `image` for one on Android. Without an icon, the button shows its label.
+
+```tsx
+navigation.setOptions({
+  headerRightItems: [
+    { label: 'Add', sfSymbol: 'plus', prominent: true, onPress: addNote },
+    {
+      label: 'Sort',
+      sfSymbol: 'arrow.up.arrow.down',
+      actions: [
+        { label: 'Newest first', checked: order === 'newest', onPress: () => setOrder('newest') },
+        { label: 'Delete all', sfSymbol: 'trash', destructive: true, onPress: deleteAll },
+      ],
+    },
+  ],
+  headerSearchBarOptions: { placeholder: 'Notes', onChangeText: setQuery },
+})
+```
+
+`prominent` uses the prominent style on iOS 26 and later. On iOS the search field sits under the title and hides while the content scrolls unless `hideWhenScrolling` is `false`. On Android it is a search action that expands in the top app bar.

@@ -53,6 +53,12 @@ namespace NitroUINavigation { class AndroidBackTransitionInput; }
 namespace swift { class String; }
 // Forward declaration of `HybridImageSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageSpec_cxx; }
+// Forward declaration of `NativeHeaderMenuAction` to properly resolve imports.
+namespace NitroUINavigation { class NativeHeaderMenuAction; }
+// Forward declaration of `NativeHeaderItem` to properly resolve imports.
+namespace NitroUINavigation { class NativeHeaderItem; }
+// Forward declaration of `NativeHeaderSearchBar` to properly resolve imports.
+namespace NitroUINavigation { class NativeHeaderSearchBar; }
 // Forward declaration of `HybridImageLoaderSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageLoaderSpec_cxx; }
 // Forward declaration of `TabBarImage_cxx` to properly resolve imports.
@@ -159,6 +165,11 @@ namespace margelo::nitro::navigation::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_ create_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__renderer__HybridImageSpec_(const std::shared_ptr<HybridObject>& value);
+  using Callback_void_swift__String = Callback<void(const swift::String&)>;
+  Result<void, margelo::nitro::navigation::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::navigation::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::shared_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
   using std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ = std::weak_ptr<margelo::nitro::renderer::HybridImageLoaderSpecSwift>;
   inline std__weak_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_ weakify_std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_(const std__shared_ptr_margelo__nitro__renderer__HybridImageLoaderSpec_& value) {

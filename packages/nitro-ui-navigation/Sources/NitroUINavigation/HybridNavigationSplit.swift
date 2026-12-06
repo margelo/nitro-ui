@@ -10,6 +10,11 @@ private final class SplitColumn {
   // Fills the stack while it has none of the screens.
   let standIn = UIViewController()
   var expectedCount = 0
+
+  init() {
+    // Screens show a large title only when they set headerLargeTitle.
+    navigation.navigationBar.prefersLargeTitles = true
+  }
 }
 
 /// UIKit has no callback for after it changes how the columns are arranged, and every such change lays the split out.

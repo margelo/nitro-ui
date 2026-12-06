@@ -24,6 +24,8 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   override init() throws {
     try super.init()
     navigationController.delegate = delegate
+    // Screens show a large title only when they set headerLargeTitle.
+    navigationController.navigationBar.prefersLargeTitles = true
     delegate.onWillShow = { [weak self] controller, animated in
       guard let self else { return }
       guard let screen = screens.first(where: { $0.viewController.viewController === controller }) else { return }
@@ -147,6 +149,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private func present(_ added: [HybridNavigationScreen], animated: Bool) {
     for screen in added {
       let controller = UINavigationController(rootViewController: screen.viewController.viewController)
+      controller.navigationBar.prefersLargeTitles = true
       controller.setNavigationBarHidden(!screen.headerShown, animated: false)
       controller.presentationController?.delegate = modalDelegate
       let sheet = controller.sheetPresentationController!

@@ -21,6 +21,14 @@ public protocol HybridNavigationScreenSpec_protocol: HybridNavigationScreenSpec_
   var androidBackTransition: (any Callback<(/* input */ AndroidBackTransitionInput), AndroidBackTransitionFrame>)? { get set }
   var title: String? { get set }
   var headerTintColor: Double? { get set }
+  var headerLeftItems: [NativeHeaderItem] { get set }
+  var headerRightItems: [NativeHeaderItem] { get set }
+  var onHeaderItemPress: (any Callback<(/* id */ String), Void>)? { get set }
+  var headerLargeTitle: Bool { get set }
+  var headerTransparent: Bool { get set }
+  var headerSearchBar: NativeHeaderSearchBar? { get set }
+  var onSearchTextChange: (any Callback<(/* text */ String), Void>)? { get set }
+  var onSearchSubmit: (any Callback<(/* text */ String), Void>)? { get set }
   var sharedElementId: String? { get set }
   var tabBarImage: TabBarImage? { get set }
   var tabBarSFSymbol: String? { get set }
