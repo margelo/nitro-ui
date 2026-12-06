@@ -122,6 +122,10 @@ Debug builds load JavaScript from the dev server started by `bun run start`, wit
 
 Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.
 
+### Environment variables
+
+Builds replace `process.env.NITRO_PUBLIC_*` with values from `.env`, `.env.local`, `.env.<mode>` and `.env.<mode>.local` in the app folder, where the mode is `development` or `production`. Variables set in the shell win. See [Environment variables](https://nitro-ui.com/docs/environment-variables).
+
 ### Bundler plugins
 
 List extra [Rolldown plugins](https://rolldown.rs/apis/plugin-api) under `bundler.plugins` in `app.json`. Each entry names a module, resolved from the app folder, with optional JSON options:

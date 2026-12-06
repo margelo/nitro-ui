@@ -106,9 +106,13 @@ class NitroUIAppPlugin : Plugin<Project> {
         task.inputs.property("production", production)
         task.inputs.property("bun", config.bun)
         task.inputs.property("applicationRoot", applicationRoot.absolutePath)
+        // Shell values override the .env files, so changing one rebundles.
+        task.inputs.property("publicEnv", System.getenv().filterKeys { it.startsWith("NITRO_PUBLIC_") }.toSortedMap())
         val appSources = project.fileTree(applicationRoot) { tree ->
           tree.include("**/*.ts", "**/*.tsx", "**/*.js", "**/*.cjs", "**/*.mjs", "**/*.json", "**/*.css", "**/*.svg", "**/*.png", "**/*.jpg", "**/*.jpeg")
           tree.include(fontSource)
+          // Builds inline NITRO_PUBLIC_ variables from these files.
+          tree.include(".env", ".env.*")
           tree.exclude("node_modules/**", ".nitro/**", "android/**", "ios/**", ".git/**")
         }
         task.inputs.files(appSources)

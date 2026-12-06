@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
+import { appPlugins, inlinePlatform, inlinePublicEnv, nativeAssets, reactCompiler, readPublicEnv, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -121,6 +121,7 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
     input: entryId,
     plugins: [
       entryPlugin(options.files), appPlugins({ root: options.root, entries: options.plugins }, options.platform, 'development'),
+      inlinePublicEnv(readPublicEnv(options.root, 'development')),
       inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets }),
       ...(options.reactCompiler ? [reactCompiler()] : []),
     ],

@@ -5,6 +5,7 @@ import { buildOptions } from './buildOptions'
 import type { AppPlugins } from './plugins'
 
 export type { AppPlugins, BundlerPluginContext, BundlerPluginFactory, PluginEntry } from './plugins'
+export { readPublicEnv } from './publicEnv'
 
 export type BundleMode = 'development' | 'production'
 
@@ -22,6 +23,8 @@ export interface BundleOptions {
   reactCompiler?: boolean
   /** The app's own bundler plugins, which run before NitroUI's. */
   appPlugins?: AppPlugins
+  /** Values for `process.env.NITRO_PUBLIC_*` references, see {@linkcode readPublicEnv}. Unset variables become `undefined`. */
+  env?: Record<string, string>
 }
 
 // The dev server sends this before the app bundle.
