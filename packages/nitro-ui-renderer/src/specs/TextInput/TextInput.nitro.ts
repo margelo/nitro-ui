@@ -43,7 +43,7 @@ export declare class TextInput extends View {
   focus(): boolean
   /** Ends editing. Returns whether the input is no longer first responder. */
   blur(): boolean
-  /** Observes native text or marked-text changes. Remove the subscription when observation ends. */
+  /** Observes changes to the text value, including provisional keyboard input. Remove the subscription when observation ends. */
   addOnTextChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription
   /** Observes native selection or marked-text changes, including changes without a text edit. */
   addOnSelectionChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription

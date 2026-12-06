@@ -11,6 +11,9 @@ export function TextInputScreen() {
   const keyboardInset = useKeyboardInset()
   const bottomPadding = insets.bottom + keyboardInset
   const [name, setName] = useState('HANNO')
+  const [nameTextEvents, setNameTextEvents] = useState(0)
+  const [nameSelectionEvents, setNameSelectionEvents] = useState(0)
+  const [nameComposing, setNameComposing] = useState(false)
   const [message, setMessage] = useState(initialMessage)
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
@@ -115,6 +118,9 @@ export function TextInputScreen() {
             >Hide without animation</Text>
           </View>
           <Text>{status}</Text>
+          <Text>{`Text notifications: ${nameTextEvents}`}</Text>
+          <Text>{`Selection/composition notifications: ${nameSelectionEvents}`}</Text>
+          <Text>{`Composition: ${nameComposing ? 'active' : 'inactive'}`}</Text>
           <Text layout={{ marginTop: 12 }}>Single-line input with uppercase transform</Text>
           <TextInput
             defaultValue="HANNO"
@@ -123,6 +129,11 @@ export function TextInputScreen() {
             }}
             onTextChanged={(change) => {
               setName(change.text)
+              setNameTextEvents((count) => count + 1)
+            }}
+            onSelectionChanged={(change) => {
+              setNameSelectionEvents((count) => count + 1)
+              setNameComposing(change.markedTextRange !== undefined)
             }}
             placeholder="Name"
             layout={{ padding: 10, marginTop: 8, marginBottom: 8 }}

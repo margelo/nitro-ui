@@ -212,16 +212,18 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     view.updatePlaceholder()
     let change = Self.getChange(for: view)
     let previousChange = lastChange
-    guard change != previousChange else { return }
+    // Compare the UTF-16 value so normalization edits are not lost.
+    let textChanged = !(change.text as NSString).isEqual(to: previousChange.text)
+    guard textChanged || change != previousChange else { return }
     lastChange = change
     let markedTextChanged = change.markedTextRange != previousChange.markedTextRange
-    if change.text != previousChange.text || markedTextChanged {
+    if textChanged {
       emit(change, to: listeners)
     }
     if change.selectedTextRange != previousChange.selectedTextRange || markedTextChanged {
       emit(change, to: selectionListeners)
     }
-    if change.text != previousChange.text {
+    if textChanged {
       invalidateLayout()
     }
     if view.markedTextRange == nil, let pendingText {
