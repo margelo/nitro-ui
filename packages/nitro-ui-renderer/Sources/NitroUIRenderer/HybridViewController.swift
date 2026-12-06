@@ -26,7 +26,7 @@ public final class HybridViewController: HybridViewControllerSpec {
   }
 
   public func addOnKeyboardInsetChangedListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
-    return controller.keyboard.add { inset in
+    return controller.keyboard.addInsetListener { inset in
       do {
         try listener.callSync(inset)
       } catch {
