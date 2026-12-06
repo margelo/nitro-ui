@@ -36,6 +36,12 @@ class ViewState(
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+
+  /**
+   * The animation that currently animates each property of this view, so a newer animation can take a property over
+   * from an older one that is still running. Allocated when the view is first animated.
+   */
+  internal var animationOwners: Array<AnimationTrack?>? = null
   private var gestures: GestureDispatcher? = null
 
   fun bind(owner: HybridViewSpec) {

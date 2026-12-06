@@ -1,5 +1,7 @@
 package com.margelo.nitro.renderer
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.animation.ValueAnimator
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.AccelerateInterpolator
@@ -31,7 +33,7 @@ private constructor(
   private var velocity = 0f
   private var stopped = false
   private var scheduled = false
-  private val snapshots = mutableListOf<Triple<ViewState, AnimationSnapshot, AnimationSnapshot>>()
+  private val tracks = mutableListOf<AnimationTrack>()
   private val begin = Runnable {
     RuntimeResources.whenActive {
       if (scheduled && !stopped) {
@@ -55,15 +57,20 @@ private constructor(
     }
     for ((state, start) in before) {
       val end = AnimationSnapshot.read(state)
-      val snapshot = Triple(state, start, end)
-      snapshots.add(snapshot)
-      start.apply(state, end, 0f)
+      val track = AnimationTrack(state, start, end)
+      track.claim()
+      tracks.add(track)
+      track.apply(0f)
     }
+  }
+
+  private fun release() {
+    for (track in tracks) track.release()
   }
 
   private fun apply(fraction: Float) {
     progress = fraction
-    for ((state, start, end) in snapshots) start.apply(state, end, fraction)
+    for (track in tracks) track.apply(fraction)
   }
 
   private fun startTimed() {
@@ -81,6 +88,11 @@ private constructor(
       val value = it.animatedValue as Float
       apply(value)
     }
+    next.addListener(
+      object : AnimatorListenerAdapter() {
+        override fun onAnimationEnd(animation: Animator) = release()
+      }
+    )
     animator = next
     next.start()
   }
@@ -103,6 +115,8 @@ private constructor(
       velocity = speed
       apply(value)
     }
+    // Pausing cancels the spring, and a paused animation keeps its properties.
+    next.addEndListener { _, canceled, _, _ -> if (!canceled) release() }
     spring = next
     next.start()
   }
@@ -139,14 +153,16 @@ private constructor(
   override fun stopAnimation(withoutFinishing: Boolean?) {
     handler.removeCallbacks(begin)
     scheduled = false
-    animator?.cancel()
-    spring?.cancel()
+    // Finish before cancelling. Cancelling releases the properties, and then there's nothing left to write.
     if (withoutFinishing != true) {
       prepare()
       apply(1f)
     }
+    animator?.cancel()
+    spring?.cancel()
     changes = null
     stopped = true
+    release()
     RuntimeResources.unregister(this)
   }
 
@@ -181,5 +197,43 @@ private constructor(
       }
       return HybridAnimator(duration, curve, damping, animations)
     }
+  }
+}
+
+/**
+ * One view's part of an animation. The newest animation of a property owns it in [ViewState.animationOwners], and a
+ * track writes only the properties it still owns. An older animation that is still running then can't overwrite a
+ * newer one every frame and jump back to its own end value when it finishes.
+ */
+internal class AnimationTrack(
+  private val state: ViewState,
+  private val start: AnimationSnapshot,
+  private val end: AnimationSnapshot,
+) {
+  private val properties = start.changes(end)
+
+  fun claim() {
+    if (properties == 0) return
+    val owners = state.animationOwners ?: arrayOfNulls<AnimationTrack>(AnimationSnapshot.PROPERTY_COUNT)
+    state.animationOwners = owners
+    for (index in owners.indices) {
+      if (properties and (1 shl index) != 0) owners[index] = this
+    }
+  }
+
+  fun release() {
+    val owners = state.animationOwners ?: return
+    for (index in owners.indices) {
+      if (owners[index] === this) owners[index] = null
+    }
+  }
+
+  fun apply(fraction: Float) {
+    val owners = state.animationOwners ?: return
+    var owned = 0
+    for (index in owners.indices) {
+      if (owners[index] === this) owned = owned or (1 shl index)
+    }
+    if (owned != 0) start.apply(state, end, fraction, owned)
   }
 }
