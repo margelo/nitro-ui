@@ -56,6 +56,23 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
+  var autoCorrect: Bool? {
+    get {
+      switch view.autocorrectionType {
+      case .yes: return true
+      case .no: return false
+      default: return nil
+      }
+    }
+    set {
+      switch newValue {
+      case true: view.autocorrectionType = .yes
+      case false: view.autocorrectionType = .no
+      case nil: view.autocorrectionType = .default
+      }
+    }
+  }
+
   var isFocused: Bool {
     return view.isFirstResponder
   }
