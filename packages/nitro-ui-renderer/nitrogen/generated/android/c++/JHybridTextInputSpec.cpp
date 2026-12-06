@@ -34,6 +34,10 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &JHybridTextInputSpec::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &JHybridTextInputSpec::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &JHybridTextInputSpec::getPlaceholder, &JHybridTextInputSpec::setPlaceholder);
+      clazz.registerHybridProperty("color", &JHybridTextInputSpec::getColor, &JHybridTextInputSpec::setColor);
+      clazz.registerHybridProperty("fontSize", &JHybridTextInputSpec::getFontSize, &JHybridTextInputSpec::setFontSize);
+      clazz.registerHybridProperty("font", &JHybridTextInputSpec::getFont, &JHybridTextInputSpec::setFont);
+      clazz.registerHybridProperty("placeholderColor", &JHybridTextInputSpec::getPlaceholderColor, &JHybridTextInputSpec::setPlaceholderColor);
       clazz.registerHybridProperty("isFocused", &JHybridTextInputSpec::getIsFocused);
       clazz.registerHybridMethod("setText", &JHybridTextInputSpec::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &JHybridTextInputSpec::setOnBeforeTextChange);
@@ -106,6 +110,42 @@ namespace margelo::nitro::renderer {
   void JHybridTextInputSpec::setPlaceholder(const jni::local_ref<JOptional<jni::JString>>& placeholder) {
     static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* placeholder */)>("setPlaceholder");
     __method(_javaPart, placeholder);
+  }
+  jdouble JHybridTextInputSpec::getColor() {
+    static const auto __method = CxxPart::getClass()->getMethod<jdouble()>("getColor");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setColor(jdouble color) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jdouble /* color */)>("setColor");
+    __method(_javaPart, color);
+  }
+  jdouble JHybridTextInputSpec::getFontSize() {
+    static const auto __method = CxxPart::getClass()->getMethod<jdouble()>("getFontSize");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setFontSize(jdouble fontSize) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jdouble /* fontSize */)>("setFontSize");
+    __method(_javaPart, fontSize);
+  }
+  jni::local_ref<JOptional<jni::JString>> JHybridTextInputSpec::getFont() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JString>>()>("getFont");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setFont(const jni::local_ref<JOptional<jni::JString>>& font) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JString>> /* font */)>("setFont");
+    __method(_javaPart, font);
+  }
+  jni::local_ref<JOptional<jni::JDouble>> JHybridTextInputSpec::getPlaceholderColor() {
+    static const auto __method = CxxPart::getClass()->getMethod<jni::local_ref<JOptional<jni::JDouble>>()>("getPlaceholderColor");
+    auto __result = __method(_javaPart);
+    return __result;
+  }
+  void JHybridTextInputSpec::setPlaceholderColor(const jni::local_ref<JOptional<jni::JDouble>>& placeholderColor) {
+    static const auto __method = CxxPart::getClass()->getMethod<void(jni::alias_ref<JOptional<jni::JDouble>> /* placeholderColor */)>("setPlaceholderColor");
+    __method(_javaPart, placeholderColor);
   }
   jboolean JHybridTextInputSpec::getIsFocused() {
     static const auto __method = CxxPart::getClass()->getMethod<jboolean()>("isFocused");

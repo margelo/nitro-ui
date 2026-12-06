@@ -42,6 +42,38 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setPlaceholder(placeholder);
   }
 
+  double HybridTextInputSpecSwift::getColor() {
+    return _swiftPart.getColor();
+  }
+
+  void HybridTextInputSpecSwift::setColor(double color) {
+    return _swiftPart.setColor(color);
+  }
+
+  double HybridTextInputSpecSwift::getFontSize() {
+    return _swiftPart.getFontSize();
+  }
+
+  void HybridTextInputSpecSwift::setFontSize(double fontSize) {
+    return _swiftPart.setFontSize(fontSize);
+  }
+
+  swift::Optional<swift::String> HybridTextInputSpecSwift::getFont() {
+    return _swiftPart.getFont();
+  }
+
+  void HybridTextInputSpecSwift::setFont(const swift::Optional<swift::String>& font) {
+    return _swiftPart.setFont(font);
+  }
+
+  swift::Optional<double> HybridTextInputSpecSwift::getPlaceholderColor() {
+    return _swiftPart.getPlaceholderColor();
+  }
+
+  void HybridTextInputSpecSwift::setPlaceholderColor(const swift::Optional<double>& placeholderColor) {
+    return _swiftPart.setPlaceholderColor(placeholderColor);
+  }
+
   bool HybridTextInputSpecSwift::getIsFocused() {
     return _swiftPart.getIsFocused();
   }
@@ -121,6 +153,10 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("selectedTextRange", &HybridTextInputSpecSwift::getSelectedTextRange);
       clazz.registerHybridProperty("markedTextRange", &HybridTextInputSpecSwift::getMarkedTextRange);
       clazz.registerHybridProperty("placeholder", &HybridTextInputSpecSwift::getPlaceholder, &HybridTextInputSpecSwift::setPlaceholder);
+      clazz.registerHybridProperty("color", &HybridTextInputSpecSwift::getColor, &HybridTextInputSpecSwift::setColor);
+      clazz.registerHybridProperty("fontSize", &HybridTextInputSpecSwift::getFontSize, &HybridTextInputSpecSwift::setFontSize);
+      clazz.registerHybridProperty("font", &HybridTextInputSpecSwift::getFont, &HybridTextInputSpecSwift::setFont);
+      clazz.registerHybridProperty("placeholderColor", &HybridTextInputSpecSwift::getPlaceholderColor, &HybridTextInputSpecSwift::setPlaceholderColor);
       clazz.registerHybridProperty("isFocused", &HybridTextInputSpecSwift::getIsFocused);
       clazz.registerHybridMethod("setText", &HybridTextInputSpecSwift::setText);
       clazz.registerHybridMethod("setOnBeforeTextChange", &HybridTextInputSpecSwift::setOnBeforeTextChange);
