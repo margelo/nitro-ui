@@ -420,7 +420,10 @@ programmatic updates. Resizing does not require React state updates.
 
 A ref exposes `TextInputRef`, with `text`, `selectedTextRange`, `markedTextRange`,
 `isFocused`, `setText(text)`, `focus()` and `blur()`. Focus methods return whether
-the requested state was reached; focus requires an active window.
+the requested state was reached. Calling `focus()` on a new input that is not in a window
+yet returns true and focuses it once it is, and `blur()` cancels that wait. `isFocused`
+stays false until then. Set `autoFocus` to focus an input
+when it mounts.
 `addOnTextChangedListener` and `addOnSelectionChangedListener` return subscriptions
 whose `remove()` method ends observation. `setOnBeforeTextChange(callback)`
 replaces the single edit decision callback; passing `undefined` removes it.
