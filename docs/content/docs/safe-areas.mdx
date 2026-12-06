@@ -28,6 +28,8 @@ export function Header() {
 }
 ```
 
+On iOS, top-only inset changes from a collapsing large title or search header are published after the header has been still for 100 ms. UIKit updates scroll geometry during the transition. Initial, side and bottom inset changes are published immediately.
+
 A navigation screen gets the insets for its own controller. Read them where you lay out that screen so its padding follows changes in the available space.
 
 Add the keyboard inset to the bottom safe-area inset when your screen needs to make room for the software keyboard. [useKeyboardInset](/docs/keyboard/use-keyboard-inset)

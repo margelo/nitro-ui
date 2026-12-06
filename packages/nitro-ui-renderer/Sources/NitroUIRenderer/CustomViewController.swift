@@ -15,6 +15,14 @@ final class CustomViewController: UIViewController {
   }
 
   private var previousSize: CGSize?
+  private var publishedSafeAreaInsets: UIEdgeInsets?
+  private var pendingSafeAreaInsets: DispatchWorkItem?
+
+  isolated deinit { pendingSafeAreaInsets?.cancel() }
+
+  var safeAreaInsetsForReact: EdgeInsets {
+    EdgeInsets(publishedSafeAreaInsets ?? view.safeAreaInsets)
+  }
 
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
@@ -34,9 +42,31 @@ final class CustomViewController: UIViewController {
 
   override func viewSafeAreaInsetsDidChange() {
     super.viewSafeAreaInsetsDidChange()
+    pendingSafeAreaInsets?.cancel()
+    pendingSafeAreaInsets = nil
     let insets = view.safeAreaInsets
-    let edgeInsets = EdgeInsets(insets)
-    safeAreaInsetsListeners.emit(edgeInsets)
+    guard publishedSafeAreaInsets != insets else { return }
+    if let previous = publishedSafeAreaInsets,
+      previous.left == insets.left, previous.right == insets.right, previous.bottom == insets.bottom,
+      let navigation = navigationController, navigation.topViewController === self,
+      !navigation.isNavigationBarHidden, view.window != nil, transitionCoordinator == nil,
+      (navigation.navigationBar.prefersLargeTitles && navigationItem.largeTitleDisplayMode != .never
+        || navigationItem.searchController != nil) {
+      // UIKit updates scroll geometry itself; React only needs the settled header inset.
+      let work = DispatchWorkItem { [weak self] in self?.publishSafeAreaInsets() }
+      pendingSafeAreaInsets = work
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1, execute: work)
+    } else {
+      publishSafeAreaInsets()
+    }
+  }
+
+  private func publishSafeAreaInsets() {
+    pendingSafeAreaInsets = nil
+    let insets = view.safeAreaInsets
+    guard publishedSafeAreaInsets != insets else { return }
+    publishedSafeAreaInsets = insets
+    safeAreaInsetsListeners.emit(EdgeInsets(insets))
   }
 
   func addOnSafeAreaInsetsChangedListener(_ listener: @escaping (EdgeInsets) -> Void) -> ListenerSubscription {

@@ -21,6 +21,9 @@ public protocol View: AnyObject {
 
 public extension View {
   var safeAreaInsets: EdgeInsets {
+    if let controller = view.next as? CustomViewController {
+      return controller.safeAreaInsetsForReact
+    }
     let insets = view.safeAreaInsets
     return EdgeInsets(insets)
   }
