@@ -28,15 +28,16 @@ const performance = new Performance()
 globalThis.performance = performance
 
 // Matching the DOM typings, the delay is optional and clearing an undefined ID does nothing.
+// Arguments after the delay are passed to the callback.
 const timers = new Timers()
-globalThis.setTimeout = (callback, ms = 0) => {
-  return timers.setTimeout(callback, ms)
+globalThis.setTimeout = (callback, ms = 0, ...args) => {
+  return timers.setTimeout(() => callback(...args), ms)
 }
 globalThis.clearTimeout = (timeoutId) => {
   if (timeoutId !== undefined) timers.clearTimeout(timeoutId)
 }
-globalThis.setInterval = (callback, ms = 0) => {
-  return timers.setInterval(callback, ms)
+globalThis.setInterval = (callback, ms = 0, ...args) => {
+  return timers.setInterval(() => callback(...args), ms)
 }
 globalThis.clearInterval = (intervalId) => {
   if (intervalId !== undefined) timers.clearInterval(intervalId)
