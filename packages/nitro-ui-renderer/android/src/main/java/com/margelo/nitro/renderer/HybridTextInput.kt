@@ -67,6 +67,15 @@ private constructor(
       invalidateLayout()
     }
 
+  override var keyboardType: KeyboardType = KeyboardType.DEFAULT
+    set(value) {
+      if (field == value) return
+      field = value
+      editor.inputType = inputTypeFor(value, multiline)
+      // setInputType switches the editor to single-line for non-text input classes.
+      if (multiline) editor.setSingleLine(false)
+    }
+
   override val isFocused: Boolean
     get() = editor.hasFocus()
 
@@ -160,6 +169,15 @@ private constructor(
   }
 
   companion object : HybridTextInputSpec.Companion {
+    private fun inputTypeFor(keyboardType: KeyboardType, multiline: Boolean): Int =
+      when (keyboardType) {
+        KeyboardType.DEFAULT ->
+          if (multiline) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+          else InputType.TYPE_CLASS_TEXT
+        KeyboardType.NUMBERPAD -> InputType.TYPE_CLASS_NUMBER
+        KeyboardType.DECIMALPAD -> InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+      }
+
     fun create(multiline: Boolean): HybridTextInput {
       val editor = NativeTextInputView(AndroidHost.context)
       editor.setTextColor(Color.BLACK)
@@ -168,9 +186,7 @@ private constructor(
       editor.includeFontPadding = false
       editor.minWidth = 0
       editor.minHeight = 0
-      editor.inputType =
-        if (multiline) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        else InputType.TYPE_CLASS_TEXT
+      editor.inputType = inputTypeFor(KeyboardType.DEFAULT, multiline)
       editor.setSingleLine(multiline == false)
       editor.gravity =
         if (multiline) Gravity.TOP or Gravity.START else Gravity.CENTER_VERTICAL or Gravity.START
