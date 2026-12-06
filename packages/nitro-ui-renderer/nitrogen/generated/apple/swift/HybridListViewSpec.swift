@@ -13,6 +13,7 @@ public protocol HybridListViewSpec_protocol: HybridListViewSpec_base, HybridObje
   init(queueMicrotask: any Callback<(/* apply */ any Callback<(), Void>), Void>) throws
 
   // Properties
+  var scrollEnabled: Bool { get set }
   var showsVerticalScrollIndicator: Bool { get set }
   var showsHorizontalScrollIndicator: Bool { get set }
 

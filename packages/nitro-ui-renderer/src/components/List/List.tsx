@@ -48,6 +48,8 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
    * resets the scroll position and cell state.
    */
   horizontal?: boolean
+  /** Whether users can scroll by dragging. Defaults to true. */
+  scrollEnabled?: boolean
   /**
    * Initial size of an unmeasured item along the scroll axis, in points.
    * Supply a positive, finite number. iOS defaults to 44 points.
