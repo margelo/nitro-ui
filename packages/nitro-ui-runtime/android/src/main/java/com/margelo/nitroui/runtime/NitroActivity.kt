@@ -14,6 +14,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import com.margelo.nitro.renderer.AndroidHost
 import com.margelo.nitro.renderer.HybridApplication
+import com.margelo.nitro.renderer.ShaderWarmup
 
 /** Hosts a JS application whose runtime survives Activity recreation. */
 open class NitroActivity : AppCompatActivity() {
@@ -46,6 +47,8 @@ open class NitroActivity : AppCompatActivity() {
     container.id = View.generateViewId()
     setContentView(container)
     container.doOnLayout {
+      // The window's renderer exists now, and the render thread idles while the main thread builds the first screen.
+      ShaderWarmup.start(container)
       AndroidHost.attach(this, ::reload)
       val window = session.window
       if (window == null) start()
