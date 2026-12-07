@@ -1,7 +1,9 @@
 import 'nitro-ui-runtime'
+import { Platform } from 'nitro-ui-core'
 import { createElement, type ComponentType } from 'react'
 import { Application, ViewController, Window } from './hybrids'
-import { renderRoot } from './renderRoot'
+import { renderAppRoot, renderRoot } from './renderRoot'
+import * as AppWindowBinding from './specs/AppWindowFactory.nitro'
 
 /**
  * Registers the component rendered in each application window.
@@ -13,6 +15,12 @@ import { renderRoot } from './renderRoot'
  */
 export function registerApp(App: ComponentType): void {
   Application.registerRoot((scene) => {
+    if (Platform.OS === 'ios') {
+      return AppWindowBinding.AppWindowFactory.create(scene, (controller) => {
+        const element = createElement(App)
+        return renderAppRoot(element, controller)
+      })
+    }
     const controller = new ViewController()
     controller.view.setBackgroundColor(0xffffffff)
     const element = createElement(App)

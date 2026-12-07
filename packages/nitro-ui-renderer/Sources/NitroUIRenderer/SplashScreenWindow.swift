@@ -7,6 +7,18 @@ final class SplashScreenWindow: UIWindow {
   /// The style set by `Appearance.setColorScheme`, so windows created later use it too.
   static var userInterfaceStyle = UIUserInterfaceStyle.unspecified
 
+  var mountOnFirstLayout: (() throws -> Void)?
+
+  func mountInitialRoot() {
+    guard let mount = mountOnFirstLayout else { return }
+    mountOnFirstLayout = nil
+    do {
+      try mount()
+    } catch {
+      UIErrorHandler.report(error)
+    }
+  }
+
   private var splashScreen: (resourceName: String, controller: UIViewController)?
 
   override init(windowScene: UIWindowScene) {

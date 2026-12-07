@@ -3,7 +3,7 @@ public import NitroModules
 public import UIKit
 
 public final class HybridViewController: HybridViewControllerSpec {
-  private let controller = CustomViewController()
+  let controller = CustomViewController()
 
   public var viewController: UIViewController {
     return controller
