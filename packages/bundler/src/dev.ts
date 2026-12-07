@@ -4,6 +4,7 @@ import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
+import { moduleResolution } from './moduleResolution'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
@@ -77,10 +78,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',
-    resolve: {
-      conditionNames: ['nitro-ui'],
-      mainFields: ['module', 'main'],
-    },
+    resolve: moduleResolution,
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)

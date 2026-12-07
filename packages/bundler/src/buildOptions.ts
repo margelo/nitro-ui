@@ -1,6 +1,7 @@
 import type { InputOptions } from 'rolldown'
 import type { BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
+import { moduleResolution } from './moduleResolution'
 import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
@@ -16,10 +17,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
     input: entry,
     plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
-    resolve: {
-      conditionNames: ['nitro-ui'],
-      mainFields: ['module', 'main'],
-    },
+    resolve: moduleResolution,
     transform: {
       // Selects React's development or production build.
       define: {
