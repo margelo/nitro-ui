@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 #include <NitroUICore/private/JHybridAnimationFrameSchedulerSpec.hpp>
 #include <NitroUICore/private/JCallback_void_double.hpp>
+#include <NitroUICore/private/JHybridClipboardSpec.hpp>
 #include <NitroUICore/private/JHybridLinkingSpec.hpp>
 #include <NitroUICore/private/JHybridPlatformSpec.hpp>
 #include <NitroUICore/private/JHybridTimersSpec.hpp>
@@ -22,12 +23,14 @@ namespace margelo::nitro::core {
   void registerAllNatives() {
     margelo::nitro::core::JHybridAnimationFrameSchedulerSpec::CxxPart::registerNatives();
     margelo::nitro::core::JCallback_void_double::registerNatives();
+    margelo::nitro::core::JHybridClipboardSpec::CxxPart::registerNatives();
     margelo::nitro::core::JHybridLinkingSpec::CxxPart::registerNatives();
     margelo::nitro::core::JHybridPlatformSpec::CxxPart::registerNatives();
     margelo::nitro::core::JHybridTimersSpec::CxxPart::registerNatives();
     margelo::nitro::core::JCallback_void::registerNatives();
 
     HybridClassRegistry::registerHybridClass("core.AnimationFrameScheduler", JHybridAnimationFrameSchedulerSpec::Class::get());
+    HybridClassRegistry::registerHybridClass("core.Clipboard", JHybridClipboardSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Linking", JHybridLinkingSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.Logger", HybridLoggerSpec::Class::get());
     HybridClassRegistry::registerHybridClass("core.NativeURL", HybridNativeURLSpec::Class::get());
