@@ -7,6 +7,8 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.os.Debug
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import android.os.SystemClock
 import android.util.Base64
@@ -15,6 +17,7 @@ import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.view.inspector.WindowInspector
 import android.widget.EditText
@@ -63,8 +66,8 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   nextFrame(deadline)
   val scope = UUID.randomUUID().toString()
   val gesture = when (action) {
-    "text-input" -> textEdits(root, selfSizing = false)
-    "self-sizing-input" -> textEdits(root, selfSizing = true)
+    "text-input" -> textEdits(root, deadline, selfSizing = false)
+    "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
     "scroll" -> scrollDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
@@ -105,6 +108,13 @@ private suspend fun nextFrame(deadline: Long) {
   }
 }
 
+/** Runs [block] as its own main looper message, the way the platform delivers an IME edit, and resumes after it. */
+private suspend fun betweenFrames(looper: Handler, block: () -> Unit) {
+  suspendCoroutine<Unit> { continuation ->
+    looper.post { continuation.resumeWith(runCatching(block)) }
+  }
+}
+
 private class Gesture(
   val steps: Int,
   val step: suspend (Int) -> Unit,
@@ -122,20 +132,54 @@ private fun touch(root: View, downAt: Long, at: Long, action: Int, x: Float, y: 
   }
 }
 
-/** Types into the mounted TextInput. The self-sizing screen keeps the text as typed and takes the editor's width from it. */
-private fun textEdits(root: View, selfSizing: Boolean): Gesture {
+/**
+ * Types into the mounted TextInput. The self-sizing screen keeps the text as typed and takes the editor's width from it.
+ * Its edits arrive the way an IME's do, as main looper messages between frames, so the layout pass the editor asks
+ * for runs in the frame that draws the edit.
+ */
+private fun textEdits(root: View, deadline: Long, selfSizing: Boolean): Gesture {
   val editor = root.descendants().filterIsInstance<EditText>().single()
   check(editor.requestFocus()) { "The mounted TextInput could not take focus" }
   val connection = editor.onCreateInputConnection(EditorInfo()) ?: error("Missing TextInput input connection")
   val input = "sphinxofblackquartzjudgemyvow"
   val emptyWidth = editor.width
+  val looper = Handler(Looper.getMainLooper())
+  // The text length and the editor's width, in pairs, for each frame that is about to draw.
+  val drawn = IntArray(256)
+  var drawnCount = 0
+  val recordFrame = ViewTreeObserver.OnPreDrawListener {
+    if (drawnCount < drawn.size) {
+      drawn[drawnCount] = editor.length()
+      drawn[drawnCount + 1] = editor.width
+      drawnCount += 2
+    }
+    true
+  }
+  if (selfSizing) editor.viewTreeObserver.addOnPreDrawListener(recordFrame)
   return Gesture(input.length, { index ->
-    check(connection.commitText(input[index].toString(), 1)) { "Native IME edit failed" }
+    val edit = { check(connection.commitText(input[index].toString(), 1)) { "Native IME edit failed" } }
+    if (selfSizing) {
+      betweenFrames(looper, edit)
+      // The next frame draws the last edit. Its measure and draw belong in the window like every other edit's.
+      if (index == input.lastIndex) nextFrame(deadline)
+    } else {
+      edit()
+    }
   }, {
     connection.closeConnection()
     if (selfSizing) {
+      editor.viewTreeObserver.removeOnPreDrawListener(recordFrame)
       check(editor.text.toString() == input) { "The native editor did not apply every edit" }
-      check(editor.width > emptyWidth) { "The native editor did not grow with its text" }
+      var length = 0
+      var width = emptyWidth
+      for (at in 0 until drawnCount step 2) {
+        if (drawn[at] > length) {
+          check(drawn[at + 1] > width) { "A frame drew new text at the native editor's old width" }
+        }
+        length = drawn[at]
+        width = drawn[at + 1]
+      }
+      check(length == input.length) { "No frame drew the last edit" }
     } else {
       check(editor.text.toString() == input.uppercase(java.util.Locale.ROOT)) { "The native editor did not apply every transformed edit" }
     }
