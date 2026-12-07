@@ -39,6 +39,8 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
       `NITRO_CLI_PATH = ${cli}`,
       `NITRO_BUN_BINARY = ${process.execPath}`,
     ]
+    // Builds from Xcode keep the cache in its derived data folder. compilationCache.ts moves it for CLI builds.
+    if (config.ios.compilationCache) settings.push('COMPILATION_CACHE_ENABLE_CACHING = YES')
     const configuration = settings.join('\n')
     const configurationPath = join(root, '.nitro/NitroUI.xcconfig')
     await writeChanged(configurationPath, `${configuration}\n`)

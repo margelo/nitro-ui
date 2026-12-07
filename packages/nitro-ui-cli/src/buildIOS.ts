@@ -2,6 +2,7 @@ import { join, resolve } from 'node:path'
 import { devServerPort } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import { readAppConfig, type AppConfig } from './appConfig'
+import { compilationCacheSettings } from './compilationCache'
 import { prepare } from './prepare'
 import { run } from './run'
 
@@ -50,7 +51,7 @@ function xcodebuildArguments(root: string, config: AppConfig, release: boolean, 
   return [
     'xcodebuild', '-project', resolve(root, config.ios.project), '-scheme', config.ios.scheme,
     '-configuration', release ? 'Release' : 'Debug', '-destination', destination,
-    '-derivedDataPath', join(root, '.nitro/build'), 'CODE_SIGNING_ALLOWED=NO',
+    '-derivedDataPath', join(root, '.nitro/build'), 'CODE_SIGNING_ALLOWED=NO', ...compilationCacheSettings(config),
   ]
 }
 
