@@ -31,3 +31,7 @@ export function MessageComposer() {
   )
 }
 ```
+
+## Android
+
+The Android starter sets `android:windowSoftInputMode="adjustResize"` on its main activity. In an existing app, add it to the activity in the manifest. NitroUI draws edge to edge, so in this mode the window keeps its bounds and the keyboard only changes the insets. Without it, Android pans the whole window on a screen that has no scroll view, and content that follows the keyboard moves twice. [`windowSoftInputMode`](https://developer.android.com/guide/topics/manifest/activity-element#wsoft)
