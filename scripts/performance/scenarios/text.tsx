@@ -65,3 +65,61 @@ export async function prepareTextUpdate(renderer: IOSTextRenderer) {
     },
   }
 }
+
+function nextFrame(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => { resolve() })
+  })
+}
+
+/** Text of a different length in each row, so every label shapes, measures and draws its own line. */
+function title(row: number): string {
+  const name = 'Roasted vegetable bowl'.slice(0, 6 + (row * 5) % 17)
+  return `${name} ${price(row, 0)}`
+}
+
+/**
+ * Mounts 256 one-line labels and waits until they are on screen. Only iOS reads `renderer`.
+ * The labels use 32 font sizes that no other workload draws, different ones for each renderer,
+ * so their glyphs are drawn for the first time, like in the first frame of an app.
+ */
+export async function prepareTextMount(renderer: IOSTextRenderer) {
+  const tree = await render(null)
+  const firstSize = renderer === 'core-text' ? 10.125 : 10
+  const rows = Array.from({ length: 256 }, (_, index) => ({
+    key: index,
+    text: title(index),
+    fontSize: firstSize + (index % 32) * 0.25,
+    label: createRef<TextRef>(),
+  }))
+  await nextFrame()
+
+  return {
+    async run() {
+      await tree.rerender(
+        <View layout={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          {rows.map((row) => (
+            <View key={row.key} layout={{ width: 96, height: 24, alignItems: 'flex-start' }}>
+              <Text ref={row.label} fontSize={row.fontSize} numberOfLines={1} iosRenderer={renderer}>
+                {row.text}
+              </Text>
+            </View>
+          ))}
+        </View>,
+      )
+      // The labels draw their text in the frame after React commits.
+      await nextFrame()
+      await nextFrame()
+    },
+    verify() {
+      for (const row of rows) {
+        const label = row.label.current
+        if (label === null || label.parent === undefined) throw new Error(`Did not mount label ${row.key}`)
+        expect(label.text).toBe(row.text)
+        const frame = label.getFrame()
+        expect(frame.width).toBeGreaterThan(0)
+        expect(frame.height).toBeGreaterThan(0)
+      }
+    },
+  }
+}

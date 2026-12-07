@@ -15,6 +15,7 @@ final class LabelView: UILabel {
   var contentInsets: UIEdgeInsets = .zero {
     didSet {
       guard contentInsets != oldValue else { return }
+      showPreparedLine()
       if let lineLayer { fit(lineLayer) }
       setNeedsDisplay()
     }
@@ -22,16 +23,46 @@ final class LabelView: UILabel {
 
   /// The line the `core-text` renderer draws. The label itself has no text while it is set.
   var line: TextLine? {
+    get {
+      showPreparedLine()
+      return shownLine
+    }
+    set {
+      preparation = nil
+      shownLine = newValue
+    }
+  }
+
+  /// Whether the label has a line or is preparing one.
+  var hasLine: Bool { shownLine != nil || preparation != nil }
+
+  /// Shows the line that `preparation` shapes and draws in the background.
+  /// The label waits for it when layout first needs the line.
+  func showLine(preparedBy preparation: TextLinePreparation) {
+    self.preparation = preparation
+    setNeedsLayout()
+  }
+
+  private var preparation: TextLinePreparation?
+
+  private var shownLine: TextLine? {
     didSet {
-      guard let line else {
+      guard let shownLine else {
         lineLayer?.removeFromSuperlayer()
         lineLayer = nil
         return
       }
       let target = lineLayer ?? addLineLayer()
-      target.line = line
+      target.line = shownLine
       fit(target)
     }
+  }
+
+  private func showPreparedLine() {
+    guard let preparation else { return }
+    self.preparation = nil
+    shownLine = preparation.takeLine()
+    lineLayer?.preparation = preparation
   }
 
   private var lineLayer: TextLineLayer?
@@ -59,6 +90,7 @@ final class LabelView: UILabel {
     super.layoutSubviews()
     let alignment = resolvedParagraphAlignment
     if textAlignment != alignment { textAlignment = alignment }
+    showPreparedLine()
     if let lineLayer { fit(lineLayer) }
   }
 
