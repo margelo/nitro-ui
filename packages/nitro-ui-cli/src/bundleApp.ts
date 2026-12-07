@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path'
-import { bundle } from 'nitro-ui-bundler'
+import { bundle, readPublicEnv } from 'nitro-ui-bundler'
 import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
@@ -34,10 +34,10 @@ export async function bundleApp(options: {
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins, env: readPublicEnv(root, 'development') })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins)
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins, readPublicEnv(root, 'production'))
     }
     return
   }
@@ -53,10 +53,10 @@ export async function bundleApp(options: {
       throw new Error('--static-framework-output requires an Android Release bundle with --android-assets-dir.')
     }
     const frameworkSource = resolve(root, staticFrameworkOutput)
-    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins)
+    await bundleStaticFramework(entryPath, destination, frameworkSource, androidAssetsPath, 'android', reactCompiler, appPlugins, readPublicEnv(root, 'production'))
   } else if (release) {
-    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins)
+    await bundleRelease(entryPath, destination, assetCatalogPath, androidAssetsPath, platform, reactCompiler, appPlugins, readPublicEnv(root, 'production'))
   } else {
-    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
+    await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, androidAssetsDirectory: androidAssetsPath, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins, env: readPublicEnv(root, 'development') })
   }
 }

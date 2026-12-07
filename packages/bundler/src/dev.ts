@@ -7,6 +7,7 @@ import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
+import { inlinePublicEnv, readPublicEnv } from './publicEnv'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
@@ -38,6 +39,7 @@ if (entry === undefined || iosProject === undefined || iosScheme === undefined |
 }
 const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
 const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSetting) }
+const publicEnv = readPublicEnv(root, 'development')
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
@@ -73,7 +75,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     input: entry,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
+      clientRuntime, appPlugins(plugins, platform, 'development'), inlinePublicEnv(publicEnv),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',

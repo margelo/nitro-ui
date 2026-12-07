@@ -1,0 +1,45 @@
+---
+title: Environment variables
+description: Build values such as API keys and ad unit IDs into your app from .env files.
+---
+
+NitroUI replaces `process.env.NITRO_PUBLIC_*` in your code with values from `.env` files in the app folder. The values are written into the bundle when it's built. The app has no `process` at runtime.
+
+```sh title=".env"
+NITRO_PUBLIC_API_URL=https://api.example.com
+```
+
+```ts
+const response = await fetch(`${process.env.NITRO_PUBLIC_API_URL}/items`)
+```
+
+Only names that start with `NITRO_PUBLIC_` are built in, so other secrets in the same file stay out of the app. Anything built into the app can be read by its users. Don't put private keys behind the prefix.
+
+A variable that isn't set becomes `undefined`. Write each variable by its full name: `const { NITRO_PUBLIC_API_URL } = process.env` and `process.env[name]` aren't replaced. Assigning to a variable fails the build.
+
+## Files
+
+Builds read these files in order. A later file wins, and a variable set in the shell wins over all of them. A shell value that equals a value in one of the app's `.env` files counts as coming from that file, since Bun loads `.env` files into the environment when it starts in the app folder.
+
+| File | Read by |
+| --- | --- |
+| `.env` | Every build |
+| `.env.local` | Every build |
+| `.env.development`, `.env.development.local` | Debug builds, the dev server and `nitro-ui test` |
+| `.env.production`, `.env.production.local` | Release builds |
+
+Add `.env*.local` to `.gitignore` for values that stay on your machine.
+
+Restart the dev server after you change a `.env` file.
+
+## Types
+
+Declare the variables your app uses in a `.d.ts` file.
+
+```ts title="src/env.d.ts"
+declare const process: {
+  env: {
+    NITRO_PUBLIC_API_URL?: string
+  }
+}
+```

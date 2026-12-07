@@ -24,6 +24,7 @@
     "networking",
     "storage",
     "builds",
+    "environment-variables",
     "bundler-plugins"
   ]
 }
