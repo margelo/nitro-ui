@@ -2,6 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
+import { devServerDefine } from './buildOptions'
 import { bundleDevClient } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
@@ -85,7 +86,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
     },
-    transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+    transform: { define: devServerDefine },
     preserveEntrySignatures: false,
     experimental: {
       devMode: {

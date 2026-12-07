@@ -1,11 +1,31 @@
 import type { InputOptions } from 'rolldown'
-import type { BundleOptions } from './bundle'
+import type { BundleMode, BundleOptions } from './bundle'
 import { inlinePlatform } from './inlinePlatform'
 import { nativeAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+
+// Selects React's development or production build.
+function define(mode: BundleMode) {
+  return {
+    __DEV__: mode === 'development' ? 'true' : 'false',
+    'process.env.NODE_ENV': JSON.stringify(mode),
+  }
+}
+
+/**
+ * The dev server emits ESM, where Rolldown keeps `import.meta` as valid syntax.
+ * Hermes evaluates that bundle as a script and rejects the syntax, so it has to be replaced here.
+ */
+export const devServerDefine = {
+  ...define('development'),
+  // Rolldown rewrites this for Fast Refresh. Mapping it to itself keeps the next entry from replacing it first.
+  'import.meta.hot': 'import.meta.hot',
+  // The value Rolldown gives it in the IIFE Release bundle.
+  'import.meta': '{}',
+}
 
 export function buildOptions(entry: string, options: BundleOptions): InputOptions {
   const mode = options.mode ?? 'development'
@@ -20,13 +40,7 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
       conditionNames: ['nitro-ui'],
       mainFields: ['module', 'main'],
     },
-    transform: {
-      // Selects React's development or production build.
-      define: {
-        __DEV__: mode === 'development' ? 'true' : 'false',
-        'process.env.NODE_ENV': JSON.stringify(mode),
-      },
-    },
+    transform: { define: define(mode) },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
