@@ -23,7 +23,7 @@ export const appConfigSchema = z.object({
     releaseVariant: z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/).default('release'),
   }).prefault({}),
   hermes: z.object({
-    /** Builds Hermes from source on iOS instead of linking the prebuilt libraries. */
+    /** Builds Hermes from source instead of linking the prebuilt libraries. */
     fromSource: z.boolean().default(false),
   }).prefault({}),
   harness: z.object({

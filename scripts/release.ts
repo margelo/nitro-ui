@@ -6,6 +6,7 @@ import { nativePackages } from '../packages/nitro-ui-cli/src/nativePackages'
 import { run } from '../packages/nitro-ui-cli/src/run'
 import { writeDocsMarkdown } from './docsMarkdown'
 import { checkGitHubRelease, checkReleaseSource, publishGitHubRelease, releaseNotes } from './releaseGitHub'
+import { androidLibraries, androidVersion } from './hermesAndroid'
 import { appleLibraries, appleVersion } from './hermesApple'
 import { compilerVersion, hostCompilers } from './hermesCompilers'
 import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
@@ -92,6 +93,9 @@ versions.set(windowsCompilers, hostVersion)
 const appleHermes = 'nitro-hermes-apple'
 const appleHermesVersion = await appleVersion()
 versions.set(appleHermes, appleHermesVersion)
+const androidHermes = 'nitro-hermes-android'
+const androidHermesVersion = await androidVersion()
+versions.set(androidHermes, androidHermesVersion)
 const packageDocs = []
 for (const { manifest, readme } of packages) {
   if (readme === undefined) continue
@@ -246,6 +250,11 @@ if (values.publish) {
     console.log(`Waiting for npm to make ${appleHermes}@${appleHermesVersion} available.`)
     await Bun.sleep(30_000)
   }
+  await androidLibraries(androidHermesVersion, 'publish')
+  while (await publishedIntegrity(androidHermes, androidHermesVersion) === undefined) {
+    console.log(`Waiting for npm to make ${androidHermes}@${androidHermesVersion} available.`)
+    await Bun.sleep(30_000)
+  }
   for (const item of archives) {
     const published = await publishedIntegrity(item.name, item.version)
     if (published !== undefined) {
@@ -265,6 +274,8 @@ if (values.verify) {
   }
   const appleAvailable = await publishedIntegrity(appleHermes, appleHermesVersion)
   if (appleAvailable === undefined) throw new Error(`Awaiting publication of ${appleHermes}@${appleHermesVersion}.`)
+  const androidAvailable = await publishedIntegrity(androidHermes, androidHermesVersion)
+  if (androidAvailable === undefined) throw new Error(`Awaiting publication of ${androidHermes}@${androidHermesVersion}.`)
 }
 if (values.publish || values.verify) {
   const pending = new Set(archives)

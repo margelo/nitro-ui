@@ -17,6 +17,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
   const providerRoot = config.layoutEngine === undefined ? frameworkDirectory : root
   const provider = packageDirectory(providerName, providerRoot)
   const modules = await discoverModules(root, config.modules)
+  const hermesDirectory = packageDirectory('nitro-hermes', frameworkDirectory)
   await generateModules({ root: root, frameworkDirectory: frameworkDirectory, modules: modules, clean: clean })
   const ios = resolve(root, config.ios.project)
   // Xcode doesn't run on Windows, and the Swift package links include file links that need Developer Mode there.
@@ -29,8 +30,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     const nativeDirectory = join(root, '.nitro/native')
     const moduleNames = iosModules.map((module) => module.wrapper)
     moduleNames.push('layout-provider')
-    const hermesDirectory = packageDirectory('nitro-hermes', frameworkDirectory)
-    const hermes = await resolveHermesBuild(hermesDirectory, config.hermes.fromSource)
+    const hermes = await resolveHermesBuild(hermesDirectory, config.hermes.fromSource, 'ios')
     if (hermes.kind === 'prebuilt') console.log(`Using prebuilt Hermes ${hermes.version} on iOS.`)
     await linkNativePackages({ directory: nativeDirectory, frameworkDirectory: frameworkDirectory, moduleNames: moduleNames, hermes: hermes })
     const linkedProvider = join(nativeDirectory, 'layout-provider')
@@ -49,7 +49,11 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     await writeChanged(configurationPath, `${configuration}\n`)
   }
   const android = resolve(root, config.android.project)
-  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider)
+  if (await directoryExists(android)) {
+    const hermes = await resolveHermesBuild(hermesDirectory, config.hermes.fromSource, 'android')
+    if (hermes.kind === 'prebuilt') console.log(`Using prebuilt Hermes ${hermes.version} on Android.`)
+    await prepareAndroid(root, frameworkDirectory, modules, provider, hermes)
+  }
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
   const contents = JSON.stringify(status, undefined, 2)

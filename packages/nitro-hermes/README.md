@@ -114,6 +114,23 @@ bun scripts/hermesApple.ts
 bun scripts/hermesApple.ts --pack <directory>
 ```
 
+## Prebuilt Android libraries
+
+Android apps link `libhermesvm.so` and `libjsi.so` from `nitro-hermes-android` for
+`arm64-v8a` and `x86_64`. `android/hermes.cmake` imports them when `nitro-ui prepare`
+finds the package, and otherwise compiles Hermes with `android/options.cmake`.
+The libraries use those options and the flags of an app's Release build, so
+Debug and Release apps share them. `hermes.fromSource` and the workspace build
+from source, as on iOS.
+
+To build them into `prebuilt/android/Prebuilt/` or pack them for a local test, with
+the NDK and CMake versions from the runtime's `build.gradle.kts` installed:
+
+```sh
+bun scripts/hermesAndroid.ts
+bun scripts/hermesAndroid.ts --pack <directory>
+```
+
 ## Verification
 
 The root `bun install` prepares the two executables for the current host. It reuses the matching
