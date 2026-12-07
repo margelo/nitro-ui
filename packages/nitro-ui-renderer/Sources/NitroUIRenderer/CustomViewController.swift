@@ -19,6 +19,12 @@ final class CustomViewController: UIViewController {
   override func viewDidLayoutSubviews() {
     super.viewDidLayoutSubviews()
     keyboardObserver?.emit()
+    emitSizeIfChanged()
+    // After the listeners, whose React updates lay the tree out themselves.
+    LayoutRequests.shared.runFromLayout()
+  }
+
+  private func emitSizeIfChanged() {
     let nativeSize = view.bounds.size
     guard previousSize != nativeSize else { return }
     previousSize = nativeSize
