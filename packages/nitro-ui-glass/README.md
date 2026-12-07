@@ -2,21 +2,11 @@
 
 Use `nitro-ui-glass` to render Apple's Liquid Glass material behind your views. The material requires iOS 26 or later. On Android and earlier iOS versions, the views render as plain views.
 
-Install the package and add its directory to the app's `modules` list.
-Keep the entries for any other modules the app uses.
+Install the package as an app dependency and rebuild the native app.
 
 ```sh
 bun add nitro-ui-glass
 ```
-
-```json
-{
-  "modules": ["Modules/*", "node_modules/nitro-ui-glass"]
-}
-```
-
-Run `bun run nitro-ui prepare` after editing `app.json` and rebuild the
-native app.
 
 Wrap content in a `LiquidGlassView`. Children render on top of the glass.
 
