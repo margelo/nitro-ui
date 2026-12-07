@@ -11,14 +11,14 @@
 #include <NitroModules/HybridClass.hpp>
 #include <fbjni/fbjni.h>
 #include <stdexcept>
-#include <NitroUICore/private/JHybridLinkingSpecJavaPart.hpp>
+#include <NitroLinks/private/JHybridLinkingSpecJavaPart.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroUICore/private/JHybridLinkingSpec.hpp>
+#include <NitroLinks/private/JHybridLinkingSpec.hpp>
 
-namespace margelo::nitro::core {
+namespace margelo::nitro::links {
 
   namespace jni = facebook::jni;
 
@@ -33,7 +33,7 @@ namespace margelo::nitro::core {
   public:
     using JavaPart = JHybridLinkingSpecJavaPart;
     struct CxxPart : public jni::HybridClass<CxxPart, JHybridObject::CxxPart> {
-      static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/core/HybridLinkingSpec$CxxPart;";
+      static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/links/HybridLinkingSpec$CxxPart;";
       static jni::local_ref<jhybriddata> initHybrid(jni::alias_ref<jhybridobject> jThis);
       static void registerNatives();
       static jni::alias_ref<jni::JClass> getClass();
@@ -81,4 +81,4 @@ namespace margelo::nitro::core {
     jni::alias_ref<JHybridLinkingSpec::JavaPart> _javaPart;
   };
 
-} // namespace margelo::nitro::core
+} // namespace margelo::nitro::links

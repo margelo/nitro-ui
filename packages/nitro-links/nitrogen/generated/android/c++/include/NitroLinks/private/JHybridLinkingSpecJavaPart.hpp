@@ -11,7 +11,7 @@
 #include <fbjni/fbjni.h>
 #include <memory>
 
-namespace margelo::nitro::core {
+namespace margelo::nitro::links {
 
   namespace jni = facebook::jni;
 
@@ -19,8 +19,8 @@ namespace margelo::nitro::core {
 
   struct JHybridLinkingSpecJavaPart : public jni::JavaClass<JHybridLinkingSpecJavaPart, JHybridObject::JavaPart> {
     using HybridType = JHybridLinkingSpec;
-    static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/core/HybridLinkingSpec;";
+    static constexpr auto kJavaDescriptor = "Lcom/margelo/nitro/links/HybridLinkingSpec;";
     std::shared_ptr<JHybridLinkingSpec> getJHybridLinkingSpec();
   };
 
-} // namespace margelo::nitro::core
+} // namespace margelo::nitro::links

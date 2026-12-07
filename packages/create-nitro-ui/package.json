@@ -8,6 +8,7 @@
   "devDependencies": {
     "@types/bun": "^1.4.2",
     "@types/react": "19.3.0",
+    "nitro-links": "workspace:*",
     "nitro-ui-core": "workspace:*",
     "nitro-ui-glass": "workspace:*",
     "nitro-ui-navigation": "workspace:*",

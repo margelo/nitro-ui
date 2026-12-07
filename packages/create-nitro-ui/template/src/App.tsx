@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { Linking, Platform } from 'nitro-ui-core'
+import { Platform } from 'nitro-ui-core'
 import { isLiquidGlassSupported, LiquidGlassView } from 'nitro-ui-glass'
+import { Linking } from 'nitro-links'
 import { createBottomTabNavigator, NavigationContainer } from 'nitro-ui-navigation'
 import { Image, TapGestureRecognizer, Text, useColorScheme, View } from 'nitro-ui-renderer'
 import exploreIcon from './assets/icons/explore.svg'

@@ -9,14 +9,14 @@
 
 #include <NitroModules/JSIConverter.hpp>
 // Forward declaration of `HybridLinkingSpec_cxx` to properly resolve imports.
-namespace NitroUICore { class HybridLinkingSpec_cxx; }
+namespace NitroLinks { class HybridLinkingSpec_cxx; }
 
 namespace margelo::nitro {
 
   template <>
-  struct JSIConverter<::NitroUICore::HybridLinkingSpec_cxx> {
-    static ::NitroUICore::HybridLinkingSpec_cxx fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
-    static jsi::Value toJSI(jsi::Runtime& runtime, const ::NitroUICore::HybridLinkingSpec_cxx& value);
+  struct JSIConverter<::NitroLinks::HybridLinkingSpec_cxx> {
+    static ::NitroLinks::HybridLinkingSpec_cxx fromJSI(jsi::Runtime& runtime, const jsi::Value& value);
+    static jsi::Value toJSI(jsi::Runtime& runtime, const ::NitroLinks::HybridLinkingSpec_cxx& value);
     static bool canConvert(jsi::Runtime& runtime, const jsi::Value& value);
   };
 

@@ -1,9 +1,10 @@
-package com.margelo.nitro.core
+package com.margelo.nitro.links
 
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.margelo.nitro.core.Promise
 
 class HybridLinking : HybridLinkingSpec() {
   companion object : HybridLinkingSpec.Companion {

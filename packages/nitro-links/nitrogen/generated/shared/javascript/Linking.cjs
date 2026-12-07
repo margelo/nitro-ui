@@ -12,7 +12,7 @@ let hybridClass
 module.exports = {
   get Linking() {
     if (hybridClass === undefined) {
-      hybridClass = NitroModules.getHybridClass('core.Linking')
+      hybridClass = NitroModules.getHybridClass('links.Linking')
     }
     return hybridClass
   },

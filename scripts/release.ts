@@ -44,7 +44,7 @@ const rootContents: unknown = await Bun.file(rootManifestPath).json()
 const rootManifest = rootSchema.parse(rootContents)
 const directory = join(root, 'packages')
 const packageDirectories = await readdir(directory)
-const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-mmkv', 'nitro-networking'])
+const sharedPackages = new Set(['nitro-ffigen', 'nitro-hermes', 'nitro-links', 'nitro-mmkv', 'nitro-networking'])
 const packages = []
 for (const name of packageDirectories) {
   const source = join(directory, name)
@@ -120,6 +120,7 @@ for (const item of packages) {
     case 'nitro-mmkv':
       files.push('Package.swift', 'ios', 'android', 'cpp', 'nitrogen/generated')
       break
+    case 'nitro-links':
     case 'nitro-ui-glass':
       files.push('Package.swift', 'ios', 'android', 'nitrogen/generated')
       break

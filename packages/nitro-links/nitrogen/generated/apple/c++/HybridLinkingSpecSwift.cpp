@@ -5,12 +5,12 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroUICore/private/HybridLinkingSpecSwift.hpp>
+#include <NitroLinks/private/HybridLinkingSpecSwift.hpp>
 #include <NitroModules/SwiftConverter.hpp>
 #include <NitroModules/SwiftResult.hpp>
 #include <optional>
 
-namespace margelo::nitro::core {
+namespace margelo::nitro::links {
 
   std::string HybridLinkingSpecSwift::toString() {
     return SwiftConverter<std::string, swift::String>::fromSwift(_swiftPart.toString());
@@ -24,7 +24,7 @@ namespace margelo::nitro::core {
 
   Promise<void> HybridLinkingSpecSwift::openURL(const swift::String& url) {
     auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
-      return ::NitroUICore::HybridLinkingSpec_cxx::openURL(url, __outResult);
+      return ::NitroLinks::HybridLinkingSpec_cxx::openURL(url, __outResult);
     });
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
@@ -39,4 +39,4 @@ namespace margelo::nitro::core {
     return hybridClass;
   }
 
-} // namespace margelo::nitro::core
+} // namespace margelo::nitro::links

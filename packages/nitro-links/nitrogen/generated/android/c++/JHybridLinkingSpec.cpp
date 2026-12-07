@@ -5,13 +5,13 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 
-#include <NitroUICore/private/JHybridLinkingSpec.hpp>
+#include <NitroLinks/private/JHybridLinkingSpec.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
 #include <NitroModules/JSIConverter+JTypedPromise.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
 
-namespace margelo::nitro::core {
+namespace margelo::nitro::links {
 
   JHybridLinkingSpec::~JHybridLinkingSpec() = default;
 
@@ -67,4 +67,4 @@ namespace margelo::nitro::core {
   // Methods
 
 
-} // namespace margelo::nitro::core
+} // namespace margelo::nitro::links

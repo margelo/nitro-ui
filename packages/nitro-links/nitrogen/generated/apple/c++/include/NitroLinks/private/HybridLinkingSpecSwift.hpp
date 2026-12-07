@@ -12,9 +12,9 @@
 
 
 // This implementation header is consumed only by C++ translation units.
-#include <NitroUICore/private/NitroUICore-Swift-Cxx-Umbrella.hpp>
+#include <NitroLinks/private/NitroLinks-Swift-Cxx-Umbrella.hpp>
 
-namespace margelo::nitro::core {
+namespace margelo::nitro::links {
 
   /**
    * The C++ part of HybridLinkingSpec_cxx.swift.
@@ -32,13 +32,13 @@ namespace margelo::nitro::core {
 
   public:
     // Constructor from a Swift instance
-    explicit HybridLinkingSpecSwift(const ::NitroUICore::HybridLinkingSpec_cxx& swiftPart):
+    explicit HybridLinkingSpecSwift(const ::NitroLinks::HybridLinkingSpec_cxx& swiftPart):
       HybridObject(),
       _swiftPart(swiftPart) { }
 
   public:
     // Get the Swift part
-    ::NitroUICore::HybridLinkingSpec_cxx& getSwiftPart() noexcept {
+    ::NitroLinks::HybridLinkingSpec_cxx& getSwiftPart() noexcept {
       return _swiftPart;
     }
 
@@ -66,7 +66,7 @@ namespace margelo::nitro::core {
     }
 
   private:
-    ::NitroUICore::HybridLinkingSpec_cxx _swiftPart;
+    ::NitroLinks::HybridLinkingSpec_cxx _swiftPart;
   };
 
-} // namespace margelo::nitro::core
+} // namespace margelo::nitro::links

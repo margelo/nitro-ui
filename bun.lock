@@ -74,6 +74,7 @@
       "devDependencies": {
         "@types/bun": "^1.4.2",
         "@types/react": "19.3.0",
+        "nitro-links": "workspace:*",
         "nitro-ui-core": "workspace:*",
         "nitro-ui-glass": "workspace:*",
         "nitro-ui-navigation": "workspace:*",
@@ -222,6 +223,16 @@
       "version": "0.4.0",
       "dependencies": {
         "nitro-ui-layout": "workspace:*",
+      },
+    },
+    "packages/nitro-links": {
+      "name": "nitro-links",
+      "version": "0.4.0",
+      "dependencies": {
+        "nitro-core": "catalog:",
+      },
+      "devDependencies": {
+        "nitrogen": "catalog:",
       },
     },
     "packages/nitro-mmkv": {
@@ -626,6 +637,8 @@
     "nitro-ui-layout-starlight": ["nitro-ui-layout-starlight@workspace:packages/nitro-ui-layout-starlight"],
 
     "nitro-ui-layout-yoga": ["nitro-ui-layout-yoga@workspace:packages/nitro-ui-layout-yoga"],
+
+    "nitro-links": ["nitro-links@workspace:packages/nitro-links"],
 
     "nitro-mmkv": ["nitro-mmkv@workspace:packages/nitro-mmkv"],
 

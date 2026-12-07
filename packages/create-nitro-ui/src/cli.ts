@@ -35,6 +35,7 @@ try {
       'nitro-ui-renderer': manifest.version,
       'nitro-ui-navigation': manifest.version,
       'nitro-ui-glass': manifest.version,
+      'nitro-links': manifest.version,
       'nitro-ui-cli': manifest.version,
       react: '19.3.0',
     }
