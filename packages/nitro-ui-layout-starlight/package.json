@@ -1,22 +1,9 @@
 {
   "name": "nitro-ui-layout-starlight",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Lynx Starlight layout provider for NitroUI.",
   "dependencies": {
     "nitro-ui-layout": "workspace:*"
-  },
-  "exports": {
-    "./package.json": "./package.json"
-  },
-  "license": "MIT",
-  "publishConfig": {
-    "tag": "latest",
-    "access": "public"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/margelo/nitro-ui.git",
-    "directory": "packages/nitro-ui-layout-starlight"
   },
   "files": [
     "Sources",
@@ -147,5 +134,18 @@
     "lynx/third_party/rapidjson/msinttypes/inttypes.h",
     "lynx/third_party/rapidjson/msinttypes/stdint.h",
     "lynx/third_party/rapidjson/rapidjson.h"
-  ]
+  ],
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-layout-starlight"
+  }
 }
