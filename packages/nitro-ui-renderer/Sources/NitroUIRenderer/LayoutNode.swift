@@ -4,16 +4,27 @@ internal import UIKit
 public struct LayoutNode: ~Copyable {
   typealias MeasureFunction = (Float, NLConstraintMode, Float, NLConstraintMode) -> NLSize
 
+  /// Pixels per point for new nodes, so layout rounds frames to the screen's pixel grid rather than to whole points.
+  /// Set from the window scene before JavaScript renders into it. Views and their nodes are created on the main thread.
+  static var pixelsPerPoint: Float = 1
+
+  static func useDisplayScale(of scene: UIWindowScene) {
+    let scale = scene.traitCollection.displayScale
+    if scale > 0 {
+      pixelsPerPoint = Float(scale)
+    }
+  }
+
   public let ref: NLNodeRef
   private let measureContext: MeasureContext?
 
   public init() {
-    ref = NLCreate(1)
+    ref = NLCreate(Self.pixelsPerPoint)
     measureContext = nil
   }
 
   init(measure: @escaping MeasureFunction) {
-    ref = NLCreate(1)
+    ref = NLCreate(Self.pixelsPerPoint)
     let context = MeasureContext(measure: measure)
     measureContext = context
     let unmanaged = Unmanaged.passUnretained(context)
