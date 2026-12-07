@@ -35,7 +35,7 @@ import { ShadowsScreen } from './ShadowsScreen';
 import { SplitViewScreen } from './SplitViewScreen';
 import { ScrollViewScreen } from './ScrollViewScreen';
 import {
-  ChatListScreen, ChatPhotoScreen, ChatPlaygroundProvider, ChatScreen, getConversation, type ChatRoutes,
+  ChatListScreen, ChatPhotoScreen, ChatPlaygroundProvider, ChatPreview, ChatScreen, getConversation, useChatPreviewMenu, type ChatRoutes,
 } from './ChatPlayground';
 import homeIcon from './assets/icons/home.svg';
 import sidebarIcon from './assets/icons/sidebar.svg';
@@ -218,6 +218,7 @@ export function App({ onReady }: { onReady: () => void }) {
 }
 
 function ExampleNavigator() {
+  const chatMenu = useChatPreviewMenu();
   return (
     <NavigationContainer>
       <RootStack.Navigator>
@@ -228,6 +229,7 @@ function ExampleNavigator() {
           component={ChatScreen}
           options={({ route }) => ({
             title: getConversation(route.params.chatId)?.name ?? 'Chat',
+            preview: { component: () => ChatPreview, menu: () => chatMenu(route.params.chatId) },
           })}
         />
         <RootStack.Screen
