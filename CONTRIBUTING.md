@@ -84,6 +84,8 @@ When a Hermes update lands on `main`, the Linux, Windows and Intel Mac Hermes co
 
 On an Apple Silicon Mac, `bun run release --publish` checks that the approved Linux, Windows and Intel Mac versions are publicly installable, publishes the matching Apple Silicon package if needed, and then publishes the SDK. Ordinary SDK releases reuse the existing compiler versions.
 
+If a staged version cannot be approved before the release, pass its package to `--pending-compiler`, for example `bun run release --publish --pending-compiler nitro-hermes-darwin-x64`. The release goes out without it, and that host cannot build apps on the new SDK version until the package is published. The SDK already pins the version, so stage and approve it from `main` before the Hermes pin or the compiler build recipe changes.
+
 ### Cutting a release
 
 Prepare it on the Mac:
