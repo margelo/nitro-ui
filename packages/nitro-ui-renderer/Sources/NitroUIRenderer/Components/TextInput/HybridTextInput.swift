@@ -1,7 +1,6 @@
 internal import Foundation
 internal import NitroModules
 internal import UIKit
-internal import NitroLayout
 
 final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInputSpec {
   typealias AllowedChildrenType = Never
@@ -180,7 +179,7 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
   }
 
   private func invalidateLayout() {
-    NLMarkDirty(layoutNode.ref)
+    layoutNode.markDirty()
     let currentListeners = Array(layoutListeners.values)
     for listener in currentListeners {
       do {
