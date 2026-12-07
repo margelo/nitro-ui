@@ -114,6 +114,7 @@ apps/*/.harness/
 /packages/nitro-core/native
 /packages/nitro-ui-cli/native/
 /packages/nitro-hermes/compilers/*/bin/
+/packages/nitro-hermes/prebuilt/*/Prebuilt/
 .release/
 .nitro/
 

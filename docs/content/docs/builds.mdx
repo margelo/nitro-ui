@@ -19,6 +19,8 @@ bun run android --build-only --release
 
 Release builds compile React, its reconciler, and the NitroUI renderer to native code with Static Hermes. Xcode links the framework into the iOS app. On Android, the NDK links it into `libNitroUIRuntime.so` for each ABI. App components load from Hermes bytecode on both platforms.
 
+On iOS, the app links prebuilt Hermes libraries that match the SDK version. To compile Hermes from source instead, for example to patch it, set `"hermes": { "fromSource": true }` in `app.json`.
+
 Imported images and fonts become native resources during the build. To open a release on a target, run `bun run ios --device <simulator-UDID> --release` or `bun run android --device <adb-serial> --release`. Store signing and distribution stay with the app's native projects.
 
 ## Upgrade the SDK
