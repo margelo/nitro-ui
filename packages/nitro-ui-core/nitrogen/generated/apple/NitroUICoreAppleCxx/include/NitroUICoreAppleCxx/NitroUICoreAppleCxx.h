@@ -11,6 +11,12 @@
 namespace NitroUICore { class HybridAnimationFrameSchedulerSpec_cxx; }
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
+// Forward declaration of `HybridAppStateSpec_cxx` to properly resolve imports.
+namespace NitroUICore { class HybridAppStateSpec_cxx; }
+// Forward declaration of `AppStateStatus` to properly resolve imports.
+namespace NitroUICore { class AppStateStatus; }
+// Forward declaration of `ListenerSubscription` to properly resolve imports.
+namespace NitroUICore { class ListenerSubscription; }
 // Forward declaration of `HybridLinkingSpec_cxx` to properly resolve imports.
 namespace NitroUICore { class HybridLinkingSpec_cxx; }
 #include <NitroModules/Promise.hpp>
@@ -29,6 +35,8 @@ namespace NitroUICore { class HybridTimersSpec_cxx; }
 // Forward declaration of `HybridAnimationFrameSchedulerSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridAnimationFrameSchedulerSpecSwift; }
 #include <NitroModules/NitroDefines.hpp>
+// Forward declaration of `HybridAppStateSpecSwift` to properly resolve imports.
+namespace margelo::nitro::core { class HybridAppStateSpecSwift; }
 // Forward declaration of `HybridLinkingSpecSwift` to properly resolve imports.
 namespace margelo::nitro::core { class HybridLinkingSpecSwift; }
 // Forward declaration of `HybridLoggerSpecSwift` to properly resolve imports.
@@ -57,6 +65,21 @@ namespace margelo::nitro::core::swift_bridge {
   Callback_void_double create_Callback_void_double(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(double param0)> closure);
   using Result_double = Result<double, margelo::nitro::core::swift_bridge::ResultTag>;
   using Result_void_ = Result<void*, margelo::nitro::core::swift_bridge::ResultTag>;
+  using std__shared_ptr_margelo__nitro__core__HybridAppStateSpec_ = std::shared_ptr<margelo::nitro::core::HybridAppStateSpecSwift>;
+  using std__weak_ptr_margelo__nitro__core__HybridAppStateSpec_ = std::weak_ptr<margelo::nitro::core::HybridAppStateSpecSwift>;
+  inline std__weak_ptr_margelo__nitro__core__HybridAppStateSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridAppStateSpec_(const std__shared_ptr_margelo__nitro__core__HybridAppStateSpec_& value) {
+    return value;
+  }
+  std__shared_ptr_margelo__nitro__core__HybridAppStateSpec_ create_std__shared_ptr_margelo__nitro__core__HybridAppStateSpec_(void* NON_NULL pointer);
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridAppStateSpec_(const std::shared_ptr<HybridObject>& value);
+  using Callback_void = Callback<void()>;
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure);
+  using Callback_void___NitroUICore__AppStateStatus = Callback<void(::NitroUICore::AppStateStatus)>;
+  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void___NitroUICore__AppStateStatus(const Callback_void___NitroUICore__AppStateStatus& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void___NitroUICore__AppStateStatus(const Callback_void___NitroUICore__AppStateStatus& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void___NitroUICore__AppStateStatus(const Callback_void___NitroUICore__AppStateStatus& callback, const void* NON_NULL param0);
+  Callback_void___NitroUICore__AppStateStatus create_Callback_void___NitroUICore__AppStateStatus(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
   using std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_ = std::shared_ptr<margelo::nitro::core::HybridLinkingSpecSwift>;
   using std__weak_ptr_margelo__nitro__core__HybridLinkingSpec_ = std::weak_ptr<margelo::nitro::core::HybridLinkingSpecSwift>;
   inline std__weak_ptr_margelo__nitro__core__HybridLinkingSpec_ weakify_std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_(const std__shared_ptr_margelo__nitro__core__HybridLinkingSpec_& value) {
@@ -92,7 +115,4 @@ namespace margelo::nitro::core::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__core__HybridTimersSpec_ create_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__core__HybridTimersSpec_(const std::shared_ptr<HybridObject>& value);
-  using Callback_void = Callback<void()>;
-  Result<void, margelo::nitro::core::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept;
-  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::core::swift_bridge::ResultTag>()> closure);
 } // namespace margelo::nitro::core::swift_bridge
