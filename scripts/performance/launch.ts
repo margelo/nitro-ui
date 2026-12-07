@@ -184,7 +184,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount'] as const
 const photoActions = ['images', 'hardware-images'] as const
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll', ...photoActions] as const
+const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -206,6 +206,7 @@ function suiteMetrics() {
     if (sample === undefined) throw new Error(`Missing benchmark scenario: ${name}`)
     let key: string
     if (name === 'text-input') key = 'textInput'
+    else if (name === 'self-sizing-input') key = 'selfSizingInput'
     else if (name === 'android-view-layout') key = 'androidViewLayout'
     else if (name === 'image-cache-rebind') key = 'imageCacheRebind'
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
@@ -291,7 +292,7 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'scroll', ...photoActions]) }).parse(json)
+          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions]) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)

@@ -63,7 +63,8 @@ private suspend fun measure(context: Context, action: String): JSONObject {
   nextFrame(deadline)
   val scope = UUID.randomUUID().toString()
   val gesture = when (action) {
-    "text-input" -> textEdits(root)
+    "text-input" -> textEdits(root, selfSizing = false)
+    "self-sizing-input" -> textEdits(root, selfSizing = true)
     "scroll" -> scrollDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
     else -> error("Unknown interaction")
@@ -121,16 +122,23 @@ private fun touch(root: View, downAt: Long, at: Long, action: Int, x: Float, y: 
   }
 }
 
-private fun textEdits(root: View): Gesture {
+/** Types into the mounted TextInput. The self-sizing screen keeps the text as typed and takes the editor's width from it. */
+private fun textEdits(root: View, selfSizing: Boolean): Gesture {
   val editor = root.descendants().filterIsInstance<EditText>().single()
   check(editor.requestFocus()) { "The mounted TextInput could not take focus" }
   val connection = editor.onCreateInputConnection(EditorInfo()) ?: error("Missing TextInput input connection")
   val input = "sphinxofblackquartzjudgemyvow"
+  val emptyWidth = editor.width
   return Gesture(input.length, { index ->
     check(connection.commitText(input[index].toString(), 1)) { "Native IME edit failed" }
   }, {
     connection.closeConnection()
-    check(editor.text.toString() == input.uppercase(java.util.Locale.ROOT)) { "The native editor did not apply every transformed edit" }
+    if (selfSizing) {
+      check(editor.text.toString() == input) { "The native editor did not apply every edit" }
+      check(editor.width > emptyWidth) { "The native editor did not grow with its text" }
+    } else {
+      check(editor.text.toString() == input.uppercase(java.util.Locale.ROOT)) { "The native editor did not apply every transformed edit" }
+    }
   })
 }
 
