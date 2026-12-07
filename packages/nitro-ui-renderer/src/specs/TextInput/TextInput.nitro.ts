@@ -29,6 +29,8 @@ export declare class TextInput extends View {
    * Replaces the text without emitting a native edit event. Equal values are ignored.
    * Preserves the selection within the new text's bounds and defers replacement
    * until keyboard composition finishes.
+   * Outside a React update the input lays itself out before the next draw, so
+   * {@linkcode View.getFrame} still returns the previous frame right after this call.
    */
   setText(text: string): void
   /**

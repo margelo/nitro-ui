@@ -50,7 +50,7 @@ public struct LayoutNode: ~Copyable {
 
   /// Lays out the tree that holds this node with the viewport of its last layout pass, if a node in it is dirty.
   func layoutIfNeeded() {
-    _ = NLLayoutIfNeeded(ref)
+    NLLayoutIfNeeded(ref)
   }
 
   /// The padding and border on each edge in points, as of the last layout pass.

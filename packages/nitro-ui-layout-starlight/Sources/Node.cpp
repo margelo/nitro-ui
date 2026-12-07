@@ -213,13 +213,12 @@ void NLApplyLayout(NLNodeRef root) {
   apply(*root, *root);
 }
 
-bool NLLayoutIfNeeded(NLNodeRef node) {
+void NLLayoutIfNeeded(NLNodeRef node) {
   auto* root = node;
   while (auto* parent = NLParent(root))
     root = parent;
   if (!root->hasViewport || !root->IsDirty())
-    return false;
+    return;
   solve(*root, root->previousConstraints);
   apply(*root, *root);
-  return true;
 }

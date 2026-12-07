@@ -37,7 +37,7 @@ class ViewState(
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
-  private var isLayoutRequested = false
+  private var hasPostedLayoutPass = false
   private var gestures: GestureDispatcher? = null
 
   fun bind(owner: HybridViewSpec) {
@@ -48,20 +48,22 @@ class ViewState(
   }
 
   /**
-   * Discards the measured size and lays the view's tree out again before the next frame is drawn.
+   * Discards the measured size and lays the view's tree out again in the next frame, ahead of its measure and draw,
+   * so the new frames are drawn with the content that caused them.
    *
    * Call it on the main thread when the content's size changes outside a React update, such as when the user types.
+   * A request made inside a frame callback is laid out one frame later.
    * In a prop setter [LayoutNode.markDirty] is enough, because the renderer runs layout at the end of the update.
    */
   fun invalidateLayout() {
     layoutNode.markDirty()
-    if (isLayoutRequested) return
-    isLayoutRequested = true
-    // Frame callbacks run before the frame's measure and draw, so the new frames are drawn with the content that
-    // caused them. A React update that runs first leaves the tree clean and the callback does nothing.
+    if (hasPostedLayoutPass) return
+    hasPostedLayoutPass = true
+    // Frame callbacks run before the frame's measure and draw. A React update that runs first leaves the tree clean
+    // and the callback does nothing.
     val choreographer = Choreographer.getInstance()
     choreographer.postFrameCallback {
-      isLayoutRequested = false
+      hasPostedLayoutPass = false
       layoutNode.layoutIfNeeded()
     }
   }

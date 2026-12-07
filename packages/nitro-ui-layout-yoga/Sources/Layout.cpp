@@ -222,16 +222,15 @@ void NLApplyLayout(NLNodeRef root) {
   apply(*root, *root);
 }
 
-bool NLLayoutIfNeeded(NLNodeRef node) {
+void NLLayoutIfNeeded(NLNodeRef node) {
   auto* root = &node->yoga;
   while (auto* owner = root->getOwner())
     root = owner;
   auto* view = viewNode(root);
   if (!view->hasViewport || !root->isDirty())
-    return false;
+    return;
   YGNodeCalculateLayout(root, view->viewportWidth, view->viewportHeight, YGDirectionLTR);
   apply(*view, *view);
-  return true;
 }
 
 void NLSetWidth(NLNodeRef node, float value, NLLengthUnit unit) {

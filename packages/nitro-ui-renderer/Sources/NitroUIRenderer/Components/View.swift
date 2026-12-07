@@ -32,17 +32,15 @@ public extension View {
     return parentReference
   }
 
-  /// Discards the measured size and lays the view's tree out again before the next frame is drawn.
+  /// Discards the measured size and lays the view's tree out again before Core Animation commits this run loop pass,
+  /// so the new frames reach the screen with the content that caused them.
   ///
   /// Call it on the main thread when the content's size changes outside a React update, such as when the user types.
+  /// A request made while that commit is under way, such as from `layoutSubviews`, is laid out for the next commit.
   /// In a prop setter ``LayoutNode/markDirty()`` is enough, because the renderer runs layout at the end of the update.
   func invalidateLayout() {
     layoutNode.markDirty()
-    // The main queue drains before Core Animation commits this run loop turn, so the new frames are on screen with
-    // the content that caused them. A React update that runs first leaves the tree clean and this does nothing.
-    DispatchQueue.main.async { [weak self] in
-      self?.layoutNode.layoutIfNeeded()
-    }
+    LayoutRequests.shared.add(self)
   }
 
   //MARK: Props
