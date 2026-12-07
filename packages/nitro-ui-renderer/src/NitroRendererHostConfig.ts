@@ -339,20 +339,11 @@ export function createNitroRenderer(rootView: View) {
     reconciler.flushSyncFromReconciler(update);
   }
 
-  function requestPortalLayout(container: ReactRoot) {
-    queueMicrotask(() => {
-      if (portalRoots.has(container)) {
-        performPortalLayout(container);
-      }
-    });
-  }
-
   return {
     reconciler: reconciler,
     requestLayout: requestLayout,
     createPortal: createPortal,
     flushSync: flushSync,
-    requestPortalLayout: requestPortalLayout,
   };
 }
 

@@ -74,6 +74,10 @@ void NLRemoveChild(NLNodeRef parent, NLNodeRef child);
 // NaN denotes an intrinsic viewport dimension. Apply immediately after solving.
 void NLSolve(NLNodeRef root, float width, float height);
 void NLApplyLayout(NLNodeRef root);
+// For a native view whose content changed size outside a JS layout pass. Finds the root above `node` and, if it is
+// dirty, solves it with the viewport of its last solve and applies the result. Returns false if nothing was laid out,
+// which includes a root that has not been solved yet.
+bool NLLayoutIfNeeded(NLNodeRef node);
 
 // Dimensions, flex basis, insets and margins take NaN for auto.
 void NLSetWidth(NLNodeRef node, float value, NLLengthUnit unit);

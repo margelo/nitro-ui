@@ -5,6 +5,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.view.Choreographer
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
@@ -36,6 +37,7 @@ class ViewState(
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
+  private var isLayoutRequested = false
   private var gestures: GestureDispatcher? = null
 
   fun bind(owner: HybridViewSpec) {
@@ -43,6 +45,25 @@ class ViewState(
     this.owner = owner
     view.tag = this
     showBackground(background)
+  }
+
+  /**
+   * Discards the measured size and lays the view's tree out again before the next frame is drawn.
+   *
+   * Call it on the main thread when the content's size changes outside a React update, such as when the user types.
+   * In a prop setter [LayoutNode.markDirty] is enough, because the renderer runs layout at the end of the update.
+   */
+  fun invalidateLayout() {
+    layoutNode.markDirty()
+    if (isLayoutRequested) return
+    isLayoutRequested = true
+    // Frame callbacks run before the frame's measure and draw, so the new frames are drawn with the content that
+    // caused them. A React update that runs first leaves the tree clean and the callback does nothing.
+    val choreographer = Choreographer.getInstance()
+    choreographer.postFrameCallback {
+      isLayoutRequested = false
+      layoutNode.layoutIfNeeded()
+    }
   }
 
   // A TextureView throws on any background drawable, so it shows no background color, gradient or border.

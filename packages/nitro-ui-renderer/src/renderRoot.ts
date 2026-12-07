@@ -3,7 +3,6 @@ import type { ViewController } from "./specs/ViewController.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
 import { RootContext } from "./contexts/RootContext";
-import { RootLayoutContext } from "./contexts/RootLayoutContext";
 import { RendererContext } from "./contexts/RendererContext";
 
 export function renderRoot(
@@ -40,15 +39,10 @@ export function renderRoot(
     null, // transitionCallbacks
   );
 
-  const layoutElement = createElement(
-    RootLayoutContext.Provider,
-    { value: renderer.requestLayout },
-    reactElement,
-  );
   const contextElement = createElement(
     RootContext.Provider,
     { value: rootViewController },
-    layoutElement,
+    reactElement,
   );
   const rootElement = createElement(
     RendererContext.Provider,

@@ -48,8 +48,9 @@ export declare class TextInput extends View {
   /** Observes native selection or marked-text changes, including changes without a text edit. */
   addOnSelectionChangedListener(listener: (change: TextInputChange) => void): ListenerSubscription
   /**
-   * Requests a renderer layout pass when text or placeholder measurement changes.
-   * Includes programmatic updates. Remove the subscription when observation ends.
+   * Observes changes to the text or placeholder that can change the input's measured size.
+   * Includes programmatic updates. The input lays itself out; the listener only reports the change.
+   * Remove the subscription when observation ends.
    * @internal
    */
   addOnLayoutInvalidatedListener(listener: () => void): ListenerSubscription
