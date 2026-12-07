@@ -15,9 +15,12 @@ internal sealed interface ImageContent {
 
   fun drawable(): Drawable
 
-  class Pixels(private val bitmap: Bitmap) : ImageContent {
-    override val width = bitmap.width
-    override val height = bitmap.height
+  class Pixels(
+    private val bitmap: Bitmap,
+    private val targetDensity: Int = bitmap.density,
+  ) : ImageContent {
+    override val width = maxOf(1, bitmap.getScaledWidth(targetDensity))
+    override val height = maxOf(1, bitmap.getScaledHeight(targetDensity))
     override val memorySize = bitmap.allocationByteCount.toLong()
     // A hardware bitmap's pixels live in a graphics buffer. Reading them or drawing them on a software canvas
     // throws, so those callers get a heap copy read back from the GPU the first time they ask.
@@ -31,7 +34,7 @@ internal sealed interface ImageContent {
 
     override fun drawable(): Drawable {
       val drawable = BitmapDrawable(null, bitmap)
-      drawable.setTargetDensity(bitmap.density)
+      drawable.setTargetDensity(targetDensity)
       return drawable
     }
   }

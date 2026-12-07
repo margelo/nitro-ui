@@ -127,6 +127,8 @@ nitro::Result<std::string> JSRuntime::runJavaScriptFromFile(const std::string& f
     auto buffer = loadFile(filePath);
     return _dispatcher->withJSEntry(*_runtime, [&] {
       installStaticFramework();
+      // Lets the bundle find files next to itself, such as images the app build didn't package.
+      _runtime->global().setProperty(*_runtime, "__nitroUIBundlePath", jsi::String::createFromUtf8(*_runtime, filePath));
       auto result = _runtime->evaluateJavaScript(buffer, sourceURL);
       return nitro::Result<std::string>::withValue(result.toString(*_runtime).utf8(*_runtime));
     });

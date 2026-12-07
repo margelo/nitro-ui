@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { appendFile, copyFile, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { appendFile, copyFile, cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { spawn } from 'bun'
 import { bundle, type BundleOptions } from './bundle'
@@ -11,14 +11,14 @@ import { splitStaticFramework } from './staticFramework'
 export const compilerFlags = ['-O', '-g0', '-Xes6-block-scoping', '-Xasync-generators']
 
 /** Build a single optimized Hermes bytecode bundle with the matching compiler. */
-export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins) {
-  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
+export function bundleRelease(entry: string, file: string, assetCatalog?: string, androidAssetsDirectory?: string, platform?: BundlePlatform, reactCompiler?: boolean, appPlugins?: AppPlugins, bundleAssetsDirectory?: string) {
+  return buildRelease(entry, file, { mode: 'production', assetCatalog: assetCatalog, androidAssetsDirectory: androidAssetsDirectory, bundleAssetsDirectory: bundleAssetsDirectory, platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins })
 }
 
 /** Emit application bytecode and its matching native framework for a Release build. */
-export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios', reactCompiler?: boolean, appPlugins?: AppPlugins) {
+export function bundleStaticFramework(entry: string, file: string, frameworkSource: string, assetsDirectory: string, platform: BundlePlatform = 'ios', reactCompiler?: boolean, appPlugins?: AppPlugins, bundleAssetsDirectory?: string) {
   const assets = platform === 'ios' ? { assetCatalog: assetsDirectory } : { androidAssetsDirectory: assetsDirectory }
-  return buildRelease(entry, file, { ...assets, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins }, frameworkSource)
+  return buildRelease(entry, file, { ...assets, bundleAssetsDirectory: bundleAssetsDirectory, mode: 'production', platform: platform, reactCompiler: reactCompiler, appPlugins: appPlugins }, frameworkSource)
 }
 
 async function compile(compiler: string, flags: string[], directory: string) {
@@ -41,10 +41,14 @@ async function buildRelease(entry: string, file: string, options: BundleOptions,
     const source = join(directory, 'main.js')
     const bytecode = join(directory, 'main.hbc')
     const unit = join(directory, 'framework.c')
+    // Images replace the published ones only with the bytecode that loads them.
+    const assets = options.bundleAssetsDirectory
+    const stagedAssets = assets === undefined ? undefined : join(directory, 'assets')
+    const stagedOptions = { ...options, bundleAssetsDirectory: stagedAssets }
     if (frameworkSource === undefined) {
-      await bundle(entry, source, options)
+      await bundle(entry, source, stagedOptions)
     } else {
-      const split = await splitStaticFramework(entry, options)
+      const split = await splitStaticFramework(entry, stagedOptions)
       const framework = join(directory, 'framework.js')
       await writeFile(framework, split.framework)
       await writeFile(source, split.app)
@@ -62,6 +66,10 @@ __attribute__((constructor)) static void registerNitroUIFramework(void) {
 
     await compile(hermescPath, ['-emit-binary', '-out', 'main.hbc', 'main.js'], directory)
     if (frameworkSource !== undefined) await publishFrameworkSource(unit, frameworkSource)
+    if (assets !== undefined && stagedAssets !== undefined) {
+      await rm(assets, { recursive: true, force: true })
+      await cp(stagedAssets, assets, { recursive: true })
+    }
     await rename(bytecode, file)
   } finally {
     await rm(directory, { recursive: true, force: true })
