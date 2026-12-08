@@ -16,7 +16,7 @@ import android.view.View
  * Like a CALayer border, it is drawn over the view's content, so an image or a clipped child
  * cannot cover it. The inner corners use the outer radius minus the border width.
  */
-internal class BorderDrawable : Drawable() {
+internal class BorderDrawable(private val view: View) : Drawable() {
   private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
   private val path = Path()
   private var width = 0
@@ -61,10 +61,9 @@ internal class BorderDrawable : Drawable() {
     if (width <= 0 || Color.alpha(paint.color) == 0 || bounds.isEmpty) return
     if (!pathIsCurrent) updatePath()
     // A foreground is drawn in scrolled content coordinates. Keep the border on the view's frame,
-    // as View does for its background.
-    val view = callback as? View
-    val scrollX = view?.scrollX ?: 0
-    val scrollY = view?.scrollY ?: 0
+    // as View does for its background. The view is not the callback inside a LayerDrawable.
+    val scrollX = view.scrollX
+    val scrollY = view.scrollY
     if (scrollX == 0 && scrollY == 0) {
       canvas.drawPath(path, paint)
       return

@@ -4,6 +4,7 @@ import android.graphics.Matrix
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
@@ -33,7 +34,7 @@ class ViewState(
   internal val clipsContent: Boolean get() = clipsToBounds
   private val background = GradientDrawable()
   // Drawn over the content, as a CALayer border is on iOS.
-  private val border = BorderDrawable()
+  private val border = BorderDrawable(view)
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
@@ -52,9 +53,12 @@ class ViewState(
     if (view !is TextureView) view.background = drawable
   }
 
+  // Keeps a foreground the view already has, such as a ripple, under the border.
   // A TextureView throws on any foreground drawable too, so it shows no border.
   private fun showBorder() {
-    if (view !is TextureView) view.foreground = border
+    if (view is TextureView) return
+    val current = view.foreground
+    view.foreground = if (current == null) border else LayerDrawable(arrayOf(current, border))
   }
 
   override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
