@@ -11,7 +11,7 @@ import { archiveIntegrity, publishedIntegrity } from './releaseRegistry'
 
 const root = resolve(import.meta.dir, '../packages/nitro-hermes')
 const source = join(root, 'hermes')
-const hosts = ['darwin-arm64', 'linux-x64', 'win32-x64'] as const
+const hosts = ['darwin-arm64', 'darwin-x64', 'linux-x64', 'win32-x64'] as const
 const suffix = process.platform === 'win32' ? '.exe' : ''
 const compilers = ['shermes', 'hermesc'].map(name => `${name}${suffix}`)
 // Windows runs npm through its npm.cmd shim.
@@ -72,9 +72,9 @@ async function prepare(version: string, name: string, bin: string, temporary: st
 
 export async function hostCompilers(version: string, mode: 'prepare' | 'stage' | 'publish', packDirectory?: string) {
   const host = `${process.platform}-${process.arch}`
-  if (host !== 'darwin-arm64' && host !== 'linux-x64' && host !== 'win32-x64') throw new Error(`Unsupported Hermes compiler host: ${host}`)
-  if (mode === 'stage' && host === 'darwin-arm64') throw new Error('Stage the Linux and Windows compilers from their x64 CI runners.')
-  if (mode === 'publish' && host !== 'darwin-arm64') throw new Error('Publish the Mac compilers from an Apple Silicon Mac.')
+  if (host !== 'darwin-arm64' && host !== 'darwin-x64' && host !== 'linux-x64' && host !== 'win32-x64') throw new Error(`Unsupported Hermes compiler host: ${host}`)
+  if (mode === 'stage' && host === 'darwin-arm64') throw new Error('Stage the Intel Mac, Linux and Windows compilers from their x64 CI runners.')
+  if (mode === 'publish' && host !== 'darwin-arm64') throw new Error('Publish the Apple Silicon Mac compilers from an Apple Silicon Mac.')
   const directory = join(root, 'compilers', host)
   const bin = join(directory, 'bin')
   const markerPath = join(bin, 'version')

@@ -20,6 +20,7 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private weak var bindingCell: NativeListCell?
   private var hasScheduledLayoutInvalidation = false
   private(set) var crossAxisSize: CGFloat = 0
+  var onScroll: (any Callback<ScrollEvent, Void>)?
 
   init() {
     let layout = UICollectionViewFlowLayout()
@@ -51,6 +52,11 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     anchorAlignment = alignment
     anchorId = id
     setNeedsLayout()
+  }
+
+  func scrollViewDidScroll(_ scrollView: UIScrollView) {
+    guard let onScroll else { return }
+    ScrollEventDelegate.report(scrollView, to: onScroll)
   }
 
   func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {

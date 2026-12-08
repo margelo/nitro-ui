@@ -17,6 +17,7 @@ final class CustomImageView: UIImageView, ShadowContentHost {
       return super.image
     }
     set {
+      guard source !== newValue else { return }
       source = newValue
       showImage()
     }

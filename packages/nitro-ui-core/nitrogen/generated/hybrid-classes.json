@@ -15,20 +15,6 @@
         "language": "swift"
       }
     },
-    "Linking": {
-      "android": {
-        "implementation": {
-          "className": "HybridLinking"
-        },
-        "language": "kotlin"
-      },
-      "apple": {
-        "implementation": {
-          "className": "HybridLinking"
-        },
-        "language": "swift"
-      }
-    },
     "Logger": {
       "android": {
         "implementation": {

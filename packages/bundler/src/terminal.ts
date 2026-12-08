@@ -1,9 +1,30 @@
-import { stdin } from 'node:process'
+import { env, stdin, stdout } from 'node:process'
 import { emitKeypressEvents, type Key } from 'node:readline'
 import { buildAndOpenAndroid, openAndroid } from './android/open'
 import { buildIOS, lastIOSBuild, type IOSProject } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
 import { devServerURL } from './config'
+
+// The NitroUI logo in braille. The mark is brand orange; the wordmark keeps the
+// terminal's own text colour, so it reads on dark and light backgrounds.
+const logoRows: [mark: string, wordmark: string][] = [
+  ['       ⠤⠬⠭⠭⠭⠭⠭⠤⠤⠤⠬⠭⠭⠥', ''],
+  ['  ⠤⠤⠤⠬⠍⠉⠩⠭⠭⠍⠩⠭⠭⠭⠭⠉⠁⠈⠁', ''],
+  ['       ⠈⠉⠭⠥⠄⠠⠭⠭⠍', '  ⠐⣶⣄  ⠒⡖⠂⠰⠆ ⣀           ⢲⡖⠂ ⠐⢲⠂⠒⣶⠒'],
+  ['         ⠤⠭⠥⠍⠉', '     ⡇⠙⢷⡄ ⡇ ⢺⡇⠘⣿⠛⠋⢺⡗⠛⢣⡞⠉⠉⢳⡄⢸⡇   ⢸  ⣿'],
+  ['        ⠉⠉', '         ⡇  ⠻⣦⡇ ⢸⡇ ⣿  ⢸⡇ ⢸⡇  ⢸⡇⠸⣇   ⡼  ⣿'],
+  ['', '                  ⠐⠓⠂  ⠈⠃ ⠚⠓ ⠛⠒⠊⠚⠓⠂ ⠙⠒⠒⠋  ⠙⠓⠒⠚⠁ ⠒⠛⠒'],
+]
+
+const color = stdout.isTTY === true && env.NO_COLOR === undefined
+
+function orange(text: string) {
+  return color === true && text !== '' ? `\x1b[38;2;255;90;11m${text}\x1b[39m` : text
+}
+
+function logo() {
+  return logoRows.map(([mark, wordmark]) => orange(mark) + wordmark).join('\n')
+}
 
 export function startTerminal(
   entry: string,
@@ -15,13 +36,9 @@ export function startTerminal(
 
   function help() {
     console.log(`
-                         __           _ __
-   ________  ____ ______/ /_   ____  (_) /__________
-  / ___/ _ \\/ __ \`/ ___/ __/  / __ \\/ / __/ ___/ __ \\
- / /  /  __/ /_/ / /__/ /_   / / / / / /_/ /  / /_/ /
-/_/   \\___/\\__,_/\\___/\\__/  /_/ /_/_/\\__/_/   \\____/
+${logo()}
 
-  › NitroUI waiting on ${devServerURL}
+  ${orange('›')} NitroUI waiting on ${devServerURL}
 
   i        Build and open iOS
   shift+i  Open iOS without building

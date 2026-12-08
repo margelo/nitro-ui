@@ -66,6 +66,9 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
     }
   }
 
+  /// Android only. A displayed image is already held once on iOS.
+  var androidEnableHardwareBitmap: Bool?
+
   var resizeMode: ResizeMode? {
     didSet {
       let mode = resizeMode ?? .cover
@@ -89,20 +92,26 @@ final class HybridImageView: HybridImageViewSpec, ViewLifecycleDelegate {
   }
 
   private func updateImage() throws {
-    if let previousLoader = imageLoader {
-      imageLoader = nil
+    let previousLoader = imageLoader
+    imageLoader = nil
+    if let nativeLoader = previousLoader as? HybridImageLoader {
+      nativeLoader.cancelRequest(forView: self)
+    } else if let previousLoader {
       try previousLoader.dropImage(forView: self)
     }
-    if resetImageBeforeLoad {
-      view.image = nil
-      resetImageBeforeLoad = false
-    }
+    let clearOnMiss = previousLoader != nil || resetImageBeforeLoad
+    resetImageBeforeLoad = false
 
     switch image {
     case .first(let image):
       view.image = image.uiImage
     case .second(let loader):
       imageLoader = loader
+      if let loader = loader as? HybridImageLoader, view.window != nil {
+        loader.requestImage(forView: self, clearOnMiss: clearOnMiss)
+        return
+      }
+      if clearOnMiss { view.image = nil }
       if view.window != nil {
         try loader.requestImage(forView: self)
       }

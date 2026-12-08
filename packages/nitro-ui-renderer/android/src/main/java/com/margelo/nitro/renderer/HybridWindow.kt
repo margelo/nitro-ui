@@ -2,6 +2,8 @@ package com.margelo.nitro.renderer
 
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import androidx.core.view.ViewCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 
@@ -60,7 +62,23 @@ private constructor(
     transaction.replace(root.id, controller.fragment)
     transaction.commitNow()
     controller.restorePresentations()
-    root.requestApplyInsets()
+    applyWindowInsets(root)
+    keepFrameUntilSettled(root)
+  }
+
+  private fun applyWindowInsets(container: ViewGroup) {
+    val insets = ViewCompat.getRootWindowInsets(container)
+    if (insets == null) container.requestApplyInsets() else ViewCompat.dispatchApplyWindowInsets(container, insets)
+  }
+
+  private fun keepFrameUntilSettled(container: ViewGroup) {
+    val observer = container.viewTreeObserver
+    val keep = ViewTreeObserver.OnPreDrawListener { false }
+    observer.addOnPreDrawListener(keep)
+    container.post {
+      val current = if (observer.isAlive) observer else container.viewTreeObserver
+      current.removeOnPreDrawListener(keep)
+    }
   }
 
   companion object : HybridWindowSpec.Companion {

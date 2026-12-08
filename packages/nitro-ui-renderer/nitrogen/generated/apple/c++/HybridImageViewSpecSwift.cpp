@@ -42,6 +42,14 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setDecodeSize(decodeSize);
   }
 
+  swift::Optional<bool> HybridImageViewSpecSwift::getAndroidEnableHardwareBitmap() {
+    return _swiftPart.getAndroidEnableHardwareBitmap();
+  }
+
+  void HybridImageViewSpecSwift::setAndroidEnableHardwareBitmap(const swift::Optional<bool>& androidEnableHardwareBitmap) {
+    return _swiftPart.setAndroidEnableHardwareBitmap(androidEnableHardwareBitmap);
+  }
+
   swift::Optional<swift::String> HybridImageViewSpecSwift::getRecyclingKey() {
     return _swiftPart.getRecyclingKey();
   }
@@ -81,6 +89,7 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("image", &HybridImageViewSpecSwift::getImage, &HybridImageViewSpecSwift::setImage);
       clazz.registerHybridProperty("resizeMode", &HybridImageViewSpecSwift::getResizeMode, &HybridImageViewSpecSwift::setResizeMode);
       clazz.registerHybridProperty("decodeSize", &HybridImageViewSpecSwift::getDecodeSize, &HybridImageViewSpecSwift::setDecodeSize);
+      clazz.registerHybridProperty("androidEnableHardwareBitmap", &HybridImageViewSpecSwift::getAndroidEnableHardwareBitmap, &HybridImageViewSpecSwift::setAndroidEnableHardwareBitmap);
       clazz.registerHybridProperty("recyclingKey", &HybridImageViewSpecSwift::getRecyclingKey, &HybridImageViewSpecSwift::setRecyclingKey);
       clazz.registerHybridMethod("setDropShadows", &HybridImageViewSpecSwift::setDropShadows);
       clazz.registerHybridMethod("setTintColor", &HybridImageViewSpecSwift::setTintColor);

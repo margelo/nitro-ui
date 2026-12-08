@@ -22,6 +22,10 @@ export function listItemId(type: string, key: string): string {
   return JSON.stringify(identity)
 }
 
+function isValidDimension(dimension: number | undefined): boolean {
+  return dimension === undefined || (Number.isFinite(dimension) && dimension >= 0)
+}
+
 /** Content comparisons used by {@linkcode createListDataSource}. */
 export interface ListDataSourceConfig<Types> {
   /**
@@ -94,9 +98,13 @@ export class ListDataSource<Types> {
    */
   public replaceData(items: readonly ListItem<Types>[], animated = false): void {
     this.ensureActive()
-    const previous = new Map<string, ListDataSourceEntry<Types>>()
-    for (const entry of this.snapshot.entries) {
-      previous.set(entry.id, entry)
+    // Without comparators no row can keep its version, so skip the lookup of previous rows.
+    let previous: Map<string, ListDataSourceEntry<Types>> | undefined
+    if (this.config.isContentEqualByType !== undefined && this.snapshot.entries.length > 0) {
+      previous = new Map()
+      for (const entry of this.snapshot.entries) {
+        previous.set(entry.id, entry)
+      }
     }
     const identities = new Set<string>()
     const entries: ListDataSourceEntry<Types>[] = []
@@ -107,7 +115,7 @@ export class ListDataSource<Types> {
         throw new Error(`ListDataSource contains a duplicate type and key: ${id}.`)
       }
       identities.add(id)
-      const existing = previous.get(id)
+      const existing = previous?.get(id)
       let version: number
       if (existing !== undefined && this.isContentEqual(existing.item, item)) {
         version = existing.version
@@ -233,10 +241,8 @@ export class ListDataSource<Types> {
   }
 
   private validateItem(item: ListItem<Types>): string {
-    for (const dimension of [item.width, item.height]) {
-      if (dimension !== undefined && (Number.isFinite(dimension) === false || dimension < 0)) {
-        throw new RangeError('ListDataSource item dimensions must be finite, non-negative points.')
-      }
+    if (isValidDimension(item.width) === false || isValidDimension(item.height) === false) {
+      throw new RangeError('ListDataSource item dimensions must be finite, non-negative points.')
     }
     return listItemId(item.type, item.key)
   }

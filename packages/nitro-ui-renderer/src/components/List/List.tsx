@@ -1,4 +1,6 @@
 import { useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { useOnScroll } from '../../hooks/useOnScroll'
+import type { ScrollEvent } from '../../specs/ScrollEvent'
 import { RendererContext } from '../../contexts/RendererContext'
 import { RootLayoutContext } from '../../contexts/RootLayoutContext'
 import type { RefreshControl } from '../RefreshControl'
@@ -57,6 +59,8 @@ export interface ListProps<Types> extends Omit<SharedViewProps, 'children'> {
    * Missing edges default to zero. Include safe-area insets here if the list extends into them.
    */
   contentPadding?: Partial<EdgeInsets>
+  /** Called when the native content offset changes. */
+  onScroll?: (event: ScrollEvent) => void
   /** Enables native pull-to-refresh on vertical lists. Removing it disables the gesture. */
   refreshControl?: RefreshControl
   /** Shows the vertical scroll indicator. Defaults to true; removing the prop restores it. */
@@ -99,7 +103,8 @@ export function List<Types>(props: ListProps<Types>) {
 function ListInstance<Types>(props: ListProps<Types>) {
   // The React Compiler skips this component, because it changes the slots Map in place.
   'use no memo'
-  const { dataSource, renderers, anchorItem, horizontal = false, layout, ...viewProps } = props
+  const { dataSource, renderers, anchorItem, horizontal = false, onScroll, layout, ...viewProps } = props
+  const listRef = useOnScroll<ListView>(onScroll)
   const contextRenderer = useContext(RendererContext)
   if (contextRenderer === undefined) {
     throw new Error('List must be used inside a NitroUI root.')
@@ -111,6 +116,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
   const [, setRevision] = useState(0)
 
   const attachList = useCallback((view: ListView | null) => {
+    listRef.current = view
     if (view === null) {
       return
     }
@@ -118,19 +124,61 @@ function ListInstance<Types>(props: ListProps<Types>) {
     const warnedTypes = __DEV__ ? new Set<string>() : undefined
     let connected = true
     let applying = false
-    let appliedEntries: readonly ListDataSourceEntry<Types>[] = []
+    let appliedEntries: readonly ListDataSourceEntry<Types>[] | undefined
     let pending: ListDataSourceSnapshot<Types> | undefined
+    // Payloads from an equivalent replacement that native never received.
+    let refreshedEntries: readonly ListDataSourceEntry<Types>[] | undefined
 
     function apply(snapshot: ListDataSourceSnapshot<Types>) {
       if (applying) {
         pending = snapshot
         return
       }
+      const previous = appliedEntries
+      const incoming = snapshot.entries
+      if (previous !== undefined && previous.length === incoming.length) {
+        // This runs for every replacement. An indexed loop avoids a callback per row.
+        let equivalent = true
+        for (let index = 0; index < incoming.length; index++) {
+          const entry = incoming[index]
+          const oldEntry = previous[index]
+          if (entry === undefined || oldEntry === undefined || entry.id !== oldEntry.id || entry.version !== oldEntry.version) {
+            equivalent = false
+            break
+          }
+        }
+        if (equivalent) {
+          // Native already has these IDs, versions and order. The renderer it holds
+          // reads the new payloads by index for cells that bind later.
+          appliedEntries = snapshot.entries
+          refreshedEntries = snapshot.entries
+          return
+        }
+      }
+
       applying = true
-      // UIKit can ask for outgoing cells while an animated snapshot is applying.
+      refreshedEntries = undefined
       const entries = new Map<string, ListDataSourceEntry<Types>>()
-      for (const entry of appliedEntries) {
-        entries.set(entry.id, entry)
+      // UIKit can ask for outgoing cells while an animated snapshot is applying.
+      // Those are rare, so the lookup of previous rows is built only on the first miss.
+      let outgoingEntries: readonly ListDataSourceEntry<Types>[] | undefined = appliedEntries
+      let outgoing: Map<string, ListDataSourceEntry<Types>> | undefined
+      function findEntry(itemId: string, index: number): ListDataSourceEntry<Types> | undefined {
+        const refreshed = refreshedEntries?.[index]
+        if (refreshed !== undefined && refreshed.id === itemId) {
+          return refreshed
+        }
+        const entry = entries.get(itemId)
+        if (entry !== undefined || outgoingEntries === undefined) {
+          return entry
+        }
+        if (outgoing === undefined) {
+          outgoing = new Map()
+          for (const previous of outgoingEntries) {
+            outgoing.set(previous.id, previous)
+          }
+        }
+        return outgoing.get(itemId)
       }
       const descriptors: ListItemDescriptor[] = []
       for (const entry of snapshot.entries) {
@@ -147,7 +195,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
         if (connected === false) {
           return
         }
-        const entry = entries.get(itemId)
+        const entry = findEntry(itemId, index)
         if (entry === undefined) {
           throw new Error(`Native List requested an item outside its snapshot: ${itemId}`)
         }
@@ -188,21 +236,18 @@ function ListInstance<Types>(props: ListProps<Types>) {
           return
         }
         appliedEntries = snapshot.entries
-        const retainedIds = new Set<string>()
-        for (const entry of appliedEntries) {
-          retainedIds.add(entry.id)
-        }
-        for (const id of entries.keys()) {
-          if (retainedIds.has(id) === false) {
-            entries.delete(id)
-          }
-        }
+        outgoingEntries = undefined
+        outgoing = undefined
+        let removedSlot = false
         for (const [cellId, slot] of slots) {
-          if (retainedIds.has(slot.entry.id) === false) {
+          if (entries.has(slot.entry.id) === false) {
             slots.delete(cellId)
+            removedSlot = true
           }
         }
-        setRevision((revision) => revision + 1)
+        if (removedSlot) {
+          setRevision((revision) => revision + 1)
+        }
         applying = false
         const next = pending
         pending = undefined
@@ -216,6 +261,7 @@ function ListInstance<Types>(props: ListProps<Types>) {
     const snapshot = dataSource.getSnapshot()
     apply(snapshot)
     return () => {
+      listRef.current = null
       connected = false
       unsubscribe()
       pending = undefined
@@ -223,9 +269,9 @@ function ListInstance<Types>(props: ListProps<Types>) {
       list.clearDataSource()
       slots.clear()
     }
-  }, [dataSource, renderer, slots])
+  }, [dataSource, renderer, slots, listRef])
 
-  const portals = []
+  const portals: ReactNode[] = []
   for (const slot of slots.values()) {
     const content = (
       <RootLayoutContext.Provider value={slot.requestLayout}>

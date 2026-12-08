@@ -31,6 +31,7 @@ final class HybridScrollViewContent: HybridScrollViewContentSpec, ScrollViewCont
     view.bounds.size = CGSize(width: frame.width, height: frame.height)
     view.center = CGPoint(x: frame.x + frame.width / 2,
                           y: frame.y + frame.height / 2)
-    scrollView.contentSize = view.bounds.size
+    scrollView.contentSize = CGSize(width: max(0, frame.x + frame.width),
+                                    height: max(0, frame.y + frame.height))
   }
 }

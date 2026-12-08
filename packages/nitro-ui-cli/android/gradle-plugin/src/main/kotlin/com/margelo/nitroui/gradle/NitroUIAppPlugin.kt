@@ -88,11 +88,13 @@ class NitroUIAppPlugin : Plugin<Project> {
       val imagesDirectory = project.layout.buildDirectory.dir("generated/nitroUI/images/${variant.name}")
       val resourcesDirectory = project.layout.buildDirectory.dir("generated/nitroUI/res/${variant.name}")
       val frameworkSource = project.layout.buildDirectory.file("generated/nitroUI/framework/${variant.name}/NitroUIFramework.c")
+      val sourceMap = project.layout.buildDirectory.file("generated/nitroUI/sourcemaps/${variant.name}/main.hbc.map")
       val bundle = project.tasks.register("bundle${capitalized}JavaScript", NitroUIBundle::class.java) { task ->
         task.outputDirectory.set(assetsDirectory)
         task.imageDirectory.set(imagesDirectory)
         if (production) {
           task.frameworkSource.set(frameworkSource)
+          task.outputs.file(sourceMap)
           task.inputs.files(File(config.hermescPath), File(config.shermesPath))
         }
         task.workingDir(applicationRoot)
@@ -132,6 +134,8 @@ class NitroUIAppPlugin : Plugin<Project> {
             arguments.add("--release")
             arguments.add("--static-framework-output")
             arguments.add(framework.absolutePath)
+            arguments.add("--sourcemap-output")
+            arguments.add(sourceMap.get().asFile.absolutePath)
           }
           task.setArgs(arguments)
         }

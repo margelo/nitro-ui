@@ -1,6 +1,6 @@
 # NitroUI CLI
 
-Prepare, build, and run NitroUI apps. Application components and `registerApp` come from `nitro-ui-renderer`. Install Bun on an Apple Silicon Mac or an x86-64 Linux or Windows host. Linux and Windows support Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
+Prepare, build, and run NitroUI apps. Application components and `registerApp` come from `nitro-ui-renderer`. Install Bun on a Mac or an x86-64 Linux or Windows host. iOS builds need an Apple Silicon Mac; Intel Macs, Linux and Windows support Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
 
 ```sh
 bunx create-nitro-ui@latest MyApp
@@ -16,6 +16,8 @@ bun run android --device <adb-serial>
 ```
 
 Use `xcrun simctl list devices booted` to find a running simulator. You can also open `ios/NitroUI.xcodeproj` in Xcode, select a simulator, and run the app after installing dependencies. For Android, use `adb devices` to find a connected device or running emulator, or open `android/` in Android Studio.
+
+The package includes the [guides](https://nitro-ui.com/docs) as Markdown in `docs/`. `package-docs.md` indexes them with the SDK package READMEs.
 
 ## App files
 

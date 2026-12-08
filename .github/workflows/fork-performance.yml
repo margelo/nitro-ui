@@ -1,0 +1,226 @@
+name: Fork performance check
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '41 * * * *'
+
+permissions: {}
+
+jobs:
+  authorize:
+    if: github.event.issue.pull_request && (github.event.comment.body == '/check' || startsWith(github.event.comment.body, '/check '))
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    outputs:
+      base: ${{ steps.request.outputs.base }}
+      head: ${{ steps.request.outputs.head }}
+      storage_uri: ${{ format('s3://{0}/runs/{1}/{2}/fork-performance', vars.CI_S3_BUCKET, github.run_id, github.run_attempt) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - &github-cli
+        name: Install GitHub CLI for this job
+        run: |
+          directory=$(mktemp -d "$RUNNER_TEMP/gh.XXXXXX")
+          asset=gh_2.106.0_linux_amd64
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/cli/cli/releases/download/v2.106.0/$asset.tar.gz" -o "$directory/gh.tar.gz"
+          (cd "$directory" && echo 'a476449fa9625413c54a3734eded62e9e480e49f421ff08e7f3b3879c059a033  gh.tar.gz' | sha256sum --check)
+          tar -xzf "$directory/gh.tar.gz" -C "$directory" --strip-components=2 "$asset/bin/gh"
+          echo "$directory" >> "$GITHUB_PATH"
+      - id: request
+        name: Resolve the authorized fork revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/performance/fork/authorize.py
+      - name: Mark the reviewed commit pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ steps.request.outputs.head }}
+        run: |
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=pending \
+            -f context='ADC /check' -f description='Building the reviewed APKs' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  build:
+    needs: authorize
+    environment: nitro-fork-infrastructure
+    concurrency:
+      group: nitro-fork-hetzner-worker
+      queue: max
+    permissions:
+      contents: read
+      actions: write
+    env:
+      AUTH_STORAGE_URI: ${{ needs.authorize.outputs.storage_uri }}
+      ARM: ${{ matrix.arm }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [baseline, candidate]
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    timeout-minutes: 210
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build on a single-job Hetzner runner
+        env:
+          HETZNER_FORK_TOKEN: ${{ secrets.HETZNER_FORK_TOKEN }}
+          FORK_RUNNER_ADMIN_TOKEN: ${{ secrets.FORK_RUNNER_ADMIN_TOKEN }}
+          ACTIONS_TOKEN: ${{ github.token }}
+          SOURCE_SHA: ${{ matrix.arm == 'baseline' && needs.authorize.outputs.base || needs.authorize.outputs.head }}
+        run: |
+          python3 -I scripts/performance/fork/hetzner_runner.py build --arm "$ARM" --source-sha "$SOURCE_SHA" \
+            --output "$RUNNER_TEMP/$ARM.apk"
+      - name: Upload signed APK to CI storage
+        env: &ci-storage
+          AWS_ACCESS_KEY_ID: ${{ secrets.CI_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.CI_S3_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: garage
+          AWS_ENDPOINT_URL_S3: ${{ vars.CI_S3_ENDPOINT_URL }}
+          CI_S3_BUCKET: ${{ vars.CI_S3_BUCKET }}
+        run: |
+          uri="s3://$CI_S3_BUCKET/runs/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/fork-performance/$ARM.apk"
+          aws s3 cp "$RUNNER_TEMP/$ARM.apk" "$uri" --only-show-errors
+          # A partial matrix rerun can produce each arm in a different attempt.
+          printf '%s\n' "$GITHUB_RUN_ATTEMPT" | aws s3 cp - "$AUTH_STORAGE_URI/$ARM.attempt" --only-show-errors
+
+  compare:
+    outputs:
+      verdict: ${{ steps.report.outputs.verdict }}
+    needs: [authorize, build]
+    permissions:
+      contents: read
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    timeout-minutes: 60
+    env:
+      BASE_SHA: ${{ needs.authorize.outputs.base }}
+      HEAD_SHA: ${{ needs.authorize.outputs.head }}
+      AUTH_STORAGE_URI: ${{ needs.authorize.outputs.storage_uri }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Download signed APKs from CI storage
+        id: apks
+        env: *ci-storage
+        run: |
+          rm -rf -- apks results
+          mkdir apks
+          for arm in baseline candidate; do
+            attempt=$(aws s3 cp "$AUTH_STORAGE_URI/$arm.attempt" - --only-show-errors)
+            [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
+            uri="s3://$CI_S3_BUCKET/runs/$GITHUB_RUN_ID/$attempt/fork-performance/$arm.apk"
+            aws s3 cp "$uri" "apks/$arm.apk" --only-show-errors
+          done
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: 1.4.4
+      - name: Install trusted driver dependencies
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          python3 -I scripts/performance/prepare.py "$PWD" baseline
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+      - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
+        with:
+          api-key: ${{ secrets.ADC_API_KEY }}
+          name: /check PR ${{ github.event.issue.number }} ${{ github.run_id }}
+          form-factor: phone
+          api-level: '35'
+          width: '720'
+          height: '1600'
+          dpi: '320'
+          command: |
+            marker=$(cat /proc/sys/kernel/random/uuid)
+            printf '::stop-commands::%s\n' "$marker"
+            trap 'printf "::%s::\n" "$marker"' EXIT
+            python3 scripts/performance/run.py --staged-fixture apps/example/src/performance/workloads.tsx \
+              --baseline "$BASE_SHA" apks/baseline.apk --candidate "$HEAD_SHA" apks/candidate.apk \
+              --pairs 64 --fixed --suite --output results
+      - name: Report the paired changes
+        id: report
+        run: |
+          printf 'Base %s · candidate %s\n\n' "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_STEP_SUMMARY"
+          outcome=0
+          python3 scripts/performance/scenarios/report.py --markdown --require-non-regression results > results/report.md || outcome=$?
+          echo "verdict=$outcome" >> "$GITHUB_OUTPUT"
+          cat results/report.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$outcome"
+      - name: Upload benchmark readings to CI storage
+        if: ${{ !cancelled() && steps.apks.outcome == 'success' && hashFiles('results/session.json') != '' }}
+        env: *ci-storage
+        run: |
+          uri="s3://$CI_S3_BUCKET/runs/$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT/fork-performance/results/"
+          aws s3 cp results/ "$uri" --recursive --no-follow-symlinks --only-show-errors --exclude '*' \
+            --include session.json --include raw.jsonl --include report.md --include 'warmup-*.json' --include 'pair-*.json'
+          printf '\nRaw measurements in %s\n' "$uri" >> "$GITHUB_STEP_SUMMARY"
+
+  status:
+    needs: [authorize, build, compare]
+    if: always() && needs.authorize.outputs.head != ''
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    permissions:
+      pull-requests: read
+      statuses: write
+    steps:
+      - *github-cli
+      - name: Publish the result on the reviewed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ needs.authorize.outputs.base }}
+          HEAD_SHA: ${{ needs.authorize.outputs.head }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          OUTCOME: ${{ needs.compare.result }}
+          VERDICT: ${{ needs.compare.outputs.verdict }}
+        run: |
+          state=error
+          description='Build or ADC measurements did not finish successfully'
+          pull=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          if jq -e --arg base "$BASE_SHA" --arg head "$HEAD_SHA" \
+            '.state == "open" and .base.sha == $base and .head.sha == $head' <<< "$pull" >/dev/null; then
+            case "$OUTCOME/$VERDICT" in
+              success/0)
+                state=success
+                description='All primary metrics are within their regression limits'
+                ;;
+              failure/2)
+                state=failure
+                description='A primary metric exceeded its regression limit'
+                ;;
+              failure/3) description='Incomplete frame or hardware-counter coverage' ;;
+              failure/4) description='Needs review. A meaningful regression is still possible' ;;
+            esac
+          else
+            description='PR revisions changed. Review and request a new check'
+          fi
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$state" \
+            -f context='ADC /check' -f description="$description" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  reap:
+    if: github.event_name == 'schedule'
+    runs-on: [self-hosted, linux, X64, hetzner-cx23]
+    environment: nitro-fork-infrastructure
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Remove expired fork build workers
+        env:
+          HETZNER_FORK_TOKEN: ${{ secrets.HETZNER_FORK_TOKEN }}
+          FORK_RUNNER_ADMIN_TOKEN: ${{ secrets.FORK_RUNNER_ADMIN_TOKEN }}
+        run: python3 -I scripts/performance/fork/hetzner_runner.py reap

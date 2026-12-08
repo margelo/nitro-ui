@@ -11,6 +11,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.ColorFilter
 import android.graphics.Paint
+import android.graphics.Picture
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.Shader
@@ -54,6 +55,19 @@ import kotlin.math.min
 import kotlin.math.pow
 
 internal enum class ReloadMode { RELOAD, REFRESH }
+
+/** Draws the view into heap pixels. Image views can show hardware bitmaps, which a bitmap's canvas refuses to draw. */
+private fun capture(view: View): Bitmap {
+  if (Build.VERSION.SDK_INT < 28) return view.drawToBitmap()
+  check(view.isLaidOut) { "The view needs a size before it can be captured." }
+  val picture = Picture()
+  val canvas = picture.beginRecording(view.width, view.height)
+  canvas.translate(-view.scrollX.toFloat(), -view.scrollY.toFloat())
+  view.draw(canvas)
+  picture.endRecording()
+  // A recording with hardware bitmaps is drawn by the GPU and read back.
+  return Bitmap.createBitmap(picture, view.width, view.height, Bitmap.Config.ARGB_8888)
+}
 
 private const val SCALE = 0.84f
 
@@ -107,7 +121,7 @@ internal object ReloadAnimation {
     val radius = displayCornerRadius(decor)
     if (mode == ReloadMode.RELOAD) {
       // The old app's views go away during the reload, so its last frame stays on screen until the new app draws.
-      val bitmap = container.drawToBitmap()
+      val bitmap = capture(container)
       val snapshot = BitmapDrawable(activity.resources, bitmap)
       snapshot.setBounds(0, 0, container.width, container.height)
       container.overlay.add(snapshot)
@@ -176,7 +190,7 @@ internal object ReloadAnimation {
         if (generation != shown) return@doOnPreDraw
         snapshot?.let(container.overlay::remove)
         snapshot = null
-        checkNotNull(surface).exit(container.drawToBitmap()) {
+        checkNotNull(surface).exit(capture(container)) {
           if (generation == shown) cancel()
         }
       }

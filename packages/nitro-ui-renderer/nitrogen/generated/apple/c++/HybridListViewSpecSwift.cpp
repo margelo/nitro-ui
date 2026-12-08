@@ -36,6 +36,13 @@ namespace margelo::nitro::renderer {
 
   // Methods
 
+  void HybridListViewSpecSwift::setOnScroll(const swift::Optional<Callback<void(const ::NitroUIRenderer::ScrollEvent&)>>& callback) {
+    auto __result = _swiftPart.setOnScroll(callback);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   void HybridListViewSpecSwift::setHorizontal(bool horizontal) {
     auto __result = _swiftPart.setHorizontal(horizontal);
     if (__result.hasError()) [[unlikely]] {
@@ -114,6 +121,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &HybridListViewSpecSwift::getShowsVerticalScrollIndicator, &HybridListViewSpecSwift::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &HybridListViewSpecSwift::getShowsHorizontalScrollIndicator, &HybridListViewSpecSwift::setShowsHorizontalScrollIndicator);
+      clazz.registerHybridMethod("setOnScroll", &HybridListViewSpecSwift::setOnScroll);
       clazz.registerHybridMethod("setHorizontal", &HybridListViewSpecSwift::setHorizontal);
       clazz.registerHybridMethod("setRefreshControl", &HybridListViewSpecSwift::setRefreshControl);
       clazz.registerHybridMethod("clearRefreshControl", &HybridListViewSpecSwift::clearRefreshControl);

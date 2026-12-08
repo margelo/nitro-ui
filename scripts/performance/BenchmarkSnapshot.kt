@@ -1,0 +1,61 @@
+package com.margelo.nitroui.example
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.BitmapDrawable
+import android.util.Base64
+import android.view.View
+import android.view.ViewGroup
+import android.view.inspector.WindowInspector
+import android.widget.ImageView
+import com.callstack.performanceanalytics.CallstackPerformanceAnalytics
+
+class BenchmarkSnapshot : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    val imageColor = intent.getStringExtra("image-cache-color")
+    if (imageColor != null) {
+      val color = when (imageColor) {
+        "red" -> Color.RED
+        "blue" -> Color.BLUE
+        else -> error("Unknown image fixture color: $imageColor")
+      }
+      val count = intent.getIntExtra("image-cache-count", 0)
+      if (visibleImagesMatch(color, count)) resultData = "ready"
+      return
+    }
+
+    // Avoid serializing the session on the UI thread during a measured draw.
+    val paintCount = intent.getIntExtra("paint-count", 0)
+    if (BenchmarkPaintActivity.completedPaintActivities < paintCount) return
+    val files = CallstackPerformanceAnalytics.readStoredPayloadFilesForDebug(context)
+    val session = files.current.singleOrNull() ?: return
+    val bytes = session.content.toByteArray(Charsets.UTF_8)
+    resultData = Base64.encodeToString(bytes, Base64.NO_WRAP)
+  }
+
+  private fun visibleImagesMatch(color: Int, expectedCount: Int): Boolean {
+    val windows = WindowInspector.getGlobalWindowViews()
+    val root = windows.singleOrNull { it.hasWindowFocus() } ?: return false
+    var count = 0
+    fun matches(view: View): Boolean {
+      if (!view.isShown) return true
+      if (view is ImageView) {
+        count += 1
+        val drawable = view.drawable as? BitmapDrawable ?: return false
+        val bitmap = drawable.bitmap
+        val pixel = bitmap.getPixel(0, 0)
+        if (pixel != color) return false
+      }
+      if (view is ViewGroup) {
+        for (index in 0 until view.childCount) {
+          val child = view.getChildAt(index)
+          if (!matches(child)) return false
+        }
+      }
+      return true
+    }
+    return matches(root) && count == expectedCount
+  }
+}

@@ -40,6 +40,9 @@ export const Image = registerView("Image", () => new ImageView(), {
   decodeSize(view, propValue) {
     view.decodeSize = propValue;
   },
+  androidEnableHardwareBitmap(view, propValue) {
+    view.androidEnableHardwareBitmap = propValue;
+  },
   resizeMode(view, propValue) {
     view.resizeMode = propValue;
   },
