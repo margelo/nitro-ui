@@ -45,6 +45,7 @@ export function createNitroRenderer(rootView: View) {
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
   const textRendererHint = createTextRendererHint();
+  const layoutListeners = new Set<() => void>();
 
   const HostConfig: NitroUIReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -349,6 +350,7 @@ export function createNitroRenderer(rootView: View) {
     for (const container of portalRoots) {
       performPortalLayout(container);
     }
+    for (const listener of layoutListeners) listener();
   }
 
   const reconciler = createReconciler(HostConfig);
@@ -371,8 +373,14 @@ export function createNitroRenderer(rootView: View) {
     queueMicrotask(() => {
       if (portalRoots.has(container)) {
         performPortalLayout(container);
+        for (const listener of layoutListeners) listener();
       }
     });
+  }
+
+  function addLayoutListener(listener: () => void): () => void {
+    layoutListeners.add(listener);
+    return () => { layoutListeners.delete(listener); };
   }
 
   return {
@@ -381,6 +389,7 @@ export function createNitroRenderer(rootView: View) {
     createPortal: createPortal,
     flushSync: flushSync,
     requestPortalLayout: requestPortalLayout,
+    addLayoutListener: addLayoutListener,
     flushLayout: performLayouts,
   };
 }

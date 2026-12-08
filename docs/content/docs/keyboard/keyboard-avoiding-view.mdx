@@ -1,0 +1,28 @@
+---
+title: KeyboardAvoidingView
+description: Keep inputs and bottom actions above the software keyboard.
+---
+
+`KeyboardAvoidingView` adjusts the space available to its children as a docked keyboard opens, closes, or changes height on iOS and Android. It follows the keyboard's height through [`useKeyboardLayout`](/docs/keyboard/use-keyboard-layout) and uses the container's position on the screen to determine how much space the keyboard covers. When the keyboard is hidden, the content ends at the container's bottom safe area. It stays there until the keyboard reaches it.
+
+The container defaults to `flex: 1`. Use `layout` to position and size it, and `contentLayout` to arrange its children and add padding. Use `useSafeAreaInsets()` for top and side padding where your screen needs it.
+
+```tsx
+import { useMemo } from 'react'
+import { Keyboard, KeyboardAvoidingView, TapGestureRecognizer, Text, TextInput } from 'nitro-ui-renderer'
+
+export function MessageComposer() {
+  const done = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => { void Keyboard.dismiss() }
+    return gesture
+  }, [])
+
+  return (
+    <KeyboardAvoidingView contentLayout={{ justifyContent: 'flex-end', padding: 16, gap: 8 }}>
+      <TextInput placeholder="Message" />
+      <Text layout={{ padding: 12 }} gestureRecognizers={[done]}>Done editing</Text>
+    </KeyboardAvoidingView>
+  )
+}
+```

@@ -57,6 +57,8 @@ depend on it. Spread the result into the view's `layout`, its `style`, or both.
 Opacity, translation, scale, rotation, corner radius, border color and a solid
 background can follow the keyboard. iOS runs it for every keyframe before a
 transition starts and animates the result, Android runs it on every frame.
+`KeyboardAvoidingView` is built on it: its content rests on the bottom safe area
+until the keyboard reaches it, then stays on top of the keyboard.
 
 `useKeyboardInset()` is deprecated. It renders the component on every frame of a
 keyboard transition, and the view falls behind the keyboard when the main thread
