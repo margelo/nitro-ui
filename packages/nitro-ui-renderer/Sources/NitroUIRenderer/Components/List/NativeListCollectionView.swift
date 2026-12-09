@@ -18,7 +18,8 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
   private var onApplied: (any Callback<(), Void>)?
   private var applyGeneration = 0
   private weak var bindingCell: NativeListCell?
-  private var hasScheduledLayoutInvalidation = false
+  /// Bound cells whose content changed size since the last layout invalidation.
+  private var resizedCells: [NativeListCell] = []
   private(set) var crossAxisSize: CGFloat = 0
   var onScroll: (any Callback<ScrollEvent, Void>)?
 
@@ -205,13 +206,33 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     guard bindingCell !== cell else { return }
     let mainAxisChanged = isHorizontal ? size.width != previousSize.width : size.height != previousSize.height
     guard mainAxisChanged else { return }
-    guard hasScheduledLayoutInvalidation == false else { return }
-    hasScheduledLayoutInvalidation = true
-    // UIKit sizes cells after the React commit updates their bounds.
+    guard resizedCells.contains(where: { $0 === cell }) == false else { return }
+    resizedCells.append(cell)
+    guard resizedCells.count == 1 else { return }
+    // The React commit sets the bounds of every view it lays out before it ends. Size the cells once after it.
     DispatchQueue.main.async { [weak self] in
-      guard let self else { return }
-      self.hasScheduledLayoutInvalidation = false
-      self.flowLayout.invalidateLayout()
+      self?.invalidateResizedCells()
+    }
+  }
+
+  /// The flow layout keeps a self-sized cell's size until the cell reports a new one, and `invalidateLayout()`
+  /// does not ask cells again. Report each resized cell's size the way UIKit does when it sizes a cell, so the
+  /// layout moves the cells after it and leaves the other cells' sizes alone. The layout works out the change
+  /// from the item's current attributes, so each change is applied before the next one is reported. Reporting
+  /// a size again before the last one was applied gave other rows the wrong height.
+  private func invalidateResizedCells() {
+    let cells = resizedCells
+    resizedCells.removeAll()
+    for cell in cells {
+      guard let indexPath = indexPath(for: cell),
+            let original = flowLayout.layoutAttributesForItem(at: indexPath) else { continue }
+      let preferred = cell.preferredLayoutAttributesFitting(original)
+      guard flowLayout.shouldInvalidateLayout(forPreferredLayoutAttributes: preferred, withOriginalAttributes: original) else {
+        continue
+      }
+      let context = flowLayout.invalidationContext(forPreferredLayoutAttributes: preferred, withOriginalAttributes: original)
+      flowLayout.invalidateLayout(with: context)
+      layoutIfNeeded()
     }
   }
 
