@@ -2,7 +2,7 @@
 
 The [iOS Simulator performance workflow](../../../.github/workflows/ios-performance.yml) compares two Nitro UI commits on one standard GitHub-hosted Intel Mac (`macos-26-intel`). Start it manually with two full commit SHAs. Leave both blank to measure two builds of the same revision (A/A). Select the positive control with identical revisions to run a second comparison with eight extra layout passes in the candidate (+6.25% work).
 
-Set the repository variable `ENABLE_IOS_PERFORMANCE=true` to run a comparison on pull requests touching the Yoga provider, layout interface, or benchmark. A PR uses the fixture and driver from its base revision. Each revision supplies its own production layout library. The workflow has read-only repository access. A successful check means the two apps produced valid measurements. The job summary shows the estimated change and its uncertainty.
+While the repository variable `ENABLE_IOS_PERFORMANCE` is `true`, a comparison also runs on pull requests touching the Yoga provider, layout interface, or benchmark. Delete the variable to pause these runs. A newer push to the same pull request cancels the comparison still in progress. Changes elsewhere, such as the renderer, do not start a run because the fixture links only the two layout packages. A PR uses the fixture and driver from its base revision. Each revision supplies its own production layout library. The workflow has read-only repository access. A successful check means the two apps produced valid measurements. The job summary shows the estimated change and its uncertainty.
 
 ## What one launch measures
 
