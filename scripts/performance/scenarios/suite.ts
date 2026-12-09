@@ -9,6 +9,7 @@ import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
+import { prepareSpringAnimation } from './springAnimation'
 
 export function registerSuite(nonce: string) {
   const measuredScenarios = [
@@ -20,6 +21,7 @@ export function registerSuite(nonce: string) {
     })],
     ['list-equivalent-update', prepareListEquivalentUpdate],
     ['box-shadow-mount', prepareBoxShadowMount],
+    ['spring-animation', prepareSpringAnimation],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

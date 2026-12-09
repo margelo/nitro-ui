@@ -182,7 +182,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount'] as const
+const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'spring-animation'] as const
 const photoActions = ['images', 'hardware-images'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'scroll', ...photoActions] as const
 type ScenarioName = typeof scenarioNames[number]
@@ -211,6 +211,7 @@ function suiteMetrics() {
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
     else if (name === 'box-shadow-mount') key = 'boxShadowMount'
     else if (name === 'hardware-images') key = 'hardwareImages'
+    else if (name === 'spring-animation') key = 'springAnimation'
     else key = name
     const window = sample.window
     if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)

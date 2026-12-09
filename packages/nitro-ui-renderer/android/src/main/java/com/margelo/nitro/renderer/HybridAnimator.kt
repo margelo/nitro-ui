@@ -5,9 +5,6 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
-import androidx.dynamicanimation.animation.FloatValueHolder
-import androidx.dynamicanimation.animation.SpringAnimation
-import androidx.dynamicanimation.animation.SpringForce
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.RuntimeResources
 import com.margelo.nitro.core.callSync
@@ -26,9 +23,7 @@ private constructor(
 
   private val handler = createMainHandler()
   private var animator: ValueAnimator? = null
-  private var spring: SpringAnimation? = null
   private var progress = 0f
-  private var velocity = 0f
   private var stopped = false
   private var scheduled = false
   private val snapshots = mutableListOf<Triple<ViewState, AnimationSnapshot, AnimationSnapshot>>()
@@ -37,7 +32,7 @@ private constructor(
       if (scheduled && !stopped) {
         scheduled = false
         prepare()
-        if (damping == null || duration == 0.0) startTimed() else startSpring()
+        start()
       }
     }
   }
@@ -66,12 +61,13 @@ private constructor(
     for ((state, start, end) in snapshots) start.apply(state, end, fraction)
   }
 
-  private fun startTimed() {
+  private fun start() {
     val next = ValueAnimator.ofFloat(progress, 1f)
     val remainingMillis = (duration * 1000 * (1 - progress)).toLong()
     next.duration = remainingMillis.coerceAtLeast(0)
     next.interpolator =
-      when (curve) {
+      if (damping != null) SpringInterpolator(damping)
+      else when (curve) {
         AnimationCurve.LINEAR -> LinearInterpolator()
         AnimationCurve.EASEIN -> AccelerateInterpolator()
         AnimationCurve.EASEOUT -> DecelerateInterpolator()
@@ -85,28 +81,6 @@ private constructor(
     next.start()
   }
 
-  private fun startSpring() {
-    val force = SpringForce(1f)
-    val ratio = checkNotNull(damping)
-    force.dampingRatio = ratio.toFloat()
-    // Treat duration as a settling-time hint. Android springs finish at rest.
-    val dampedRatio = maxOf(ratio, 0.05)
-    val frequency = 4.6 / (dampedRatio * duration)
-    val stiffness = (frequency * frequency).toFloat()
-    force.stiffness = stiffness.coerceAtLeast(0.01f)
-    val holder = FloatValueHolder(progress)
-    val next = SpringAnimation(holder)
-    next.setMinimumVisibleChange(0.001f)
-    next.spring = force
-    next.setStartVelocity(velocity)
-    next.addUpdateListener { _, value, speed ->
-      velocity = speed
-      apply(value)
-    }
-    spring = next
-    next.start()
-  }
-
   override fun startAnimation(afterDelay: Double?) {
     check(!stopped) { "The animator has stopped." }
     val delay = afterDelay ?: 0.0
@@ -116,9 +90,9 @@ private constructor(
       animator?.resume()
       return
     }
-    if (animator?.isRunning == true || spring?.isRunning == true || scheduled) return
+    if (animator?.isRunning == true || scheduled) return
     if (changes == null) {
-      if (damping == null) startTimed() else startSpring()
+      start()
     } else {
       scheduled = true
       if (delay == 0.0) begin.run()
@@ -133,14 +107,12 @@ private constructor(
     handler.removeCallbacks(begin)
     scheduled = false
     animator?.pause()
-    spring?.cancel()
   }
 
   override fun stopAnimation(withoutFinishing: Boolean?) {
     handler.removeCallbacks(begin)
     scheduled = false
     animator?.cancel()
-    spring?.cancel()
     if (withoutFinishing != true) {
       prepare()
       apply(1f)
