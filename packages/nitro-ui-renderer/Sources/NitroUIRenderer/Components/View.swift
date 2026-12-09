@@ -52,13 +52,15 @@ public extension View {
 
   func setBackgroundColor(color: Double?) throws {
     guard let color else {
-      view.backgroundColor = nil
+      KeyboardTransition.apply(.backgroundColor, of: styledContent.layer, in: view) { view.backgroundColor = nil }
       return
     }
     guard let rgba = UInt32(exactly: color) else {
       throw RuntimeError("Invalid background color \(color): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
     }
-    view.backgroundColor = UIColor(rgba: rgba)
+    KeyboardTransition.apply(.backgroundColor, of: styledContent.layer, in: view) {
+      view.backgroundColor = UIColor(rgba: rgba)
+    }
   }
 
   var opacity: Double {
@@ -66,7 +68,7 @@ public extension View {
       return view.alpha
     }
     set {
-      view.alpha = newValue
+      KeyboardTransition.apply(.opacity, of: view.layer, in: view) { view.alpha = newValue }
     }
   }
 
@@ -96,15 +98,16 @@ public extension View {
   }
   
   func setBorderColor(color: Double?) throws {
+    let layer = styledContent.layer
     guard let color else {
-      styledContent.layer.borderColor = nil
+      KeyboardTransition.apply(.borderColor, of: layer, in: view) { layer.borderColor = nil }
       return;
     }
     
     guard let rgba = UInt32(exactly: color) else {
       throw RuntimeError("Invalid background color \(color): expected an integer between 0 and 0xffffffff in 0xRRGGBBAA format.")
     }
-    styledContent.layer.borderColor = UIColor(rgba: rgba).cgColor
+    KeyboardTransition.apply(.borderColor, of: layer, in: view) { layer.borderColor = UIColor(rgba: rgba).cgColor }
   }
   
   var cornerRadius: Double {
@@ -112,7 +115,8 @@ public extension View {
       return styledContent.layer.cornerRadius
     }
     set {
-      styledContent.layer.cornerRadius = newValue
+      let layer = styledContent.layer
+      KeyboardTransition.apply(.cornerRadius, of: layer, in: view) { layer.cornerRadius = newValue }
       (view as? NativeContainerView)?.updateBackgroundGradientCorners()
     }
   }
@@ -171,7 +175,11 @@ public extension View {
     if isUnchanged {
       return
     }
-    view.transform3D = transform
+    setTransform(transform)
+  }
+
+  private func setTransform(_ transform: CATransform3D) {
+    KeyboardTransition.apply(.transform, of: view.layer, in: view) { view.transform3D = transform }
   }
 
   // Scale and rotation share the transform's upper 3x3 matrix, so they go through Core Animation's transform key
@@ -208,14 +216,14 @@ public extension View {
       transform.m11 = CGFloat(next.x)
       transform.m22 = CGFloat(next.y)
       transform.m33 = CGFloat(next.z)
-      view.transform3D = transform
+      setTransform(transform)
       return
     }
     transformLayer.transform = view.transform3D
     transformLayer.setValue(next.x, forKeyPath: "transform.scale.x")
     transformLayer.setValue(next.y, forKeyPath: "transform.scale.y")
     transformLayer.setValue(next.z, forKeyPath: "transform.scale.z")
-    view.transform3D = transformLayer.transform
+    setTransform(transformLayer.transform)
   }
 
   var rotation: Double {
@@ -232,7 +240,7 @@ public extension View {
     }
     transformLayer.transform = view.transform3D
     transformLayer.setValue(radians, forKeyPath: "transform.rotation.z")
-    view.transform3D = transformLayer.transform
+    setTransform(transformLayer.transform)
   }
 
   func getFrame() -> Frame {

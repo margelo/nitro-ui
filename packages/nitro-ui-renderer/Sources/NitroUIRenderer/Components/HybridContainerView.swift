@@ -11,7 +11,11 @@ final class HybridContainerView: HybridContainerViewSpec {
 
   var cornerRadius: Double {
     get { view.requestedCornerRadius }
-    set { view.requestedCornerRadius = newValue }
+    set {
+      KeyboardTransition.apply(.cornerRadius, of: view.styledContent.layer, in: view) {
+        view.requestedCornerRadius = newValue
+      }
+    }
   }
 
   override init() throws {

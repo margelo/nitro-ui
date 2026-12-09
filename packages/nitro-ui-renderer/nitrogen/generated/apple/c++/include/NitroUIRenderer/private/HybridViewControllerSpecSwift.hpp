@@ -58,8 +58,10 @@ namespace margelo::nitro::renderer {
     // Properties
     ::NitroUIRenderer::HybridViewSpec_cxx getView();
     double getKeyboardInset();
+    double getKeyboardHeight();
     // Methods
     ::NitroUIRenderer::ListenerSubscription addOnKeyboardInsetChangedListener(const Callback<void(double)>& listener);
+    ::NitroUIRenderer::ListenerSubscription addOnKeyboardHeightChangedListener(const Callback<void(double, double)>& listener);
     ::NitroUIRenderer::ListenerSubscription addOnSafeAreaInsetsChangedListener(const Callback<void(const ::NitroUIRenderer::EdgeInsets&)>& listener);
     ::NitroUIRenderer::ListenerSubscription addOnSizeChangedListener(const Callback<void(const ::NitroUIRenderer::Size&)>& listener);
     void present(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& other, bool animated, const Callback<void()>& completion);

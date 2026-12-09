@@ -29,6 +29,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_Size.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_TextInputChange.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_double.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_double_double.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_double_std__shared_ptr_HybridViewSpec__std__string_double.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridLongPressGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__shared_ptr_HybridPanGestureRecognizerSpec__std__shared_ptr_HybridViewSpec_.cpp"

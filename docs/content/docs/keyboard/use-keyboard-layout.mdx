@@ -1,0 +1,80 @@
+---
+title: useKeyboardLayout
+description: Move and restyle a view with the keyboard along a path you define.
+---
+
+To decide how a view moves and looks while the keyboard opens and closes, use the `useKeyboardLayout` hook. Pass a function from the keyboard's height to the props that depend on it, and spread the result into the view's `layout`, its `style`, or both.
+
+The function receives `height`, how far the docked keyboard reaches above the bottom edge of the screen in points, and `targetHeight`, the height the keyboard is moving to.
+
+## Hold a button until the keyboard reaches it
+
+This button rests on the bottom safe area. It stays there until the keyboard reaches it, then moves with the keyboard's edge.
+
+```tsx
+import { Text, View, useKeyboardLayout, useSafeAreaInsets } from 'nitro-ui-renderer'
+
+export function ContinueButton() {
+  const safeArea = useSafeAreaInsets()
+  const keyboard = useKeyboardLayout((keyboard) => ({
+    bottom: Math.max(safeArea.bottom, keyboard.height) + 12,
+  }))
+
+  return (
+    <View layout={{ position: 'absolute', right: 16, left: 16, ...keyboard }}>
+      <Text layout={{ padding: 12 }}>Continue</Text>
+    </View>
+  )
+}
+```
+
+Return only the props that depend on the keyboard and write the others next to the spread. The function's props take precedence over them. When the function returns all of the view's layout, pass the result on its own: `layout={keyboard}`.
+
+The results of several hooks can go into one prop: `layout={{ ...padding, ...lift }}`. Where two functions return the same prop, the result that is spread last decides it.
+
+## Change style with the keyboard
+
+The function can return style props next to layout props. Spread the result into `style` as well: `layout` takes the layout props from it and `style` takes the style props. One result can go to several views.
+
+This composer stays on top of the keyboard, and the hint above its field fades out as the keyboard comes up.
+
+```tsx
+import { Text, TextInput, View, useKeyboardLayout, useSafeAreaInsets } from 'nitro-ui-renderer'
+
+export function Composer() {
+  const safeArea = useSafeAreaInsets()
+  const keyboard = useKeyboardLayout((keyboard) => ({
+    paddingBottom: Math.max(safeArea.bottom, keyboard.height),
+    opacity: 1 - Math.min(1, keyboard.height / 200),
+  }))
+
+  return (
+    <View layout={{ flex: 1, justifyContent: 'flex-end', padding: 16, ...keyboard }}>
+      <Text style={{ ...keyboard }}>Everyone in this room can read your message.</Text>
+      <TextInput placeholder="Message" />
+    </View>
+  )
+}
+```
+
+These style props can follow the keyboard:
+
+- `opacity`
+- `translateX`, `translateY` and `translateZ`
+- `scale`, `scaleX`, `scaleY` and `scaleZ`
+- `rotate`
+- `cornerRadius`
+- `borderColor`
+- `background`, as a solid color
+
+A gradient `background` and `boxShadow` cannot follow the keyboard, so the function cannot return them.
+
+Do not animate a property with `view.animate()` while it follows the keyboard. On iOS the one that starts later takes the property over, and translation, scale and rotation count as one property.
+
+## When the function runs
+
+No component renders while the keyboard moves. On iOS the function runs for every keyframe of a keyboard transition before the transition starts, and the view is animated through the frames and style values that result. On Android it runs on every frame. Either way it runs once per keyframe or frame for all the views that take its result.
+
+The function can use its argument and values from the last render. When the component renders again, the view is laid out and styled with the new function right away.
+
+The keyboard does not reach a render. To read it in a component for logic, keep using the deprecated [`useKeyboardInset`](/docs/keyboard/use-keyboard-inset) for now. Its [migration guide](/docs/keyboard/use-keyboard-inset#migration) shows how to move layout and style from it to `useKeyboardLayout`.
