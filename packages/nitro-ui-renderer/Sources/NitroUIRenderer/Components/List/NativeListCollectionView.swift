@@ -205,6 +205,12 @@ final class NativeListCollectionView: UICollectionView, UICollectionViewDelegate
     guard bindingCell !== cell else { return }
     let mainAxisChanged = isHorizontal ? size.width != previousSize.width : size.height != previousSize.height
     guard mainAxisChanged else { return }
+    if LayoutRequests.shared.isRunning {
+      // A native view resized the cell outside a React commit. The row has to get its new size in the commit that
+      // draws the cell's new content. UIKit sizes the cells in its next layout, after this pass.
+      flowLayout.invalidateLayout()
+      return
+    }
     guard hasScheduledLayoutInvalidation == false else { return }
     hasScheduledLayoutInvalidation = true
     // UIKit sizes cells after the React commit updates their bounds.
