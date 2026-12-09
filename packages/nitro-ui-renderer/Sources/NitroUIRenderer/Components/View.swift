@@ -32,12 +32,14 @@ public extension View {
     return parentReference
   }
 
-  /// Discards the measured size and lays the view's tree out again in the layout phase of the commit that draws the
-  /// next frame, so the new frames reach the screen with the content that caused them.
+  /// Discards the measured size and lays the view's tree out again before the next frame is drawn, so the new frames
+  /// reach the screen with the content that caused them.
   ///
   /// Call it on the main thread when the content's size changes outside a React update, such as when the user types.
-  /// A request made during that layout phase, such as from `layoutSubviews`, is laid out in the same commit. Only a
-  /// view that keeps answering its new frame with another request is put off to the next turn of the run loop.
+  /// The pass runs in the next turn of the run loop, or in the layout phase of the commit that draws the frame if
+  /// that comes first. A request made during that layout phase, such as from `layoutSubviews`, is laid out in the
+  /// same commit. Only a view that keeps answering its new frame with another request is put off to the next turn
+  /// of the run loop.
   /// In a prop setter ``LayoutNode/markDirty()`` is enough, because the renderer runs layout at the end of the update.
   func invalidateLayout() {
     layoutNode.markDirty()

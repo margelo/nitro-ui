@@ -187,7 +187,7 @@ val state = ViewState(control, measure)
 
 The layout engine keeps a measured size until the view marks its node dirty. Call `layoutNode.markDirty()` in Swift, or `nativeState.layoutNode.markDirty()` in Kotlin, in each prop setter that changes the content's size. The renderer runs layout at the end of the React update, which measures the view again.
 
-Some content changes size without a React update, such as text the user types. There, call `invalidateLayout()` on the view in Swift, or `nativeState.invalidateLayout()` in Kotlin. It marks the node dirty and lays out the view's tree again ahead of the next draw: in the layout phase of the Core Animation commit that draws the frame on iOS, and in the next frame's callbacks on Android. On Android a request made while those callbacks are running is laid out one frame later.
+Some content changes size without a React update, such as text the user types. There, call `invalidateLayout()` on the view in Swift, or `nativeState.invalidateLayout()` in Kotlin. It marks the node dirty and lays out the view's tree again ahead of the next draw: at the latest in the layout phase of the Core Animation commit that draws the frame on iOS, and in the next frame's callbacks on Android. On Android a request made while those callbacks are running is laid out one frame later.
 
 ## Change the API
 
