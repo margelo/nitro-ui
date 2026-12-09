@@ -32,6 +32,11 @@ on:
 
 permissions: {}
 
+# A newer push replaces the comparison of the same pull request. Manual runs never cancel each other.
+concurrency:
+  group: android-performance-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
   compare:
     permissions:
