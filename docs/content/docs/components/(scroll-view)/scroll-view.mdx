@@ -73,6 +73,32 @@ const insets = useSafeAreaInsets()
 </ScrollView>
 ```
 
+## Refresh by pulling down
+
+Pass `refreshControl` to enable the native pull-to-refresh gesture on the vertical axis. `onRefresh` runs once when the user pulls far enough and releases. Keep `refreshing` true until your work finishes. Setting it back to `false` hides the indicator. The control is controlled by `refreshing`, so a refresh you start in code shows the indicator too. Removing the prop removes the control.
+
+```tsx
+const [refreshing, setRefreshing] = useState(false)
+
+async function reload() {
+  setRefreshing(true)
+  try {
+    await fetchNotes()
+  } finally {
+    setRefreshing(false)
+  }
+}
+
+<ScrollView
+  layout={{ flex: 1 }}
+  refreshControl={{ onRefresh: reload, refreshing: refreshing }}
+>
+  <ScrollViewContent layout={{ padding: 20 }}>{children}</ScrollViewContent>
+</ScrollView>
+```
+
+`tintColor` colors the indicator and `progressViewOffset` moves it down, for example below a transparent header. [List](/docs/components/list) takes the same object.
+
 Use this layout for an article, form, or short collection where you want every child in the view tree. For a long feed, give `List` its own bounded viewport so its native host can recycle rows. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)
 
 ## Props
@@ -84,6 +110,7 @@ Use this layout for an article, form, or short collection where you want every c
 | `showsVerticalScrollIndicator` | `boolean` | Show the vertical scroll indicator. Defaults to `true`. |
 | `showsHorizontalScrollIndicator` | `boolean` | Show the horizontal scroll indicator. Defaults to `true`. |
 | `contentInsetAdjustmentBehavior` | `ContentInsetAdjustmentBehavior` | On iOS, use `automatic` (default), `scrollableAxes`, `never`, or `always` to control safe-area adjustment. |
+| `refreshControl` | `RefreshControl` | Enable pull-to-refresh on the vertical axis. Supply `onRefresh` and `refreshing`, with optional `tintColor` and `progressViewOffset`. |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |

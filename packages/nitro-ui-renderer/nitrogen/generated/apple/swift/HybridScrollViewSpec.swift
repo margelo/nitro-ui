@@ -20,6 +20,8 @@ public protocol HybridScrollViewSpec_protocol: HybridScrollViewSpec_base, Hybrid
 
   // Methods
   func setOnScroll(callback: (any Callback<(/* event */ ScrollEvent), Void>)?) throws -> Void
+  func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws -> Void
+  func clearRefreshControl() throws -> Void
 
   // Static Properties
 

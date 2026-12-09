@@ -13,9 +13,7 @@ import kotlin.math.abs
  * Scrolls its content on both axes, like `UIScrollView`. `ScrollView` only scrolls vertically, so the content goes
  * into a `HorizontalScrollView`, this view's only direct child. A drag scrolls along one axis at a time.
  */
-class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
-  override var observeTouch: ((MotionEvent) -> Unit)? = null
-
+class NitroScrollView(context: Context) : ScrollView(context) {
   /** Called with the content offset in pixels when either axis scrolls. */
   var onContentOffsetChange: ((x: Int, y: Int) -> Unit)? = null
 
@@ -42,13 +40,6 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   override fun removeView(view: View) {
     if (view.parent === horizontal) horizontal.removeView(view) else super.removeView(view)
-  }
-
-  override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-    if (!isEnabled) return false
-    observeTouch?.invoke(event)
-    val handled = super.dispatchTouchEvent(event)
-    return handled || observeTouch != null
   }
 
   override fun onInterceptTouchEvent(event: MotionEvent): Boolean {

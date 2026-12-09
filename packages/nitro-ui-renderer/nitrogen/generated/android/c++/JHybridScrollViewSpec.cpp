@@ -14,6 +14,7 @@
 #include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JScrollEvent.hpp>
+#include <NitroUIRenderer/private/JCallback_void.hpp>
 #include <memory>
 #include <NitroModules/JNIConverter+HybridObject.hpp>
 
@@ -34,6 +35,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &JHybridScrollViewSpec::getContentInsetAdjustmentBehavior, &JHybridScrollViewSpec::setContentInsetAdjustmentBehavior);
       clazz.registerHybridProperty("isNestedScrollingEnabled", &JHybridScrollViewSpec::getIsNestedScrollingEnabled, &JHybridScrollViewSpec::setIsNestedScrollingEnabled);
       clazz.registerHybridMethod("setOnScroll", &JHybridScrollViewSpec::setOnScroll);
+      clazz.registerHybridMethod("setRefreshControl", &JHybridScrollViewSpec::setRefreshControl);
+      clazz.registerHybridMethod("clearRefreshControl", &JHybridScrollViewSpec::clearRefreshControl);
       clazz.registerHybridConstructor(&JHybridScrollViewSpec::constructor);
     });
     return hybridClass;
@@ -114,6 +117,14 @@ namespace margelo::nitro::renderer {
   void JHybridScrollViewSpec::setOnScroll(const jni::local_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>>& callback) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::renderer::JCallback_void_ScrollEvent::JavaPart>>> /* callback */)>("setOnScroll");
     __method(_javaPart, CxxPart::getClass(), callback);
+  }
+  void JHybridScrollViewSpec::setRefreshControl(const jni::local_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>>& onRefresh, jboolean refreshing, jdouble offset, const jni::local_ref<JOptional<jni::JDouble>>& tint) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JCallback<margelo::nitro::renderer::JCallback_void::JavaPart>> /* onRefresh */, jboolean /* refreshing */, jdouble /* offset */, jni::alias_ref<JOptional<jni::JDouble>> /* tint */)>("setRefreshControl");
+    __method(_javaPart, CxxPart::getClass(), onRefresh, refreshing, offset, tint);
+  }
+  void JHybridScrollViewSpec::clearRefreshControl() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void()>("clearRefreshControl");
+    __method(_javaPart, CxxPart::getClass());
   }
 
 } // namespace margelo::nitro::renderer

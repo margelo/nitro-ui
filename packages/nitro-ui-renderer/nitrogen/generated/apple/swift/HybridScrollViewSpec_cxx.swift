@@ -180,6 +180,24 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     }
   }
 
+  public final func setRefreshControl(onRefresh: UnsafeRawPointer, refreshing: Bool, offset: Double, tint: Double?) -> bridge.Result_void {
+    do {
+      try __implementation.setRefreshControl(onRefresh: onRefresh.load(as: margelo.nitro.renderer.swift_bridge.Callback_void.self), refreshing: refreshing, offset: offset, tint: tint)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public final func clearRefreshControl() -> bridge.Result_void {
+    do {
+      try __implementation.clearRefreshControl()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   // Constructor
 
   public class func constructor() -> bridge.Result_void_ {

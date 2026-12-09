@@ -6,6 +6,7 @@ import { ScrollView as ScrollViewHybrid } from "../hybrids";
 import type { ContentInsetAdjustmentBehavior } from "../specs/ScrollView.nitro";
 import { viewPropsSetters } from "../ViewPropSetters";
 import { registerView } from "../ViewRegistry";
+import { applyRefreshControl, type RefreshControl } from "./RefreshControl";
 import type { SharedViewProps } from "./View";
 
 export type { ContentInsetAdjustmentBehavior };
@@ -27,6 +28,11 @@ export interface ScrollViewProps extends SharedViewProps, RefAttributes<ScrollVi
    * Android only. iOS ignores it. Defaults to false.
    */
   isNestedScrollingEnabled?: boolean;
+  /**
+   * Enables native pull-to-refresh on the vertical axis. Supply `onRefresh` and `refreshing`.
+   * Removing the prop removes the control.
+   */
+  refreshControl?: RefreshControl;
 }
 
 const ScrollViewHostComponent = registerView(
@@ -45,6 +51,9 @@ const ScrollViewHostComponent = registerView(
     },
     isNestedScrollingEnabled(view, propValue) {
       view.isNestedScrollingEnabled = propValue;
+    },
+    refreshControl(view, propValue, previous) {
+      applyRefreshControl(view, propValue, previous, "ScrollView");
     },
   },
 );

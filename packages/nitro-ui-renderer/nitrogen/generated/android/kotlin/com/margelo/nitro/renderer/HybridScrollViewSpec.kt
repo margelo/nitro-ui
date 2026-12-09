@@ -57,6 +57,14 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   @Keep
   abstract fun setOnScroll(callback: Callback<(event: ScrollEvent) -> Unit>?): Unit
 
+  @DoNotStrip
+  @Keep
+  abstract fun setRefreshControl(onRefresh: Callback<() -> Unit>, refreshing: Boolean, offset: Double, tint: Double?): Unit
+
+  @DoNotStrip
+  @Keep
+  abstract fun clearRefreshControl(): Unit
+
   // Default implementation of `HybridObject.toString()`
   override fun toString(): String {
     return "[HybridObject ScrollView]"

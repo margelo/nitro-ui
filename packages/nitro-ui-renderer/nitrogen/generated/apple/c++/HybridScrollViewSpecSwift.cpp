@@ -59,6 +59,22 @@ namespace margelo::nitro::renderer {
     }
   }
 
+  void HybridScrollViewSpecSwift::setRefreshControl(const Callback<void()>& onRefresh, bool refreshing, double offset, const swift::Optional<double>& tint) {
+    auto __result = ([&](const void* onRefresh) {
+      return _swiftPart.setRefreshControl(onRefresh, refreshing, offset, tint);
+    })(std::addressof(onRefresh));
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  void HybridScrollViewSpecSwift::clearRefreshControl() {
+    auto __result = _swiftPart.clearRefreshControl();
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   // Constructor
 
   ::NitroUIRenderer::HybridScrollViewSpec_cxx HybridScrollViewSpecSwift::constructor() {
@@ -76,6 +92,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("contentInsetAdjustmentBehavior", &HybridScrollViewSpecSwift::getContentInsetAdjustmentBehavior, &HybridScrollViewSpecSwift::setContentInsetAdjustmentBehavior);
       clazz.registerHybridProperty("isNestedScrollingEnabled", &HybridScrollViewSpecSwift::getIsNestedScrollingEnabled, &HybridScrollViewSpecSwift::setIsNestedScrollingEnabled);
       clazz.registerHybridMethod("setOnScroll", &HybridScrollViewSpecSwift::setOnScroll);
+      clazz.registerHybridMethod("setRefreshControl", &HybridScrollViewSpecSwift::setRefreshControl);
+      clazz.registerHybridMethod("clearRefreshControl", &HybridScrollViewSpecSwift::clearRefreshControl);
       clazz.registerHybridConstructor(&HybridScrollViewSpecSwift::constructor);
     });
     return hybridClass;

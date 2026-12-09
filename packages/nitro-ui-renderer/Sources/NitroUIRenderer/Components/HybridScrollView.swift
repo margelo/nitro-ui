@@ -49,4 +49,47 @@ final class HybridScrollView: HybridScrollViewSpec {
 
   // Only Android uses this.
   var isNestedScrollingEnabled: Bool?
+
+  private var onRefresh: (any Callback<(), Void>)?
+
+  func setRefreshControl(onRefresh: any Callback<(), Void>, refreshing: Bool, offset: Double, tint: Double?) throws {
+    guard offset.isFinite else { throw RuntimeError("ScrollView refresh indicator offset must be finite.") }
+    self.onRefresh = onRefresh
+    let control: UIRefreshControl
+    if let current = view.refreshControl {
+      control = current
+    } else {
+      control = UIRefreshControl()
+      let pull = UIAction { [weak self] _ in
+        do {
+          try self?.onRefresh?.callSync(())
+        } catch {
+          UIErrorHandler.report(error)
+        }
+      }
+      control.addAction(pull, for: .valueChanged)
+      view.alwaysBounceVertical = true
+      view.refreshControl = control
+    }
+    control.bounds.origin.y = -offset
+    if let tint {
+      guard let rgba = UInt32(exactly: tint) else { throw RuntimeError("Invalid refresh indicator color.") }
+      control.tintColor = UIColor(rgba: rgba)
+    } else {
+      control.tintColor = nil
+    }
+    if refreshing && control.isRefreshing == false {
+      control.beginRefreshing()
+    } else if refreshing == false && control.isRefreshing {
+      control.endRefreshing()
+    }
+  }
+
+  func clearRefreshControl() throws {
+    onRefresh = nil
+    guard let control = view.refreshControl else { return }
+    control.endRefreshing()
+    view.refreshControl = nil
+    view.alwaysBounceVertical = false
+  }
 }

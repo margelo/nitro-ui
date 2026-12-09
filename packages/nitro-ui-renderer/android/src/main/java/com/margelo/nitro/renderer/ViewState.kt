@@ -387,7 +387,7 @@ class ViewState(
     val clipToOutline = clipsToBounds && cornerRadius > 0 && !paintsOutside
     if (view.clipToOutline != clipToOutline) view.clipToOutline = clipToOutline
     // Both containers clip at their own edge in dispatchDraw.
-    if (view is ViewGroup && view !is NitroViewGroup && view !is NitroScrollView) {
+    if (view is ViewGroup && view !is NitroViewGroup && view !is NitroScrollView && view !is NitroScrollShell) {
       view.clipChildren = clipsToBounds
     }
   }

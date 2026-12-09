@@ -43,4 +43,8 @@ export declare class ScrollView extends View {
    * @default false
    */
   isNestedScrollingEnabled?: boolean
+
+  /** Configures the vertical pull gesture and its native indicator. */
+  setRefreshControl(onRefresh: () => void, refreshing: boolean, offset: number, tint: number | undefined): void
+  clearRefreshControl(): void
 }
