@@ -55,6 +55,18 @@ final class HybridTextInput<InputView: UIView & NativeTextInput>: HybridTextInpu
     }
   }
 
+  var keyboardType: KeyboardType = .default {
+    didSet {
+      guard keyboardType != oldValue else { return }
+      view.keyboardType = switch keyboardType {
+      case .default: .default
+      case .numberpad: .numberPad
+      case .decimalpad: .decimalPad
+      }
+      if view.isFirstResponder { view.reloadInputViews() }
+    }
+  }
+
   var isFocused: Bool {
     return view.isFirstResponder
   }

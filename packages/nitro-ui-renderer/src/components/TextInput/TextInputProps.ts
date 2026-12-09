@@ -1,5 +1,5 @@
 import type { RefAttributes } from 'react'
-import type { TextInput } from '../../specs/TextInput/TextInput.nitro'
+import type { KeyboardType, TextInput } from '../../specs/TextInput/TextInput.nitro'
 import type { TextInputChange } from '../../specs/TextInput/TextInputChange'
 import type { TextInputEdit } from '../../specs/TextInput/TextInputEdit'
 import type { SharedViewProps } from '../View'
@@ -10,6 +10,8 @@ export type TextInputProps = Omit<SharedViewProps, 'children'> & RefAttributes<T
   multiline?: boolean
   /** The text displayed while empty. */
   placeholder?: string
+  /** The keyboard shown while editing. @default KeyboardType.Default */
+  keyboardType?: KeyboardType
   /** Reports native text or marked-text changes, including provisional keyboard input. */
   onTextChanged?: (change: TextInputChange) => void
   /** Reports native selection or marked-text changes, including changes without a text edit. */

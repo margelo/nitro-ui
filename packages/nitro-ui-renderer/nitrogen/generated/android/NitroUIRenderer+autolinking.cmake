@@ -78,6 +78,7 @@ target_sources(NitroUIRenderer PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageResource.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JImageSource.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JKeyboardDismissOptions.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JKeyboardType.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JLinearGradientOptions.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListItemDescriptor.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JListenerSubscription.cpp"

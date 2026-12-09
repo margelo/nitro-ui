@@ -13,7 +13,7 @@ import type { TextInputProps } from './TextInputProps'
  * @see {@linkcode TextInputProps}
  */
 export function TextInput(props: TextInputProps) {
-  const { defaultValue, multiline = false, placeholder, onBeforeTextChange, onTextChanged, onSelectionChanged, ref, layout, ...viewProps } = props
+  const { defaultValue, multiline = false, placeholder, keyboardType, onBeforeTextChange, onTextChanged, onSelectionChanged, ref, layout, ...viewProps } = props
   const requestLayout = useContext(RootLayoutContext)
   if (requestLayout === undefined) {
     throw new Error('TextInput must be used inside a NitroUI root created by renderRoot().')
@@ -86,6 +86,7 @@ export function TextInput(props: TextInputProps) {
       multiline={multiline}
       initialText={initialText.current}
       placeholder={placeholder}
+      keyboardType={keyboardType}
       layout={{ height: multiline ? 120 : 44, overflow: 'hidden', ...layout }}
     />
   )

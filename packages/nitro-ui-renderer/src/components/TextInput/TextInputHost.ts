@@ -2,6 +2,7 @@ import { Application } from '../../hybrids'
 import { registerView } from '../../ViewRegistry'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import type { SharedViewProps } from '../View'
+import { KeyboardType } from '../../specs/TextInput/TextInput.nitro'
 
 /** Construction and view props for the internal TextInput host. */
 export type TextInputHostProps = Omit<SharedViewProps, 'children'> & {
@@ -11,6 +12,8 @@ export type TextInputHostProps = Omit<SharedViewProps, 'children'> & {
   initialText: string
   /** The text displayed while empty. */
   placeholder?: string
+  /** The keyboard shown while editing. */
+  keyboardType?: KeyboardType
 }
 
 /** Internal host for the React TextInput component. */
@@ -22,5 +25,8 @@ export const TextInputHost = registerView('TextInput', (props) => {
   ...viewPropsSetters,
   placeholder(input, value) {
     input.placeholder = value
+  },
+  keyboardType(input, value) {
+    input.keyboardType = value ?? KeyboardType.Default
   },
 })
