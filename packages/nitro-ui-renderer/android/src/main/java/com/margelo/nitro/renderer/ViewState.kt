@@ -14,6 +14,8 @@ import androidx.annotation.Keep
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.ErrorSource
+import com.margelo.nitro.core.GlobalErrorHandler
 import kotlin.math.roundToInt
 
 class ViewState(
@@ -64,7 +66,12 @@ class ViewState(
     val choreographer = Choreographer.getInstance()
     choreographer.postFrameCallback {
       hasPostedLayoutPass = false
-      layoutNode.layoutIfNeeded()
+      try {
+        layoutNode.layoutIfNeeded()
+      } catch (error: Throwable) {
+        // A measure function or a view can throw. No JavaScript call is on the stack here to take the error.
+        GlobalErrorHandler.reportError(ErrorSource.UI_CALLBACK, error)
+      }
     }
   }
 
