@@ -33,6 +33,8 @@ class ViewState(
     private set
   internal val clipsContent: Boolean get() = clipsToBounds
   private val background = GradientDrawable()
+  // Drawn over the content, as a CALayer border is on iOS.
+  private val border = BorderDrawable(view)
   private var gradientBackground: GradientBackground? = null
   private val textInsets = if (view is TextView) FloatArray(4) else null
   var layoutFrame = Frame(0.0, 0.0, 0.0, 0.0)
@@ -43,11 +45,20 @@ class ViewState(
     this.owner = owner
     view.tag = this
     showBackground(background)
+    showBorder()
   }
 
-  // A TextureView throws on any background drawable, so it shows no background color, gradient or border.
+  // A TextureView throws on any background drawable, so it shows no background color or gradient.
   private fun showBackground(drawable: Drawable) {
     if (view !is TextureView) view.background = drawable
+  }
+
+  // Keeps a foreground the view already has, such as a ripple, under the border.
+  // A TextureView throws on any foreground drawable too, so it shows no border.
+  private fun showBorder() {
+    if (view is TextureView) return
+    val current = view.foreground
+    view.foreground = if (current == null) border else LayerDrawable(arrayOf(current, border))
   }
 
   override fun onActivityAttached(activity: androidx.fragment.app.FragmentActivity) {
@@ -108,7 +119,6 @@ class ViewState(
     updateSolidColor(argb)
     if (gradientBackground != null) {
       gradientBackground = null
-      updateBorder()
       showBackground(background)
     }
   }
@@ -121,13 +131,10 @@ class ViewState(
     }
     val next = GradientBackground()
     next.update(gradient)
-    val layers = arrayOf(next, next.border)
-    val drawable = LayerDrawable(layers)
     gradientBackground = next
     backgroundColorValue = null
-    updateBorder()
     updateCorners()
-    showBackground(drawable)
+    showBackground(next)
   }
 
   override var opacity: Double
@@ -200,6 +207,7 @@ class ViewState(
       background.cornerRadii = radii
     }
     gradientBackground?.setCorners(radii)
+    border.setCorners(radii)
     view.invalidateOutline()
   }
 
@@ -424,8 +432,7 @@ class ViewState(
   internal fun applyAnimatedBorder(color: Int, width: Double) {
     val pixels = (width * density).roundToInt()
     borderPixels = pixels.coerceAtLeast(0)
-    val border = gradientBackground?.border ?: background
-    border.setStroke(pixels, color)
+    border.setBorder(borderPixels, color)
   }
 
   internal fun applyAnimatedRadius(radius: Double) {
