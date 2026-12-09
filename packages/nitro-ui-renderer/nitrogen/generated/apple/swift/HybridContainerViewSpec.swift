@@ -17,7 +17,7 @@ public protocol HybridContainerViewSpec_protocol: HybridContainerViewSpec_base, 
 
   // Methods
   func setBackgroundGradient(gradient: LinearGradientOptions) throws -> Void
-  func setBoxShadows(shadows: [BoxShadowOptions]) throws -> Void
+  func setBoxShadows(shadows: [BoxShadowOptions], renderEffectOnAndroid: Bool?) throws -> Void
 
   // Static Properties
 

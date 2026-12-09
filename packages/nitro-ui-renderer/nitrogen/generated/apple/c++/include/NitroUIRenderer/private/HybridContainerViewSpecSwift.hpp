@@ -58,7 +58,7 @@ namespace margelo::nitro::renderer {
     // Properties
     // Methods
     void setBackgroundGradient(const ::NitroUIRenderer::LinearGradientOptions& gradient);
-    void setBoxShadows(const swift::Array<::NitroUIRenderer::BoxShadowOptions>& shadows);
+    void setBoxShadows(const swift::Array<::NitroUIRenderer::BoxShadowOptions>& shadows, const swift::Optional<bool>& renderEffectOnAndroid);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

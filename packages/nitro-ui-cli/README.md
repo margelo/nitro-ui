@@ -1,6 +1,6 @@
 # NitroUI CLI
 
-Prepare, build, and run NitroUI apps. Application components and `registerApp` come from `nitro-ui-renderer`. Install Bun on an Apple Silicon Mac or an x86-64 Linux or Windows host. Linux and Windows support Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
+Prepare, build, and run NitroUI apps. Application components and `registerApp` come from `nitro-ui-renderer`. Install Bun on a Mac or an x86-64 Linux or Windows host. iOS builds need an Apple Silicon Mac; Intel Macs, Linux and Windows support Android builds. iOS builds use Xcode 27 and target iOS 16 or newer. Android builds use JDK 17, SDK 36, NDK 29.0.14206865 and CMake 3.22.1 and Python 3, and target Android API 26 or newer. Set `ANDROID_HOME` and add the SDK platform-tools to `PATH` for CLI device builds.
 
 ```sh
 bunx create-nitro-ui@latest MyApp
@@ -16,6 +16,8 @@ bun run android --device <adb-serial>
 ```
 
 Use `xcrun simctl list devices booted` to find a running simulator. You can also open `ios/NitroUI.xcodeproj` in Xcode, select a simulator, and run the app after installing dependencies. For Android, use `adb devices` to find a connected device or running emulator, or open `android/` in Android Studio.
+
+The package includes the [guides](https://nitro-ui.com/docs) as Markdown in `docs/`. `package-docs.md` indexes them with the SDK package READMEs.
 
 ## App files
 
@@ -119,6 +121,20 @@ Xcode compiles native sources, and SwiftPM resolves SimdUTF. iOS app builds need
 Debug builds load JavaScript from the dev server started by `bun run start`, with Fast Refresh. Import navigation from `nitro-ui-navigation`; the CLI exports build tools only.
 
 Android variants default to `debug` and `release`. Set `android.project`, `android.module`, `android.debugVariant` or `android.releaseVariant` in `app.json` when customizing the native project, or pass `--variant <name>` for a build. The CLI reads APK paths and application IDs from Gradle build artifacts, including native application ID suffixes and product flavors. Release signing is configured in the app-owned Gradle project.
+
+### Bundler plugins
+
+List extra [Rolldown plugins](https://rolldown.rs/apis/plugin-api) under `bundler.plugins` in `app.json`. Each entry names a module, resolved from the app folder, with optional JSON options:
+
+```json
+{
+  "bundler": {
+    "plugins": ["./bundler/svg.ts", ["some-library/nitro-ui", { "verbose": true }]]
+  }
+}
+```
+
+[Bundler plugins](https://nitro-ui.com/docs/bundler-plugins) explains how to write a plugin and how a library ships a NitroUI build.
 
 ## Tests
 

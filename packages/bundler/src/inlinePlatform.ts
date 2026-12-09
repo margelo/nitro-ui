@@ -11,7 +11,14 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
     transform: {
       filter: { code: 'nitro-ui-core', moduleType: ['js', 'jsx', 'ts', 'tsx'] },
       handler(code, _id, meta) {
-        const program = this.parse(code, { lang: meta.moduleType as 'js' | 'jsx' | 'ts' | 'tsx' })
+        let program: ESTree.Program
+        try {
+          program = this.parse(code, { lang: meta.moduleType as 'js' | 'jsx' | 'ts' | 'tsx' })
+        } catch {
+          // Rolldown parses the module next and reports the syntax error with its location, so the dev error sheet can
+          // show the source. This parse's error has no location.
+          return null
+        }
         const names = new Set<string>()
         for (const statement of program.body) {
           if (statement.type !== 'ImportDeclaration' || statement.source.value !== 'nitro-ui-core') continue

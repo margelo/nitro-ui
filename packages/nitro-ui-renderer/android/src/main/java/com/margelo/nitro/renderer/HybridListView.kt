@@ -22,6 +22,12 @@ class HybridListView private constructor(
   private val recyclerView = RecyclerView(shell.context)
   private val layoutManager = LinearLayoutManager(shell.context)
   private val horizontal: Boolean get() = layoutManager.orientation == RecyclerView.HORIZONTAL
+  private var onScroll: Callback<(ScrollEvent) -> Unit>? = null
+  private var offsetX = 0L
+  private var offsetY = 0L
+  // The first and last laid out rows at the last offset update, and where they were then.
+  private val trackedFirst = TrackedRow()
+  private val trackedLast = TrackedRow()
   private var refreshLayout: SwipeRefreshLayout? = null
   private var refreshOffset: Int? = null
   private val adapter = CellAdapter()
@@ -58,6 +64,10 @@ class HybridListView private constructor(
         anchorId = null
         anchorPosition = RecyclerView.NO_POSITION
       }
+
+      override fun onScrolled(view: RecyclerView, dx: Int, dy: Int) {
+        updateScrollOffset(dx, dy)
+      }
     })
     recyclerView.clipToPadding = false
     recyclerView.isVerticalScrollBarEnabled = true
@@ -79,6 +89,87 @@ class HybridListView private constructor(
   override var showsHorizontalScrollIndicator: Boolean
     get() = recyclerView.isHorizontalScrollBarEnabled
     set(value) { recyclerView.isHorizontalScrollBarEnabled = value }
+
+  override fun setOnScroll(callback: Callback<(ScrollEvent) -> Unit>?) {
+    onScroll = callback
+  }
+
+  /** How far the row's leading edge sits before the padded leading edge of the viewport, in pixels. */
+  private fun startDistance(cell: View): Long {
+    if (horizontal == false) return recyclerView.paddingTop.toLong() - cell.top
+    if (recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+      return recyclerView.width.toLong() - recyclerView.paddingRight - cell.right
+    }
+    return recyclerView.paddingLeft.toLong() - cell.left
+  }
+
+  private fun track(row: TrackedRow, cell: View) {
+    val holder = recyclerView.getChildViewHolder(cell)
+    row.holder = holder
+    row.itemId = holder.itemId
+    row.start = startDistance(cell)
+  }
+
+  /** How far the row moved since the last update, or null if it is no longer laid out. */
+  private fun movement(row: TrackedRow): Long? {
+    val holder = row.holder ?: return null
+    if (holder.itemView.parent !== recyclerView) return null
+    if (holder.itemId != row.itemId) return null
+    if (holder.bindingAdapterPosition == RecyclerView.NO_POSITION) return null
+    return startDistance(holder.itemView) - row.start
+  }
+
+  /** The length of the rows before `first`, if they are as long as the laid out rows are on average. */
+  private fun estimatedLead(first: View, last: View, position: Int): Long {
+    val span = if (horizontal) {
+      maxOf(first.right, last.right) - minOf(first.left, last.left)
+    } else {
+      last.bottom - first.top
+    }
+    return position.toLong() * span / layoutManager.childCount
+  }
+
+  private fun updateScrollOffset(dx: Int, dy: Int) {
+    // RecyclerView does not know how far its content has scrolled. Item zero gives the exact
+    // distance whenever it is laid out. Past it, keep the consumed pixels, even while
+    // unsubscribed. Layout can also move the rows without a scroll, for example to fill a gap
+    // at the end, so follow a row that stayed laid out. A jump to rows that were not laid out,
+    // such as a far anchor, leaves nothing to follow. Estimate the distance from the laid out
+    // rows' average size then, as RecyclerView's scrollbar metrics do.
+    val first = layoutManager.getChildAt(0)
+    val last = layoutManager.getChildAt(layoutManager.childCount - 1)
+    var offset = 0L
+    if (first == null || last == null) {
+      trackedFirst.holder = null
+      trackedLast.holder = null
+    } else {
+      val start = startDistance(first)
+      val position = layoutManager.getPosition(first)
+      val previous = if (horizontal) offsetX else offsetY
+      val delta = if (horizontal) dx else dy
+      val moved = movement(trackedFirst) ?: movement(trackedLast)
+      val tracked = if (moved != null) previous + moved else if (delta != 0) previous + delta else null
+      val reversed = horizontal && recyclerView.layoutDirection == View.LAYOUT_DIRECTION_RTL
+      val direction = if (reversed) -1L else 1L
+      offset = when {
+        position == 0 -> start
+        // The rows before `first` lie between it and the start, so a tracked distance short
+        // of `start` has drifted, for example after an earlier estimate.
+        tracked == null || (tracked - start) * direction < 0 -> {
+          start + direction * estimatedLead(first, last, position)
+        }
+        else -> tracked
+      }
+      track(trackedFirst, first)
+      track(trackedLast, last)
+    }
+    val x = if (horizontal) offset else 0L
+    val y = if (horizontal) 0L else offset
+    if (x == offsetX && y == offsetY) return
+    offsetX = x
+    offsetY = y
+    onScroll?.reportScroll(x, y, nativeState.density)
+  }
 
   override fun setHorizontal(horizontal: Boolean) {
     val orientation = if (horizontal) RecyclerView.HORIZONTAL else RecyclerView.VERTICAL
@@ -259,6 +350,8 @@ class HybridListView private constructor(
       val content = refreshLayout ?: recyclerView
       content.measure(widthSpec, heightSpec)
       content.layout(0, 0, width, height)
+      // Take in what the layout moved before aligning the anchor, which scrolls from there.
+      updateScrollOffset(0, 0)
       if (hasAnchor) positionMeasuredAnchor()
       if (snapshot != null) {
         val animator = recyclerView.itemAnimator
@@ -334,6 +427,9 @@ class HybridListView private constructor(
   override fun close() {
     if (isClosed) return
     isClosed = true
+    onScroll = null
+    trackedFirst.holder = null
+    trackedLast.holder = null
     shell.onLayoutRequested = null
     clearRefreshControl()
     clearDataSource()
@@ -377,13 +473,19 @@ class HybridListView private constructor(
       val availableHeight = if (horizontal) appliedCrossAxisSize else null
       val width = descriptor.width ?: availableWidth
       val height = descriptor.height ?: availableHeight
-      val layoutWidth = width?.toFloat() ?: Float.NaN
-      val layoutHeight = height?.toFloat() ?: Float.NaN
-      content.layoutNode.setLayoutConstraints(layoutWidth, layoutHeight)
+      if (holder.constrainedWidth != width || holder.constrainedHeight != height) {
+        holder.constrainedWidth = width
+        holder.constrainedHeight = height
+        val layoutWidth = width?.toFloat() ?: Float.NaN
+        val layoutHeight = height?.toFloat() ?: Float.NaN
+        content.layoutNode.setLayoutConstraints(layoutWidth, layoutHeight)
+      }
       val frameWidth = width ?: content.layoutFrame.width
       val frameHeight = height ?: content.layoutFrame.height
       val frame = Frame(0.0, 0.0, frameWidth, frameHeight)
-      content.setFrame(frame)
+      if (content.layoutFrame != frame || content.view.isLayoutRequested) {
+        content.setFrame(frame)
+      }
       renderer.callSync(cellId, holder.container, descriptor.id, index)
     }
   }
@@ -393,6 +495,12 @@ class HybridListView private constructor(
     val stableId: Long,
     val viewType: Int,
   )
+
+  private class TrackedRow {
+    var holder: RecyclerView.ViewHolder? = null
+    var itemId = RecyclerView.NO_ID
+    var start = 0L
+  }
 
   private data class PendingSnapshot(
     val items: Array<ListItemDescriptor>,
@@ -405,7 +513,10 @@ class HybridListView private constructor(
     view: CellView,
     val container: HybridView,
     val cellId: Int,
-  ) : RecyclerView.ViewHolder(view)
+  ) : RecyclerView.ViewHolder(view) {
+    var constrainedWidth: Double? = null
+    var constrainedHeight: Double? = null
+  }
 
   private class CellView(context: Context, private val content: ViewState) : ViewGroup(context) {
     init {

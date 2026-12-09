@@ -7,7 +7,7 @@ import { CopyCommand } from './copy-command'
 import { Dither, type DitherArt } from './dither'
 import { createCommand, Hero } from './hero'
 import { cheetahLinesCopyTop, cheetahLinesLow, cheetahLinesPlacement, cheetahLinesSlowVideo } from './hero-art'
-import { OneFrame } from './how-it-works'
+import { Timeline } from './how-it-works'
 import { ArrowIcon, ReasonIcon } from './icons'
 import styles from './site.module.css'
 
@@ -25,11 +25,64 @@ export function LandingPage() {
         copyTop={cheetahLinesCopyTop}
         video={cheetahLinesSlowVideo}
       />
-      <OneFrame marker="legend" id="how-it-works" />
-      <Why />
+      <MainThread />
       <CodeSample />
+      <Why />
       <Closing />
     </>
+  )
+}
+
+/** Why rendering on the main thread matters: one frame's timeline, then what it gets you in three APIs. */
+function MainThread() {
+  const payoffs = [
+    {
+      icon: 'list',
+      api: 'List',
+      title: 'No blank cells on a fast fling',
+      detail:
+        'Each row renders before it enters the screen, so users never see an empty placeholder, however fast they scroll.',
+    },
+    {
+      icon: 'input',
+      api: 'TextInput',
+      title: 'Input masks without the flicker',
+      detail:
+        'Masks and formatting run on each keystroke before it reaches the screen, so the field never flashes unformatted text.',
+    },
+    {
+      icon: 'gesture',
+      api: 'Gestures',
+      title: 'Gestures that follow your state',
+      detail:
+        'A gesture and your components always see the same state, so a swipe never acts on something that already changed.',
+    },
+  ] satisfies { icon: Parameters<typeof ReasonIcon>[0]['name']; api: string; title: string; detail: string }[]
+  return (
+    <section className={styles.band} id="how-it-works">
+      <div className={`${styles.col} ${styles.sectionTop} ${styles.trailing}`}>
+        <div className={styles.featureHead}>
+          <h2>React runs where the views live</h2>
+          <p>
+            Your React components run on the main thread, alongside the native views. Scrolling, typing and dragging
+            update the screen synchronously, in the same frame, just like in a native app.
+          </p>
+        </div>
+        <div className={`${styles.ruled} ${styles.three} ${styles.closed}`}>
+          {payoffs.map((payoff) => (
+            <div key={payoff.api} className={styles.lesson}>
+              <span className={styles.cellHead}>
+                <ReasonIcon name={payoff.icon} />
+                <span className={styles.label}>{payoff.api}</span>
+              </span>
+              <h3>{payoff.title}</h3>
+              <p>{payoff.detail}</p>
+            </div>
+          ))}
+        </div>
+        <Timeline marker="legend" />
+      </div>
+    </section>
   )
 }
 
@@ -103,6 +156,10 @@ export function Closing({ art = closingArt, fade = true }: { art?: DitherArt; fa
         </div>
         <div className={styles.closingCopy}>
           <h2>Start building</h2>
+          <p className={styles.migrate}>
+            Coming from React Native or Expo?{' '}
+            <Link href="/docs/migrate-from-react-native">Read the migration guide</Link>
+          </p>
           <div className={styles.actions}>
             <CopyCommand command={createCommand} />
             <Link className={`${styles.btn} ${styles.outline} ${styles.borderless} ${hover.outlined}`} href="/docs">

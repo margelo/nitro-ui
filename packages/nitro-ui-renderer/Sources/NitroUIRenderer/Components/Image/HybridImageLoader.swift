@@ -16,7 +16,12 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   private let allowCaching: Bool
   let decodeOnLoad: Bool
   private var sourceTask: Task<ImageLoaderSource, Error>?
-  private var cached: (target: ImageDecodeTarget?, traits: UITraitCollection, result: any Promise<any HybridImageSpec>)?
+  private var cached: (
+    target: ImageDecodeTarget?,
+    traits: UITraitCollection,
+    result: any Promise<any HybridImageSpec>,
+    image: (any HybridImageSpec)?
+  )?
   private var cacheToken = ImageRequestToken()
   private let requests = NSMapTable<UIImageView, ImageRequestToken>.weakToStrongObjects()
 
@@ -82,30 +87,11 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     let result: any Promise<any HybridImageSpec> = .async { @MainActor [weak self] in
       do {
         let source = try await input.value
-        switch source {
-        case .image(let image):
-          // Keep the selected representation of a caller-supplied image.
-          if self?.cacheToken === token { self?.sourceTask = nil }
-          if prepare { return try await Self.decode(image, for: traits) }
-          return image
-        case .encoded(let data):
-          let decoded = try await ImageDecodeTarget.decode(data, target: target, prepare: prepare)
-          let image = try HybridImage(uiImage: decoded.image)
-          if prepare && !decoded.isThumbnail { return try await Self.decode(image, for: traits) }
-          return image
-        case .resource(let name):
-          let variant = try await Self.resource(named: name, traits: traits)
-          if let target, let size = target.thumbnailSize(for: variant) {
-            guard let thumbnail = await variant.byPreparingThumbnail(ofSize: size) else {
-              throw RuntimeError("Could not decode the image resource at the requested size.")
-            }
-            let image = thumbnail.withRenderingMode(variant.renderingMode)
-            return try HybridImage(uiImage: image)
-          }
-          let image = try HybridImage(uiImage: variant)
-          if prepare { return try await Self.decode(image, for: traits) }
-          return image
-        }
+        // Keep the selected representation of a caller-supplied image.
+        if case .image = source, self?.cacheToken === token { self?.sourceTask = nil }
+        let image = try await Self.decode(source, target: target, traits: traits, prepare: prepare)
+        if self?.cacheToken === token { self?.cached?.image = image }
+        return image
       } catch {
         if self?.cacheToken === token {
           self?.sourceTask = nil
@@ -114,8 +100,36 @@ final class HybridImageLoader: HybridImageLoaderSpec {
         throw error
       }
     }
-    if allowCaching { cached = (target, traits, result) }
+    if allowCaching { cached = (target, traits, result, nil) }
     return result
+  }
+
+  @MainActor
+  private static func decode(
+    _ source: ImageLoaderSource, target: ImageDecodeTarget?, traits: UITraitCollection, prepare: Bool
+  ) async throws -> any HybridImageSpec {
+    switch source {
+    case .image(let image):
+      if prepare { return try await decode(image, for: traits) }
+      return image
+    case .encoded(let data):
+      let decoded = try await ImageDecodeTarget.decode(data, target: target, prepare: prepare)
+      let image = try HybridImage(uiImage: decoded.image)
+      if prepare && !decoded.isThumbnail { return try await decode(image, for: traits) }
+      return image
+    case .resource(let name):
+      let variant = try await resource(named: name, traits: traits)
+      if let target, let size = target.thumbnailSize(for: variant) {
+        guard let thumbnail = await variant.byPreparingThumbnail(ofSize: size) else {
+          throw RuntimeError("Could not decode the image resource at the requested size.")
+        }
+        let image = thumbnail.withRenderingMode(variant.renderingMode)
+        return try HybridImage(uiImage: image)
+      }
+      let image = try HybridImage(uiImage: variant)
+      if prepare { return try await decode(image, for: traits) }
+      return image
+    }
   }
 
   @concurrent
@@ -146,19 +160,32 @@ final class HybridImageLoader: HybridImageLoaderSpec {
   }
 
   func requestImage(forView view: any HybridImageViewSpec) throws {
-    let imageView = view.view
-    let request = ImageRequestToken()
-    requests.setObject(request, forKey: imageView)
+    requestImage(forView: view, clearOnMiss: false)
+  }
 
+  func requestImage(forView view: any HybridImageViewSpec, clearOnMiss: Bool) {
+    let imageView = view.view
     var target: ImageDecodeTarget?
     if view.decodeSize != .original && view.resizeMode != .center {
-      guard imageView.bounds.width > 0, imageView.bounds.height > 0 else { return }
+      guard imageView.bounds.width > 0, imageView.bounds.height > 0 else {
+        cancelRequest(forView: view)
+        if clearOnMiss { imageView.image = nil }
+        return
+      }
       let scale = imageView.traitCollection.displayScale
       let width = ceil(imageView.bounds.width * scale)
       let height = ceil(imageView.bounds.height * scale)
       target = ImageDecodeTarget(width: width, height: height, contain: view.resizeMode == .contain)
     }
     let traits = imageView.traitCollection
+    if let cached, cached.target == target, cached.traits == traits, let image = cached.image {
+      cancelRequest(forView: view)
+      imageView.image = image.uiImage
+      return
+    }
+    if clearOnMiss { imageView.image = nil }
+    let request = ImageRequestToken()
+    requests.setObject(request, forKey: imageView)
     Task { @MainActor [weak self, weak imageView] in
       let isCurrent = { imageView.map { self?.requests.object(forKey: $0) === request } == true }
       do {
@@ -173,10 +200,13 @@ final class HybridImageLoader: HybridImageLoaderSpec {
     }
   }
 
+  func cancelRequest(forView view: any HybridImageViewSpec) {
+    requests.removeObject(forKey: view.view)
+  }
+
   func dropImage(forView view: any HybridImageViewSpec) throws {
-    let imageView = view.view
-    requests.removeObject(forKey: imageView)
-    imageView.image = nil
+    cancelRequest(forView: view)
+    view.view.image = nil
   }
 }
 

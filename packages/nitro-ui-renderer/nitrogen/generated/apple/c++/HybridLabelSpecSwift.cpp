@@ -90,12 +90,20 @@ namespace margelo::nitro::renderer {
     return _swiftPart.setEllipsizeMode(ellipsizeMode);
   }
 
+  ::NitroUIRenderer::IOSTextRenderer HybridLabelSpecSwift::getIosRenderer() {
+    return _swiftPart.getIosRenderer();
+  }
+
+  double HybridLabelSpecSwift::getLineCount() {
+    return _swiftPart.getLineCount();
+  }
+
   // Methods
 
   // Constructor
 
-  ::NitroUIRenderer::HybridLabelSpec_cxx HybridLabelSpecSwift::constructor() {
-    auto __result = ::NitroUIRenderer::HybridLabelSpec_cxx::constructor();
+  ::NitroUIRenderer::HybridLabelSpec_cxx HybridLabelSpecSwift::constructor(const swift::Optional<::NitroUIRenderer::IOSTextRenderer>& iosRenderer) {
+    auto __result = ::NitroUIRenderer::HybridLabelSpec_cxx::constructor(iosRenderer);
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());
     }
@@ -113,6 +121,8 @@ namespace margelo::nitro::renderer {
       clazz.registerHybridProperty("textAlign", &HybridLabelSpecSwift::getTextAlign, &HybridLabelSpecSwift::setTextAlign);
       clazz.registerHybridProperty("numberOfLines", &HybridLabelSpecSwift::getNumberOfLines, &HybridLabelSpecSwift::setNumberOfLines);
       clazz.registerHybridProperty("ellipsizeMode", &HybridLabelSpecSwift::getEllipsizeMode, &HybridLabelSpecSwift::setEllipsizeMode);
+      clazz.registerHybridProperty("iosRenderer", &HybridLabelSpecSwift::getIosRenderer);
+      clazz.registerHybridProperty("lineCount", &HybridLabelSpecSwift::getLineCount);
       clazz.registerHybridConstructor(&HybridLabelSpecSwift::constructor);
     });
     return hybridClass;

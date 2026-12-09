@@ -26,6 +26,9 @@ double LayoutNode::pointerNative() {
 void LayoutNode::markDirtyNative() {
   NLMarkDirty(_node);
 }
+void LayoutNode::layoutIfNeededNative() {
+  NLLayoutIfNeeded(_node);
+}
 void LayoutNode::setScaleNative(float scale) {
   NLSetScale(_node, scale);
 }
@@ -60,6 +63,7 @@ void LayoutNode::applyFrame(void* context, float x, float y, float width, float 
 void LayoutNode::registerNatives() {
   registerHybrid({makeNativeMethod("initHybrid", LayoutNode::initHybrid), makeNativeMethod("pointerNative", LayoutNode::pointerNative),
                   makeNativeMethod("markDirtyNative", LayoutNode::markDirtyNative),
+                  makeNativeMethod("layoutIfNeededNative", LayoutNode::layoutIfNeededNative),
                   makeNativeMethod("setScaleNative", LayoutNode::setScaleNative),
                   makeNativeMethod("setLayoutConstraintsNative", LayoutNode::setLayoutConstraintsNative),
                   makeNativeMethod("readInsetsNative", LayoutNode::readInsetsNative)});

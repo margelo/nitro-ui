@@ -14,7 +14,7 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
   internal val hasBoxShadows: Boolean get() = shadows != null
   private var contentClip: ContentClip? = null
 
-  internal fun setBoxShadows(options: Array<BoxShadowOptions>) {
+  internal fun setBoxShadows(options: Array<BoxShadowOptions>, useRenderEffectForOutsets: Boolean) {
     if (options.isEmpty()) {
       if (shadows == null) return
       shadows = null
@@ -22,8 +22,8 @@ open class NitroViewGroup(context: Context) : ViewGroup(context), GestureHost {
       if (!HybridApplication.supportsShadows) {
         throw UnsupportedOperationException("Shadows require Android 12 (API 31) or newer.")
       }
-      if (shadows?.matches(options) == true) return
-      shadows = BoxShadowRenderer(options)
+      if (shadows?.matches(options, useRenderEffectForOutsets) == true) return
+      shadows = BoxShadowRenderer(options, useRenderEffectForOutsets)
       paintAlpha = (alpha * 255).toInt()
     }
     val state = tag as ViewState

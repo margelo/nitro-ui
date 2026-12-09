@@ -114,11 +114,15 @@ For a horizontal gallery, set `horizontal`, bound the viewport height, and give 
 
 Set `showsVerticalScrollIndicator` or `showsHorizontalScrollIndicator` to control the corresponding scroll indicator. Both default to visible. `contentPadding` adds space inside the scrolling content. Its `top`, `right`, `bottom`, and `left` edges accept non-negative point values. Include safe-area insets there when the list extends under a device edge.
 
+The optional `onScroll` callback receives the same `ScrollEvent` as `ScrollView`. Read `event.contentOffset.y` for a vertical list or `event.contentOffset.x` for a horizontal list. Both values use logical points. On Android the list tracks the distance consumed by RecyclerView. If a snapshot changes the height of the content above the viewport, the offset can stay relative to the previous content until the first row comes back into view. After a jump to a row that was not on screen, such as a far `anchorItem`, the offset is estimated from the average size of the visible rows, and becomes exact again once the first row is back in view.
+
 ## Keep scrolling work small
 
 A recycled cell still needs to render the next item. On iOS this binding runs synchronously on the main thread, and several cells can enter the viewport in one frame. Keep the row renderer focused on visible content. For example, reuse a date formatter across rows and defer building a context menu until it opens.
 
 Avoid a separate `MaskedView` for every single-color badge. Use the image’s [`style.tintColor`](/docs/components/image#tint-an-icon) to preserve its alpha and apply the badge color. Repeated masks can add offscreen render passes on iOS, even if the row is quick to bind.
+
+Rows are mostly text, and a recycled cell measures and draws each label again. On iOS, give titles, counts, and timestamps that stay on one line `numberOfLines={1}` and [`iosRenderer="core-text"`](/docs/components/text#draw-one-line-faster-on-ios). They are then measured and drawn with Core Text instead of a `UILabel`.
 
 ## Check performance on a device
 
@@ -136,6 +140,7 @@ To isolate a scrolling hitch, temporarily render a plain `Text` row with the sam
 | `horizontal` | `boolean` | Scroll horizontally. Defaults to `false`. Switching axes resets scroll position and cell state. |
 | `estimatedItemSize` | `number` | Positive estimated size along the scroll axis for iOS Flow Layout. Defaults to 44 points on iOS. |
 | `contentPadding` | `Partial<EdgeInsets>` | Set `top`, `right`, `bottom` and `left` padding inside the scrollable area in non-negative points. |
+| `onScroll` | `(event: ScrollEvent) => void` | Called when the content offset changes. Read `event.contentOffset.y` for a vertical list or `event.contentOffset.x` for a horizontal one, in points. |
 | `refreshControl` | `RefreshControl` | Enable pull-to-refresh on a vertical list. Supply `onRefresh` and `refreshing`, with optional `tintColor` and `progressViewOffset`. |
 | `showsVerticalScrollIndicator` | `boolean` | Show the vertical scroll indicator. Defaults to `true`. |
 | `showsHorizontalScrollIndicator` | `boolean` | Show the horizontal scroll indicator. Defaults to `true`. |

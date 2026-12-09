@@ -55,6 +55,7 @@ internal class ErrorSheetView(
   private val nextButton = pageButton(DevIcon.CHEVRON_RIGHT, "Next error") { actions.showNext() }
   private val hideButton = actionButton(DevIcon.HIDE, "Hide errors") { actions.hideErrors() }
   private val deleteButton = actionButton(DevIcon.DELETE, "Delete error") { actions.deleteError() }
+  private val copyButton = actionButton(DevIcon.COPY, "Copy error") { copyError() }
   var isExpanded = false
     private set
 
@@ -221,6 +222,12 @@ internal class ErrorSheetView(
     return button
   }
 
+  private fun copyError() {
+    actions.copyError()
+    copyButton.setImageDrawable(DevIcon.CHECK.drawable(style.px(18f), style.secondaryLabel))
+    copyButton.postDelayed({ copyButton.setImageDrawable(DevIcon.COPY.drawable(style.px(18f), style.secondaryLabel)) }, 1600)
+  }
+
   private fun actionGroup(): View {
     // The visible buttons size the group, so hidden ones leave no gap.
     val group = LinearLayout(context)
@@ -228,7 +235,6 @@ internal class ErrorSheetView(
     group.background = style.rounded(style.glass, 18f, style.glassBorder)
     group.setPadding(style.px(8f), 0, style.px(8f), 0)
     val reloadButton = actionButton(DevIcon.RELOAD, "Reload") { actions.reload() }
-    val copyButton = actionButton(DevIcon.COPY, "Copy error") { actions.copyError() }
     for (button in listOf(reloadButton, hideButton, deleteButton, copyButton)) {
       group.addView(button, LayoutParams(style.px(36f), LayoutParams.MATCH_PARENT))
     }

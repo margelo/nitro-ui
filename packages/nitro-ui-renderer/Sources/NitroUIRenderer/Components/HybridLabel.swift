@@ -10,10 +10,14 @@ final class HybridLabel: HybridLabelSpec {
   var parentReference: (any HybridViewSpec)?
   var gestureRecognizers: [any HybridGestureRecognizerSpec] = []
 
-  override init() throws {
+  /// How the label measures and draws its text. It is fixed when the label is created.
+  let iosRenderer: IOSTextRenderer
+
+  init(iosRenderer: IOSTextRenderer?) throws {
+    self.iosRenderer = iosRenderer ?? .label
     let label = LabelView()
     view = label
-    
+
     layoutNode = LayoutNode(measure: { width, widthMode, height, heightMode in
       let availableWidth = widthMode == NLMeasureUndefined
         ? CGFloat.greatestFiniteMagnitude
@@ -22,7 +26,7 @@ final class HybridLabel: HybridLabelSpec {
         ? CGFloat.greatestFiniteMagnitude
         : CGFloat(height)
       let availableSize = CGSize(width: availableWidth, height: availableHeight)
-      let measuredSize = label.sizeThatFits(availableSize)
+      let measuredSize = label.textSize(fitting: availableSize)
       var measuredWidth = Float(measuredSize.width)
       var measuredHeight = Float(measuredSize.height)
 
@@ -53,14 +57,31 @@ final class HybridLabel: HybridLabelSpec {
   }
 
   private var needsTextUpdate = true
+  private var content: String?
+  /// The style of the line the `core-text` renderer shows, kept so a text change can reuse it.
+  private var lineStyle: TextLine.Style?
+  /// The size the layout last measured for the line. Layout only needs to run again when it changes.
+  private var lineSize: CGSize?
 
   var text: String? {
-    get { view.text }
+    get { content }
     set {
-      guard view.text != newValue else { return }
-      view.text = newValue
-      needsTextUpdate = true
-      NLMarkDirty(layoutNode.ref)
+      guard content != newValue else { return }
+      content = newValue
+      switch iosRenderer {
+      case .label:
+        view.text = newValue
+        needsTextUpdate = true
+        layoutNode.markDirty()
+      case .coreText:
+        guard let lineStyle else {
+          // The first afterUpdate() creates the style and shows the line.
+          needsTextUpdate = true
+          return
+        }
+        // Applies at once like the label renderer, so setting only the text needs no afterUpdate().
+        showLine(style: lineStyle)
+      }
     }
   }
   var color: Double = 0x000000ff { didSet { needsTextUpdate = true } }
@@ -77,6 +98,7 @@ final class HybridLabel: HybridLabelSpec {
   }
   var numberOfLines: Double = 0 { didSet { needsTextUpdate = true } }
   var ellipsizeMode: EllipsizeMode = .tail { didSet { needsTextUpdate = true } }
+  var lineCount: Double { Double(view.countLines()) }
 
   func afterUpdate() throws {
     guard needsTextUpdate else { return }
@@ -94,40 +116,61 @@ final class HybridLabel: HybridLabelSpec {
         throw RuntimeError("lineHeight must be a positive, finite number.")
       }
     }
+    if iosRenderer == .coreText {
+      guard lines == 1 else {
+        throw RuntimeError("iosRenderer \"core-text\" draws a single line. Set numberOfLines to 1 or use the \"label\" renderer.")
+      }
+    }
 
-    // Android sizes text in sp, so it follows the user's font scale. Dynamic Type is the same
-    // setting on iOS.
-    let metrics = UIFontMetrics.default
-    let scaledFontSize = metrics.scaledValue(for: fontSize)
     let resolvedFont: UIFont
     if let font {
-      resolvedFont = try AssetFonts.load(name: font, size: scaledFontSize)
+      resolvedFont = try AssetFonts.load(name: font, size: fontSize)
     } else {
       let weight = fontWeight.toUIFontWeight()
-      resolvedFont = UIFont.systemFont(ofSize: scaledFontSize, weight: weight)
+      resolvedFont = UIFont.systemFont(ofSize: fontSize, weight: weight)
     }
     let textColor = UIColor(rgba: rgba)
-    let paragraph = NSMutableParagraphStyle()
-    paragraph.alignment = view.resolvedParagraphAlignment
-    paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
-    if let lineHeight {
-      let scaledLineHeight = metrics.scaledValue(for: lineHeight)
-      paragraph.minimumLineHeight = scaledLineHeight
-      paragraph.maximumLineHeight = scaledLineHeight
+
+    switch iosRenderer {
+    case .label:
+      let paragraph = NSMutableParagraphStyle()
+      paragraph.alignment = view.resolvedParagraphAlignment
+      paragraph.lineBreakMode = ellipsizeMode == .tail ? .byTruncatingTail : .byClipping
+      if let lineHeight {
+        paragraph.minimumLineHeight = lineHeight
+        paragraph.maximumLineHeight = lineHeight
+      }
+      let attributes: [NSAttributedString.Key: Any] = [
+        .font: resolvedFont,
+        .foregroundColor: textColor,
+        .paragraphStyle: paragraph,
+      ]
+      let attributedText = NSAttributedString(string: content ?? "", attributes: attributes)
+      view.font = resolvedFont
+      view.textColor = textColor
+      view.numberOfLines = lines
+      view.lineBreakMode = paragraph.lineBreakMode
+      view.attributedText = attributedText
+      layoutNode.markDirty()
+    case .coreText:
+      let style = TextLine.Style(font: resolvedFont,
+                                 color: textColor.cgColor,
+                                 alignment: view.paragraphAlignment,
+                                 truncatesTail: ellipsizeMode == .tail,
+                                 lineHeight: lineHeight.map { CGFloat($0) })
+      lineStyle = style
+      showLine(style: style)
     }
-    let attributes: [NSAttributedString.Key: Any] = [
-      .font: resolvedFont,
-      .foregroundColor: textColor,
-      .paragraphStyle: paragraph,
-    ]
-    let content = text ?? ""
-    let attributedText = NSAttributedString(string: content, attributes: attributes)
-    view.font = resolvedFont
-    view.textColor = textColor
-    view.numberOfLines = lines
-    view.lineBreakMode = paragraph.lineBreakMode
-    view.attributedText = attributedText
-    NLMarkDirty(layoutNode.ref)
     needsTextUpdate = false
+  }
+
+  /// Shows `content` as the `core-text` line and requests layout when the line's size changed.
+  private func showLine(style: TextLine.Style) {
+    let line = TextLine(text: content, style: style, reusing: view.line)
+    view.line = line
+    let size = line?.size(displayScale: view.displayScale) ?? .zero
+    guard size != lineSize else { return }
+    lineSize = size
+    layoutNode.markDirty()
   }
 }

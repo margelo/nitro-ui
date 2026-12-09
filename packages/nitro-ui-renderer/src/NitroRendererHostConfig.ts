@@ -14,6 +14,7 @@ import type { View } from "./specs/View.nitro";
 import { viewRegistry } from "./ViewRegistry";
 import { getViewLayoutNode } from "./getViewLayoutNode";
 import { arePropArraysEqual } from "./utils/arePropArraysEqual";
+import { createTextRendererHint } from "./createTextRendererHint";
 import type { ReactNode } from "react";
 import type { ReactRoot } from "./types/ReactRoot";
 
@@ -40,6 +41,7 @@ export function createNitroRenderer(rootView: View) {
   const layoutRootNode = getViewLayoutNode(rootView);
   mountedViews.set(layoutRootNode, rootView);
   const portalRoots = new Set<ReactRoot>();
+  const textRendererHint = createTextRendererHint();
 
   const HostConfig: NitroUIReconcilerHostConfig = {
     // As react is running on the UI thread, we can use mutation mode directly!
@@ -54,7 +56,7 @@ export function createNitroRenderer(rootView: View) {
     supportsHydration: false,
 
     // TODO: is there an optimization chance in passing props directly in the view constructor? this could avoid optional prop's boxing
-    createInstance(type, props) {
+    createInstance(type, props, _rootContainer, _hostContext, internalHandle) {
       const viewFactory = reconcilerViewRegistry.factories[type];
       if (viewFactory == null) {
         throw new Error(`No view registered for type: ${type}`);
@@ -62,6 +64,9 @@ export function createNitroRenderer(rootView: View) {
       const viewInstance = viewFactory(props);
 
       updatePropsOnView(viewInstance, type, props);
+      if (textRendererHint !== undefined && type === "Text") {
+        textRendererHint.track(viewInstance, props, internalHandle);
+      }
       return viewInstance;
     },
 
@@ -184,9 +189,13 @@ export function createNitroRenderer(rootView: View) {
       for (const container of portalRoots) {
         performPortalLayout(container);
       }
+      textRendererHint?.report();
     },
-    commitUpdate(instance, type, prevProps, nextProps) {
+    commitUpdate(instance, type, prevProps, nextProps, internalHandle) {
       updatePropsOnView(instance, type, nextProps, prevProps);
+      if (textRendererHint !== undefined && type === "Text") {
+        textRendererHint.track(instance, nextProps, internalHandle);
+      }
     },
     hideInstance(instance) {
       setInstanceHidden(instance, true);
@@ -330,20 +339,11 @@ export function createNitroRenderer(rootView: View) {
     reconciler.flushSyncFromReconciler(update);
   }
 
-  function requestPortalLayout(container: ReactRoot) {
-    queueMicrotask(() => {
-      if (portalRoots.has(container)) {
-        performPortalLayout(container);
-      }
-    });
-  }
-
   return {
     reconciler: reconciler,
     requestLayout: requestLayout,
     createPortal: createPortal,
     flushSync: flushSync,
-    requestPortalLayout: requestPortalLayout,
   };
 }
 
@@ -376,6 +376,7 @@ const updatePropsOnView = ((
   prevProps?: ReconcilerProps,
 ) => {
   const propSetters = reconcilerViewRegistry.propSetters[type]
+  let needsAfterUpdate = prevProps === undefined
 
   // Check if a prop has been removed
   if (prevProps != null) {
@@ -390,6 +391,7 @@ const updatePropsOnView = ((
       const propSetter = propSetters?.[key]
       if (propSetter != null) {
         propSetter(view, undefined, prevProps[key])
+        needsAfterUpdate = true
       }
     }
   }
@@ -415,6 +417,9 @@ const updatePropsOnView = ((
       }
     }
     propSetter(view, propValue, previousPropValue)
+    needsAfterUpdate = true
   }
-  view.afterUpdate();
+  if (needsAfterUpdate) {
+    view.afterUpdate();
+  }
 });

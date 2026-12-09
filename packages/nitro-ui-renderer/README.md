@@ -172,7 +172,9 @@ Use `Image.style.filter` to cast a drop shadow from the painted image's alpha. T
 
 Offsets, blur and spread use logical units. Box shadows accept a nonnegative `blurRadius`, signed `spreadDistance` and `inset`. Drop shadows accept a nonnegative Gaussian `standardDeviation`. A box blur radius of 16 corresponds to a standard deviation of 8. Both operations require a color and both offsets. Other lengths default to zero. Remove the style or pass an empty list to clear it.
 
-On Android, both styles use `RenderEffect` and require Android 12 (API 31) or later and hardware-accelerated drawing. Check `Application.supportsShadows` before applying them in an app that runs on older Android versions. Setting a nonempty shadow list on an unsupported version throws. On iOS, both styles use Core Animation. Shadows leave layout and hit targets unchanged.
+On Android, outset box shadows default to shared, bilinearly filtered alpha masks. Set `style.androidBoxShadowRenderer` to `'renderEffect'` on an individual view to use the previous outset renderer when you need its visual behavior. Inset box shadows and image drop shadows use `RenderEffect`.
+
+Android shadows require Android 12 (API 31) or later and hardware-accelerated drawing. Check `Application.supportsShadows` before applying them in an app that runs on older Android versions. Setting a nonempty shadow list on an unsupported version throws. On iOS, shadows use Core Animation and the Android override is ignored. Shadows leave layout and hit targets unchanged.
 
 ## View transforms
 
@@ -264,6 +266,13 @@ example when magnifying a photo. To edit or export the pixels, call
 view has displayed the same source as a thumbnail. A caller that supplies an
 already-decoded `Image` controls its resolution. Bundled SVGs remain vector-backed.
 
+Android holds a displayed bitmap twice by default: its pixels on the heap and the
+texture uploaded from them. Set `androidEnableHardwareBitmap` on an `Image` to keep
+its view-sized decode in graphics memory instead, which about halves the memory of a
+displayed photo. It applies to loader images of at least 128×128 px on Android 10
+and later. The prop is off by default: mount CPU time changes with the device, and
+a hardware bitmap cannot be drawn on a software canvas.
+
 ## Text typography
 
 `Text` accepts `color`, `fontSize`, `fontWeight`, `font`,
@@ -283,6 +292,19 @@ natural line spacing. Changes invalidate native text measurement and layout.
 
 `fontWeight` accepts `regular`, `medium`, `semibold`, or `bold` for system fonts.
 Non-regular system weights require Android 9 or later.
+
+On iOS, `iosRenderer="core-text"` measures and draws a one-line label with Core
+Text instead of a `UILabel`. That takes less main-thread time and about 30 KB
+more memory for each small text on screen. It accepts the same props and
+requires `numberOfLines={1}`:
+
+```tsx
+<Text numberOfLines={1} iosRenderer="core-text">{price.toFixed(2)}</Text>
+```
+
+Android ignores the prop. Development builds on iOS warn about a `Text` that
+could switch. Set `iosRenderer="label"` to keep the default renderer and silence
+the warning.
 
 ### Bundled fonts
 
