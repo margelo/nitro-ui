@@ -55,6 +55,8 @@ class ViewState(
    *
    * Call it on the main thread when the content's size changes outside a React update, such as when the user types.
    * A request made inside a frame callback is laid out one frame later.
+   * Call it only when the content's size changed, not every time the view receives a frame in `setFrame`. A view
+   * that does so lays its tree out in every frame.
    * In a prop setter [LayoutNode.markDirty] is enough, because the renderer runs layout at the end of the update.
    */
   fun invalidateLayout() {

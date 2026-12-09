@@ -38,8 +38,10 @@ public extension View {
   /// Call it on the main thread when the content's size changes outside a React update, such as when the user types.
   /// The pass runs in the next turn of the run loop, or in the layout phase of the commit that draws the frame if
   /// that comes first. A request made during that layout phase, such as from `layoutSubviews`, is laid out in the
-  /// same commit. Only a view that keeps answering its new frame with another request is put off to the next turn
-  /// of the run loop.
+  /// same commit.
+  /// Call it only when the content's size changed, not every time the view receives a frame in `setFrame` or
+  /// `layoutSubviews`. A view that asks for layout again after every pass is put off to the next turn of the run
+  /// loop, and Debug builds report it.
   /// In a prop setter ``LayoutNode/markDirty()`` is enough, because the renderer runs layout at the end of the update.
   func invalidateLayout() {
     layoutNode.markDirty()

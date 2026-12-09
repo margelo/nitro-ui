@@ -18,8 +18,9 @@ final class LayoutRequests {
     weak var view: (any View)?
   }
 
-  // Edits and commits do not add up to this many passes within one turn of the run loop. A view that answers each new
-  // frame with another request does, and would otherwise never let the commit finish.
+  // Edits and commits do not add up to this many passes within one turn of the run loop. A view that calls
+  // `invalidateLayout()` every time it receives a frame, in `setFrame` or `layoutSubviews`, does, and would otherwise
+  // never let the commit finish.
   private static let layoutPassLimit = 8
 
   private var requests: [Request] = []
@@ -97,7 +98,8 @@ final class LayoutRequests {
       let limit = Self.layoutPassLimit
       let message =
         "\(viewType) asked for layout again after each of \(limit) layout passes in one turn of the run loop. "
-        + "A view must not call invalidateLayout() in answer to the frame that a layout pass gave it."
+        + "Call invalidateLayout() only when the content's size changed, not every time the view receives a frame "
+        + "in setFrame or layoutSubviews."
       let error = RuntimeError(message)
       UIErrorHandler.report(error)
     #endif
