@@ -94,6 +94,47 @@ final class HybridWidgets: HybridWidgetsSpec {
     WidgetCenter.shared.reloadTimelines(ofKind: kind)
   }
 
+  static func installDevBundle(url: String) throws -> any Promise<Void> {
+    #if DEBUG
+    // Without an App Group the extension can't see the bundle, and widgets reload on rebuilds only.
+    guard AppGroup.identifier != nil else {
+      let promise: any Promise<Void> = .resolved()
+      return promise
+    }
+    guard let source = URL(string: url), let scheme = source.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
+      throw AppGroupError(description: "\(url) must be a valid http or https URL.")
+    }
+    let destination = try AppGroup.devBundleURL()
+    let promise: any Promise<Void> = .pending()
+    URLSession.shared.downloadTask(with: source) { location, response, error in
+      let manager = FileManager.default
+      let directory = destination.deletingLastPathComponent()
+      let tempURL = directory.appendingPathComponent(".widgets-\(UUID().uuidString).tmp")
+      do {
+        if let error { throw error }
+        guard let location else { throw AppGroupError(description: "Downloading \(url) returned no file.") }
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+          let code = (response as? HTTPURLResponse)?.statusCode ?? 0
+          throw AppGroupError(description: "The dev server has no widgets bundle (status \(code)).")
+        }
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        try manager.moveItem(at: location, to: tempURL)
+        _ = try manager.replaceItemAt(destination, withItemAt: tempURL)
+        WidgetCenter.shared.reloadAllTimelines()
+        promise.resolve()
+      } catch {
+        _ = try? manager.removeItem(at: tempURL)
+        promise.reject(error: error)
+      }
+    }.resume()
+    return promise
+    #else
+    let _ = url
+    let promise: any Promise<Void> = .resolved()
+    return promise
+    #endif
+  }
+
   static func setOnAction(listener: (any Callback<(String), Void>)?) throws {
     if let listener {
       WidgetActionEvents.listen { json in listener.callAndForget(json) }
@@ -266,6 +307,11 @@ package enum AppGroup {
       guard let value = item["value"] as? String, let title = item["title"] as? String else { return nil }
       return (value: value, title: title)
     }
+  }
+
+  /// The widgets bundle the app downloaded from the dev server. Only debug builds of the extension load it.
+  package static func devBundleURL() throws -> URL {
+    return try containerURL().appendingPathComponent("NitroWidgetsDev/widgets.js")
   }
 
   static func dataKey(_ kind: String) -> String {

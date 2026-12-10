@@ -3,19 +3,21 @@ import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { devServerDefine } from './buildOptions'
-import { bundleDevClient } from './bundle'
+import { bundle as bundleOnce, bundleDevClient, type BundleOptions } from './bundle'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
-import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
+import type { BuildError, Connected, DevMenuCommand, Update, WidgetsUpdated } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
+import { watch } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
+import { widgetSources } from './widgetSources'
 
 type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
@@ -26,6 +28,7 @@ const { values, positionals } = parseArgs({
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
     root: { type: 'string' }, plugins: { type: 'string' },
+    'widgets-entry': { type: 'string' }, 'widgets-directory': { type: 'string' }, 'widgets-options': { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -74,7 +77,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
     input: entry,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
+      clientRuntime, appPlugins(plugins, platform, 'development'), widgetSources(),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',
@@ -159,6 +162,79 @@ function requestPlatform(url: URL) {
   return undefined
 }
 
+// Widgets hot reload: the server rebuilds the extension's bundle when a widget file changes, and tells the
+// app, which downloads it into the App Group. Debug builds of the extension prefer that copy.
+const widgetsEntry = values['widgets-entry']
+const widgetsDirectory = values['widgets-directory']
+const widgetsOptionsSetting = values['widgets-options']
+let widgetsVersion = 0
+let widgetsCode: Promise<string | undefined> = Promise.resolve(undefined)
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && Array.isArray(value) === false
+}
+
+function isPluginEntry(value: unknown): value is string | [string, unknown] {
+  if (typeof value === 'string') return true
+  return Array.isArray(value) && value.length === 2 && typeof value[0] === 'string'
+}
+
+function widgetsOptions(): BundleOptions {
+  if (widgetsOptionsSetting === undefined) return {}
+  const parsed: unknown = JSON.parse(widgetsOptionsSetting)
+  if (isRecord(parsed) === false) throw new Error('--widgets-options must be a JSON object.')
+  const options: BundleOptions = {}
+  if (parsed.target === 'app' || parsed.target === 'widget') options.target = parsed.target
+  if (parsed.mode === 'development' || parsed.mode === 'production') options.mode = parsed.mode
+  if (parsed.platform === 'ios' || parsed.platform === 'android') options.platform = parsed.platform
+  if (typeof parsed.reactCompiler === 'boolean') options.reactCompiler = parsed.reactCompiler
+  if (typeof parsed.jsxImportSource === 'string') options.jsxImportSource = parsed.jsxImportSource
+  if (typeof parsed.assetCatalog === 'string') options.assetCatalog = parsed.assetCatalog
+  if (typeof parsed.androidAssetsDirectory === 'string') options.androidAssetsDirectory = parsed.androidAssetsDirectory
+  if (isRecord(parsed.appPlugins) && typeof parsed.appPlugins.root === 'string' && Array.isArray(parsed.appPlugins.entries)) {
+    const entries = parsed.appPlugins.entries.filter(isPluginEntry)
+    options.appPlugins = { root: parsed.appPlugins.root, entries: entries }
+  }
+  return options
+}
+
+async function buildWidgets(): Promise<string | undefined> {
+  if (widgetsEntry === undefined) return undefined
+  try {
+    const output = await bundleOnce(widgetsEntry, undefined, widgetsOptions())
+    return output.output[0]?.code
+  } catch (error) {
+    console.error('Widgets failed to build:', error)
+    return undefined
+  }
+}
+
+function widgetsUpdated(): WidgetsUpdated {
+  return { type: 'WidgetsUpdated', version: widgetsVersion }
+}
+
+if (widgetsEntry !== undefined && widgetsDirectory !== undefined) {
+  widgetsCode = buildWidgets()
+  let pending: ReturnType<typeof setTimeout> | undefined
+  watch(widgetsDirectory, { recursive: true }, () => {
+    if (pending !== undefined) clearTimeout(pending)
+    pending = setTimeout(() => {
+      pending = undefined
+      const build = buildWidgets()
+      widgetsCode = build
+      void build.then((code) => {
+        if (widgetsCode !== build || code === undefined) return
+        widgetsVersion += 1
+        console.log('Widgets updated.')
+        const payload = JSON.stringify(widgetsUpdated())
+        for (const bundle of bundles.values()) {
+          for (const socket of bundle.clients.values()) socket.send(payload)
+        }
+      })
+    }, 100)
+  })
+}
+
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
@@ -204,6 +280,14 @@ const server = serve<Client>({
       return new Response(variant.data, { headers: { 'Content-Type': contentType } })
     }
 
+    if (url.pathname === '/widgets.js') {
+      const code = await widgetsCode
+      if (code === undefined) return new Response('The app has no widgets, or they failed to build.', { status: 404 })
+      return new Response(code, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      })
+    }
+
     if (url.pathname === '/client.js') {
       return new Response(clientCode, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
@@ -235,6 +319,8 @@ const server = serve<Client>({
       const connected: Connected = { type: 'Connected', clientId: socket.data.id }
       const payload = JSON.stringify(connected)
       socket.send(payload)
+      // A freshly launched app installs the current widgets too.
+      if (widgetsEntry !== undefined) socket.send(JSON.stringify(widgetsUpdated()))
     },
     async message(socket, message) {
       const bundle = socket.data.bundle

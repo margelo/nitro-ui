@@ -1,3 +1,4 @@
+/** @jsxImportSource nitro-ui-widgets */
 import { Chart, Column, defineWidget, Divider, Gauge, ProgressBar, Row, Spacer, Text } from 'nitro-ui-widgets'
 
 interface Week {

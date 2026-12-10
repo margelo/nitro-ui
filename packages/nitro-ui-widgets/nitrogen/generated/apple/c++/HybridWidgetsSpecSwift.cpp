@@ -111,6 +111,16 @@ namespace margelo::nitro::widgets {
     }
   }
 
+  Promise<void> HybridWidgetsSpecSwift::installDevBundle(const swift::String& url) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::installDevBundle(url, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_> HybridWidgetsSpecSwift::getPlacedWidgets() {
     auto __result = withCxxResult<Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_>>([&](void* __outResult) {
       return ::NitroWidgets::HybridWidgetsSpec_cxx::getPlacedWidgets(__outResult);
@@ -134,6 +144,7 @@ namespace margelo::nitro::widgets {
       clazz.registerStaticHybridMethod("removeImage", &HybridWidgetsSpecSwift::removeImage);
       clazz.registerStaticHybridMethod("setParameterOptions", &HybridWidgetsSpecSwift::setParameterOptions);
       clazz.registerStaticHybridMethod("setOnAction", &HybridWidgetsSpecSwift::setOnAction);
+      clazz.registerStaticHybridMethod("installDevBundle", &HybridWidgetsSpecSwift::installDevBundle);
       clazz.registerStaticHybridMethod("getPlacedWidgets", &HybridWidgetsSpecSwift::getPlacedWidgets);
     });
     return hybridClass;

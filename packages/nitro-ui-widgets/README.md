@@ -275,6 +275,12 @@ import { Widgets } from 'nitro-ui-widgets'
 Widgets.reloadTimelines('next-event')
 ```
 
+## Previewing and hot reload
+
+`WidgetPreview` from `nitro-ui-widget-preview` draws a widget inside the app. See its README.
+
+While `nitro-ui start` runs, saving a widget file rebuilds the widget extension's bundle. The app, connected to the dev server, copies it into the App Group and reloads every widget, and debug builds of the extension load that copy instead of their own. This needs `ios.appGroup`. Restart `nitro-ui start` after adding or removing a widget file, and run `nitro-ui prepare` after changing what a widget declares, such as its families or parameters, since those are compiled into the extension.
+
 ## Limits
 
 - iOS only for now. Android rendering through Glance is planned.

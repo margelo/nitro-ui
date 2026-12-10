@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "classes": {
+    "NativeWidgetPreview": {
+      "apple": {
+        "implementation": {
+          "className": "HybridNativeWidgetPreview"
+        },
+        "language": "swift"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { packageDirectory } from './packageDirectory'
+import { widgetsDevServerArguments } from './widgets'
 
 export async function start(root: string): Promise<void> {
   const config = await readAppConfig(root)
@@ -12,6 +13,7 @@ export async function start(root: string): Promise<void> {
     '--react-compiler', String(config.reactCompiler),
     '--root', root,
     '--plugins', JSON.stringify(config.bundler.plugins),
+    ...(await widgetsDevServerArguments(root)),
   ], { cwd: root, stdin: 'inherit', stdout: 'inherit', stderr: 'inherit' })
   process.exitCode = await server.exited
 }

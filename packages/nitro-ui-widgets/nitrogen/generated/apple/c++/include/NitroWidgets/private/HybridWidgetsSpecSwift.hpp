@@ -69,6 +69,7 @@ namespace margelo::nitro::widgets {
     static void removeImage(const swift::String& key);
     static void setParameterOptions(const swift::String& kind, const swift::String& parameter, const swift::String& json);
     static void setOnAction(const swift::Optional<Callback<void(const swift::String&)>>& listener);
+    static Promise<void> installDevBundle(const swift::String& url);
     static Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_> getPlacedWidgets();
 
   protected:

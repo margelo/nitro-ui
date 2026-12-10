@@ -277,6 +277,20 @@ registerWidgets([${list}]${optionsArg})
   return entry
 }
 
+/** What `nitro-ui start` passes the dev server so it can hot reload widgets. Empty when the app has none. */
+export async function widgetsDevServerArguments(root: string): Promise<string[]> {
+  const config = await readAppConfig(root)
+  const files = await findWidgetFiles(root, config.widgets)
+  const activityFiles = await findActivityFiles(root, config.widgets)
+  if (files.length === 0 && activityFiles.length === 0) return []
+  const entry = await writeWidgetsEntry(root, files, activityFiles)
+  return [
+    '--widgets-entry', entry,
+    '--widgets-directory', resolve(root, config.widgets),
+    '--widgets-options', JSON.stringify(await widgetBundleOptions(root)),
+  ]
+}
+
 /**
  * Packages declare whether their native code can run in an app extension with `nitroUIAppExtension` in
  * package.json: `false` when it uses APIs extensions can't, such as `UIApplication.shared`, or the

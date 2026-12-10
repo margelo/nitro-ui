@@ -33,6 +33,7 @@ public protocol HybridWidgetsSpec_protocol: HybridWidgetsSpec_base, HybridObject
   static func removeImage(key: String) throws -> Void
   static func setParameterOptions(kind: String, parameter: String, json: String) throws -> Void
   static func setOnAction(listener: (any Callback<(/* json */ String), Void>)?) throws -> Void
+  static func installDevBundle(url: String) throws -> any Promise<Void>
   static func getPlacedWidgets() throws -> any Promise<[PlacedWidget]>
 }
 

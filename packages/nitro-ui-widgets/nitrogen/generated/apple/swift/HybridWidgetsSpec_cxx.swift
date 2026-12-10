@@ -241,6 +241,16 @@ public final class HybridWidgetsSpec_cxx {
     }
   }
 
+  public class func installDevBundle(url: String, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.installDevBundle(url: url)
+      __outResult.initializeMemory(as: margelo.nitro.widgets.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func getPlacedWidgets(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridWidgets.getPlacedWidgets()

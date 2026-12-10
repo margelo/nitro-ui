@@ -9,3 +9,5 @@ export type BuildError = { type: 'BuildError'; title: string; message: string }
 // The server keeps patch source maps to symbolicate stack traces.
 export type Patch = Omit<Extract<HmrUpdate, { type: 'Patch' }>, 'sourcemap' | 'sourcemapFilename'>
 export type Update = Patch | Extract<HmrUpdate, { type: 'FullReload' }> | BuildError
+// The widget extension's bundle changed. The app downloads it from /widgets.js and reloads its widgets.
+export type WidgetsUpdated = { type: 'WidgetsUpdated'; version: number }

@@ -1,0 +1,40 @@
+{
+  "name": "nitro-ui-widget-preview",
+  "version": "0.5.0",
+  "description": "Draws NitroUI widgets inside the app, for galleries, onboarding and development.",
+  "dependencies": {
+    "nitro-core": "catalog:",
+    "nitro-ui-core": "workspace:*",
+    "nitro-ui-renderer": "workspace:*",
+    "nitro-ui-swiftui": "workspace:*",
+    "nitro-ui-widgets": "workspace:*",
+    "react": "19.3.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "nitrogen": "catalog:"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "specs": "bun run --bun nitrogen"
+  },
+  "publishConfig": {
+    "tag": "latest",
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/margelo/nitro-ui.git",
+    "directory": "packages/nitro-ui-widget-preview"
+  },
+  "nitroUIAppExtension": false
+}

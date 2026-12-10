@@ -40,6 +40,7 @@
         "nitro-ui-core": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
         "nitro-ui-runtime": "workspace:*",
+        "nitro-ui-widget-preview": "workspace:*",
         "nitro-ui-widgets": "workspace:*",
         "react": "^19.3.0",
       },
@@ -356,6 +357,22 @@
         "nitro-core": "catalog:",
       },
       "devDependencies": {
+        "nitrogen": "catalog:",
+      },
+    },
+    "packages/nitro-ui-widget-preview": {
+      "name": "nitro-ui-widget-preview",
+      "version": "0.5.0",
+      "dependencies": {
+        "nitro-core": "catalog:",
+        "nitro-ui-core": "workspace:*",
+        "nitro-ui-renderer": "workspace:*",
+        "nitro-ui-swiftui": "workspace:*",
+        "nitro-ui-widgets": "workspace:*",
+        "react": "19.3.0",
+      },
+      "devDependencies": {
+        "@types/react": "19.3.0",
         "nitrogen": "catalog:",
       },
     },
@@ -705,6 +722,8 @@
     "nitro-ui-runtime": ["nitro-ui-runtime@workspace:packages/nitro-ui-runtime"],
 
     "nitro-ui-swiftui": ["nitro-ui-swiftui@workspace:packages/nitro-ui-swiftui"],
+
+    "nitro-ui-widget-preview": ["nitro-ui-widget-preview@workspace:packages/nitro-ui-widget-preview"],
 
     "nitro-ui-widgets": ["nitro-ui-widgets@workspace:packages/nitro-ui-widgets"],
 

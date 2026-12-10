@@ -68,6 +68,12 @@ export async function writeAppPackage(root: string, modules: NativeModule[], wid
     { wrapper: 'nitro-ui-dev', product: 'NitroUIDev' },
   ]
   for (const module of modules) packages.push({ wrapper: module.wrapper, product: module.name })
+  // In-app widget previews create SwiftUI trees in the app, so the app registers their HybridObject too.
+  const registered: LinkedModule[] = [...modules]
+  if (modules.some((module) => module.name === 'NitroWidgetPreview')) {
+    packages.push({ wrapper: 'nitro-ui-swiftui', product: 'NitroUISwiftUI' })
+    registered.push({ name: 'NitroUISwiftUI', wrapper: 'nitro-ui-swiftui', namespace: 'swiftui' })
+  }
   const dependencies = packages.map((item) => `    .package(path: "../native/${item.wrapper}")`)
   const products = packages.map((item) => `        .product(name: "${item.product}", package: "${item.wrapper}")`)
   const directory = join(root, '.nitro/app')
@@ -145,7 +151,7 @@ ${products.join(',\n')}
   cxxLanguageStandard: .cxx20
 )
 `.trim()
-  const source = registrationSource('NitroUIApp.h', 'nitroUIRegisterAppModules', modules)
+  const source = registrationSource('NitroUIApp.h', 'nitroUIRegisterAppModules', registered)
   const header = registrationHeader('nitroUIRegisterAppModules')
   const manifestPath = join(directory, 'Package.swift')
   const sourcePath = join(directory, 'Sources/NitroUIApp.cpp')

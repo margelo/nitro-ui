@@ -5,6 +5,11 @@ export function configureURLScheme(scheme: string | undefined): void {
   urlScheme = scheme
 }
 
+/** Returns the configured URL scheme, if any. */
+export function configuredURLScheme(): string | undefined {
+  return urlScheme
+}
+
 const schemePattern = /^[A-Za-z][A-Za-z0-9+.-]*:/
 
 /**
