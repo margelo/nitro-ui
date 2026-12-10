@@ -70,6 +70,7 @@ function ModalScreen() {
     <ScrollView>
       <ScrollViewContent>
         <Item text="Open another modal" onTap={() => navigation.push('Modal')} />
+        <Item text="Push a screen" onTap={() => navigation.push('Platform')} />
         <Item text="Close" onTap={() => navigation.goBack()} />
         <Item text="Close all" onTap={() => navigation.popToTop()} />
         <Item text="Replace" onTap={() => navigation.replace('Modal')} />
