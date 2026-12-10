@@ -122,11 +122,14 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
     plugins: [
       entryPlugin(options.files), appPlugins({ root: options.root, entries: options.plugins }, options.platform, 'development'),
       inlinePlatform(options.platform), nativeAssets(options.entry, { devServer: assets }),
-      ...(options.reactCompiler ? [reactCompiler()] : []),
+      ...(options.reactCompiler ? [reactCompiler({ development: true })] : []),
     ],
     platform: 'neutral',
     resolve: { conditionNames: ['nitro-ui'], mainFields: ['module', 'main'] },
-    transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
+    transform: {
+      define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' },
+      jsx: { runtime: 'automatic', development: true },
+    },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)

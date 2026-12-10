@@ -37,7 +37,13 @@ const pluginsSetting = values.plugins
 if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
-const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
+let reactTransform: Plugin
+if (reactCompilerSetting === 'true') {
+  // Run the React Compiler and Fast Refresh in one Oxc pass so JSX is only transformed once.
+  reactTransform = reactCompiler({ development: true, refresh: true })
+} else {
+  reactTransform = refreshPlugin
+}
 const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSetting) }
 const project = dirname(dirname(resolve(entry)))
 const sourceMaps = new SourceMaps(project)
@@ -72,10 +78,9 @@ const clientRuntime: Plugin = {
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
-    // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
       clientRuntime, appPlugins(plugins, platform, 'development'),
-      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
+      inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), reactTransform,
     ],
     platform: 'neutral',
     resolve: {
@@ -86,7 +91,10 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)
     },
-    transform: { define: devServerDefine },
+    transform: {
+      define: devServerDefine,
+      jsx: { runtime: 'automatic', development: true },
+    },
     preserveEntrySignatures: false,
     experimental: {
       devMode: {
