@@ -24,6 +24,7 @@ import {
   dynamicProjectOptionSets,
   readInteractiveState,
   readMMKVCounter,
+  workspaceEntityOptions,
   writeMMKVCounter,
   writeNetworkConfig,
 } from '../widgets/state'
@@ -169,6 +170,10 @@ describe('Widgets Runtime & Features', () => {
         theme: 'emerald',
         badge: 'pro',
         project: 'widgets',
+        workspace: JSON.stringify(workspaceEntityOptions[0]),
+        assignee: JSON.stringify({ displayName: 'Ada Lovelace', handle: 'ada@margelo.com' }),
+        office: JSON.stringify({ name: 'Margelo HQ', locality: 'Vienna', country: 'Austria', latitude: 48.2082, longitude: 16.3738 }),
+        attachment: JSON.stringify({ filename: 'roadmap.pdf', mimeType: 'application/pdf' }),
       })
       const timeline = await configurableWidget.timeline(context)
       expect(timeline.entries.length).toBe(1)
@@ -207,7 +212,7 @@ describe('Widgets Runtime & Features', () => {
       const attributes = JSON.stringify({ task: 'Harness Run' })
       const state = JSON.stringify({ start: now, end: now + 600_000, step: 2, totalSteps: 5, paused: false })
 
-      const activeTrees = focusActivity.render(attributes, state, false)
+      const activeTrees = focusActivity.render(attributes, state, false, 'medium', false)
       expect(activeTrees.lockScreen.nodes.length).toBeGreaterThan(0)
       expect(activeTrees.compactLeading?.nodes.length).toBeGreaterThan(0)
       expect(activeTrees.compactTrailing?.nodes.length).toBeGreaterThan(0)
@@ -217,11 +222,15 @@ describe('Widgets Runtime & Features', () => {
       expect(activeTrees.expandedTrailing?.nodes.length).toBeGreaterThan(0)
       expect(activeTrees.expandedBottom?.nodes.length).toBeGreaterThan(0)
       expect(activeTrees.url).toBe('nitrouiexample://widgets/activity')
+      expect(activeTrees.systemActionForegroundColor).toBe('#38BDF8')
 
-      const staleTrees = focusActivity.render(attributes, state, true)
+      const smallTrees = focusActivity.render(attributes, state, false, 'small', true)
+      expect(smallTrees.lockScreen.nodes.length).toBeGreaterThan(0)
+
+      const staleTrees = focusActivity.render(attributes, state, true, 'medium', false)
       expect(staleTrees.lockScreen.nodes.length).toBeGreaterThan(0)
 
-      expect(() => focusActivity.render(JSON.stringify({ bad: true }), state, false)).toThrow()
+      expect(() => focusActivity.render(JSON.stringify({ bad: true }), state, false, 'medium', false)).toThrow()
     })
 
     it('checks LiveActivities runtime APIs and UTF-8 size validation', () => {
@@ -242,23 +251,24 @@ describe('Widgets Runtime & Features', () => {
     })
 
     it('runs button and toggle Control Center definitions', async () => {
-      const initialPulse = await pulseControl.state()
+      const initialPulse = await pulseControl.state({})
       expect(initialPulse.title).toBe('Pulse (0)')
-      await pulseControl.perform(undefined)
-      const afterPulse = await pulseControl.state()
-      expect(afterPulse.title).toBe('Pulse (1)')
+      await pulseControl.perform(undefined, { step: '3' })
+      const afterPulse = await pulseControl.state({ step: '3' })
+      expect(afterPulse.title).toBe('Pulse (3)')
+      expect(afterPulse.status).toBe('+3')
 
-      const initialQuiet = await quietModeControl.state()
+      const initialQuiet = await quietModeControl.state({})
       expect(initialQuiet.isOn).toBe(false)
       expect(initialQuiet.status).toBe('Active')
 
-      await quietModeControl.perform(true)
-      const enabledQuiet = await quietModeControl.state()
+      await quietModeControl.perform(true, {})
+      const enabledQuiet = await quietModeControl.state({})
       expect(enabledQuiet.isOn).toBe(true)
       expect(enabledQuiet.status).toBe('Silenced')
 
-      await quietModeControl.perform(false)
-      const disabledQuiet = await quietModeControl.state()
+      await quietModeControl.perform(false, {})
+      const disabledQuiet = await quietModeControl.state({})
       expect(disabledQuiet.isOn).toBe(false)
     })
   })
@@ -269,10 +279,18 @@ describe('Widgets Runtime & Features', () => {
       if (options !== undefined) {
         expect(() => Widgets.setParameterOptions('example-configurable', 'project', options)).not.toThrow()
       }
+      expect(() => Widgets.setEntityOptions('example-configurable', 'workspace', workspaceEntityOptions)).not.toThrow()
       expect(() => Widgets.reloadTimelines('example-typography')).not.toThrow()
       expect(() => Widgets.reloadAllTimelines()).not.toThrow()
       expect(() => Widgets.reloadControls('example-pulse')).not.toThrow()
       expect(() => Widgets.reloadAllControls()).not.toThrow()
+      expect(() => Widgets.invalidateRecommendations()).not.toThrow()
+      expect(typeof Widgets.canPinWidgets).toBe('boolean')
+      expect(typeof (await Widgets.updatePreview('example-visuals'))).toBe('boolean')
+      const stopPush = Widgets.addPushTokenListener(() => {})
+      const stopControlPush = Widgets.addControlPushTokenListener(() => {})
+      stopPush()
+      stopControlPush()
 
       const placed = await Widgets.getPlacedWidgets()
       expect(Array.isArray(placed)).toBe(true)

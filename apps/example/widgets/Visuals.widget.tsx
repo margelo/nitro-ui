@@ -30,6 +30,8 @@ export default defineWidget<VisualsData>({
   },
   families: ['small', 'medium', 'large'],
   background: '#0F172A',
+  backgroundGradient: { colors: ['#0F172A', '#1E1B4B'], direction: 'diagonal' },
+  containerBackgroundRemovable: true,
   placeholder: { tag: 'Visuals' },
   timeline() {
     return {
@@ -49,7 +51,7 @@ export default defineWidget<VisualsData>({
         <Column alignment="start" spacing={8} fillWidth fillHeight>
           <Row alignment="center" spacing={6} fillWidth>
             <Icon image={paletteSymbol} size={16} color="#38BDF8" />
-            <Text variant="caption" weight="bold" color="#F8FAFC" maxLines={1}>
+            <Text variant="caption" weight="bold" color="onPrimaryContainer" background="primaryContainer" cornerRadius={6} padding={3} maxLines={1}>
               {data.tag}
             </Text>
           </Row>
@@ -88,9 +90,12 @@ export default defineWidget<VisualsData>({
               Visuals & Media
             </Text>
             <Spacer />
+            <Text variant="caption" weight="semibold" color="onTertiaryContainer" background="tertiaryContainer" cornerRadius={6} padding={3}>
+              Dynamic
+            </Text>
             <Icon image={boltSymbol} size={16} color="#38BDF8" />
           </Row>
-          <Divider color="#334155" />
+          <Divider color="outline" />
           <Row alignment="center" spacing={10} fillWidth>
             <Column alignment="center" spacing={4}>
               <Image source={{ asset: 'badge.png' }} contentMode="fill" width={58} height={58} cornerRadius={12} />

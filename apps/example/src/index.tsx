@@ -5,13 +5,17 @@ import {
   Window,
 } from "nitro-ui-renderer";
 import { configureURLScheme, Widgets } from "nitro-ui-widgets";
-import { exampleWidgets } from "../widgets/registry";
+import { exampleActivities, exampleControls, exampleWidgets } from "../widgets/registry";
 import { App } from "./App";
 import { ensureWidgetDeepLinkListener } from "./WidgetsScreen";
 
 configureURLScheme('nitrouiexample');
 ensureWidgetDeepLinkListener();
-Widgets.register(exampleWidgets, { scheme: 'nitrouiexample' });
+Widgets.register(exampleWidgets, {
+  scheme: 'nitrouiexample',
+  controls: exampleControls,
+  activities: exampleActivities,
+});
 
 Application.registerRoot((scene) => {
   const viewController = new ViewController();

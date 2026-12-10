@@ -1,6 +1,6 @@
 /** @jsxImportSource nitro-ui-widgets */
 import { Platform } from 'nitro-ui-core'
-import { Button, Column, defineWidget, Divider, Icon, Link, Row, Spacer, Text, Toggle, Widgets, type IconProps } from 'nitro-ui-widgets'
+import { Button, Column, defineWidget, Divider, Icon, Link, List, Row, Spacer, Text, Toggle, Widgets, type IconProps } from 'nitro-ui-widgets'
 import { readInteractiveState, writeInteractiveState, writeMMKVCounter, type InteractiveState } from './state'
 
 const plusSymbol: IconProps['image'] = Platform.select({
@@ -263,6 +263,7 @@ export default defineWidget<InteractiveState>({
             action="toggleEnabled"
             payload={{ source: 'large' }}
             isOn={data.enabled}
+            style="checkbox"
             padding={9}
             background={data.enabled ? '#059669' : '#312E81'}
             cornerRadius={10}
@@ -281,6 +282,18 @@ export default defineWidget<InteractiveState>({
             </Row>
           </Button>
         </Row>
+
+        <List spacing={4} fillWidth>
+          <Text variant="caption" color="#C7D2FE">
+            1. Tap +1 Data or +5 Data to update App Group state
+          </Text>
+          <Text variant="caption" color="#C7D2FE">
+            2. Toggle checkbox/switch state directly from Home Screen
+          </Text>
+          <Text variant="caption" color="#C7D2FE">
+            3. Scrollable List renders as LazyColumn on Android
+          </Text>
+        </List>
 
         <Divider color="#3730A3" />
 

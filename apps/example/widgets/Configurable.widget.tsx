@@ -20,11 +20,14 @@ export default defineWidget({
   },
   families: ['small', 'medium', 'large'],
   background: '#111827',
+  push: true,
   parameters: [
     { name: 'heading', title: { en: 'Heading', de: 'Titel' }, type: 'string', default: 'Nitro' },
     { name: 'goal', title: { en: 'Goal', de: 'Ziel' }, type: 'number', default: 10 },
     { name: 'offset', title: { en: 'Offset', de: 'Versatz' }, type: 'number', default: -2 },
     { name: 'compact', title: { en: 'Compact Mode', de: 'Kompakt' }, type: 'boolean', default: false },
+    { name: 'launchDate', title: { en: 'Launch Date', de: 'Startdatum' }, type: 'date', default: '2026-01-01T00:00:00.000Z' },
+    { name: 'docsUrl', title: { en: 'Docs URL', de: 'Doku-URL' }, type: 'url', default: 'https://nitro.margelo.com' },
     {
       name: 'theme',
       title: { en: 'Theme', de: 'Farbschema' },
@@ -45,8 +48,33 @@ export default defineWidget({
         { value: 'pro', title: 'Pro' },
       ],
     },
+    {
+      name: 'tags',
+      title: { en: 'Tags', de: 'Schlagwoerter' },
+      type: 'enumArray',
+      default: ['ios'],
+      options: [
+        { value: 'ios', title: 'iOS' },
+        { value: 'android', title: 'Android' },
+        { value: 'widgets', title: 'Widgets' },
+      ],
+    },
     { name: 'project', title: { en: 'Dynamic Project', de: 'Projekt' }, type: 'dynamic' },
+    { name: 'workspace', title: { en: 'Workspace Entity', de: 'Arbeitsbereich' }, type: 'entity' },
+    { name: 'assignee', title: { en: 'Assignee Contact', de: 'Kontakt' }, type: 'contact' },
+    { name: 'office', title: { en: 'Office Location', de: 'Standort' }, type: 'location' },
+    { name: 'attachment', title: { en: 'Attachment File', de: 'Datei' }, type: 'file' },
   ] as const,
+  recommendations: [
+    {
+      description: { en: 'Emerald Sprint Goal', de: 'Smaragd-Sprintziel' },
+      configuration: { heading: 'Sprint', theme: 'emerald', goal: 25, tags: ['ios', 'android'] },
+    },
+    {
+      description: { en: 'Amber Compact Focus', de: 'Bernstein Kompakt' },
+      configuration: { heading: 'Focus', theme: 'amber', compact: true, goal: 12 },
+    },
+  ],
   placeholder: { updatedLabel: 'Defaults' } satisfies ConfigurableData,
   timeline(context) {
     const now = new Date()
@@ -56,7 +84,8 @@ export default defineWidget({
         {
           date: now,
           url: `/widgets/configurable/${encodeURIComponent(context.configuration.theme)}`,
-          data: { updatedLabel: `Rendered ${time}` },
+          relevance: { score: context.configuration.compact ? 40 : 85, duration: 3600 },
+          data: { updatedLabel: `Rendered ${time} (${context.colorScheme ?? 'auto'} / ${context.locale ?? 'sys'})` },
         },
       ],
       refresh: 'never',
@@ -67,7 +96,13 @@ export default defineWidget({
     const palette = themeColors[config.theme]
     const badgeLabel = config.badge ?? 'none'
     const projectLabel = config.project ?? 'unset'
+    const workspaceLabel = config.workspace !== undefined ? `${config.workspace.title} (${String(config.workspace.fields?.tier ?? 'std')})` : 'unset'
+    const assigneeLabel = config.assignee?.displayName ?? 'unset'
+    const officeLabel = config.office?.locality ?? config.office?.name ?? 'unset'
+    const attachmentLabel = config.attachment?.filename ?? 'unset'
     const compactLabel = config.compact ? 'true' : 'false'
+    const tagsLabel = config.tags.length > 0 ? config.tags.join(',') : 'none'
+    const launchLabel = config.launchDate.toISOString().slice(0, 10)
 
     if (context.family === 'small') {
       return (
@@ -92,7 +127,7 @@ export default defineWidget({
           </Text>
           <Spacer />
           <Text variant="caption" color="#64748B" maxLines={1}>
-            Badge: {badgeLabel}
+            Tags: {tagsLabel} | {launchLabel}
           </Text>
         </Column>
       )
@@ -198,6 +233,24 @@ export default defineWidget({
             <Spacer />
             <Text variant="footnote" weight="semibold" color="#FFFFFF">
               {projectLabel}
+            </Text>
+          </Row>
+          <Row alignment="center" fillWidth>
+            <Text variant="footnote" color="#CBD5E1">
+              entity (workspace)
+            </Text>
+            <Spacer />
+            <Text variant="footnote" weight="semibold" color="#FFFFFF" maxLines={1}>
+              {workspaceLabel}
+            </Text>
+          </Row>
+          <Row alignment="center" fillWidth>
+            <Text variant="footnote" color="#CBD5E1">
+              contact / location / file
+            </Text>
+            <Spacer />
+            <Text variant="caption" color="#CBD5E1" maxLines={1}>
+              {assigneeLabel} · {officeLabel} · {attachmentLabel}
             </Text>
           </Row>
         </Column>
