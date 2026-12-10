@@ -7,7 +7,7 @@ import {
 } from '@react-navigation/core'
 import { TabActions, TabRouter, type TabActionHelpers, type TabNavigationState, type TabRouterOptions } from '@react-navigation/routers'
 import { useLayoutEffect, useState } from 'react'
-import { useRootContext } from 'nitro-ui-renderer'
+import { throwUnbundledMaterialSymbol, useRootContext } from 'nitro-ui-renderer'
 import { NativeTabsHost } from './NativeTabsHost'
 import { StackScreen } from './StackScreen'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
@@ -66,6 +66,8 @@ function BottomTabNavigator(props: NavigatorProps) {
     let tabBarImage: TabBarImage | undefined
     let tabBarSFSymbol: string | undefined
     if (icon !== undefined && 'sfSymbol' in icon) tabBarSFSymbol = icon.sfSymbol
+    // The build replaces Material Symbol sources with images, so this only reports a missing bundler plugin.
+    else if (icon !== undefined && 'materialSymbol' in icon) throwUnbundledMaterialSymbol(icon)
     else tabBarImage = icon
     const badge = descriptor.options.tabBarBadge?.toString()
     return (
