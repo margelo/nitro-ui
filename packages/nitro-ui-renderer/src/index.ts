@@ -2,6 +2,7 @@
 
 // Initialize runtime globals before renderer modules evaluate.
 export { registerApp } from './registerApp'
+export { ignoreAllLogs, ignoreLogs } from 'nitro-ui-runtime'
 export * from './types/NitroUIReconcilerHostConfig'
 export { Application, ViewController, Window, WindowScene } from './hybrids'
 export * from './components/View'

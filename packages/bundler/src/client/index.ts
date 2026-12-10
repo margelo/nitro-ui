@@ -1,4 +1,4 @@
-import 'nitro-ui-runtime'
+import * as runtime from 'nitro-ui-runtime'
 import { Platform } from 'nitro-ui-core'
 import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'nitro-ui-dev'
 import { WebSocket } from 'nitro-networking'
@@ -26,6 +26,8 @@ let resumeServer: () => void
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
 const disposeErrors = installErrors(serverURL)
+// app.js imports the runtime from here, so its calls reach this copy.
+globalThis.__nitroUIRuntime = runtime
 
 function cleanup() {
   disposeErrors()

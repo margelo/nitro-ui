@@ -1,9 +1,10 @@
 import { serve, type ServerWebSocket } from 'bun'
-import type { BundleError, Plugin } from 'rolldown'
+import type { BundleError } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
 import { devServerDefine } from './buildOptions'
 import { bundleDevClient } from './bundle'
+import { clientRuntime } from './clientRuntime'
 import { inlinePlatform, type BundlePlatform } from './inlinePlatform'
 import { nativeAssets, type DevServerAssets } from './nativeAssets'
 import { optimizeNitroReexports } from './optimizeNitroReexports'
@@ -58,23 +59,12 @@ function broadcast(bundle: BundleState, update: Update) {
   for (const socket of bundle.clients.values()) sendUpdate(socket, update)
 }
 
-// The dev client installs the runtime before app.js runs, so a second copy would replace its console.
-const clientRuntime: Plugin = {
-  name: 'client-runtime',
-  resolveId(source) {
-    return source === 'nitro-ui-runtime' ? '\0client-runtime' : null
-  },
-  load(id) {
-    return id === '\0client-runtime' ? '' : null
-  },
-}
-
 const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
   const engine = await dev({
     input: entry,
     // The React Compiler runs before refreshPlugin, so Fast Refresh registers the compiled components.
     plugins: [
-      clientRuntime, appPlugins(plugins, platform, 'development'),
+      clientRuntime(), appPlugins(plugins, platform, 'development'),
       inlinePlatform(platform), nativeAssets(entry, { devServer: assets }), optimizeNitroReexports(), ...compiler, refreshPlugin,
     ],
     platform: 'neutral',

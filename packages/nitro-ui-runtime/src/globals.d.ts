@@ -2,6 +2,7 @@
 
 import type { AnimationFrameScheduler, Performance } from 'nitro-ui-core'
 
+export { ignoreAllLogs, ignoreLogs } from './devLogFilter'
 export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'nitro-networking/installNetworkingGlobals'
 
 declare global {

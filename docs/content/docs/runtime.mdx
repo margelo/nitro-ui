@@ -18,6 +18,23 @@ NitroUI runs your app’s JavaScript in Hermes on iOS and Android. Importing `ni
 
 For networking examples, <a id="fetch-a-response" href="/docs/networking#fetch-a-response">fetch a response</a> or <a id="listen-to-a-websocket" href="/docs/networking#listen-to-a-websocket">listen to a WebSocket</a>.
 
+## Hide warnings in development
+
+In development builds, each `console.warn` and `console.error` also shows in the error pill over your app. To leave out a warning you can't fix, such as one from a dependency, pass `ignoreLogs` a string the message contains or a regular expression. Each call adds to the list.
+
+```ts
+import { ignoreAllLogs, ignoreLogs } from 'nitro-ui-renderer'
+
+ignoreLogs(['[List] Binding row type', /Require cycle/])
+
+// Hides the pill while you record the screen.
+ignoreAllLogs(true)
+// Shows new warnings and errors again.
+ignoreAllLogs(false)
+```
+
+`ignoreAllLogs(true)` also closes the pill and its reports. Ignored messages still go to the native log, and build errors still show. Release builds have no pill, so neither call changes anything there. They work like React Native's `LogBox.ignoreLogs` and `LogBox.ignoreAllLogs`.
+
 ## TypeScript configuration
 
 The starter’s `tsconfig.json` extends `nitro-ui-cli/tsconfig.json`. It includes the ESNext library, and importing the runtime supplies declarations for the globals above. Give scripts that run in Node, Bun, or a browser their own TypeScript configuration so app code is checked against the APIs available in Hermes.
