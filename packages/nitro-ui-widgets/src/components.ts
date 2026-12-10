@@ -31,6 +31,7 @@ import {
   type SwiftUIUnitPoint,
   type TextChild,
 } from 'nitro-ui-swiftui'
+import { AndroidWidgets } from './specs/AndroidWidgets.nitro'
 import { Widgets as NativeWidgets } from './specs/WidgetProvider.nitro'
 import { encodeAction } from './actions'
 import { absoluteURL } from './urls'
@@ -241,9 +242,11 @@ export interface SpacerProps {
   size?: number
 }
 
-function onIOS<T>(make: () => T): T {
+// Views are described as SwiftUI nodes on both platforms. iOS draws them with SwiftUI, and Android
+// translates the same node table into Glance composables.
+function onWidgetPlatform<T>(make: () => T): T {
   // The bundler replaces Platform.OS, so other platforms' bundles keep only this error.
-  if (Platform.OS !== 'ios') throw new Error('nitro-ui-widgets renders only on iOS so far. Android widgets will use Glance.')
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') throw new Error('nitro-ui-widgets renders on iOS and Android.')
   return make()
 }
 
@@ -358,7 +361,7 @@ function font(props: TextStyleProps): SwiftUIFont {
 }
 
 export function Column(props: ColumnProps): WidgetElement {
-  return onIOS(() => VStack({
+  return onWidgetPlatform(() => VStack({
     ...layout(props, alignment(props.justify ?? 'center', props.alignment ?? 'center')),
     alignment: horizontal[props.alignment ?? 'center'],
     spacing: props.spacing,
@@ -367,7 +370,7 @@ export function Column(props: ColumnProps): WidgetElement {
 }
 
 export function Row(props: RowProps): WidgetElement {
-  return onIOS(() => HStack({
+  return onWidgetPlatform(() => HStack({
     ...layout(props, alignment(props.alignment ?? 'center', props.justify ?? 'center')),
     alignment: props.alignment ?? 'center',
     spacing: props.spacing,
@@ -377,11 +380,11 @@ export function Row(props: RowProps): WidgetElement {
 
 export function Box(props: BoxProps): WidgetElement {
   const position = alignments[props.alignment ?? 'center']
-  return onIOS(() => ZStack({ ...layout(props, position), alignment: position, children: props.children }))
+  return onWidgetPlatform(() => ZStack({ ...layout(props, position), alignment: position, children: props.children }))
 }
 
 export function Text(props: TextProps): WidgetElement {
-  return onIOS(() => SwiftUIText({
+  return onWidgetPlatform(() => SwiftUIText({
     ...layout(props),
     font: font(props),
     foregroundStyle: props.color,
@@ -394,7 +397,7 @@ export function Text(props: TextProps): WidgetElement {
 }
 
 export function DateText(props: DateTextProps): WidgetElement {
-  return onIOS(() => SwiftUIText({
+  return onWidgetPlatform(() => SwiftUIText({
     ...layout(props),
     font: font(props),
     foregroundStyle: props.color,
@@ -406,7 +409,8 @@ export function DateText(props: DateTextProps): WidgetElement {
 }
 
 export function Icon(props: IconProps): WidgetElement {
-  return onIOS(() => {
+  return onWidgetPlatform(() => {
+    if (Platform.OS === 'android') return androidIcon(props)
     const source = props.image
     if (!('sfSymbol' in source)) {
       throw new Error(`Widgets draw SF Symbols on iOS, but this Icon has the Material Symbol "${source.materialSymbol}". Pass { sfSymbol } on iOS, for example with Platform.select.`)
@@ -421,8 +425,24 @@ export function Icon(props: IconProps): WidgetElement {
   })
 }
 
+// The app's bundler replaces `{ materialSymbol }` with an ImageLoader carrying `resourceName`.
+function androidIcon(props: IconProps): WidgetElement {
+  const source: unknown = props.image
+  let resourceName: string | undefined
+  if (typeof source === 'string') {
+    resourceName = source
+  } else if (typeof source === 'object' && source !== null) {
+    const candidate: unknown = Reflect.get(source, 'resourceName')
+    if (typeof candidate === 'string') resourceName = candidate
+  }
+  if (resourceName === undefined) {
+    throw new Error('Android widgets draw Material Symbols. Pass { materialSymbol } on Android, for example with Platform.select, and add "nitro-ui-material-symbols/bundler" to bundler.plugins in app.json.')
+  }
+  return SymbolImage({ ...layout(props), systemName: `android-drawable:${resourceName}`, font: { size: props.size }, foregroundStyle: props.color })
+}
+
 export function Link(props: LinkProps): WidgetElement {
-  return onIOS(() => SwiftUILink({ ...layout(props), destination: absoluteURL(props.url, 'A Link'), children: props.children }))
+  return onWidgetPlatform(() => SwiftUILink({ ...layout(props), destination: absoluteURL(props.url, 'A Link'), children: props.children }))
 }
 
 /**
@@ -430,21 +450,22 @@ export function Link(props: LinkProps): WidgetElement {
  * Earlier versions draw only the children. The children are the button's label.
  */
 export function Button(props: ButtonProps): WidgetElement {
-  return onIOS(() => SwiftUIButton({ ...layout(props), action: encodeAction(props.action, props.payload), children: props.children }))
+  return onWidgetPlatform(() => SwiftUIButton({ ...layout(props), action: encodeAction(props.action, props.payload), children: props.children }))
 }
 
 /** A switch with the children as its label. Runs the action with the new value, on iOS 17 and later. */
 export function Toggle(props: ToggleProps): WidgetElement {
-  return onIOS(() => SwiftUIToggle({ ...layout(props), action: encodeAction(props.action, props.payload), isOn: props.isOn, children: props.children }))
+  return onWidgetPlatform(() => SwiftUIToggle({ ...layout(props), action: encodeAction(props.action, props.payload), isOn: props.isOn, children: props.children }))
 }
 
 let imagesDirectory: string | undefined
 
-// Preloaded images live in the App Group, whose path only native code knows.
+// Preloaded images live in the App Group on iOS and in the app's files on Android, whose paths only native code knows.
 function preloadedImagePath(key: string): string {
   if (key.length === 0 || key === '.' || key === '..') {
     throw new Error(`The image key "${key}" is not valid.`)
   }
+  if (imagesDirectory === undefined && Platform.OS === 'android') imagesDirectory = AndroidWidgets.getImagesDirectory()
   if (imagesDirectory === undefined) {
     const container = NativeWidgets.getAppGroupPath()
     if (container === undefined) throw new Error(`The image "${key}" needs an App Group. Set ios.appGroup in app.json.`)
@@ -462,7 +483,7 @@ function bundleAssetPath(asset: string): string {
 }
 
 export function Image(props: ImageProps): WidgetElement {
-  return onIOS(() => {
+  return onWidgetPlatform(() => {
     const source = props.source
     const common = { ...layout(props), contentMode: props.contentMode, template: props.tint !== undefined, foregroundStyle: props.tint }
     if ('asset' in source) return BitmapImage({ ...common, source: 'bundle', path: bundleAssetPath(source.asset) })
@@ -471,7 +492,7 @@ export function Image(props: ImageProps): WidgetElement {
 }
 
 function shape(kind: SwiftUIShapeKind, props: ShapeProps, radius?: number): WidgetElement {
-  return onIOS(() => Shape({
+  return onWidgetPlatform(() => Shape({
     ...layout(props),
     shape: kind,
     shapeCornerRadius: radius,
@@ -495,29 +516,29 @@ export function Capsule(props: ShapeProps): WidgetElement {
 }
 
 export function Divider(props: DividerProps): WidgetElement {
-  return onIOS(() => Shape({ ...layout(props), shape: 'divider', foregroundStyle: props.color }))
+  return onWidgetPlatform(() => Shape({ ...layout(props), shape: 'divider', foregroundStyle: props.color }))
 }
 
 /** A bar that fills from `value`, or between `start` and `end` by itself. */
 export function ProgressBar(props: ProgressProps): WidgetElement {
-  return onIOS(() => ProgressView({ ...layout(props), kind: 'linear', value: props.value, total: props.total, start: props.start, end: props.end, tint: props.color, label: props.label }))
+  return onWidgetPlatform(() => ProgressView({ ...layout(props), kind: 'linear', value: props.value, total: props.total, start: props.start, end: props.end, tint: props.color, label: props.label }))
 }
 
 /** A ring that fills from `value`, or between `start` and `end` by itself. */
 export function ProgressRing(props: ProgressProps): WidgetElement {
-  return onIOS(() => ProgressView({ ...layout(props), kind: 'circular', value: props.value, total: props.total, start: props.start, end: props.end, tint: props.color, label: props.label }))
+  return onWidgetPlatform(() => ProgressView({ ...layout(props), kind: 'circular', value: props.value, total: props.total, start: props.start, end: props.end, tint: props.color, label: props.label }))
 }
 
 const gaugeKinds = { linear: 'gauge', circular: 'gaugeCircular', capacity: 'gaugeCapacity' } as const
 
 export function Gauge(props: GaugeProps): WidgetElement {
-  return onIOS(() => ProgressView({ ...layout(props), kind: gaugeKinds[props.style ?? 'circular'], value: props.value, total: props.total, tint: props.color, label: props.label }))
+  return onWidgetPlatform(() => ProgressView({ ...layout(props), kind: gaugeKinds[props.style ?? 'circular'], value: props.value, total: props.total, tint: props.color, label: props.label }))
 }
 
 export function Chart(props: ChartProps): WidgetElement {
-  return onIOS(() => SwiftUIChart({ ...layout(props), kind: props.kind, points: props.points, color: props.color, showAxes: props.showAxes }))
+  return onWidgetPlatform(() => SwiftUIChart({ ...layout(props), kind: props.kind, points: props.points, color: props.color, showAxes: props.showAxes }))
 }
 
 export function Spacer(props: SpacerProps): WidgetElement {
-  return onIOS(() => SwiftUISpacer({ minLength: props.size }))
+  return onWidgetPlatform(() => SwiftUISpacer({ minLength: props.size }))
 }

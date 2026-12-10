@@ -2,9 +2,7 @@
 
 Use `nitro-ui-widgets` to write home screen widgets in TypeScript and JSX. A widget is a function from data to a small tree of views. Widget files use JSX but don't run React: there is no state or effects, and each timeline entry renders once.
 
-The views are platform neutral. On iOS they render through `nitro-ui-swiftui`, because WidgetKit only draws SwiftUI. Android will render the same views with Glance. Until then, rendering a widget on Android throws.
-
-The widget extension runs your widgets in a headless Hermes runtime without the renderer or layout engine.
+The views are platform neutral. On iOS they render through `nitro-ui-swiftui`, because WidgetKit only draws SwiftUI, and the widget extension runs your widgets in a headless Hermes runtime without the renderer or layout engine. On Android the app renders them and Jetpack Glance draws them on the home screen. See [Android](#android).
 
 ## Setup
 
@@ -281,9 +279,27 @@ Widgets.reloadTimelines('next-event')
 
 While `nitro-ui start` runs, saving a widget file rebuilds the widget extension's bundle. The app, connected to the dev server, copies it into the App Group and reloads every widget, and debug builds of the extension load that copy instead of their own. This needs `ios.appGroup`. Restart `nitro-ui start` after adding or removing a widget file, and run `nitro-ui prepare` after changing what a widget declares, such as its families or parameters, since those are compiled into the extension.
 
+## Android
+
+Android widgets run in the app's process, so the app renders their timelines. List every widget once in the app's entry file:
+
+```ts
+import { Widgets } from 'nitro-ui-widgets'
+import agenda from '../widgets/Agenda.widget'
+import week from '../widgets/Week.widget'
+
+Widgets.register([agenda, week])
+```
+
+`nitro-ui prepare` adds a receiver for each `*.widget.tsx` file to the app's manifest, with the widget's name and description from its localized strings. The root `android/build.gradle.kts` must declare `id("org.jetbrains.kotlin.plugin.compose") version "2.2.0" apply false`, as in [revision 3](../nitro-ui-cli/upgrades/3-android-widgets.md).
+
+The app renders the `small`, `medium` and `large` families at 150x150, 320x150 and 320x320 dp and stores the timelines. Glance shows the entry for the current time and redraws when the next entry starts, even while the app isn't running. A placed widget picks the family that fits its size. `Widgets.reloadTimelines` and `Widgets.reloadAllTimelines` render again, and when Android asks for an update while the app's runtime is running, the app renders again too. Until the app has run once, a widget shows nothing.
+
+Most views work on both platforms. On Android, `Icon` draws Material Symbols packaged by `"nitro-ui-material-symbols/bundler"`, so use `Platform.select` to pick an SF Symbol on iOS and a `{ materialSymbol }` on Android. Gradients, progress rings and charts are drawn into bitmaps. Fonts, materials, Lock Screen families, Live Activities, and parameters users edit are iOS only: Android widgets render with each parameter's default. Buttons and toggles run the widget's `actions` and redraw it while the app's runtime is running. Taps while it isn't are queued and run when the app next starts.
+
+`Widgets.setData`, `Widgets.preloadImages` and `Widgets.getPlacedWidgets` work the same way and need no App Group.
+
 ## Limits
 
-- iOS only for now. Android rendering through Glance is planned.
-- Widgets are display-only. Buttons that run App Intents are not supported yet.
 - The extension links only the Nitro modules your widgets import. Widgets get `console`, timers, `URL`, `TextEncoder` and `TextDecoder`. Add `import 'nitro-ui-widgets/fetch'` to a widget file to get `fetch`, `Headers` and `AbortController`, and the extension links networking only then. Packages that can't run in an app extension, such as `nitro-links` or the renderer, set `"nitroUIAppExtension": false` in package.json, and bundling fails when a widget imports one. `nitro-ui bundle --widgets` also fails when widgets import a native package that `nitro-ui prepare` didn't link, so run prepare after adding one.
 - Widget extensions have a memory limit of about 30 MB. Every timeline entry is rendered ahead of time, so debug builds warn above 30 entries. Under memory pressure the extension collects garbage, and under critical pressure it unloads the runtime between requests.

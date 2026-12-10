@@ -15,12 +15,17 @@
     ]
   },
   "android": {
-    "version": 2,
+    "version": 3,
     "migrations": [
       {
         "version": 2,
         "file": "upgrades/2-nitro-ui.md",
         "summary": "Update the Android host to use the NitroUI SDK."
+      },
+      {
+        "version": 3,
+        "file": "upgrades/3-android-widgets.md",
+        "summary": "Declare the Compose compiler plugin so widgets can render with Jetpack Glance."
       }
     ]
   }

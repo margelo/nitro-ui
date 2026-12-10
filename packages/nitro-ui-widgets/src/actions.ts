@@ -30,6 +30,8 @@ export interface WidgetActionEvent {
   payload: unknown
   /** A toggle's new value. */
   value: boolean | undefined
+  /** The action as the control encoded it. */
+  encodedAction: string
 }
 
 export function decodeActionEvent(json: string): WidgetActionEvent | undefined {
@@ -41,7 +43,7 @@ export function decodeActionEvent(json: string): WidgetActionEvent | undefined {
     if (typeof value.value === 'boolean') {
       toggleValue = value.value
     }
-    return { kind: value.kind, name: action.name, payload: action.payload, value: toggleValue }
+    return { kind: value.kind, name: action.name, payload: action.payload, value: toggleValue, encodedAction: value.action }
   } catch {
     return undefined
   }

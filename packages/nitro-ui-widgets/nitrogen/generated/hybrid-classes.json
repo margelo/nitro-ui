@@ -1,6 +1,14 @@
 {
   "version": 2,
   "classes": {
+    "AndroidWidgets": {
+      "android": {
+        "implementation": {
+          "className": "HybridAndroidWidgets"
+        },
+        "language": "kotlin"
+      }
+    },
     "LiveActivities": {
       "apple": {
         "implementation": {

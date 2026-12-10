@@ -8,6 +8,7 @@ import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
+import { prepareAndroidWidgets } from './androidWidgets'
 import { upgradeStatus } from './upgrade'
 import { findActivityFiles, findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
 
@@ -65,7 +66,13 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     await writeChanged(configurationPath, `${configuration}\n`)
   }
   const android = resolve(root, config.android.project)
-  if (await directoryExists(android)) await prepareAndroid(root, frameworkDirectory, modules, provider)
+  if (await directoryExists(android)) {
+    await prepareAndroid(root, frameworkDirectory, modules, provider)
+    // Receivers subclass a class from nitro-ui-widgets, so they exist only when the app depends on it.
+    const hasWidgetsModule = modules.some((module) => module.name === 'NitroWidgets')
+    const declarations = hasWidgetsModule ? await readWidgetDeclarations(await findWidgetFiles(root, config.widgets)) : []
+    await prepareAndroidWidgets(root, config, declarations)
+  }
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
   const contents = JSON.stringify(status, undefined, 2)

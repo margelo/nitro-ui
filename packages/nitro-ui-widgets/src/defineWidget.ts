@@ -93,11 +93,21 @@ export interface Widget {
   background: WidgetColor | undefined
   placeholder(context: WidgetContext): SwiftUITree
   timeline(context: WidgetContext): Promise<WidgetTimeline>
+  /** The timeline as elements, before a platform turns them into native views. Android renders these. */
+  describe(context: WidgetContext): Promise<DescribedTimeline>
+  /** The placeholder as an element. */
+  describePlaceholder(context: WidgetContext): JSXElement
   /** Runs an action, as the JSON its control encoded. */
   perform(action: string, value: boolean | undefined): Promise<void>
 }
 
-// TODO: Render Glance trees here once Android widgets exist.
+/** A timeline whose entries are still elements. */
+export interface DescribedTimeline {
+  entries: Array<{ date: number; element: JSXElement; url: string | undefined }>
+  reloadPolicy: WidgetTimeline['reloadPolicy']
+  reloadDate: number | undefined
+}
+
 function render(element: JSXElement): SwiftUITree {
   return createSwiftUITree(element)
 }
@@ -171,10 +181,13 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
       if (handler === undefined) return
       await handler({ payload: action.payload, value: value })
     },
-    placeholder(widgetContext) {
-      return render(definition.render(definition.placeholder, configure(definition.parameters, widgetContext)))
+    describePlaceholder(widgetContext) {
+      return definition.render(definition.placeholder, configure(definition.parameters, widgetContext))
     },
-    async timeline(widgetContext) {
+    placeholder(widgetContext) {
+      return render(this.describePlaceholder(widgetContext))
+    },
+    async describe(widgetContext) {
       const context = configure(definition.parameters, widgetContext)
       const timeline = await definition.timeline(context)
       // Every entry is rendered up front and kept in the extension's small memory budget.
@@ -188,14 +201,19 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
         }
         return {
           date: entry.date.getTime(),
-          view: render(definition.render(entry.data, context)),
+          element: definition.render(entry.data, context),
           url: url,
         }
       })
       if (timeline.refresh instanceof Date) {
         return { entries: entries, reloadPolicy: 'after', reloadDate: timeline.refresh.getTime() }
       }
-      return { entries: entries, reloadPolicy: timeline.refresh }
+      return { entries: entries, reloadPolicy: timeline.refresh, reloadDate: undefined }
+    },
+    async timeline(widgetContext) {
+      const described = await this.describe(widgetContext)
+      const entries = described.entries.map((entry) => ({ date: entry.date, view: render(entry.element), url: entry.url }))
+      return { entries: entries, reloadPolicy: described.reloadPolicy, reloadDate: described.reloadDate }
     },
   }
 }

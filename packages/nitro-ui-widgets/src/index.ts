@@ -46,6 +46,13 @@ import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { LiveActivities as NativeLiveActivities, type LiveActivityStatus } from './specs/LiveActivities.nitro'
 import { Widgets as NativeWidgets, type PlacedWidget } from './specs/WidgetProvider.nitro'
+import { addAndroidActionListener, androidFamily, registerAndroidWidgets, renderAllAndroidWidgets, renderAndroidWidget } from './android'
+import type { Widget } from './defineWidget'
+import { AndroidWidgets } from './specs/AndroidWidgets.nitro'
+
+function logRenderError(error: unknown): void {
+  console.error('A widget failed to render:', error)
+}
 
 const actionListeners = new Set<(event: WidgetActionEvent) => void>()
 let listeningForActions = false
@@ -55,11 +62,29 @@ let listeningForActions = false
  * Data lives in the App Group that `ios.appGroup` in app.json configures.
  */
 export const Widgets = {
+  /**
+   * Serves the app's widgets on Android, where they live in the app's process: the app's runtime
+   * renders their timelines whenever Android or the app asks. Call it once when the app starts,
+   * with each widget's default export. iOS widgets run in their extension, so this does nothing there.
+   */
+  register(widgets: ReadonlyArray<Widget>, options: { scheme?: string } = {}): void {
+    if (Platform.OS !== 'android') return
+    registerAndroidWidgets(widgets, options)
+    renderAllAndroidWidgets().catch(logRenderError)
+  },
   reloadTimelines(kind: string): void {
+    if (Platform.OS === 'android') {
+      renderAndroidWidget(kind).catch(logRenderError)
+      return
+    }
     if (Platform.OS !== 'ios') return
     NativeWidgets.reloadTimelines(kind)
   },
   reloadAllTimelines(): void {
+    if (Platform.OS === 'android') {
+      renderAllAndroidWidgets().catch(logRenderError)
+      return
+    }
     if (Platform.OS !== 'ios') return
     NativeWidgets.reloadAllTimelines()
   },
@@ -73,9 +98,14 @@ export const Widgets = {
    * The data is stored as JSON, so `Date`s arrive as strings.
    */
   setData(kind: string, data: unknown): void {
-    if (Platform.OS !== 'ios') return
     const json = JSON.stringify(data)
     if (json === undefined) throw new Error(`Widget data for ${kind} must be JSON-serializable.`)
+    if (Platform.OS === 'android') {
+      AndroidWidgets.setData(kind, json)
+      renderAndroidWidget(kind).catch(logRenderError)
+      return
+    }
+    if (Platform.OS !== 'ios') return
     NativeWidgets.setData(kind, json)
   },
   /**
@@ -83,14 +113,20 @@ export const Widgets = {
    * version may have stored it, so validate it, for example with zod, before use.
    */
   getData(kind: string): unknown {
-    if (Platform.OS !== 'ios') return undefined
-    const json = NativeWidgets.getData(kind)
+    let json: string | undefined
+    if (Platform.OS === 'android') json = AndroidWidgets.getData(kind)
+    else if (Platform.OS === 'ios') json = NativeWidgets.getData(kind)
     if (json === undefined) return undefined
     const data: unknown = JSON.parse(json)
     return data
   },
   /** Removes the data stored for a widget kind and reloads its timelines. */
   removeData(kind: string): void {
+    if (Platform.OS === 'android') {
+      AndroidWidgets.removeData(kind)
+      renderAndroidWidget(kind).catch(logRenderError)
+      return
+    }
     if (Platform.OS !== 'ios') return
     NativeWidgets.removeData(kind)
   },
@@ -100,12 +136,20 @@ export const Widgets = {
    * Each image may be at most `maxBytes`, 500 KB by default.
    */
   async preloadImages(images: ReadonlyArray<{ key: string; url: string }>, options: { maxBytes?: number } = {}): Promise<void> {
-    if (Platform.OS !== 'ios') return
     const maxBytes = options.maxBytes ?? 500_000
+    if (Platform.OS === 'android') {
+      await Promise.all(images.map((image) => AndroidWidgets.preloadImage(image.key, image.url, maxBytes)))
+      return
+    }
+    if (Platform.OS !== 'ios') return
     await Promise.all(images.map((image) => NativeWidgets.preloadImage(image.key, image.url, maxBytes)))
   },
   /** Removes a preloaded image. */
   removeImage(key: string): void {
+    if (Platform.OS === 'android') {
+      AndroidWidgets.removeImage(key)
+      return
+    }
     if (Platform.OS !== 'ios') return
     NativeWidgets.removeImage(key)
   },
@@ -124,6 +168,7 @@ export const Widgets = {
    * Returns a function that removes the listener.
    */
   addActionListener(listener: (event: WidgetActionEvent) => void): () => void {
+    if (Platform.OS === 'android') return addAndroidActionListener(listener)
     if (Platform.OS !== 'ios') return () => {}
     actionListeners.add(listener)
     if (listeningForActions === false) {
@@ -144,6 +189,9 @@ export const Widgets = {
   },
   /** The widgets the user placed, with their families. */
   async getPlacedWidgets(): Promise<PlacedWidget[]> {
+    if (Platform.OS === 'android') {
+      return AndroidWidgets.getPlacedWidgets().map((widget) => ({ kind: widget.kind, family: androidFamily(widget.width, widget.height) }))
+    }
     if (Platform.OS !== 'ios') return []
     return await NativeWidgets.getPlacedWidgets()
   },

@@ -1,3 +1,4 @@
+/** @jsxImportSource nitro-ui-widgets */
 import { Platform } from 'nitro-ui-core'
 import type { SymbolSource } from 'nitro-ui-renderer/symbols'
 import { Button, Column, DateText, defineWidget, Icon, Link, Row, Spacer, Text, type WidgetFamily } from 'nitro-ui-widgets'
