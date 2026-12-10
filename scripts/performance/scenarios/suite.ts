@@ -4,6 +4,7 @@ import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
+import { prepareLayoutEvents } from './layoutEvents'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
@@ -20,6 +21,7 @@ export function registerSuite(nonce: string) {
     })],
     ['list-equivalent-update', prepareListEquivalentUpdate],
     ['box-shadow-mount', prepareBoxShadowMount],
+    ['layout-events', prepareLayoutEvents],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {

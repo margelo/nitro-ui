@@ -33,6 +33,29 @@ Set `flexWrap: 'wrap'` on a container to move children onto a new line when they
 
 To overlay content, use `position: 'absolute'` with edge offsets in `layout`. To move a view visually while keeping the space layout reserved, set `translateX` or `translateY` in `style`. `scale` and `rotate` (clockwise, in degrees) work the same way.
 
+## Size content from its layout
+
+Pass `onLayout` to any view to get its frame after layout places it. It's called again after each layout pass that changes the frame, and not while the frame stays the same. The frame is the one `getFrame()` returns: in the parent's coordinates, in points, without `translate`, `scale` or `rotate`. Android places views on whole pixels, so its values can differ from the layout by a fraction of a point.
+
+`onLayout` runs after the React commit that changed the layout, so it can set state. That state renders and lays out before the next frame, so the screen never shows the layout from before `onLayout` ran. Views without it cost nothing extra.
+
+```tsx
+import { useState } from 'react'
+import { View } from 'nitro-ui-renderer'
+
+export function Bars({ values }: { values: number[] }) {
+  const [width, setWidth] = useState(0)
+  const count = Math.floor(width / 12)
+  return (
+    <View layout={{ height: 80, flexDirection: 'row', gap: 4 }} onLayout={(frame) => setWidth(frame.width)}>
+      {values.slice(0, count).map((value, index) => (
+        <View key={index} layout={{ width: 8, height: value }} style={{ background: 0x2454bfff }} />
+      ))}
+    </View>
+  )
+}
+```
+
 ## Read where a view is on screen
 
 `getFrame()` returns a view's frame in its parent. To place a popover or tooltip next to a view, call `getFrameInWindow()` on its ref instead. The frame is in the window's coordinates, in points, and includes scroll offsets and the `translate`, `scale` and `rotate` of the view and its ancestors. A rotated view returns its bounding box, and a view that is animating returns where it is on screen at that moment.

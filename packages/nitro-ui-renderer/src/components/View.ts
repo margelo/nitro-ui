@@ -6,6 +6,7 @@ import type { View as ViewSpec } from "../specs/View.nitro";
 import type { BoxShadowOptions, LinearGradientOptions } from "../specs/ContainerView.nitro";
 import { applyStyleProps, containerStylePropSetters } from "../StylePropSetters";
 import type { ColorValue } from "../ColorValue";
+import type { LayoutEventProps } from "../LayoutEvents";
 
 export { type ViewSpec }
 export type { ContainerView as ViewRef } from "../specs/ContainerView.nitro";
@@ -46,7 +47,7 @@ export type SharedStyleProps<Background = ColorValue> =
     background?: Background;
   };
 
-export type SharedViewProps = PropsWithChildren<ViewPropsFromViewPropSetters>;
+export type SharedViewProps = PropsWithChildren<ViewPropsFromViewPropSetters & LayoutEventProps>;
 
 /** A shadow cast by the rounded border box, in logical units. */
 export type BoxShadow = Pick<BoxShadowOptions, "offsetX" | "offsetY"> &

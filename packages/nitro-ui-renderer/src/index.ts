@@ -43,6 +43,8 @@ export { viewPropsSetters, type ViewPropsExtension } from './ViewPropSetters'
 export type { ViewDefinitionMap } from './types/ViewPropsUpdater'
 export type { ListenerSubscription } from './specs/ListenerSubscription'
 export type { EdgeInsets } from './specs/EdgeInsets'
+export type { Frame } from './specs/Frame'
+export type { LayoutEventProps } from './LayoutEvents'
 export type { TextRange } from './specs/TextRange'
 
 // Gestures
