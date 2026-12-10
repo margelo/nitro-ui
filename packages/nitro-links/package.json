@@ -1,6 +1,6 @@
 {
   "name": "nitro-links",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "dependencies": {
     "nitro-core": "catalog:"
   },

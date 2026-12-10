@@ -34,7 +34,7 @@
     },
     "packages/bundler": {
       "name": "nitro-ui-bundler",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "launch-editor": "^2.14.1",
         "nitro-hermes": "workspace:*",
@@ -61,7 +61,7 @@
     },
     "packages/create-nitro-ui": {
       "name": "create-nitro-ui",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "bin": {
         "create-nitro-ui": "./src/bin.js",
       },
@@ -82,7 +82,7 @@
     },
     "packages/nitro-ffigen": {
       "name": "nitro-ffigen",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-hermes": "workspace:*",
         "typescript": "7.0.2",
@@ -93,7 +93,7 @@
     },
     "packages/nitro-hermes": {
       "name": "nitro-hermes",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "devDependencies": {
         "@types/bun": "^1.4.2",
       },
@@ -122,7 +122,7 @@
     },
     "packages/nitro-links": {
       "name": "nitro-links",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -132,7 +132,7 @@
     },
     "packages/nitro-mmkv": {
       "name": "nitro-mmkv",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -142,7 +142,7 @@
     },
     "packages/nitro-networking": {
       "name": "nitro-networking",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "event-target-shim": "5.0.1",
         "nitro-core": "catalog:",
@@ -154,7 +154,7 @@
     },
     "packages/nitro-ui-cli": {
       "name": "nitro-ui-cli",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "bin": {
         "nitro-ui": "./src/bin.js",
       },
@@ -180,7 +180,7 @@
     },
     "packages/nitro-ui-core": {
       "name": "nitro-ui-core",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -190,7 +190,7 @@
     },
     "packages/nitro-ui-dev": {
       "name": "nitro-ui-dev",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
       },
@@ -201,7 +201,7 @@
     },
     "packages/nitro-ui-glass": {
       "name": "nitro-ui-glass",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
         "nitro-ui-renderer": "workspace:*",
@@ -214,7 +214,7 @@
     },
     "packages/nitro-ui-harness": {
       "name": "nitro-ui-harness",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-networking": "workspace:*",
         "nitro-ui-bundler": "workspace:*",
@@ -234,7 +234,7 @@
     },
     "packages/nitro-ui-layout": {
       "name": "nitro-ui-layout",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "devDependencies": {
         "@types/bun": "^1.4.2",
         "nitro-ffigen": "workspace:*",
@@ -243,21 +243,21 @@
     },
     "packages/nitro-ui-layout-starlight": {
       "name": "nitro-ui-layout-starlight",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-ui-layout": "workspace:*",
       },
     },
     "packages/nitro-ui-layout-yoga": {
       "name": "nitro-ui-layout-yoga",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-ui-layout": "workspace:*",
       },
     },
     "packages/nitro-ui-navigation": {
       "name": "nitro-ui-navigation",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "@react-navigation/core": "7.24.0",
         "@react-navigation/routers": "7.6.5",
@@ -274,7 +274,7 @@
     },
     "packages/nitro-ui-renderer": {
       "name": "nitro-ui-renderer",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "@types/react-reconciler": "0.34.1",
         "nitro-core": "catalog:",
@@ -291,7 +291,7 @@
     },
     "packages/nitro-ui-runtime": {
       "name": "nitro-ui-runtime",
-      "version": "0.5.0",
+      "version": "0.6.0",
       "dependencies": {
         "nitro-core": "catalog:",
         "nitro-networking": "workspace:*",
