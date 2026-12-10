@@ -52,6 +52,12 @@ abstract class HybridScrollViewSpec: HybridViewSpec() {
   @set:Keep
   abstract var isNestedScrollingEnabled: Boolean?
 
+  @get:DoNotStrip
+  @get:Keep
+  @set:DoNotStrip
+  @set:Keep
+  abstract var keyboardDismissMode: KeyboardDismissMode
+
   // Methods
   @DoNotStrip
   @Keep

@@ -8,6 +8,7 @@
 #include <NitroUIRenderer/private/JHybridListViewSpec.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroUIRenderer/private/JKeyboardDismissMode.hpp>
 #include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JScrollEvent.hpp>
@@ -41,6 +42,7 @@ namespace margelo::nitro::renderer {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("showsVerticalScrollIndicator", &JHybridListViewSpec::getShowsVerticalScrollIndicator, &JHybridListViewSpec::setShowsVerticalScrollIndicator);
       clazz.registerHybridProperty("showsHorizontalScrollIndicator", &JHybridListViewSpec::getShowsHorizontalScrollIndicator, &JHybridListViewSpec::setShowsHorizontalScrollIndicator);
+      clazz.registerHybridProperty("keyboardDismissMode", &JHybridListViewSpec::getKeyboardDismissMode, &JHybridListViewSpec::setKeyboardDismissMode);
       clazz.registerHybridMethod("setOnScroll", &JHybridListViewSpec::setOnScroll);
       clazz.registerHybridMethod("setHorizontal", &JHybridListViewSpec::setHorizontal);
       clazz.registerHybridMethod("setRefreshControl", &JHybridListViewSpec::setRefreshControl);
@@ -106,6 +108,15 @@ namespace margelo::nitro::renderer {
   void JHybridListViewSpec::setShowsHorizontalScrollIndicator(jboolean showsHorizontalScrollIndicator) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* showsHorizontalScrollIndicator */)>("setShowsHorizontalScrollIndicator");
     __method(_javaPart, CxxPart::getClass(), showsHorizontalScrollIndicator);
+  }
+  jni::local_ref<JKeyboardDismissMode> JHybridListViewSpec::getKeyboardDismissMode() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JKeyboardDismissMode>()>("getKeyboardDismissMode");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridListViewSpec::setKeyboardDismissMode(const jni::local_ref<JKeyboardDismissMode>& keyboardDismissMode) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jni::alias_ref<JKeyboardDismissMode> /* keyboardDismissMode */)>("setKeyboardDismissMode");
+    __method(_javaPart, CxxPart::getClass(), keyboardDismissMode);
   }
 
   // Methods

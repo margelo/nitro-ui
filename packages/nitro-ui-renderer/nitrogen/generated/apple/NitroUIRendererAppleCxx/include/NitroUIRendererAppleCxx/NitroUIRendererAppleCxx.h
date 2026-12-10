@@ -118,6 +118,8 @@ namespace NitroUIRenderer { class EllipsizeMode; }
 namespace NitroUIRenderer { class IOSTextRenderer; }
 // Forward declaration of `HybridListViewSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridListViewSpec_cxx; }
+// Forward declaration of `KeyboardDismissMode` to properly resolve imports.
+namespace NitroUIRenderer { class KeyboardDismissMode; }
 // Forward declaration of `ScrollEvent` to properly resolve imports.
 namespace NitroUIRenderer { class ScrollEvent; }
 // Forward declaration of `ListItemDescriptor` to properly resolve imports.

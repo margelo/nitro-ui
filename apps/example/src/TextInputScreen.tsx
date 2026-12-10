@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
+import { Keyboard, ScrollView, ScrollViewContent, TapGestureRecognizer, TextInput, View, useKeyboardInset, useSafeAreaInsets, type KeyboardDismissMode, type KeyboardDismissOptions, type TextInputRef, type TextRange } from 'nitro-ui-renderer'
 import { Text } from './Text'
 
 const initialMessage = 'First line\nSecond line'
@@ -15,6 +15,14 @@ export function TextInputScreen() {
   const [status, setStatus] = useState('Ready')
   const [selection, setSelection] = useState<TextRange | undefined>()
   const messageRef = useRef<TextInputRef>(null)
+  const [dismissMode, setDismissMode] = useState<KeyboardDismissMode>('none')
+  const dismissModeGesture = useMemo(() => {
+    const gesture = new TapGestureRecognizer()
+    gesture.onTap = () => {
+      setDismissMode(mode => (mode === 'none' ? 'on-drag' : mode === 'on-drag' ? 'interactive' : 'none'))
+    }
+    return gesture
+  }, [])
   const focusGesture = useMemo(() => {
     const gesture = new TapGestureRecognizer()
     gesture.onTap = () => {
@@ -88,7 +96,7 @@ export function TextInputScreen() {
 
   return (
     <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: bottomPadding }}>
-      <ScrollView>
+      <ScrollView keyboardDismissMode={dismissMode}>
         <ScrollViewContent layout={{ padding: 16 }}>
           <View layout={{ flexDirection: 'row', marginBottom: 12 }}>
             <Text
@@ -114,6 +122,10 @@ export function TextInputScreen() {
               gestureRecognizers={[dismissWithoutAnimationGesture]}
             >Hide without animation</Text>
           </View>
+          <Text
+            layout={{ padding: 10, marginBottom: 12 }}
+            gestureRecognizers={[dismissModeGesture]}
+          >{`Drag dismisses keyboard: ${dismissMode}`}</Text>
           <Text>{status}</Text>
           <Text layout={{ marginTop: 12 }}>Single-line input with uppercase transform</Text>
           <TextInput

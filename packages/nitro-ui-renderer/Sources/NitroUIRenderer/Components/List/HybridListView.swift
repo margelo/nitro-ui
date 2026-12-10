@@ -34,6 +34,16 @@ final class HybridListView: HybridListViewSpec {
     set { view.collectionView.showsHorizontalScrollIndicator = newValue }
   }
 
+  var keyboardDismissMode: KeyboardDismissMode = .none {
+    didSet {
+      switch keyboardDismissMode {
+      case .none: view.collectionView.keyboardDismissMode = .none
+      case .onDrag: view.collectionView.keyboardDismissMode = .onDrag
+      case .interactive: view.collectionView.keyboardDismissMode = .interactive
+      }
+    }
+  }
+
   init(queueMicrotask: any Callback<any Callback<(), Void>, Void>) throws {
     self.queueMicrotask = queueMicrotask
     try super.init()

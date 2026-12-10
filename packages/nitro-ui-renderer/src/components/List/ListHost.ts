@@ -3,6 +3,7 @@ import type { EdgeInsets } from '../../specs/EdgeInsets'
 import { ListView } from '../../specs/ListView.nitro'
 import { viewPropsSetters } from '../../ViewPropSetters'
 import { registerView } from '../../ViewRegistry'
+import type { KeyboardDismissMode } from '../../specs/KeyboardDismissMode'
 import type { SharedViewProps } from '../View'
 import { processColor } from '../../ColorValue'
 import { listItemId } from './ListDataSource'
@@ -15,6 +16,7 @@ export type ListHostProps = Omit<SharedViewProps, 'children'> & {
   contentPadding?: Partial<EdgeInsets>
   showsVerticalScrollIndicator?: boolean
   showsHorizontalScrollIndicator?: boolean
+  keyboardDismissMode?: KeyboardDismissMode
 }
 
 export const ListHost = registerView('ListView', (props) => {
@@ -68,6 +70,9 @@ export const ListHost = registerView('ListView', (props) => {
   },
   showsHorizontalScrollIndicator(list, value) {
     list.showsHorizontalScrollIndicator = value ?? true
+  },
+  keyboardDismissMode(list, value) {
+    list.keyboardDismissMode = value ?? 'none'
   },
   estimatedItemSize(list, value) {
     list.setEstimatedItemSize(value)

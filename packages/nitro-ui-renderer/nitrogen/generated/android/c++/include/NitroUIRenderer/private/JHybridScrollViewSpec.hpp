@@ -17,6 +17,7 @@
 #include <NitroUIRenderer/private/JContentInsetAdjustmentBehavior.hpp>
 #include <NitroModules/JNIConverter+Optional.hpp>
 #include <NitroModules/JSIConverter+JOptional.hpp>
+#include <NitroUIRenderer/private/JKeyboardDismissMode.hpp>
 #include <NitroUIRenderer/private/JCallback_void_ScrollEvent.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroUIRenderer/private/JScrollEvent.hpp>
@@ -79,6 +80,8 @@ namespace margelo::nitro::renderer {
     void setContentInsetAdjustmentBehavior(const jni::local_ref<JContentInsetAdjustmentBehavior>& contentInsetAdjustmentBehavior);
     jni::local_ref<JOptional<jni::JBoolean>> getIsNestedScrollingEnabled();
     void setIsNestedScrollingEnabled(const jni::local_ref<JOptional<jni::JBoolean>>& isNestedScrollingEnabled);
+    jni::local_ref<JKeyboardDismissMode> getKeyboardDismissMode();
+    void setKeyboardDismissMode(const jni::local_ref<JKeyboardDismissMode>& keyboardDismissMode);
 
   public:
     // Methods

@@ -94,9 +94,16 @@ class FakeLabel extends FakeView {
   constructor() { super('text') }
 }
 
+/** A ScrollView that records its keyboard dismiss mode. */
+class FakeScrollView extends FakeView {
+  keyboardDismissMode = 'none'
+  constructor() { super('scroll') }
+}
+
 class FakeListView extends FakeView implements Pick<NativeListView, 'applySnapshot' | 'clearDataSource' | 'clearRefreshControl' | 'setRefreshControl'> {
   showsVerticalScrollIndicator = true
   showsHorizontalScrollIndicator = true
+  keyboardDismissMode = 'none'
   descriptors: ListItemDescriptor[] = []
   renderCell?: Parameters<NativeListView['applySnapshot']>[2]
   cells = new Map<number, { content: FakeView; itemId: string }>()
@@ -201,6 +208,7 @@ afterAll(() => {
 mock.module('../src/hybrids', () => ({
   Application: { createView: () => new FakeView('view') },
   Label: FakeLabel,
+  ScrollView: FakeScrollView,
 }))
 mock.module('../src/specs/ListView.nitro', () => ({ ListView: FakeListView }))
 // The renderer reads Platform for the iOS-only Text renderer hint. Loading the real module needs native Nitro Modules.
@@ -260,4 +268,4 @@ function listView(): FakeListView {
 beforeEach(() => { created.length = 0 })
 
 
-export { FakeView, FakeListView, List, Text, createListDataSource, created, fakeView, listView, mount, texts }
+export { FakeView, FakeListView, FakeScrollView, List, Text, createListDataSource, created, fakeView, listView, mount, texts }

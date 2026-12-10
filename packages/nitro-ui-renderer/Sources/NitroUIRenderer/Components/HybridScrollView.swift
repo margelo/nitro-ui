@@ -47,6 +47,16 @@ final class HybridScrollView: HybridScrollViewSpec {
     }
   }
 
+  var keyboardDismissMode: KeyboardDismissMode = .none {
+    didSet {
+      switch keyboardDismissMode {
+      case .none: view.keyboardDismissMode = .none
+      case .onDrag: view.keyboardDismissMode = .onDrag
+      case .interactive: view.keyboardDismissMode = .interactive
+      }
+    }
+  }
+
   // Only Android uses this.
   var isNestedScrollingEnabled: Bool?
 }

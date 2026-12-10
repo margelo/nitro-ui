@@ -60,6 +60,7 @@ class HybridListView private constructor(
     recyclerView.layoutManager = layoutManager
     recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
       override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+        if (newState == RecyclerView.SCROLL_STATE_DRAGGING) dismissKeyboardForDrag(keyboardDismissMode)
         if (newState == RecyclerView.SCROLL_STATE_IDLE) return
         anchorId = null
         anchorPosition = RecyclerView.NO_POSITION
@@ -89,6 +90,8 @@ class HybridListView private constructor(
   override var showsHorizontalScrollIndicator: Boolean
     get() = recyclerView.isHorizontalScrollBarEnabled
     set(value) { recyclerView.isHorizontalScrollBarEnabled = value }
+
+  override var keyboardDismissMode = KeyboardDismissMode.NONE
 
   override fun setOnScroll(callback: Callback<(ScrollEvent) -> Unit>?) {
     onScroll = callback

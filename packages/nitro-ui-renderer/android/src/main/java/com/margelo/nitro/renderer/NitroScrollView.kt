@@ -19,7 +19,12 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   /** Called with the content offset in pixels when either axis scrolls. */
   var onContentOffsetChange: ((x: Int, y: Int) -> Unit)? = null
 
+  /** Set from the `keyboardDismissMode` prop. */
+  var keyboardDismissMode = KeyboardDismissMode.NONE
+
   private val horizontal = HorizontalScroller(context)
+  private var isTouching = false
+  private var dismissedKeyboard = false
   private var downX = 0f
   private var downY = 0f
 
@@ -46,6 +51,13 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
 
   override fun dispatchTouchEvent(event: MotionEvent): Boolean {
     if (!isEnabled) return false
+    when (event.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        isTouching = true
+        dismissedKeyboard = false
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> isTouching = false
+    }
     observeTouch?.invoke(event)
     val handled = super.dispatchTouchEvent(event)
     return handled || observeTouch != null
@@ -73,11 +85,21 @@ class NitroScrollView(context: Context) : ScrollView(context), GestureHost {
   override fun onScrollChanged(left: Int, top: Int, oldLeft: Int, oldTop: Int) {
     super.onScrollChanged(left, top, oldLeft, oldTop)
     reportContentOffset()
+    dismissKeyboardIfDragging()
   }
 
   internal fun horizontalOffsetChanged() {
     awakenScrollBars()
     reportContentOffset()
+    dismissKeyboardIfDragging()
+  }
+
+  // A scroll while a finger is down is the drag. This also covers touches on content that does not handle them,
+  // which skip onInterceptTouchEvent. A fling or a programmatic scroll starts without a finger down.
+  private fun dismissKeyboardIfDragging() {
+    if (!isTouching || dismissedKeyboard) return
+    dismissedKeyboard = true
+    dismissKeyboardForDrag(keyboardDismissMode)
   }
 
   // The horizontal offset lives on the content scroller, the vertical one on this view.

@@ -1,6 +1,7 @@
 import { Android, iOS } from 'nitro-core'
 import type { EdgeInsets } from './EdgeInsets'
 import type { ScrollEvent } from './ScrollEvent'
+import type { KeyboardDismissMode } from './KeyboardDismissMode'
 import type { View } from './View.nitro'
 
 export * from '#nitro/ListView'
@@ -48,6 +49,9 @@ export declare class ListView extends View {
 
   /** Whether the horizontal scroll indicator can be shown. Defaults to true. */
   showsHorizontalScrollIndicator: boolean
+
+  /** Whether dragging the list dismisses the keyboard. Defaults to `none`. */
+  keyboardDismissMode: KeyboardDismissMode
 
   /** Applies an ordered snapshot after the current React commit has finished. */
   applySnapshot(

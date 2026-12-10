@@ -169,6 +169,15 @@ public final class HybridScrollViewSpec_cxx: HybridViewSpec_cxx {
     __implementation.isNestedScrollingEnabled = isNestedScrollingEnabled
   }
 
+  public final func getKeyboardDismissMode() -> KeyboardDismissMode {
+    let value = __implementation.keyboardDismissMode
+    return value
+  }
+
+  public final func setKeyboardDismissMode(keyboardDismissMode: KeyboardDismissMode) -> Void {
+    __implementation.keyboardDismissMode = keyboardDismissMode
+  }
+
   // Methods
 
   public final func setOnScroll(callback: (margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__ScrollEvent)?) -> bridge.Result_void {

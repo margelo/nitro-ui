@@ -73,6 +73,22 @@ const insets = useSafeAreaInsets()
 </ScrollView>
 ```
 
+## Dismiss the keyboard while scrolling
+
+Set `keyboardDismissMode` on a form that has text inputs. It follows React Native's values:
+
+- `none` leaves the keyboard open while the user scrolls. This is the default.
+- `on-drag` hides the keyboard and clears the input focus when a drag starts. It works on both platforms.
+- `interactive` lets the user drag the keyboard down with the content on iOS. Android treats it as `none`.
+
+```tsx
+<ScrollView layout={{ flex: 1 }} keyboardDismissMode="on-drag">
+  <ScrollViewContent layout={{ padding: 20 }}>{fields}</ScrollViewContent>
+</ScrollView>
+```
+
+Scrolling from code, such as a scroll that reveals a focused input, does not dismiss the keyboard. [List](/docs/components/list) takes the same prop.
+
 Use this layout for an article, form, or short collection where you want every child in the view tree. For a long feed, give `List` its own bounded viewport so its native host can recycle rows. [ScrollViewContent](/docs/components/scroll-view-content) · [List](/docs/components/list)
 
 ## Props
@@ -84,6 +100,7 @@ Use this layout for an article, form, or short collection where you want every c
 | `showsVerticalScrollIndicator` | `boolean` | Show the vertical scroll indicator. Defaults to `true`. |
 | `showsHorizontalScrollIndicator` | `boolean` | Show the horizontal scroll indicator. Defaults to `true`. |
 | `contentInsetAdjustmentBehavior` | `ContentInsetAdjustmentBehavior` | On iOS, use `automatic` (default), `scrollableAxes`, `never`, or `always` to control safe-area adjustment. |
+| `keyboardDismissMode` | `KeyboardDismissMode` | Choose whether dragging dismisses the keyboard: `none` (default), `on-drag` or `interactive`. Android treats `interactive` as `none`. |
 | `layout` | Layout object | Set size, spacing and position. [Layout properties](/docs/layout#layout-properties) |
 | `style` | Style object | Set the background, border color, corners, opacity and transforms. [Style properties](/docs/layout#style-properties) |
 | `gestureRecognizers` | `GestureRecognizer[]` | Attach these recognizers to the native view. [Gestures](/docs/gestures) |

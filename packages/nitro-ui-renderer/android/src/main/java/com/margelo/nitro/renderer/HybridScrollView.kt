@@ -27,6 +27,12 @@ class HybridScrollView private constructor(
       nativeState.view.isNestedScrollingEnabled = value == true
     }
 
+  override var keyboardDismissMode = KeyboardDismissMode.NONE
+    set(value) {
+      field = value
+      scrollView.keyboardDismissMode = value
+    }
+
   override fun setOnScroll(callback: Callback<(ScrollEvent) -> Unit>?) {
     // The scroll view keeps its horizontal offset on an inner scroller, so it reports both axes itself.
     scrollView.onContentOffsetChange = callback?.let {

@@ -132,3 +132,10 @@ internal class KeyboardDismissal(private val activity: FragmentActivity) {
     content.removeView(observer)
   }
 }
+
+/** Hides the keyboard when the user starts dragging a scrollable view whose mode is `on-drag`. */
+internal fun dismissKeyboardForDrag(mode: KeyboardDismissMode) {
+  // Android has no interactive dismissal. React Native treats `interactive` as `none` too.
+  if (mode != KeyboardDismissMode.ON_DRAG) return
+  AndroidHost.keyboardDismissal?.dismiss(animated = true, keepFocus = false)
+}
