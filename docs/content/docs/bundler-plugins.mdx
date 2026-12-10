@@ -44,6 +44,7 @@ export default markdownFiles
 | --- | --- |
 | `root` | The app folder. |
 | `platform` | `'ios'` or `'android'`. `undefined` for `nitro-ui bundle` without `--platform`. |
+| `target` | `'widget'` for widget extensions and `'app'` for app bundles. |
 | `mode` | `'development'` or `'production'`. |
 
 Use the hooks that Rollup and Vite also support, such as `resolveId`, `load` and `transform`. A `load` hook that turns another file type into JavaScript returns `moduleType: 'js'`.

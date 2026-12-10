@@ -1,0 +1,59 @@
+import { iOS, type HybridObject } from 'nitro-core'
+import type { SwiftUITree } from 'nitro-ui-swiftui'
+
+export * from '#nitro/WidgetProvider'
+export * from '#nitro/Widgets'
+
+export type WidgetFamily = 'small' | 'medium' | 'large' | 'extraLarge' | 'accessoryCircular' | 'accessoryRectangular' | 'accessoryInline'
+
+/** A widget's size in points. */
+export interface WidgetSize {
+  width: number
+  height: number
+}
+
+/** Describes the widget that a timeline or placeholder renders for. */
+export interface WidgetContext {
+  family: WidgetFamily
+  size: WidgetSize
+  /** True in the widget gallery, where the timeline should return quickly. */
+  isPreview: boolean
+}
+
+export interface WidgetTimelineEntry {
+  /** Milliseconds since the Unix epoch. */
+  date: number
+  view: SwiftUITree
+}
+
+export type WidgetReloadPolicy = 'atEnd' | 'never' | 'after'
+
+export interface WidgetTimeline {
+  entries: WidgetTimelineEntry[]
+  reloadPolicy: WidgetReloadPolicy
+  /** Milliseconds since the Unix epoch. Required for the `after` policy. */
+  reloadDate?: number
+}
+
+/**
+ * Serves one widget kind to WidgetKit. The widget extension's JavaScript creates one per widget,
+ * and native code calls back into it for timelines and placeholders.
+ */
+@iOS({ language: 'swift', implementation: { className: 'HybridWidgetProvider' } })
+export declare class WidgetProvider extends HybridObject {
+  /**
+   * @param kind Matches the kind declared to WidgetKit at build time.
+   * @param timeline Renders every entry of a timeline ahead of time.
+   * @param placeholder Renders without I/O, for the redacted placeholder and the gallery.
+   */
+  public constructor(kind: string, timeline: (context: WidgetContext) => Promise<WidgetTimeline>, placeholder: (context: WidgetContext) => SwiftUITree)
+
+  readonly kind: string
+}
+
+/** Asks WidgetKit to request new timelines, for example after the app changed the data widgets show. */
+@iOS({ language: 'swift', implementation: { className: 'HybridWidgets' } })
+export declare class Widgets extends HybridObject {
+  static reloadTimelines(kind: string): void
+  static reloadAllTimelines(): void
+}

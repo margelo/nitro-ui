@@ -35,6 +35,10 @@
       "types": "./src/hybrids.ts",
       "default": "./src/hybrids.ts"
     },
+    "./symbols": {
+      "types": "./src/components/Image/SymbolSource.ts",
+      "default": "./src/components/Image/SymbolSource.ts"
+    },
     "./package.json": "./package.json"
   },
   "imports": {

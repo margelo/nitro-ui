@@ -32,15 +32,22 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
+  let jsx: { runtime: 'automatic'; importSource: string } | undefined
+  if (options.jsxImportSource !== undefined) {
+    jsx = { runtime: 'automatic', importSource: options.jsxImportSource }
+  }
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
+    plugins: [appPlugins(options.appPlugins, options.platform, mode, options.target), ...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],
       mainFields: ['module', 'main'],
     },
-    transform: { define: define(mode) },
+    transform: {
+      jsx: jsx,
+      define: define(mode),
+    },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
       handler(log.code === 'UNRESOLVED_IMPORT' ? 'error' : level, log)

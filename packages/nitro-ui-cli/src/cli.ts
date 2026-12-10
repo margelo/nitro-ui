@@ -21,6 +21,7 @@ try {
       release: { type: 'boolean', default: false },
       clean: { type: 'boolean', default: false },
       xcode: { type: 'boolean', default: false },
+      widgets: { type: 'boolean', default: false },
       'build-only': { type: 'boolean', default: false },
       'launch-only': { type: 'boolean', default: false },
       'no-install': { type: 'boolean', default: false },
@@ -37,7 +38,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]]')
+    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]]\nnitro-ui bundle --widgets (--output <file> [--release] | --xcode)')
   } else {
     switch (command) {
       case 'start':
@@ -57,6 +58,11 @@ try {
         await buildAndroid({ root: root, release: values.release, device: values.device, buildOnly: values['build-only'], launchOnly: values['launch-only'], abi: values.abi, variant: values.variant })
         break
       case 'bundle':
+        if (values.widgets) {
+          const { bundleWidgets } = await import('./widgets')
+          await bundleWidgets({ root: root, xcode: values.xcode, release: values.release, output: values.output })
+          break
+        }
         const { bundleApp } = await import('./bundleApp')
         await bundleApp({
           root: root,
