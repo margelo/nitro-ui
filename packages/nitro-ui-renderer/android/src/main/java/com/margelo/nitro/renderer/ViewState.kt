@@ -447,7 +447,8 @@ class ViewState(
 
   override fun setGestureRecognizers(gestureRecognizers: Array<HybridGestureRecognizerSpec>?) {
     gestures?.detach()
-    gestures = gestureRecognizers?.let { GestureDispatcher(this, it) }
+    // A dispatcher consumes every touch, so with no recognizers the touch must reach the parent.
+    gestures = gestureRecognizers?.takeIf { it.isNotEmpty() }?.let { GestureDispatcher(this, it) }
   }
 
   override fun animate(duration: Double, curve: AnimationCurve, animations: Callback<() -> Unit>) =
