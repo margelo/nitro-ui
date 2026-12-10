@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type PropsWithChildren } from 'react'
 import { SharedElement, useNavigation, type StackNavigationProp } from 'nitro-ui-navigation'
-import { Image, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps } from 'nitro-ui-renderer'
+import { GestureRecognizerState, Image, PinchGestureRecognizer, ScrollView, ScrollViewContent, TapGestureRecognizer, View, useSafeAreaInsets, type ImageProps, type ViewSpec } from 'nitro-ui-renderer'
 import type { ImageLoader } from 'nitro-ui-renderer/hybrids'
 import { Text } from './Text'
 import nitroIcon from './assets/nitro.svg'
@@ -104,6 +104,59 @@ function ImageExample({ title, description, image, resizeMode = 'contain', andro
   )
 }
 
+function MagnifiedImage({ image }: { image: ImageProps['image'] }) {
+  const picture = useRef<ViewSpec | null>(null)
+  const gestures = useMemo(() => {
+    const pinch = new PinchGestureRecognizer()
+    let startingScale = 1
+    let anchor = { x: 0, y: 0 }
+    let initialPosition = { x: 0, y: 0 }
+    pinch.onPinch = (event, viewport) => {
+      const target = picture.current
+      if (target === null) return
+      if (event.state === GestureRecognizerState.Began) {
+        startingScale = target.scale.x
+        initialPosition = target.translation
+        anchor = event.location
+      }
+      if (event.state === GestureRecognizerState.Changed) {
+        const size = viewport.getFrame()
+        const limitedScale = Math.min(4, startingScale * event.scale)
+        const scale = Math.max(1, limitedScale)
+        const factor = scale / startingScale
+        const current = event.location
+        const x = current.x - size.width / 2 - factor * (anchor.x - size.width / 2 - initialPosition.x)
+        const y = current.y - size.height / 2 - factor * (anchor.y - size.height / 2 - initialPosition.y)
+        target.setScale(scale, scale, 1)
+        target.setTranslation(x, y, 0)
+      }
+    }
+    const reset = new TapGestureRecognizer()
+    reset.numberOfTapsRequired = 2
+    reset.onTap = () => {
+      const target = picture.current
+      target?.setScale(1, 1, 1)
+      target?.setTranslation(0, 0, 0)
+    }
+    return [pinch, reset]
+  }, [])
+  return (
+    <View
+      gestureRecognizers={gestures}
+      layout={{ height: 320, overflow: 'hidden' }}
+      style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
+    >
+      <Image
+        ref={view => { picture.current = view }}
+        image={image}
+        decodeSize="original"
+        resizeMode="contain"
+        layout={{ flex: 1 }}
+      />
+    </View>
+  )
+}
+
 export function ImageDetailScreen({ route }: { route: { params: ImageRoutes['ImageDetail'] } }) {
   const insets = useSafeAreaInsets()
   const images = useContext(BundledImagesContext)
@@ -115,12 +168,7 @@ export function ImageDetailScreen({ route }: { route: { params: ImageRoutes['Ima
   return (
     <View layout={{ flex: 1, paddingTop: insets.top + 16, paddingHorizontal: 16 }}>
       <SharedElement id={item.id}>
-        <Image
-          image={item.image}
-          resizeMode="contain"
-          layout={{ height: 320, overflow: 'hidden' }}
-          style={{ background: 'rgba(120, 120, 128, 0.16)', cornerRadius: 4 }}
-        />
+        <MagnifiedImage image={item.image} />
       </SharedElement>
       <Text layout={{ marginTop: 16 }}>{item.title}</Text>
       <Text layout={{ marginTop: 4 }}>{item.description}</Text>
