@@ -13,7 +13,7 @@ public final class JSRuntime {
   /// Creates a runtime that resolves JavaScript files relative to the given bundle.
   public init(bundle: Bundle = .main) {
     self.bundle = bundle
-    self.runtime = margelo.nitro.runtime.JSRuntime()
+    self.runtime = margelo.nitro.runtime.makeUIRuntime()
   }
 
   // Destroy the C++ runtime on the same thread as its dispatcher and JS entries.
