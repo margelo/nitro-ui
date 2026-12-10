@@ -6,6 +6,7 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { removeRuntimeImports } from './removeRuntimeImports'
+import { runtimeEntry } from './runtimeEntry'
 
 // Selects React's development or production build.
 function define(mode: BundleMode) {
@@ -32,9 +33,10 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
+  const start = runtimeEntry(entry)
   return {
-    input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
+    input: start.input,
+    plugins: [start.plugin, appPlugins(options.appPlugins, options.platform, mode), ...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],
