@@ -16,7 +16,7 @@ SCENARIOS = ("mount", "update", "imageCacheRebind", "textInput", "scroll", "imag
 TIMINGS = tuple(scenario + "ElapsedMs" for scenario in SCENARIOS)
 JANK = "scrollJankPct"
 CPU_CASES = ("mmkv", "mount", "update", "textInput", "selfSizingInput", "androidViewLayout", "imageCacheRebind", "listEquivalentUpdate",
-             "scrollViewTextMount")
+             "scrollViewTextMount", "scrollViewContentUpdate")
 COUNTERS = tuple(case + suffix for case in CPU_CASES for suffix in ("Cycles", "Instructions"))
 # Photos decode on worker threads and reach the GPU on others, so their CPU work is the whole process's CPU time.
 IMAGE_CPU = "imagesProcessCpuMs"
@@ -30,6 +30,7 @@ DIAGNOSTICS += ["listEquivalentUpdateElapsedMs", "listEquivalentUpdateThreadCpuM
 DIAGNOSTICS += ["selfSizingInputElapsedMs", "selfSizingInputThreadCpuMs"]
 DIAGNOSTICS += ["boxShadowMount" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["scrollViewTextMountElapsedMs", "scrollViewTextMountThreadCpuMs"]
+DIAGNOSTICS += ["scrollViewContentUpdateElapsedMs", "scrollViewContentUpdateThreadCpuMs"]
 DIAGNOSTICS += ["imagesCycles", "imagesInstructions"]
 DIAGNOSTICS += [case + suffix for case in ("textInput", "selfSizingInput", "scroll", "images") for suffix in FRAME_SUFFIXES]
 # Memory after the first workload, then with every decoded photo of the image scenario still loaded.

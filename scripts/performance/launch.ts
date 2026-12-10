@@ -54,6 +54,7 @@ const sessionSchema = z.looseObject({
 })
 const paintRequest = base.extend({ colorScheme: z.enum(['light', 'dark']) })
 const imageCacheRequest = base.extend({ color: z.enum(['red', 'blue']), count: z.number().int().positive() })
+const scrollContentRequest = base.extend({ height: z.number().int().positive() })
 
 async function adb(...command: string[]) {
   const proc = Bun.spawn(['adb', '-s', serial, ...command], { stdout: 'pipe', stderr: 'inherit' })
@@ -80,18 +81,30 @@ async function readSnapshot(paintCount = 0) {
   return sessionSchema.parse(json)
 }
 
-async function verifyImageCache(color: string, count: number) {
+/** Asks the app until its native views are in the state the extras describe. */
+async function awaitNativeState(extras: string[], failure: string) {
   const receiver = `${applicationId}/com.margelo.nitroui.example.BenchmarkSnapshot`
   const deadline = performance.now() + 8_000
   while (performance.now() < deadline) {
-    const response = await adb(
-      'shell', 'am', 'broadcast', '--receiver-foreground', '-n', receiver,
-      '--es', 'image-cache-color', color, '--ei', 'image-cache-count', String(count),
-    )
+    const response = await adb('shell', 'am', 'broadcast', '--receiver-foreground', '-n', receiver, ...extras)
     if (/^Broadcast completed: result=0, data="ready"$/m.test(response)) return
     await Bun.sleep(16)
   }
-  throw new Error(`Expected ${count} visible native images showing the cached ${color} pixels`)
+  throw new Error(failure)
+}
+
+async function verifyImageCache(color: string, count: number) {
+  await awaitNativeState(
+    ['--es', 'image-cache-color', color, '--ei', 'image-cache-count', String(count)],
+    `Expected ${count} visible native images showing the cached ${color} pixels`,
+  )
+}
+
+async function verifyScrollContent(height: number) {
+  await awaitNativeState(
+    ['--ei', 'scroll-content-height', String(height)],
+    `Expected the native scroll view to scroll over content ${height} points tall`,
+  )
 }
 
 async function snapshotAtOrAfter(timestamp: number) {
@@ -182,7 +195,10 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
   }
 }
 
-const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount'] as const
+const measuredScenarioNames = [
+  'mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
+  'scroll-view-content-update',
+] as const
 const photoActions = ['images', 'hardware-images'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions] as const
 type ScenarioName = typeof scenarioNames[number]
@@ -212,6 +228,7 @@ function suiteMetrics() {
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
     else if (name === 'box-shadow-mount') key = 'boxShadowMount'
     else if (name === 'scroll-view-text-mount') key = 'scrollViewTextMount'
+    else if (name === 'scroll-view-content-update') key = 'scrollViewContentUpdate'
     else if (name === 'hardware-images') key = 'hardwareImages'
     else key = name
     const window = sample.window
@@ -290,6 +307,14 @@ const receiver = Bun.serve({
             throw new Error('Unexpected image cache verification request')
           }
           await verifyImageCache(request.color, request.count)
+          break
+        }
+        case '/verify-scroll-content': {
+          const request = scrollContentRequest.parse(json)
+          if (mode !== 'suite' || scenarioNames[nextScenario] !== 'scroll-view-content-update') {
+            throw new Error('Unexpected scroll content verification request')
+          }
+          await verifyScrollContent(request.height)
           break
         }
         case '/drive': {
