@@ -22,8 +22,9 @@ interface SymbolRequest {
  * so the build packages only the icons the app uses, as vectors on both platforms.
  */
 const materialSymbols: BundlerPluginFactory = (context) => {
-  // Widget extensions draw symbols natively and cannot load renderer image assets.
-  if (context.target === 'widget') return null
+  // iOS widget extensions draw SF Symbols natively and cannot load renderer image assets.
+  // Android widgets run in the app process and draw Material Symbols from packaged drawables.
+  if (context.target === 'widget' && context.platform !== 'android') return null
 
   // Each weight is its own package. 400 ships with this one; the app installs the others it uses.
   const packageDirectories = new Map<number, string>()

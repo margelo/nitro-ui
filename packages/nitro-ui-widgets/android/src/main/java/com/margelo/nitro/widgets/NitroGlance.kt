@@ -41,11 +41,19 @@ abstract class NitroGlanceReceiver(val kind: String) : GlanceAppWidgetReceiver()
 
   override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
     super.onUpdate(context, appWidgetManager, appWidgetIds)
+    HybridAndroidWidgets.initialize(context)
     // Advance active Glance sessions to the current timeline entry and schedule the next wake-up.
     NitroWidgetStore.bumpRevision()
     NitroGlanceWidgets.scheduleNext(context, kind)
     // A newly placed widget, or Android's periodic update: ask the app's runtime for a fresh timeline.
-    NitroWidgetStore.requestUpdate(kind)
+    NitroWidgetStore.requestUpdate(context, kind)
+  }
+
+  override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+    super.onDeleted(context, appWidgetIds)
+    for (id in appWidgetIds) {
+      NitroWidgetStore.removeWidgetInstance(context, kind, id)
+    }
   }
 
   override fun onDisabled(context: Context) {
@@ -59,6 +67,7 @@ class NitroGlanceWidget(private val kind: String) : GlanceAppWidget() {
   override val sizeMode: SizeMode = SizeMode.Exact
 
   override suspend fun provideGlance(context: Context, id: GlanceId) {
+    val appWidgetId = runCatching { GlanceAppWidgetManager(context).getAppWidgetId(id) }.getOrNull()
     NitroGlanceWidgets.scheduleNext(context, kind)
     provideContent {
       // GlanceTheme binds Android 12+ Material You dynamic wallpaper color tokens.
@@ -66,7 +75,7 @@ class NitroGlanceWidget(private val kind: String) : GlanceAppWidget() {
         // Glance keeps a session running for a while after it draws. Reading the timeline inside the
         // composition, keyed on the store's revision, lets a new timeline reach a running session.
         val revision by NitroWidgetStore.revision.collectAsState()
-        val timelines = remember(revision) { NitroWidgetStore.timelines(context, kind) }
+        val timelines = remember(revision) { NitroWidgetStore.timelines(context, kind, appWidgetId) }
         // A bump without a new timeline (the next-entry alarm) returns the same cached object, so the
         // time is read here and passed in. Otherwise strong skipping would skip Content and keep the old entry.
         val now = remember(revision) { System.currentTimeMillis() }
@@ -163,6 +172,15 @@ internal object NitroGlanceWidgets {
     }
   }
 
+  fun updateWidget(context: Context, kind: String, appWidgetId: Int) {
+    scheduleNext(context, kind)
+    scope.launch {
+      val glance = GlanceAppWidgetManager(context)
+      val widget = NitroGlanceWidget(kind)
+      runCatching { widget.update(context, glance.getGlanceIdBy(appWidgetId)) }
+    }
+  }
+
   /** Schedules an inexact alarm for the earliest next entry across all placed widgets of [kind]. */
   fun scheduleNext(context: Context, kind: String) {
     val component = receivers(context).firstOrNull { it.first == kind }?.second ?: return
@@ -172,9 +190,9 @@ internal object NitroGlanceWidgets {
       cancelSchedule(context, kind)
       return
     }
-    val timelines = NitroWidgetStore.timelines(context, kind) ?: return
     val now = System.currentTimeMillis()
     val nextTime = ids.asIterable().mapNotNull { id ->
+      val timelines = NitroWidgetStore.timelines(context, kind, id) ?: return@mapNotNull null
       val options = manager.getAppWidgetOptions(id)
       val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).toFloat()
       val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).toFloat()

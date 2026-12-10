@@ -29,6 +29,22 @@ namespace margelo::nitro::widgets {
     __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind, json);
   }
 
+  void JHybridAndroidWidgetsSpec::setWidgetTimelines(const jni::local_ref<jni::JString>& kind, jdouble widgetId, const jni::local_ref<jni::JString>& json) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* kind */, jdouble /* widgetId */, jni::alias_ref<jni::JString> /* json */)>("setWidgetTimelines_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind, widgetId, json);
+  }
+
+  void JHybridAndroidWidgetsSpec::setParameterOptions(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& parameter, const jni::local_ref<jni::JString>& json) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* kind */, jni::alias_ref<jni::JString> /* parameter */, jni::alias_ref<jni::JString> /* json */)>("setParameterOptions_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind, parameter, json);
+  }
+
+  jni::local_ref<JOptional<jni::JString>> JHybridAndroidWidgetsSpec::getWidgetConfiguration(const jni::local_ref<jni::JString>& kind, jdouble widgetId) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JOptional<jni::JString>>(jni::alias_ref<jni::JString> /* kind */, jdouble /* widgetId */)>("getWidgetConfiguration_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind, widgetId);
+    return __result;
+  }
+
   void JHybridAndroidWidgetsSpec::setOnUpdateRequest(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener) {
     static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>> /* listener */)>("setOnUpdateRequest_cxx");
     __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), listener);
@@ -105,6 +121,9 @@ namespace margelo::nitro::widgets {
   const std::shared_ptr<const HybridClass>& JHybridAndroidWidgetsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("setTimelines", &JHybridAndroidWidgetsSpec::setTimelines);
+      clazz.registerStaticHybridMethod("setWidgetTimelines", &JHybridAndroidWidgetsSpec::setWidgetTimelines);
+      clazz.registerStaticHybridMethod("setParameterOptions", &JHybridAndroidWidgetsSpec::setParameterOptions);
+      clazz.registerStaticHybridMethod("getWidgetConfiguration", &JHybridAndroidWidgetsSpec::getWidgetConfiguration);
       clazz.registerStaticHybridMethod("setOnUpdateRequest", &JHybridAndroidWidgetsSpec::setOnUpdateRequest);
       clazz.registerStaticHybridMethod("setOnAction", &JHybridAndroidWidgetsSpec::setOnAction);
       clazz.registerStaticHybridMethod("setData", &JHybridAndroidWidgetsSpec::setData);

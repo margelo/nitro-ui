@@ -80,6 +80,9 @@ namespace margelo::nitro::widgets {
   public:
     // Constructor and static members
     static void setTimelines(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& json);
+    static void setWidgetTimelines(const jni::local_ref<jni::JString>& kind, jdouble widgetId, const jni::local_ref<jni::JString>& json);
+    static void setParameterOptions(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& parameter, const jni::local_ref<jni::JString>& json);
+    static jni::local_ref<JOptional<jni::JString>> getWidgetConfiguration(const jni::local_ref<jni::JString>& kind, jdouble widgetId);
     static void setOnUpdateRequest(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener);
     static void setOnAction(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener);
     static void setData(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& json);

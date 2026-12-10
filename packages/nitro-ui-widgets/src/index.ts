@@ -249,11 +249,16 @@ export const Widgets = {
   },
   /**
    * Sets the choices of a widget's `dynamic` parameter, such as the user's lists or teams, and reloads
-   * its timelines. Edit Widget lists them in this order, and the first is the default.
+   * its timelines. Edit Widget (iOS) and the widget configuration screen (Android) list them in this order.
    */
   setParameterOptions(kind: string, parameter: string, options: ReadonlyArray<{ value: string; title: string }>): void {
-    if (Platform.OS !== 'ios') return
     const json = JSON.stringify(options.map((option) => ({ value: option.value, title: option.title })))
+    if (Platform.OS === 'android') {
+      AndroidWidgets.setParameterOptions(kind, parameter, json)
+      renderAndroidWidget(kind).catch(logRenderError)
+      return
+    }
+    if (Platform.OS !== 'ios') return
     NativeWidgets.setParameterOptions(kind, parameter, json)
   },
   /**
@@ -261,16 +266,23 @@ export const Widgets = {
    * image, and custom fields) and reloads its timelines.
    */
   setEntityOptions(kind: string, parameter: string, options: ReadonlyArray<WidgetEntityOption>): void {
+    const json = JSON.stringify(
+      options.map((option) => ({
+        value: option.id,
+        id: option.id,
+        title: option.title,
+        subtitle: option.subtitle,
+        image: option.image,
+        fields: option.fields,
+      }))
+    )
+    if (Platform.OS === 'android') {
+      AndroidWidgets.setParameterOptions(kind, parameter, json)
+      renderAndroidWidget(kind).catch(logRenderError)
+      return
+    }
     if (Platform.OS !== 'ios') return
-    const payload = options.map((option) => ({
-      value: option.id,
-      id: option.id,
-      title: option.title,
-      subtitle: option.subtitle,
-      image: option.image,
-      fields: option.fields,
-    }))
-    NativeWidgets.setParameterOptions(kind, parameter, JSON.stringify(payload))
+    NativeWidgets.setParameterOptions(kind, parameter, json)
   },
   /**
    * Calls `listener` with each action a widget `Button` or `Toggle` ran, after the widget's own handler.

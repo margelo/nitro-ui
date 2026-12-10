@@ -72,18 +72,29 @@ export function addAndroidActionListener(listener: (event: WidgetActionEvent) =>
   }
 }
 
-/** Renders a kind's timeline for each size Android may show, and hands it to Glance. */
-export async function renderAndroidWidget(kind: string): Promise<void> {
-  const widget = registered.get(kind)
-  if (widget === undefined) {
-    if (__DEV__) console.warn(`No widget with the kind ${kind} is registered. Pass it to Widgets.register when the app starts.`)
-    return
+function parseConfiguration(json: string | undefined): Record<string, string> {
+  if (json === undefined) return {}
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    return {}
   }
+  if (typeof parsed !== 'object' || parsed === null) return {}
+  const result: Record<string, string> = {}
+  for (const [key, value] of Object.entries(parsed)) {
+    if (typeof value === 'string') result[key] = value
+    else if (typeof value === 'number' || typeof value === 'boolean') result[key] = String(value)
+  }
+  return result
+}
+
+async function serializeTimelines(widget: Widget, configuration: Record<string, string>): Promise<string> {
   const families = []
   for (const family of widget.families) {
     const size = androidSizes[family]
     if (size === undefined) continue
-    const context = { family: family, size: size, isPreview: false, configuration: {} }
+    const context = { family: family, size: size, isPreview: false, configuration: configuration }
     try {
       const described = await widget.describe(context)
       if (described.entries.length > 0) {
@@ -98,7 +109,7 @@ export async function renderAndroidWidget(kind: string): Promise<void> {
         continue
       }
     } catch (error) {
-      console.error(`The ${kind} widget failed to render for ${family}:`, error)
+      console.error(`The ${widget.kind} widget failed to render for ${family}:`, error)
     }
     const placeholder = widget.describePlaceholder(context)
     families.push({
@@ -110,7 +121,7 @@ export async function renderAndroidWidget(kind: string): Promise<void> {
       entries: [{ date: Date.now(), url: null, ...flattenTree(placeholder) }],
     })
   }
-  if (families.length === 0 && __DEV__) console.warn(`The ${kind} widget has no family Android shows. Add small, medium or large.`)
+  if (families.length === 0 && __DEV__) console.warn(`The ${widget.kind} widget has no family Android shows. Add small, medium or large.`)
   const gradientDirection = widget.backgroundGradient?.direction ?? 'vertical'
   let startPoint = 'top'
   let endPoint = 'bottom'
@@ -130,15 +141,34 @@ export async function renderAndroidWidget(kind: string): Promise<void> {
         startPoint: startPoint,
         endPoint: endPoint,
       }
-  AndroidWidgets.setTimelines(
-    kind,
-    JSON.stringify({
-      background: widget.background ?? null,
-      backgroundGradient: backgroundGradient,
-      contentMarginsDisabled: widget.contentMarginsDisabled === true,
-      families: families,
-    })
-  )
+  return JSON.stringify({
+    background: widget.background ?? null,
+    backgroundGradient: backgroundGradient,
+    contentMarginsDisabled: widget.contentMarginsDisabled === true,
+    families: families,
+  })
+}
+
+/** Renders a kind's default timeline and any per-instance configured timelines, and hands them to Glance. */
+export async function renderAndroidWidget(kind: string): Promise<void> {
+  const widget = registered.get(kind)
+  if (widget === undefined) {
+    if (__DEV__) console.warn(`No widget with the kind ${kind} is registered. Pass it to Widgets.register when the app starts.`)
+    return
+  }
+  const defaultPayload = await serializeTimelines(widget, {})
+  AndroidWidgets.setTimelines(kind, defaultPayload)
+
+  if (widget.parameters.length > 0) {
+    const placed = AndroidWidgets.getPlacedWidgets().filter((entry) => entry.kind === kind)
+    for (const entry of placed) {
+      const rawConfig = AndroidWidgets.getWidgetConfiguration(kind, entry.id)
+      if (rawConfig === undefined) continue
+      const configuration = parseConfiguration(rawConfig)
+      const instancePayload = await serializeTimelines(widget, configuration)
+      AndroidWidgets.setWidgetTimelines(kind, entry.id, instancePayload)
+    }
+  }
 }
 
 export async function renderAllAndroidWidgets(): Promise<void> {

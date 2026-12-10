@@ -6,10 +6,10 @@
 ///
 
 #include <NitroWidgets/private/JAndroidPlacedWidget.hpp>
-#include <NitroModules/JNIConverter+String.hpp>
-#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroModules/JNIConverter+String.hpp>
+#include <NitroModules/JSIConverter+JString.hpp>
 #include <NitroModules/PropNameIDCache.hpp>
 #include <NitroModules/JSIHelpers.hpp>
 
@@ -17,11 +17,12 @@ namespace margelo::nitro {
 
   jni::local_ref<margelo::nitro::widgets::JAndroidPlacedWidget> JSIConverter<jni::local_ref<margelo::nitro::widgets::JAndroidPlacedWidget>>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return margelo::nitro::widgets::JAndroidPlacedWidget::create(JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "kind"))), JSIConverter<jdouble>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))), JSIConverter<jdouble>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height"))));
+    return margelo::nitro::widgets::JAndroidPlacedWidget::create(JSIConverter<jdouble>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "id"))), JSIConverter<jni::local_ref<jni::JString>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "kind"))), JSIConverter<jdouble>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))), JSIConverter<jdouble>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height"))));
   }
 
   jsi::Value JSIConverter<jni::local_ref<margelo::nitro::widgets::JAndroidPlacedWidget>>::toJSI(jsi::Runtime& runtime, jni::alias_ref<margelo::nitro::widgets::JAndroidPlacedWidget> value) {
     jsi::Object object(runtime);
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "id"), JSIConverter<jdouble>::toJSI(runtime, value->getId()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "kind"), JSIConverter<jni::local_ref<jni::JString>>::toJSI(runtime, value->getKind()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "width"), JSIConverter<jdouble>::toJSI(runtime, value->getWidth()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "height"), JSIConverter<jdouble>::toJSI(runtime, value->getHeight()));
@@ -32,7 +33,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "kind"))) && JSIConverter<jdouble>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))) && JSIConverter<jdouble>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height")));
+    return JSIConverter<jdouble>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "id"))) && JSIConverter<jni::local_ref<jni::JString>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "kind"))) && JSIConverter<jdouble>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "width"))) && JSIConverter<jdouble>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "height")));
   }
 
 } // namespace margelo::nitro

@@ -72,8 +72,9 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     await prepareAndroid(root, frameworkDirectory, modules, provider)
     // Receivers subclass a class from nitro-ui-widgets, so they exist only when the app depends on it.
     const hasWidgetsModule = modules.some((module) => module.name === 'NitroWidgets')
-    const declarations = hasWidgetsModule ? await readWidgetDeclarations(await findWidgetFiles(root, config.widgets)) : []
-    await prepareAndroidWidgets(root, config, declarations)
+    const androidWidgetFiles = hasWidgetsModule ? await findWidgetFiles(root, config.widgets) : []
+    const declarations = hasWidgetsModule ? await readWidgetDeclarations(androidWidgetFiles) : []
+    await prepareAndroidWidgets(root, config, declarations, androidWidgetFiles)
   }
   const status = await upgradeStatus(root)
   const statusPath = join(root, '.nitro/upgrade.json')
