@@ -3,9 +3,13 @@
 import { Platform } from 'nitro-ui-core'
 import type { SymbolSource } from 'nitro-ui-renderer/symbols'
 import {
+  BitmapImage,
+  Chart as SwiftUIChart,
   HStack,
-  Image,
+  Image as SymbolImage,
   Link as SwiftUILink,
+  ProgressView,
+  Shape,
   Spacer as SwiftUISpacer,
   Text as SwiftUIText,
   VStack,
@@ -18,9 +22,14 @@ import {
   type SwiftUIFont,
   type SwiftUIFontWeight,
   type SwiftUIFrame,
+  type SwiftUIGradient,
+  type SwiftUIRenderingMode,
+  type SwiftUIShapeKind,
   type SwiftUITextStyle,
+  type SwiftUIUnitPoint,
   type TextChild,
 } from 'nitro-ui-swiftui'
+import { Widgets as NativeWidgets } from './specs/WidgetProvider.nitro'
 import { absoluteURL } from './urls'
 
 /** A view described for the current platform's widget system. */
@@ -37,6 +46,18 @@ export type VerticalPosition = 'top' | 'center' | 'bottom'
 export type BoxAlignment = 'topStart' | 'top' | 'topEnd' | 'start' | 'center' | 'end' | 'bottomStart' | 'bottom' | 'bottomEnd'
 export type DateFormat = SwiftUIDateStyle
 
+/** A gradient between colors, top to bottom unless `direction` says otherwise. */
+export interface WidgetGradient {
+  colors: ReadonlyArray<WidgetColor>
+  /** One position from 0 to 1 per color. Without them, colors are spread evenly. */
+  stops?: ReadonlyArray<number>
+  kind?: 'linear' | 'radial' | 'angular'
+  direction?: 'vertical' | 'horizontal' | 'diagonal'
+}
+
+/** Rendering modes: `fullColor` on the home screen, `accented` when the user tints widgets, `vibrant` on the Lock Screen and in StandBy. */
+export type RenderingMode = SwiftUIRenderingMode
+
 export interface LayoutProps {
   padding?: number
   width?: number
@@ -45,8 +66,21 @@ export interface LayoutProps {
   fillWidth?: boolean
   fillHeight?: boolean
   background?: WidgetColor
+  /** Drawn behind the view, over `background`. */
+  backgroundGradient?: WidgetGradient
+  border?: { color: WidgetColor; width: number }
   cornerRadius?: number
+  shadow?: { color?: WidgetColor; radius: number; x?: number; y?: number }
   opacity?: number
+  /** Degrees, clockwise. */
+  rotation?: number
+  offset?: { x: number; y: number }
+  /** Draws the view in the accent color when the user tints their widgets. */
+  accentable?: boolean
+  /** Hides the view's content while the device is locked, such as a balance on the Lock Screen. */
+  privacySensitive?: boolean
+  /** Draws the view only in these rendering modes, such as a photo only in `fullColor`. */
+  renderingModes?: ReadonlyArray<RenderingMode>
 }
 
 export interface TextStyleProps extends LayoutProps {
@@ -56,7 +90,13 @@ export interface TextStyleProps extends LayoutProps {
   size?: number
   weight?: FontWeight
   monospaced?: boolean
+  /** A custom font's PostScript or family name. List its file in `fonts` in app.json. */
+  fontFamily?: string
   color?: WidgetColor
+  /** Fills the text with a gradient instead of `color`. */
+  gradient?: WidgetGradient
+  /** Animates digits when a number changes between timeline entries. */
+  numericTransition?: boolean
 }
 
 export interface ColumnProps extends LayoutProps {
@@ -113,6 +153,71 @@ export interface LinkProps extends LayoutProps {
    */
   url: string
   children?: WidgetChild
+}
+
+/** An image file: one in `widgets/assets`, which the extension bundles, or one the app stored with `Widgets.preloadImages`. */
+export type ImageSource = { asset: string } | { key: string }
+
+export interface ImageProps extends LayoutProps {
+  source: ImageSource
+  /** Scales the image to its frame: `fit` shows all of it, `fill` covers the frame. Without it, the image keeps its pixel size. */
+  contentMode?: 'fit' | 'fill'
+  /** Draws the image's shape in `tint`, like a symbol. */
+  tint?: WidgetColor
+}
+
+export interface ShapeProps extends LayoutProps {
+  fill?: WidgetColor
+  fillGradient?: WidgetGradient
+  /** Draws the outline in this color instead of filling the shape. */
+  stroke?: WidgetColor
+  lineWidth?: number
+}
+
+export interface RectangleProps extends ShapeProps {
+  /** Rounds the rectangle's own corners, unlike `cornerRadius`, which clips. */
+  radius?: number
+}
+
+export interface DividerProps extends LayoutProps {
+  color?: WidgetColor
+}
+
+export interface ProgressProps extends LayoutProps {
+  /** From 0 to `total`. */
+  value?: number
+  /** Defaults to 1. */
+  total?: number
+  /** With `end`, the progress advances on screen by itself, without new timeline entries. */
+  start?: Date
+  end?: Date
+  color?: WidgetColor
+  label?: string
+}
+
+export interface GaugeProps extends LayoutProps {
+  value: number
+  /** Defaults to 1. */
+  total?: number
+  /** `linear` and `circular` suit the Lock Screen; `capacity` draws a ring that fills. */
+  style?: 'linear' | 'circular' | 'capacity'
+  color?: WidgetColor
+  /** Text in the middle of a circular gauge. */
+  label?: string
+}
+
+export interface ChartPoint {
+  label: string
+  value: number
+  /** Points with the same series share a color, and for lines, a line. */
+  series?: string
+}
+
+export interface ChartProps extends LayoutProps {
+  kind: 'bar' | 'line' | 'area' | 'point'
+  points: ReadonlyArray<ChartPoint>
+  color?: WidgetColor
+  showAxes?: boolean
 }
 
 export interface SpacerProps {
@@ -172,13 +277,53 @@ function frame(props: LayoutProps, contentAlignment: SwiftUIAlignment): SwiftUIF
   }
 }
 
+const linearPoints: Record<NonNullable<WidgetGradient['direction']>, [SwiftUIUnitPoint, SwiftUIUnitPoint]> = {
+  vertical: ['top', 'bottom'],
+  horizontal: ['leading', 'trailing'],
+  diagonal: ['topLeading', 'bottomTrailing'],
+}
+
+function gradient(value: WidgetGradient | undefined): SwiftUIGradient | undefined {
+  if (value === undefined) return undefined
+  const [defaultStart, defaultEnd] = linearPoints[value.direction ?? 'vertical']
+  let stops: number[] | undefined
+  if (value.stops !== undefined) {
+    stops = [...value.stops]
+  }
+  let startPoint: SwiftUIUnitPoint | undefined
+  let endPoint: SwiftUIUnitPoint | undefined
+  if (value.kind === undefined || value.kind === 'linear') {
+    startPoint = defaultStart
+    endPoint = defaultEnd
+  }
+  return {
+    kind: value.kind ?? 'linear',
+    colors: [...value.colors],
+    stops: stops,
+    startPoint: startPoint,
+    endPoint: endPoint,
+  }
+}
+
 function layout(props: LayoutProps, contentAlignment: SwiftUIAlignment = 'center') {
+  let renderingModes: SwiftUIRenderingMode[] | undefined
+  if (props.renderingModes !== undefined) {
+    renderingModes = [...props.renderingModes]
+  }
   return {
     padding: props.padding,
     frame: frame(props, contentAlignment),
     background: props.background,
+    backgroundGradient: gradient(props.backgroundGradient),
+    border: props.border,
     cornerRadius: props.cornerRadius,
+    shadow: props.shadow,
     opacity: props.opacity,
+    rotation: props.rotation,
+    offset: props.offset,
+    widgetAccentable: props.accentable,
+    privacySensitive: props.privacySensitive,
+    renderingModes: renderingModes,
   }
 }
 
@@ -188,6 +333,7 @@ function font(props: TextStyleProps): SwiftUIFont {
     style = textStyles[props.variant]
   }
   return {
+    family: props.fontFamily,
     style: style,
     size: props.size,
     weight: props.weight,
@@ -223,6 +369,8 @@ export function Text(props: TextProps): WidgetElement {
     ...layout(props),
     font: font(props),
     foregroundStyle: props.color,
+    foregroundGradient: gradient(props.gradient),
+    contentTransition: props.numericTransition === true ? 'numericText' : undefined,
     lineLimit: props.maxLines,
     strikethrough: props.strikethrough,
     children: props.children,
@@ -230,7 +378,15 @@ export function Text(props: TextProps): WidgetElement {
 }
 
 export function DateText(props: DateTextProps): WidgetElement {
-  return onIOS(() => SwiftUIText({ ...layout(props), font: font(props), foregroundStyle: props.color, date: props.date, dateStyle: props.format }))
+  return onIOS(() => SwiftUIText({
+    ...layout(props),
+    font: font(props),
+    foregroundStyle: props.color,
+    foregroundGradient: gradient(props.gradient),
+    contentTransition: props.numericTransition === true ? 'numericText' : undefined,
+    date: props.date,
+    dateStyle: props.format,
+  }))
 }
 
 export function Icon(props: IconProps): WidgetElement {
@@ -239,7 +395,7 @@ export function Icon(props: IconProps): WidgetElement {
     if (!('sfSymbol' in source)) {
       throw new Error(`Widgets draw SF Symbols on iOS, but this Icon has the Material Symbol "${source.materialSymbol}". Pass { sfSymbol } on iOS, for example with Platform.select.`)
     }
-    return Image({
+    return SymbolImage({
       ...layout(props),
       systemName: source.sfSymbol,
       font: { size: props.size, weight: source.weight },
@@ -251,6 +407,86 @@ export function Icon(props: IconProps): WidgetElement {
 
 export function Link(props: LinkProps): WidgetElement {
   return onIOS(() => SwiftUILink({ ...layout(props), destination: absoluteURL(props.url, 'A Link'), children: props.children }))
+}
+
+let imagesDirectory: string | undefined
+
+// Preloaded images live in the App Group, whose path only native code knows.
+function preloadedImagePath(key: string): string {
+  if (key.length === 0 || key === '.' || key === '..') {
+    throw new Error(`The image key "${key}" is not valid.`)
+  }
+  if (imagesDirectory === undefined) {
+    const container = NativeWidgets.getAppGroupPath()
+    if (container === undefined) throw new Error(`The image "${key}" needs an App Group. Set ios.appGroup in app.json.`)
+    imagesDirectory = `${container}/NitroWidgetImages`
+  }
+  return `${imagesDirectory}/${encodeURIComponent(key)}`
+}
+
+function bundleAssetPath(asset: string): string {
+  const segments = asset.split('/')
+  if (asset.length === 0 || asset.startsWith('/') || segments.includes('..') || segments.includes('.')) {
+    throw new Error(`The widget image asset "${asset}" must be a relative path inside widgets/assets.`)
+  }
+  return `NitroWidgetAssets/${asset}`
+}
+
+export function Image(props: ImageProps): WidgetElement {
+  return onIOS(() => {
+    const source = props.source
+    const common = { ...layout(props), contentMode: props.contentMode, template: props.tint !== undefined, foregroundStyle: props.tint }
+    if ('asset' in source) return BitmapImage({ ...common, source: 'bundle', path: bundleAssetPath(source.asset) })
+    return BitmapImage({ ...common, source: 'file', path: preloadedImagePath(source.key) })
+  })
+}
+
+function shape(kind: SwiftUIShapeKind, props: ShapeProps, radius?: number): WidgetElement {
+  return onIOS(() => Shape({
+    ...layout(props),
+    shape: kind,
+    shapeCornerRadius: radius,
+    fill: props.fill,
+    fillGradient: gradient(props.fillGradient),
+    stroke: props.stroke,
+    lineWidth: props.lineWidth,
+  }))
+}
+
+export function Rectangle(props: RectangleProps): WidgetElement {
+  return shape(props.radius === undefined ? 'rectangle' : 'roundedRectangle', props, props.radius)
+}
+
+export function Circle(props: ShapeProps): WidgetElement {
+  return shape('circle', props)
+}
+
+export function Capsule(props: ShapeProps): WidgetElement {
+  return shape('capsule', props)
+}
+
+export function Divider(props: DividerProps): WidgetElement {
+  return onIOS(() => Shape({ ...layout(props), shape: 'divider', foregroundStyle: props.color }))
+}
+
+/** A bar that fills from `value`, or between `start` and `end` by itself. */
+export function ProgressBar(props: ProgressProps): WidgetElement {
+  return onIOS(() => ProgressView({ ...layout(props), kind: 'linear', value: props.value, total: props.total, start: props.start, end: props.end, tint: props.color, label: props.label }))
+}
+
+/** A ring that fills from `value`, or between `start` and `end` by itself. */
+export function ProgressRing(props: ProgressProps): WidgetElement {
+  return onIOS(() => ProgressView({ ...layout(props), kind: 'circular', value: props.value, total: props.total, start: props.start, end: props.end, tint: props.color, label: props.label }))
+}
+
+const gaugeKinds = { linear: 'gauge', circular: 'gaugeCircular', capacity: 'gaugeCapacity' } as const
+
+export function Gauge(props: GaugeProps): WidgetElement {
+  return onIOS(() => ProgressView({ ...layout(props), kind: gaugeKinds[props.style ?? 'circular'], value: props.value, total: props.total, tint: props.color, label: props.label }))
+}
+
+export function Chart(props: ChartProps): WidgetElement {
+  return onIOS(() => SwiftUIChart({ ...layout(props), kind: props.kind, points: props.points, color: props.color, showAxes: props.showAxes }))
 }
 
 export function Spacer(props: SpacerProps): WidgetElement {

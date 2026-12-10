@@ -1,11 +1,11 @@
-import { realpath } from 'node:fs/promises'
-import { join, resolve, sep } from 'node:path'
+import { cp, mkdir, realpath, rm } from 'node:fs/promises'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { bundle } from 'nitro-ui-bundler'
 import { bundleReleaseWithOptions } from 'nitro-ui-bundler/release'
 import { parseAst } from 'rolldown/parseAst'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
-import { isMissingFile, writeChanged } from './files'
+import { directoryExists, isMissingFile, writeChanged } from './files'
 import { discoverModules, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 
@@ -356,6 +356,22 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
     await bundleReleaseWithOptions(entry, destination, await widgetBundleOptions(root))
   } else {
     await bundle(entry, destination, await widgetBundleOptions(root))
+  }
+  if (options.xcode) await copyWidgetResources(root, dirname(destination))
+}
+
+/** Copies `widgets/assets` and the fonts app.json lists into the extension, where `Image` and `fontFamily` find them. */
+async function copyWidgetResources(root: string, resources: string): Promise<void> {
+  const config = await readAppConfig(root)
+  const assets = join(root, config.widgets, 'assets')
+  const destination = join(resources, 'NitroWidgetAssets')
+  await rm(destination, { recursive: true, force: true })
+  if (await directoryExists(assets)) await cp(assets, destination, { recursive: true })
+  const fontsDestination = join(resources, 'NitroWidgetFonts')
+  await rm(fontsDestination, { recursive: true, force: true })
+  if (config.fonts.length > 0) {
+    await mkdir(fontsDestination, { recursive: true })
+    for (const font of config.fonts) await cp(resolve(root, font), join(fontsDestination, basename(font)))
   }
 }
 

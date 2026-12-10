@@ -192,6 +192,37 @@ public final class HybridWidgetsSpec_cxx {
     }
   }
 
+  public class func getAppGroupPath(__onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.getAppGroupPath()
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func preloadImage(key: String, url: String, maxBytes: Double, __outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.preloadImage(key: key, url: url, maxBytes: maxBytes)
+      __outResult.initializeMemory(as: margelo.nitro.widgets.swift_bridge.Promise_void.self, repeating: value.toCpp(), count: 1)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func removeImage(key: String) -> bridge.Result_void {
+    do {
+      try HybridWidgets.removeImage(key: key)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func getPlacedWidgets(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridWidgets.getPlacedWidgets()

@@ -134,8 +134,30 @@ URLs are absolute, such as `myapp://events/42`, or paths when app.json sets `sch
 | `Icon` | `image`, the same `{ sfSymbol }` or `{ materialSymbol }` source as `Image`; `size`, `color` | `Image(systemName:)` | A Material Symbol drawable |
 | `Spacer` | `size`, the smallest space it leaves | `Spacer` | `Spacer` |
 | `Link` | `url`; opens it when its children are tapped, in medium and larger widgets | `Link` | `actionStartActivity` |
+| `Image` | `source` `{ asset }` from `widgets/assets` or `{ key }` from `Widgets.preloadImages`; `contentMode` fit or fill; `tint` | `Image(uiImage:)` | `Image` |
+| `Rectangle`, `Circle`, `Capsule` | `fill`, `fillGradient`, `stroke`, `lineWidth`; `radius` rounds a rectangle | Shapes | `Box` with a background |
+| `Divider` | `color` | `Divider` | `Box` |
+| `ProgressBar`, `ProgressRing` | `value` and `total`, or `start` and `end` to advance by itself; `color`, `label` | `ProgressView` | `LinearProgressIndicator`, `CircularProgressIndicator` |
+| `Gauge` | `value`, `total`, `style` linear, circular or capacity; `color`, `label` | `Gauge` | `CircularProgressIndicator` |
+| `Chart` | `kind` bar, line, area or point; `points` of `{ label, value, series }`; `color`, `showAxes` | Swift Charts | A bitmap |
 
-Every view except `Spacer` also takes `padding`, `width`, `height`, `fillWidth`, `fillHeight`, `background`, `cornerRadius` and `opacity`. `justify` matters when a stack fills more space than its content needs. Text `variant`s scale with the system text size; a fixed `size` doesn't.
+Every view except `Spacer` also takes `padding`, `width`, `height`, `fillWidth`, `fillHeight`, `background`, `backgroundGradient`, `border`, `cornerRadius`, `shadow`, `opacity`, `rotation` and `offset`. Text takes `fontFamily` for a font listed in `fonts` in app.json, `gradient`, and `numericTransition`, which animates digits between entries.
+
+### Lock Screen, StandBy and tinted widgets
+
+WidgetKit draws widgets in three rendering modes: `fullColor` on the home screen, `accented` when the user tints their widgets, and `vibrant` on the Lock Screen and in StandBy. Mark views that should take the tint color with `accentable`, hide views that make no sense in a mode with `renderingModes`, such as a photo with `renderingModes={['fullColor']}`, and hide private content on a locked device with `privacySensitive`. The `accessoryCircular`, `accessoryRectangular` and `accessoryInline` families are for the Lock Screen, where `Gauge` fits well.
+
+### Images and fonts
+
+Put image files in `widgets/assets`, and `nitro-ui bundle --widgets` copies them into the extension: `<Image source={{ asset: 'logo.png' }} />`. For images from the network, the app downloads them into the App Group first, since widgets can't wait for downloads while they render:
+
+```ts
+await Widgets.preloadImages([{ key: 'avatar', url: user.avatarURL }])
+Widgets.reloadTimelines('profile')
+// In the widget: <Image source={{ key: 'avatar' }} contentMode="fill" width={40} height={40} cornerRadius={20} />
+```
+
+List font files in app.json as `"fonts": ["assets/fonts/Inter.ttf"]`. The extension bundles them, `nitro-ui prepare` lists them in its Info.plist, and `fontFamily="Inter"` uses them. `justify` matters when a stack fills more space than its content needs. Text `variant`s scale with the system text size; a fixed `size` doesn't.
 
 ## Reloading from the app
 

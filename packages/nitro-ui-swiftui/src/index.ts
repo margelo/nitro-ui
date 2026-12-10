@@ -1,9 +1,13 @@
-export { HStack, Image, Link, Spacer, Text, VStack, ZStack } from './components'
+export { BitmapImage, Chart, HStack, Image, Link, ProgressView, Shape, Spacer, Text, VStack, ZStack } from './components'
 export type {
+  BitmapImageProps,
+  ChartProps,
   HStackProps,
   ImageProps,
   LinkProps,
   ModifierProps,
+  ProgressViewProps,
+  ShapeProps,
   SpacerProps,
   SwiftUIChild,
   SwiftUIColor,
@@ -18,6 +22,21 @@ export { createSwiftUITree, flattenTree } from './tree'
 export { SwiftUITree } from './specs/SwiftUITree.nitro'
 export type {
   SwiftUIAlignment,
+  SwiftUIBitmapSource,
+  SwiftUIBorder,
+  SwiftUIChartKind,
+  SwiftUIChartPoint,
+  SwiftUIContentMode,
+  SwiftUIContentTransition,
+  SwiftUIGradient,
+  SwiftUIGradientKind,
+  SwiftUIOffset,
+  SwiftUIProgressKind,
+  SwiftUIRedactionReason,
+  SwiftUIRenderingMode,
+  SwiftUIShadow,
+  SwiftUIShapeKind,
+  SwiftUIUnitPoint,
   SwiftUIControlKind,
   SwiftUIControlNode,
   SwiftUIDateStyle,

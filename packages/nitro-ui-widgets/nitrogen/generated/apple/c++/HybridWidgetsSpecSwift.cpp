@@ -70,6 +70,33 @@ namespace margelo::nitro::widgets {
     }
   }
 
+  swift::Optional<swift::String> HybridWidgetsSpecSwift::getAppGroupPath() {
+    auto __result = receiveSwiftResult<swift::Optional<swift::String>>([&](const void* __onResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::getAppGroupPath(__onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  Promise<void> HybridWidgetsSpecSwift::preloadImage(const swift::String& key, const swift::String& url, double maxBytes) {
+    auto __result = withCxxResult<Promise<void>>([&](void* __outResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::preloadImage(key, url, maxBytes, __outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridWidgetsSpecSwift::removeImage(const swift::String& key) {
+    auto __result = ::NitroWidgets::HybridWidgetsSpec_cxx::removeImage(key);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_> HybridWidgetsSpecSwift::getPlacedWidgets() {
     auto __result = withCxxResult<Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_>>([&](void* __outResult) {
       return ::NitroWidgets::HybridWidgetsSpec_cxx::getPlacedWidgets(__outResult);
@@ -88,6 +115,9 @@ namespace margelo::nitro::widgets {
       clazz.registerStaticHybridMethod("setData", &HybridWidgetsSpecSwift::setData);
       clazz.registerStaticHybridMethod("getData", &HybridWidgetsSpecSwift::getData);
       clazz.registerStaticHybridMethod("removeData", &HybridWidgetsSpecSwift::removeData);
+      clazz.registerStaticHybridMethod("getAppGroupPath", &HybridWidgetsSpecSwift::getAppGroupPath);
+      clazz.registerStaticHybridMethod("preloadImage", &HybridWidgetsSpecSwift::preloadImage);
+      clazz.registerStaticHybridMethod("removeImage", &HybridWidgetsSpecSwift::removeImage);
       clazz.registerStaticHybridMethod("getPlacedWidgets", &HybridWidgetsSpecSwift::getPlacedWidgets);
     });
     return hybridClass;

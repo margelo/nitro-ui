@@ -101,6 +101,7 @@ namespace margelo::nitro::widgets::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise_void = Promise<void>;
   using Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_ = Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_>;
   Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_ create_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_();
   void reject_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::exception_ptr error);

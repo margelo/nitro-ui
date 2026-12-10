@@ -72,6 +72,15 @@ export declare class Widgets extends HybridObject {
   static getData(kind: string): string | undefined
   /** Removes the data stored for the widget kind, then reloads its timelines. */
   static removeData(kind: string): void
+  /** The App Group's container directory, or `undefined` without an App Group. */
+  static getAppGroupPath(): string | undefined
+  /**
+   * Downloads an image into the App Group, where widgets draw it with `<Image source={{ key }} />`.
+   * Rejects for images over `maxBytes`, since widgets have little memory to decode them.
+   */
+  static preloadImage(key: string, url: string, maxBytes: number): Promise<void>
+  /** Removes a preloaded image. */
+  static removeImage(key: string): void
   /** The widgets the user placed, on the home screen, the Lock Screen or in StandBy. */
   static getPlacedWidgets(): Promise<PlacedWidget[]>
 }

@@ -1,7 +1,18 @@
-export { Box, Column, DateText, Icon, Link, Row, Spacer, Text } from './components'
+export { Box, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text } from './components'
 export type {
   BoxAlignment,
   BoxProps,
+  ChartPoint,
+  ChartProps,
+  DividerProps,
+  GaugeProps,
+  ImageProps,
+  ImageSource,
+  ProgressProps,
+  RectangleProps,
+  RenderingMode,
+  ShapeProps,
+  WidgetGradient,
   ColumnProps,
   DateFormat,
   DateTextProps,
@@ -70,6 +81,21 @@ export const Widgets = {
   removeData(kind: string): void {
     if (Platform.OS !== 'ios') return
     NativeWidgets.removeData(kind)
+  },
+  /**
+   * Downloads images into the App Group, where widgets draw them with `<Image source={{ key }} />`.
+   * Widgets can't download images while they render, so preload them before reloading the widget.
+   * Each image may be at most `maxBytes`, 500 KB by default.
+   */
+  async preloadImages(images: ReadonlyArray<{ key: string; url: string }>, options: { maxBytes?: number } = {}): Promise<void> {
+    if (Platform.OS !== 'ios') return
+    const maxBytes = options.maxBytes ?? 500_000
+    await Promise.all(images.map((image) => NativeWidgets.preloadImage(image.key, image.url, maxBytes)))
+  },
+  /** Removes a preloaded image. */
+  removeImage(key: string): void {
+    if (Platform.OS !== 'ios') return
+    NativeWidgets.removeImage(key)
   },
   /** The widgets the user placed, with their families. */
   async getPlacedWidgets(): Promise<PlacedWidget[]> {

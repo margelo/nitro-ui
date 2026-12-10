@@ -12,6 +12,8 @@ export type SwiftUIDateStyle = 'relative' | 'timer' | 'time' | 'date' | 'offset'
 
 /** `.font(...)`: a Dynamic Type style, or a fixed size that no longer scales. */
 export interface SwiftUIFont {
+  /** A custom font's PostScript or family name. It scales with `style`, or with body text without one. */
+  family?: string
   style?: SwiftUITextStyle
   size?: number
   weight?: SwiftUIFontWeight
@@ -27,14 +29,69 @@ export interface SwiftUIFrame {
   alignment?: SwiftUIAlignment
 }
 
+export type SwiftUIGradientKind = 'linear' | 'radial' | 'angular'
+export type SwiftUIUnitPoint = 'topLeading' | 'top' | 'topTrailing' | 'leading' | 'center' | 'trailing' | 'bottomLeading' | 'bottom' | 'bottomTrailing'
+
+/** A linear, radial or angular gradient. `stops` are 0 to 1, one per color; without them colors are spread evenly. */
+export interface SwiftUIGradient {
+  kind: SwiftUIGradientKind
+  colors: string[]
+  stops?: number[]
+  /** Linear gradients run from `startPoint` to `endPoint`. Defaults: top to bottom. */
+  startPoint?: SwiftUIUnitPoint
+  endPoint?: SwiftUIUnitPoint
+}
+
+export interface SwiftUIShadow {
+  color?: string
+  radius: number
+  x?: number
+  y?: number
+}
+
+export interface SwiftUIBorder {
+  color: string
+  width: number
+}
+
+export interface SwiftUIOffset {
+  x: number
+  y: number
+}
+
+export type SwiftUIRedactionReason = 'placeholder' | 'privacy' | 'invalidated'
+export type SwiftUIContentTransition = 'numericText' | 'opacity' | 'interpolate'
+export type SwiftUIRenderingMode = 'fullColor' | 'accented' | 'vibrant'
+
 /** Modifiers in the order native code applies them. Colors are `#RRGGBB`, `#RRGGBBAA` or a semantic name. */
 export interface SwiftUIModifiers {
   padding?: number
   frame?: SwiftUIFrame
   foregroundStyle?: string
+  /** A gradient fill for text and symbols. Overrides `foregroundStyle`. */
+  foregroundGradient?: SwiftUIGradient
   background?: string
+  /** Drawn behind the view, over `background`. */
+  backgroundGradient?: SwiftUIGradient
+  border?: SwiftUIBorder
   cornerRadius?: number
+  shadow?: SwiftUIShadow
   opacity?: number
+  /** Degrees, clockwise. */
+  rotation?: number
+  offset?: SwiftUIOffset
+  /** `.contentTransition(...)`: how text changes between timeline entries. */
+  contentTransition?: SwiftUIContentTransition
+  /** `.widgetAccentable()`: draws the view in the accent group when a widget is tinted. */
+  widgetAccentable?: boolean
+  /** `.privacySensitive()`: redacts the view while the device is locked. */
+  privacySensitive?: boolean
+  redacted?: SwiftUIRedactionReason
+  unredacted?: boolean
+  /** `.invalidatableContent()`: marks content that goes stale while an interactive widget updates. iOS 17. */
+  invalidatableContent?: boolean
+  /** Draws the view only in these widget rendering modes, such as `fullColor` on the home screen. */
+  renderingModes?: SwiftUIRenderingMode[]
 }
 
 // Nitro can't express recursive types, so a tree is a flat node table and stacks
@@ -92,7 +149,86 @@ export interface SwiftUIControlNode {
   modifiers: SwiftUIModifiers
 }
 
-export type SwiftUINode = SwiftUIStackNode | SwiftUITextNode | SwiftUIDateNode | SwiftUIImageNode | SwiftUISpacerNode | SwiftUIControlNode
+export type SwiftUIShapeKind = 'rectangle' | 'roundedRectangle' | 'capsule' | 'circle' | 'ellipse' | 'divider'
+
+/** A shape that fills or strokes the space it gets, or a `Divider`. */
+export interface SwiftUIShapeNode {
+  shape: SwiftUIShapeKind
+  /** For `roundedRectangle`. */
+  cornerRadius?: number
+  fill?: string
+  fillGradient?: SwiftUIGradient
+  /** Strokes the outline instead of filling, when set. */
+  stroke?: string
+  lineWidth?: number
+  modifiers: SwiftUIModifiers
+}
+
+export type SwiftUIProgressKind = 'linear' | 'circular' | 'gauge' | 'gaugeCircular' | 'gaugeCapacity'
+
+/**
+ * `ProgressView` or `Gauge`. With `startDate` and `endDate`, a linear or circular progress view
+ * advances on screen by itself, without new timeline entries.
+ */
+export interface SwiftUIProgressNode {
+  progress: SwiftUIProgressKind
+  value?: number
+  /** The value at completion. Defaults to 1. */
+  total?: number
+  /** Milliseconds since the Unix epoch. */
+  startDate?: number
+  endDate?: number
+  tint?: string
+  /** Text under a linear progress view, or in the middle of a circular gauge. */
+  label?: string
+  modifiers: SwiftUIModifiers
+}
+
+export type SwiftUIBitmapSource = 'bundle' | 'file'
+export type SwiftUIContentMode = 'fit' | 'fill'
+
+/** A bitmap image: a file in the app bundle, or a file anywhere the process can read, such as an App Group. */
+export interface SwiftUIBitmapNode {
+  bitmap: SwiftUIBitmapSource
+  /** A path relative to the main bundle for `bundle`, or an absolute path for `file`. */
+  path: string
+  /** Scales the image to its frame. Without it, the image keeps its pixel size. */
+  contentMode?: SwiftUIContentMode
+  /** Draws the image as a template that `foregroundStyle` colors. */
+  template?: boolean
+  modifiers: SwiftUIModifiers
+}
+
+export type SwiftUIChartKind = 'bar' | 'line' | 'area' | 'point'
+
+export interface SwiftUIChartPoint {
+  /** The category or x-axis label. */
+  label: string
+  value: number
+  /** Points with the same series share a color and, for lines, a line. */
+  series?: string
+}
+
+/** A Swift Charts chart of one mark kind. Axes are hidden unless `showAxes` is set, which suits widgets. */
+export interface SwiftUIChartNode {
+  chart: SwiftUIChartKind
+  points: SwiftUIChartPoint[]
+  color?: string
+  showAxes?: boolean
+  modifiers: SwiftUIModifiers
+}
+
+export type SwiftUINode =
+  | SwiftUIStackNode
+  | SwiftUITextNode
+  | SwiftUIDateNode
+  | SwiftUIImageNode
+  | SwiftUISpacerNode
+  | SwiftUIControlNode
+  | SwiftUIShapeNode
+  | SwiftUIProgressNode
+  | SwiftUIBitmapNode
+  | SwiftUIChartNode
 
 /**
  * An immutable SwiftUI view tree that native code can draw, for example in a widget.

@@ -1,5 +1,5 @@
 import { cp, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { readAppConfig, type AppConfig } from './appConfig'
 import { isMissingFile, writeChanged } from './files'
 
@@ -139,6 +139,61 @@ export async function prepareURLScheme(root: string, config: AppConfig): Promise
   for (const file of infoPlistFiles(project)) await syncURLScheme(resolve(projectDirectory, file), config.scheme)
   if (config.scheme === undefined) return []
   return [`NITRO_URL_SCHEME = ${config.scheme}`]
+}
+
+function escapeXML(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&apos;')
+}
+
+async function syncFonts(path: string, fonts: string[]): Promise<void> {
+  let plist: string
+  try {
+    plist = await readFile(path, 'utf8')
+  } catch (error) {
+    if (isMissingFile(error)) return
+    throw error
+  }
+  // Only the widget extension bundles the fonts.
+  if (plist.includes('<key>NSExtension</key>') === false) return
+  const existing = /[ \t]*<key>UIAppFonts<\/key>\r?\n[ \t]*(?:<array\s*\/>|<array>[\s\S]*?<\/array>)\r?\n?/
+  if (fonts.length === 0) {
+    if (existing.test(plist)) {
+      await writeFile(path, plist.replace(existing, ''))
+    }
+    return
+  }
+  const seen = new Set<string>()
+  const names: string[] = []
+  for (const font of fonts) {
+    const file = basename(font)
+    if (seen.has(file)) {
+      throw new Error(`Duplicate widget font filename "${file}" in app.json fonts. Each font file must have a unique filename.`)
+    }
+    seen.add(file)
+    names.push(`\t\t<string>NitroWidgetFonts/${escapeXML(file)}</string>\n`)
+  }
+  const block = `\t<key>UIAppFonts</key>\n\t<array>\n${names.join('')}\t</array>\n`
+  let updated: string
+  if (existing.test(plist)) {
+    updated = plist.replace(existing, () => block)
+  } else {
+    const end = plist.lastIndexOf('</dict>')
+    if (end === -1) throw new Error(`${path} has no top-level <dict>.`)
+    updated = `${plist.slice(0, end)}${block}${plist.slice(end)}`
+  }
+  if (updated !== plist) await writeFile(path, updated)
+}
+
+/** Lists the fonts from app.json in the widget extension's Info.plist, so `fontFamily` finds them. */
+export async function prepareWidgetFonts(root: string, config: AppConfig): Promise<void> {
+  const project = await readFile(projectFile(root, config), 'utf8')
+  const projectDirectory = dirname(resolve(root, config.ios.project))
+  for (const file of infoPlistFiles(project)) await syncFonts(resolve(projectDirectory, file), config.fonts)
 }
 
 /**

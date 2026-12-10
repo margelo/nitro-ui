@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
-import { prepareAppGroup, prepareURLScheme } from './iosWidgetsProject'
+import { prepareAppGroup, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
@@ -48,6 +48,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
       await writeLinkedWidgetModules(root, dependencies)
     }
     await writeAppPackage(root, iosModules, widgets)
+    await prepareWidgetFonts(root, config)
     const cli = join(frameworkDirectory, 'src/cli.ts')
     const settings = [
       `NITRO_PROJECT_ROOT = ${root}`,

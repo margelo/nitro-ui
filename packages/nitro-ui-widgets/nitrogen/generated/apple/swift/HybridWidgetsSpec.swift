@@ -28,6 +28,9 @@ public protocol HybridWidgetsSpec_protocol: HybridWidgetsSpec_base, HybridObject
   static func setData(kind: String, json: String) throws -> Void
   static func getData(kind: String) throws -> String?
   static func removeData(kind: String) throws -> Void
+  static func getAppGroupPath() throws -> String?
+  static func preloadImage(key: String, url: String, maxBytes: Double) throws -> any Promise<Void>
+  static func removeImage(key: String) throws -> Void
   static func getPlacedWidgets() throws -> any Promise<[PlacedWidget]>
 }
 
