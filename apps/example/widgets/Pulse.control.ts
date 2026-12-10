@@ -11,16 +11,22 @@ export default defineControl({
   type: 'button',
   icon: 'bolt.fill',
   tint: 'indigo',
-  state() {
+  parameters: [
+    { name: 'step', title: { en: 'Increment Step', de: 'Schritt' }, type: 'number', default: 1 },
+  ] as const,
+  promptsForUserConfiguration: true,
+  push: true,
+  state(context) {
     const current = readPulseState()
     return {
       title: `Pulse (${current.taps})`,
+      status: `+${context.configuration.step}`,
       icon: 'bolt.fill',
       tint: 'indigo',
     }
   },
-  perform() {
+  perform(context) {
     const current = readPulseState()
-    writePulseState(current.taps + 1)
+    writePulseState(current.taps + context.configuration.step)
   },
 })

@@ -13,6 +13,7 @@ import {
   readNetworkConfig,
   readPulseState,
   readQuietModeState,
+  workspaceEntityOptions,
   writeInteractiveState,
   writeMMKVCounter,
   writeNetworkConfig,
@@ -121,6 +122,9 @@ export function WidgetsScreen() {
   const [preloadStatus, setPreloadStatus] = useState('Not preloaded yet')
   const [placed, setPlaced] = useState<ReadonlyArray<PlacedWidget>>([])
   const [placedStatus, setPlacedStatus] = useState('Tap "Inspect Placed" to query')
+  const [pinStatus, setPinStatus] = useState(() => (Widgets.canPinWidgets ? 'Pinning supported' : 'Not supported on this platform/launcher'))
+  const [widgetPushSummary, setWidgetPushSummary] = useState('None')
+  const [controlPushSummary, setControlPushSummary] = useState('None')
 
   // Live Activity state (iOS)
   const [activityId, setActivityId] = useState<string | undefined>(() => {
@@ -161,6 +165,21 @@ export function WidgetsScreen() {
       refreshState()
     })
   }, [refreshState])
+
+  useEffect(() => {
+    Widgets.setEntityOptions('example-configurable', 'workspace', workspaceEntityOptions)
+    const stopWidgetPush = Widgets.addPushTokenListener((event) => {
+      setWidgetPushSummary(`${event.token.slice(0, 12)}... (${event.widgets.length} widgets)`)
+    })
+    const stopControlPush = Widgets.addControlPushTokenListener((event) => {
+      const first = event.controls[0]
+      setControlPushSummary(first === undefined ? 'None' : `${first.kind}:${first.token.slice(0, 10)}... (${event.controls.length})`)
+    })
+    return () => {
+      stopWidgetPush()
+      stopControlPush()
+    }
+  }, [])
 
   useEffect(() => {
     if (Platform.OS !== 'ios') return
@@ -515,12 +534,12 @@ export function WidgetsScreen() {
             </View>
           </Section>
 
-          <Section title="4. Live Activities & Controls (iOS)">
+          <Section title="4. Live Activities, Controls, Pinning & Push">
             <Text fontSize={13} color={mutedColor} layout={{ marginBottom: 6 }}>
               {`Live Activities enabled: ${LiveActivities.enabled ? 'true' : 'false'} | Active: ${activityId === undefined ? 'none' : activityId.slice(0, 8)} | ${activityStatus}`}
             </Text>
             <Text fontSize={12} color={mutedColor} layout={{ marginBottom: 8 }}>
-              Push token: {pushTokenSummary}
+              Activity Push: {pushTokenSummary} | Widget Push: {widgetPushSummary} | Control Push: {controlPushSummary}
             </Text>
             <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
               <ActionButton label="Start Focus" onPress={startActivity} />
@@ -548,9 +567,9 @@ export function WidgetsScreen() {
             </View>
 
             <Text fontSize={13} color={mutedColor} layout={{ marginBottom: 6 }}>
-              {`Controls (iOS 18+): Pulse taps=${pulse.taps} | Quiet Mode=${quietMode.quiet ? 'Silenced' : 'Active'}`}
+              {`Controls / QS Tiles: Pulse taps=${pulse.taps} | Quiet Mode=${quietMode.quiet ? 'Silenced' : 'Active'}`}
             </Text>
-            <View layout={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+            <View layout={{ flexDirection: 'row', flexWrap: 'wrap', marginBottom: 8 }}>
               <ActionButton
                 label="Pulse +1"
                 onPress={() => {
@@ -567,6 +586,34 @@ export function WidgetsScreen() {
                 label="Reload All Controls"
                 onPress={() => {
                   Widgets.reloadAllControls()
+                }}
+              />
+              <ActionButton
+                label="Invalidate Recommendations"
+                onPress={() => {
+                  Widgets.invalidateRecommendations()
+                }}
+              />
+            </View>
+
+            <Text fontSize={13} color={mutedColor} layout={{ marginBottom: 6 }}>
+              Android Pinning: {pinStatus}
+            </Text>
+            <View layout={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+              <ActionButton
+                label="Pin Selected Widget"
+                onPress={() => {
+                  Widgets.requestPin(selectedEntry.widget.kind)
+                    .then((ok) => setPinStatus(ok ? `Requested pin for ${selectedEntry.widget.kind}` : 'Pin request declined or unsupported'))
+                    .catch((error: unknown) => setPinStatus(`Pin error: ${error instanceof Error ? error.message : String(error)}`))
+                }}
+              />
+              <ActionButton
+                label="Update Android 15+ Preview"
+                onPress={() => {
+                  Widgets.updatePreview(selectedEntry.widget.kind)
+                    .then((ok) => setPinStatus(ok ? `Updated live preview for ${selectedEntry.widget.kind}` : 'Runtime preview requires Android 15+'))
+                    .catch((error: unknown) => setPinStatus(`Preview error: ${error instanceof Error ? error.message : String(error)}`))
                 }}
               />
             </View>

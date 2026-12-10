@@ -1,9 +1,12 @@
-import type { Widget } from 'nitro-ui-widgets'
+import type { Control, LiveActivity, Widget } from 'nitro-ui-widgets'
 import configurableWidget from './Configurable.widget'
 import dataVizWidget from './DataViz.widget'
+import focusActivity from './Focus.activity'
 import interactiveWidget from './Interactive.widget'
 import lockScreenWidget from './LockScreen.widget'
 import networkWidget from './Network.widget'
+import pulseControl from './Pulse.control'
+import quietModeControl from './QuietMode.control'
 import typographyWidget from './Typography.widget'
 import visualsWidget from './Visuals.widget'
 
@@ -52,3 +55,5 @@ export const exampleWidgetEntries: ReadonlyArray<ExampleWidgetEntry> = [
 ]
 
 export const exampleWidgets: ReadonlyArray<Widget> = exampleWidgetEntries.map((entry) => entry.widget)
+export const exampleControls: ReadonlyArray<Control> = [pulseControl, quietModeControl]
+export const exampleActivities: ReadonlyArray<LiveActivity> = [focusActivity]

@@ -1,5 +1,5 @@
 import { MMKV } from 'nitro-mmkv'
-import { Widgets } from 'nitro-ui-widgets'
+import { Widgets, type WidgetEntityOption } from 'nitro-ui-widgets'
 
 export interface InteractiveState {
   count: number
@@ -38,6 +38,23 @@ export const dynamicProjectOptionSets: ReadonlyArray<ReadonlyArray<DynamicProjec
     { value: 'android', title: 'Android Glance' },
     { value: 'controls', title: 'Control Center' },
   ],
+]
+
+export const workspaceEntityOptions: ReadonlyArray<WidgetEntityOption> = [
+  {
+    id: 'ws-core',
+    title: 'Nitro Core Team',
+    subtitle: 'Pro Plan · 12 members',
+    image: 'bolt.shield.fill',
+    fields: { tier: 'pro', members: 12, active: true },
+  },
+  {
+    id: 'ws-mobile',
+    title: 'Mobile Widgets',
+    subtitle: 'Enterprise · 28 members',
+    image: 'square.grid.2x2.fill',
+    fields: { tier: 'enterprise', members: 28, active: true },
+  },
 ]
 
 function isRecord(value: unknown): value is Record<string, unknown> {
