@@ -12,9 +12,9 @@
  */
 @_expose(Cxx)
 public enum WidgetReloadPolicy: Int32, CaseIterable, Sendable, CustomStringConvertible {
-  case `atend` = 0
-  case `never` = 1
-  case `after` = 2
+  case `after` = 0
+  case `atend` = 1
+  case `never` = 2
 
   public static func fromRawValue(_ value: Int32) -> Self {
     return Self(rawValue: value)!
@@ -28,12 +28,12 @@ public extension WidgetReloadPolicy {
    */
   init?(fromString string: String) {
     switch string {
+      case "after":
+        self = .after
       case "atEnd":
         self = .atend
       case "never":
         self = .never
-      case "after":
-        self = .after
       default:
         return nil
     }
@@ -44,12 +44,12 @@ public extension WidgetReloadPolicy {
    */
   var stringValue: String {
     switch self {
+      case .after:
+        return "after"
       case .atend:
         return "atEnd"
       case .never:
         return "never"
-      case .after:
-        return "after"
     }
   }
 

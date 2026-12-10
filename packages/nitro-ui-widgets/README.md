@@ -184,6 +184,48 @@ A toggle flips on screen right away and passes its new state as `value`. `payloa
 
 The app hears about every action, after the widget's handler, with `Widgets.addActionListener((event) => ...)`, where `event` has `kind`, `name`, `payload` and `value`. Actions that ran while the app wasn't running arrive when it next listens or becomes active. An action without a handler in the widget only reaches the app. On iOS 16, buttons and toggles draw only their labels.
 
+## Live Activities
+
+A `*.activity.tsx` file next to the widgets declares how a Live Activity looks on the Lock Screen and in the Dynamic Island, on iOS 16.2 and later:
+
+```tsx
+export default defineLiveActivity({
+  kind: 'delivery',
+  // Check the JSON, since any app or server version may have sent it. zod works well here.
+  parse: ({ attributes, state }) => ({ attributes: deliveryAttributes.parse(attributes), state: deliveryState.parse(state) }),
+  render(order, delivery, context) {
+    const eta = new Date(delivery.eta)
+    return {
+      url: `/orders/${order.id}`,
+      lockScreen: (
+        <Row padding={16}>
+          <Text variant="headline">{delivery.status}</Text>
+          <Spacer />
+          <DateText date={eta} format="timer" />
+        </Row>
+      ),
+      compact: { leading: <Icon image={{ sfSymbol: 'bicycle' }} />, trailing: <DateText date={eta} format="timer" width={44} /> },
+      minimal: <Icon image={{ sfSymbol: 'bicycle' }} />,
+      expanded: { center: <Text>{delivery.status}</Text>, bottom: <ProgressBar start={new Date(order.placed)} end={eta} /> },
+    }
+  },
+})
+```
+
+The app starts, updates and ends activities:
+
+```ts
+const id = LiveActivities.start('delivery', { id: order.id, placed: order.placed }, { status: 'Preparing', eta: eta.getTime() }, { push: true })
+await LiveActivities.update(id, { status: 'On the way', eta: eta.getTime() }, { alert: { title: 'Your order is on the way' } })
+await LiveActivities.end(id, { state: { status: 'Delivered', eta: Date.now() }, dismissal: 'immediate' })
+```
+
+Attributes and state are JSON, about 4 KB together. The widget extension's JavaScript renders them synchronously while iOS draws, so `render` can't fetch. `DateText` timers and `ProgressBar`s with `start` and `end` advance by themselves.
+
+With `push: true`, `LiveActivities.addPushTokenListener((id, token) => ...)` hands the app each activity's APNs token. A server updates the activity with the state as a JSON string: `"content-state": { "json": "{\"status\":\"On the way\",\"eta\":1733750000000}" }`. On iOS 17.2 and later, `addPushToStartTokenListener` gives the token for starting activities with a push; the attributes type is `NitroActivityAttributes`, with `kind` and `json`. `addStatusListener` reports when an activity ends or the user dismisses it.
+
+`nitro-ui prepare` adds `NSSupportsLiveActivities` to the app's Info.plist when the app has activities.
+
 ## Views
 
 | View | Props | iOS | Android (planned) |

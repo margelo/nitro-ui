@@ -34,12 +34,16 @@ export type {
   WidgetColor,
   WidgetElement,
 } from './components'
+export { defineLiveActivity } from './defineLiveActivity'
+export type { LiveActivity, LiveActivityDefinition, LiveActivityViews } from './defineLiveActivity'
 export { defineWidget } from './defineWidget'
 export type { WidgetActionEvent } from './actions'
 export type { LocalizedString, Timeline, TimelineEntry, Widget, WidgetActionHandler, WidgetConfiguration, WidgetDefinition, WidgetParameter, WidgetRenderContext } from './defineWidget'
+export type { LiveActivityStatus } from './specs/LiveActivities.nitro'
 export type { PlacedWidget, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
 import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
+import { LiveActivities as NativeLiveActivities, type LiveActivityStatus } from './specs/LiveActivities.nitro'
 import { Widgets as NativeWidgets, type PlacedWidget } from './specs/WidgetProvider.nitro'
 
 const actionListeners = new Set<(event: WidgetActionEvent) => void>()
@@ -142,4 +146,126 @@ export const Widgets = {
     if (Platform.OS !== 'ios') return []
     return await NativeWidgets.getPlacedWidgets()
   },
+}
+
+/** A running or recently ended Live Activity. */
+export interface LiveActivityInfo {
+  id: string
+  kind: string
+  status: LiveActivityStatus
+  /** The attributes it started with, decoded from JSON. Check their shape before use. */
+  attributes: unknown
+  /** Its latest state, decoded from JSON. Check its shape before use. */
+  state: unknown
+}
+
+const liveActivityMaxBytes = 3_500
+const utf8Encoder = new TextEncoder()
+
+function utf8ByteLength(text: string): number {
+  return utf8Encoder.encode(text).byteLength
+}
+
+function toJSON(value: unknown, what: string): string {
+  const json = JSON.stringify(value)
+  if (json === undefined) throw new Error(`The ${what} must be JSON-serializable.`)
+  // ActivityKit limits an activity's attributes and state to 4 KB together.
+  const bytes = utf8ByteLength(json)
+  if (bytes > liveActivityMaxBytes) throw new Error(`The ${what} is ${bytes} bytes. Live Activities allow about 4 KB, so send ids and short text.`)
+  return json
+}
+
+function parseJSONSafe(json: string): unknown {
+  try {
+    return JSON.parse(json)
+  } catch {
+    return undefined
+  }
+}
+
+function listeners<T extends unknown[]>(install: (emit: (...args: T) => void) => void) {
+  const set = new Set<(...args: T) => void>()
+  let installed = false
+  return (listener: (...args: T) => void): (() => void) => {
+    if (Platform.OS !== 'ios') return () => {}
+    set.add(listener)
+    if (installed === false) {
+      installed = true
+      install((...args) => {
+        for (const each of set) each(...args)
+      })
+    }
+    return () => {
+      set.delete(listener)
+    }
+  }
+}
+
+/**
+ * Starts, updates and ends Live Activities, on iOS 16.2 and later. A `*.activity.tsx` file declares
+ * how each kind looks with `defineLiveActivity`, and the widget extension renders it.
+ */
+export const LiveActivities = {
+  /** Whether the user allows Live Activities for the app. */
+  get enabled(): boolean {
+    if (Platform.OS !== 'ios') return false
+    return NativeLiveActivities.areEnabled()
+  },
+  /**
+   * Starts an activity and returns its id. Set `push` to get a push token from `addPushTokenListener`,
+   * so a server can update it with `{"content-state": {"json": "<state as a JSON string>"}}`.
+   */
+  start(kind: string, attributes: unknown, state: unknown, options: { staleDate?: Date; relevanceScore?: number; push?: boolean } = {}): string {
+    if (Platform.OS !== 'ios') throw new Error('Live Activities are only on iOS.')
+    const attributesJSON = toJSON(attributes, `${kind} attributes`)
+    const stateJSON = toJSON(state, `${kind} state`)
+    const totalBytes = utf8ByteLength(JSON.stringify({ kind: kind, json: attributesJSON })) + utf8ByteLength(JSON.stringify({ json: stateJSON }))
+    if (totalBytes > liveActivityMaxBytes) {
+      throw new Error(`The ${kind} attributes and state together are ${totalBytes} bytes. Live Activities allow about 4 KB, so send ids and short text.`)
+    }
+    return NativeLiveActivities.start(kind, attributesJSON, stateJSON, {
+      staleDate: options.staleDate?.getTime(),
+      relevanceScore: options.relevanceScore,
+      push: options.push ?? false,
+    })
+  },
+  /** Shows a new state. An `alert` lights up the screen and shows the banner, like a notification. */
+  async update(id: string, state: unknown, options: { staleDate?: Date; alert?: { title: string; body?: string } } = {}): Promise<void> {
+    if (Platform.OS !== 'ios') return
+    await NativeLiveActivities.update(id, toJSON(state, 'Live Activity state'), options.staleDate?.getTime(), options.alert?.title, options.alert?.body)
+  },
+  /**
+   * Ends an activity, optionally with a final state. By default the system keeps it on the Lock Screen
+   * for up to four hours. `immediate` removes it now, and a `Date` removes it then.
+   */
+  async end(id: string, options: { state?: unknown; dismissal?: 'default' | 'immediate' | Date } = {}): Promise<void> {
+    if (Platform.OS !== 'ios') return
+    let state: string | undefined
+    if (options.state !== undefined) {
+      state = toJSON(options.state, 'Live Activity state')
+    }
+    const dismissal = options.dismissal ?? 'default'
+    if (dismissal instanceof Date) {
+      await NativeLiveActivities.end(id, state, 'after', dismissal.getTime())
+      return
+    }
+    await NativeLiveActivities.end(id, state, dismissal, undefined)
+  },
+  /** The app's activities, including ones a push started. */
+  list(): LiveActivityInfo[] {
+    if (Platform.OS !== 'ios') return []
+    return NativeLiveActivities.list().map((activity) => ({
+      id: activity.id,
+      kind: activity.kind,
+      status: activity.status,
+      attributes: parseJSONSafe(activity.attributes),
+      state: parseJSONSafe(activity.state),
+    }))
+  },
+  /** Calls `listener` with each activity's APNs push token, as hex, whenever it changes. */
+  addPushTokenListener: listeners<[id: string, token: string]>((emit) => NativeLiveActivities.setOnPushToken(emit)),
+  /** Calls `listener` with the token a server uses to start activities with a push, on iOS 17.2 and later. */
+  addPushToStartTokenListener: listeners<[token: string]>((emit) => NativeLiveActivities.setOnPushToStartToken(emit)),
+  /** Calls `listener` when an activity's status changes, including when the user dismisses it. */
+  addStatusListener: listeners<[id: string, status: LiveActivityStatus]>((emit) => NativeLiveActivities.setOnStatusChange(emit)),
 }

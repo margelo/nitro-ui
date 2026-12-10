@@ -3,13 +3,13 @@ import { join, resolve } from 'node:path'
 import { readAppConfig } from './appConfig'
 import { writeAppPackage, type AppWidgets } from './appPackage'
 import { directoryExists, writeChanged } from './files'
-import { prepareAppGroup, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
+import { prepareAppGroup, prepareLiveActivities, prepareURLScheme, prepareWidgetFonts } from './iosWidgetsProject'
 import { linkNativePackages } from './linkNativePackages'
 import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
-import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
+import { findActivityFiles, findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules, writeWidgetBundle } from './widgets'
 
 export async function prepare(root: string, clean: boolean): Promise<void> {
   const config = await readAppConfig(root)
@@ -35,20 +35,22 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
     await linkSwiftPackage(linkedProvider, provider, true)
     await linkIOSModules(root, iosModules)
     const widgetFiles = await findWidgetFiles(root, config.widgets)
+    const activityFiles = await findActivityFiles(root, config.widgets)
     const declarations = await readWidgetDeclarations(widgetFiles)
     let widgets: AppWidgets | undefined
-    if (declarations.length === 0) {
+    if (declarations.length === 0 && activityFiles.length === 0) {
       widgets = undefined
     } else {
       if (iosModules.some((module) => module.name === 'NitroWidgets') === false) {
-        throw new Error('The app has *.widget.tsx files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
+        throw new Error('The app has *.widget.tsx or *.activity.tsx files but does not depend on nitro-ui-widgets. Run bun add nitro-ui-widgets.')
       }
-      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, modules: iosModules })
+      const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, activityFiles: activityFiles, modules: iosModules })
       widgets = { declarations: declarations, dependencies: dependencies }
       await writeLinkedWidgetModules(root, dependencies)
     }
     await writeAppPackage(root, iosModules, widgets)
-    if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations)
+    if (widgets !== undefined) await writeWidgetBundle(root, config, widgets.declarations, activityFiles.length > 0)
+    await prepareLiveActivities(root, config, activityFiles.length > 0)
     await prepareWidgetFonts(root, config)
     const cli = join(frameworkDirectory, 'src/cli.ts')
     const settings = [

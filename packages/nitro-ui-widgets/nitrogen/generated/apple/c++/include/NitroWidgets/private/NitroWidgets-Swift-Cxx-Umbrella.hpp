@@ -34,22 +34,29 @@
 #endif
 
 
-#include <NitroWidgets/private/HybridWidgetProviderSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/HybridLiveActivityProviderSpec_cxx-Swift.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
 #include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
-#include <NitroWidgets/private/WidgetTimelineEntry-Swift.hpp>
+#include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroModules/Result.hpp>
+#include <NitroWidgets/private/HybridLiveActivitiesSpec_cxx-Swift.hpp>
+#include <NitroModules/Promise.hpp>
+#include <NitroWidgets/private/LiveActivityStatus-Swift.hpp>
+#include <NitroWidgets/private/LiveActivityInfo-Swift.hpp>
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
+#include <NitroWidgets/private/LiveActivityStartOptions-Swift.hpp>
+#include <NitroWidgets/private/LiveActivityDismissal-Swift.hpp>
+#include <NitroWidgets/private/HybridWidgetProviderSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/WidgetTimelineEntry-Swift.hpp>
 #include <NitroWidgets/private/WidgetReloadPolicy-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimeline-Swift.hpp>
-#include <NitroModules/Promise.hpp>
 #include <NitroWidgets/private/WidgetFamily-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
 #include <NitroWidgets/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
-#include <NitroModules/Callback.hpp>
-#include <NitroModules/Result.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpec_cxx-Swift.hpp>
 #include <NitroWidgets/private/PlacedWidget-Swift.hpp>
 #include <NitroWidgets/private/SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_-Swift.hpp>

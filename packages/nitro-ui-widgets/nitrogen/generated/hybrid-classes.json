@@ -1,6 +1,22 @@
 {
   "version": 2,
   "classes": {
+    "LiveActivities": {
+      "apple": {
+        "implementation": {
+          "className": "HybridLiveActivities"
+        },
+        "language": "swift"
+      }
+    },
+    "LiveActivityProvider": {
+      "apple": {
+        "implementation": {
+          "className": "HybridLiveActivityProvider"
+        },
+        "language": "swift"
+      }
+    },
     "WidgetProvider": {
       "apple": {
         "implementation": {
