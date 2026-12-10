@@ -10,7 +10,7 @@ public import NitroModules
 /// See ``HybridControlProviderSpec``
 public protocol HybridControlProviderSpec_protocol: HybridControlProviderSpec_base, HybridObject {
   // Constructor
-  init(kind: String, state: any Callback<(), any Promise<ControlState>>, perform: any Callback<(/* value */ Bool?), any Promise<Void>>) throws
+  init(kind: String, state: any Callback<(/* configuration */ Dictionary<String, String>), any Promise<ControlState>>, perform: any Callback<(/* value */ Bool?, /* configuration */ Dictionary<String, String>), any Promise<Void>>) throws
 
   // Properties
   var kind: String { get }

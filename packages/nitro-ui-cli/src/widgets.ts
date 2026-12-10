@@ -116,6 +116,12 @@ const controlDeclarationSchema = z.object({
   /** The SF Symbol the control shows until its JavaScript runs, and in the controls gallery. */
   icon: z.string().min(1),
   tint: z.string().optional(),
+  parameters: z.array(parameterSchema).optional(),
+  promptsForUserConfiguration: z.boolean().optional(),
+  push: z.boolean().optional(),
+}).superRefine((declaration, context) => {
+  const names = (declaration.parameters ?? []).map((parameter) => parameter.name)
+  if (new Set(names).size !== names.length) context.addIssue({ code: 'custom', message: 'Control parameter names must be unique.' })
 })
 
 export type ControlDeclaration = z.infer<typeof controlDeclarationSchema>
@@ -179,7 +185,7 @@ const metadataKeys = new Set([
   'parameters',
   'recommendations',
 ])
-const controlMetadataKeys = new Set(['kind', 'displayName', 'description', 'type', 'icon', 'tint'])
+const controlMetadataKeys = new Set(['kind', 'displayName', 'description', 'type', 'icon', 'tint', 'parameters', 'promptsForUserConfiguration', 'push'])
 const objectSchema = z.object({ type: z.literal('ObjectExpression'), properties: z.array(z.unknown()) })
 
 function unwrap(node: unknown): unknown {
@@ -1034,19 +1040,64 @@ ${bundle('NitroUIConfigurableWidgetBundle', modern, '@available(iOS 17.0, *)\n',
 
 ${bundle('NitroUIStaticWidgetBundle', legacy, '')}`
   }
+  const controlConfigIntents: string[] = []
   const controlStructs = controls.map((control) => {
-    const type = control.type === 'toggle' ? 'toggle' : 'button'
+    const typeName = swiftControlTypeName(control.kind)
     const intent = control.type === 'toggle' ? 'NitroControlToggleIntent' : 'NitroControlButtonIntent'
     let tint = ''
     if (control.tint !== undefined) {
       tint = `, tint: ${swiftString(control.tint)}`
     }
-    let descriptionLine = ''
+    const modifiers: string[] = []
     if (control.description !== undefined) {
-      descriptionLine = `\n    .nitroDescription(${localizedExpression(control.description)})`
+      modifiers.push(`\n    .nitroDescription(${localizedExpression(control.description)})`)
     }
+    if (control.promptsForUserConfiguration === true) {
+      modifiers.push('\n    .promptsForUserConfiguration()')
+    }
+    if (control.push === true) {
+      modifiers.push('\n    .nitroControlPushHandler()')
+    }
+    const modifierChain = modifiers.join('')
+    const parameters = control.parameters ?? []
+    if (parameters.length > 0) {
+      const configIntentName = `${typeName}ConfigIntent`
+      const generated = parameters.map((parameter) => parameterSwift(typeName, control.kind, parameter))
+      const values = generated.map((item) => `      ${swiftString(item.name)}: ${item.value},`)
+      controlConfigIntents.push(`@available(iOS 18.0, *)
+public struct ${configIntentName}: NitroControlIntent {
+  public static let title: LocalizedStringResource = ${swiftString(baseText(control.displayName))}
+
+  public init() {}
+
+${generated.map((item) => item.property).join('\n\n')}
+
+  public var nitroConfiguration: [String: String] {
+    let values: [String: String?] = [
+${values.join('\n')}
+    ]
+    return values.compactMapValues { $0 }
+  }
+}
+${generated.map((item) => item.types).filter((types) => types !== '').join('\n\n')}`)
+      const method = control.type === 'toggle' ? 'configurableToggle' : 'configurableButton'
+      return `@available(iOS 18.0, *)
+struct ${typeName}: ControlWidget {
+  var body: some ControlWidgetConfiguration {
+    NitroControlConfiguration.${method}(
+      kind: ${swiftString(control.kind)},
+      displayName: ${localizedExpression(control.displayName)},
+      fallback: NitroControlValue(title: ${localizedExpression(control.displayName)}, icon: ${swiftString(control.icon)}${tint}),
+      intent: ${configIntentName}.self,
+      action: { configuration in ${intent}(kind: ${swiftString(control.kind)}, configuration: configuration) },
+      registerModules: NitroUIAppWidgets.registerModules
+    )${modifierChain}
+  }
+}`
+    }
+    const type = control.type === 'toggle' ? 'toggle' : 'button'
     return `@available(iOS 18.0, *)
-struct ${swiftControlTypeName(control.kind)}: ControlWidget {
+struct ${typeName}: ControlWidget {
   var body: some ControlWidgetConfiguration {
     NitroControlConfiguration.${type}(
       kind: ${swiftString(control.kind)},
@@ -1054,12 +1105,13 @@ struct ${swiftControlTypeName(control.kind)}: ControlWidget {
       fallback: NitroControlValue(title: ${localizedExpression(control.displayName)}, icon: ${swiftString(control.icon)}${tint}),
       action: ${intent}(kind: ${swiftString(control.kind)}),
       registerModules: NitroUIAppWidgets.registerModules
-    )${descriptionLine}
+    )${modifierChain}
   }
 }`
   })
   let controlIntents = ''
   if (controls.length > 0) {
+    const configIntentSection = controlConfigIntents.length > 0 ? `\n${controlConfigIntents.join('\n\n')}\n` : ''
     controlIntents = `
 /// Runs a Control Center button's \`perform\` in the extension.
 @available(iOS 18.0, *)
@@ -1070,14 +1122,18 @@ struct NitroControlButtonIntent: AppIntent {
   @Parameter(title: "Control")
   var kind: String
 
+  @Parameter(title: "Configuration")
+  var configuration: String?
+
   init() {}
 
-  init(kind: String) {
+  init(kind: String, configuration: String? = nil) {
     self.kind = kind
+    self.configuration = configuration
   }
 
   func perform() async throws -> some IntentResult {
-    try await NitroControls.perform(kind: kind, value: nil)
+    try await NitroControls.perform(kind: kind, value: nil, configurationJSON: configuration)
     return .result()
   }
 }
@@ -1094,18 +1150,22 @@ struct NitroControlToggleIntent: SetValueIntent {
   @Parameter(title: "On")
   var value: Bool
 
+  @Parameter(title: "Configuration")
+  var configuration: String?
+
   init() {}
 
-  init(kind: String) {
+  init(kind: String, configuration: String? = nil) {
     self.kind = kind
+    self.configuration = configuration
   }
 
   func perform() async throws -> some IntentResult {
-    try await NitroControls.perform(kind: kind, value: value)
+    try await NitroControls.perform(kind: kind, value: value, configurationJSON: configuration)
     return .result()
   }
 }
-
+${configIntentSection}
 ${controlStructs.join('\n\n')}
 `
   }
@@ -1116,6 +1176,7 @@ ${controlStructs.join('\n\n')}
     intentSection = `\n${intents.join('\n\n')}\n`
   }
   const needsCoreLocation = declarations.some((declaration) => (declaration.parameters ?? []).some((parameter) => parameter.type === 'location'))
+    || controls.some((control) => (control.parameters ?? []).some((parameter) => parameter.type === 'location'))
   const locationImport = needsCoreLocation ? 'import CoreLocation\n' : ''
   return `// Generated by nitro-ui prepare from the app's *.widget.tsx and *.control.ts files. Do not edit.
 import AppIntents

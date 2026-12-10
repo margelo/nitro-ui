@@ -75,6 +75,7 @@ namespace margelo::nitro::widgets {
     static Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_> getPlacedWidgets();
     static void invalidateRecommendations();
     static void setOnPushToken(const swift::Optional<Callback<void(const swift::String&)>>& listener);
+    static void setOnControlPushToken(const swift::Optional<Callback<void(const swift::String&)>>& listener);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

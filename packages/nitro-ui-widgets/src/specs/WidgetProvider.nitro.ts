@@ -134,4 +134,9 @@ export declare class Widgets extends HybridObject {
    * `{ token, widgets: [{ kind, family }] }`, including ones recorded while the app wasn't running.
    */
   static setOnPushToken(listener: ((json: string) => void) | undefined): void
+  /**
+   * Calls `listener` with Control Center push token updates on iOS 18+ as JSON
+   * `{ controls: [{ id, kind, token }] }`, including ones recorded while the app wasn't running.
+   */
+  static setOnControlPushToken(listener: ((json: string) => void) | undefined): void
 }

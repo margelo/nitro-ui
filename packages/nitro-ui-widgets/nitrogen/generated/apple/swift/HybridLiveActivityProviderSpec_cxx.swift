@@ -136,9 +136,9 @@ public final class HybridLiveActivityProviderSpec_cxx {
 
   // Constructor
 
-  public class func constructor(kind: String, render: UnsafeRawPointer) -> bridge.Result_void_ {
+  public class func constructor(kind: String, render: UnsafeRawPointer, action: UnsafeRawPointer) -> bridge.Result_void_ {
     do {
-      let value = try HybridLiveActivityProvider(kind: kind, render: render.load(as: margelo.nitro.widgets.swift_bridge.Callback___NitroWidgets__LiveActivityTrees_swift__String_swift__String_bool.self))
+      let value = try HybridLiveActivityProvider(kind: kind, render: render.load(as: margelo.nitro.widgets.swift_bridge.Callback___NitroWidgets__LiveActivityTrees_swift__String_swift__String_bool___NitroWidgets__LiveActivityFamily_bool.self), action: action.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise_void__swift__String_swift__Optional_bool_.self))
       return bridge.Result_void_.withValue(value.getCxxWrapper().toUnsafe())
     } catch {
       return bridge.Result_void_.withError(error.toCpp())

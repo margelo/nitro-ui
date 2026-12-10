@@ -31,14 +31,18 @@ public enum NitroWidgetActions {
     )
   }
 
-  /// Runs the action in the widget's JavaScript, then hands it to the app's `Widgets.addActionListener`.
+  /// Runs the action in the widget's or Live Activity's JavaScript, then hands it to the app's `Widgets.addActionListener`.
   @MainActor
   public static func perform(kind: String, action: String, value: Bool?) async throws {
     // The app hears about the action even if the widget's handler fails.
     defer { WidgetActionEvents.record(kind: kind, action: action, value: value) }
     try await withDeadline(deadline, kind: kind, what: "action") {
       try await WidgetHost.shared.track {
-        try await WidgetProviders.perform(kind: kind, action: action, value: value)
+        if LiveActivityProviders.hasProvider(kind: kind) {
+          try await LiveActivityProviders.perform(kind: kind, action: action, value: value)
+        } else {
+          try await WidgetProviders.perform(kind: kind, action: action, value: value)
+        }
       }
     }
   }

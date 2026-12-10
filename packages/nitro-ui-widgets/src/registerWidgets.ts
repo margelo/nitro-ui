@@ -36,9 +36,21 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
     providers.push(provider)
   }
   for (const activity of options.activities ?? []) {
-    providers.push(new LiveActivityProvider(activity.kind, (attributes, state, isStale) => activity.render(attributes, state, isStale)))
+    providers.push(
+      new LiveActivityProvider(
+        activity.kind,
+        (attributes, state, isStale, family, isLuminanceReduced) => activity.render(attributes, state, isStale, family, isLuminanceReduced),
+        (action, value) => activity.perform(action, value),
+      ),
+    )
   }
   for (const control of options.controls ?? []) {
-    providers.push(new ControlProvider(control.kind, () => control.state(), (value) => control.perform(value)))
+    providers.push(
+      new ControlProvider(
+        control.kind,
+        (configuration) => control.state(configuration),
+        (value, configuration) => control.perform(value, configuration),
+      ),
+    )
   }
 }

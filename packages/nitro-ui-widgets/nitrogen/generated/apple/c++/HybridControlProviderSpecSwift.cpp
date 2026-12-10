@@ -26,7 +26,7 @@ namespace margelo::nitro::widgets {
 
   // Constructor
 
-  ::NitroWidgets::HybridControlProviderSpec_cxx HybridControlProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::ControlState>()>& state, const Callback<Promise<void>(const swift::Optional<bool>&)>& perform) {
+  ::NitroWidgets::HybridControlProviderSpec_cxx HybridControlProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::ControlState>(const ::NitroWidgets::Record_swift__String_swift__String&)>& state, const Callback<Promise<void>(const swift::Optional<bool>&, const ::NitroWidgets::Record_swift__String_swift__String&)>& perform) {
     auto __result = ([&](const void* state) {
       return ([&](const void* perform) {
         return ::NitroWidgets::HybridControlProviderSpec_cxx::constructor(kind, state, perform);

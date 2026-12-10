@@ -188,6 +188,99 @@ final class HybridWidgets: HybridWidgetsSpec {
       WidgetPushEvents.listen(nil)
     }
   }
+
+  static func setOnControlPushToken(listener: (any Callback<(String), Void>)?) throws {
+    if let listener {
+      ControlPushEvents.listen { json in listener.callAndForget(json) }
+    } else {
+      ControlPushEvents.listen(nil)
+    }
+  }
+}
+
+/// Hands iOS 18+ Control Center push token updates from the extension to the app via the App Group.
+package enum ControlPushEvents {
+  private static var notification: String {
+    "\(AppGroup.identifier ?? "com.margelo.nitro-ui").controls.push"
+  }
+  private static let maxQueued = 20
+  private static let lock = NSLock()
+  nonisolated(unsafe) private static var listener: ((String) -> Void)?
+  nonisolated(unsafe) private static var observing = false
+
+  private static func directory() throws -> URL {
+    let dir = try AppGroup.containerURL().appendingPathComponent("NitroControlPushEvents", isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return dir
+  }
+
+  package static func record(controls: [(id: String, kind: String, token: String)]) {
+    let items: [[String: String]] = controls.map { ["id": $0.id, "kind": $0.kind, "token": $0.token] }
+    let payload: [String: Any] = ["controls": items]
+    guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return }
+    guard let dir = try? directory() else { return }
+    let stamp = String(format: "%020llu", UInt64(max(Date().timeIntervalSince1970 * 1_000_000, 0)))
+    let file = dir.appendingPathComponent("\(stamp)-\(UUID().uuidString).json")
+    try? data.write(to: file, options: .atomic)
+    prune(in: dir)
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(notification as CFString), nil, nil, true)
+  }
+
+  private static func prune(in dir: URL) {
+    let manager = FileManager.default
+    guard let files = try? manager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+    let sorted = files.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    let excess = sorted.count - maxQueued
+    guard excess > 0 else { return }
+    for old in sorted.prefix(excess) {
+      _ = try? manager.removeItem(at: old)
+    }
+  }
+
+  static func listen(_ newListener: ((String) -> Void)?) {
+    var shouldObserve = false
+    lock.lock()
+    listener = newListener
+    if newListener != nil && observing == false {
+      observing = true
+      shouldObserve = true
+    }
+    lock.unlock()
+    if shouldObserve {
+      CFNotificationCenterAddObserver(
+        CFNotificationCenterGetDarwinNotifyCenter(), nil,
+        { _, _, _, _, _ in DispatchQueue.main.async { ControlPushEvents.drain() } },
+        notification as CFString, nil, .deliverImmediately
+      )
+      NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+        ControlPushEvents.drain()
+      }
+    }
+    if newListener != nil {
+      drain()
+    }
+  }
+
+  private static func drain() {
+    lock.lock()
+    let currentListener = listener
+    lock.unlock()
+    guard let currentListener, let dir = try? directory() else { return }
+    let manager = FileManager.default
+    guard let files = try? manager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+    let sorted = files.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    var events: [String] = []
+    for file in sorted {
+      guard let data = try? Data(contentsOf: file), let json = String(data: data, encoding: .utf8) else {
+        _ = try? manager.removeItem(at: file)
+        continue
+      }
+      if (try? manager.removeItem(at: file)) != nil {
+        events.append(json)
+      }
+    }
+    for json in events { currentListener(json) }
+  }
 }
 
 /// Hands iOS 26+ WidgetKit push token updates from the extension to the app via the App Group.

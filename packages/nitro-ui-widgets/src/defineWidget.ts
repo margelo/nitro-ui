@@ -332,19 +332,27 @@ function parameterValue(parameter: WidgetParameter, raw: string | undefined): Pa
   return raw
 }
 
-/** Converts the strings WidgetKit passes into the declared types, filling in defaults. */
-function configure<P extends ReadonlyArray<WidgetParameter>>(parameters: P | undefined, context: WidgetContext): WidgetRenderContext<P> {
+/** Converts raw string parameters from native intents into typed values using the declared schema. */
+export function resolveConfiguration<P extends ReadonlyArray<WidgetParameter>>(
+  parameters: P | undefined,
+  raw: Readonly<Record<string, string>>,
+): WidgetConfiguration<P> {
   const configuration: Record<string, ParsedParameterValue> = {}
   for (const parameter of parameters ?? []) {
-    configuration[parameter.name] = parameterValue(parameter, context.configuration[parameter.name])
+    configuration[parameter.name] = parameterValue(parameter, raw[parameter.name])
   }
+  return toConfiguration<P>(configuration, parameters)
+}
+
+/** Converts the strings WidgetKit passes into the declared types, filling in defaults. */
+function configure<P extends ReadonlyArray<WidgetParameter>>(parameters: P | undefined, context: WidgetContext): WidgetRenderContext<P> {
   return {
     family: context.family,
     size: context.size,
     isPreview: context.isPreview,
     colorScheme: context.colorScheme,
     locale: context.locale,
-    configuration: toConfiguration<P>(configuration, parameters),
+    configuration: resolveConfiguration(parameters, context.configuration),
   }
 }
 

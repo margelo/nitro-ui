@@ -35,9 +35,9 @@ export type {
   WidgetElement,
 } from './components'
 export { defineControl } from './defineControl'
-export type { ButtonControlDefinition, Control, ControlAppearance, ControlDefinition, ToggleControlDefinition } from './defineControl'
+export type { ButtonControlDefinition, Control, ControlAppearance, ControlDefinition, ControlRenderContext, ToggleControlDefinition } from './defineControl'
 export { defineLiveActivity } from './defineLiveActivity'
-export type { LiveActivity, LiveActivityDefinition, LiveActivityViews } from './defineLiveActivity'
+export type { LiveActivity, LiveActivityDefinition, LiveActivityRenderContext, LiveActivityViews } from './defineLiveActivity'
 export { defineWidget } from './defineWidget'
 export { configureURLScheme, configuredURLScheme } from './urls'
 export type { WidgetActionEvent } from './actions'
@@ -57,7 +57,7 @@ export type {
   WidgetRecommendation,
   WidgetRenderContext,
 } from './defineWidget'
-export type { LiveActivityStatus } from './specs/LiveActivities.nitro'
+export type { LiveActivityFamily, LiveActivityStatus } from './specs/LiveActivities.nitro'
 export type { PlacedWidget, WidgetColorScheme, WidgetContext, WidgetEntryRelevance, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
 import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
@@ -70,6 +70,10 @@ import { AndroidWidgets } from './specs/AndroidWidgets.nitro'
 export interface WidgetPushEvent {
   token: string
   widgets: Array<{ kind: string; family: WidgetFamily }>
+}
+
+export interface ControlPushEvent {
+  controls: Array<{ id: string; kind: string; token: string }>
 }
 
 const validFamilies = new Set<string>(['small', 'medium', 'large', 'extraLarge', 'accessoryCircular', 'accessoryRectangular', 'accessoryInline'])
@@ -99,6 +103,30 @@ function decodePushEvent(json: string): WidgetPushEvent | undefined {
   return { token: parsed.token, widgets: widgets }
 }
 
+function decodeControlPushEvent(json: string): ControlPushEvent | undefined {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    return undefined
+  }
+  if (typeof parsed !== 'object' || parsed === null) return undefined
+  const controls: Array<{ id: string; kind: string; token: string }> = []
+  if ('controls' in parsed && Array.isArray(parsed.controls)) {
+    for (const item of parsed.controls) {
+      if (typeof item !== 'object' || item === null) continue
+      if (
+        'id' in item && typeof item.id === 'string' &&
+        'kind' in item && typeof item.kind === 'string' &&
+        'token' in item && typeof item.token === 'string'
+      ) {
+        controls.push({ id: item.id, kind: item.kind, token: item.token })
+      }
+    }
+  }
+  return { controls: controls }
+}
+
 function logRenderError(error: unknown): void {
   console.error('A widget failed to render:', error)
 }
@@ -107,6 +135,8 @@ const actionListeners = new Set<(event: WidgetActionEvent) => void>()
 let listeningForActions = false
 const pushTokenListeners = new Set<(event: WidgetPushEvent) => void>()
 let listeningForPushTokens = false
+const controlPushTokenListeners = new Set<(event: ControlPushEvent) => void>()
+let listeningForControlPushTokens = false
 
 /**
  * Shares data between the app and its widgets, and asks WidgetKit for new timelines.
@@ -299,6 +329,29 @@ export const Widgets = {
       if (pushTokenListeners.size === 0 && listeningForPushTokens) {
         listeningForPushTokens = false
         NativeWidgets.setOnPushToken(undefined)
+      }
+    }
+  },
+  /**
+   * Calls `listener` when iOS 18+ ControlPushHandler reports control push token changes (for controls with `push: true`).
+   * Updates recorded while the app wasn't running are delivered when a listener attaches or the app becomes active.
+   */
+  addControlPushTokenListener(listener: (event: ControlPushEvent) => void): () => void {
+    if (Platform.OS !== 'ios') return () => {}
+    controlPushTokenListeners.add(listener)
+    if (listeningForControlPushTokens === false) {
+      listeningForControlPushTokens = true
+      NativeWidgets.setOnControlPushToken((json) => {
+        const event = decodeControlPushEvent(json)
+        if (event === undefined) return
+        for (const each of controlPushTokenListeners) each(event)
+      })
+    }
+    return () => {
+      controlPushTokenListeners.delete(listener)
+      if (controlPushTokenListeners.size === 0 && listeningForControlPushTokens) {
+        listeningForControlPushTokens = false
+        NativeWidgets.setOnControlPushToken(undefined)
       }
     }
   },

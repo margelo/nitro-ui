@@ -26,9 +26,11 @@ namespace margelo::nitro::widgets {
 
   // Constructor
 
-  ::NitroWidgets::HybridLiveActivityProviderSpec_cxx HybridLiveActivityProviderSpecSwift::constructor(const swift::String& kind, const Callback<::NitroWidgets::LiveActivityTrees(const swift::String&, const swift::String&, bool)>& render) {
+  ::NitroWidgets::HybridLiveActivityProviderSpec_cxx HybridLiveActivityProviderSpecSwift::constructor(const swift::String& kind, const Callback<::NitroWidgets::LiveActivityTrees(const swift::String&, const swift::String&, bool, ::NitroWidgets::LiveActivityFamily, bool)>& render, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action) {
     auto __result = ([&](const void* render) {
-      return ::NitroWidgets::HybridLiveActivityProviderSpec_cxx::constructor(kind, render);
+      return ([&](const void* action) {
+        return ::NitroWidgets::HybridLiveActivityProviderSpec_cxx::constructor(kind, render, action);
+      })(std::addressof(action));
     })(std::addressof(render));
     if (__result.hasError()) [[unlikely]] {
       std::rethrow_exception(__result.error());

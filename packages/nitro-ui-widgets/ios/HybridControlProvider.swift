@@ -3,8 +3,8 @@ internal import NitroModules
 
 /// Serves one Control Center control kind. The widget extension's JavaScript creates one per control.
 final class HybridControlProvider: HybridControlProviderSpec {
-  typealias StateFunc = any Callback<(), any Promise<ControlState>>
-  typealias PerformFunc = any Callback<(Bool?), any Promise<Void>>
+  typealias StateFunc = any Callback<([String: String]), any Promise<ControlState>>
+  typealias PerformFunc = any Callback<(Bool?, [String: String]), any Promise<Void>>
 
   let kind: String
   private let stateCallback: StateFunc
@@ -22,14 +22,14 @@ final class HybridControlProvider: HybridControlProviderSpec {
   }
 
   @MainActor
-  fileprivate func state() async throws -> ControlState {
-    let promise = try stateCallback.callSync()
+  fileprivate func state(configuration: [String: String]) async throws -> ControlState {
+    let promise = try stateCallback.callSync(configuration)
     return try await promise.await()
   }
 
   @MainActor
-  fileprivate func perform(value: Bool?) async throws {
-    let promise = try performCallback.callSync(value)
+  fileprivate func perform(value: Bool?, configuration: [String: String]) async throws {
+    let promise = try performCallback.callSync(value, configuration)
     try await promise.await()
   }
 
@@ -70,13 +70,13 @@ package enum ControlProviders {
     providers.removeAll()
   }
 
-  package static func state(kind: String) async throws -> ControlSnapshot {
-    let state = try await provider(kind).state()
+  package static func state(kind: String, configuration: [String: String] = [:]) async throws -> ControlSnapshot {
+    let state = try await provider(kind).state(configuration: configuration)
     return ControlSnapshot(isOn: state.isOn, title: state.title, icon: state.icon, tint: state.tint, status: state.status)
   }
 
-  package static func perform(kind: String, value: Bool?) async throws {
-    try await provider(kind).perform(value: value)
+  package static func perform(kind: String, value: Bool?, configuration: [String: String] = [:]) async throws {
+    try await provider(kind).perform(value: value, configuration: configuration)
   }
 
   private static func provider(_ kind: String) throws -> HybridControlProvider {

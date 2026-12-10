@@ -159,6 +159,13 @@ namespace margelo::nitro::widgets {
     }
   }
 
+  void HybridWidgetsSpecSwift::setOnControlPushToken(const swift::Optional<Callback<void(const swift::String&)>>& listener) {
+    auto __result = ::NitroWidgets::HybridWidgetsSpec_cxx::setOnControlPushToken(listener);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
   const std::shared_ptr<const HybridClass>& HybridWidgetsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("reloadTimelines", &HybridWidgetsSpecSwift::reloadTimelines);
@@ -178,6 +185,7 @@ namespace margelo::nitro::widgets {
       clazz.registerStaticHybridMethod("getPlacedWidgets", &HybridWidgetsSpecSwift::getPlacedWidgets);
       clazz.registerStaticHybridMethod("invalidateRecommendations", &HybridWidgetsSpecSwift::invalidateRecommendations);
       clazz.registerStaticHybridMethod("setOnPushToken", &HybridWidgetsSpecSwift::setOnPushToken);
+      clazz.registerStaticHybridMethod("setOnControlPushToken", &HybridWidgetsSpecSwift::setOnControlPushToken);
     });
     return hybridClass;
   }
