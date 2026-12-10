@@ -2,9 +2,10 @@ import { ScopeTracker, walk } from 'oxc-walker'
 import { RolldownMagicString, type Plugin } from 'rolldown'
 import type { ESTree } from 'rolldown/utils'
 
-export type BundlePlatform = 'ios' | 'android'
+export type BundlePlatform = 'ios' | 'android' | 'macos'
 
 // Replaces `Platform.OS` with `platform`, and `Platform.select({ ios: a, android: b })` with the value for `platform`, so the bundle leaves out the other value.
+// macOS bundles use the `ios` value when a call has no `macos` value, matching `Platform.select` at runtime.
 export function inlinePlatform(platform: BundlePlatform): Plugin {
   return {
     name: 'inline-platform',
@@ -68,7 +69,8 @@ export function inlinePlatform(platform: BundlePlatform): Plugin {
             for (const property of values.properties) {
               if (property.type !== 'Property' || property.computed || property.kind !== 'init' || property.method) return
             }
-            const match = values.properties.find(property => property.type === 'Property' && propertyName(property.key) === platform)
+            const findValue = (name: string) => values.properties.find(property => property.type === 'Property' && propertyName(property.key) === name)
+            const match = platform === 'macos' ? findValue('macos') ?? findValue('ios') : findValue(platform)
             if (match === undefined || match.type !== 'Property') return
             const separator = statementStarts.has(node.start) ? ';' : ''
             output.overwrite(node.start, node.end, `${separator}(${code.slice(match.value.start, match.value.end)})`)

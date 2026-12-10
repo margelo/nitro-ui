@@ -8,10 +8,11 @@ cd MyApp
 bun run start
 ```
 
-`bun run start` starts the dev server that Debug builds load JavaScript from. Press `i` or `a` in it to build and open the app on iOS or Android, or `shift+i` or `shift+a` to open the last build without building. To build without the dev server:
+`bun run start` starts the dev server that Debug builds load JavaScript from. Press `i`, `d` or `a` in it to build and open the app on iOS, this Mac or Android, or `shift+i`, `shift+d` or `shift+a` to open the last build without building. To build without the dev server:
 
 ```sh
 bun run ios --device <simulator-UDID>
+bun run macos
 bun run android --device <adb-serial>
 ```
 
@@ -141,6 +142,7 @@ List extra [Rolldown plugins](https://rolldown.rs/apis/plugin-api) under `bundle
 ```sh
 bun add -d nitro-ui-harness
 bun run nitro-ui test --platform ios
+bun run nitro-ui test --platform macos
 bun run nitro-ui test --platform android -t 'Storage'
 ```
 

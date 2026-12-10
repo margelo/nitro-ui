@@ -3,7 +3,12 @@ import { dirname, join, resolve } from 'node:path'
 import { run } from '../run'
 
 type Device = { name: string; udid: string; state: string }
-export type IOSProject = { project: string; scheme: string }
+export type IOSProject = {
+  project: string
+  scheme: string
+  /** The application target to launch, when the scheme builds several. */
+  target: string | undefined
+}
 export type IOSBuild = { udid: string; app: string }
 
 function isDevice(value: unknown): value is Device {

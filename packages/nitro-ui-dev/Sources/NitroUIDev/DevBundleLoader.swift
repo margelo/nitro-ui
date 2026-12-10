@@ -2,6 +2,13 @@ import Foundation
 
 /// Downloads Debug scripts to local files so Hermes can map them without a JS string copy.
 public enum DevBundleLoader {
+  /// The platform the dev server bundles the app for, which `Platform.OS` reports.
+  #if targetEnvironment(macCatalyst)
+  private static let platform = "macos"
+  #else
+  private static let platform = "ios"
+  #endif
+
   public static func load(from serverURL: String, useSavedBundle: Bool) async throws -> DevBundleLoad {
     guard let base = URL(string: serverURL),
           (base.scheme == "http" || base.scheme == "https"), base.host != nil else {
@@ -18,7 +25,7 @@ public enum DevBundleLoader {
         throw URLError(.badServerResponse)
       }
       do {
-        let appURL = base.appendingPathComponent("app.js").appending(queryItems: [URLQueryItem(name: "platform", value: "ios")])
+        let appURL = base.appendingPathComponent("app.js").appending(queryItems: [URLQueryItem(name: "platform", value: Self.platform)])
         let (app, appStatus) = try await download(appURL, timeout: 60)
         if appStatus == 500 {
           defer { discard(app) }

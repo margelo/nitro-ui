@@ -3,9 +3,9 @@ import { runHarness, type RunSummary } from 'nitro-ui-harness/host'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
 import { buildAndroidApp, deviceOutput, findAdb, launcherActivity } from './buildAndroid'
-import { buildIOSApp } from './buildIOS'
+import { buildIOSApp, buildMacApp } from './buildIOS'
 
-const platformSchema = z.enum(['ios', 'android'])
+const platformSchema = z.enum(['ios', 'android', 'macos'])
 const millisecondsSchema = z.coerce.number().int().positive()
 
 function parseOption<T>(schema: z.ZodType<T>, value: unknown, message: string): T {
@@ -123,14 +123,28 @@ export async function test(options: {
   launchTimeout: string | undefined
 }): Promise<void> {
   const { root, patterns, build } = options
-  const platform = parseOption(platformSchema, options.platform, 'Specify --platform ios or --platform android.')
+  const platform = parseOption(platformSchema, options.platform, 'Specify --platform ios, --platform android, or --platform macos.')
   const testTimeout = parseOption(millisecondsSchema, options.testTimeout ?? 5_000, '--test-timeout must be a positive number of milliseconds.')
   const launchTimeout = parseOption(millisecondsSchema, options.launchTimeout ?? 120_000, '--launch-timeout must be a positive number of milliseconds.')
   const config = await readAppConfig(root)
   const ignored = [resolve(root, config.ios.project), resolve(root, config.android.project), resolve(root, '.nitro')]
   let launch: (serverURL: string, port: number) => Promise<void>
+  // Stops the app when it runs as a process of this one, as it does on a Mac.
+  let stopApp = () => {}
 
-  if (platform === 'ios') {
+  if (platform === 'macos') {
+    if (options.device !== undefined) throw new Error('--device selects a simulator or Android device. The macos platform runs the app on this Mac.')
+    const app = await buildMacApp({ root: root, release: false, build: build })
+    const executable = app.executable
+    let running: Bun.Subprocess | undefined
+    stopApp = () => running?.kill()
+    launch = async (serverURL) => {
+      // Each launch starts a fresh process, like the other platforms' launches, and saves nothing for a test run.
+      running?.kill()
+      await running?.exited
+      running = Bun.spawn([executable, '-NitroUIDevServerURL', serverURL, '-NitroUITestRun', 'YES'], { cwd: root, stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' })
+    }
+  } else if (platform === 'ios') {
     const device = await selectSimulator(options.device, root)
     const app = await buildIOSApp({ root: root, release: false, device: device, build: build })
     await quiet(['xcrun', 'simctl', 'install', device, app.path], root)
@@ -171,6 +185,7 @@ export async function test(options: {
       launch: launch,
     })
   } finally {
+    stopApp()
     stopServers()
   }
   if (summary.files.failed > 0) process.exitCode = 1

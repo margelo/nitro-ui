@@ -23,6 +23,7 @@
     "runtime",
     "networking",
     "storage",
+    "mac",
     "builds",
     "bundler-plugins"
   ]

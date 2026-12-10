@@ -48,6 +48,7 @@ try {
         postinstall: 'nitro-ui prepare',
         start: 'nitro-ui start',
         ios: 'nitro-ui ios',
+        macos: 'nitro-ui macos',
         android: 'nitro-ui android',
         typecheck: 'tsc --noEmit',
       },

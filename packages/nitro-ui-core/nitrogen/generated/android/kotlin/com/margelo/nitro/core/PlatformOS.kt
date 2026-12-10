@@ -17,7 +17,8 @@ import com.facebook.proguard.annotations.DoNotStrip
 @Keep
 enum class PlatformOS(@DoNotStrip @Keep val value: Int) {
   IOS(0),
-  ANDROID(1);
+  ANDROID(1),
+  MACOS(2);
 
   /**
    * Get the String value this PlatformOS represents.
@@ -27,6 +28,7 @@ enum class PlatformOS(@DoNotStrip @Keep val value: Int) {
       when (this) {
         IOS -> "ios"
         ANDROID -> "android"
+        MACOS -> "macos"
       }
 
   override fun toString(): String = stringValue
@@ -40,6 +42,7 @@ enum class PlatformOS(@DoNotStrip @Keep val value: Int) {
       when (value) {
         "ios" -> IOS
         "android" -> ANDROID
+        "macos" -> MACOS
         else -> null
       }
   }

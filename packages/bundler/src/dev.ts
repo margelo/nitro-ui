@@ -24,13 +24,14 @@ type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Upd
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
-    'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
+    'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'ios-target': { type: 'string' }, 'react-compiler': { type: 'string' },
     root: { type: 'string' }, plugins: { type: 'string' },
   },
 })
 const [entry] = positionals
 const iosProject = values['ios-project']
 const iosScheme = values['ios-scheme']
+const iosTarget = values['ios-target']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
@@ -155,7 +156,7 @@ function platformBundle(platform: BundlePlatform) {
 
 function requestPlatform(url: URL) {
   const platform = url.searchParams.get('platform')
-  if (platform === 'ios' || platform === 'android') return platform
+  if (platform === 'ios' || platform === 'android' || platform === 'macos') return platform
   return undefined
 }
 
@@ -184,7 +185,7 @@ const server = serve<Client>({
 
     if (url.pathname === '/hmr') {
       const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      if (platform === undefined) return new Response('Expected ?platform=ios, ?platform=android, or ?platform=macos', { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
       const id = crypto.randomUUID()
@@ -211,7 +212,7 @@ const server = serve<Client>({
     }
     if (url.pathname === '/app.js') {
       const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      if (platform === undefined) return new Response('Expected ?platform=ios, ?platform=android, or ?platform=macos', { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
       // A failed hot update keeps the last good bundle, so build again to report the error.
@@ -278,7 +279,7 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
+startTerminal(entry, { project: iosProject, scheme: iosScheme, target: iosTarget }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }

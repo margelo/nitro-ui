@@ -6,6 +6,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p test-server",
     "android": "nitro-ui android",
     "test:ios": "nitro-ui test --platform ios",
+    "test:macos": "nitro-ui test --platform macos",
     "test:android": "nitro-ui test --platform android"
   },
   "dependencies": {

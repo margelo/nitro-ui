@@ -1,9 +1,11 @@
 import { join, resolve } from 'node:path'
+import { z } from 'zod'
 import { bundle } from 'nitro-ui-bundler'
 import { bundleRelease, bundleStaticFramework } from 'nitro-ui-bundler/release'
 import { readAppConfig } from './appConfig'
 import { writeChanged } from './files'
-import { platformSchema } from './upgrade'
+
+const bundlePlatformSchema = z.enum(['ios', 'android', 'macos'])
 
 export async function bundleApp(options: {
   root: string
@@ -18,7 +20,7 @@ export async function bundleApp(options: {
   xcode: boolean
 }): Promise<void> {
   const { root, release, output, entry, assetCatalog, androidAssetsDirectory, staticFrameworkOutput, sourceMapOutput, xcode } = options
-  const platform = platformSchema.optional().parse(options.platform)
+  const platform = bundlePlatformSchema.optional().parse(options.platform)
   const config = await readAppConfig(root)
   const entryPath = resolve(root, entry ?? config.entry)
   const { reactCompiler } = config
@@ -31,15 +33,17 @@ export async function bundleApp(options: {
     if (staticFrameworkOutput !== undefined) throw new Error('Xcode sets the native framework output in DERIVED_FILE_DIR.')
     if (sourceMapOutput !== undefined) throw new Error('Xcode sets the source map output in DERIVED_FILE_DIR.')
     if (androidAssetsDirectory !== undefined) throw new Error('Select one native asset output: --asset-catalog or --android-assets-dir.')
+    // Xcode sets IS_MACCATALYST when it builds the app to run on a Mac.
+    const xcodePlatform = process.env.IS_MACCATALYST === 'YES' ? 'macos' : 'ios'
     const frameworkSource = join(derivedFiles, 'NitroUIFramework.c')
     const assetCatalogPath = join(derivedFiles, 'NitroUIImages.xcassets')
     if (process.env.CONFIGURATION === 'Debug') {
       const destination = join(directory, resources, 'main.js')
       await writeChanged(frameworkSource, '')
-      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: 'ios', reactCompiler: reactCompiler, appPlugins: appPlugins })
+      await bundle(entryPath, destination, { assetCatalog: assetCatalogPath, platform: xcodePlatform, reactCompiler: reactCompiler, appPlugins: appPlugins })
     } else {
       const destination = join(directory, resources, 'main.hbc')
-      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, 'ios', reactCompiler, appPlugins, join(derivedFiles, 'main.hbc.map'))
+      await bundleStaticFramework(entryPath, destination, frameworkSource, assetCatalogPath, xcodePlatform, reactCompiler, appPlugins, join(derivedFiles, 'main.hbc.map'))
     }
     return
   }

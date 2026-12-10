@@ -3,6 +3,7 @@ import { emitKeypressEvents, type Key } from 'node:readline'
 import { buildAndOpenAndroid, openAndroid } from './android/open'
 import { buildIOS, lastIOSBuild, type IOSProject } from './ios/build'
 import { installIOS, openIOS } from './ios/open'
+import { buildMac, lastMacBuild, openMac } from './mac/open'
 import { devServerURL } from './config'
 
 // The NitroUI logo in braille. The mark is brand orange; the wordmark keeps the
@@ -42,6 +43,8 @@ ${logo()}
 
   i        Build and open iOS
   shift+i  Open iOS without building
+  d        Build and open on this Mac
+  shift+d  Open on this Mac without building
   a        Build and open Android
   shift+a  Open Android without building
   r        Reload apps
@@ -72,7 +75,7 @@ ${logo()}
       console.log('Reload requested.')
     }
     if (text === 'm' || text === 'M') return actions.toggleDevMenu()
-    if (['i', 'I', 'a', 'A'].includes(text) === false || building === true) return
+    if (['i', 'I', 'd', 'D', 'a', 'A'].includes(text) === false || building === true) return
     building = true
     try {
       if (text === 'i') {
@@ -80,6 +83,8 @@ ${logo()}
         await installIOS(build, controller.signal)
         await openIOS(build, controller.signal)
       } else if (text === 'I') await openIOS(await lastIOSBuild(entry, ios, controller.signal), controller.signal)
+      else if (text === 'd') await openMac(await buildMac(entry, ios, controller.signal), controller.signal)
+      else if (text === 'D') await openMac(await lastMacBuild(entry, ios, controller.signal), controller.signal)
       else if (text === 'a') await buildAndOpenAndroid(entry, controller.signal)
       else await openAndroid(entry, controller.signal)
     } catch (error) {

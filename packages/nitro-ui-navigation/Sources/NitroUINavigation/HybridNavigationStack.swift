@@ -16,7 +16,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   private let modalDelegate = ModalPresentationDelegate()
   private var screens: [HybridNavigationScreen] = []
   // Each presented modal sits in its own navigation controller, which shows its title bar.
-  private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
+  private var presentedModals: [(screen: HybridNavigationScreen, controller: SheetNavigationController)] = []
   private var isClosingModals = false
   private var expectedCount = 0
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
@@ -141,20 +141,38 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     presenter.dismiss(animated: animated) {
       self.isClosingModals = false
       self.updateModals(animated: animated)
+      self.presentedModals.last?.controller.takeKeyboardFocus()
     }
   }
 
   private func present(_ added: [HybridNavigationScreen], animated: Bool) {
     for screen in added {
-      let controller = UINavigationController(rootViewController: screen.viewController.viewController)
+      let controller = SheetNavigationController(rootViewController: screen.viewController.viewController)
       controller.setNavigationBarHidden(!screen.headerShown, animated: false)
       controller.presentationController?.delegate = modalDelegate
+      controller.onClose = { [weak self, weak controller] in
+        guard let self, let controller else { return }
+        close(controller)
+      }
       let sheet = controller.sheetPresentationController!
       screen.applySheetOptions(to: sheet)
       sheet.selectedDetentIdentifier = screen.initialSheetDetent()
       let presenter = presentedModals.last?.controller ?? navigationController
       presenter.present(controller, animated: animated && screen === added.last)
       presentedModals.append((screen, controller))
+    }
+  }
+
+  /// Closes a sheet, and every sheet above it, when the user asks to without swiping it down, then reports it like a swipe.
+  private func close(_ controller: SheetNavigationController) {
+    guard !isClosingModals, presentedModals.contains(where: { $0.controller === controller }),
+          let presenter = controller.presentingViewController else { return }
+    isClosingModals = true
+    presenter.dismiss(animated: true) {
+      self.isClosingModals = false
+      self.didDismissModal(controller)
+      self.updateModals(animated: true)
+      self.presentedModals.last?.controller.takeKeyboardFocus()
     }
   }
 

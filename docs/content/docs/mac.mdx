@@ -1,0 +1,43 @@
+---
+title: Mac
+description: Run the iOS app on a Mac with Mac Catalyst.
+---
+
+Your iOS app also runs on a Mac. NitroUI builds it with Mac Catalyst, so the same views, layout, and navigation work without changes, and the app runs natively on the Mac's own processor.
+
+## Run on a Mac
+
+Start the dev server and press `d` to build and open the app on your Mac. `shift+d` opens the last build without building.
+
+```sh
+bun run start
+```
+
+The app loads JavaScript from the dev server, as it does in the simulator, and Fast Refresh works. You can also build and open it with `bun run macos` while the dev server runs. To build without opening the app, run `bun run macos --build-only`. Add `--release` for a Release build. You can also open the Xcode project, choose **My Mac (Mac Catalyst)** as the destination, and run it from there.
+
+A Mac app has to be signed even to run on your own Mac. When the app target has no development team, the CLI signs the build to run locally, which needs no Apple account. With a team set, Xcode signs it with that team's Mac development certificate. To share the app with others, set up signing in Xcode as for any Mac app.
+
+## Enable it in an existing app
+
+New apps have Mac Catalyst turned on. In an app created earlier, open the Xcode project, select the app target, and turn on **Mac** under **Supported Destinations**, or set `SUPPORTS_MACCATALYST = YES` in its build settings.
+
+## Platform checks
+
+`Platform.OS` is `'macos'` on a Mac. `Platform.select` uses the `macos` key when you provide one and falls back to the `ios` value otherwise.
+
+```tsx
+import { Platform } from 'nitro-ui-core'
+
+const shortcut = Platform.select({ ios: 'Tap to edit', android: 'Tap to edit', macos: 'Click to edit' })
+```
+
+Swift code can check for the Mac with `#if targetEnvironment(macCatalyst)`.
+
+## Tests
+
+`bun run nitro-ui test --platform macos` runs your `*.harness.ts(x)` files in the app on your Mac. Files named `name.macos.harness.ts` run only there, and `name.ios.harness.ts` files don't run on a Mac.
+
+## Differences from iOS
+
+- Sheets can't be swiped down. A sheet gets a Close button in its header, and Escape closes it.
+- There is no on-screen keyboard, so keyboard insets stay at zero.

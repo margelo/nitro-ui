@@ -6,7 +6,7 @@ import type { BundlePlatform } from 'nitro-ui-bundler/internal'
 export type TestFile = { id: string; path: string }
 
 const testFile = /\.harness\.[cm]?[jt]sx?$/
-const platformFile = /\.(ios|android)\.harness\.[cm]?[jt]sx?$/
+const platformFile = /\.(ios|android|macos)\.harness\.[cm]?[jt]sx?$/
 // Folders that never hold the app's tests, which also keeps the walk out of large native build trees.
 const skippedFolders = new Set(['node_modules', 'build', 'Pods', 'DerivedData'])
 
@@ -25,7 +25,7 @@ async function walk(directory: string, ignored: Set<string>, files: string[]) {
 
 /**
  * Finds `*.harness.ts(x)` files under `root` for one platform, sorted by path.
- * `name.ios.harness.ts` and `name.android.harness.ts` only run on that platform.
+ * `name.ios.harness.ts`, `name.android.harness.ts` and `name.macos.harness.ts` only run on that platform.
  * @param patterns Keeps files whose relative path matches any of these regular expressions. Empty keeps every file.
  * @param ignored Absolute folders to skip, such as the native projects.
  */

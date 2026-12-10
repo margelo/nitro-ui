@@ -1,5 +1,5 @@
 import { join, resolve } from 'node:path'
-import { devServerPort } from 'nitro-ui-bundler/internal'
+import { buildMacApp as buildMacAppWithXcode, devServerPort, findMacBuild, type MacApp, type MacProject } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import { readAppConfig, type AppConfig } from './appConfig'
 import { prepare } from './prepare'
@@ -74,5 +74,28 @@ export async function buildIOS(options: {
   const launch = ['xcrun', 'simctl', 'launch', device, app.bundleIdentifier]
   // The dev launcher opens this server instead of showing its list. The simulator shares the Mac's localhost.
   if (release === false) launch.push('-NitroUIDevServerURL', `http://localhost:${devServerPort}`)
+  await run(launch, root)
+}
+
+/**
+ * Builds the app to run on this Mac with Mac Catalyst, or with `build: false` only locates the last build, and returns its bundle.
+ */
+export async function buildMacApp(options: { root: string; release: boolean; build: boolean }): Promise<MacApp> {
+  const { root, release, build } = options
+  if (build) await prepare(root, false)
+  const config = await readAppConfig(root)
+  const project: MacProject = { project: resolve(root, config.ios.project), scheme: config.ios.scheme, target: config.ios.target }
+  const macOptions = { release: release, derivedDataPath: join(root, '.nitro/build'), showOutput: true, signal: new AbortController().signal }
+  return build ? buildMacAppWithXcode(project, macOptions) : findMacBuild(project, macOptions)
+}
+
+export async function buildMac(options: { root: string; release: boolean; buildOnly: boolean }): Promise<void> {
+  const { root, release, buildOnly } = options
+  const app = await buildMacApp({ root: root, release: release, build: true })
+  if (buildOnly) return
+  // -n opens a new instance, so the app picks up the launch arguments even when an older build is still open.
+  const launch = ['open', '-n', app.path]
+  // The dev launcher opens this server instead of showing its list.
+  if (release === false) launch.push('--args', '-NitroUIDevServerURL', `http://localhost:${devServerPort}`)
   await run(launch, root)
 }
