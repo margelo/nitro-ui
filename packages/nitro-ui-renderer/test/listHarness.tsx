@@ -1,7 +1,6 @@
 import { afterAll, beforeEach, mock } from 'bun:test'
 import type { ReactNode } from 'react'
 import type { RendererContextValue } from '../src/testing'
-import type { ViewController } from '../src/specs/ViewController.nitro'
 import type { HybridObject } from 'nitro-core'
 import type { View as NativeView, CornerCurve } from '../src/specs/View.nitro'
 import type { Corner } from '../src/specs/Corner'
@@ -213,9 +212,6 @@ const { Text } = await import('../src/components/Text')
 const { List } = await import('../src/components/List/List')
 const { createListDataSource } = await import('../src/components/List/ListDataSource')
 
-// The List tests don't read the view controller.
-const viewController = {} as ViewController
-
 function mount() {
   const root = new FakeView('root')
   const nitroRenderer = createNitroRenderer(root)
@@ -236,7 +232,7 @@ function mount() {
     renderer: renderer,
     counts: counts,
     render(content: ReactNode) {
-      const element = <RootProviders renderer={renderer} viewController={viewController}>{content}</RootProviders>
+      const element = <RootProviders renderer={renderer}>{content}</RootProviders>
       reconciler.updateContainerSync(element, fiber, null, null)
       reconciler.flushSyncWork()
     },

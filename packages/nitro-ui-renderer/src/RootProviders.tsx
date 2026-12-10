@@ -6,8 +6,11 @@ import type { ViewController } from './specs/ViewController.nitro'
 export interface RootProvidersProps {
   /** The renderer that owns this React root and its portals. */
   renderer: RendererContextValue
-  /** The view controller hosting this React root. */
-  viewController: ViewController
+  /**
+   * The view controller hosting this React root. Test renderers may omit it when nothing
+   * reads it. Components that do then fail with the "must be used inside a NitroUI root" error.
+   */
+  viewController?: ViewController
   children: ReactNode
 }
 
