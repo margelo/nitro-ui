@@ -9,6 +9,7 @@ import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
+import { prepareSharedElementTransition } from './sharedElementTransition'
 
 export function registerSuite(nonce: string) {
   const measuredScenarios = [
@@ -44,6 +45,7 @@ export function registerSuite(nonce: string) {
     ['scroll', prepareScroll],
     ['images', prepareImages],
     ['hardware-images', prepareHardwareImages],
+    ['shared-element-transition', prepareSharedElementTransition],
   ] as const
   for (const [name, prepare] of interactions) {
     it(name, async () => {

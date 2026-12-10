@@ -33,6 +33,7 @@ import kotlin.coroutines.startCoroutine
 import kotlin.coroutines.suspendCoroutine
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 import org.json.JSONObject
 
 /** Drives a mounted Nitro view on the Android main looper: one native edit or move per vsync, or one tap per round of photos. */
@@ -70,6 +71,7 @@ private suspend fun measure(context: Context, action: String): JSONObject {
     "self-sizing-input" -> textEdits(root, deadline, selfSizing = true)
     "scroll" -> scrollDrag(root)
     "images", "hardware-images" -> photoRounds(root, deadline)
+    "shared-element-transition" -> sharedElementTransitions(root, deadline)
     else -> error("Unknown interaction")
   }
   val window: ThreadBenchmark.Result
@@ -266,6 +268,54 @@ private fun photoRounds(root: View, deadline: Long): Gesture {
       put("nativeHeapBytes", memory.getMemoryStat("summary.native-heap").toLong() * 1024)
       put("graphicsBytes", memory.getMemoryStat("summary.graphics").toLong() * 1024)
     }
+  })
+}
+
+// Keep all three in step with scenarios/sharedElementTransition.tsx.
+private const val TRANSITION_ROUNDS = 4
+private const val THUMBNAIL_SIZE = 96
+private const val COVER_SIZE = 288
+
+/** Taps the thumbnail to push the screen its cover grows into, taps that cover to go back, and waits out each transition. */
+private fun sharedElementTransitions(root: View, deadline: Long): Gesture {
+  val density = root.resources.displayMetrics.density
+  val thumbnailWidth = (THUMBNAIL_SIZE * density).roundToInt()
+  val coverWidth = (COVER_SIZE * density).roundToInt()
+  // SharedElement gives its child a transition name. The window's system bar backgrounds have platform ones.
+  fun covers() = root.descendants().filter { it.transitionName?.startsWith("android:") == false }
+  // Only the screen on top shows its cover.
+  fun shownCover() = covers().single { it.isShown }
+  return Gesture(TRANSITION_ROUNDS * 2, { step ->
+    val source = shownCover()
+    val width = if (step % 2 == 0) coverWidth else thumbnailWidth
+    val location = IntArray(2)
+    source.getLocationInWindow(location)
+    val x = location[0] + source.width * 0.5f
+    val y = location[1] + source.height * 0.5f
+    val now = SystemClock.uptimeMillis()
+    touch(root, now, now, MotionEvent.ACTION_DOWN, x, y, "The app did not handle the tap")
+    // Going back removes the tapped screen while this event is being dispatched, so no view reports it as handled.
+    // The wait below times out if the tap did not start a transition.
+    val release = MotionEvent.obtain(now, now, MotionEvent.ACTION_UP, x, y, 0)
+    try {
+      release.source = InputDevice.SOURCE_TOUCHSCREEN
+      root.dispatchTouchEvent(release)
+    } finally {
+      release.recycle()
+    }
+    // The destination has its final size before the transition moves it to the source's, so wait to see it resize.
+    var resized = false
+    var arrived = false
+    while (!arrived || source.isShown) {
+      nextFrame(deadline)
+      val destination = covers().singleOrNull { it !== source } ?: continue
+      if (destination.width in (thumbnailWidth + 1) until coverWidth) resized = true
+      // The transition hides the destination and draws it through an overlay until it ends.
+      arrived = resized && destination.width == width && destination.isShown
+    }
+  }, {
+    val cover = shownCover()
+    check(cover.width == thumbnailWidth && cover.height == thumbnailWidth) { "The last transition did not return to the thumbnail" }
   })
 }
 

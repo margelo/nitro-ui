@@ -184,7 +184,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const measuredScenarioNames = ['mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount'] as const
 const photoActions = ['images', 'hardware-images'] as const
-const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions] as const
+const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions, 'shared-element-transition'] as const
 type ScenarioName = typeof scenarioNames[number]
 type SdkWindow = z.infer<typeof recordedWindow>
 type NativeInteraction = Awaited<ReturnType<typeof driveInteraction>>
@@ -212,6 +212,7 @@ function suiteMetrics() {
     else if (name === 'list-equivalent-update') key = 'listEquivalentUpdate'
     else if (name === 'box-shadow-mount') key = 'boxShadowMount'
     else if (name === 'hardware-images') key = 'hardwareImages'
+    else if (name === 'shared-element-transition') key = 'sharedElementTransition'
     else key = name
     const window = sample.window
     if (window.enabledNs !== window.runningNs) throw new Error(`Incomplete hardware counter coverage for ${name}`)
@@ -292,7 +293,7 @@ const receiver = Bun.serve({
           break
         }
         case '/drive': {
-          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions]) }).parse(json)
+          const request = base.extend({ action: z.enum(['text-input', 'self-sizing-input', 'scroll', ...photoActions, 'shared-element-transition']) }).parse(json)
           beginScenario(request.action)
           const record = await driveInteraction(adb, applicationId, request.action)
           const window = recordedWindow.parse(record.window)

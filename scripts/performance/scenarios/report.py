@@ -46,6 +46,9 @@ DIAGNOSTICS += ["processPssBytes", *("images" + suffix for suffix in PHOTO_MEMOR
 # device, so the readings describe the trade and do not decide the comparison.
 DIAGNOSTICS += ["hardwareImages" + suffix for suffix in ("ElapsedMs", "ProcessCpuMs", "ThreadCpuMs", "Cycles", "Instructions")]
 DIAGNOSTICS += ["hardwareImages" + suffix for suffix in (*FRAME_SUFFIXES, *PHOTO_MEMORY)]
+# An animation runs for a fixed time, so the frames it draws and the work in them vary from launch to launch.
+DIAGNOSTICS += ["sharedElementTransition" + suffix for suffix in ("ElapsedMs", "ThreadCpuMs", "Cycles", "Instructions")]
+DIAGNOSTICS += ["sharedElementTransition" + suffix for suffix in (*FRAME_SUFFIXES, "JankPct")]
 
 
 def scroll_coverage(pairs):
