@@ -22,11 +22,21 @@ Put widgets in a `widgets/` directory, one per `*.widget.tsx` file. Give the dir
 }
 ```
 
-`bun run nitro-ui prepare` reads each widget's `kind`, name and sizes from its source without running it, so write those fields as literals. It generates the `NitroUIAppWidgets` Swift product. The Xcode project needs a widget extension target that:
+`bun run nitro-ui prepare` reads each widget's `kind`, name and sizes from its source without running it, so write those fields as literals. It generates the `NitroUIAppWidgets` Swift product.
 
-- links `NitroUIAppWidgets` from the `.nitro/app` package,
-- runs `"$NITRO_BUN_BINARY" "$NITRO_CLI_PATH" bundle --widgets --root "$NITRO_PROJECT_ROOT" --xcode` before compiling,
-- contains this `WidgetBundle`:
+Add the widget extension target to a project made from the starter template with:
+
+```sh
+bun run nitro-ui add-widgets
+bun run nitro-ui prepare
+```
+
+This adds an `NitroUIWidgets` target that bundles the widgets before compiling, links `NitroUIAppWidgets` and returns `NitroUIAppWidgets.widgets` from its `WidgetBundle`. If the project differs too much from the template, add the target by hand:
+
+- link `NitroUIAppWidgets` from the `.nitro/app` package,
+- run `"$NITRO_BUN_BINARY" "$NITRO_CLI_PATH" bundle --widgets --root "$NITRO_PROJECT_ROOT" --xcode` before compiling,
+- base its build configurations on `.nitro/NitroUI.xcconfig`,
+- contain this `WidgetBundle`:
 
 ```swift
 import NitroUIAppWidgets
@@ -40,6 +50,33 @@ struct AppWidgets: WidgetBundle {
   }
 }
 ```
+
+### Sharing data with the app
+
+Set an App Group in app.json to share data between the app and its widgets:
+
+```json
+{
+  "name": "MyApp",
+  "ios": { "appGroup": "group.com.example.myapp" }
+}
+```
+
+`nitro-ui prepare` then writes entitlements with the group for every target, signs each target with them through `.nitro/NitroUI.xcconfig`, and adds the group to each Info.plist as `NitroUIAppGroup`. With automatic signing, Xcode registers the group the first time it builds.
+
+The app stores data for a widget kind, which also reloads that kind's timelines. The widget reads it in `timeline()`:
+
+```ts
+// In the app
+Widgets.setData('next-event', { title: 'Standup', start: start.getTime() })
+
+// In the widget
+const data = Widgets.getData('next-event')
+```
+
+Data is stored as JSON, and `getData` returns `unknown`, because an older app version may have written it. Check its shape before use. For larger or binary data, open a shared store with `new MMKV({ id: 'widgets', appGroup: Widgets.appGroup })` from `nitro-mmkv`.
+
+`Widgets.getPlacedWidgets()` lists the widgets the user placed, with their kinds and families.
 
 ## Writing a widget
 

@@ -45,5 +45,19 @@ Use `contains` to check for a key, `clearAll` to empty a store, and `trim` to
 reclaim unused space. `length` is the key count and `byteSize` is the number of
 bytes in use.
 
+On iOS, pass `appGroup` to share a store with the app's extensions, such as
+widgets. The store lives in the App Group's container and is opened in MMKV's
+multi-process mode. Set `ios.appGroup` in app.json so `nitro-ui prepare` adds
+the group to the app and its widget extension, and read it from
+`Widgets.appGroup` in nitro-ui-widgets. Android ignores `appGroup`, because
+widgets there run in the app's process.
+
+```ts
+import { MMKV } from 'nitro-mmkv'
+import { Widgets } from 'nitro-ui-widgets'
+
+const shared = new MMKV({ id: 'widgets', appGroup: Widgets.appGroup })
+```
+
 The default store ID is `mmkv.default`. Calls are synchronous, so keep values
 small. Data is unencrypted and scoped to the app.

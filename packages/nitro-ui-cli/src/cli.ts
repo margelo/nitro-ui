@@ -38,7 +38,7 @@ try {
   const root = resolve(values.root ?? workingDirectory)
   const [command, name] = positionals
   if (values.help || command === undefined) {
-    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]]\nnitro-ui bundle --widgets (--output <file> [--release] | --xcode)')
+    console.log('nitro-ui start\nnitro-ui prepare [--clean]\nnitro-ui ios --device <UDID> [--release]\nnitro-ui ios --build-only [--release]\nnitro-ui android --device <adb-serial> [--release] [--launch-only]\nnitro-ui android --build-only [--abi arm64-v8a|x86_64]\nnitro-ui test --platform ios|android [--device <id>] [--skip-build] [-t <name pattern>] [--test-timeout <ms>] [file patterns...]\nnitro-ui add-widgets\nnitro-ui module <Name> [--no-install]\nnitro-ui upgrade [--json] [--complete] [--platform ios|android]\nnitro-ui bundle --output <file> [--release] [--platform ios|android] [--asset-catalog <directory> | --android-assets-dir <directory>] [--static-framework-output <file.c> [--sourcemap-output <file.map>]]\nnitro-ui bundle --widgets (--output <file> [--release] | --xcode)')
   } else {
     switch (command) {
       case 'start':
@@ -89,6 +89,10 @@ try {
           testTimeout: values['test-timeout'],
           launchTimeout: values['launch-timeout'],
         })
+        break
+      case 'add-widgets':
+        const { addWidgetExtension } = await import('./iosWidgetsProject')
+        await addWidgetExtension(root)
         break
       case 'module':
         if (name === undefined) throw new Error('Specify a module name, for example: nitro-ui module Greeter')

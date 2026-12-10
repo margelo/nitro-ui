@@ -294,21 +294,6 @@ extension WidgetContext {
   }
 }
 
-extension NitroWidgets.WidgetFamily {
-  init(_ family: WidgetKit.WidgetFamily) {
-    switch family {
-    case .systemSmall: self = .small
-    case .systemMedium: self = .medium
-    case .systemLarge: self = .large
-    case .systemExtraLarge: self = .extralarge
-    case .accessoryCircular: self = .accessorycircular
-    case .accessoryRectangular: self = .accessoryrectangular
-    case .accessoryInline: self = .accessoryinline
-    @unknown default: self = .small
-    }
-  }
-}
-
 struct NitroWidgetEntryView: View {
   let entry: NitroWidgetEntry
   let background: Color

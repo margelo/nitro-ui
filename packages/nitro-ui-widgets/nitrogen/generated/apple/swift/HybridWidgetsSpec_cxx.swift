@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import NitroWidgetsAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridWidgetsSpec over to C++.
@@ -143,6 +144,58 @@ public final class HybridWidgetsSpec_cxx {
   public class func reloadAllTimelines() -> bridge.Result_void {
     do {
       try HybridWidgets.reloadAllTimelines()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func getAppGroup(__onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.getAppGroup()
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func setData(kind: String, json: String) -> bridge.Result_void {
+    do {
+      try HybridWidgets.setData(kind: kind, json: json)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func getData(kind: String, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.getData(kind: kind)
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func removeData(kind: String) -> bridge.Result_void {
+    do {
+      try HybridWidgets.removeData(kind: kind)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func getPlacedWidgets(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
+    do {
+      let value = try HybridWidgets.getPlacedWidgets()
+      __outResult.initializeMemory(as: margelo.nitro.widgets.swift_bridge.Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_.self, repeating: value.toCpp(), count: 1)
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

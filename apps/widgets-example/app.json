@@ -1,3 +1,6 @@
 {
-  "name": "WidgetsExample"
+  "name": "WidgetsExample",
+  "ios": {
+    "appGroup": "group.com.margelo.nitroui.widgetsexample"
+  }
 }

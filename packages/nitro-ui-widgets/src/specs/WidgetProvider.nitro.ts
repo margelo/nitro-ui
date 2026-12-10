@@ -53,9 +53,25 @@ export declare class WidgetProvider extends HybridObject {
   readonly kind: string
 }
 
-/** Asks WidgetKit to request new timelines, for example after the app changed the data widgets show. */
+/** A widget the user placed, as WidgetKit reports it. */
+export interface PlacedWidget {
+  kind: string
+  family: WidgetFamily
+}
+
+/** Shares data between the app and its widget extension, and asks WidgetKit to request new timelines. */
 @iOS({ language: 'swift', implementation: { className: 'HybridWidgets' } })
 export declare class Widgets extends HybridObject {
   static reloadTimelines(kind: string): void
   static reloadAllTimelines(): void
+  /** The App Group that `ios.appGroup` in app.json configures, or `undefined` without one. */
+  static getAppGroup(): string | undefined
+  /** Stores a JSON string for the widget kind in the App Group, then reloads that kind's timelines. */
+  static setData(kind: string, json: string): void
+  /** Reads the JSON string `setData` stored for the widget kind. */
+  static getData(kind: string): string | undefined
+  /** Removes the data stored for the widget kind, then reloads its timelines. */
+  static removeData(kind: string): void
+  /** The widgets the user placed, on the home screen, the Lock Screen or in StandBy. */
+  static getPlacedWidgets(): Promise<PlacedWidget[]>
 }

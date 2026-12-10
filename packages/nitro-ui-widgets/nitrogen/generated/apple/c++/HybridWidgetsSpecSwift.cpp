@@ -36,10 +36,59 @@ namespace margelo::nitro::widgets {
     }
   }
 
+  swift::Optional<swift::String> HybridWidgetsSpecSwift::getAppGroup() {
+    auto __result = receiveSwiftResult<swift::Optional<swift::String>>([&](const void* __onResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::getAppGroup(__onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridWidgetsSpecSwift::setData(const swift::String& kind, const swift::String& json) {
+    auto __result = ::NitroWidgets::HybridWidgetsSpec_cxx::setData(kind, json);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  swift::Optional<swift::String> HybridWidgetsSpecSwift::getData(const swift::String& kind) {
+    auto __result = receiveSwiftResult<swift::Optional<swift::String>>([&](const void* __onResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::getData(kind, __onResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
+  void HybridWidgetsSpecSwift::removeData(const swift::String& kind) {
+    auto __result = ::NitroWidgets::HybridWidgetsSpec_cxx::removeData(kind);
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+  }
+
+  Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_> HybridWidgetsSpecSwift::getPlacedWidgets() {
+    auto __result = withCxxResult<Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_>>([&](void* __outResult) {
+      return ::NitroWidgets::HybridWidgetsSpec_cxx::getPlacedWidgets(__outResult);
+    });
+    if (__result.hasError()) [[unlikely]] {
+      std::rethrow_exception(__result.error());
+    }
+    return std::move(__result.value());
+  }
+
   const std::shared_ptr<const HybridClass>& HybridWidgetsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("reloadTimelines", &HybridWidgetsSpecSwift::reloadTimelines);
       clazz.registerStaticHybridMethod("reloadAllTimelines", &HybridWidgetsSpecSwift::reloadAllTimelines);
+      clazz.registerStaticHybridMethod("getAppGroup", &HybridWidgetsSpecSwift::getAppGroup);
+      clazz.registerStaticHybridMethod("setData", &HybridWidgetsSpecSwift::setData);
+      clazz.registerStaticHybridMethod("getData", &HybridWidgetsSpecSwift::getData);
+      clazz.registerStaticHybridMethod("removeData", &HybridWidgetsSpecSwift::removeData);
+      clazz.registerStaticHybridMethod("getPlacedWidgets", &HybridWidgetsSpecSwift::getPlacedWidgets);
     });
     return hybridClass;
   }

@@ -38,6 +38,10 @@ namespace NitroWidgets { class WidgetContext; }
 #include <NitroModules/Result.hpp>
 // Forward declaration of `HybridWidgetsSpec_cxx` to properly resolve imports.
 namespace NitroWidgets { class HybridWidgetsSpec_cxx; }
+// Forward declaration of `SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_` to properly resolve imports.
+namespace NitroWidgets { class SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_; }
+// Forward declaration of `PlacedWidget` to properly resolve imports.
+namespace NitroWidgets { class PlacedWidget; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridWidgetProviderSpecSwift` to properly resolve imports.
 namespace margelo::nitro::widgets { class HybridWidgetProviderSpecSwift; }
@@ -97,4 +101,10 @@ namespace margelo::nitro::widgets::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_(const std::shared_ptr<HybridObject>& value);
+  using Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_ = Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_>;
+  Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_ create_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_();
+  void reject_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::exception_ptr error);
+  void listenRejected_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::function<void(const std::exception_ptr&)> listener);
+  void resolve_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, const void* NON_NULL value);
+  void listen_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::function<void(const void* NON_NULL)> listener);
 } // namespace margelo::nitro::widgets::swift_bridge
