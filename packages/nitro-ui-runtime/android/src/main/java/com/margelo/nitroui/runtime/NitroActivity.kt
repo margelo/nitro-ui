@@ -1,6 +1,7 @@
 package com.margelo.nitroui.runtime
 
 import android.content.ComponentCallbacks2
+import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -54,6 +55,12 @@ open class NitroActivity : AppCompatActivity() {
         session.runtime?.setActive(true)
       }
     }
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    super.onNewIntent(intent)
+    setIntent(intent)
+    for (initializer in activityInitializers) initializer.onNewIntent(this, intent)
   }
 
   private fun start() {

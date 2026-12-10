@@ -36,6 +36,7 @@
     "apps/widgets-example": {
       "name": "nitro-ui-widgets-example",
       "dependencies": {
+        "nitro-links": "workspace:*",
         "nitro-ui-core": "workspace:*",
         "nitro-ui-renderer": "workspace:*",
         "nitro-ui-runtime": "workspace:*",

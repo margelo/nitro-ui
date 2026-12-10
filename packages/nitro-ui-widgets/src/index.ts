@@ -1,4 +1,4 @@
-export { Box, Column, DateText, Icon, Row, Spacer, Text } from './components'
+export { Box, Column, DateText, Icon, Link, Row, Spacer, Text } from './components'
 export type {
   BoxAlignment,
   BoxProps,
@@ -9,6 +9,7 @@ export type {
   HorizontalPosition,
   IconProps,
   LayoutProps,
+  LinkProps,
   RowProps,
   SpacerProps,
   TextChild,

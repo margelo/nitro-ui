@@ -1,7 +1,8 @@
-export { HStack, Image, Spacer, Text, VStack, ZStack } from './components'
+export { HStack, Image, Link, Spacer, Text, VStack, ZStack } from './components'
 export type {
   HStackProps,
   ImageProps,
+  LinkProps,
   ModifierProps,
   SpacerProps,
   SwiftUIChild,
@@ -17,6 +18,8 @@ export { createSwiftUITree, flattenTree } from './tree'
 export { SwiftUITree } from './specs/SwiftUITree.nitro'
 export type {
   SwiftUIAlignment,
+  SwiftUIControlKind,
+  SwiftUIControlNode,
   SwiftUIDateStyle,
   SwiftUIFont,
   SwiftUIFontDesign,

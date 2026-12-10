@@ -59,6 +59,7 @@ namespace margelo::nitro::links {
     // Methods
     // Static methods
     static Promise<void> openURL(const swift::String& url);
+    static void setOnURL(const swift::Optional<Callback<void(const swift::String&)>>& onURL);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

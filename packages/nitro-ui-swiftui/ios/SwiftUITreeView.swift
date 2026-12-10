@@ -44,6 +44,8 @@ struct SwiftUINodeView: View {
           .nitroModifiers(image.modifiers)
       case .fifth(let spacer):
         Spacer(minLength: spacer.minLength)
+      case .sixth(let control):
+        controlView(control)
       }
     }
   }
@@ -66,8 +68,30 @@ struct SwiftUINodeView: View {
   }
 
   private func children(_ stack: SwiftUIStackNode) -> some View {
-    ForEach(Array(stack.children.enumerated()), id: \.offset) { _, child in
+    children(stack.children)
+  }
+
+  private func children(_ indices: [Double]) -> some View {
+    ForEach(Array(indices.enumerated()), id: \.offset) { _, child in
       SwiftUINodeView(nodes: nodes, index: Int(exactly: child) ?? -1)
+    }
+  }
+
+  @ViewBuilder
+  private func controlView(_ control: SwiftUIControlNode) -> some View {
+    switch control.control {
+    case .link:
+      if let url = control.url.flatMap(URL.init(string:)) {
+        Link(destination: url) { children(control.children) }
+          .nitroModifiers(control.modifiers)
+      } else {
+        // An invalid URL still draws its label, so the layout doesn't change.
+        ZStack { children(control.children) }
+          .nitroModifiers(control.modifiers)
+      }
+    case .button, .toggle:
+      ZStack { children(control.children) }
+        .nitroModifiers(control.modifiers)
     }
   }
 }

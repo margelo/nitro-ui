@@ -1,6 +1,6 @@
 import { Platform } from 'nitro-ui-core'
 import type { SymbolSource } from 'nitro-ui-renderer/symbols'
-import { Column, DateText, defineWidget, Icon, Row, Spacer, Text, Widgets, type WidgetFamily } from 'nitro-ui-widgets'
+import { Column, DateText, defineWidget, Icon, Link, Row, Spacer, Text, Widgets, type WidgetFamily } from 'nitro-ui-widgets'
 
 interface Event {
   title: string
@@ -42,14 +42,16 @@ function laterLimit(family: WidgetFamily): number {
 
 function EventRow(props: { event: Event }) {
   return (
-    <Row spacing={6}>
-      <Icon image={props.event.icon} size={12} color="secondary" width={16} />
-      <Text variant="caption" maxLines={1}>
-        {props.event.title}
-      </Text>
-      <Spacer />
-      <DateText date={props.event.start} format="time" monospaced size={11} color="secondary" />
-    </Row>
+    <Link url={`/events/${encodeURIComponent(props.event.title)}`}>
+      <Row spacing={6}>
+        <Icon image={props.event.icon} size={12} color="secondary" width={16} />
+        <Text variant="caption" maxLines={1}>
+          {props.event.title}
+        </Text>
+        <Spacer />
+        <DateText date={props.event.start} format="time" monospaced size={11} color="secondary" />
+      </Row>
+    </Link>
   )
 }
 
@@ -69,7 +71,13 @@ export default defineWidget<Agenda>({
     // One entry per event start, so the widget advances without waking the app.
     const entries = [new Date(), ...events.map((event) => event.start)].map((date) => {
       const remaining = events.filter((event) => event.start > date)
-      return { date: date, data: { focus: focus, next: remaining[0] ?? null, later: remaining.slice(1) } }
+      const next = remaining[0] ?? null
+      // Tapping the widget opens the next event. With `scheme` in app.json, a path is enough.
+      let url: string | undefined
+      if (next !== null) {
+        url = `/events/${encodeURIComponent(next.title)}`
+      }
+      return { date: date, data: { focus: focus, next: next, later: remaining.slice(1) }, url: url }
     })
     return { entries: entries, refresh: 'atEnd' }
   },

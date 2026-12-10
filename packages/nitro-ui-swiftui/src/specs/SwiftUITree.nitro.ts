@@ -79,7 +79,20 @@ export interface SwiftUISpacerNode {
   minLength: number
 }
 
-export type SwiftUINode = SwiftUIStackNode | SwiftUITextNode | SwiftUIDateNode | SwiftUIImageNode | SwiftUISpacerNode
+/** `button` and `toggle` run App Intents, which a later change adds. Until then they draw only their label. */
+export type SwiftUIControlKind = 'link' | 'button' | 'toggle'
+
+/** A view that wraps its children and reacts to taps, such as `Link`. */
+export interface SwiftUIControlNode {
+  control: SwiftUIControlKind
+  /** The absolute URL a `link` opens. */
+  url?: string
+  /** Indices into the tree's nodes, drawn as the control's label. */
+  children: number[]
+  modifiers: SwiftUIModifiers
+}
+
+export type SwiftUINode = SwiftUIStackNode | SwiftUITextNode | SwiftUIDateNode | SwiftUIImageNode | SwiftUISpacerNode | SwiftUIControlNode
 
 /**
  * An immutable SwiftUI view tree that native code can draw, for example in a widget.

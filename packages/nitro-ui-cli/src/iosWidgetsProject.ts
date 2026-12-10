@@ -94,6 +94,53 @@ export async function prepareAppGroup(root: string, config: AppConfig): Promise<
   ]
 }
 
+const managedURLTypesBlock = `\t<key>CFBundleURLTypes</key>
+\t<array>
+\t\t<dict>
+\t\t\t<key>CFBundleURLSchemes</key>
+\t\t\t<array>
+\t\t\t\t<string>$(NITRO_URL_SCHEME)</string>
+\t\t\t</array>
+\t\t</dict>
+\t</array>
+`
+
+async function syncURLScheme(path: string, scheme: string | undefined): Promise<void> {
+  let plist: string
+  try {
+    plist = await readFile(path, 'utf8')
+  } catch (error) {
+    if (isMissingFile(error)) return
+    throw error
+  }
+  // Extensions don't receive URLs.
+  if (plist.includes('<key>NSExtension</key>')) return
+  if (scheme === undefined) {
+    if (plist.includes(managedURLTypesBlock)) {
+      await writeFile(path, plist.replace(managedURLTypesBlock, ''))
+    }
+    return
+  }
+  if (plist.includes('<key>CFBundleURLTypes</key>')) {
+    if (plist.includes('<string>$(NITRO_URL_SCHEME)</string>') === false && plist.includes(`<string>${scheme}</string>`) === false) {
+      console.warn(`Warning: ${path} already defines CFBundleURLTypes without "${scheme}". Add "${scheme}" to CFBundleURLSchemes so iOS routes deep links to the app.`)
+    }
+    return
+  }
+  const end = plist.lastIndexOf('</dict>')
+  if (end === -1) throw new Error(`${path} has no top-level <dict>.`)
+  await writeFile(path, `${plist.slice(0, end)}${managedURLTypesBlock}${plist.slice(end)}`)
+}
+
+/** Registers `scheme` from app.json as the iOS app's URL scheme. */
+export async function prepareURLScheme(root: string, config: AppConfig): Promise<string[]> {
+  const project = await readFile(projectFile(root, config), 'utf8')
+  const projectDirectory = dirname(resolve(root, config.ios.project))
+  for (const file of infoPlistFiles(project)) await syncURLScheme(resolve(projectDirectory, file), config.scheme)
+  if (config.scheme === undefined) return []
+  return [`NITRO_URL_SCHEME = ${config.scheme}`]
+}
+
 /**
  * Adds the widget extension target to an Xcode project made from the starter template. The patch adds the
  * target, embeds it in the app and links the generated `NitroUIAppWidgets` product.

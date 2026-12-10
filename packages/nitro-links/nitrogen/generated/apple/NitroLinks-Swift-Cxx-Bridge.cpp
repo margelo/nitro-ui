@@ -6,6 +6,10 @@
 ///
 #include <NitroLinks/private/NitroLinks-Swift-Cxx-Umbrella.hpp>
 #include <NitroLinks/private/HybridLinkingSpecSwift.hpp>
+#include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
+#include <NitroModules/JSIConverter+SwiftString.hpp>
+#include <NitroModules/Callback.hpp>
+#include <NitroModules/SwiftResult.hpp>
 
 namespace margelo::nitro::links::swift_bridge {
   std__shared_ptr_margelo__nitro__links__HybridLinkingSpec_ create_std__shared_ptr_margelo__nitro__links__HybridLinkingSpec_(void* NON_NULL pointer) {
@@ -16,5 +20,33 @@ namespace margelo::nitro::links::swift_bridge {
     auto wrapper = std::dynamic_pointer_cast<margelo::nitro::links::HybridLinkingSpecSwift>(value);
     if (!wrapper) throw std::runtime_error("HybridLinkingSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Result<void, margelo::nitro::links::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept {
+    try {
+      callback.callSync(NitroModules::copySwiftValue<swift::String>(param0));
+      return Result<void, margelo::nitro::links::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::links::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0));
+  }
+
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::links::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_void_swift__String::make([closure = std::move(closure)](const swift::String& param0) -> void {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
   }
 } // namespace margelo::nitro::links::swift_bridge

@@ -13,10 +13,15 @@ final class HybridSwiftUITree: HybridSwiftUITreeSpec {
   init(nodes: [SwiftUINode], root: Double) throws {
     // `flattenTree` appends children before their parent, which also prevents cycles in release builds.
     for (index, node) in nodes.enumerated() {
-      guard case .first(let stack) = node else { continue }
-      for child in stack.children {
+      let children: [Double]
+      switch node {
+      case .first(let stack): children = stack.children
+      case .sixth(let control): children = control.children
+      default: continue
+      }
+      for child in children {
         guard let childIndex = Int(exactly: child), childIndex >= 0, childIndex < index else {
-          throw SwiftUITreeError(description: "SwiftUI stack \(index) refers to child \(child), which is not before it")
+          throw SwiftUITreeError(description: "SwiftUI node \(index) refers to child \(child), which is not before it")
         }
       }
     }

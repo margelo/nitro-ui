@@ -46,6 +46,10 @@ namespace NitroUISwiftUI { class SwiftUIImageScale; }
 namespace NitroUISwiftUI { class SwiftUIImageNode; }
 // Forward declaration of `SwiftUISpacerNode` to properly resolve imports.
 namespace NitroUISwiftUI { class SwiftUISpacerNode; }
+// Forward declaration of `SwiftUIControlKind` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIControlKind; }
+// Forward declaration of `SwiftUIControlNode` to properly resolve imports.
+namespace NitroUISwiftUI { class SwiftUIControlNode; }
 // Forward declaration of `SwiftUINode_cxx` to properly resolve imports.
 namespace NitroUISwiftUI { class SwiftUINode_cxx; }
 #include <NitroModules/Result.hpp>

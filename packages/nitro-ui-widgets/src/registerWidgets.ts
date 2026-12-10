@@ -3,6 +3,7 @@
 import 'nitro-ui-runtime/headless'
 import type { Widget } from './defineWidget'
 import { WidgetProvider } from './specs/WidgetProvider.nitro'
+import { configureURLScheme } from './urls'
 
 // Without this, a widget that calls fetch would fail with "fetch is not a function".
 if (typeof Reflect.get(globalThis, 'fetch') !== 'function') {
@@ -19,7 +20,8 @@ if (typeof Reflect.get(globalThis, 'fetch') !== 'function') {
 const providers: WidgetProvider[] = []
 
 /** Serves widgets to WidgetKit. The widget bundle that `nitro-ui bundle` generates calls this. */
-export function registerWidgets(widgets: ReadonlyArray<Widget>): void {
+export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { scheme?: string } = {}): void {
+  configureURLScheme(options.scheme)
   for (const widget of widgets) {
     const provider = new WidgetProvider(
       widget.kind,

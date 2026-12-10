@@ -2,14 +2,15 @@ import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
 import type { WidgetColor } from './components'
 import type {} from 'nitro-ui-runtime/headless'
 import type { JSXElement } from './jsx-runtime'
+import { absoluteURL } from './urls'
 import type { WidgetContext, WidgetFamily, WidgetTimeline } from './specs/WidgetProvider.nitro'
 
 export interface TimelineEntry<T> {
   date: Date
   data: T
   /**
-   * The URL the app opens when the widget is tapped while this entry shows, such as `myapp://events/42`.
-   * Without one, a tap opens the app.
+   * The URL the app opens when the widget is tapped while this entry shows, such as `myapp://events/42`,
+   * or a path such as `/events/42` when app.json sets `scheme`. Without one, a tap opens the app.
    */
   url?: string
 }
@@ -51,16 +52,6 @@ function render(element: JSXElement): SwiftUITree {
 
 const maxRecommendedEntries = 30
 
-const schemePattern = /^[A-Za-z][A-Za-z0-9+.-]*:/
-
-// WidgetKit needs an absolute URL. Checking here names the widget instead of dropping the link on device.
-function widgetURL(url: string, kind: string): string {
-  if (!schemePattern.test(url)) {
-    throw new Error(`The ${kind} timeline has the entry URL "${url}", which has no scheme. Use an absolute URL, such as myapp://path.`)
-  }
-  return url
-}
-
 /** Declares a widget. `nitro-ui prepare` reads the metadata, and the extension's JavaScript serves it. */
 export function defineWidget<T>(definition: WidgetDefinition<T>): Widget {
   return {
@@ -81,7 +72,7 @@ export function defineWidget<T>(definition: WidgetDefinition<T>): Widget {
       const entries = timeline.entries.map((entry) => {
         let url: string | undefined
         if (entry.url !== undefined) {
-          url = widgetURL(entry.url, definition.kind)
+          url = absoluteURL(entry.url, `The ${definition.kind} timeline`)
         }
         return {
           date: entry.date.getTime(),

@@ -11,6 +11,11 @@ export const appConfigSchema = z.object({
     plugins: z.array(z.union([z.string().min(1), z.tuple([z.string().min(1), z.unknown()])])).default([]),
   }).prefault({}),
   modules: z.array(z.string().min(1)).default(['Modules/*']),
+  /**
+   * The app's URL scheme, such as `myapp`, for deep links. `nitro-ui prepare` registers it in the iOS app's
+   * Info.plist, and widget links can then use paths such as `/events/42`.
+   */
+  scheme: z.string().regex(/^[a-z][a-z0-9+.-]*$/, 'scheme must be lowercase, such as myapp.').optional(),
   /** The directory with the app's `*.widget.tsx` files. */
   widgets: z.string().min(1).default('widgets'),
   ios: z.object({

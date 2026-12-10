@@ -140,4 +140,13 @@ public final class HybridLinkingSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public class func setOnURL(onURL: (margelo.nitro.links.swift_bridge.Callback_void_swift__String)?) -> bridge.Result_void {
+    do {
+      try HybridLinking.setOnURL(onURL: onURL.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }
