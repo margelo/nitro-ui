@@ -1,5 +1,6 @@
 import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
 import type { WidgetColor } from './components'
+import type {} from 'nitro-ui-runtime/headless'
 import type { JSXElement } from './jsx-runtime'
 import type { WidgetContext, WidgetFamily, WidgetTimeline } from './specs/WidgetProvider.nitro'
 
@@ -48,6 +49,8 @@ function render(element: JSXElement): SwiftUITree {
   return createSwiftUITree(element)
 }
 
+const maxRecommendedEntries = 30
+
 const schemePattern = /^[A-Za-z][A-Za-z0-9+.-]*:/
 
 // WidgetKit needs an absolute URL. Checking here names the widget instead of dropping the link on device.
@@ -71,6 +74,10 @@ export function defineWidget<T>(definition: WidgetDefinition<T>): Widget {
     },
     async timeline(context) {
       const timeline = await definition.timeline(context)
+      // Every entry is rendered up front and kept in the extension's small memory budget.
+      if (__DEV__ && timeline.entries.length > maxRecommendedEntries) {
+        console.warn(`The ${definition.kind} timeline has ${timeline.entries.length} entries. Each one is rendered ahead of time, so keep timelines under ${maxRecommendedEntries} entries and refresh more often instead.`)
+      }
       const entries = timeline.entries.map((entry) => {
         let url: string | undefined
         if (entry.url !== undefined) {

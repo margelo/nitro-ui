@@ -30,5 +30,9 @@
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
     "directory": "packages/nitro-ui-swiftui"
+  },
+  "nitroUIAppExtension": {
+    "product": "NitroUISwiftUI",
+    "namespace": "swiftui"
   }
 }

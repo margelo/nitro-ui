@@ -39,5 +39,9 @@
       "types": "./src/globals.d.ts",
       "default": "./src/installNetworkingGlobals.ts"
     }
+  },
+  "nitroUIAppExtension": {
+    "product": "NitroUINetworking",
+    "namespace": "networking"
   }
 }

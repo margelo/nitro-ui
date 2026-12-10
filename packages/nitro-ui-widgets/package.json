@@ -3,6 +3,7 @@
   "version": "0.5.0",
   "dependencies": {
     "nitro-core": "catalog:",
+    "nitro-networking": "workspace:*",
     "nitro-ui-core": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
@@ -25,6 +26,7 @@
     "./jsx-runtime": "./src/jsx-runtime.ts",
     "./jsx-dev-runtime": "./src/jsx-runtime.ts",
     "./register": "./src/registerWidgets.ts",
+    "./fetch": "./src/fetch.ts",
     "./package.json": "./package.json"
   },
   "imports": {

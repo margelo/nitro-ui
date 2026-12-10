@@ -9,7 +9,7 @@ import { discoverModules, generateModules, linkIOSModules, linkSwiftPackage, typ
 import { packageDirectory } from './packageDirectory'
 import { prepareAndroid } from './prepareAndroid'
 import { upgradeStatus } from './upgrade'
-import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations } from './widgets'
+import { findWidgetFiles, findWidgetNativeDependencies, readWidgetDeclarations, writeLinkedWidgetModules } from './widgets'
 
 export async function prepare(root: string, clean: boolean): Promise<void> {
   const config = await readAppConfig(root)
@@ -45,6 +45,7 @@ export async function prepare(root: string, clean: boolean): Promise<void> {
       }
       const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: widgetFiles, modules: iosModules })
       widgets = { declarations: declarations, dependencies: dependencies }
+      await writeLinkedWidgetModules(root, dependencies)
     }
     await writeAppPackage(root, iosModules, widgets)
     const cli = join(frameworkDirectory, 'src/cli.ts')

@@ -58,12 +58,13 @@ final class HybridWidgetProvider: HybridWidgetProviderSpec {
 package enum WidgetProviders {
   fileprivate static var providers: [String: HybridWidgetProvider] = [:]
 
-  package static func contains(kind: String) -> Bool {
-    return providers[kind] != nil
-  }
-
+  /// Drops every provider, before the runtime that owns their callbacks goes away.
   package static func removeAll() {
     providers.removeAll()
+  }
+
+  package static func contains(kind: String) -> Bool {
+    return providers[kind] != nil
   }
 
   package static func timeline(kind: String, context: WidgetContext) async throws -> WidgetTimeline {

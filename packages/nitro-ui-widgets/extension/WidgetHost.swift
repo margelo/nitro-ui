@@ -12,6 +12,43 @@ final class WidgetHost {
 
   private var registerModules: () -> Void = {}
   private var runtime: HeadlessJSRuntime?
+  /// Calls into JavaScript that haven't finished, including ones past their deadline.
+  private var activeCalls = 0
+  private var memoryPressure: (any DispatchSourceMemoryPressure)?
+
+  private init() {
+    // Widget extensions have a small memory limit. Collect garbage when memory runs low, and drop the
+    // runtime when it is critical and idle. The next request loads it again.
+    let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+    source.setEventHandler { [weak self] in
+      MainActor.assumeIsolated {
+        guard let self, let source = self.memoryPressure else { return }
+        self.handleMemoryPressure(critical: source.data.contains(.critical))
+      }
+    }
+    source.resume()
+    memoryPressure = source
+  }
+
+  /// Loads the runtime if needed and tracks a call into JavaScript, so the runtime isn't unloaded while it runs.
+  func track<T>(_ call: () async throws -> T) async throws -> T {
+    try loadIfNeeded()
+    activeCalls += 1
+    defer { activeCalls -= 1 }
+    return try await call()
+  }
+
+  private func handleMemoryPressure(critical: Bool) {
+    guard let runtime else { return }
+    if critical && activeCalls == 0 {
+      // Providers hold JavaScript callbacks, so they go with the runtime.
+      WidgetProviders.removeAll()
+      self.runtime = nil
+      widgetLogger.notice("Unloaded the widget runtime under critical memory pressure.")
+      return
+    }
+    runtime.handleMemoryPressure()
+  }
 
   /// Sets the function that registers the extension's Nitro modules before its JavaScript runs.
   func configure(registerModules: @escaping () -> Void) {

@@ -33,5 +33,6 @@
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
     "directory": "packages/nitro-links"
-  }
+  },
+  "nitroUIAppExtension": false
 }

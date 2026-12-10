@@ -31,5 +31,6 @@
     "type": "git",
     "url": "git+https://github.com/margelo/nitro-ui.git",
     "directory": "packages/nitro-ui-glass"
-  }
+  },
+  "nitroUIAppExtension": false
 }

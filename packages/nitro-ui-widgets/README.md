@@ -144,4 +144,5 @@ Widgets.reloadTimelines('next-event')
 
 - iOS only for now. Android rendering through Glance is planned.
 - Widgets are display-only. Buttons that run App Intents are not supported yet.
-- The extension links only the Nitro modules your widgets import. Widgets get `console`, timers and `URL`, but not the `fetch` global: import `Networking` from `nitro-networking` instead, and the extension links networking only then.
+- The extension links only the Nitro modules your widgets import. Widgets get `console`, timers, `URL`, `TextEncoder` and `TextDecoder`. Add `import 'nitro-ui-widgets/fetch'` to a widget file to get `fetch`, `Headers` and `AbortController`, and the extension links networking only then. Packages that can't run in an app extension, such as `nitro-links` or the renderer, set `"nitroUIAppExtension": false` in package.json, and bundling fails when a widget imports one. `nitro-ui bundle --widgets` also fails when widgets import a native package that `nitro-ui prepare` didn't link, so run prepare after adding one.
+- Widget extensions have a memory limit of about 30 MB. Every timeline entry is rendered ahead of time, so debug builds warn above 30 entries. Under memory pressure the extension collects garbage, and under critical pressure it unloads the runtime between requests.

@@ -6,7 +6,7 @@ import { parseAst } from 'rolldown/parseAst'
 import { z } from 'zod'
 import { readAppConfig } from './appConfig'
 import { isMissingFile, writeChanged } from './files'
-import type { NativeModule } from './nativeModules'
+import { discoverModules, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
 
 // Widgets compile their JSX against nitro-ui-widgets, have no React to compile, and run the app's own bundler plugins.
@@ -176,13 +176,34 @@ registerWidgets([${list}])
   return entry
 }
 
-/** Framework packages the widget extension links only when the widget bundle reaches them. */
-export const optionalWidgetFrameworkModules = [
-  { packageName: 'nitro-networking', name: 'NitroUINetworking', namespace: 'networking' },
-  { packageName: 'nitro-ui-swiftui', name: 'NitroUISwiftUI', namespace: 'swiftui' },
-] as const
+/**
+ * Packages declare whether their native code can run in an app extension with `nitroUIAppExtension` in
+ * package.json: `false` when it uses APIs extensions can't, such as `UIApplication.shared`, or the
+ * Swift product and C++ namespace the extension registers when it can.
+ */
+const appExtensionSchema = z.object({
+  name: z.string().min(1).optional(),
+  nitroUIAppExtension: z.union([z.literal(false), z.object({ product: z.string().min(1), namespace: z.string().min(1) })]).optional(),
+})
 
-export type OptionalWidgetFrameworkModule = (typeof optionalWidgetFrameworkModules)[number]
+async function appExtensionManifest(directory: string) {
+  const manifest: unknown = await Bun.file(join(directory, 'package.json')).json()
+  return appExtensionSchema.parse(manifest)
+}
+
+/** A framework package the widget extension links only when the widget bundle reaches it. */
+export interface OptionalWidgetFrameworkModule {
+  packageName: string
+  name: string
+  namespace: string
+}
+
+/** The framework's native packages, from the CLI's own dependencies. */
+async function frameworkPackageNames(frameworkDirectory: string): Promise<string[]> {
+  const manifest: unknown = await Bun.file(join(frameworkDirectory, 'package.json')).json()
+  const parsed = z.object({ dependencies: z.record(z.string(), z.string()).default({}) }).parse(manifest)
+  return Object.keys(parsed.dependencies).sort()
+}
 
 /** The native code the widget extension links: the app modules and framework packages the widget bundle imports. */
 export interface WidgetNativeDependencies {
@@ -232,18 +253,74 @@ export async function findWidgetNativeDependencies(options: {
     return paths.some((path) => path.startsWith(prefix))
   }
   const frameworkModules: OptionalWidgetFrameworkModule[] = []
-  for (const module of optionalWidgetFrameworkModules) {
-    const directory = await canonicalPath(packageDirectory(module.packageName, options.frameworkDirectory))
-    if (directory !== undefined && reaches(directory)) frameworkModules.push(module)
+  const unavailable: string[] = []
+  for (const packageName of await frameworkPackageNames(options.frameworkDirectory)) {
+    const directory = await canonicalPath(packageDirectory(packageName, options.frameworkDirectory))
+    if (directory === undefined || reaches(directory) === false) continue
+    const support = (await appExtensionManifest(directory)).nitroUIAppExtension
+    if (support === false) unavailable.push(packageName)
+    else if (support !== undefined) frameworkModules.push({ packageName: packageName, name: support.product, namespace: support.namespace })
   }
   const reachedModules: NativeModule[] = []
   for (const module of options.modules) {
     const directory = await canonicalPath(module.directory)
-    if (directory !== undefined && reaches(directory)) reachedModules.push(module)
+    if (directory === undefined || reaches(directory) === false) continue
+    reachedModules.push(module)
+    const manifest = await appExtensionManifest(directory)
+    if (manifest.nitroUIAppExtension === false) unavailable.push(manifest.name ?? module.wrapper)
+  }
+  if (unavailable.length > 0) {
+    throw new Error(`Widgets import ${unavailable.join(', ')}, which can't run in an app extension. Move that code out of the widget files and the modules they import.`)
   }
   return {
     modules: reachedModules,
     frameworkModules: frameworkModules,
+  }
+}
+
+const linkedModulesPath = '.nitro/widgets/linked-modules.json'
+const linkedModulesSchema = z.array(z.string())
+
+/** The native packages the extension links, by package name, so a later bundle can check them. */
+export function linkedModuleNames(dependencies: WidgetNativeDependencies): string[] {
+  const names = [...dependencies.frameworkModules.map((module) => module.packageName), ...dependencies.modules.map((module) => module.wrapper)]
+  return names.sort()
+}
+
+export async function writeLinkedWidgetModules(root: string, dependencies: WidgetNativeDependencies): Promise<void> {
+  await writeChanged(join(root, linkedModulesPath), `${JSON.stringify(linkedModuleNames(dependencies), undefined, 2)}\n`)
+}
+
+// prepare decides what the extension links, but widget imports can change before the next build.
+async function checkLinkedWidgetModules(root: string, files: string[]): Promise<void> {
+  let linked: string[]
+  try {
+    const contents: unknown = await Bun.file(join(root, linkedModulesPath)).json()
+    linked = linkedModulesSchema.parse(contents)
+  } catch (error) {
+    if (isMissingFile(error)) throw new Error('Run nitro-ui prepare before bundling widgets.')
+    throw error
+  }
+  const frameworkDirectory = resolve(import.meta.dir, '..')
+  const modules: NativeModule[] = []
+  for (const module of await discoverModules(root, (await readAppConfig(root)).modules)) {
+    const header = join(module.directory, 'nitrogen/generated/apple/c++/include', module.name, `${module.name}Autolinking.hpp`)
+    if (await Bun.file(header).exists()) modules.push(module)
+  }
+  const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: files, modules: modules })
+  const missing = linkedModuleNames(dependencies).filter((name) => linked.includes(name) === false)
+  if (missing.length > 0) {
+    const labels: string[] = []
+    for (const name of missing) {
+      const module = dependencies.modules.find((entry) => entry.wrapper === name)
+      if (module === undefined) {
+        labels.push(name)
+      } else {
+        const manifest = await appExtensionManifest(module.directory)
+        labels.push(manifest.name ?? name)
+      }
+    }
+    throw new Error(`Widgets now import ${labels.join(', ')}, which the widget extension doesn't link yet. Run nitro-ui prepare, then build again.`)
   }
 }
 
@@ -253,6 +330,7 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
   const config = await readAppConfig(root)
   const files = await findWidgetFiles(root, config.widgets)
   if (files.length === 0) throw new Error(`No *.widget.tsx files in ${join(root, config.widgets)}.`)
+  await checkLinkedWidgetModules(root, files)
   const entry = await writeWidgetsEntry(root, files)
   let release: boolean
   let destination: string
