@@ -14,8 +14,11 @@ import {
   createBottomTabNavigator,
   createStackNavigator,
   NavigationContainer,
+  StackTransitions,
   useNavigation,
   zoomBackTransition,
+  type StackTransition,
+  type StackTransitionInterpolator,
   type StackNavigationProp,
 } from 'nitro-ui-navigation';
 import { BundledImagesProvider, ImageDetailScreen, ImagesScreen, type ImageRoutes } from "./ImagesScreen";
@@ -39,6 +42,8 @@ import textIcon from './assets/icons/text.svg';
 
 type Routes = {
   Home: undefined
+  StackTransitions: undefined
+  StackTransitionPreview: { index: number }
   Animations: undefined
   TextInput: undefined
   Typography: undefined
@@ -169,6 +174,7 @@ function HomeScreen() {
           <Item text="Scroll content offsets" onTap={() => navigation.push('ScrollContentOffset')} />
           <Item text="Images" onTap={() => navigation.push('Images')} />
           <Item text="Animations" onTap={() => navigation.push('Animations')} />
+          <Item text="Stack transitions" onTap={() => navigation.push('StackTransitions')} />
           <Item text="Typography" onTap={() => navigation.push('Typography')} />
           <Item text="Text Input" onTap={() => navigation.push('TextInput')} />
           <Item text="Linear gradients" onTap={() => navigation.push('LinearGradient')} />
@@ -185,6 +191,69 @@ function HomeScreen() {
           <Item text="Sheet options" onTap={() => navigation.push('SheetOptions')} />
         </ScrollViewContent>
       </ScrollView>
+    </View>
+  );
+}
+
+const slideStackTransition: StackTransitionInterpolator = ({ operation, progress, width }) => {
+  const eased = 1 - (1 - progress) ** 3;
+  const direction = operation === 'push' ? 1 : -1;
+  return {
+    incoming: {
+      translateX: direction * width * 0.30 * (1 - eased),
+      opacity: eased,
+    },
+    outgoing: {
+      translateX: -direction * width * 0.30 * eased,
+      opacity: 1 - eased,
+    },
+  };
+};
+
+const stackTransitionModes: {
+  label: string;
+  transition: StackTransition;
+}[] = [
+  { label: 'System', transition: StackTransitions.system },
+  { label: 'None', transition: StackTransitions.none },
+  { label: 'Fade', transition: StackTransitions.fade },
+  { label: 'Fade from bottom', transition: StackTransitions.fadeFromBottom },
+  { label: 'Fade from top', transition: StackTransitions.fadeFromTop },
+  { label: 'Slide from right', transition: StackTransitions.slideFromRight },
+  { label: 'Slide from left', transition: StackTransitions.slideFromLeft },
+  { label: 'Slide from bottom', transition: StackTransitions.slideFromBottom },
+  { label: 'Slide from top', transition: StackTransitions.slideFromTop },
+  { label: 'Flip', transition: StackTransitions.flip },
+  { label: 'Custom slide', transition: slideStackTransition },
+];
+
+function StackTransitionsScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const insets = useSafeAreaInsets();
+  return (
+    <View layout={{ flex: 1, paddingTop: insets.top, paddingBottom: insets.bottom }}>
+      <ScrollView layout={{ flex: 1 }}>
+        <ScrollViewContent>
+          {stackTransitionModes.map((mode, index) => (
+            <Item
+              key={mode.label}
+              text={mode.label}
+              onTap={() => navigation.push('StackTransitionPreview', { index: index })}
+            />
+          ))}
+        </ScrollViewContent>
+      </ScrollView>
+    </View>
+  );
+}
+
+function StackTransitionPreviewScreen() {
+  const navigation = useNavigation<StackNavigationProp<Routes>>();
+  const insets = useSafeAreaInsets();
+  return (
+    <View layout={{ flex: 1, padding: 16, paddingTop: insets.top + 16, gap: 12 }}>
+      <View layout={{ height: 144 }} style={{ background: '#4268c6', cornerRadius: 16 }} />
+      <Item text="Back from JS" onTap={() => navigation.goBack()} />
     </View>
   );
 }
@@ -218,6 +287,15 @@ function ExamplesTab() {
         <Stack.Navigator initialRouteName="Home">
           <Stack.Screen name="Home" component={HomeScreen} />
           <Stack.Screen name="Animations" component={AnimationsScreen} options={{ androidBackTransition: zoomBackTransition }} />
+          <Stack.Screen name="StackTransitions" component={StackTransitionsScreen} options={{ title: 'Stack transitions' }} />
+          <Stack.Screen
+            name="StackTransitionPreview"
+            component={StackTransitionPreviewScreen}
+            options={({ route }) => {
+              const mode = stackTransitionModes[route.params.index];
+              return { title: mode?.label ?? 'Transition', transition: mode?.transition ?? StackTransitions.system };
+            }}
+          />
           <Stack.Screen name="Images" component={ImagesScreen} />
           <Stack.Screen
             name="ImageDetail"

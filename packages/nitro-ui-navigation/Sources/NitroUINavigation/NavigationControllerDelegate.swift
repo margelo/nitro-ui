@@ -3,13 +3,15 @@ internal import UIKit
 final class NavigationControllerDelegate: NSObject, UINavigationControllerDelegate, UIGestureRecognizerDelegate {
   var onWillShow: ((UIViewController, Bool) -> Void)?
   var onDidShow: (() -> Void)?
+  var stackAnimator: ((UINavigationController.Operation, UIViewController, UIViewController) -> (any UIViewControllerAnimatedTransitioning)?)?
 
   private weak var navigationController: UINavigationController?
   private weak var systemEdgeDelegate: (any UIGestureRecognizerDelegate)?
   private weak var systemContentDelegate: (any UIGestureRecognizerDelegate)?
+  private var checkingPopGesture = false
 
   func updatePopGestures(in controller: UINavigationController) {
-    guard controller.isNavigationBarHidden else {
+    guard controller.isNavigationBarHidden || stackAnimator != nil else {
       restorePopGestures()
       return
     }
@@ -40,8 +42,51 @@ final class NavigationControllerDelegate: NSObject, UINavigationControllerDelega
   }
 
   func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-    guard let controller = navigationController else { return false }
-    return controller.viewControllers.count > 1 && controller.transitionCoordinator == nil
+    guard let controller = navigationController, controller.viewControllers.count > 1,
+          controller.transitionCoordinator == nil else { return false }
+    if controller.isNavigationBarHidden { return true }
+    // UIKit can ask for the pop animator before the recognizer enters .began.
+    checkingPopGesture = true
+    defer { checkingPopGesture = false }
+    return systemDelegate(for: gestureRecognizer)?.gestureRecognizerShouldBegin?(gestureRecognizer) ?? true
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                         shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    return systemDelegate(for: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldBeRequiredToFailBy: otherGestureRecognizer) ?? false
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                         shouldRequireFailureOf otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    return systemDelegate(for: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldRequireFailureOf: otherGestureRecognizer) ?? false
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                         shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    return systemDelegate(for: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldRecognizeSimultaneouslyWith: otherGestureRecognizer) ?? false
+  }
+
+  func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+    return systemDelegate(for: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldReceive: touch) ?? true
+  }
+
+  private func systemDelegate(for gestureRecognizer: UIGestureRecognizer) -> (any UIGestureRecognizerDelegate)? {
+    if gestureRecognizer === navigationController?.interactivePopGestureRecognizer { return systemEdgeDelegate }
+    return systemContentDelegate
+  }
+
+  func navigationController(_ navigationController: UINavigationController,
+                            animationControllerFor operation: UINavigationController.Operation,
+                            from fromViewController: UIViewController,
+                            to toViewController: UIViewController) -> (any UIViewControllerAnimatedTransitioning)? {
+    func isTracking(_ gesture: UIGestureRecognizer?) -> Bool {
+      return gesture?.state == .began || gesture?.state == .changed
+    }
+    if operation == .pop {
+      if checkingPopGesture || isTracking(navigationController.interactivePopGestureRecognizer) { return nil }
+      if #available(iOS 26.0, *), isTracking(navigationController.interactiveContentPopGestureRecognizer) { return nil }
+    }
+    return stackAnimator?(operation, fromViewController, toViewController)
   }
 
   func navigationController(_ navigationController: UINavigationController,

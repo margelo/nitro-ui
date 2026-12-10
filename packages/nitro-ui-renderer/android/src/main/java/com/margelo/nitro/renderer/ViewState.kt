@@ -1,6 +1,7 @@
 package com.margelo.nitro.renderer
 
 import android.graphics.Matrix
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -17,6 +18,9 @@ import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.ErrorSource
 import com.margelo.nitro.core.GlobalErrorHandler
 import kotlin.math.roundToInt
+
+/** A container whose visual transformations do not change its child's safe area. */
+internal interface SafeAreaLayoutContainer
 
 class ViewState(
   val view: View,
@@ -122,8 +126,16 @@ class ViewState(
       if (!view.isAttachedToWindow) return EdgeInsets(0.0, 0.0, 0.0, 0.0)
       if (!view.isShown) return shownSafeAreaInsets
       val location = IntArray(2)
-      view.getLocationInWindow(location)
       val root = view.rootView
+      if (view.parent is SafeAreaLayoutContainer && root is ViewGroup) {
+        val offset = Rect()
+        root.offsetDescendantRectToMyCoords(view, offset)
+        root.getLocationInWindow(location)
+        location[0] += offset.left
+        location[1] += offset.top
+      } else {
+        view.getLocationInWindow(location)
+      }
       val x = location[0]
       val y = location[1]
       val top = maxOf(0, insets.top - y)

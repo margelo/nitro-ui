@@ -1,5 +1,6 @@
 package com.margelo.nitro.renderer
 
+import android.animation.Animator
 import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -12,6 +13,7 @@ import androidx.fragment.app.Fragment
 class NitroFragment : Fragment() {
   var content: View? = null
   internal var wrapContent: ((Context, View) -> View)? = null
+  internal var createTransitionAnimator: ((View, Boolean) -> Animator?)? = null
   var onTransitionFinished: (() -> Unit)? = null
 
   override fun onCreateView(
@@ -39,6 +41,11 @@ class NitroFragment : Fragment() {
       }
     )
     return animation
+  }
+
+  override fun onCreateAnimator(transit: Int, enter: Boolean, nextAnim: Int): Animator? {
+    val root = view ?: return null
+    return createTransitionAnimator?.invoke(root, enter)
   }
 
   override fun onDestroyView() {

@@ -18,6 +18,7 @@ target_sources(NitroUINavigation PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidBackTransitionInput.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidBackTransitionStyle.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_AndroidBackTransitionFrame_AndroidBackTransitionInput.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_std__optional_StackTransitionFrame__StackTransitionInput.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_SplitDisplayMode.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_bool.cpp"
@@ -31,6 +32,10 @@ target_sources(NitroUINavigation PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JScreenPresentation.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSplitBehavior.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSplitDisplayMode.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JStackTransitionFrame.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JStackTransitionInput.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JStackTransitionOperation.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JStackTransitionStyle.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabBarImage.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroUINavigationCxxModule.cpp"
 )

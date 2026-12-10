@@ -2,11 +2,9 @@ package com.margelo.nitro.navigation
 
 import android.animation.ValueAnimator
 import android.graphics.Color
-import android.graphics.Outline
 import android.graphics.drawable.ColorDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.animation.PathInterpolator
 import androidx.activity.BackEventCompat
 import androidx.core.animation.doOnEnd
@@ -24,16 +22,21 @@ internal class PredictiveBackPreview(
   private val incoming: NavigationStackScreenView,
   startEvent: BackEventCompat,
   private val swipeEdge: AndroidBackSwipeEdge,
-  private val transition: Callback<(AndroidBackTransitionInput) -> AndroidBackTransitionFrame>,
+  private val transition: Transition,
 ) {
-  private val outgoingSurface = Surface(outgoing)
-  private val incomingSurface = Surface(incoming)
+  sealed interface Transition {
+    class Gesture(val interpolate: Callback<(AndroidBackTransitionInput) -> AndroidBackTransitionFrame>) : Transition
+    class Stack(val frames: StackTransitionFrames) : Transition
+  }
+
+  private val outgoingSurface = NavigationTransitionSurface(outgoing)
+  private val incomingSurface = NavigationTransitionSurface(incoming)
   private val density = outgoing.resources.displayMetrics.density.toDouble()
   private val width = outgoing.content.width / density
   private val height = outgoing.content.height / density
   private val initialTouchY = startEvent.touchY
   private val background = container.background
-  private val translationZ = outgoing.translationZ
+  private val outgoingTranslationZ = outgoing.translationZ
   private val incomingVisibility = incoming.visibility
   private val incomingAccessibility = incoming.importantForAccessibility
   private val incomingFocusability = incoming.descendantFocusability
@@ -48,10 +51,10 @@ internal class PredictiveBackPreview(
 
   init {
     // Reveal the previous view without changing which fragment is active.
-    container.background = ColorDrawable(Color.BLACK)
     incoming.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     incoming.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
     incoming.isEnabled = false
+    if (transition is Transition.Gesture) container.background = ColorDrawable(Color.BLACK)
     outgoing.z = maxOf(outgoing.z, incoming.z + 1f)
     incoming.visibility = View.VISIBLE
     // Let the revealed screen lay out with its own header and insets before transforming it.
@@ -100,9 +103,21 @@ internal class PredictiveBackPreview(
 
   private fun applyFrame() {
     if (restored || pendingLayout != null || !RuntimeResources.isActive) return
+    when (val current = transition) {
+      is Transition.Gesture -> applyGestureFrame(current.interpolate)
+      is Transition.Stack -> {
+        val frame = current.frames.frameAt(progress + (1 - progress) * completion)
+        if (restored) return
+        outgoingSurface.applyStackFrame(frame?.outgoing, density)
+        incomingSurface.applyStackFrame(frame?.incoming, density)
+      }
+    }
+  }
+
+  private fun applyGestureFrame(interpolate: Callback<(AndroidBackTransitionInput) -> AndroidBackTransitionFrame>) {
     val frame =
       if (callbackFailed) null else try {
-        transition.callSync(
+        interpolate.callSync(
           AndroidBackTransitionInput(
             progress = progress,
             completion = completion,
@@ -137,60 +152,21 @@ internal class PredictiveBackPreview(
       it.cancel()
     }
     animator = null
-    container.background = background
-    outgoingSurface.view.translationZ = translationZ
-    outgoingSurface.apply(null, density)
-    incomingSurface.apply(null, density)
+    outgoingSurface.view.translationZ = outgoingTranslationZ
+    when (transition) {
+      is Transition.Gesture -> {
+        container.background = background
+        outgoingSurface.apply(null, density)
+        incomingSurface.apply(null, density)
+      }
+      is Transition.Stack -> {
+        outgoingSurface.applyStackFrame(null, density)
+        incomingSurface.applyStackFrame(null, density)
+      }
+    }
     incoming.visibility = incomingVisibility
     incoming.importantForAccessibility = incomingAccessibility
     incoming.descendantFocusability = incomingFocusability
     incoming.isEnabled = incomingEnabled
-  }
-
-  private class Surface(val view: View) {
-    private val translationX = view.translationX
-    private val translationY = view.translationY
-    private val scaleX = view.scaleX
-    private val scaleY = view.scaleY
-    private val alpha = view.alpha
-    private val clipToOutline = view.clipToOutline
-    private val originalOutline = view.outlineProvider
-    private var radius = 0f
-    val isAtRest: Boolean
-      get() = view.translationX == translationX && view.translationY == translationY &&
-        view.scaleX == scaleX && view.scaleY == scaleY && view.alpha == alpha && radius == 0f
-
-    private val roundedOutline = object : ViewOutlineProvider() {
-      override fun getOutline(view: View, outline: Outline) {
-        outline.setRoundRect(0, 0, view.width, view.height, radius)
-      }
-    }
-
-    fun apply(style: AndroidBackTransitionStyle?, density: Double, fallbackOpacity: Float = 1f) {
-      val scale = style?.scale.finiteFloatOr(1f)
-      view.scaleX = scaleX * scale
-      view.scaleY = scaleY * scale
-      view.translationX = translationX + style?.translateX?.times(density).finiteFloatOr(0f)
-      view.translationY = translationY + style?.translateY?.times(density).finiteFloatOr(0f)
-      view.alpha = alpha * style?.opacity.finiteFloatOr(fallbackOpacity).coerceIn(0f, 1f)
-      val maxRadius = minOf(view.width, view.height) * 0.5f
-      val nextRadius = style?.cornerRadius?.times(density).finiteFloatOr(0f).coerceIn(0f, maxRadius)
-      if (radius == nextRadius) return
-      val hadRoundedOutline = radius > 0f
-      radius = nextRadius
-      if (nextRadius == 0f) {
-        view.outlineProvider = originalOutline
-        view.clipToOutline = clipToOutline
-      } else if (hadRoundedOutline) {
-        view.invalidateOutline()
-      } else {
-        view.outlineProvider = roundedOutline
-        view.clipToOutline = true
-      }
-    }
-
-    private fun Double?.finiteFloatOr(fallback: Float): Float {
-      return this?.toFloat()?.takeIf { it.isFinite() } ?: fallback
-    }
   }
 }

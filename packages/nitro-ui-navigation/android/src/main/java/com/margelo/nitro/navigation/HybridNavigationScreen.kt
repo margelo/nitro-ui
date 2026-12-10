@@ -32,6 +32,10 @@ class HybridNavigationScreen private constructor(private val controller: HybridV
 
   override var androidBackTransition: Callback<(AndroidBackTransitionInput) -> AndroidBackTransitionFrame>? = null
 
+  override var useSystemStackTransition: Boolean = false
+
+  override var stackTransitionInterpolator: Callback<(StackTransitionInput) -> StackTransitionFrame?>? = null
+
   override var onAndroidBackPress: Callback<() -> Unit>? = null
     set(value) {
       field = value
