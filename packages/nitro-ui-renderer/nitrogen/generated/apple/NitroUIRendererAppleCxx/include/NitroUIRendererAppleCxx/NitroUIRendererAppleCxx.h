@@ -84,6 +84,12 @@ namespace NitroUIRenderer { class EncodedImageData; }
 namespace NitroUIRenderer { class HybridImageFactorySpec_cxx; }
 // Forward declaration of `Color` to properly resolve imports.
 namespace NitroUIRenderer { class Color; }
+// Forward declaration of `SymbolWeight` to properly resolve imports.
+namespace NitroUIRenderer { class SymbolWeight; }
+// Forward declaration of `SymbolScale` to properly resolve imports.
+namespace NitroUIRenderer { class SymbolScale; }
+// Forward declaration of `SymbolOptions` to properly resolve imports.
+namespace NitroUIRenderer { class SymbolOptions; }
 // Forward declaration of `HybridImageLoaderSpec_cxx` to properly resolve imports.
 namespace NitroUIRenderer { class HybridImageLoaderSpec_cxx; }
 // Forward declaration of `HybridImageViewSpec_cxx` to properly resolve imports.
