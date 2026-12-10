@@ -57,7 +57,9 @@ namespace margelo::nitro::renderer {
 
     // Properties
     ::NitroUIRenderer::HybridScreenSpec_cxx getScreen();
+    ::NitroUIRenderer::Size getSize();
     // Methods
+    ::NitroUIRenderer::ListenerSubscription addOnSizeChangedListener(const Callback<void(const ::NitroUIRenderer::Size&)>& listener);
     void makeKeyAndVisible();
     void showSplashScreen(const swift::String& resourceName);
     void hideSplashScreen();

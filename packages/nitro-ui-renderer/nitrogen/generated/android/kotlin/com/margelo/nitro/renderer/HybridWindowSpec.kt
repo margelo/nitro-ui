@@ -11,6 +11,7 @@ import androidx.annotation.Keep
 import com.facebook.jni.HybridData
 import com.facebook.proguard.annotations.DoNotStrip
 import dalvik.annotation.optimization.FastNative
+import com.margelo.nitro.core.Callback
 import com.margelo.nitro.renderer.HybridWindow
 import com.margelo.nitro.core.HybridObject
 
@@ -31,7 +32,15 @@ abstract class HybridWindowSpec: HybridObject() {
   @get:Keep
   abstract val screen: HybridScreenSpec
 
+  @get:DoNotStrip
+  @get:Keep
+  abstract val size: Size
+
   // Methods
+  @DoNotStrip
+  @Keep
+  abstract fun addOnSizeChangedListener(listener: Callback<(size: Size) -> Unit>): ListenerSubscription
+
   @DoNotStrip
   @Keep
   abstract fun makeKeyAndVisible(): Unit

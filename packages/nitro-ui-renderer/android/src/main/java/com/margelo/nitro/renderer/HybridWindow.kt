@@ -4,20 +4,109 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import androidx.core.view.ViewCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.margelo.nitro.core.Callback
+import com.margelo.nitro.core.callAndForget
 
 class HybridWindow
 private constructor(
   private val scene: HybridWindowScene,
   private val controller: HybridViewController,
-) : HybridWindowSpec() {
+) : HybridWindowSpec(), ActivityAttachment {
   private var isSplashScreenHeld = false
+  private val sizeListeners = mutableSetOf<Callback<(Size) -> Unit>>()
+  private var observedView: View? = null
+  private var lastSize = Size(0.0, 0.0)
+  private var lastWidthPx = -1
+  private var lastHeightPx = -1
+  private var lastDensity = 0.0
+  private val layoutChangeListener =
+    View.OnLayoutChangeListener { view, left, top, right, bottom, _, _, _, _ ->
+      val widthPx = right - left
+      val heightPx = bottom - top
+      val density = view.resources.displayMetrics.density.toDouble()
+      if (widthPx == lastWidthPx && heightPx == lastHeightPx && density == lastDensity) {
+        return@OnLayoutChangeListener
+      }
+      lastWidthPx = widthPx
+      lastHeightPx = heightPx
+      lastDensity = density
+      emitSizeIfChanged(Size(widthPx / density, heightPx / density))
+    }
   private val showOnStart = LifecycleEventObserver { _, event ->
     if (event == Lifecycle.Event.ON_START) makeKeyAndVisible()
   }
 
   override val screen: HybridScreenSpec = HybridScreen()
+
+  override val size: Size
+    get() {
+      val view = observedView ?: return lastSize
+      return measureSize(view)
+    }
+
+  init {
+    AndroidHost.register(this)
+    attachToContent(AndroidHost.activity, emit = false)
+  }
+
+  override fun addOnSizeChangedListener(
+    listener: Callback<(size: Size) -> Unit>
+  ): ListenerSubscription {
+    sizeListeners.add(listener)
+    val remove: Callback<() -> Unit> =
+      Callback.native {
+        sizeListeners.remove(listener)
+        Unit
+      }
+    return ListenerSubscription(remove)
+  }
+
+  override fun onActivityAttached(activity: FragmentActivity) {
+    attachToContent(activity, emit = true)
+  }
+
+  override fun onActivityDetached() {
+    observedView?.removeOnLayoutChangeListener(layoutChangeListener)
+    observedView = null
+  }
+
+  override fun dispose() {
+    observedView?.removeOnLayoutChangeListener(layoutChangeListener)
+    observedView = null
+    sizeListeners.clear()
+    super.dispose()
+  }
+
+  private fun attachToContent(activity: FragmentActivity, emit: Boolean) {
+    observedView?.removeOnLayoutChangeListener(layoutChangeListener)
+    val content = activity.findViewById<View>(android.R.id.content)
+    observedView = content
+    content.addOnLayoutChangeListener(layoutChangeListener)
+    lastWidthPx = content.width
+    lastHeightPx = content.height
+    lastDensity = content.resources.displayMetrics.density.toDouble()
+    val measured = Size(lastWidthPx / lastDensity, lastHeightPx / lastDensity)
+    if (emit) {
+      emitSizeIfChanged(measured)
+    } else {
+      lastSize = measured
+    }
+  }
+
+  private fun measureSize(view: View): Size {
+    val density = view.resources.displayMetrics.density.toDouble()
+    return Size(view.width / density, view.height / density)
+  }
+
+  private fun emitSizeIfChanged(next: Size) {
+    if (lastSize.width == next.width && lastSize.height == next.height) return
+    lastSize = next
+    val current = sizeListeners.toList()
+    for (listener in current) listener.callAndForget(next)
+  }
 
   override fun showSplashScreen(resourceName: String) {
     // Android's launch theme supplies the artwork; the storyboard name is iOS-only.

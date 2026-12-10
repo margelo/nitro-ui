@@ -6,6 +6,11 @@ final class HybridWindow: HybridWindowSpec {
   var screen: any HybridScreenSpec {
     return HybridScreen(screen: window.screen)
   }
+
+  var size: Size {
+    let bounds = window.bounds.size
+    return Size(width: Double(bounds.width), height: Double(bounds.height))
+  }
   
   init(window: UIWindow) {
     self.window = window
@@ -19,6 +24,19 @@ final class HybridWindow: HybridWindowSpec {
     let window = SplashScreenWindow(windowScene: scene.scene)
     window.rootViewController = rootViewController.viewController
     self.init(window: window)
+  }
+
+  func addOnSizeChangedListener(listener: any Callback<Size, Void>) throws -> ListenerSubscription {
+    guard let window = window as? SplashScreenWindow else {
+      throw RuntimeError("Observing window size changes requires a window created by NitroUI.")
+    }
+    return window.addOnSizeChangedListener { size in
+      do {
+        try listener.callSync(size)
+      } catch {
+        UIErrorHandler.report(error)
+      }
+    }
   }
   
   func makeKeyAndVisible() throws {
