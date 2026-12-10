@@ -2,7 +2,7 @@ import { serve, type ServerWebSocket } from 'bun'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build, type Plugin } from 'rolldown'
-import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
+import { appPlugins, inlinePlatform, nativeAssets, reactCompiler, resolveOptions, SourceMaps, type BundlePlatform, type DevServerAssets, type PluginEntry } from 'nitro-ui-bundler/internal'
 import { z } from 'zod'
 import type { AppMessage, HostMessage } from '../protocol'
 import type { TestFile } from './findTestFiles'
@@ -125,7 +125,7 @@ async function bundleTests(options: HarnessServerOptions, sourceMaps: SourceMaps
       ...(options.reactCompiler ? [reactCompiler()] : []),
     ],
     platform: 'neutral',
-    resolve: { conditionNames: ['nitro-ui'], mainFields: ['module', 'main'] },
+    resolve: resolveOptions(options.platform),
     transform: { define: { __DEV__: 'true', 'process.env.NODE_ENV': '"development"' } },
     onLog(level, log, handler) {
       // Rolldown would otherwise turn it into a missing global at runtime.
