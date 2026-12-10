@@ -24,6 +24,8 @@ The `scroll-view-text-mount` scenario mounts a scroll view around four paragraph
 
 The `scroll-view-content-update` scenario adds two rows to a scroll view in each of 24 updates, one per frame. Every update also gives the view around the scroll view a new frame, while the scroll view keeps its own. Afterwards the host asks the app whether the native scroll view scrolls over all 56 rows. Its cycle and instruction counts are primary metrics. Its timings are diagnostics.
 
+The `imperative-scroll` scenario calls `ScrollView.scrollTo` and `List.scrollToItem` through their refs for 24 pairs of commands, one per frame. After measurement it checks the offsets reported by both native views and the target row's alignment. Timings and counters are diagnostics. Both revisions need the imperative scroll APIs.
+
 The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC assigns ARM64 or x86_64 for the same phone and API-level request unless the lease requires an architecture. [Hardware counter setup](thread-counters/README.md)
 
 The optional `workload` dispatch input selects a repository-relative fixture from the workflow revision for both builds. Locally, pass the same `--workload path/to/workloads.tsx` to both invocations of `prepare.py`. The driver checks the fixture digest on every launch. The default fixture shows the Harness registration and the two timing fields used by the stopping rule. Custom fixtures that send loopback requests must consume the response body after each acknowledgement so Cronet can reuse the connection.

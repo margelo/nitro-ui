@@ -4,6 +4,7 @@ import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
 import { prepareImageCacheRebind } from './imageCache'
+import { prepareImperativeScroll } from './imperativeScroll'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
 import { prepareHardwareImages, prepareImages } from './images'
@@ -26,6 +27,7 @@ export function registerSuite(nonce: string) {
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
+    ['imperative-scroll', prepareImperativeScroll],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {
