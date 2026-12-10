@@ -72,6 +72,8 @@ class NitroWidgetWorker(appContext: Context, params: WorkerParameters) : Corouti
       } finally {
         NitroWidgetStore.setOnUpdateRequest(null)
         NitroWidgetStore.setOnActionAndDrain(applicationContext, null)
+        NitroWidgetStore.setOnControlRequest(null)
+        NitroWidgetStore.setOnControlPerformAndDrain(applicationContext, null)
         runCatching { runtime?.close() }
       }
     }

@@ -162,6 +162,60 @@ class HybridAndroidWidgets : HybridAndroidWidgetsSpec() {
       runBlocking { NitroGlanceWidgets.updatePreview(context, kind) }
     }
 
+    override fun setControlState(kind: String, json: String) {
+      NitroWidgetStore.setControlState(context, kind, json)
+      NitroTileServices.requestUpdate(context, kind)
+    }
+
+    override fun getControlConfiguration(kind: String): String? =
+      NitroWidgetStore.getControlConfiguration(context, kind)
+
+    override fun setOnControlRequest(listener: Callback<(kind: String) -> Unit>) {
+      NitroWidgetStore.setOnControlRequest(listener)
+    }
+
+    override fun setOnControlPerform(listener: Callback<(json: String) -> Unit>) {
+      val queued = NitroWidgetStore.setOnControlPerformAndDrain(context, listener)
+      for (event in queued) {
+        runCatching { listener(event) }
+      }
+    }
+
+    override fun areLiveActivitiesEnabled(): Boolean = NitroLiveUpdateManager.areEnabled(context)
+
+    override fun startLiveActivity(
+      kind: String,
+      title: String,
+      subtitle: String,
+      progress: Double,
+      maxProgress: Double,
+      accentColor: String?,
+      url: String?,
+      actionsJson: String?,
+      attributesJson: String,
+      stateJson: String,
+    ): String = NitroLiveUpdateManager.start(context, kind, title, subtitle, progress, maxProgress, accentColor, url, actionsJson, attributesJson, stateJson)
+
+    override fun updateLiveActivity(
+      id: String,
+      title: String,
+      subtitle: String,
+      progress: Double,
+      maxProgress: Double,
+      actionsJson: String?,
+      stateJson: String,
+      alertTitle: String?,
+      alertBody: String?,
+    ) {
+      NitroLiveUpdateManager.update(context, id, title, subtitle, progress, maxProgress, actionsJson, stateJson, alertTitle, alertBody)
+    }
+
+    override fun endLiveActivity(id: String, stateJson: String?, immediate: Boolean) {
+      NitroLiveUpdateManager.end(context, id, stateJson, immediate)
+    }
+
+    override fun listLiveActivities(): Array<AndroidLiveActivityRecord> = NitroLiveUpdateManager.list(context)
+
     private fun imagesDirectory(context: Context) = File(context.filesDir, "NitroWidgetImages")
 
     // Matches encodeURIComponent, which the JavaScript side uses for the same file name.

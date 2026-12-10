@@ -1,9 +1,11 @@
 import { flattenTree } from 'nitro-ui-swiftui'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
-import type { Widget } from './defineWidget'
-import { AndroidWidgets } from './specs/AndroidWidgets.nitro'
+import type { Control } from './defineControl'
+import type { LiveActivity } from './defineLiveActivity'
+import type { LocalizedString, Widget } from './defineWidget'
+import { AndroidWidgets, type AndroidLiveActivityRecord } from './specs/AndroidWidgets.nitro'
 import type { WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
-import { configureURLScheme, configuredURLScheme } from './urls'
+import { absoluteURL, configureURLScheme, configuredURLScheme } from './urls'
 
 // Android widgets live in the app's process, so the app's runtime renders their timelines and
 // native code draws the entry for the current time with Glance, even while the app isn't running.
@@ -16,10 +18,19 @@ const androidSizes: Partial<Record<WidgetFamily, WidgetSize>> = {
 }
 
 const registered = new Map<string, Widget>()
+const registeredControls = new Map<string, Control>()
+const registeredActivities = new Map<string, LiveActivity>()
+const activityKinds = new Map<string, { kind: string; attributesJson: string }>()
 const actionListeners = new Set<(event: WidgetActionEvent) => void>()
 const pendingActionEvents: WidgetActionEvent[] = []
 const maxPendingActionEvents = 50
 let listening = false
+
+function baseLocalizedText(value: LocalizedString): string {
+  if (typeof value === 'string') return value
+  const english = Object.entries(value).find(([locale]) => locale === 'en' || locale.startsWith('en-') || locale.startsWith('en_'))
+  return english?.[1] ?? Object.values(value)[0] ?? ''
+}
 
 function listen(): void {
   if (listening) return
@@ -30,6 +41,29 @@ function listen(): void {
   AndroidWidgets.setOnAction((json) => {
     performAndroidAction(json).catch((error: unknown) => console.error('A widget action failed:', error))
   })
+  AndroidWidgets.setOnControlRequest((kind) => {
+    renderAndroidControl(kind).catch((error: unknown) => console.error(`The ${kind} control failed to render:`, error))
+  })
+  AndroidWidgets.setOnControlPerform((json) => {
+    performAndroidControl(json).catch((error: unknown) => console.error('A control action failed:', error))
+  })
+}
+
+async function performAndroidControl(json: string): Promise<void> {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    return
+  }
+  if (typeof parsed !== 'object' || parsed === null) return
+  if (!('kind' in parsed) || typeof parsed.kind !== 'string') return
+  const value = 'value' in parsed && typeof parsed.value === 'boolean' ? parsed.value : undefined
+  const control = registeredControls.get(parsed.kind)
+  if (control === undefined) return
+  const configuration = parseConfiguration(AndroidWidgets.getControlConfiguration(parsed.kind))
+  await control.perform(value, configuration)
+  await renderAndroidControl(parsed.kind)
 }
 
 async function performAndroidAction(json: string): Promise<void> {
@@ -40,6 +74,11 @@ async function performAndroidAction(json: string): Promise<void> {
     // The widget's own handler runs first, as in the iOS extension, then the widget redraws.
     await widget.perform(event.encodedAction, event.value)
     await renderAndroidWidget(event.kind)
+  } else {
+    const activity = registeredActivities.get(event.kind)
+    if (activity !== undefined) {
+      await activity.perform(event.encodedAction, event.value)
+    }
   }
   if (actionListeners.size === 0) {
     pendingActionEvents.push(event)
@@ -49,15 +88,217 @@ async function performAndroidAction(json: string): Promise<void> {
   for (const listener of actionListeners) listener(event)
 }
 
-/** Serves Android widgets from the app's runtime. Call it once, when the app starts. */
-export function registerAndroidWidgets(widgets: ReadonlyArray<Widget>, options: { scheme?: string } = {}): void {
+/** Serves Android widgets, Quick Settings Tiles, and Live Updates from the app's runtime. Call it once, when the app starts. */
+export function registerAndroidWidgets(
+  widgets: ReadonlyArray<Widget>,
+  options: { scheme?: string; controls?: ReadonlyArray<Control>; activities?: ReadonlyArray<LiveActivity> } = {}
+): void {
   if (options.scheme !== undefined) {
     configureURLScheme(options.scheme)
   } else if (configuredURLScheme() === undefined) {
     configureURLScheme(AndroidWidgets.getURLScheme())
   }
   for (const widget of widgets) registered.set(widget.kind, widget)
+  for (const control of options.controls ?? []) registeredControls.set(control.kind, control)
+  for (const activity of options.activities ?? []) registeredActivities.set(activity.kind, activity)
   listen()
+}
+
+export function hasAndroidControl(kind: string): boolean {
+  return registeredControls.has(kind)
+}
+
+export async function renderAndroidControl(kind: string): Promise<void> {
+  const control = registeredControls.get(kind)
+  if (control === undefined) return
+  try {
+    const configuration = parseConfiguration(AndroidWidgets.getControlConfiguration(kind))
+    const state = await control.state(configuration)
+    const title = state.title ?? baseLocalizedText(control.displayName)
+    let status = state.status
+    if (status === undefined && control.type === 'toggle') {
+      status = state.isOn === true ? 'On' : 'Off'
+    }
+    AndroidWidgets.setControlState(
+      kind,
+      JSON.stringify({
+        title: title,
+        status: status ?? null,
+        isOn: state.isOn === true,
+        icon: state.icon ?? control.icon,
+      })
+    )
+  } catch (error) {
+    console.error(`The ${kind} control failed to render:`, error)
+  }
+}
+
+export async function renderAllAndroidControls(): Promise<void> {
+  await Promise.all(Array.from(registeredControls.keys(), (kind) => renderAndroidControl(kind)))
+}
+
+interface LiveUpdateActionButton {
+  label: string
+  action: string
+}
+
+interface LiveUpdateSummary {
+  title: string
+  subtitle: string
+  progress: number
+  maxProgress: number
+  accentColor: string | undefined
+  url: string | undefined
+  actionsJson: string | undefined
+}
+
+function collectButtonSubtree(nodes: ReadonlyArray<unknown>, startIndex: number, visited: Set<number>, texts: string[]): void {
+  if (visited.has(startIndex)) return
+  visited.add(startIndex)
+  const node = nodes[startIndex]
+  if (typeof node !== 'object' || node === null) return
+  if ('text' in node && typeof node.text === 'string' && node.text.trim().length > 0) {
+    texts.push(node.text.trim())
+  }
+  if ('children' in node && Array.isArray(node.children)) {
+    for (const child of node.children) {
+      if (typeof child === 'number') collectButtonSubtree(nodes, child, visited, texts)
+    }
+  }
+}
+
+function summarizeLiveActivity(kind: string, attributesJson: string, stateJson: string): LiveUpdateSummary {
+  const activity = registeredActivities.get(kind)
+  if (activity !== undefined) {
+    try {
+      const views = activity.describe(attributesJson, stateJson, false)
+      const flattened = flattenTree(views.lockScreen)
+      const buttonOwnedIndices = new Set<number>()
+      const actionButtons: LiveUpdateActionButton[] = []
+      for (const [index, node] of flattened.nodes.entries()) {
+        if ('control' in node && node.control === 'button' && 'action' in node && typeof node.action === 'string') {
+          const labelParts: string[] = []
+          collectButtonSubtree(flattened.nodes, index, buttonOwnedIndices, labelParts)
+          const label = labelParts.join(' ').trim()
+          if (label.length > 0 && actionButtons.length < 3) {
+            actionButtons.push({ label: label, action: node.action })
+          }
+        }
+      }
+      const texts: string[] = []
+      let progress = -1
+      let maxProgress = -1
+      for (const [index, node] of flattened.nodes.entries()) {
+        if (buttonOwnedIndices.has(index)) continue
+        if ('text' in node && node.text.trim().length > 0) {
+          texts.push(node.text.trim())
+        } else if ('progress' in node && node.value !== undefined) {
+          const total = node.total ?? 1
+          if (total > 0) {
+            progress = Math.round(Math.max(0, Math.min(1, node.value / total)) * 1000)
+            maxProgress = 1000
+          }
+        }
+      }
+      return {
+        title: texts[0] ?? kind,
+        subtitle: texts.slice(1, 3).join(' · '),
+        progress: progress,
+        maxProgress: maxProgress,
+        accentColor: views.keylineTint ?? views.background,
+        url: views.url === undefined ? undefined : absoluteURL(views.url, `The ${kind} Live Activity`),
+        actionsJson: actionButtons.length > 0 ? JSON.stringify(actionButtons) : undefined,
+      }
+    } catch (error) {
+      console.error(`The ${kind} Live Activity failed to render for Android:`, error)
+    }
+  }
+  let parsedState: unknown
+  try {
+    parsedState = JSON.parse(stateJson)
+  } catch {
+    parsedState = undefined
+  }
+  let title = kind
+  let subtitle = ''
+  let progress = -1
+  let maxProgress = -1
+  if (typeof parsedState === 'object' && parsedState !== null) {
+    const entries = Object.entries(parsedState)
+    const strings = entries.filter(([, v]) => typeof v === 'string').map(([, v]) => String(v))
+    if (strings[0] !== undefined) title = strings[0]
+    if (strings[1] !== undefined) subtitle = strings[1]
+    const rawProgress = 'progress' in parsedState ? parsedState.progress : undefined
+    if (typeof rawProgress === 'number' && Number.isFinite(rawProgress)) {
+      progress = Math.round(Math.max(0, Math.min(1, rawProgress)) * 1000)
+      maxProgress = 1000
+    }
+  }
+  return {
+    title: title,
+    subtitle: subtitle,
+    progress: progress,
+    maxProgress: maxProgress,
+    accentColor: undefined,
+    url: undefined,
+    actionsJson: undefined,
+  }
+}
+
+export function startAndroidLiveActivity(kind: string, attributesJson: string, stateJson: string): string {
+  const summary = summarizeLiveActivity(kind, attributesJson, stateJson)
+  const id = AndroidWidgets.startLiveActivity(
+    kind,
+    summary.title,
+    summary.subtitle,
+    summary.progress,
+    summary.maxProgress,
+    summary.accentColor,
+    summary.url,
+    summary.actionsJson,
+    attributesJson,
+    stateJson
+  )
+  activityKinds.set(id, { kind: kind, attributesJson: attributesJson })
+  return id
+}
+
+export function updateAndroidLiveActivity(
+  id: string,
+  stateJson: string,
+  alert?: { title: string; body?: string }
+): void {
+  let info = activityKinds.get(id)
+  if (info === undefined) {
+    const existing = AndroidWidgets.listLiveActivities().find((item) => item.id === id)
+    if (existing !== undefined) {
+      info = { kind: existing.kind, attributesJson: existing.attributes }
+      activityKinds.set(id, info)
+    }
+  }
+  const summary = info !== undefined
+    ? summarizeLiveActivity(info.kind, info.attributesJson, stateJson)
+    : summarizeLiveActivity('Live Activity', '{}', stateJson)
+  AndroidWidgets.updateLiveActivity(
+    id,
+    summary.title,
+    summary.subtitle,
+    summary.progress,
+    summary.maxProgress,
+    summary.actionsJson,
+    stateJson,
+    alert?.title,
+    alert?.body
+  )
+}
+
+export function endAndroidLiveActivity(id: string, stateJson: string | undefined, immediate: boolean): void {
+  AndroidWidgets.endLiveActivity(id, stateJson, immediate)
+  if (immediate) activityKinds.delete(id)
+}
+
+export function listAndroidLiveActivities(): AndroidLiveActivityRecord[] {
+  return AndroidWidgets.listLiveActivities()
 }
 
 export function addAndroidActionListener(listener: (event: WidgetActionEvent) => void): () => void {

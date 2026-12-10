@@ -96,6 +96,24 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     fun requestPin(kind: String): Promise<Boolean>
 
     fun updatePreview(kind: String): Promise<Boolean>
+
+    fun setControlState(kind: String, json: String): Unit
+
+    fun getControlConfiguration(kind: String): String?
+
+    fun setOnControlRequest(listener: Callback<(kind: String) -> Unit>): Unit
+
+    fun setOnControlPerform(listener: Callback<(json: String) -> Unit>): Unit
+
+    fun areLiveActivitiesEnabled(): Boolean
+
+    fun startLiveActivity(kind: String, title: String, subtitle: String, progress: Double, maxProgress: Double, accentColor: String?, url: String?, actionsJson: String?, attributesJson: String, stateJson: String): String
+
+    fun updateLiveActivity(id: String, title: String, subtitle: String, progress: Double, maxProgress: Double, actionsJson: String?, stateJson: String, alertTitle: String?, alertBody: String?): Unit
+
+    fun endLiveActivity(id: String, stateJson: String?, immediate: Boolean): Unit
+
+    fun listLiveActivities(): Array<AndroidLiveActivityRecord>
   }
 
   protected companion object Bridge {
@@ -222,6 +240,69 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     @Keep
     private fun updatePreview_cxx(kind: String): Promise<Boolean> {
       return HybridAndroidWidgets.updatePreview(kind)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun setControlState_cxx(kind: String, json: String): Unit {
+      HybridAndroidWidgets.setControlState(kind, json)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun getControlConfiguration_cxx(kind: String): String? {
+      return HybridAndroidWidgets.getControlConfiguration(kind)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun setOnControlRequest_cxx(listener: Callback<(kind: String) -> Unit>): Unit {
+      HybridAndroidWidgets.setOnControlRequest(listener)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun setOnControlPerform_cxx(listener: Callback<(json: String) -> Unit>): Unit {
+      HybridAndroidWidgets.setOnControlPerform(listener)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun areLiveActivitiesEnabled_cxx(): Boolean {
+      return HybridAndroidWidgets.areLiveActivitiesEnabled()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun startLiveActivity_cxx(kind: String, title: String, subtitle: String, progress: Double, maxProgress: Double, accentColor: String?, url: String?, actionsJson: String?, attributesJson: String, stateJson: String): String {
+      return HybridAndroidWidgets.startLiveActivity(kind, title, subtitle, progress, maxProgress, accentColor, url, actionsJson, attributesJson, stateJson)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun updateLiveActivity_cxx(id: String, title: String, subtitle: String, progress: Double, maxProgress: Double, actionsJson: String?, stateJson: String, alertTitle: String?, alertBody: String?): Unit {
+      HybridAndroidWidgets.updateLiveActivity(id, title, subtitle, progress, maxProgress, actionsJson, stateJson, alertTitle, alertBody)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun endLiveActivity_cxx(id: String, stateJson: String?, immediate: Boolean): Unit {
+      HybridAndroidWidgets.endLiveActivity(id, stateJson, immediate)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun listLiveActivities_cxx(): Array<AndroidLiveActivityRecord> {
+      return HybridAndroidWidgets.listLiveActivities()
     }
   }
 }

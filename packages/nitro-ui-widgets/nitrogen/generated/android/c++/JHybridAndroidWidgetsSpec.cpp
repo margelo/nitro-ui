@@ -17,6 +17,7 @@
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroWidgets/private/JAndroidLiveActivityRecord.hpp>
 #include <NitroWidgets/private/JCallback_void_std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 
@@ -118,6 +119,55 @@ namespace margelo::nitro::widgets {
     return __result;
   }
 
+  void JHybridAndroidWidgetsSpec::setControlState(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& json) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* kind */, jni::alias_ref<jni::JString> /* json */)>("setControlState_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind, json);
+  }
+
+  jni::local_ref<JOptional<jni::JString>> JHybridAndroidWidgetsSpec::getControlConfiguration(const jni::local_ref<jni::JString>& kind) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JOptional<jni::JString>>(jni::alias_ref<jni::JString> /* kind */)>("getControlConfiguration_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind);
+    return __result;
+  }
+
+  void JHybridAndroidWidgetsSpec::setOnControlRequest(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>> /* listener */)>("setOnControlRequest_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), listener);
+  }
+
+  void JHybridAndroidWidgetsSpec::setOnControlPerform(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>> /* listener */)>("setOnControlPerform_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), listener);
+  }
+
+  jboolean JHybridAndroidWidgetsSpec::areLiveActivitiesEnabled() {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean()>("areLiveActivitiesEnabled_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
+  jni::local_ref<jni::JString> JHybridAndroidWidgetsSpec::startLiveActivity(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& title, const jni::local_ref<jni::JString>& subtitle, jdouble progress, jdouble maxProgress, const jni::local_ref<JOptional<jni::JString>>& accentColor, const jni::local_ref<JOptional<jni::JString>>& url, const jni::local_ref<JOptional<jni::JString>>& actionsJson, const jni::local_ref<jni::JString>& attributesJson, const jni::local_ref<jni::JString>& stateJson) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JString>(jni::alias_ref<jni::JString> /* kind */, jni::alias_ref<jni::JString> /* title */, jni::alias_ref<jni::JString> /* subtitle */, jdouble /* progress */, jdouble /* maxProgress */, jni::alias_ref<JOptional<jni::JString>> /* accentColor */, jni::alias_ref<JOptional<jni::JString>> /* url */, jni::alias_ref<JOptional<jni::JString>> /* actionsJson */, jni::alias_ref<jni::JString> /* attributesJson */, jni::alias_ref<jni::JString> /* stateJson */)>("startLiveActivity_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind, title, subtitle, progress, maxProgress, accentColor, url, actionsJson, attributesJson, stateJson);
+    return __result;
+  }
+
+  void JHybridAndroidWidgetsSpec::updateLiveActivity(const jni::local_ref<jni::JString>& id, const jni::local_ref<jni::JString>& title, const jni::local_ref<jni::JString>& subtitle, jdouble progress, jdouble maxProgress, const jni::local_ref<JOptional<jni::JString>>& actionsJson, const jni::local_ref<jni::JString>& stateJson, const jni::local_ref<JOptional<jni::JString>>& alertTitle, const jni::local_ref<JOptional<jni::JString>>& alertBody) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* id */, jni::alias_ref<jni::JString> /* title */, jni::alias_ref<jni::JString> /* subtitle */, jdouble /* progress */, jdouble /* maxProgress */, jni::alias_ref<JOptional<jni::JString>> /* actionsJson */, jni::alias_ref<jni::JString> /* stateJson */, jni::alias_ref<JOptional<jni::JString>> /* alertTitle */, jni::alias_ref<JOptional<jni::JString>> /* alertBody */)>("updateLiveActivity_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), id, title, subtitle, progress, maxProgress, actionsJson, stateJson, alertTitle, alertBody);
+  }
+
+  void JHybridAndroidWidgetsSpec::endLiveActivity(const jni::local_ref<jni::JString>& id, const jni::local_ref<JOptional<jni::JString>>& stateJson, jboolean immediate) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* id */, jni::alias_ref<JOptional<jni::JString>> /* stateJson */, jboolean /* immediate */)>("endLiveActivity_cxx");
+    __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), id, stateJson, immediate);
+  }
+
+  jni::local_ref<jni::JArrayClass<JAndroidLiveActivityRecord>> JHybridAndroidWidgetsSpec::listLiveActivities() {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JArrayClass<JAndroidLiveActivityRecord>>()>("listLiveActivities_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridAndroidWidgetsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("setTimelines", &JHybridAndroidWidgetsSpec::setTimelines);
@@ -137,6 +187,15 @@ namespace margelo::nitro::widgets {
       clazz.registerStaticHybridMethod("isPinSupported", &JHybridAndroidWidgetsSpec::isPinSupported);
       clazz.registerStaticHybridMethod("requestPin", &JHybridAndroidWidgetsSpec::requestPin);
       clazz.registerStaticHybridMethod("updatePreview", &JHybridAndroidWidgetsSpec::updatePreview);
+      clazz.registerStaticHybridMethod("setControlState", &JHybridAndroidWidgetsSpec::setControlState);
+      clazz.registerStaticHybridMethod("getControlConfiguration", &JHybridAndroidWidgetsSpec::getControlConfiguration);
+      clazz.registerStaticHybridMethod("setOnControlRequest", &JHybridAndroidWidgetsSpec::setOnControlRequest);
+      clazz.registerStaticHybridMethod("setOnControlPerform", &JHybridAndroidWidgetsSpec::setOnControlPerform);
+      clazz.registerStaticHybridMethod("areLiveActivitiesEnabled", &JHybridAndroidWidgetsSpec::areLiveActivitiesEnabled);
+      clazz.registerStaticHybridMethod("startLiveActivity", &JHybridAndroidWidgetsSpec::startLiveActivity);
+      clazz.registerStaticHybridMethod("updateLiveActivity", &JHybridAndroidWidgetsSpec::updateLiveActivity);
+      clazz.registerStaticHybridMethod("endLiveActivity", &JHybridAndroidWidgetsSpec::endLiveActivity);
+      clazz.registerStaticHybridMethod("listLiveActivities", &JHybridAndroidWidgetsSpec::listLiveActivities);
     });
     return hybridClass;
   }

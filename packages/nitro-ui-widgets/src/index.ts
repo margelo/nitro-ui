@@ -64,7 +64,22 @@ import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { LiveActivities as NativeLiveActivities, type LiveActivityStatus } from './specs/LiveActivities.nitro'
 import { Widgets as NativeWidgets, type PlacedWidget, type WidgetFamily } from './specs/WidgetProvider.nitro'
-import { addAndroidActionListener, androidFamily, registerAndroidWidgets, renderAllAndroidWidgets, renderAndroidWidget } from './android'
+import {
+  addAndroidActionListener,
+  androidFamily,
+  endAndroidLiveActivity,
+  hasAndroidControl,
+  listAndroidLiveActivities,
+  registerAndroidWidgets,
+  renderAllAndroidControls,
+  renderAllAndroidWidgets,
+  renderAndroidControl,
+  renderAndroidWidget,
+  startAndroidLiveActivity,
+  updateAndroidLiveActivity,
+} from './android'
+import type { Control } from './defineControl'
+import type { LiveActivity } from './defineLiveActivity'
 import type { Widget, WidgetEntityOption } from './defineWidget'
 import { AndroidWidgets } from './specs/AndroidWidgets.nitro'
 
@@ -145,14 +160,18 @@ let listeningForControlPushTokens = false
  */
 export const Widgets = {
   /**
-   * Serves the app's widgets on Android, where they live in the app's process: the app's runtime
-   * renders their timelines whenever Android or the app asks. Call it once when the app starts,
-   * with each widget's default export. iOS widgets run in their extension, so this does nothing there.
+   * Serves the app's widgets, Quick Settings Tiles, and Live Updates on Android, where they live in
+   * the app's process: the app's runtime renders their timelines whenever Android or the app asks.
+   * Call it once when the app starts. iOS widgets run in their extension, so this does nothing there.
    */
-  register(widgets: ReadonlyArray<Widget>, options: { scheme?: string } = {}): void {
+  register(
+    widgets: ReadonlyArray<Widget>,
+    options: { scheme?: string; controls?: ReadonlyArray<Control>; activities?: ReadonlyArray<LiveActivity> } = {}
+  ): void {
     if (Platform.OS !== 'android') return
     registerAndroidWidgets(widgets, options)
     renderAllAndroidWidgets().catch(logRenderError)
+    renderAllAndroidControls().catch(logRenderError)
   },
   reloadTimelines(kind: string): void {
     if (Platform.OS === 'android') {
@@ -171,14 +190,23 @@ export const Widgets = {
     NativeWidgets.reloadAllTimelines()
   },
   /**
-   * Asks iOS to read a Control Center control's state again, after the app changed what it shows.
-   * `setData` and `removeData` do this for the same kind. Does nothing before iOS 18 and on Android.
+   * Asks iOS to read a Control Center control's state again, or updates the corresponding Android
+   * Quick Settings Tile, after the app changed what it shows. `setData` and `removeData` do this for
+   * the same kind.
    */
   reloadControls(kind: string): void {
+    if (Platform.OS === 'android') {
+      renderAndroidControl(kind).catch(logRenderError)
+      return
+    }
     if (Platform.OS !== 'ios') return
     NativeWidgets.reloadControls(kind)
   },
   reloadAllControls(): void {
+    if (Platform.OS === 'android') {
+      renderAllAndroidControls().catch(logRenderError)
+      return
+    }
     if (Platform.OS !== 'ios') return
     NativeWidgets.reloadAllControls()
   },
@@ -197,6 +225,7 @@ export const Widgets = {
     if (Platform.OS === 'android') {
       AndroidWidgets.setData(kind, json)
       renderAndroidWidget(kind).catch(logRenderError)
+      if (hasAndroidControl(kind)) renderAndroidControl(kind).catch(logRenderError)
       return
     }
     if (Platform.OS !== 'ios') return
@@ -219,6 +248,7 @@ export const Widgets = {
     if (Platform.OS === 'android') {
       AndroidWidgets.removeData(kind)
       renderAndroidWidget(kind).catch(logRenderError)
+      if (hasAndroidControl(kind)) renderAndroidControl(kind).catch(logRenderError)
       return
     }
     if (Platform.OS !== 'ios') return
@@ -442,23 +472,27 @@ function listeners<T extends unknown[]>(install: (emit: (...args: T) => void) =>
 }
 
 /**
- * Starts, updates and ends Live Activities, on iOS 16.2 and later. A `*.activity.tsx` file declares
- * how each kind looks with `defineLiveActivity`, and the widget extension renders it.
+ * Starts, updates and ends Live Activities on iOS (ActivityKit / Dynamic Island) and Android
+ * (ongoing progress notifications, using Android 16 ProgressStyle Live Updates when available).
  */
 export const LiveActivities = {
-  /** Whether the user allows Live Activities for the app. */
+  /** Whether the user allows Live Activities / notifications for the app. */
   get enabled(): boolean {
+    if (Platform.OS === 'android') return AndroidWidgets.areLiveActivitiesEnabled()
     if (Platform.OS !== 'ios') return false
     return NativeLiveActivities.areEnabled()
   },
   /**
-   * Starts an activity and returns its id. Set `push` to get a push token from `addPushTokenListener`,
-   * so a server can update it with `{"content-state": {"json": "<state as a JSON string>"}}`.
+   * Starts an activity and returns its id. Set `push` to get a push token from `addPushTokenListener`
+   * on iOS, so a server can update it with `{"content-state": {"json": "<state as a JSON string>"}}`.
    */
   start(kind: string, attributes: unknown, state: unknown, options: { staleDate?: Date; relevanceScore?: number; push?: boolean } = {}): string {
-    if (Platform.OS !== 'ios') throw new Error('Live Activities are only on iOS.')
     const attributesJSON = toJSON(attributes, `${kind} attributes`)
     const stateJSON = toJSON(state, `${kind} state`)
+    if (Platform.OS === 'android') {
+      return startAndroidLiveActivity(kind, attributesJSON, stateJSON)
+    }
+    if (Platform.OS !== 'ios') throw new Error('Live Activities are only on iOS and Android.')
     const totalBytes = utf8ByteLength(JSON.stringify({ kind: kind, json: attributesJSON })) + utf8ByteLength(JSON.stringify({ json: stateJSON }))
     if (totalBytes > liveActivityMaxBytes) {
       throw new Error(`The ${kind} attributes and state together are ${totalBytes} bytes. Live Activities allow about 4 KB, so send ids and short text.`)
@@ -471,28 +505,45 @@ export const LiveActivities = {
   },
   /** Shows a new state. An `alert` lights up the screen and shows the banner, like a notification. */
   async update(id: string, state: unknown, options: { staleDate?: Date; alert?: { title: string; body?: string } } = {}): Promise<void> {
+    if (Platform.OS === 'android') {
+      updateAndroidLiveActivity(id, toJSON(state, 'Live Activity state'), options.alert)
+      return
+    }
     if (Platform.OS !== 'ios') return
     await NativeLiveActivities.update(id, toJSON(state, 'Live Activity state'), options.staleDate?.getTime(), options.alert?.title, options.alert?.body)
   },
   /**
    * Ends an activity, optionally with a final state. By default the system keeps it on the Lock Screen
-   * for up to four hours. `immediate` removes it now, and a `Date` removes it then.
+   * for up to four hours (iOS) or leaves it swipeable (Android). `immediate` removes it now.
    */
   async end(id: string, options: { state?: unknown; dismissal?: 'default' | 'immediate' | Date } = {}): Promise<void> {
-    if (Platform.OS !== 'ios') return
     let state: string | undefined
     if (options.state !== undefined) {
       state = toJSON(options.state, 'Live Activity state')
     }
     const dismissal = options.dismissal ?? 'default'
+    if (Platform.OS === 'android') {
+      endAndroidLiveActivity(id, state, dismissal === 'immediate')
+      return
+    }
+    if (Platform.OS !== 'ios') return
     if (dismissal instanceof Date) {
       await NativeLiveActivities.end(id, state, 'after', dismissal.getTime())
       return
     }
     await NativeLiveActivities.end(id, state, dismissal, undefined)
   },
-  /** The app's activities, including ones a push started. */
+  /** The app's activities, including ones a push started on iOS. */
   list(): LiveActivityInfo[] {
+    if (Platform.OS === 'android') {
+      return listAndroidLiveActivities().map((activity) => ({
+        id: activity.id,
+        kind: activity.kind,
+        status: activity.status,
+        attributes: parseJSONSafe(activity.attributes),
+        state: parseJSONSafe(activity.state),
+      }))
+    }
     if (Platform.OS !== 'ios') return []
     return NativeLiveActivities.list().map((activity) => ({
       id: activity.id,

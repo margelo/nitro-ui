@@ -23,6 +23,7 @@
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroWidgets/private/JAndroidLiveActivityRecord.hpp>
 #include <NitroWidgets/private/JCallback_void_std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroWidgets/private/JHybridAndroidWidgetsSpec.hpp>
@@ -96,6 +97,15 @@ namespace margelo::nitro::widgets {
     static jboolean isPinSupported();
     static jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> requestPin(const jni::local_ref<jni::JString>& kind);
     static jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> updatePreview(const jni::local_ref<jni::JString>& kind);
+    static void setControlState(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& json);
+    static jni::local_ref<JOptional<jni::JString>> getControlConfiguration(const jni::local_ref<jni::JString>& kind);
+    static void setOnControlRequest(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener);
+    static void setOnControlPerform(const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void_std__string::JavaPart>>& listener);
+    static jboolean areLiveActivitiesEnabled();
+    static jni::local_ref<jni::JString> startLiveActivity(const jni::local_ref<jni::JString>& kind, const jni::local_ref<jni::JString>& title, const jni::local_ref<jni::JString>& subtitle, jdouble progress, jdouble maxProgress, const jni::local_ref<JOptional<jni::JString>>& accentColor, const jni::local_ref<JOptional<jni::JString>>& url, const jni::local_ref<JOptional<jni::JString>>& actionsJson, const jni::local_ref<jni::JString>& attributesJson, const jni::local_ref<jni::JString>& stateJson);
+    static void updateLiveActivity(const jni::local_ref<jni::JString>& id, const jni::local_ref<jni::JString>& title, const jni::local_ref<jni::JString>& subtitle, jdouble progress, jdouble maxProgress, const jni::local_ref<JOptional<jni::JString>>& actionsJson, const jni::local_ref<jni::JString>& stateJson, const jni::local_ref<JOptional<jni::JString>>& alertTitle, const jni::local_ref<JOptional<jni::JString>>& alertBody);
+    static void endLiveActivity(const jni::local_ref<jni::JString>& id, const jni::local_ref<JOptional<jni::JString>>& stateJson, jboolean immediate);
+    static jni::local_ref<jni::JArrayClass<JAndroidLiveActivityRecord>> listLiveActivities();
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {
