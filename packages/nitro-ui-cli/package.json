@@ -16,6 +16,7 @@
     "nitro-networking": "workspace:*",
     "nitro-ui-renderer": "workspace:*",
     "nitro-ui-runtime": "workspace:*",
+    "nitro-ui-swiftui": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {
