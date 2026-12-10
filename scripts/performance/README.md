@@ -10,6 +10,8 @@ The repository has two kinds of benchmark. Use this harness for anything that in
 
 The comparison runs automatically when a same-repository PR opens, reopens, or receives new commits. A newer push cancels the comparison still queued or running for the same PR, because all comparisons share one build runner. A manual workflow dispatch accepts two Git refs, a maximum pair count and a precision target. The npm SDK depends on `com.callstack:performance-analytics-android:0.2.1`. Gradle resolves it from Maven Central. ADC uses its own device credential and the CI runner uses its S3 credentials to upload results.
 
+Both workflows lease the phone with `architecture: arm64`, because the comparison builds `arm64-v8a` only and ADC also runs x86_64 phones. The lease waits for an ARM64 phone, also while functional tests hold the only one. ADC ends a lease that is still queued after 15 minutes, so that is the longest a comparison waits before it fails.
+
 Each automatic run measures 64 pairs for the renderer suite. For a manual run select `renderer_suite`. It measures cold startup and a color-scheme change, then exercises the standard MMKV workload, a renderer mount, retained updates, repeated native view frame writes, warm image rebinds, native IME text editing, a touch-driven scroll and photo mounting with and without hardware bitmaps. The interaction driver reads Android frame-deadline counts from PerformanceAnalytics for the tagged gesture. Its ratio of janky frames to total frames measures missed deadlines. The host records dropped reports and checks counter coverage. A green comparison requires complete coverage and no confirmed regressions. For the existing renderer and workload metrics, an unresolved interval above the applicable limit also triggers **needs review**. [Benchmark definitions and contribution guide](../../CONTRIBUTING.md#contributing-performance-coverage)
 
 The equivalent list update scenario replaces 1,024 rows with equivalent data once per frame for 24 frames. After measurement it verifies that the visible native label was retained and that a real text and height change still reaches the cell. Cycles and instructions participate in the regression check. Frame-paced elapsed time is reported separately.
@@ -18,7 +20,7 @@ The `self-sizing-input` scenario types 29 characters, one per frame, into a `Tex
 
 The `box-shadow-mount` scenario mounts 48 views across four widths using the default Android outset renderer. It checks the native view geometry after measurement and reports the timings and counters as diagnostics. To compare the default shared, bilinearly filtered masks with the previous renderer in a visual or app benchmark, set `style.androidBoxShadowRenderer` to `'renderEffect'` on the views being measured. Keep the shadow geometry and workload the same across modes. [Android box shadows](../../docs/content/docs/components/view/index.mdx#android-box-shadows)
 
-The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC can assign ARM64 or x86_64 for the same phone and API-level request. [Hardware counter setup](thread-counters/README.md)
+The manual `thread_counters` option runs the standard fixture for exactly 64 pairs and reports CPU cycles, retired instructions, thread CPU time and elapsed time for both workloads. The runner checks that each APK contains native libraries for the device ABI before installation. ADC assigns ARM64 or x86_64 for the same phone and API-level request unless the lease requires an architecture. [Hardware counter setup](thread-counters/README.md)
 
 The optional `workload` dispatch input selects a repository-relative fixture from the workflow revision for both builds. Locally, pass the same `--workload path/to/workloads.tsx` to both invocations of `prepare.py`. The driver checks the fixture digest on every launch. The default fixture shows the Harness registration and the two timing fields used by the stopping rule. Custom fixtures that send loopback requests must consume the response body after each acknowledgement so Cronet can reuse the connection.
 
@@ -34,7 +36,7 @@ for arm in baseline candidate; do
   cp "$(jq -er '.elements[0].outputFile' "$metadata")" "../$arm.apk"
 done
 bun install --frozen-lockfile --ignore-scripts
-adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 1600 --dpi 320 -- \
+adc run --purpose ci --form-factor phone --api-level 35 --architecture arm64 --width 720 --height 1600 --dpi 320 -- \
   python3 scripts/performance/run.py --pairs 256 --target-pp 5 --output ../performance-run \
     --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
 python3 scripts/performance/analyze.py --session ../performance-run/session.json ../performance-run/raw.jsonl
@@ -43,7 +45,7 @@ python3 scripts/performance/analyze.py --session ../performance-run/session.json
 Use the same APKs for the fixed renderer comparison that CI runs.
 
 ```sh
-adc run --purpose ci --form-factor phone --api-level 35 --width 720 --height 1600 --dpi 320 -- \
+adc run --purpose ci --form-factor phone --api-level 35 --architecture arm64 --width 720 --height 1600 --dpi 320 -- \
   python3 scripts/performance/run.py --fixed --pairs 64 --suite --output ../renderer-run \
     --baseline ../baseline ../baseline.apk --candidate ../candidate ../candidate.apk
 python3 scripts/performance/scenarios/report.py --markdown --require-non-regression ../renderer-run

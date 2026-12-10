@@ -108,7 +108,7 @@ jobs:
             cp "$apk" "$arm.apk"
           done
 
-      - uses: margelo/adc@09956980c08fe6790198c721fc0a9da500778407 # v0.5.1
+      - uses: margelo/adc@6468a2fb7d582f29d10644b9c767592210571f6b # margelo/adc#5, not released yet
         with:
           api-key: ${{ secrets.ADC_API_KEY }}
           name: Nitro UI performance ${{ github.run_id }}-${{ github.run_attempt }}
@@ -117,6 +117,10 @@ jobs:
           width: '720'
           height: '1600'
           dpi: '320'
+          # The APKs contain arm64-v8a libraries only, and ADC also runs x86_64 phones.
+          architecture: arm64
+          # ADC ends a queued lease after 900 s. Waiting a little longer puts its reason in the log.
+          provision-timeout-seconds: '960'
           command: |
             set -- --pairs "$PAIRS" --target-pp "$TARGET_PP"
             if [ "$RENDERER_SUITE" = true ]; then
