@@ -19,6 +19,7 @@
 #include <NitroModules/Promise.hpp>
 #include <NitroWidgets/private/WidgetFamily-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
+#include <NitroWidgets/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>

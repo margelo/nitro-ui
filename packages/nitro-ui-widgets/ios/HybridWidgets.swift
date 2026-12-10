@@ -88,6 +88,11 @@ final class HybridWidgets: HybridWidgetsSpec {
     }
   }
 
+  static func setParameterOptions(kind: String, parameter: String, json: String) throws {
+    try AppGroup.defaults().set(json, forKey: AppGroup.optionsKey(kind, parameter))
+    WidgetCenter.shared.reloadTimelines(ofKind: kind)
+  }
+
   static func getPlacedWidgets() throws -> any Promise<[PlacedWidget]> {
     let promise: any Promise<[PlacedWidget]> = .pending()
     WidgetCenter.shared.getCurrentConfigurations { result in
@@ -149,6 +154,20 @@ package enum AppGroup {
       throw AppGroupError(description: "Image key \"\(key)\" resolves outside NitroWidgetImages.")
     }
     return url
+  }
+
+  static func optionsKey(_ kind: String, _ parameter: String) -> String {
+    return "nitro-ui.widgets.options.\(kind).\(parameter)"
+  }
+
+  /// The choices the app set for a `dynamic` parameter, in order. Empty without an App Group or choices.
+  package static func parameterOptions(kind: String, parameter: String) -> [(value: String, title: String)] {
+    guard let json = try? defaults().string(forKey: optionsKey(kind, parameter)), let data = json.data(using: .utf8) else { return [] }
+    guard let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+    return items.compactMap { item in
+      guard let value = item["value"] as? String, let title = item["title"] as? String else { return nil }
+      return (value: value, title: title)
+    }
   }
 
   static func dataKey(_ kind: String) -> String {

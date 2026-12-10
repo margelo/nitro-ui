@@ -13,16 +13,18 @@ public struct WidgetContext: Equatable, Hashable, Sendable {
   public let family: WidgetFamily
   public let size: WidgetSize
   public let isPreview: Bool
+  public let configuration: Dictionary<String, String>
 
-  public init(family: WidgetFamily, size: WidgetSize, isPreview: Bool) {
+  public init(family: WidgetFamily, size: WidgetSize, isPreview: Bool, configuration: Dictionary<String, String>) {
     self.family = family
     self.size = size
     self.isPreview = isPreview
+    self.configuration = configuration
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ family: WidgetFamily, _ size: WidgetSize, _ isPreview: Bool) -> Self {
-    return Self(family: family, size: size, isPreview: isPreview)
+  public static func init_cxx(_ family: WidgetFamily, _ size: WidgetSize, _ isPreview: Bool, _ configuration: Record_swift__String_swift__String) -> Self {
+    return Self(family: family, size: size, isPreview: isPreview, configuration: configuration.dictionary)
   }
 
   @_spi(NitroCxx)
@@ -38,5 +40,10 @@ public struct WidgetContext: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getIsPreview_cxx() -> Bool {
     return self.isPreview
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getConfiguration_cxx() -> Record_swift__String_swift__String {
+    return Record_swift__String_swift__String(self.configuration)
   }
 }

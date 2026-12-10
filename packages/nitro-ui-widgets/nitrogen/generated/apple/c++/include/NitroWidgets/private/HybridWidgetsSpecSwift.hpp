@@ -67,6 +67,7 @@ namespace margelo::nitro::widgets {
     static swift::Optional<swift::String> getAppGroupPath();
     static Promise<void> preloadImage(const swift::String& key, const swift::String& url, double maxBytes);
     static void removeImage(const swift::String& key);
+    static void setParameterOptions(const swift::String& kind, const swift::String& parameter, const swift::String& json);
     static Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_> getPlacedWidgets();
 
   protected:

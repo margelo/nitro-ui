@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ::NitroWidgets::WidgetContext JSIConverter<::NitroWidgets::WidgetContext>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroWidgets::WidgetContext::init_cxx(JSIConverter<::NitroWidgets::WidgetFamily>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "family"))), JSIConverter<::NitroWidgets::WidgetSize>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))), JSIConverter<bool>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isPreview"))));
+    return ::NitroWidgets::WidgetContext::init_cxx(JSIConverter<::NitroWidgets::WidgetFamily>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "family"))), JSIConverter<::NitroWidgets::WidgetSize>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))), JSIConverter<bool>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isPreview"))), JSIConverter<::NitroWidgets::Record_swift__String_swift__String>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "configuration"))));
   }
 
   jsi::Value JSIConverter<::NitroWidgets::WidgetContext>::toJSI(jsi::Runtime& runtime, const ::NitroWidgets::WidgetContext& value) {
@@ -21,6 +21,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "family"), JSIConverter<::NitroWidgets::WidgetFamily>::toJSI(runtime, value.getFamily_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "size"), JSIConverter<::NitroWidgets::WidgetSize>::toJSI(runtime, value.getSize_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "isPreview"), JSIConverter<bool>::toJSI(runtime, value.getIsPreview_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "configuration"), JSIConverter<::NitroWidgets::Record_swift__String_swift__String>::toJSI(runtime, value.getConfiguration_cxx()));
     return object;
   }
 
@@ -28,7 +29,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<::NitroWidgets::WidgetFamily>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "family"))) && JSIConverter<::NitroWidgets::WidgetSize>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))) && JSIConverter<bool>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isPreview")));
+    return JSIConverter<::NitroWidgets::WidgetFamily>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "family"))) && JSIConverter<::NitroWidgets::WidgetSize>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "size"))) && JSIConverter<bool>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isPreview"))) && JSIConverter<::NitroWidgets::Record_swift__String_swift__String>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "configuration")));
   }
 
 } // namespace margelo::nitro

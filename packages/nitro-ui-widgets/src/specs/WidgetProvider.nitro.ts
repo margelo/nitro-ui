@@ -18,6 +18,8 @@ export interface WidgetContext {
   size: WidgetSize
   /** True in the widget gallery, where the timeline should return quickly. */
   isPreview: boolean
+  /** The values the user chose in Edit Widget, by parameter name, as strings. Empty for widgets without parameters. */
+  configuration: Record<string, string>
 }
 
 export interface WidgetTimelineEntry {
@@ -81,6 +83,11 @@ export declare class Widgets extends HybridObject {
   static preloadImage(key: string, url: string, maxBytes: number): Promise<void>
   /** Removes a preloaded image. */
   static removeImage(key: string): void
+  /**
+   * Sets the choices of a `dynamic` parameter, such as the user's teams, as JSON `[{ value, title }]`.
+   * Stored in the App Group, where the Edit Widget sheet reads them. Reloads the kind's timelines.
+   */
+  static setParameterOptions(kind: string, parameter: string, json: string): void
   /** The widgets the user placed, on the home screen, the Lock Screen or in StandBy. */
   static getPlacedWidgets(): Promise<PlacedWidget[]>
 }

@@ -31,25 +31,12 @@ bun run nitro-ui add-widgets
 bun run nitro-ui prepare
 ```
 
-This adds an `NitroUIWidgets` target that bundles the widgets before compiling, links `NitroUIAppWidgets` and returns `NitroUIAppWidgets.widgets` from its `WidgetBundle`. If the project differs too much from the template, add the target by hand:
+This adds a `NitroUIWidgets` target that bundles the widgets before compiling, links `NitroUIAppWidgets`, and compiles the `ios/NitroUIWidgets/NitroUIWidgetBundle.swift` entry point that `nitro-ui prepare` writes. If the project differs too much from the template, add the target by hand:
 
 - link `NitroUIAppWidgets` from the `.nitro/app` package,
 - run `"$NITRO_BUN_BINARY" "$NITRO_CLI_PATH" bundle --widgets --root "$NITRO_PROJECT_ROOT" --xcode` before compiling,
 - base its build configurations on `.nitro/NitroUI.xcconfig`,
-- contain this `WidgetBundle`:
-
-```swift
-import NitroUIAppWidgets
-import SwiftUI
-import WidgetKit
-
-@main
-struct AppWidgets: WidgetBundle {
-  var body: some Widget {
-    NitroUIAppWidgets.widgets
-  }
-}
-```
+- set `ios.widgetExtension` in `app.json` if the extension folder isn't `NitroUIWidgets`, and include the generated `NitroUIWidgetBundle.swift` in the extension target (without adding a second `@main` `WidgetBundle`).
 
 ### Sharing data with the app
 
@@ -107,6 +94,42 @@ export default defineWidget<{ title: string; start: Date }>({
 `timeline()` returns every entry up front, and each entry is rendered before WidgetKit gets the timeline. `DateText` with the `relative` or `timer` format keeps counting on screen without new entries.
 
 `timeline()` has 10 seconds to return, and 2 seconds when `context.isPreview` is true. The widget gallery shows the first entry of the timeline when it returns in time, and the placeholder otherwise. When a timeline throws or runs out of time, debug builds show the error on the widget, and release builds log it and show the placeholder redacted. WidgetKit asks again 15 minutes later.
+
+## Letting users edit a widget
+
+On iOS 17 and later, users long-press a widget and choose Edit Widget to change its `parameters`. `context.configuration` holds the values, typed from the declaration, in both `timeline()` and `render()`:
+
+```tsx
+export default defineWidget({
+  kind: 'scores',
+  displayName: { en: 'Scores', de: 'Spielstände' },
+  description: 'Live scores for a team.',
+  families: ['small', 'medium'],
+  parameters: [
+    { name: 'team', title: 'Team', type: 'dynamic' },
+    { name: 'league', title: 'League', type: 'enum', default: 'nba', options: [{ value: 'nba', title: 'NBA' }, { value: 'nfl', title: 'NFL' }] },
+    { name: 'showOdds', title: 'Show odds', type: 'boolean', default: false },
+  ],
+  placeholder: sampleScores,
+  async timeline(context) {
+    const scores = await loadScores(context.configuration.league, context.configuration.team)
+    return { entries: [{ date: new Date(), data: scores }], refresh: 'atEnd' }
+  },
+  render(scores, context) {
+    return <ScoreList scores={scores} odds={context.configuration.showOdds} />
+  },
+})
+```
+
+Parameter types are `string`, `number`, `boolean`, `enum` with fixed `options`, and `dynamic`, whose choices the app sets at run time. Edit Widget lists them in order, and the first is the default:
+
+```ts
+Widgets.setParameterOptions('scores', 'team', teams.map((team) => ({ value: team.id, title: team.name })))
+```
+
+A parameter without a `default` may be `undefined`. `nitro-ui prepare` reads parameters from the source and writes an App Intent for each configurable widget into `ios/NitroUIWidgets/NitroUIWidgetBundle.swift`, the extension's entry point, so write them as a literal array. On iOS 16 the widget can't be edited and renders with the defaults.
+
+`displayName`, `description` and the titles of parameters and options take a string or translations by language code. The widget's name and description follow the user's languages. Edit Widget shows parameter and option titles in the base language (English if present, otherwise the first translation), because Xcode reads App Intent titles at build time and only from a String Catalog.
 
 ## Opening the app at a URL
 

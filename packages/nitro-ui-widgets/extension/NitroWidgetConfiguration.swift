@@ -1,5 +1,6 @@
 public import SwiftUI
 public import WidgetKit
+public import AppIntents
 internal import NitroUISwiftUI
 internal import NitroWidgets
 internal import os
@@ -55,13 +56,70 @@ enum TimelineDeadline {
   static let preview: Duration = .seconds(2)
 }
 
+/// A widget's Edit Widget settings. `nitro-ui prepare` generates one intent per widget with parameters.
+@available(iOS 17.0, *)
+public protocol NitroWidgetIntent: WidgetConfigurationIntent {
+  /// The chosen values by parameter name, as strings, which JavaScript converts to the declared types.
+  var nitroConfiguration: [String: String] { get }
+}
+
+/// Reads the choices the app set for `dynamic` parameters. Generated entity queries call this.
+public enum NitroWidgetParameterOptions {
+  public static func options(kind: String, parameter: String) -> [(value: String, title: String)] {
+    return AppGroup.parameterOptions(kind: kind, parameter: parameter)
+  }
+}
+
+extension NitroWidgetConfiguration {
+  /// Builds an `AppIntentConfiguration` for a widget with parameters, so users can edit it.
+  @available(iOS 17.0, *)
+  @MainActor
+  public static func make<Intent: NitroWidgetIntent>(
+    kind: String,
+    displayName: String,
+    description: String,
+    families: [WidgetKit.WidgetFamily],
+    background: String? = nil,
+    intent: Intent.Type,
+    registerModules: @escaping () -> Void
+  ) -> some WidgetConfiguration {
+    WidgetHost.shared.configure(registerModules: registerModules)
+    let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
+    return AppIntentConfiguration(kind: kind, intent: intent, provider: NitroIntentTimelineProvider<Intent>(kind: kind)) { entry in
+      NitroWidgetEntryView(entry: entry, background: color)
+    }
+    .configurationDisplayName(displayName)
+    .description(description)
+    .supportedFamilies(families)
+  }
+}
+
+@available(iOS 17.0, *)
+struct NitroIntentTimelineProvider<Intent: NitroWidgetIntent>: AppIntentTimelineProvider {
+  let kind: String
+
+  func placeholder(in context: Context) -> NitroWidgetEntry {
+    return NitroTimelineProvider(kind: kind).placeholder(in: context)
+  }
+
+  func snapshot(for configuration: Intent, in context: Context) async -> NitroWidgetEntry {
+    let widgetContext = WidgetContext(context, configuration: configuration.nitroConfiguration)
+    return await snapshotEntry(kind: kind, context: widgetContext)
+  }
+
+  func timeline(for configuration: Intent, in context: Context) async -> Timeline<NitroWidgetEntry> {
+    let widgetContext = WidgetContext(context, configuration: configuration.nitroConfiguration)
+    return await timelineEntries(kind: kind, context: widgetContext)
+  }
+}
+
 struct NitroTimelineProvider: TimelineProvider {
   let kind: String
 
   /// WidgetKit asks for placeholders synchronously, on a thread of its choice. JavaScript runs on the main
   /// thread, so other threads get a cached placeholder, or an empty one while the cache fills.
   func placeholder(in context: Context) -> NitroWidgetEntry {
-    let widgetContext = WidgetContext(context)
+    let widgetContext = WidgetContext(context, configuration: [:])
     if Thread.isMainThread {
       let content: NitroWidgetEntry.Content = MainActor.assumeIsolated {
         do {
@@ -82,48 +140,56 @@ struct NitroTimelineProvider: TimelineProvider {
     return NitroWidgetEntry(date: .now, content: .placeholder(nil))
   }
 
-  /// The gallery shows snapshots, so give it real data when the timeline is quick, and the placeholder otherwise.
   func getSnapshot(in context: Context, completion: @escaping (NitroWidgetEntry) -> Void) {
-    let widgetContext = WidgetContext(context)
-    let isPreview = context.isPreview
+    let widgetContext = WidgetContext(context, configuration: [:])
     let kind = kind
     Task { @MainActor in
-      do {
-        let timeline = try await loadTimeline(kind: kind, context: widgetContext, deadline: isPreview ? TimelineDeadline.preview : TimelineDeadline.timeline)
-        guard let first = timeline.entries.first else {
-          throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
-        }
-        completion(NitroWidgetEntry(first, date: .now))
-      } catch {
-        if isPreview, let tree = renderPlaceholder(kind: kind, context: widgetContext) {
-          widgetLogger.info("Showing the \(kind, privacy: .public) placeholder in the gallery: \(String(describing: error), privacy: .public)")
-          completion(NitroWidgetEntry(date: .now, content: .tree(tree)))
-          return
-        }
-        completion(NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: widgetContext)))
-      }
+      completion(await snapshotEntry(kind: kind, context: widgetContext))
     }
   }
 
   func getTimeline(in context: Context, completion: @escaping (Timeline<NitroWidgetEntry>) -> Void) {
-    let widgetContext = WidgetContext(context)
+    let widgetContext = WidgetContext(context, configuration: [:])
     let kind = kind
     Task { @MainActor in
-      do {
-        let timeline = try await loadTimeline(kind: kind, context: widgetContext, deadline: TimelineDeadline.timeline)
-        guard !timeline.entries.isEmpty else {
-          throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
-        }
-        let entries = timeline.entries.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date)) }
-        completion(Timeline(entries: entries, policy: TimelineReloadPolicy(timeline)))
-        // Later placeholder requests from other threads can then be answered without waiting.
-        _ = renderPlaceholder(kind: kind, context: widgetContext)
-      } catch {
-        // Ask again later rather than leaving a stale widget on screen.
-        let entry = NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: widgetContext))
-        completion(Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(15 * 60))))
-      }
+      completion(await timelineEntries(kind: kind, context: widgetContext))
     }
+  }
+}
+
+/// The gallery shows snapshots, so give it real data when the timeline is quick, and the placeholder otherwise.
+@MainActor
+private func snapshotEntry(kind: String, context: WidgetContext) async -> NitroWidgetEntry {
+  do {
+    let timeline = try await loadTimeline(kind: kind, context: context, deadline: context.isPreview ? TimelineDeadline.preview : TimelineDeadline.timeline)
+    guard let first = timeline.entries.first else {
+      throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
+    }
+    return NitroWidgetEntry(first, date: .now)
+  } catch {
+    if context.isPreview, let tree = renderPlaceholder(kind: kind, context: context) {
+      widgetLogger.info("Showing the \(kind, privacy: .public) placeholder in the gallery: \(String(describing: error), privacy: .public)")
+      return NitroWidgetEntry(date: .now, content: .tree(tree))
+    }
+    return NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: context))
+  }
+}
+
+@MainActor
+private func timelineEntries(kind: String, context: WidgetContext) async -> Timeline<NitroWidgetEntry> {
+  do {
+    let timeline = try await loadTimeline(kind: kind, context: context, deadline: TimelineDeadline.timeline)
+    guard !timeline.entries.isEmpty else {
+      throw WidgetRenderError(description: "The \(kind) timeline has no entries.")
+    }
+    let entries = timeline.entries.map { NitroWidgetEntry($0, date: Date(milliseconds: $0.date)) }
+    // Later placeholder requests from other threads can then be answered without waiting.
+    _ = renderPlaceholder(kind: kind, context: context)
+    return Timeline(entries: entries, policy: TimelineReloadPolicy(timeline))
+  } catch {
+    // Ask again later rather than leaving a stale widget on screen.
+    let entry = NitroWidgetEntry(date: .now, content: failure(error, kind: kind, context: context))
+    return Timeline(entries: [entry], policy: .after(.now.addingTimeInterval(15 * 60)))
   }
 }
 
@@ -286,11 +352,12 @@ extension TimelineReloadPolicy {
 }
 
 extension WidgetContext {
-  init(_ context: TimelineProviderContext) {
+  init(_ context: TimelineProviderContext, configuration: [String: String]) {
     self.init(
       family: NitroWidgets.WidgetFamily(context.family),
       size: WidgetSize(width: context.displaySize.width, height: context.displaySize.height),
-      isPreview: context.isPreview
+      isPreview: context.isPreview,
+      configuration: configuration
     )
   }
 }

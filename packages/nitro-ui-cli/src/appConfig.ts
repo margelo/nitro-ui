@@ -24,6 +24,8 @@ export const appConfigSchema = z.object({
     project: z.string().min(1).default('ios/NitroUI.xcodeproj'),
     scheme: z.string().min(1).default('NitroUI'),
     target: z.string().min(1).optional(),
+    /** The widget extension target's folder, next to the Xcode project. `nitro-ui prepare` writes its entry point there. */
+    widgetExtension: z.string().min(1).default('NitroUIWidgets'),
     /**
      * An App Group, such as `group.com.example.app`, that the app shares with its widget extension.
      * `nitro-ui prepare` adds it to each target's entitlements and Info.plist.

@@ -223,6 +223,15 @@ public final class HybridWidgetsSpec_cxx {
     }
   }
 
+  public class func setParameterOptions(kind: String, parameter: String, json: String) -> bridge.Result_void {
+    do {
+      try HybridWidgets.setParameterOptions(kind: kind, parameter: parameter, json: json)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func getPlacedWidgets(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridWidgets.getPlacedWidgets()

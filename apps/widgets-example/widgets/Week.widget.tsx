@@ -25,14 +25,36 @@ function total(week: Week): number {
 }
 
 // Shows the views beyond text and stacks: a chart, a gauge, a self-advancing progress bar and a gradient.
-export default defineWidget<Week>({
+// Its goal and colors are parameters, which users change with Edit Widget on iOS 17 and later.
+const themes = {
+  indigo: ['#4F46E5', '#7C3AED'],
+  forest: ['#047857', '#0F766E'],
+  sunset: ['#EA580C', '#DB2777'],
+} as const
+
+export default defineWidget({
   kind: 'week',
-  displayName: 'Focus week',
-  description: 'Focused hours this week, and how far the sprint is.',
+  displayName: { en: 'Focus week', de: 'Fokuswoche' },
+  description: { en: 'Focused hours this week, and how far the sprint is.', de: 'Fokussierte Stunden dieser Woche und der Stand des Sprints.' },
   families: ['medium', 'accessoryCircular'],
+  parameters: [
+    { name: 'goal', title: { en: 'Weekly goal (hours)', de: 'Wochenziel (Stunden)' }, type: 'number', default: 25 },
+    {
+      name: 'theme',
+      title: { en: 'Colors', de: 'Farben' },
+      type: 'enum',
+      default: 'indigo',
+      options: [
+        { value: 'indigo', title: 'Indigo' },
+        { value: 'forest', title: { en: 'Forest', de: 'Wald' } },
+        { value: 'sunset', title: { en: 'Sunset', de: 'Sonnenuntergang' } },
+      ],
+    },
+  ],
   placeholder: sampleWeek(),
-  timeline() {
-    return { entries: [{ date: new Date(), data: sampleWeek() }], refresh: new Date(Date.now() + 3_600_000) }
+  timeline(context) {
+    const week: Week = { ...sampleWeek(), goal: context.configuration.goal }
+    return { entries: [{ date: new Date(), data: week }], refresh: new Date(Date.now() + 3_600_000) }
   },
   render(week, context) {
     const hours = total(week)
@@ -40,7 +62,7 @@ export default defineWidget<Week>({
       return <Gauge value={hours} total={week.goal} style="capacity" label={String(hours)} accentable />
     }
     return (
-      <Row spacing={12} fillWidth fillHeight backgroundGradient={{ colors: ['#4F46E5', '#7C3AED'], direction: 'diagonal' }}>
+      <Row spacing={12} fillWidth fillHeight backgroundGradient={{ colors: themes[context.configuration.theme], direction: 'diagonal' }}>
         <Column alignment="start" spacing={4}>
           <Text variant="caption" weight="semibold" color="#FFFFFFCC">
             FOCUS

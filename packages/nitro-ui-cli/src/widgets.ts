@@ -4,7 +4,7 @@ import { bundle } from 'nitro-ui-bundler'
 import { bundleReleaseWithOptions } from 'nitro-ui-bundler/release'
 import { parseAst } from 'rolldown/parseAst'
 import { z } from 'zod'
-import { readAppConfig } from './appConfig'
+import { readAppConfig, type AppConfig } from './appConfig'
 import { directoryExists, isMissingFile, writeChanged } from './files'
 import { discoverModules, type NativeModule } from './nativeModules'
 import { packageDirectory } from './packageDirectory'
@@ -22,12 +22,59 @@ async function widgetBundleOptions(root: string) {
 }
 
 const familySchema = z.enum(['small', 'medium', 'large', 'extraLarge', 'accessoryCircular', 'accessoryRectangular', 'accessoryInline'])
+/** A string, or translations by locale, such as `{ en: 'Weather', de: 'Wetter' }`. */
+const localizedSchema = z.union([z.string(), z.record(z.string().regex(/^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]+)*$/), z.string()).refine((value) => Object.keys(value).length > 0, 'Add at least one translation.')])
+export type LocalizedString = z.infer<typeof localizedSchema>
+
+const reservedParameterNames = new Set(['nitroConfiguration', 'title', 'description'])
+const swiftKeywords = new Set([
+  'as', 'associatedtype', 'break', 'case', 'catch', 'class', 'continue', 'default', 'defer', 'deinit',
+  'do', 'else', 'enum', 'extension', 'fallthrough', 'false', 'fileprivate', 'for', 'func', 'guard',
+  'if', 'import', 'in', 'init', 'inout', 'internal', 'is', 'let', 'nil', 'open', 'operator', 'private',
+  'protocol', 'public', 'repeat', 'rethrows', 'return', 'self', 'Self', 'static', 'struct', 'subscript',
+  'super', 'switch', 'throw', 'throws', 'true', 'try', 'typealias', 'var', 'where', 'while',
+])
+
+function swiftIdentifier(name: string): string {
+  if (swiftKeywords.has(name)) return `\`${name}\``
+  return name
+}
+
+const parameterSchema = z.object({
+  name: z.string()
+    .regex(/^[a-z][A-Za-z0-9]*$/, 'Parameter names must be lowerCamelCase identifiers.')
+    .refine((name) => reservedParameterNames.has(name) === false, 'Parameter name is reserved by the generated widget intent.'),
+  title: localizedSchema,
+  type: z.enum(['string', 'number', 'boolean', 'enum', 'dynamic']),
+  default: z.union([z.string(), z.number(), z.boolean()]).optional(),
+  options: z.array(z.object({ value: z.string().min(1), title: localizedSchema })).min(1).optional(),
+}).superRefine((parameter, context) => {
+  const issue = (message: string) => context.addIssue({ code: 'custom', message: `Parameter ${parameter.name}: ${message}` })
+  if (parameter.type === 'enum') {
+    if (parameter.options === undefined) return issue('an enum needs options.')
+    const values = parameter.options.map((option) => option.value)
+    if (new Set(values).size !== values.length) issue('option values must be unique.')
+    if (parameter.default !== undefined && values.includes(String(parameter.default)) === false) issue('default must be one of the option values.')
+    return
+  }
+  if (parameter.options !== undefined) issue('only enum parameters take options.')
+  if (parameter.type === 'dynamic' && parameter.default !== undefined) issue('the first option the app sets is the default of a dynamic parameter.')
+  if (parameter.default === undefined || parameter.type === 'dynamic') return
+  if (typeof parameter.default !== parameter.type) issue(`default must be a ${parameter.type}.`)
+})
+export type WidgetParameter = z.infer<typeof parameterSchema>
+
 const declarationSchema = z.object({
   kind: z.string().regex(/^[A-Za-z0-9._-]+$/).regex(/[A-Za-z0-9]/, 'Widget kind must contain a letter or digit.'),
-  displayName: z.string(),
-  description: z.string(),
+  displayName: localizedSchema,
+  description: localizedSchema,
   families: z.array(familySchema).min(1),
   background: z.string().optional(),
+  /** Settings the user edits with Edit Widget, on iOS 17 and later. */
+  parameters: z.array(parameterSchema).optional(),
+}).superRefine((declaration, context) => {
+  const names = (declaration.parameters ?? []).map((parameter) => parameter.name)
+  if (new Set(names).size !== names.length) context.addIssue({ code: 'custom', message: 'Parameter names must be unique.' })
 })
 
 export type WidgetDeclaration = z.infer<typeof declarationSchema>
@@ -50,6 +97,11 @@ export async function findWidgetFiles(root: string, directory: string): Promise<
 // Widget metadata is read from the syntax tree, so prepare never runs widget code, which may
 // import Nitro modules that only load inside a runtime.
 const literalSchema = z.object({ type: z.literal('Literal'), value: z.unknown() })
+const unarySchema = z.object({
+  type: z.literal('UnaryExpression'),
+  operator: z.enum(['-', '+']),
+  argument: z.unknown(),
+})
 const arraySchema = z.object({ type: z.literal('ArrayExpression'), elements: z.array(z.unknown()) })
 const wrapperSchema = z.object({ type: z.enum(['TSAsExpression', 'TSSatisfiesExpression', 'ParenthesizedExpression']), expression: z.unknown() })
 const keySchema = z.union([
@@ -73,7 +125,8 @@ const objectExpressionSchema = z.object({
 const spreadElementSchema = z.object({ type: z.literal('SpreadElement') })
 const computedPropertySchema = z.object({ type: z.literal('Property'), computed: z.literal(true) })
 const programSchema = z.object({ body: z.array(z.unknown()) })
-const metadataKeys = new Set(['kind', 'displayName', 'description', 'families', 'background'])
+const metadataKeys = new Set(['kind', 'displayName', 'description', 'families', 'background', 'parameters'])
+const objectSchema = z.object({ type: z.literal('ObjectExpression'), properties: z.array(z.unknown()) })
 
 function unwrap(node: unknown): unknown {
   const wrapper = wrapperSchema.safeParse(node)
@@ -85,6 +138,15 @@ function literalValue(node: unknown): unknown {
   const value = unwrap(node)
   const literal = literalSchema.safeParse(value)
   if (literal.success) return literal.data.value
+  const unary = unarySchema.safeParse(value)
+  if (unary.success) {
+    const operand = literalValue(unary.data.argument)
+    if (typeof operand === 'number') {
+      if (unary.data.operator === '-') return -operand
+      return operand
+    }
+    return undefined
+  }
   const array = arraySchema.safeParse(value)
   if (array.success) {
     const items: unknown[] = []
@@ -94,6 +156,19 @@ function literalValue(node: unknown): unknown {
       items.push(item)
     }
     return items
+  }
+  const object = objectSchema.safeParse(value)
+  if (object.success) {
+    const result: Record<string, unknown> = {}
+    for (const node of object.data.properties) {
+      const property = propertySchema.safeParse(node)
+      if (property.success === false) return undefined
+      const key = property.data.key.type === 'Identifier' ? property.data.key.name : property.data.key.value
+      const item = literalValue(property.data.value)
+      if (item === undefined) return undefined
+      result[key] = item
+    }
+    return result
   }
   return undefined
 }
@@ -408,45 +483,259 @@ function swiftTypeName(kind: string): string {
   return `Widget${name}`
 }
 
-/** Swift that declares each widget to WidgetKit, for the generated NitroUIAppWidgets target. */
+function swiftString(value: string): string {
+  return swiftStringLiteral(value)
+}
+
+/** The text Swift compiles in where it needs a literal, such as App Intent titles: English, or the first translation. */
+function baseText(value: LocalizedString): string {
+  if (typeof value === 'string') return value
+  const english = Object.entries(value).find(([locale]) => locale === 'en' || locale.startsWith('en-') || locale.startsWith('en_'))
+  const first = Object.values(value)[0]
+  return english?.[1] ?? first ?? ''
+}
+
+/** A Swift expression that picks the translation for the user's preferred languages at runtime. */
+function localizedExpression(value: LocalizedString): string {
+  if (typeof value === 'string') return swiftString(value)
+  const pairs = Object.entries(value).map(([locale, text]) => `(${swiftString(locale)}, ${swiftString(text)})`)
+  return `nitroLocalized([${pairs.join(', ')}], fallback: ${swiftString(baseText(value))})`
+}
+
+function upperFirst(name: string): string {
+  return name.charAt(0).toUpperCase() + name.slice(1)
+}
+
+interface GeneratedIntent {
+  name: string
+  source: string
+}
+
+function parameterSwift(typeName: string, kind: string, parameter: WidgetParameter): { name: string; property: string; value: string; types: string } {
+  const title = swiftString(baseText(parameter.title))
+  const name = parameter.name
+  const ident = swiftIdentifier(name)
+  if (parameter.type === 'enum') {
+    const enumName = `${typeName}${upperFirst(name)}Option`
+    const options = parameter.options ?? []
+    const cases = options.map((option, index) => `  case option${index} = ${swiftString(option.value)}`)
+    const representations = options.map((option, index) => `    .option${index}: ${swiftString(baseText(option.title))}`)
+    const types = `@available(iOS 17.0, *)
+public enum ${enumName}: String, AppEnum {
+${cases.join('\n')}
+
+  public static let typeDisplayRepresentation: TypeDisplayRepresentation = ${title}
+  public static let caseDisplayRepresentations: [Self: DisplayRepresentation] = [
+${representations.join(',\n')}
+  ]
+}`
+    if (parameter.default === undefined) {
+      return {
+        name: name,
+        property: `  @Parameter(title: ${title})\n  public var ${ident}: ${enumName}?`,
+        value: `${ident}?.rawValue`,
+        types: types,
+      }
+    }
+    const defaultIndex = Math.max(options.findIndex((option) => option.value === String(parameter.default)), 0)
+    return {
+      name: name,
+      property: `  @Parameter(title: ${title}, default: .option${defaultIndex})\n  public var ${ident}: ${enumName}`,
+      value: `${ident}.rawValue`,
+      types: types,
+    }
+  }
+  if (parameter.type === 'dynamic') {
+    const entityName = `${typeName}${upperFirst(name)}Entity`
+    const types = `@available(iOS 17.0, *)
+public struct ${entityName}: AppEntity {
+  public static let typeDisplayRepresentation: TypeDisplayRepresentation = ${title}
+  public static let defaultQuery = ${entityName}Query()
+
+  public let id: String
+  public let title: String
+
+  public init(id: String, title: String) {
+    self.id = id
+    self.title = title
+  }
+
+  public var displayRepresentation: DisplayRepresentation {
+    DisplayRepresentation(title: "\\(title)")
+  }
+}
+
+/// Lists the choices the app set with \`Widgets.setParameterOptions\`.
+@available(iOS 17.0, *)
+public struct ${entityName}Query: EntityQuery {
+  public init() {}
+
+  public func entities(for identifiers: [String]) async throws -> [${entityName}] {
+    return try await suggestedEntities().filter { identifiers.contains($0.id) }
+  }
+
+  public func suggestedEntities() async throws -> [${entityName}] {
+    return NitroWidgetParameterOptions.options(kind: ${swiftString(kind)}, parameter: ${swiftString(name)}).map { ${entityName}(id: $0.value, title: $0.title) }
+  }
+
+  public func defaultResult() async -> ${entityName}? {
+    return try? await suggestedEntities().first
+  }
+}`
+    return { name: name, property: `  @Parameter(title: ${title})\n  public var ${ident}: ${entityName}?`, value: `${ident}?.id`, types: types }
+  }
+  const swiftTypes = { string: 'String', number: 'Double', boolean: 'Bool' } as const
+  const swiftType = swiftTypes[parameter.type]
+  if (parameter.default === undefined) {
+    return { name: name, property: `  @Parameter(title: ${title})\n  public var ${ident}: ${swiftType}?`, value: `${ident}.map { String(describing: $0) }`, types: '' }
+  }
+  let defaultValue: string
+  if (typeof parameter.default === 'string') {
+    defaultValue = swiftString(parameter.default)
+  } else {
+    defaultValue = String(parameter.default)
+  }
+  return { name: name, property: `  @Parameter(title: ${title}, default: ${defaultValue})\n  public var ${ident}: ${swiftType}`, value: `String(describing: ${ident})`, types: '' }
+}
+
+function intentSwift(declaration: WidgetDeclaration, typeName: string): GeneratedIntent | undefined {
+  const parameters = declaration.parameters ?? []
+  if (parameters.length === 0) return undefined
+  const name = `${typeName}Intent`
+  const generated = parameters.map((parameter) => parameterSwift(typeName, declaration.kind, parameter))
+  const values = generated.map((item) => `      ${swiftString(item.name)}: ${item.value},`)
+  const source = `@available(iOS 17.0, *)
+public struct ${name}: NitroWidgetIntent {
+  public static let title: LocalizedStringResource = ${swiftString(baseText(declaration.displayName))}
+  public static let description = IntentDescription(${swiftString(baseText(declaration.description))})
+
+  public init() {}
+
+${generated.map((item) => item.property).join('\n\n')}
+
+  public var nitroConfiguration: [String: String] {
+    let values: [String: String?] = [
+${values.join('\n')}
+    ]
+    return values.compactMapValues { $0 }
+  }
+}
+${generated.map((item) => item.types).filter((types) => types !== '').join('\n\n')}`
+  return { name: name, source: source }
+}
+
+/** Writes the widget extension's entry point into its target folder. */
+export async function writeWidgetBundle(root: string, config: AppConfig, declarations: WidgetDeclaration[]): Promise<void> {
+  const directory = join(dirname(resolve(root, config.ios.project)), config.ios.widgetExtension)
+  if (await directoryExists(directory) === false) {
+    console.warn(`The app has widgets, but ${directory} doesn't exist. Run nitro-ui add-widgets, or set ios.widgetExtension in app.json to the widget extension's folder.`)
+    return
+  }
+  await writeChanged(join(directory, 'NitroUIWidgetBundle.swift'), widgetsSwiftSource(declarations))
+}
+
+/**
+ * The widget extension's entry point, which declares each widget to WidgetKit. It's written into the
+ * extension target's folder rather than the NitroUIAppWidgets package, because Xcode extracts App Intent
+ * metadata, which Edit Widget needs, only from the extension's own sources.
+ */
 export function widgetsSwiftSource(declarations: WidgetDeclaration[]): string {
-  const structs = declarations.map((declaration) => {
+  const intents: string[] = []
+  const structs: string[] = []
+  const modern: string[] = []
+  const legacy: string[] = []
+  for (const declaration of declarations) {
+    const typeName = swiftTypeName(declaration.kind)
     const families = declaration.families.map((family) => swiftFamilies[family]).join(', ')
     let background: string
     if (declaration.background === undefined) {
       background = ''
     } else {
-      background = `,\n      background: ${swiftStringLiteral(declaration.background)}`
+      background = `,\n      background: ${swiftString(declaration.background)}`
     }
-    return `public struct ${swiftTypeName(declaration.kind)}: Widget {
-  public init() {}
-
-  public var body: some WidgetConfiguration {
+    const widgetStruct = (name: string, header: string, intentArgument: string) => `${header}struct ${name}: Widget {
+  var body: some WidgetConfiguration {
     NitroWidgetConfiguration.make(
-      kind: ${swiftStringLiteral(declaration.kind)},
-      displayName: ${swiftStringLiteral(declaration.displayName)},
-      description: ${swiftStringLiteral(declaration.description)},
-      families: [${families}]${background},
-      registerModules: nitroUIRegisterWidgetModules
+      kind: ${swiftString(declaration.kind)},
+      displayName: ${localizedExpression(declaration.displayName)},
+      description: ${localizedExpression(declaration.description)},
+      families: [${families}]${background}${intentArgument},
+      registerModules: NitroUIAppWidgets.registerModules
     )
   }
 }`
-  })
-  const list = declarations.map((declaration) => `    ${swiftTypeName(declaration.kind)}()`)
-  return `// Generated by nitro-ui prepare. Do not edit.
-public import SwiftUI
-internal import WidgetKit
-internal import NitroUIAppWidgetModules
-internal import NitroWidgetsExtension
-
-/// The app's widgets. Return them from the widget extension's \`WidgetBundle\`.
-public enum NitroUIAppWidgets {
-  @MainActor @WidgetBundleBuilder
-  public static var widgets: some Widget {
-${list.join('\n')}
+    const intent = intentSwift(declaration, typeName)
+    if (intent === undefined) {
+      structs.push(widgetStruct(typeName, '', ''))
+      modern.push(typeName)
+      legacy.push(typeName)
+      continue
+    }
+    intents.push(intent.source)
+    structs.push(widgetStruct(typeName, '@available(iOS 17.0, *)\n', `,\n      intent: ${intent.name}.self`))
+    // Before iOS 17 the widget can't be edited, so it renders with its parameters' defaults.
+    structs.push(widgetStruct(`${typeName}Static`, '', ''))
+    modern.push(typeName)
+    legacy.push(`${typeName}Static`)
+  }
+  const bundle = (name: string, widgets: string[], header: string) => `${header}struct ${name}: WidgetBundle {
+  var body: some Widget {
+${widgets.map((widget) => `    ${widget}()`).join('\n')}
+  }
+}`
+  // Edit Widget needs App Intent configurations, which arrived in iOS 17. A widget bundle can't pick
+  // between two configurations of the same kind, so the entry point picks between two bundles.
+  let entry: string
+  if (intents.length === 0) {
+    entry = bundle('NitroUIWidgetBundle', modern, '@main\n')
+  } else {
+    entry = `@main
+enum NitroUIWidgetBundle {
+  static func main() {
+    if #available(iOS 17.0, *) {
+      NitroUIConfigurableWidgetBundle.main()
+    } else {
+      NitroUIStaticWidgetBundle.main()
+    }
   }
 }
 
+${bundle('NitroUIConfigurableWidgetBundle', modern, '@available(iOS 17.0, *)\n')}
+
+${bundle('NitroUIStaticWidgetBundle', legacy, '')}`
+  }
+  let intentSection: string
+  if (intents.length === 0) {
+    intentSection = ''
+  } else {
+    intentSection = `\n${intents.join('\n\n')}\n`
+  }
+  return `// Generated by nitro-ui prepare from the app's *.widget.tsx files. Do not edit.
+import AppIntents
+import NitroUIAppWidgets
+import SwiftUI
+import WidgetKit
+
+${entry}
+
+/// Picks the translation for the user's preferred languages, by language and then by language code.
+private func nitroLocalized(_ translations: [(locale: String, text: String)], fallback: String) -> String {
+  for preferred in Locale.preferredLanguages {
+    let normalized = preferred.replacingOccurrences(of: "_", with: "-")
+    if let text = translations.first(where: { $0.locale.replacingOccurrences(of: "_", with: "-").caseInsensitiveCompare(normalized) == .orderedSame })?.text {
+      return text
+    }
+    let language = normalized.split(separator: "-").first.map(String.init) ?? normalized
+    if let text = translations.first(where: {
+      guard let candidate = $0.locale.split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) else { return false }
+      return candidate.caseInsensitiveCompare(language) == .orderedSame
+    })?.text {
+      return text
+    }
+  }
+  return fallback
+}
+
 ${structs.join('\n\n')}
-`
+${intentSection}`
 }
