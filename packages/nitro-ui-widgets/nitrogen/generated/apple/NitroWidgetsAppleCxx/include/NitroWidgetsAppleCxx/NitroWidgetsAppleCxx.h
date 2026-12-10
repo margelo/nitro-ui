@@ -95,6 +95,14 @@ namespace margelo::nitro::widgets::swift_bridge {
   Promise<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx> callAsync_Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext(const Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext& callback, const void* NON_NULL param0);
   void callAndForget_Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext(const Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext& callback, const void* NON_NULL param0);
   Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext create_Callback___NitroUISwiftUI__HybridSwiftUITreeSpec_cxx___NitroWidgets__WidgetContext(std::function<Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, void* NON_NULL __outResult)> closure);
+  using Promise_void = Promise<void>;
+  using Promise_Promise_void_ = Promise<Promise<void>>;
+  using Result_Promise_void_ = Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag>;
+  using Callback_Promise_void__swift__String_swift__Optional_bool_ = Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>;
+  Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_Promise_void__swift__String_swift__Optional_bool_(const Callback_Promise_void__swift__String_swift__Optional_bool_& callback, const void* NON_NULL param0, const void* NON_NULL param1) noexcept;
+  Promise<Promise<void>> callAsync_Callback_Promise_void__swift__String_swift__Optional_bool_(const Callback_Promise_void__swift__String_swift__Optional_bool_& callback, const void* NON_NULL param0, const void* NON_NULL param1);
+  void callAndForget_Callback_Promise_void__swift__String_swift__Optional_bool_(const Callback_Promise_void__swift__String_swift__Optional_bool_& callback, const void* NON_NULL param0, const void* NON_NULL param1);
+  Callback_Promise_void__swift__String_swift__Optional_bool_ create_Callback_Promise_void__swift__String_swift__Optional_bool_(std::function<Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1)> closure);
   using Result_void_ = Result<void*, margelo::nitro::widgets::swift_bridge::ResultTag>;
   using std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ = std::shared_ptr<margelo::nitro::widgets::HybridWidgetsSpecSwift>;
   using std__weak_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ = std::weak_ptr<margelo::nitro::widgets::HybridWidgetsSpecSwift>;
@@ -103,11 +111,15 @@ namespace margelo::nitro::widgets::swift_bridge {
   }
   std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_(void* NON_NULL pointer);
   void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridWidgetsSpec_(const std::shared_ptr<HybridObject>& value);
-  using Promise_void = Promise<void>;
   using Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_ = Promise<::NitroWidgets::SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_>;
   Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_ create_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_();
   void reject_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::exception_ptr error);
   void listenRejected_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::function<void(const std::exception_ptr&)> listener);
   void resolve_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, const void* NON_NULL value);
   void listen_Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_(const Promise___NitroWidgets__SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_& promise, std::function<void(const void* NON_NULL)> listener);
+  using Callback_void_swift__String = Callback<void(const swift::String&)>;
+  Result<void, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0) noexcept;
+  Promise<void> callAsync_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  void callAndForget_Callback_void_swift__String(const Callback_void_swift__String& callback, const void* NON_NULL param0);
+  Callback_void_swift__String create_Callback_void_swift__String(std::function<Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure);
 } // namespace margelo::nitro::widgets::swift_bridge

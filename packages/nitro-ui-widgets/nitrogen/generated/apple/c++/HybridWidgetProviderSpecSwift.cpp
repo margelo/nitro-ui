@@ -26,10 +26,12 @@ namespace margelo::nitro::widgets {
 
   // Constructor
 
-  ::NitroWidgets::HybridWidgetProviderSpec_cxx HybridWidgetProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder) {
+  ::NitroWidgets::HybridWidgetProviderSpec_cxx HybridWidgetProviderSpecSwift::constructor(const swift::String& kind, const Callback<Promise<::NitroWidgets::WidgetTimeline>(const ::NitroWidgets::WidgetContext&)>& timeline, const Callback<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx(const ::NitroWidgets::WidgetContext&)>& placeholder, const Callback<Promise<void>(const swift::String&, const swift::Optional<bool>&)>& action) {
     auto __result = ([&](const void* timeline) {
       return ([&](const void* placeholder) {
-        return ::NitroWidgets::HybridWidgetProviderSpec_cxx::constructor(kind, timeline, placeholder);
+        return ([&](const void* action) {
+          return ::NitroWidgets::HybridWidgetProviderSpec_cxx::constructor(kind, timeline, placeholder, action);
+        })(std::addressof(action));
       })(std::addressof(placeholder));
     })(std::addressof(timeline));
     if (__result.hasError()) [[unlikely]] {

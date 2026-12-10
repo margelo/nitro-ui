@@ -13,13 +13,15 @@ namespace margelo::nitro {
 
   ::NitroUISwiftUI::SwiftUIControlNode JSIConverter<::NitroUISwiftUI::SwiftUIControlNode>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUISwiftUI::SwiftUIControlNode::init_cxx(JSIConverter<::NitroUISwiftUI::SwiftUIControlKind>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "control"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))), JSIConverter<swift::Array<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))), JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers"))));
+    return ::NitroUISwiftUI::SwiftUIControlNode::init_cxx(JSIConverter<::NitroUISwiftUI::SwiftUIControlKind>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "control"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "action"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isOn"))), JSIConverter<swift::Array<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))), JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers"))));
   }
 
   jsi::Value JSIConverter<::NitroUISwiftUI::SwiftUIControlNode>::toJSI(jsi::Runtime& runtime, const ::NitroUISwiftUI::SwiftUIControlNode& value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "control"), JSIConverter<::NitroUISwiftUI::SwiftUIControlKind>::toJSI(runtime, value.getControl_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "url"), JSIConverter<swift::Optional<swift::String>>::toJSI(runtime, value.getUrl_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "action"), JSIConverter<swift::Optional<swift::String>>::toJSI(runtime, value.getAction_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "isOn"), JSIConverter<swift::Optional<bool>>::toJSI(runtime, value.getIsOn_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "children"), JSIConverter<swift::Array<double>>::toJSI(runtime, value.getChildren_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "modifiers"), JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::toJSI(runtime, value.getModifiers_cxx()));
     return object;
@@ -29,7 +31,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<::NitroUISwiftUI::SwiftUIControlKind>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "control"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))) && JSIConverter<swift::Array<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))) && JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers")));
+    return JSIConverter<::NitroUISwiftUI::SwiftUIControlKind>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "control"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "action"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "isOn"))) && JSIConverter<swift::Array<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))) && JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers")));
   }
 
 } // namespace margelo::nitro

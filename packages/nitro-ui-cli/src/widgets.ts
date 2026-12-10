@@ -679,6 +679,11 @@ export function widgetsSwiftSource(declarations: WidgetDeclaration[]): string {
     legacy.push(`${typeName}Static`)
   }
   const bundle = (name: string, widgets: string[], header: string) => `${header}struct ${name}: WidgetBundle {
+  init() {
+    // WidgetKit creates the bundle on the main thread.
+    MainActor.assumeIsolated { nitroInstallActions() }
+  }
+
   var body: some Widget {
 ${widgets.map((widget) => `    ${widget}()`).join('\n')}
   }
@@ -717,6 +722,75 @@ import SwiftUI
 import WidgetKit
 
 ${entry}
+
+/// Lets widget \`Button\`s and \`Toggle\`s run their actions, on iOS 17 and later.
+@MainActor
+private func nitroInstallActions() {
+  guard #available(iOS 17.0, *) else { return }
+  NitroWidgetActions.install(
+    registerModules: NitroUIAppWidgets.registerModules,
+    button: { kind, action, label in
+      AnyView(Button(intent: NitroWidgetButtonIntent(kind: kind, action: action)) { label }.buttonStyle(.plain))
+    },
+    toggle: { kind, action, isOn, label in
+      AnyView(Toggle(isOn: isOn, intent: NitroWidgetToggleIntent(kind: kind, action: action, value: !isOn)) { label })
+    }
+  )
+}
+
+/// Performs a widget \`Button\`'s action in the extension.
+@available(iOS 17.0, *)
+struct NitroWidgetButtonIntent: AppIntent {
+  static let title: LocalizedStringResource = "Widget button"
+  static let isDiscoverable = false
+
+  @Parameter(title: "Widget")
+  var kind: String
+
+  @Parameter(title: "Action")
+  var action: String
+
+  init() {}
+
+  init(kind: String, action: String) {
+    self.kind = kind
+    self.action = action
+  }
+
+  func perform() async throws -> some IntentResult {
+    try await NitroWidgetActions.perform(kind: kind, action: action, value: nil)
+    return .result()
+  }
+}
+
+/// Performs a widget \`Toggle\`'s action in the extension, with its new value.
+@available(iOS 17.0, *)
+struct NitroWidgetToggleIntent: AppIntent {
+  static let title: LocalizedStringResource = "Widget toggle"
+  static let isDiscoverable = false
+
+  @Parameter(title: "Widget")
+  var kind: String
+
+  @Parameter(title: "Action")
+  var action: String
+
+  @Parameter(title: "On")
+  var value: Bool
+
+  init() {}
+
+  init(kind: String, action: String, value: Bool) {
+    self.kind = kind
+    self.action = action
+    self.value = value
+  }
+
+  func perform() async throws -> some IntentResult {
+    try await NitroWidgetActions.perform(kind: kind, action: action, value: value)
+    return .result()
+  }
+}
 
 /// Picks the translation for the user's preferred languages, by language and then by language code.
 private func nitroLocalized(_ translations: [(locale: String, text: String)], fallback: String) -> String {

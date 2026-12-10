@@ -1,6 +1,7 @@
 import { Platform } from 'nitro-ui-core'
 import type { SymbolSource } from 'nitro-ui-renderer/symbols'
-import { Column, DateText, defineWidget, Icon, Link, Row, Spacer, Text, Widgets, type WidgetFamily } from 'nitro-ui-widgets'
+import { Button, Column, DateText, defineWidget, Icon, Link, Row, Spacer, Text, type WidgetFamily } from 'nitro-ui-widgets'
+import { nextFocus, storedFocus } from './focus'
 
 interface Event {
   title: string
@@ -13,13 +14,6 @@ interface Agenda {
   focus: string | null
   next: Event | null
   later: Event[]
-}
-
-// The app stores `{ focus }` in the App Group. Check its shape, since any app version may have written it.
-function storedFocus(): string | null {
-  const data = Widgets.getData('agenda')
-  if (typeof data === 'object' && data !== null && 'focus' in data && typeof data.focus === 'string') return data.focus
-  return null
 }
 
 function minutesFromNow(minutes: number): Date {
@@ -65,6 +59,12 @@ export default defineWidget<Agenda>({
     focus: null,
     later: [],
   },
+  // The focus button runs this in the widget extension, on iOS 17 and later, without opening the app.
+  actions: {
+    nextFocus() {
+      nextFocus()
+    },
+  },
   timeline() {
     const events = upcomingEvents()
     const focus = storedFocus()
@@ -101,11 +101,14 @@ export default defineWidget<Agenda>({
         <Text variant="headline" maxLines={2}>
           {agenda.next.title}
         </Text>
-        {agenda.focus !== null && (
-          <Text variant="caption" color="secondary" maxLines={1}>
-            Focus: {agenda.focus}
-          </Text>
-        )}
+        <Button action="nextFocus">
+          <Row spacing={4}>
+            <Icon image={Platform.select({ ios: { sfSymbol: 'arrow.triangle.2.circlepath' }, android: { materialSymbol: 'sync' } })} size={10} color="secondary" />
+            <Text variant="caption" color="secondary" maxLines={1}>
+              Focus: {agenda.focus ?? 'none'}
+            </Text>
+          </Row>
+        </Button>
         <DateText date={agenda.next.start} format="relative" variant="subheadline" color="secondary" />
         <Spacer />
         {agenda.later.slice(0, laterLimit(context.family)).map((event) => (

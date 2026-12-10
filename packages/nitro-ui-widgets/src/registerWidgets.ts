@@ -27,6 +27,7 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
       widget.kind,
       (context) => widget.timeline(context),
       (context) => widget.placeholder(context),
+      (action, value) => widget.perform(action, value),
     )
     providers.push(provider)
   }

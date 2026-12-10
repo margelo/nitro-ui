@@ -232,6 +232,15 @@ public final class HybridWidgetsSpec_cxx {
     }
   }
 
+  public class func setOnAction(listener: (margelo.nitro.widgets.swift_bridge.Callback_void_swift__String)?) -> bridge.Result_void {
+    do {
+      try HybridWidgets.setOnAction(listener: listener.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func getPlacedWidgets(__outResult: UnsafeMutableRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridWidgets.getPlacedWidgets()

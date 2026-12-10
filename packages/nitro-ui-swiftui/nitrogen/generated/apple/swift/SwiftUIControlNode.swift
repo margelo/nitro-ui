@@ -12,19 +12,23 @@ internal import CxxStdlib
 public struct SwiftUIControlNode: Equatable, Hashable, Sendable {
   public let control: SwiftUIControlKind
   public let url: String?
+  public let action: String?
+  public let isOn: Bool?
   public let children: [Double]
   public let modifiers: SwiftUIModifiers
 
-  public init(control: SwiftUIControlKind, url: String?, children: [Double], modifiers: SwiftUIModifiers) {
+  public init(control: SwiftUIControlKind, url: String?, action: String?, isOn: Bool?, children: [Double], modifiers: SwiftUIModifiers) {
     self.control = control
     self.url = url
+    self.action = action
+    self.isOn = isOn
     self.children = children
     self.modifiers = modifiers
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ control: SwiftUIControlKind, _ url: String?, _ children: [Double], _ modifiers: SwiftUIModifiers) -> Self {
-    return Self(control: control, url: url, children: children, modifiers: modifiers)
+  public static func init_cxx(_ control: SwiftUIControlKind, _ url: String?, _ action: String?, _ isOn: Bool?, _ children: [Double], _ modifiers: SwiftUIModifiers) -> Self {
+    return Self(control: control, url: url, action: action, isOn: isOn, children: children, modifiers: modifiers)
   }
 
   @_spi(NitroCxx)
@@ -35,6 +39,16 @@ public struct SwiftUIControlNode: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getUrl_cxx() -> String? {
     return self.url
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getAction_cxx() -> String? {
+    return self.action
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getIsOn_cxx() -> Bool? {
+    return self.isOn
   }
 
   @_spi(NitroCxx)

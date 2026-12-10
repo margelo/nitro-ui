@@ -145,6 +145,45 @@ return { entries: [{ date: new Date(), data: event, url: `/events/${event.id}` }
 
 URLs are absolute, such as `myapp://events/42`, or paths when app.json sets `scheme`. The app receives them with `Linking.addURLListener` from `nitro-links`.
 
+## Buttons and toggles
+
+On iOS 17 and later, `Button` and `Toggle` run code without opening the app. Each names one of the widget's `actions`, which runs in the widget extension. When it returns, WidgetKit reloads the widget:
+
+```tsx
+export default defineWidget({
+  kind: 'todos',
+  // ...
+  actions: {
+    complete({ payload, value }) {
+      if (typeof payload !== 'string') return
+      const done = new Set(doneIds())
+      if (value === true) done.add(payload)
+      else done.delete(payload)
+      Widgets.setData('todos', { done: [...done] })
+    },
+    refresh() {},
+  },
+  render(todos) {
+    return (
+      <Column alignment="start">
+        {todos.map((todo) => (
+          <Toggle action="complete" payload={todo.id} isOn={todo.done}>
+            <Text>{todo.title}</Text>
+          </Toggle>
+        ))}
+        <Button action="refresh">
+          <Icon image={{ sfSymbol: 'arrow.clockwise' }} />
+        </Button>
+      </Column>
+    )
+  },
+})
+```
+
+A toggle flips on screen right away and passes its new state as `value`. `payload` is stored as JSON in the App Intent, so keep it to an id. An action has 10 seconds.
+
+The app hears about every action, after the widget's handler, with `Widgets.addActionListener((event) => ...)`, where `event` has `kind`, `name`, `payload` and `value`. Actions that ran while the app wasn't running arrive when it next listens or becomes active. An action without a handler in the widget only reaches the app. On iOS 16, buttons and toggles draw only their labels.
+
 ## Views
 
 | View | Props | iOS | Android (planned) |
@@ -157,6 +196,8 @@ URLs are absolute, such as `myapp://events/42`, or paths when app.json sets `sch
 | `Icon` | `image`, the same `{ sfSymbol }` or `{ materialSymbol }` source as `Image`; `size`, `color` | `Image(systemName:)` | A Material Symbol drawable |
 | `Spacer` | `size`, the smallest space it leaves | `Spacer` | `Spacer` |
 | `Link` | `url`; opens it when its children are tapped, in medium and larger widgets | `Link` | `actionStartActivity` |
+| `Button` | `action`, `payload`; runs the action when tapped | `Button(intent:)` | `actionRunCallback` |
+| `Toggle` | `action`, `payload`, `isOn` | `Toggle(isOn:intent:)` | `Switch` |
 | `Image` | `source` `{ asset }` from `widgets/assets` or `{ key }` from `Widgets.preloadImages`; `contentMode` fit or fill; `tint` | `Image(uiImage:)` | `Image` |
 | `Rectangle`, `Circle`, `Capsule` | `fill`, `fillGradient`, `stroke`, `lineWidth`; `radius` rounds a rectangle | Shapes | `Box` with a background |
 | `Divider` | `color` | `Divider` | `Box` |

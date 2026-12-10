@@ -16,9 +16,37 @@ public struct SwiftUITreeView: View {
   }
 }
 
+/// Builds the views that perform a tree's `button` and `toggle` actions. Hosts install it with
+/// `.environment(\.nitroControlActions, ...)`, since only they know what an action means: a widget
+/// wraps the label in `Button(intent:)`. Without it, controls draw only their labels.
+public struct SwiftUIControlActions {
+  public let button: (_ action: String, _ label: AnyView) -> AnyView
+  public let toggle: (_ action: String, _ isOn: Bool, _ label: AnyView) -> AnyView
+
+  public init(
+    button: @escaping (_ action: String, _ label: AnyView) -> AnyView,
+    toggle: @escaping (_ action: String, _ isOn: Bool, _ label: AnyView) -> AnyView
+  ) {
+    self.button = button
+    self.toggle = toggle
+  }
+}
+
+private struct SwiftUIControlActionsKey: EnvironmentKey {
+  static let defaultValue: SwiftUIControlActions? = nil
+}
+
+extension EnvironmentValues {
+  public var nitroControlActions: SwiftUIControlActions? {
+    get { self[SwiftUIControlActionsKey.self] }
+    set { self[SwiftUIControlActionsKey.self] = newValue }
+  }
+}
+
 struct SwiftUINodeView: View {
   let nodes: [SwiftUINode]
   let index: Int
+  @Environment(\.nitroControlActions) private var actions
 
   var body: some View {
     if nodes.indices.contains(index) {
@@ -98,9 +126,22 @@ struct SwiftUINodeView: View {
         ZStack { children(control.children) }
           .nitroModifiers(control.modifiers)
       }
-    case .button, .toggle:
-      ZStack { children(control.children) }
-        .nitroModifiers(control.modifiers)
+    case .button:
+      if let actions, let action = control.action {
+        actions.button(action, AnyView(children(control.children)))
+          .nitroModifiers(control.modifiers)
+      } else {
+        ZStack { children(control.children) }
+          .nitroModifiers(control.modifiers)
+      }
+    case .toggle:
+      if let actions, let action = control.action {
+        actions.toggle(action, control.isOn ?? false, AnyView(children(control.children)))
+          .nitroModifiers(control.modifiers)
+      } else {
+        ZStack { children(control.children) }
+          .nitroModifiers(control.modifiers)
+      }
     }
   }
 }

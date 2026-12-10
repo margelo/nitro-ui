@@ -2,6 +2,7 @@ import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
 import type { WidgetColor } from './components'
 import type {} from 'nitro-ui-runtime/headless'
 import type { JSXElement } from './jsx-runtime'
+import { decodeAction } from './actions'
 import { absoluteURL } from './urls'
 import type { WidgetContext, WidgetFamily, WidgetTimeline } from './specs/WidgetProvider.nitro'
 
@@ -73,7 +74,15 @@ export interface WidgetDefinition<T, P extends ReadonlyArray<WidgetParameter> = 
   placeholder: T
   timeline(context: WidgetRenderContext<P>): Timeline<T> | Promise<Timeline<T>>
   render(data: T, context: WidgetRenderContext<P>): JSXElement
+  /**
+   * What the widget's `Button`s and `Toggle`s do, by the name they pass as `action`. They run in the
+   * widget extension, usually to update data with `Widgets.setData`, and then the widget reloads.
+   */
+  actions?: Readonly<Record<string, WidgetActionHandler>>
 }
+
+/** Runs a widget action. It has 10 seconds. */
+export type WidgetActionHandler = (event: { payload: unknown; value: boolean | undefined }) => void | Promise<void>
 
 /** A widget with its data type erased, so a bundle can hold widgets with different data. */
 export interface Widget {
@@ -84,6 +93,8 @@ export interface Widget {
   background: WidgetColor | undefined
   placeholder(context: WidgetContext): SwiftUITree
   timeline(context: WidgetContext): Promise<WidgetTimeline>
+  /** Runs an action, as the JSON its control encoded. */
+  perform(action: string, value: boolean | undefined): Promise<void>
 }
 
 // TODO: Render Glance trees here once Android widgets exist.
@@ -153,6 +164,13 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
     description: definition.description,
     families: definition.families,
     background: definition.background,
+    async perform(json, value) {
+      const action = decodeAction(json)
+      const handler = definition.actions?.[action.name]
+      // The app may handle the action alone, through Widgets.addActionListener.
+      if (handler === undefined) return
+      await handler({ payload: action.payload, value: value })
+    },
     placeholder(widgetContext) {
       return render(definition.render(definition.placeholder, configure(definition.parameters, widgetContext)))
     },

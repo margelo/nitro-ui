@@ -1,7 +1,8 @@
-export { Box, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text } from './components'
+export { Box, Button, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text, Toggle } from './components'
 export type {
   BoxAlignment,
   BoxProps,
+  ButtonProps,
   ChartPoint,
   ChartProps,
   DividerProps,
@@ -26,6 +27,7 @@ export type {
   TextChild,
   TextProps,
   TextStyleProps,
+  ToggleProps,
   TextVariant,
   VerticalPosition,
   WidgetChild,
@@ -33,10 +35,15 @@ export type {
   WidgetElement,
 } from './components'
 export { defineWidget } from './defineWidget'
-export type { LocalizedString, Timeline, TimelineEntry, Widget, WidgetConfiguration, WidgetDefinition, WidgetParameter, WidgetRenderContext } from './defineWidget'
+export type { WidgetActionEvent } from './actions'
+export type { LocalizedString, Timeline, TimelineEntry, Widget, WidgetActionHandler, WidgetConfiguration, WidgetDefinition, WidgetParameter, WidgetRenderContext } from './defineWidget'
 export type { PlacedWidget, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
 import { Platform } from 'nitro-ui-core'
+import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { Widgets as NativeWidgets, type PlacedWidget } from './specs/WidgetProvider.nitro'
+
+const actionListeners = new Set<(event: WidgetActionEvent) => void>()
+let listeningForActions = false
 
 /**
  * Shares data between the app and its widgets, and asks WidgetKit for new timelines.
@@ -105,6 +112,30 @@ export const Widgets = {
     if (Platform.OS !== 'ios') return
     const json = JSON.stringify(options.map((option) => ({ value: option.value, title: option.title })))
     NativeWidgets.setParameterOptions(kind, parameter, json)
+  },
+  /**
+   * Calls `listener` with each action a widget `Button` or `Toggle` ran, after the widget's own handler.
+   * Actions that ran while the app wasn't running arrive when it next listens or becomes active.
+   * Returns a function that removes the listener.
+   */
+  addActionListener(listener: (event: WidgetActionEvent) => void): () => void {
+    if (Platform.OS !== 'ios') return () => {}
+    actionListeners.add(listener)
+    if (listeningForActions === false) {
+      listeningForActions = true
+      NativeWidgets.setOnAction((json) => {
+        const event = decodeActionEvent(json)
+        if (event === undefined) return
+        for (const each of actionListeners) each(event)
+      })
+    }
+    return () => {
+      actionListeners.delete(listener)
+      if (actionListeners.size === 0 && listeningForActions) {
+        listeningForActions = false
+        NativeWidgets.setOnAction(undefined)
+      }
+    }
   },
   /** The widgets the user placed, with their families. */
   async getPlacedWidgets(): Promise<PlacedWidget[]> {

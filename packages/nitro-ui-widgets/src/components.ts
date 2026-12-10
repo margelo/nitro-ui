@@ -7,11 +7,13 @@ import {
   Chart as SwiftUIChart,
   HStack,
   Image as SymbolImage,
+  Button as SwiftUIButton,
   Link as SwiftUILink,
   ProgressView,
   Shape,
   Spacer as SwiftUISpacer,
   Text as SwiftUIText,
+  Toggle as SwiftUIToggle,
   VStack,
   ZStack,
   type SwiftUIAlignment,
@@ -30,6 +32,7 @@ import {
   type TextChild,
 } from 'nitro-ui-swiftui'
 import { Widgets as NativeWidgets } from './specs/WidgetProvider.nitro'
+import { encodeAction } from './actions'
 import { absoluteURL } from './urls'
 
 /** A view described for the current platform's widget system. */
@@ -153,6 +156,19 @@ export interface LinkProps extends LayoutProps {
    */
   url: string
   children?: WidgetChild
+}
+
+export interface ButtonProps extends LayoutProps {
+  /** The name of one of the widget's `actions`, which runs when the button is tapped. Then the widget reloads. */
+  action: string
+  /** Passed to the action, and to the app's `Widgets.addActionListener`, as JSON. Keep it small, such as an id. */
+  payload?: unknown
+  children?: WidgetChild
+}
+
+export interface ToggleProps extends ButtonProps {
+  /** Whether the toggle is on. The widget flips it right away, then runs the action with the new value. */
+  isOn: boolean
 }
 
 /** An image file: one in `widgets/assets`, which the extension bundles, or one the app stored with `Widgets.preloadImages`. */
@@ -407,6 +423,19 @@ export function Icon(props: IconProps): WidgetElement {
 
 export function Link(props: LinkProps): WidgetElement {
   return onIOS(() => SwiftUILink({ ...layout(props), destination: absoluteURL(props.url, 'A Link'), children: props.children }))
+}
+
+/**
+ * Runs one of the widget's `actions` when tapped, without opening the app, on iOS 17 and later.
+ * Earlier versions draw only the children. The children are the button's label.
+ */
+export function Button(props: ButtonProps): WidgetElement {
+  return onIOS(() => SwiftUIButton({ ...layout(props), action: encodeAction(props.action, props.payload), children: props.children }))
+}
+
+/** A switch with the children as its label. Runs the action with the new value, on iOS 17 and later. */
+export function Toggle(props: ToggleProps): WidgetElement {
+  return onIOS(() => SwiftUIToggle({ ...layout(props), action: encodeAction(props.action, props.payload), isOn: props.isOn, children: props.children }))
 }
 
 let imagesDirectory: string | undefined
