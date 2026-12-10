@@ -13,13 +13,14 @@ namespace margelo::nitro {
 
   ::NitroWidgets::WidgetTimelineEntry JSIConverter<::NitroWidgets::WidgetTimelineEntry>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroWidgets::WidgetTimelineEntry::init_cxx(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "date"))), JSIConverter<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "view"))));
+    return ::NitroWidgets::WidgetTimelineEntry::init_cxx(JSIConverter<double>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "date"))), JSIConverter<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "view"))), JSIConverter<swift::Optional<swift::String>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url"))));
   }
 
   jsi::Value JSIConverter<::NitroWidgets::WidgetTimelineEntry>::toJSI(jsi::Runtime& runtime, const ::NitroWidgets::WidgetTimelineEntry& value) {
     jsi::Object object(runtime);
     object.setProperty(runtime, PropNameIDCache::get(runtime, "date"), JSIConverter<double>::toJSI(runtime, value.getDate_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "view"), JSIConverter<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx>::toJSI(runtime, value.getView_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "url"), JSIConverter<swift::Optional<swift::String>>::toJSI(runtime, value.getUrl_cxx()));
     return object;
   }
 
@@ -27,7 +28,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<double>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "date"))) && JSIConverter<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "view")));
+    return JSIConverter<double>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "date"))) && JSIConverter<::NitroUISwiftUI::HybridSwiftUITreeSpec_cxx>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "view"))) && JSIConverter<swift::Optional<swift::String>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "url")));
   }
 
 } // namespace margelo::nitro

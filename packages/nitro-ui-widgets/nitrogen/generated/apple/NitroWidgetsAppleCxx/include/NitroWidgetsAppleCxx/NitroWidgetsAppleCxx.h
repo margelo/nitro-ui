@@ -15,6 +15,9 @@ namespace NitroWidgets { class HybridWidgetProviderSpec_cxx; }
 namespace swift { class String; }
 // Forward declaration of `HybridSwiftUITreeSpec_cxx` to properly resolve imports.
 namespace NitroUISwiftUI { class HybridSwiftUITreeSpec_cxx; }
+#ifndef SWIFT_SWIFT_H
+namespace swift { template <class T> class Optional; }
+#endif
 // Forward declaration of `WidgetTimelineEntry` to properly resolve imports.
 namespace NitroWidgets { class WidgetTimelineEntry; }
 #ifndef SWIFT_SWIFT_H
@@ -22,9 +25,6 @@ namespace swift { template <class T> class Array; }
 #endif
 // Forward declaration of `WidgetReloadPolicy` to properly resolve imports.
 namespace NitroWidgets { class WidgetReloadPolicy; }
-#ifndef SWIFT_SWIFT_H
-namespace swift { template <class T> class Optional; }
-#endif
 // Forward declaration of `WidgetTimeline` to properly resolve imports.
 namespace NitroWidgets { class WidgetTimeline; }
 #include <NitroModules/Promise.hpp>

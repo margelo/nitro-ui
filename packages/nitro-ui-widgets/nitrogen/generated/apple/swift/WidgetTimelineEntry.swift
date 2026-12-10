@@ -13,15 +13,17 @@ internal import CxxStdlib
 public struct WidgetTimelineEntry {
   public let date: Double
   public let view: (any HybridSwiftUITreeSpec)
+  public let url: String?
 
-  public init(date: Double, view: (any HybridSwiftUITreeSpec)) {
+  public init(date: Double, view: (any HybridSwiftUITreeSpec), url: String?) {
     self.date = date
     self.view = view
+    self.url = url
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ date: Double, _ view: HybridSwiftUITreeSpec_cxx) -> Self {
-    return Self(date: date, view: view.getHybridSwiftUITreeSpec())
+  public static func init_cxx(_ date: Double, _ view: HybridSwiftUITreeSpec_cxx, _ url: String?) -> Self {
+    return Self(date: date, view: view.getHybridSwiftUITreeSpec(), url: url)
   }
 
   @_spi(NitroCxx)
@@ -32,5 +34,10 @@ public struct WidgetTimelineEntry {
   @_spi(NitroCxx)
   public borrowing func getView_cxx() -> HybridSwiftUITreeSpec_cxx {
     return self.view.getCxxWrapper()
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getUrl_cxx() -> String? {
+    return self.url
   }
 }

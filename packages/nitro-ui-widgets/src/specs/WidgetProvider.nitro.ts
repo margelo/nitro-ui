@@ -24,6 +24,8 @@ export interface WidgetTimelineEntry {
   /** Milliseconds since the Unix epoch. */
   date: number
   view: SwiftUITree
+  /** An absolute URL the app opens when the widget is tapped while this entry shows. */
+  url?: string
 }
 
 export type WidgetReloadPolicy = 'atEnd' | 'never' | 'after'
