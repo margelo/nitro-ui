@@ -14,21 +14,23 @@ public struct SwiftUIControlNode: Equatable, Hashable, Sendable {
   public let url: String?
   public let action: String?
   public let isOn: Bool?
+  public let toggleStyle: SwiftUIToggleStyle?
   public let children: [Double]
   public let modifiers: SwiftUIModifiers
 
-  public init(control: SwiftUIControlKind, url: String?, action: String?, isOn: Bool?, children: [Double], modifiers: SwiftUIModifiers) {
+  public init(control: SwiftUIControlKind, url: String?, action: String?, isOn: Bool?, toggleStyle: SwiftUIToggleStyle?, children: [Double], modifiers: SwiftUIModifiers) {
     self.control = control
     self.url = url
     self.action = action
     self.isOn = isOn
+    self.toggleStyle = toggleStyle
     self.children = children
     self.modifiers = modifiers
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ control: SwiftUIControlKind, _ url: String?, _ action: String?, _ isOn: Bool?, _ children: [Double], _ modifiers: SwiftUIModifiers) -> Self {
-    return Self(control: control, url: url, action: action, isOn: isOn, children: children, modifiers: modifiers)
+  public static func init_cxx(_ control: SwiftUIControlKind, _ url: String?, _ action: String?, _ isOn: Bool?, _ toggleStyle: SwiftUIToggleStyle?, _ children: [Double], _ modifiers: SwiftUIModifiers) -> Self {
+    return Self(control: control, url: url, action: action, isOn: isOn, toggleStyle: toggleStyle, children: children, modifiers: modifiers)
   }
 
   @_spi(NitroCxx)
@@ -49,6 +51,11 @@ public struct SwiftUIControlNode: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getIsOn_cxx() -> Bool? {
     return self.isOn
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getToggleStyle_cxx() -> SwiftUIToggleStyle? {
+    return self.toggleStyle
   }
 
   @_spi(NitroCxx)

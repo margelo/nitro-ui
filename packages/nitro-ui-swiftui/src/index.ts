@@ -50,4 +50,5 @@ export type {
   SwiftUIModifiers,
   SwiftUINode,
   SwiftUITextStyle,
+  SwiftUIToggleStyle,
 } from './specs/SwiftUITree.nitro'

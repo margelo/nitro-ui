@@ -21,10 +21,10 @@
 #include <NitroWidgets/private/JAndroidPlacedWidget.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroWidgets/private/JCallback_void_std__string.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroWidgets/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroWidgets/private/JHybridAndroidWidgetsSpec.hpp>
 
 namespace margelo::nitro::widgets {
@@ -90,6 +90,9 @@ namespace margelo::nitro::widgets {
     static jni::local_ref<JTypedPromise<void>> preloadImage(const jni::local_ref<jni::JString>& key, const jni::local_ref<jni::JString>& url, jdouble maxBytes);
     static void removeImage(const jni::local_ref<jni::JString>& key);
     static jni::local_ref<jni::JArrayClass<JAndroidPlacedWidget>> getPlacedWidgets();
+    static jboolean isPinSupported();
+    static jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> requestPin(const jni::local_ref<jni::JString>& kind);
+    static jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> updatePreview(const jni::local_ref<jni::JString>& kind);
 
   protected:
     const std::shared_ptr<const HybridClass>& getHybridClass() override {

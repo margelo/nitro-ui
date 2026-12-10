@@ -2,10 +2,12 @@ package com.margelo.nitro.widgets
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.os.Bundle
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.invoke
 import com.margelo.nitro.renderer.AndroidHost
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -114,6 +116,33 @@ class HybridAndroidWidgets : HybridAndroidWidgetsSpec() {
           AndroidPlacedWidget(kind, width, height)
         }
       }.toTypedArray()
+    }
+
+    override fun isPinSupported(): Boolean {
+      if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return false
+      return AppWidgetManager.getInstance(context).isRequestPinAppWidgetSupported
+    }
+
+    override fun requestPin(kind: String): Promise<Boolean> = Promise.parallel {
+      if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) {
+        false
+      } else {
+        val manager = AppWidgetManager.getInstance(context)
+        val component = NitroGlanceWidgets.receivers(context).firstOrNull { it.first == kind }?.second
+        if (component == null || !manager.isRequestPinAppWidgetSupported) {
+          false
+        } else {
+          val preview = runBlocking { NitroGlanceWidgets.composePreview(context, kind) }
+          val extras = preview?.let {
+            Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, it) }
+          }
+          manager.requestPinAppWidget(component, extras, null)
+        }
+      }
+    }
+
+    override fun updatePreview(kind: String): Promise<Boolean> = Promise.parallel {
+      runBlocking { NitroGlanceWidgets.updatePreview(context, kind) }
     }
 
     private fun imagesDirectory(context: Context) = File(context.filesDir, "NitroWidgetImages")

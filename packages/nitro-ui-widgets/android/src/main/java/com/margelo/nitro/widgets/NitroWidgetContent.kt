@@ -4,10 +4,15 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.Uri
+import android.os.Build
+import android.os.SystemClock
 import android.text.format.DateFormat
 import android.text.format.DateUtils
+import android.util.TypedValue
+import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -18,11 +23,14 @@ import androidx.glance.ImageProvider
 import androidx.glance.LocalContext
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
+import androidx.glance.appwidget.AndroidRemoteViews
+import androidx.glance.appwidget.CheckBox
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.Switch
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.lazy.LazyColumn
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -56,11 +64,36 @@ private class Tree(val kind: String, val nodes: JSONArray)
 
 /** Draws an entry inside the widget's background, or the background alone while there is none. */
 @Composable
-internal fun NitroWidgetContent(kind: String, entry: NitroTimelineEntry?, background: String?) {
+internal fun NitroWidgetContent(
+  kind: String,
+  entry: NitroTimelineEntry?,
+  background: String?,
+  backgroundGradient: JSONObject? = null,
+  contentMarginsDisabled: Boolean = false,
+) {
   val context = LocalContext.current
-  var modifier = GlanceModifier.fillMaxSize().background(background?.let { color(it) } ?: GlanceTheme.colors.widgetBackground)
+  var modifier = GlanceModifier.fillMaxSize()
+  if (backgroundGradient == null) {
+    modifier = modifier.background(background?.let { color(it) } ?: GlanceTheme.colors.widgetBackground)
+  }
   entry?.url?.let { modifier = modifier.clickable(actionStartActivity(viewIntent(context, it))) }
-  Box(modifier = modifier.padding(16.dp), contentAlignment = Alignment.Center) {
+  val contentPadding = if (contentMarginsDisabled) 0.dp else 16.dp
+  if (backgroundGradient != null) {
+    val gradientColors = resolveGradientColors(context, backgroundGradient)
+    Box(modifier = modifier, contentAlignment = Alignment.Center) {
+      Image(
+        provider = ImageProvider(NitroDrawing.gradient(context, backgroundGradient, gradientColors)),
+        contentDescription = null,
+        modifier = GlanceModifier.fillMaxSize(),
+        contentScale = ContentScale.FillBounds,
+      )
+      Box(modifier = GlanceModifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
+        if (entry != null) Node(Tree(kind, entry.nodes), entry.root, null, Axis.Layered, null)
+      }
+    }
+    return
+  }
+  Box(modifier = modifier.padding(contentPadding), contentAlignment = Alignment.Center) {
     if (entry != null) Node(Tree(kind, entry.nodes), entry.root, null, Axis.Layered, null)
   }
 }
@@ -75,7 +108,7 @@ private fun Node(tree: Tree, index: Int, foreground: ColorProvider?, parent: Axi
   when {
     node.has("axis") -> StackNode(tree, node, modifiers, color, parent, weigh)
     node.has("text") -> TextNode(node.getString("text"), node, modifiers, color, parent, weigh)
-    node.has("date") -> TextNode(formatDate(LocalContext.current, node), node, modifiers, color, parent, weigh)
+    node.has("date") -> DateNode(node, modifiers, color, parent, weigh)
     node.has("systemName") -> SymbolNode(node, modifiers, color, parent, weigh)
     node.has("minLength") -> SpacerNode(node, parent, weigh)
     node.has("control") -> ControlNode(tree, node, modifiers, color, parent, weigh)
@@ -111,8 +144,10 @@ private fun StackNode(tree: Tree, node: JSONObject, modifiers: JSONObject, foreg
   val modifier = layout(modifiers, parent, weigh)
   // A gradient is drawn as a stretched bitmap behind the content.
   if (gradient != null) {
+    val context = LocalContext.current
+    val gradientColors = resolveGradientColors(context, gradient)
     Box(modifier = modifier) {
-      Image(ImageProvider(NitroDrawing.gradient(LocalContext.current, gradient)), null, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
+      Image(ImageProvider(NitroDrawing.gradient(context, gradient, gradientColors)), null, GlanceModifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
       Box(modifier = GlanceModifier.fillMaxSize().padding((modifiers.optDoubleOrNull("padding") ?: 0.0).dp), contentAlignment = boxAlignment(frameAlignment)) {
         StackContent(tree, node, children, foreground, spacing, alignment, frameAlignment, GlanceModifier)
       }
@@ -125,9 +160,23 @@ private fun StackNode(tree: Tree, node: JSONObject, modifiers: JSONObject, foreg
 @Composable
 private fun StackContent(tree: Tree, node: JSONObject, children: JSONArray, foreground: ColorProvider?, spacing: Double, alignment: String, frameAlignment: String, modifier: GlanceModifier) {
   when (node.getString("axis")) {
-    "vertical" -> Column(modifier = modifier, verticalAlignment = verticalAlignment(frameAlignment), horizontalAlignment = horizontalAlignment(alignment)) {
-      val weigh: (GlanceModifier) -> GlanceModifier = { it.defaultWeight() }
-      Children(tree, children, foreground, Axis.Vertical, spacing, weigh)
+    "vertical" -> if (node.optBoolean("scrollable")) {
+      LazyColumn(modifier = modifier, horizontalAlignment = horizontalAlignment(alignment)) {
+        for (position in 0 until children.length()) {
+          val childIndex = children.getInt(position)
+          item {
+            Column(modifier = GlanceModifier.fillMaxWidth()) {
+              if (position > 0 && spacing > 0) Spacer(GlanceModifier.height(spacing.dp))
+              Node(tree, childIndex, foreground, Axis.Vertical, null)
+            }
+          }
+        }
+      }
+    } else {
+      Column(modifier = modifier, verticalAlignment = verticalAlignment(frameAlignment), horizontalAlignment = horizontalAlignment(alignment)) {
+        val weigh: (GlanceModifier) -> GlanceModifier = { it.defaultWeight() }
+        Children(tree, children, foreground, Axis.Vertical, spacing, weigh)
+      }
     }
     "horizontal" -> Row(modifier = modifier, horizontalAlignment = horizontalAlignment(frameAlignment), verticalAlignment = verticalAlignment(alignment)) {
       val weigh: (GlanceModifier) -> GlanceModifier = { it.defaultWeight() }
@@ -137,6 +186,36 @@ private fun StackContent(tree: Tree, node: JSONObject, children: JSONArray, fore
       Children(tree, children, foreground, Axis.Layered, 0.0, null)
     }
   }
+}
+
+@Composable
+private fun DateNode(node: JSONObject, modifiers: JSONObject, color: ColorProvider?, parent: Axis, weigh: ((GlanceModifier) -> GlanceModifier)?) {
+  val context = LocalContext.current
+  if (node.optString("dateStyle") == "timer") {
+    val layoutId = context.resources.getIdentifier("nitro_widget_chronometer", "layout", context.packageName)
+    val viewId = context.resources.getIdentifier("nitro_chronometer", "id", context.packageName)
+    if (layoutId != 0 && viewId != 0) {
+      val target = node.getDouble("date").toLong()
+      val now = System.currentTimeMillis()
+      val base = SystemClock.elapsedRealtime() + (target - now)
+      val font = node.optJSONObject("font") ?: JSONObject()
+      val textColor = (color ?: GlanceTheme.colors.onSurface).getColor(context).toArgb()
+      val views = RemoteViews(context.packageName, layoutId).apply {
+        setChronometer(viewId, base, null, true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+          setChronometerCountDown(viewId, target > now)
+        }
+        setTextViewTextSize(viewId, TypedValue.COMPLEX_UNIT_SP, fontSize(font).toFloat())
+        setTextColor(viewId, textColor)
+      }
+      AndroidRemoteViews(
+        remoteViews = views,
+        modifier = layout(modifiers, parent, weigh).padding((modifiers.optDoubleOrNull("padding") ?: 0.0).dp),
+      )
+      return
+    }
+  }
+  TextNode(formatDate(context, node), node, modifiers, color, parent, weigh)
 }
 
 @Composable
@@ -207,13 +286,24 @@ private fun ControlNode(tree: Tree, node: JSONObject, modifiers: JSONObject, for
     }
     else -> {
       val isOn = node.optBoolean("isOn")
+      val toggleAction = action?.let { actionRunCallback<NitroActionCallback>(actionParameters(tree.kind, it, !isOn)) }
+      val style = node.optStringOrNull("toggleStyle")
       Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = GlanceModifier.defaultWeight()) { Children(tree, children, foreground, Axis.Vertical, 8.0, null) }
-        Switch(
-          checked = isOn,
-          onCheckedChange = action?.let { actionRunCallback<NitroActionCallback>(actionParameters(tree.kind, it, !isOn)) },
-          text = "",
-        )
+        if (style == "checkbox") {
+          CheckBox(
+            checked = isOn,
+            onCheckedChange = toggleAction,
+            text = "",
+          )
+          Column(modifier = GlanceModifier.defaultWeight()) { Children(tree, children, foreground, Axis.Vertical, 8.0, null) }
+        } else {
+          Column(modifier = GlanceModifier.defaultWeight()) { Children(tree, children, foreground, Axis.Vertical, 8.0, null) }
+          Switch(
+            checked = isOn,
+            onCheckedChange = toggleAction,
+            text = "",
+          )
+        }
       }
     }
   }
@@ -413,17 +503,43 @@ private fun viewIntent(context: Context, url: String): Intent {
 private fun firstColor(gradient: JSONObject): ColorProvider? =
   gradient.optJSONArray("colors")?.optString(0)?.takeIf { it.isNotEmpty() }?.let { color(it) }
 
-/** A widget color: `#RRGGBB`, `#RRGGBBAA`, or a semantic name, which follows the system theme. */
+@Composable
+private fun resolveGradientColors(context: Context, gradient: JSONObject): IntArray {
+  val names = gradient.optJSONArray("colors") ?: JSONArray()
+  return IntArray(names.length()) { index ->
+    color(names.getString(index)).getColor(context).toArgb()
+  }
+}
+
+/** A widget color: `#RRGGBB`, `#RRGGBBAA`, or a semantic / Material You dynamic color token. */
 @Composable
 private fun color(name: String): ColorProvider {
   NitroColors.parse(name)?.let { return ColorProvider(Color(it)) }
   val colors = GlanceTheme.colors
   return when (name) {
     "primary" -> colors.onSurface
+    "onPrimary" -> colors.onPrimary
     "secondary" -> colors.onSurfaceVariant
-    "tertiary" -> colors.outline
+    "onSecondary" -> colors.onSecondary
+    "tertiary" -> colors.tertiary
     "accent" -> colors.primary
     "background" -> colors.widgetBackground
+    "onBackground" -> colors.onBackground
+    "surface" -> colors.surface
+    "onSurface" -> colors.onSurface
+    "surfaceVariant" -> colors.surfaceVariant
+    "onSurfaceVariant" -> colors.onSurfaceVariant
+    "primaryContainer" -> colors.primaryContainer
+    "onPrimaryContainer" -> colors.onPrimaryContainer
+    "secondaryContainer" -> colors.secondaryContainer
+    "onSecondaryContainer" -> colors.onSecondaryContainer
+    "tertiaryContainer" -> colors.tertiaryContainer
+    "onTertiaryContainer" -> colors.onTertiaryContainer
+    "outline" -> colors.outline
+    "inverseSurface" -> colors.inverseSurface
+    "inverseOnSurface" -> colors.inverseOnSurface
+    "error" -> colors.error
+    "onError" -> colors.onError
     else -> ColorProvider(Color(NitroColors.named(name)))
   }
 }

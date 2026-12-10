@@ -15,10 +15,10 @@
 #include <NitroWidgets/private/JAndroidPlacedWidget.hpp>
 #include <NitroModules/JNIConverter+Array.hpp>
 #include <NitroModules/JSIConverter+JArrayClass.hpp>
-#include <NitroWidgets/private/JCallback_void_std__string.hpp>
-#include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroModules/JNIConverter+Primitives.hpp>
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
+#include <NitroWidgets/private/JCallback_void_std__string.hpp>
+#include <NitroModules/JNIConverter+Callback.hpp>
 
 namespace margelo::nitro::widgets {
 
@@ -84,6 +84,24 @@ namespace margelo::nitro::widgets {
     return __result;
   }
 
+  jboolean JHybridAndroidWidgetsSpec::isPinSupported() {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jboolean()>("isPinSupported_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridAndroidWidgetsSpec::requestPin(const jni::local_ref<jni::JString>& kind) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>(jni::alias_ref<jni::JString> /* kind */)>("requestPin_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind);
+    return __result;
+  }
+
+  jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>> JHybridAndroidWidgetsSpec::updatePreview(const jni::local_ref<jni::JString>& kind) {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<jni::local_ref<jni::JBoolean>>>(jni::alias_ref<jni::JString> /* kind */)>("updatePreview_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), kind);
+    return __result;
+  }
+
   const std::shared_ptr<const HybridClass>& JHybridAndroidWidgetsSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("setTimelines", &JHybridAndroidWidgetsSpec::setTimelines);
@@ -97,6 +115,9 @@ namespace margelo::nitro::widgets {
       clazz.registerStaticHybridMethod("preloadImage", &JHybridAndroidWidgetsSpec::preloadImage);
       clazz.registerStaticHybridMethod("removeImage", &JHybridAndroidWidgetsSpec::removeImage);
       clazz.registerStaticHybridMethod("getPlacedWidgets", &JHybridAndroidWidgetsSpec::getPlacedWidgets);
+      clazz.registerStaticHybridMethod("isPinSupported", &JHybridAndroidWidgetsSpec::isPinSupported);
+      clazz.registerStaticHybridMethod("requestPin", &JHybridAndroidWidgetsSpec::requestPin);
+      clazz.registerStaticHybridMethod("updatePreview", &JHybridAndroidWidgetsSpec::updatePreview);
     });
     return hybridClass;
   }

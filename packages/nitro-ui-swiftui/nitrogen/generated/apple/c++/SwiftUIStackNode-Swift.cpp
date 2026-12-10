@@ -13,7 +13,7 @@ namespace margelo::nitro {
 
   ::NitroUISwiftUI::SwiftUIStackNode JSIConverter<::NitroUISwiftUI::SwiftUIStackNode>::fromJSI(jsi::Runtime& runtime, const jsi::Value& value) {
     auto object = value.asObject(runtime);
-    return ::NitroUISwiftUI::SwiftUIStackNode::init_cxx(JSIConverter<::NitroUISwiftUI::SwiftUIStackAxis>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "axis"))), JSIConverter<::NitroUISwiftUI::SwiftUIAlignment>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "alignment"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "spacing"))), JSIConverter<swift::Array<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))), JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers"))));
+    return ::NitroUISwiftUI::SwiftUIStackNode::init_cxx(JSIConverter<::NitroUISwiftUI::SwiftUIStackAxis>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "axis"))), JSIConverter<::NitroUISwiftUI::SwiftUIAlignment>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "alignment"))), JSIConverter<swift::Optional<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "spacing"))), JSIConverter<swift::Optional<bool>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "scrollable"))), JSIConverter<swift::Array<double>>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))), JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::fromJSI(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers"))));
   }
 
   jsi::Value JSIConverter<::NitroUISwiftUI::SwiftUIStackNode>::toJSI(jsi::Runtime& runtime, const ::NitroUISwiftUI::SwiftUIStackNode& value) {
@@ -21,6 +21,7 @@ namespace margelo::nitro {
     object.setProperty(runtime, PropNameIDCache::get(runtime, "axis"), JSIConverter<::NitroUISwiftUI::SwiftUIStackAxis>::toJSI(runtime, value.getAxis_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "alignment"), JSIConverter<::NitroUISwiftUI::SwiftUIAlignment>::toJSI(runtime, value.getAlignment_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "spacing"), JSIConverter<swift::Optional<double>>::toJSI(runtime, value.getSpacing_cxx()));
+    object.setProperty(runtime, PropNameIDCache::get(runtime, "scrollable"), JSIConverter<swift::Optional<bool>>::toJSI(runtime, value.getScrollable_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "children"), JSIConverter<swift::Array<double>>::toJSI(runtime, value.getChildren_cxx()));
     object.setProperty(runtime, PropNameIDCache::get(runtime, "modifiers"), JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::toJSI(runtime, value.getModifiers_cxx()));
     return object;
@@ -30,7 +31,7 @@ namespace margelo::nitro {
     if (!value.isObject()) return false;
     auto object = value.getObject(runtime);
     if (!isPlainObject(runtime, object)) return false;
-    return JSIConverter<::NitroUISwiftUI::SwiftUIStackAxis>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "axis"))) && JSIConverter<::NitroUISwiftUI::SwiftUIAlignment>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "alignment"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "spacing"))) && JSIConverter<swift::Array<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))) && JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers")));
+    return JSIConverter<::NitroUISwiftUI::SwiftUIStackAxis>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "axis"))) && JSIConverter<::NitroUISwiftUI::SwiftUIAlignment>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "alignment"))) && JSIConverter<swift::Optional<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "spacing"))) && JSIConverter<swift::Optional<bool>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "scrollable"))) && JSIConverter<swift::Array<double>>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "children"))) && JSIConverter<::NitroUISwiftUI::SwiftUIModifiers>::canConvert(runtime, object.getProperty(runtime, PropNameIDCache::get(runtime, "modifiers")));
   }
 
 } // namespace margelo::nitro

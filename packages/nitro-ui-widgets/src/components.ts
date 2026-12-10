@@ -170,7 +170,12 @@ export interface ButtonProps extends LayoutProps {
 export interface ToggleProps extends ButtonProps {
   /** Whether the toggle is on. The widget flips it right away, then runs the action with the new value. */
   isOn: boolean
+  /** Control style on Android Glance: `switch` (default) or `checkbox`. */
+  style?: 'switch' | 'checkbox'
 }
+
+/** A vertically scrollable list of items on Android Glance (`LazyColumn`). Draws as a `Column` on iOS. */
+export type ListProps = ColumnProps
 
 /** An image file: one in `widgets/assets`, which the extension bundles, or one the app stored with `Widgets.preloadImages`. */
 export type ImageSource = { asset: string } | { key: string }
@@ -369,6 +374,17 @@ export function Column(props: ColumnProps): WidgetElement {
   }))
 }
 
+/** A scrollable vertical list on Android Glance (`LazyColumn`). On iOS widgets, renders as a `Column`. */
+export function List(props: ListProps): WidgetElement {
+  return onWidgetPlatform(() => VStack({
+    ...layout(props, alignment(props.justify ?? 'top', props.alignment ?? 'start')),
+    alignment: horizontal[props.alignment ?? 'start'],
+    spacing: props.spacing,
+    scrollable: true,
+    children: props.children,
+  }))
+}
+
 export function Row(props: RowProps): WidgetElement {
   return onWidgetPlatform(() => HStack({
     ...layout(props, alignment(props.alignment ?? 'center', props.justify ?? 'center')),
@@ -453,9 +469,15 @@ export function Button(props: ButtonProps): WidgetElement {
   return onWidgetPlatform(() => SwiftUIButton({ ...layout(props), action: encodeAction(props.action, props.payload), children: props.children }))
 }
 
-/** A switch with the children as its label. Runs the action with the new value, on iOS 17 and later. */
+/** A switch or checkbox with the children as its label. Runs the action with the new value. */
 export function Toggle(props: ToggleProps): WidgetElement {
-  return onWidgetPlatform(() => SwiftUIToggle({ ...layout(props), action: encodeAction(props.action, props.payload), isOn: props.isOn, children: props.children }))
+  return onWidgetPlatform(() => SwiftUIToggle({
+    ...layout(props),
+    action: encodeAction(props.action, props.payload),
+    isOn: props.isOn,
+    toggleStyle: props.style,
+    children: props.children,
+  }))
 }
 
 let imagesDirectory: string | undefined

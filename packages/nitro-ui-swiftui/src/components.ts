@@ -20,16 +20,35 @@ import type {
   SwiftUIShadow,
   SwiftUIShapeKind,
   SwiftUIStackNode,
+  SwiftUIToggleStyle,
 } from './specs/SwiftUITree.nitro'
 
-/** A hex color (`#RRGGBB` or `#RRGGBBAA`) or a SwiftUI semantic color. */
+/** A hex color (`#RRGGBB` or `#RRGGBBAA`) or a SwiftUI / Material You semantic color. */
 export type SwiftUIColor =
   | `#${string}`
   | 'primary'
+  | 'onPrimary'
   | 'secondary'
+  | 'onSecondary'
   | 'tertiary'
   | 'accent'
   | 'background'
+  | 'onBackground'
+  | 'surface'
+  | 'onSurface'
+  | 'surfaceVariant'
+  | 'onSurfaceVariant'
+  | 'primaryContainer'
+  | 'onPrimaryContainer'
+  | 'secondaryContainer'
+  | 'onSecondaryContainer'
+  | 'tertiaryContainer'
+  | 'onTertiaryContainer'
+  | 'outline'
+  | 'inverseSurface'
+  | 'inverseOnSurface'
+  | 'error'
+  | 'onError'
   | 'red'
   | 'orange'
   | 'yellow'
@@ -81,6 +100,7 @@ export interface ModifierProps {
 export interface VStackProps extends ModifierProps {
   alignment?: 'leading' | 'center' | 'trailing'
   spacing?: number
+  scrollable?: boolean
   children?: SwiftUIChild
 }
 
@@ -128,6 +148,7 @@ export interface ToggleProps extends ModifierProps {
   /** Passed to the host's toggle view, with the new value. */
   action: string
   isOn: boolean
+  toggleStyle?: SwiftUIToggleStyle
   children?: SwiftUIChild
 }
 
@@ -216,8 +237,20 @@ function text(child: TextChild): string {
   return child.map(text).join('')
 }
 
-function stack(axis: SwiftUIStackNode['axis'], alignment: SwiftUIAlignment, spacing: number | undefined, props: ModifierProps & { children?: SwiftUIChild }): SwiftUIElement {
-  const node: SwiftUIStackNode = { axis: axis, alignment: alignment, spacing: spacing, children: [], modifiers: modifiers(props) }
+function stack(
+  axis: SwiftUIStackNode['axis'],
+  alignment: SwiftUIAlignment,
+  spacing: number | undefined,
+  props: ModifierProps & { scrollable?: boolean; children?: SwiftUIChild }
+): SwiftUIElement {
+  const node: SwiftUIStackNode = {
+    axis: axis,
+    alignment: alignment,
+    spacing: spacing,
+    scrollable: props.scrollable,
+    children: [],
+    modifiers: modifiers(props),
+  }
   return { node: node, children: flattenChildren(props.children) }
 }
 
@@ -261,7 +294,10 @@ export function Button(props: ButtonProps): SwiftUIElement {
 
 /** `Toggle(isOn:intent:)` in widgets: flips `isOn` right away, then performs `action` with the new value. */
 export function Toggle(props: ToggleProps): SwiftUIElement {
-  return { node: { control: 'toggle', action: props.action, isOn: props.isOn, children: [], modifiers: modifiers(props) }, children: flattenChildren(props.children) }
+  return {
+    node: { control: 'toggle', action: props.action, isOn: props.isOn, toggleStyle: props.toggleStyle, children: [], modifiers: modifiers(props) },
+    children: flattenChildren(props.children),
+  }
 }
 
 export function Spacer(props: SpacerProps): SwiftUIElement {

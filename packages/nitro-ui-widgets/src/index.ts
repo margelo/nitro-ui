@@ -1,4 +1,4 @@
-export { Box, Button, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text, Toggle } from './components'
+export { Box, Button, Capsule, Chart, Circle, Column, DateText, Divider, Gauge, Icon, Image, Link, List, ProgressBar, ProgressRing, Rectangle, Row, Spacer, Text, Toggle } from './components'
 export type {
   BoxAlignment,
   BoxProps,
@@ -9,6 +9,7 @@ export type {
   GaugeProps,
   ImageProps,
   ImageSource,
+  ListProps,
   ProgressProps,
   RectangleProps,
   RenderingMode,
@@ -303,6 +304,24 @@ export const Widgets = {
     }
     if (Platform.OS !== 'ios') return []
     return await NativeWidgets.getPlacedWidgets()
+  },
+  /** Whether the current Android launcher supports pinning widgets directly from inside the app. */
+  get canPinWidgets(): boolean {
+    if (Platform.OS !== 'android') return false
+    return AndroidWidgets.isPinSupported()
+  },
+  /** Prompts the Android launcher to pin the widget of `kind` to the Home Screen. Returns `false` on iOS or unsupported launchers. */
+  async requestPin(kind: string): Promise<boolean> {
+    if (Platform.OS !== 'android') return false
+    return await AndroidWidgets.requestPin(kind)
+  },
+  /**
+   * Pushes a live Glance-composed preview into Android 15+'s widget picker (`AppWidgetManager.setWidgetPreview`).
+   * Returns `true` when updated, or `false` on iOS and Android 14 or earlier.
+   */
+  async updatePreview(kind: string): Promise<boolean> {
+    if (Platform.OS !== 'android') return false
+    return await AndroidWidgets.updatePreview(kind)
   },
   /** Invalidates iOS 17+ Smart Stack widget recommendations so WidgetKit queries fresh suggestions. */
   invalidateRecommendations(): void {

@@ -13,20 +13,22 @@ public struct SwiftUIStackNode: Equatable, Hashable, Sendable {
   public let axis: SwiftUIStackAxis
   public let alignment: SwiftUIAlignment
   public let spacing: Double?
+  public let scrollable: Bool?
   public let children: [Double]
   public let modifiers: SwiftUIModifiers
 
-  public init(axis: SwiftUIStackAxis, alignment: SwiftUIAlignment, spacing: Double?, children: [Double], modifiers: SwiftUIModifiers) {
+  public init(axis: SwiftUIStackAxis, alignment: SwiftUIAlignment, spacing: Double?, scrollable: Bool?, children: [Double], modifiers: SwiftUIModifiers) {
     self.axis = axis
     self.alignment = alignment
     self.spacing = spacing
+    self.scrollable = scrollable
     self.children = children
     self.modifiers = modifiers
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ axis: SwiftUIStackAxis, _ alignment: SwiftUIAlignment, _ spacing: Double?, _ children: [Double], _ modifiers: SwiftUIModifiers) -> Self {
-    return Self(axis: axis, alignment: alignment, spacing: spacing, children: children, modifiers: modifiers)
+  public static func init_cxx(_ axis: SwiftUIStackAxis, _ alignment: SwiftUIAlignment, _ spacing: Double?, _ scrollable: Bool?, _ children: [Double], _ modifiers: SwiftUIModifiers) -> Self {
+    return Self(axis: axis, alignment: alignment, spacing: spacing, scrollable: scrollable, children: children, modifiers: modifiers)
   }
 
   @_spi(NitroCxx)
@@ -42,6 +44,11 @@ public struct SwiftUIStackNode: Equatable, Hashable, Sendable {
   @_spi(NitroCxx)
   public borrowing func getSpacing_cxx() -> Double? {
     return self.spacing
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getScrollable_cxx() -> Bool? {
+    return self.scrollable
   }
 
   @_spi(NitroCxx)

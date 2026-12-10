@@ -84,6 +84,12 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     fun removeImage(key: String): Unit
 
     fun getPlacedWidgets(): Array<AndroidPlacedWidget>
+
+    fun isPinSupported(): Boolean
+
+    fun requestPin(kind: String): Promise<Boolean>
+
+    fun updatePreview(kind: String): Promise<Boolean>
   }
 
   protected companion object Bridge {
@@ -168,6 +174,27 @@ abstract class HybridAndroidWidgetsSpec: HybridObject() {
     @Keep
     private fun getPlacedWidgets_cxx(): Array<AndroidPlacedWidget> {
       return HybridAndroidWidgets.getPlacedWidgets()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun isPinSupported_cxx(): Boolean {
+      return HybridAndroidWidgets.isPinSupported()
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun requestPin_cxx(kind: String): Promise<Boolean> {
+      return HybridAndroidWidgets.requestPin(kind)
+    }
+
+    @JvmStatic
+    @DoNotStrip
+    @Keep
+    private fun updatePreview_cxx(kind: String): Promise<Boolean> {
+      return HybridAndroidWidgets.updatePreview(kind)
     }
   }
 }
