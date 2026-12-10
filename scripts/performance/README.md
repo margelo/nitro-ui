@@ -12,7 +12,7 @@ The comparison runs automatically when a same-repository PR opens, reopens, or r
 
 Both workflows lease the phone with `architecture: arm64`, because the comparison builds `arm64-v8a` only and ADC also runs x86_64 phones. The lease waits for an ARM64 phone, also while functional tests hold the only one. ADC ends a lease that is still queued after 15 minutes, so that is the longest a comparison waits before it fails.
 
-Each automatic run measures 64 pairs for the renderer suite. For a manual run select `renderer_suite`. It measures cold startup and a color-scheme change, then exercises the standard MMKV workload, a renderer mount, retained updates, repeated native view frame writes, warm image rebinds, native IME text editing, a touch-driven scroll and photo mounting with and without hardware bitmaps. The interaction driver reads Android frame-deadline counts from PerformanceAnalytics for the tagged gesture. Its ratio of janky frames to total frames measures missed deadlines. The host records dropped reports and checks counter coverage. A green comparison requires complete coverage and no confirmed regressions. For the existing renderer and workload metrics, an unresolved interval above the applicable limit also triggers **needs review**. [Benchmark definitions and contribution guide](../../CONTRIBUTING.md#contributing-performance-coverage)
+Each automatic run measures 64 pairs for the renderer suite. For a manual run select `renderer_suite`. It measures cold startup and a color-scheme change, then exercises the standard MMKV workload, a renderer mount, retained updates, repeated native view frame writes, warm image rebinds, native IME text editing, a touch-driven scroll and photo mounting with and without hardware bitmaps. The interaction driver reads Android frame-deadline counts from PerformanceAnalytics for the tagged gesture. Its ratio of janky frames to total frames measures missed deadlines. The host records dropped reports and checks counter coverage. A green comparison requires complete coverage and no confirmed regressions. For instruction counts, frame-paced durations, scroll jank, MMKV cycles and photo mount time, an interval that still reaches above the limit also triggers **needs review**. The other durations and cycle counts are too noisy on ADC to rule out a regression at 64 pairs. [Calibration](#which-metrics-must-rule-out-a-regression) · [Benchmark definitions and contribution guide](../../CONTRIBUTING.md#contributing-performance-coverage)
 
 The equivalent list update scenario replaces 1,024 rows with equivalent data once per frame for 24 frames. After measurement it verifies that the visible native label was retained and that a real text and height change still reaches the cell. Cycles and instructions participate in the regression check. Frame-paced elapsed time is reported separately.
 
@@ -161,6 +161,38 @@ A positive control on a fresh lease of the same host added a 35 ms wait for each
 | Scroll elapsed time | +10.55% | [+9.96%, +12.13%] |
 
 The candidate missed 355 of 1,176 scroll frame deadlines. The baseline missed 0 of 1,176. No frame reports were dropped. The check classified both scroll metrics as regressions and exited with status 2. These durations describe one host and the injected delay.
+
+### Which metrics must rule out a regression
+
+On December 9 and 10, 2026, sixteen comparisons of fourteen unrelated pull requests measured the suite with 22 to 24 primary metrics at 64 pairs on ARM64 ADC devices. None came out green. One confirmed a regression in update instructions. The other fifteen ended **needs review**, with one to nine metrics whose upper bound was above +5%, and no metric was among them every time. Three of those pull requests changed only iOS sources or a functional test, so both arms ran the same Android code. Their comparisons had three, five and six metrics above the limit.
+
+The table gives the median half-width of the simultaneous interval over these runs, in percentage points, and how often its upper bound was above the limit.
+
+| Primary metric | Median half-width | Upper bound above +5% |
+|---|---:|---:|
+| `imageCacheRebindElapsedMs` | 7.1 | 12 of 16 |
+| `updateElapsedMs` | 6.3 | 12 of 16 |
+| `androidViewLayoutCycles` | 6.2 | 8 of 16 |
+| `mountElapsedMs` | 5.9 | 10 of 16 |
+| `selfSizingInputCycles` | 5.1 | 4 of 10 |
+| `textInputCycles` | 4.8 | 7 of 16 |
+| `listEquivalentUpdateCycles` | 4.0 | 6 of 16 |
+| `updateCycles` | 3.1 | 5 of 16 |
+| `imagesProcessCpuMs` | 3.0 | 1 of 16 |
+| `imageCacheRebindCycles` | 2.9 | 3 of 16 |
+| `mountCycles` | 2.6 | 2 of 16 |
+| `imagesElapsedMs` | 2.0 | 0 of 16 |
+| `mmkvCycles` | 2.0 | 0 of 16 |
+| `androidViewLayoutInstructions` | 1.5 | 1 of 16 |
+| The other seven instruction counts | 0.3 or less | 1 of 16, the confirmed regression |
+| `textInputElapsedMs`, `scrollElapsedMs` | 0.05 or less | 0 of 16 |
+| `scrollJankPct` | 0.0 | 0 of 16 |
+
+An interval that reaches several points to either side of an unchanged metric puts its upper bound above +5% by chance. The check therefore requires an upper bound within the margin only where the median half-width was at most 2.5 points, half the margin: the instruction counts, the frame-paced text input and scroll durations, scroll jank, MMKV cycles and photo mount time. Unpaced durations, renderer cycle counts and photo process CPU time fail the check when their whole interval is above +5%, like the startup and theme timings. Under this rule the same sixteen runs give fourteen green results, the confirmed regression, and one **needs review** for `androidViewLayoutInstructions`, which had moved by +3.0% with an interval of [+2.2%, +5.2%].
+
+The three comparisons of December 4 were green with 13 primary metrics. From 24 outcomes on, the shared error budget moves each bound out by one block, from the 8th and 25th of the 32 ordered blocks to the 7th and 26th. Halving an interval takes about four times the pairs. Bringing `imageCacheRebindElapsedMs` to 2.5 points would take about 500 pairs, more than three hours of measurement per comparison.
+
+List a new duration or cycle count in `REGRESSION_ONLY` in the report. Remove it from there once comparisons on ADC show a median half-width of 2.5 points or less.
 
 ## Physical Android Release calibration
 
