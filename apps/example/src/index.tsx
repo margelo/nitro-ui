@@ -4,7 +4,14 @@ import {
   ViewController,
   Window,
 } from "nitro-ui-renderer";
+import { configureURLScheme, Widgets } from "nitro-ui-widgets";
+import { exampleWidgets } from "../widgets/registry";
 import { App } from "./App";
+import { ensureWidgetDeepLinkListener } from "./WidgetsScreen";
+
+configureURLScheme('nitrouiexample');
+ensureWidgetDeepLinkListener();
+Widgets.register(exampleWidgets, { scheme: 'nitrouiexample' });
 
 Application.registerRoot((scene) => {
   const viewController = new ViewController();
