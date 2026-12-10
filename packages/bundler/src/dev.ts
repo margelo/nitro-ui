@@ -13,7 +13,7 @@ import { devServerPort } from './config'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
@@ -39,7 +39,8 @@ if (entry === undefined || iosProject === undefined || iosScheme === undefined |
 }
 const compiler = reactCompilerSetting === 'true' ? [reactCompiler()] : []
 const plugins: AppPlugins = { root: root, entries: parsePluginEntries(pluginsSetting) }
-const project = dirname(dirname(resolve(entry)))
+// The app's root, not the entry's grandparent: app.json can put a custom entry anywhere below it.
+const project = resolve(root)
 const sourceMaps = new SourceMaps(project)
 const assets: DevServerAssets = { images: new Map() }
 // Each platform gets its own bundle, so `Platform.select` keeps only that platform's value.
@@ -278,7 +279,7 @@ function reload() {
   for (const bundle of bundles.values()) broadcast(bundle, fullReload)
 }
 
-startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
+startTerminal(project, { project: iosProject, scheme: iosScheme }, {
   reload,
   toggleDevMenu() {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
