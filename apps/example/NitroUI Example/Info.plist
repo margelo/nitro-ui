@@ -34,5 +34,18 @@
 	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>launch_screen</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
+	<key>NitroUIAppGroup</key>
+	<string>$(NITRO_APP_GROUP)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(NITRO_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
