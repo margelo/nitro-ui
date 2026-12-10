@@ -148,6 +148,15 @@ public final class HybridNavigationScreenSpec_cxx: HybridViewSpec_cxx {
     __implementation.headerShown = headerShown
   }
 
+  public final func getFullScreenSwipe() -> Bool {
+    let value = __implementation.fullScreenSwipe
+    return value
+  }
+
+  public final func setFullScreenSwipe(fullScreenSwipe: Bool) -> Void {
+    __implementation.fullScreenSwipe = fullScreenSwipe
+  }
+
   public final func getPresentation() -> ScreenPresentation {
     let value = __implementation.presentation
     return value

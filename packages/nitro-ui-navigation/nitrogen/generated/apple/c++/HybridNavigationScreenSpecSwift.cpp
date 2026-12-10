@@ -30,6 +30,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setHeaderShown(headerShown);
   }
 
+  bool HybridNavigationScreenSpecSwift::getFullScreenSwipe() {
+    return _swiftPart.getFullScreenSwipe();
+  }
+
+  void HybridNavigationScreenSpecSwift::setFullScreenSwipe(bool fullScreenSwipe) {
+    return _swiftPart.setFullScreenSwipe(fullScreenSwipe);
+  }
+
   ::NitroUINavigation::ScreenPresentation HybridNavigationScreenSpecSwift::getPresentation() {
     return _swiftPart.getPresentation();
   }
@@ -166,6 +174,7 @@ namespace margelo::nitro::navigation {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &HybridNavigationScreenSpecSwift::getViewController);
       clazz.registerHybridProperty("headerShown", &HybridNavigationScreenSpecSwift::getHeaderShown, &HybridNavigationScreenSpecSwift::setHeaderShown);
+      clazz.registerHybridProperty("fullScreenSwipe", &HybridNavigationScreenSpecSwift::getFullScreenSwipe, &HybridNavigationScreenSpecSwift::setFullScreenSwipe);
       clazz.registerHybridProperty("presentation", &HybridNavigationScreenSpecSwift::getPresentation, &HybridNavigationScreenSpecSwift::setPresentation);
       clazz.registerHybridProperty("onAndroidBackPress", &HybridNavigationScreenSpecSwift::getOnAndroidBackPress, &HybridNavigationScreenSpecSwift::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &HybridNavigationScreenSpecSwift::getAndroidBackTransition, &HybridNavigationScreenSpecSwift::setAndroidBackTransition);

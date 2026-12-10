@@ -45,6 +45,7 @@ namespace margelo::nitro::navigation {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("viewController", &JHybridNavigationScreenSpec::getViewController);
       clazz.registerHybridProperty("headerShown", &JHybridNavigationScreenSpec::getHeaderShown, &JHybridNavigationScreenSpec::setHeaderShown);
+      clazz.registerHybridProperty("fullScreenSwipe", &JHybridNavigationScreenSpec::getFullScreenSwipe, &JHybridNavigationScreenSpec::setFullScreenSwipe);
       clazz.registerHybridProperty("presentation", &JHybridNavigationScreenSpec::getPresentation, &JHybridNavigationScreenSpec::setPresentation);
       clazz.registerHybridProperty("onAndroidBackPress", &JHybridNavigationScreenSpec::getOnAndroidBackPress, &JHybridNavigationScreenSpec::setOnAndroidBackPress);
       clazz.registerHybridProperty("androidBackTransition", &JHybridNavigationScreenSpec::getAndroidBackTransition, &JHybridNavigationScreenSpec::setAndroidBackTransition);
@@ -112,6 +113,15 @@ namespace margelo::nitro::navigation {
   void JHybridNavigationScreenSpec::setHeaderShown(jboolean headerShown) {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* headerShown */)>("setHeaderShown");
     __method(_javaPart, CxxPart::getClass(), headerShown);
+  }
+  jboolean JHybridNavigationScreenSpec::getFullScreenSwipe() {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jboolean()>("getFullScreenSwipe");
+    auto __result = __method(_javaPart, CxxPart::getClass());
+    return __result;
+  }
+  void JHybridNavigationScreenSpec::setFullScreenSwipe(jboolean fullScreenSwipe) {
+    static const auto __method = CxxPart::getClass()->getNonvirtualMethod<void(jboolean /* fullScreenSwipe */)>("setFullScreenSwipe");
+    __method(_javaPart, CxxPart::getClass(), fullScreenSwipe);
   }
   jni::local_ref<JScreenPresentation> JHybridNavigationScreenSpec::getPresentation() {
     static const auto __method = CxxPart::getClass()->getNonvirtualMethod<jni::local_ref<JScreenPresentation>()>("getPresentation");

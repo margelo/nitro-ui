@@ -60,6 +60,7 @@ function StackNavigator(props: NavigatorProps) {
         key={route.key}
         title={title}
         headerShown={headerShown}
+        fullScreenSwipe={descriptor.options.fullScreenSwipe}
         headerTintColor={descriptor.options.headerTintColor}
         presentation={presentation}
         onAndroidBackPress={descriptor.options.onAndroidBackPress}

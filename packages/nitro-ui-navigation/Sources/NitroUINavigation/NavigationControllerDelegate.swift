@@ -53,6 +53,14 @@ final class NavigationControllerDelegate: NSObject, UINavigationControllerDelega
 
   func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                          shouldBeRequiredToFailBy otherGestureRecognizer: UIGestureRecognizer) -> Bool {
+    if #available(iOS 26.0, *), let controller = navigationController, stackAnimator != nil,
+       gestureRecognizer === controller.interactiveContentPopGestureRecognizer,
+       let scroll = otherGestureRecognizer.view as? UIScrollView, otherGestureRecognizer === scroll.panGestureRecognizer,
+       scroll.isDescendant(of: controller.view), !scroll.alwaysBounceHorizontal,
+       scroll.contentSize.width <= scroll.bounds.inset(by: scroll.adjustedContentInset).width {
+      // Give a horizontal back swipe priority over a vertical scroll view's pan.
+      return true
+    }
     return systemDelegate(for: gestureRecognizer)?.gestureRecognizer?(gestureRecognizer, shouldBeRequiredToFailBy: otherGestureRecognizer) ?? false
   }
 

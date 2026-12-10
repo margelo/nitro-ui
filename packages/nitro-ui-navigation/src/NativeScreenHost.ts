@@ -7,6 +7,7 @@ interface NativeScreenHostProps extends SharedViewProps {
   screen: NavigationScreen
   title: string
   headerShown: boolean
+  fullScreenSwipe: boolean
   headerTintColor: ColorValue | undefined
   presentation: ScreenPresentation
   stackTransition: StackTransition | undefined
@@ -29,6 +30,7 @@ declare module 'nitro-ui-renderer' {
 export const NativeScreenHost = registerView('NavigationScreen', (props) => props.screen, {
   ...viewPropsSetters,
   headerShown: (screen, shown) => { screen.headerShown = shown },
+  fullScreenSwipe: (screen, enabled) => { screen.fullScreenSwipe = enabled },
   presentation: (screen, presentation) => { screen.presentation = presentation },
   stackTransition: (screen, transition) => {
     screen.useSystemStackTransition = transition === StackTransitions.system

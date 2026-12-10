@@ -26,6 +26,8 @@ export declare class NavigationScreen extends View {
   readonly viewController: ViewController
   /** Whether the stack shows its navigation bar for this screen. */
   headerShown: boolean
+  /** Enables the UIKit content pop gesture on iOS 26 and later. */
+  fullScreenSwipe: boolean
   /** How the stack shows this screen. */
   presentation: ScreenPresentation
   /** Called instead of the default stack action when Android delivers system Back to this screen. */

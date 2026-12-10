@@ -30,6 +30,13 @@ final class HybridNavigationScreen: HybridNavigationScreenSpec {
   var useSystemStackTransition = false
   var stackTransitionInterpolator: (any Callback<StackTransitionInput, StackTransitionFrame?>)?
 
+  var fullScreenSwipe = false {
+    didSet {
+      guard fullScreenSwipe != oldValue else { return }
+      (parentReference as? HybridNavigationStack)?.fullScreenSwipeChanged(on: self)
+    }
+  }
+
   var headerShown = true {
     didSet {
       let controller = viewController.viewController

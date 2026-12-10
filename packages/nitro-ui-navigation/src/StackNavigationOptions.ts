@@ -9,6 +9,8 @@ import type { ScreenPresentation } from './specs/NavigationScreen.nitro'
 export interface StackNavigationOptions {
   /** Whether to show this screen’s native navigation bar. Defaults to true. */
   headerShown?: boolean
+  /** Enables an interactive back swipe from the screen content on iOS 26+. Defaults to false. */
+  fullScreenSwipe?: boolean
   /** Handles Android system Back while this screen is focused, including the first screen in a stack. */
   onAndroidBackPress?: () => void
   /** Overrides the predictive back transition for a screen on Android 14+. */

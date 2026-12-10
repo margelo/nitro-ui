@@ -88,6 +88,8 @@ namespace margelo::nitro::navigation {
     jni::local_ref<margelo::nitro::renderer::JHybridViewControllerSpecJavaPart> getViewController();
     jboolean getHeaderShown();
     void setHeaderShown(jboolean headerShown);
+    jboolean getFullScreenSwipe();
+    void setFullScreenSwipe(jboolean fullScreenSwipe);
     jni::local_ref<JScreenPresentation> getPresentation();
     void setPresentation(const jni::local_ref<JScreenPresentation>& presentation);
     jni::local_ref<JOptional<JCallback<margelo::nitro::navigation::JCallback_void::JavaPart>>> getOnAndroidBackPress();
