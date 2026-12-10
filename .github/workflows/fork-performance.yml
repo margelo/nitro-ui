@@ -131,7 +131,7 @@ jobs:
           bun install --frozen-lockfile --ignore-scripts
           python3 -I scripts/performance/prepare.py "$PWD" baseline
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-      - uses: margelo/adc@6468a2fb7d582f29d10644b9c767592210571f6b # margelo/adc#5, not released yet
+      - uses: margelo/adc@422653c134ae6a5d49452a4fcfd1889e1ba3d90d # v0.5.1 plus margelo/adc#4 and margelo/adc#5, which adds the architecture input
         with:
           api-key: ${{ secrets.ADC_API_KEY }}
           name: /check PR ${{ github.event.issue.number }} ${{ github.run_id }}

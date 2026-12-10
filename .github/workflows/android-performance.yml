@@ -108,7 +108,7 @@ jobs:
             cp "$apk" "$arm.apk"
           done
 
-      - uses: margelo/adc@6468a2fb7d582f29d10644b9c767592210571f6b # margelo/adc#5, not released yet
+      - uses: margelo/adc@422653c134ae6a5d49452a4fcfd1889e1ba3d90d # v0.5.1 plus margelo/adc#4 and margelo/adc#5, which adds the architecture input
         with:
           api-key: ${{ secrets.ADC_API_KEY }}
           name: Nitro UI performance ${{ github.run_id }}-${{ github.run_attempt }}
