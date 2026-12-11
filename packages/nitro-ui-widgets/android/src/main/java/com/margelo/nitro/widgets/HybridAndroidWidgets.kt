@@ -2,17 +2,25 @@ package com.margelo.nitro.widgets
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
+import android.text.TextUtils
+import android.text.format.DateFormat
+import android.view.View
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.Promise
 import com.margelo.nitro.core.invoke
 import com.margelo.nitro.renderer.AndroidHost
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
+import java.util.TimeZone
 
 class HybridAndroidWidgets : HybridAndroidWidgetsSpec() {
   companion object : HybridAndroidWidgetsSpec.Companion {
@@ -69,6 +77,26 @@ class HybridAndroidWidgets : HybridAndroidWidgetsSpec() {
     override fun getImagesDirectory(): String = imagesDirectory(context).absolutePath
 
     override fun getURLScheme(): String? = NitroWidgetStore.urlScheme(context)
+
+    override fun getEnvironmentJson(): String = currentEnvironmentJson(context)
+
+    internal fun currentEnvironmentJson(context: Context): String {
+      val config = context.resources.configuration
+      val isDark = (config.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+      val locale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && !config.locales.isEmpty) {
+        config.locales[0]
+      } else {
+        Locale.getDefault()
+      }
+      val isRtl = TextUtils.getLayoutDirectionFromLocale(locale) == View.LAYOUT_DIRECTION_RTL
+      return JSONObject()
+        .put("locale", locale.toLanguageTag())
+        .put("layoutDirection", if (isRtl) "rtl" else "ltr")
+        .put("timeZone", TimeZone.getDefault().id)
+        .put("uses24HourClock", DateFormat.is24HourFormat(context))
+        .put("colorScheme", if (isDark) "dark" else "light")
+        .toString()
+    }
 
     override fun preloadImage(key: String, url: String, maxBytes: Double): Promise<Unit> = Promise.parallel {
       if (!maxBytes.isFinite() || maxBytes <= 0.0) {

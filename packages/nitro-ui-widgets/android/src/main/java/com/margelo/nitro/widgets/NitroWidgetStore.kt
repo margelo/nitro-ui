@@ -352,15 +352,32 @@ internal class NitroFamilyTimeline(
   }
 }
 
-/** One entry: a SwiftUI node table, the same description iOS draws, which Glance translates. */
-internal class NitroTimelineEntry(val date: Long, val url: String?, val nodes: JSONArray, val root: Int) {
+/** One entry: a SwiftUI node table (with optional dark-mode override) which Glance translates. */
+internal class NitroTimelineEntry(
+  val date: Long,
+  val url: String?,
+  val nodes: JSONArray,
+  val root: Int,
+  val darkNodes: JSONArray? = null,
+  val darkRoot: Int? = null,
+) {
+  fun nodesFor(isDark: Boolean): JSONArray = if (isDark && darkNodes != null) darkNodes else nodes
+
+  fun rootFor(isDark: Boolean): Int = if (isDark && darkNodes != null && darkRoot != null) darkRoot else root
+
   companion object {
-    fun parse(json: JSONObject) = NitroTimelineEntry(
-      date = json.getDouble("date").toLong(),
-      url = json.optStringOrNull("url"),
-      nodes = json.getJSONArray("nodes"),
-      root = json.getInt("root"),
-    )
+    fun parse(json: JSONObject): NitroTimelineEntry {
+      val darkNodes = json.optJSONArray("darkNodes")
+      val darkRoot = if (json.has("darkRoot") && !json.isNull("darkRoot")) json.optInt("darkRoot", -1) else null
+      return NitroTimelineEntry(
+        date = json.getDouble("date").toLong(),
+        url = json.optStringOrNull("url"),
+        nodes = json.getJSONArray("nodes"),
+        root = json.getInt("root"),
+        darkNodes = darkNodes,
+        darkRoot = darkRoot?.takeIf { it >= 0 },
+      )
+    }
   }
 }
 
