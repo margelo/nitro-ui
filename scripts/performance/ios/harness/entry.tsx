@@ -11,6 +11,7 @@ import { prepareSelfSizingInput } from './interactions'
 import type { InteractionAction } from './interactionTypes'
 import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
+import { prepareCssListUpdate, prepareCssMount, prepareCssThemeSwitch } from './styling'
 import { prepareTextUpdate } from './text'
 
 async function send(report: unknown) {
@@ -32,6 +33,10 @@ async function run() {
     // The same text updates with each iOS renderer, so one launch shows what core-text saves.
     ['text-update-label', () => prepareTextUpdate('label')],
     ['text-update-core-text', () => prepareTextUpdate('core-text')],
+    ['css-mount-raw', () => prepareCssMount('raw')],
+    ['css-mount-compiled', () => prepareCssMount('compiled')],
+    ['css-theme-switch', prepareCssThemeSwitch],
+    ['css-list-update', prepareCssListUpdate],
   ] as const
   for (const [name, prepare] of workloads) {
     it(name, async () => {
