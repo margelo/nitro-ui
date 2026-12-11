@@ -290,20 +290,35 @@ internal class FetchRequest(
         bytes = null
       }
     }
-    // A waiting reader means everything received was already handed out.
     endStream(Result.success(null))
     handler.post { unregister() }
   }
 
   private fun endStream(end: Result<ByteBuffer?>) {
+    var delivery = end
     val reader = synchronized(lock) {
       streamEnd = end
-      chunkReader.also { chunkReader = null }
+      val pending = chunkReader
+      chunkReader = null
+      if (end.isSuccess) {
+        // Cronet can reach EOF without calling onReadCompleted for the read into the accumulator.
+        readingIntoAccumulator = false
+        val storage = bytes
+        if (pending != null && storage != null && !storage.isEmpty) {
+          delivery = runCatching {
+            val finished = storage.finish()
+            finished.slice()
+          }
+          if (delivery.isFailure) streamEnd = delivery
+          bytes = null
+        }
+      }
+      pending
     } ?: return
-    if (end.isSuccess) {
-      reader(end)
+    if (delivery.isSuccess) {
+      reader(delivery)
     } else {
-      handler.post { if (generation == RuntimeResources.generation) reader(end) }
+      handler.post { if (generation == RuntimeResources.generation) reader(delivery) }
     }
   }
 
