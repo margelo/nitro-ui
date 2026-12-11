@@ -1,7 +1,7 @@
 // A screen that is covered or on another tab leaves the window and can return in the next frame.
 // An image view used to drop its bitmap there and ask its loader again on return, so it drew empty
 // until the image had loaded a second time. See margelo/nitro-ui#1390.
-import { useLayoutEffect } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { describe, expect, it, render, waitFor } from 'nitro-ui-harness'
 import { Image, View } from 'nitro-ui-renderer'
 import { ImageFactory, ImageLoader } from 'nitro-ui-renderer/hybrids'
@@ -33,7 +33,7 @@ function createCountingLoader() {
     counter.requests++
     return image
   }, { allowCaching: false })
-  return { counter: counter, loader: loader }
+  return { counter: counter, loader: loader, image: image }
 }
 
 function createScreens() {
@@ -89,5 +89,51 @@ describe('Image on a screen that is hidden and shown again', () => {
     await wait(transitionTime)
 
     expect(screens.photo.requests).toBe(1)
+  }, 10000)
+
+  it('asks a loader it was given while hidden', async () => {
+    const photo = createCountingLoader()
+    const other = createCountingLoader()
+    let navigation: TabNavigationProp<Routes> | undefined
+    let showLoader: (() => void) | undefined
+    function Photo() {
+      const current = useNavigation<TabNavigationProp<Routes>>()
+      const [usesLoader, setUsesLoader] = useState(false)
+      useLayoutEffect(() => {
+        navigation = current
+        showLoader = () => setUsesLoader(true)
+      }, [current])
+      return (
+        <View layout={{ flex: 1 }}>
+          <Image image={usesLoader ? photo.loader : photo.image} layout={{ width: 64, height: 64 }} />
+        </View>
+      )
+    }
+    function Other() {
+      return (
+        <View layout={{ flex: 1 }}>
+          <Image image={other.loader} layout={{ width: 64, height: 64 }} />
+        </View>
+      )
+    }
+    await render(
+      <NavigationContainer>
+        <Tab.Navigator>
+          <Tab.Screen name="Photo" component={Photo} />
+          <Tab.Screen name="Other" component={Other} />
+        </Tab.Navigator>
+      </NavigationContainer>,
+    )
+
+    navigation?.jumpTo('Other')
+    await expectShown(other.counter)
+    await wait(transitionTime)
+    showLoader?.()
+    await wait(transitionTime)
+    // A hidden view does not load.
+    expect(photo.counter.requests).toBe(0)
+    navigation?.jumpTo('Photo')
+
+    await expectShown(photo.counter)
   }, 10000)
 })
