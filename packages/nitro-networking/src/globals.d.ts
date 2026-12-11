@@ -1,17 +1,37 @@
-import type { ReadableStream as Stream } from 'web-streams-polyfill'
-import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
-import type { fetch as runtimeFetch } from './fetch'
+import type {
+  ByteLengthQueuingStrategy as StreamByteLengthQueuingStrategy,
+  CountQueuingStrategy as StreamCountQueuingStrategy,
+  ReadableStream as Stream,
+  TransformStream as StreamTransform,
+  WritableStream as StreamWritable,
+} from 'web-streams-polyfill'
 import type { AbortController as RuntimeAbortController, AbortSignal as RuntimeAbortSignal } from './AbortController'
+import type { fetch as runtimeFetch } from './fetch'
+import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
+import type { TextDecoderStream as RuntimeTextDecoderStream, TextEncoderStream as RuntimeTextEncoderStream } from './TextStreams'
 
 export type { AbortController, AbortSignal, FetchAbortSignal } from './AbortController'
 export type { FetchResponse } from './fetch'
 export type { Headers, HeadersInit } from './Headers'
+export type { TextDecoderStream, TextEncoderStream } from './TextStreams'
 
 export declare function installNetworkingGlobals(): void
 
 declare global {
   type ReadableStream<R = unknown> = Stream<R>
   var ReadableStream: typeof Stream
+  type WritableStream<W = unknown> = StreamWritable<W>
+  var WritableStream: typeof StreamWritable
+  type TransformStream<I = unknown, O = unknown> = StreamTransform<I, O>
+  var TransformStream: typeof StreamTransform
+  type ByteLengthQueuingStrategy = StreamByteLengthQueuingStrategy
+  var ByteLengthQueuingStrategy: typeof StreamByteLengthQueuingStrategy
+  type CountQueuingStrategy = StreamCountQueuingStrategy
+  var CountQueuingStrategy: typeof StreamCountQueuingStrategy
+  type TextDecoderStream = RuntimeTextDecoderStream
+  var TextDecoderStream: typeof RuntimeTextDecoderStream
+  type TextEncoderStream = RuntimeTextEncoderStream
+  var TextEncoderStream: typeof RuntimeTextEncoderStream
 
   type AbortController = RuntimeAbortController
   var AbortController: typeof RuntimeAbortController

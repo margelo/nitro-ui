@@ -24,6 +24,10 @@ globalThis.process = {
   env: "development"
 }
 
+// As in React Native, libraries that check `typeof window` to tell a client from a server see a client.
+globalThis.window = globalThis
+globalThis.self = globalThis
+
 const performance = new Performance()
 globalThis.performance = performance
 

@@ -2,7 +2,16 @@
 
 import type { AnimationFrameScheduler, Performance } from 'nitro-ui-core'
 
-export type { AbortController, AbortSignal, FetchAbortSignal, FetchResponse, Headers, HeadersInit } from 'nitro-networking/installNetworkingGlobals'
+export type {
+  AbortController,
+  AbortSignal,
+  FetchAbortSignal,
+  FetchResponse,
+  Headers,
+  HeadersInit,
+  TextDecoderStream,
+  TextEncoderStream,
+} from 'nitro-networking/installNetworkingGlobals'
 
 declare global {
   /** Set by the bundler for development and release builds. */
@@ -56,6 +65,11 @@ declare global {
     encode(input?: string): Uint8Array<ArrayBuffer>
     encodeInto(source: string, destination: Uint8Array): { read: number; written: number }
   }
+
+  /** The global object, as in React Native, so libraries that check for `window` take their client code path. */
+  var window: typeof globalThis
+  /** The global object, as in web workers and React Native. */
+  var self: typeof globalThis
 
   /** Schedules a callback on the Hermes job queue. */
   var queueMicrotask: (callback: () => void) => void
