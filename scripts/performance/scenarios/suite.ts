@@ -11,6 +11,7 @@ import { prepareListEquivalentUpdate } from './listEquivalentUpdate'
 import { prepareMount, prepareUpdate } from './render'
 import { prepareScrollViewContentUpdate } from './scrollViewContentUpdate'
 import { prepareScrollViewTextMount } from './scrollViewText'
+import { prepareCssListUpdate, prepareCssMount, prepareCssThemeSwitch } from './styling'
 
 export function registerSuite(nonce: string) {
   const measuredScenarios = [
@@ -26,6 +27,10 @@ export function registerSuite(nonce: string) {
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
     })],
+    ['css-mount-raw', () => prepareCssMount('raw')],
+    ['css-mount-compiled', () => prepareCssMount('compiled')],
+    ['css-theme-switch', prepareCssThemeSwitch],
+    ['css-list-update', prepareCssListUpdate],
   ] as const
   for (const [name, prepare] of measuredScenarios) {
     it(name, async () => {
