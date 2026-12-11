@@ -26,6 +26,14 @@ namespace margelo::nitro::navigation {
     return _swiftPart.setSelectedIndex(selectedIndex);
   }
 
+  swift::Optional<::NitroUINavigation::TabBarColors> HybridNavigationTabsSpecSwift::getColors() {
+    return _swiftPart.getColors();
+  }
+
+  void HybridNavigationTabsSpecSwift::setColors(const swift::Optional<::NitroUINavigation::TabBarColors>& colors) {
+    return _swiftPart.setColors(colors);
+  }
+
   // Methods
 
   void HybridNavigationTabsSpecSwift::attachTo(const ::NitroUIRenderer::HybridViewControllerSpec_cxx& parent) {
@@ -67,6 +75,7 @@ namespace margelo::nitro::navigation {
   const std::shared_ptr<const HybridClass>& HybridNavigationTabsSpecSwift::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerHybridProperty("selectedIndex", &HybridNavigationTabsSpecSwift::getSelectedIndex, &HybridNavigationTabsSpecSwift::setSelectedIndex);
+      clazz.registerHybridProperty("colors", &HybridNavigationTabsSpecSwift::getColors, &HybridNavigationTabsSpecSwift::setColors);
       clazz.registerHybridMethod("attachTo", &HybridNavigationTabsSpecSwift::attachTo);
       clazz.registerHybridMethod("removeFromParent", &HybridNavigationTabsSpecSwift::removeFromParent);
       clazz.registerHybridMethod("addOnTabSelectedListener", &HybridNavigationTabsSpecSwift::addOnTabSelectedListener);

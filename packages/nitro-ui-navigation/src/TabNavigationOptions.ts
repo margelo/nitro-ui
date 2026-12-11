@@ -1,3 +1,4 @@
+import type { ColorValue } from 'nitro-ui-renderer'
 import type { SFSymbol } from 'sf-symbols-typescript'
 import type { createBottomTabNavigator } from './createBottomTabNavigator'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
@@ -24,4 +25,16 @@ export interface TabNavigationOptions {
   tabBarBadge?: number | string
   /** Whether the screen renders only when its tab is first opened. Defaults to `true`. */
   lazy?: boolean
+}
+
+/** Appearance shared by every item in a bottom tab navigator. */
+export interface TabBarOptions {
+  /** Selected icon and label color. Defaults to the platform tint. */
+  tabBarActiveTintColor?: ColorValue
+  /** Unselected icon and label color. Defaults to the platform color. */
+  tabBarInactiveTintColor?: ColorValue
+  /** The native tab bar background color. */
+  tabBarBackgroundColor?: ColorValue
+  /** The selected item's indicator color. Android only. */
+  tabBarActiveIndicatorColor?: ColorValue
 }

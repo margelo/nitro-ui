@@ -31,6 +31,7 @@ target_sources(NitroUINavigation PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JScreenPresentation.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSplitBehavior.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JSplitDisplayMode.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabBarColors.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JTabBarImage.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroUINavigationCxxModule.cpp"
 )

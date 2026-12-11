@@ -144,6 +144,15 @@ public final class HybridNavigationTabsSpec_cxx: HybridViewSpec_cxx {
     __implementation.selectedIndex = selectedIndex
   }
 
+  public final func getColors() -> TabBarColors? {
+    let value = __implementation.colors
+    return value
+  }
+
+  public final func setColors(colors: TabBarColors?) -> Void {
+    __implementation.colors = colors
+  }
+
   // Methods
 
   public final func attachTo(parent: HybridViewControllerSpec_cxx) -> bridge.Result_void {

@@ -71,6 +71,8 @@ namespace NitroUINavigation { class ListenerSubscription; }
 namespace NitroUINavigation { class HybridNavigationStackSpec_cxx; }
 // Forward declaration of `HybridNavigationTabsSpec_cxx` to properly resolve imports.
 namespace NitroUINavigation { class HybridNavigationTabsSpec_cxx; }
+// Forward declaration of `TabBarColors` to properly resolve imports.
+namespace NitroUINavigation { class TabBarColors; }
 #include <NitroModules/HybridObject.hpp>
 // Forward declaration of `HybridViewSpecSwift` to properly resolve imports.
 namespace margelo::nitro::renderer { class HybridViewSpecSwift; }
