@@ -102,6 +102,11 @@
 #include <NitroUIRenderer/private/ScrollEvent-Swift.hpp>
 #include <NitroUIRenderer/private/ListItemDescriptor-Swift.hpp>
 #include <NitroUIRenderer/private/HybridMaskedViewSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridNativeBlurTargetViewSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridNativeBlurViewSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/BlurMaterial-Swift.hpp>
+#include <NitroUIRenderer/private/BlurAxis-Swift.hpp>
+#include <NitroUIRenderer/private/BlurRadii-Swift.hpp>
 #include <NitroUIRenderer/private/HybridScreenSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/Size-Swift.hpp>
 #include <NitroUIRenderer/private/HybridScrollViewSpec_cxx-Swift.hpp>

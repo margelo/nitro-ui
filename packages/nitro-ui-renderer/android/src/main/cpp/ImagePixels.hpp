@@ -1,11 +1,9 @@
 #pragma once
+#include "BitmapPixels.hpp"
 #include <fbjni/ByteBuffer.h>
 #include <fbjni/fbjni.h>
 
 namespace margelo::nitro::renderer {
-struct JBitmap : facebook::jni::JavaClass<JBitmap> {
-  static constexpr auto kJavaDescriptor = "Landroid/graphics/Bitmap;";
-};
 
 struct JHardwareBuffer : facebook::jni::JavaClass<JHardwareBuffer> {
   static constexpr auto kJavaDescriptor = "Landroid/hardware/HardwareBuffer;";

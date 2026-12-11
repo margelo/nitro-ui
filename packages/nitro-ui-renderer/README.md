@@ -176,6 +176,55 @@ On Android, outset box shadows default to shared, bilinearly filtered alpha mask
 
 Android shadows require Android 12 (API 31) or later and hardware-accelerated drawing. Check `Application.supportsShadows` before applying them in an app that runs on older Android versions. Setting a nonempty shadow list on an unsupported version throws. On iOS, shadows use Core Animation and the Android override is ignored. Shadows leave layout and hit targets unchanged.
 
+## Backdrop blur
+
+`Blur.Foreground` blurs the backdrop while keeping its children sharp. On iOS,
+`material` selects a UIKit material such as `systemThinMaterial`,
+`systemMaterial`, or `systemThickMaterialDark`. Use `material="none"` to
+disable blur. Set the alpha on `style.background` to tint the result.
+
+Place one `Blur.Background` followed by one or more `Blur.Foreground`
+layers as siblings inside a `Blur.Root`. The root supplies the source
+automatically on Android. A number gives a uniform radius. Use
+`{ axis, startRadius, endRadius }` to vary the radius from top to bottom or
+left to right. Specify radii in dp. They are capped at 150 physical pixels.
+
+```tsx
+import { Blur, Text } from 'nitro-ui-renderer'
+
+export function BlurredLabel() {
+  return (
+    <Blur.Root layout={{ height: 160 }}>
+      <Blur.Background style={{ background: '#3569de' }}>
+        <Text>Content behind the blur</Text>
+      </Blur.Background>
+      <Blur.Foreground
+        layout={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 72 }}
+        material="systemThinMaterial"
+        android={{ radius: { axis: 'vertical', startRadius: 0, endRadius: 24 } }}
+        style={{ background: '#ffffff40' }}
+      >
+        <Text>Sharp label</Text>
+      </Blur.Foreground>
+    </Blur.Root>
+  )
+}
+```
+
+Android uses `RenderEffect` for uniform blur from API 31 and a `RuntimeShader`
+effect for progressive blur from API 33. Earlier versions build the blur from
+hardware layers that the render thread composites in the same frame as the
+content, with a CPU blur on the UI thread as the fallback. On Android the blur
+samples the drawing of `Blur.Background` over the background colour of its
+ancestors. Other views behind `Blur.Root` and separately composited surfaces
+such as `SurfaceView` are outside that drawing. `style.background` provides a
+fallback fill while the target is unavailable. For rounded corners, combine
+`style.cornerRadius` with `layout.overflow: 'hidden'`.
+
+Open **Blur** in the example app to see a list scroll under a fixed tab bar. On
+Android, open **Show photo example** to compare a photograph under uniform and
+progressive blur.
+
 ## View transforms
 
 Scale and translation are flat style props:
