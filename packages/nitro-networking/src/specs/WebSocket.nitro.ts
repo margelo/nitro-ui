@@ -1,5 +1,6 @@
 import { Android, iOS, type HybridObject } from 'nitro-core'
 import type { ListenerSubscription } from '../ListenerSubscription'
+import type { WebSocketCloseEvent } from '../WebSocketCloseEvent'
 
 export * from '#nitro/WebSocket'
 
@@ -58,8 +59,11 @@ export declare class WebSocket extends HybridObject {
    */
   addOnMessageReceivedListener(listener: (data: string | ArrayBuffer) => void): ListenerSubscription
 
-  /** Called once on local close, peer close, or failure. Also notifies listeners added after closing. */
-  addOnClosedListener(listener: () => void): ListenerSubscription
+  /**
+   * Called once on local close, peer close, or failure, with the close code and reason.
+   * Also notifies listeners added after closing.
+   */
+  addOnClosedListener(listener: (event: WebSocketCloseEvent) => void): ListenerSubscription
 
   /**
    * Called on a terminal connection or receive failure, before closed listeners.

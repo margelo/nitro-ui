@@ -25,6 +25,7 @@ target_sources(NitroUINetworking PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JResponseType.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JVariant_ArrayBuffer_String.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/ListenerSubscription.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/WebSocketCloseEvent.cpp"
 )
 
 find_package(fbjni REQUIRED CONFIG)

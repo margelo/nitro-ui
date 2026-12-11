@@ -4,8 +4,10 @@
 #include <NitroModules/Dispatcher.hpp>
 #include <NitroModules/GlobalErrorHandler.hpp>
 #include <NitroUINetworking/HybridWebSocketSpec.hpp>
+#include <NitroUINetworking/WebSocketCloseEvent.hpp>
 #include <deque>
 #include <map>
+#include <optional>
 
 namespace margelo::nitro::networking {
 using WebSocketMessage = std::variant<ArrayBuffer, std::string>;
@@ -22,7 +24,10 @@ public:
   explicit WebSocketState(const std::shared_ptr<Dispatcher> &dispatcher);
   void connect(const std::string &url);
   Promise<void> send(const WebSocketMessage &message);
-  void finish(const std::exception_ptr &error = nullptr, bool notify = true);
+  // Reports a local normal closure without an error or a peer close.
+  void
+  finish(const std::exception_ptr &error = nullptr, bool notify = true,
+         const std::optional<WebSocketCloseEvent> &peerClose = std::nullopt);
   void shutdown(bool notify);
   void receive(WebSocketMessage message);
   void didOpen();
@@ -66,10 +71,11 @@ public:
   bool closed = false;
   bool observedMessages = false;
   std::exception_ptr terminalError;
+  std::optional<WebSocketCloseEvent> closeEvent;
   std::deque<WebSocketMessage> buffered;
   size_t bufferedSize = 0;
   WebSocketListeners<void()> openedListeners;
-  WebSocketListeners<void()> closedListeners;
+  WebSocketListeners<void(const WebSocketCloseEvent &)> closedListeners;
   WebSocketListeners<void(const WebSocketMessage &)> messageListeners;
   WebSocketListeners<void(const std::exception_ptr &)> errorListeners;
 

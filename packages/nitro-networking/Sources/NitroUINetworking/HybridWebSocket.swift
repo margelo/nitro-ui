@@ -9,7 +9,7 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   private let queue = DispatchQueue(label: "com.margelo.nitro.websocket")
   private let openedListeners: WebSocketListeners<Void>
   private let messageListeners: WebSocketListeners<Variant_ArrayBuffer_String>
-  private let closedListeners: WebSocketListeners<Void>
+  private let closedListeners: WebSocketListeners<WebSocketCloseEvent>
   private let errorListeners: WebSocketListeners<Error>
 
   // Accessed only on queue.
@@ -85,7 +85,9 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
       })
   }
 
-  func addOnClosedListener(listener: any Callback<(), Void>) -> ListenerSubscription {
+  func addOnClosedListener(listener: any Callback<(WebSocketCloseEvent), Void>)
+    -> ListenerSubscription
+  {
     return closedListeners.add(listener)
   }
 
@@ -101,10 +103,11 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
   }
 
   func didComplete(error: Error?) {
+    let peerClose = peerCloseEvent()
     queue.async {
       // Once receiving, let the receive loop deliver preceding messages before closing.
       if self.receiveTask == nil {
-        self.finish(error: error)
+        self.finish(error: error, peerClose: peerClose)
       }
     }
   }
@@ -121,7 +124,8 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
         // A peer close can also end receive() with an error. Its close code distinguishes
         // a received close frame from a transport failure.
         let failure = task.closeCode == .invalid || task.closeCode == .abnormalClosure ? error : nil
-        self?.queue.async { [weak self] in self?.finish(error: failure) }
+        let peerClose = self?.peerCloseEvent()
+        self?.queue.async { [weak self] in self?.finish(error: failure, peerClose: peerClose) }
       }
     }
   }
@@ -172,7 +176,16 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     }
   }
 
-  private func finish(error: Error? = nil) {
+  /// The code and reason of the peer's close frame, or nil if none arrived.
+  private func peerCloseEvent() -> WebSocketCloseEvent? {
+    let code = task.closeCode
+    guard code != .invalid else { return nil }
+    let reason = task.closeReason.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+    return WebSocketCloseEvent(code: Double(code.rawValue), reason: reason)
+  }
+
+  /// Without an error or a peer close frame, the socket closed locally with a normal closure.
+  private func finish(error: Error? = nil, peerClose: WebSocketCloseEvent? = nil) {
     guard !isClosed else { return }
     isClosed = true
     receiveTask?.cancel()
@@ -182,7 +195,17 @@ final class HybridWebSocket: HybridWebSocketSpec, @unchecked Sendable {
     task.cancel(with: .normalClosure, reason: nil)
     openedListeners.finish()
     messageListeners.finish()
+    let event: WebSocketCloseEvent
+    if error != nil {
+      let abnormalClosure = URLSessionWebSocketTask.CloseCode.abnormalClosure.rawValue
+      event = WebSocketCloseEvent(code: Double(abnormalClosure), reason: "")
+    } else if let peerClose {
+      event = peerClose
+    } else {
+      let normalClosure = URLSessionWebSocketTask.CloseCode.normalClosure.rawValue
+      event = WebSocketCloseEvent(code: Double(normalClosure), reason: "")
+    }
     errorListeners.finish(replaying: error)
-    closedListeners.finish(replaying: ())
+    closedListeners.finish(replaying: event)
   }
 }
