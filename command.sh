@@ -1,0 +1,1 @@
+mkdir -p "$EVIDENCE_DIR"; cd packages/nitro-ui-css && bun test --isolate test/styling-scenarios.test.tsx > "$EVIDENCE_DIR/styling-scenarios.log" 2>&1; code=$?; grep -E 'RAW|COMPILED|EQUIVALENCE|DIFF| raw=| cmp=|THEME|\(pass\)|\(fail\)|error|Error|expect|Expected|Received| pass| fail' "$EVIDENCE_DIR/styling-scenarios.log" | head -80; echo "exit=$code"; exit $code

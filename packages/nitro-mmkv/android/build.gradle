@@ -1,3 +1,0 @@
-dependencies {
-  implementation("com.tencent:mmkv-shared:2.4.2")
-}
