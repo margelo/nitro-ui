@@ -3,6 +3,7 @@ import { it } from 'nitro-ui-harness'
 import { post } from '../workloads'
 import { prepareAndroidViewLayout } from './androidViewLayout'
 import { prepareBoxShadowMount } from './boxShadowMount'
+import { prepareHaptics } from './haptics'
 import { prepareImageCacheRebind } from './imageCache'
 import { prepareScroll, prepareSelfSizingInput, prepareTextInput } from './interactions'
 import type { InteractionAction, PhotoAction } from './interactionTypes'
@@ -25,6 +26,11 @@ export function registerSuite(nonce: string) {
     ['scroll-view-text-mount', prepareScrollViewTextMount],
     ['scroll-view-content-update', () => prepareScrollViewContentUpdate(async (contentHeight) => {
       await post('/verify-scroll-content', { nonce: nonce, height: contentHeight })
+    })],
+    ['haptics', () => prepareHaptics(async () => {
+      await post('/haptics-history', { nonce: nonce })
+    }, async (rounds) => {
+      await post('/verify-haptics', { nonce: nonce, rounds: rounds })
     })],
   ] as const
   for (const [name, prepare] of measuredScenarios) {

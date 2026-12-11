@@ -2,6 +2,7 @@ package com.margelo.nitro.renderer
 
 import android.content.Context
 import android.content.MutableContextWrapper
+import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.FragmentActivity
 import java.util.WeakHashMap
@@ -19,6 +20,9 @@ object AndroidHost {
   private val attachments = WeakHashMap<ActivityAttachment, Unit>()
   val activity: FragmentActivity
     get() = checkNotNull(currentActivity) { "The NitroUI Activity is detached." }
+
+  internal val decorView: View?
+    get() = currentActivity?.window?.decorView
 
   internal val rootContainer: ViewGroup
     get() = checkNotNull(currentRootContainer) { "The NitroUI Activity is detached." }

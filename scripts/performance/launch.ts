@@ -55,6 +55,7 @@ const sessionSchema = z.looseObject({
 const paintRequest = base.extend({ colorScheme: z.enum(['light', 'dark']) })
 const imageCacheRequest = base.extend({ color: z.enum(['red', 'blue']), count: z.number().int().positive() })
 const scrollContentRequest = base.extend({ height: z.number().int().positive() })
+const hapticsRequest = base.extend({ rounds: z.number().int().positive() })
 
 async function adb(...command: string[]) {
   const proc = Bun.spawn(['adb', '-s', serial, ...command], { stdout: 'pipe', stderr: 'inherit' })
@@ -105,6 +106,44 @@ async function verifyScrollContent(height: number) {
     ['--ei', 'scroll-content-height', String(height)],
     `Expected the native scroll view to scroll over content ${height} points tall`,
   )
+}
+
+async function hapticFeedbackHistory() {
+  const dump = await adb('shell', 'dumpsys', 'vibrator_manager')
+  const caller = ` ${applicationId} (uid=`
+  return dump.split('\n').filter((line) => line.includes(caller) && line.includes('reason: performHapticFeedback('))
+}
+
+/** The `HapticFeedbackConstants` that `Haptics` plays for one round of the haptics scenario on this device. */
+async function expectedHapticFeedback(rounds: number) {
+  const sdk = Number(await adb('shell', 'getprop', 'ro.build.version.sdk'))
+  const impacts = [6, 1, 0, 6, 1]
+  const notifications = sdk >= 30 ? [16, 0, 17] : [6, 0, 0]
+  const selection = sdk >= 34 ? 26 : 4
+  const round = [...impacts, ...notifications, selection]
+  return Array.from({ length: rounds }, () => round).flat()
+}
+
+let hapticsBefore: Set<string> | undefined
+
+/**
+ * The vibrator service records a vibration when it ends, and a newer one ends the one playing, so the history keeps
+ * neither the call order nor the last calls until they finish. Compares sorted constants until every call is there.
+ */
+async function verifyHaptics(rounds: number) {
+  if (hapticsBefore === undefined) throw new Error('Missing the vibration history from before the haptics scenario')
+  const before = hapticsBefore
+  const expected = (await expectedHapticFeedback(rounds)).sort((a, b) => a - b).join(',')
+  let played = ''
+  const deadline = performance.now() + 8_000
+  while (performance.now() < deadline) {
+    const added = (await hapticFeedbackHistory()).filter((line) => !before.has(line))
+    const constants = added.map((line) => Number(/performHapticFeedback\(constant=(\d+)\)/.exec(line)?.[1]))
+    played = constants.sort((a, b) => a - b).join(',')
+    if (played === expected) return
+    await Bun.sleep(16)
+  }
+  throw new Error(`Expected the vibrator to record haptic feedback ${expected}, it recorded ${played}`)
 }
 
 async function snapshotAtOrAfter(timestamp: number) {
@@ -197,7 +236,7 @@ function measure(before: Snapshot, after: Snapshot, timings: z.infer<typeof timi
 
 const measuredScenarioNames = [
   'mount', 'update', 'android-view-layout', 'image-cache-rebind', 'list-equivalent-update', 'box-shadow-mount', 'scroll-view-text-mount',
-  'scroll-view-content-update',
+  'scroll-view-content-update', 'haptics',
 ] as const
 const photoActions = ['images', 'hardware-images'] as const
 const scenarioNames = [...measuredScenarioNames, 'text-input', 'self-sizing-input', 'scroll', ...photoActions] as const
@@ -315,6 +354,18 @@ const receiver = Bun.serve({
             throw new Error('Unexpected scroll content verification request')
           }
           await verifyScrollContent(request.height)
+          break
+        }
+        case '/haptics-history': {
+          base.parse(json)
+          if (mode !== 'suite' || scenarioNames[nextScenario] !== 'haptics') throw new Error('Unexpected haptics history request')
+          hapticsBefore = new Set(await hapticFeedbackHistory())
+          break
+        }
+        case '/verify-haptics': {
+          const request = hapticsRequest.parse(json)
+          if (mode !== 'suite' || scenarioNames[nextScenario] !== 'haptics') throw new Error('Unexpected haptics verification request')
+          await verifyHaptics(request.rounds)
           break
         }
         case '/drive': {

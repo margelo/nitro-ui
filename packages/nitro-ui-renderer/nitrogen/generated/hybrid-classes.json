@@ -89,6 +89,20 @@
         ]
       }
     },
+    "Haptics": {
+      "android": {
+        "implementation": {
+          "className": "HybridHaptics"
+        },
+        "language": "kotlin"
+      },
+      "apple": {
+        "implementation": {
+          "className": "HybridHaptics"
+        },
+        "language": "swift"
+      }
+    },
     "Image": {
       "android": {
         "implementation": {

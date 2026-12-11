@@ -74,6 +74,9 @@
 #include <NitroUIRenderer/private/HybridLongPressGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridPanGestureRecognizerSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/HybridTapGestureRecognizerSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HybridHapticsSpec_cxx-Swift.hpp>
+#include <NitroUIRenderer/private/HapticImpactStyle-Swift.hpp>
+#include <NitroUIRenderer/private/HapticNotificationType-Swift.hpp>
 #include <NitroUIRenderer/private/HybridImageSpec_cxx-Swift.hpp>
 #include <NitroUIRenderer/private/PixelFormat-Swift.hpp>
 #include <NitroUIRenderer/private/RawPixelData-Swift.hpp>
