@@ -4,7 +4,14 @@ import { decodeAction } from './actions'
 import type { LocalizedString, Widget, WidgetParameter, WidgetRecommendation } from './defineWidget'
 import { AndroidWidgetPreview, type AndroidWidgetPreviewRenderResult } from './specs/AndroidWidgetPreview.nitro'
 import { IOSWidgetPreview, type IOSWidgetPreviewRenderResult, type WidgetPreviewMode } from './specs/IOSWidgetPreview.nitro'
-import type { WidgetColorScheme, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+import type {
+  WidgetColorScheme,
+  WidgetContext,
+  WidgetFamily,
+  WidgetLayoutDirection,
+  WidgetRenderingMode,
+  WidgetSize,
+} from './specs/WidgetProvider.nitro'
 import { configureURLScheme, configuredURLScheme } from './urls'
 
 const iosSizes: Record<WidgetFamily, WidgetSize> = {
@@ -145,6 +152,56 @@ function parseConfiguration(json: string): Record<string, string> {
   return result
 }
 
+interface PreviewEnvironment {
+  renderingMode: WidgetRenderingMode
+  showsContainerBackground: boolean
+  layoutDirection: WidgetLayoutDirection
+  locale: string
+  timeZone: string | undefined
+  uses24HourClock: boolean | undefined
+}
+
+function parseEnvironment(json: string): PreviewEnvironment {
+  let renderingMode: WidgetRenderingMode = 'fullColor'
+  let showsContainerBackground = true
+  let layoutDirection: WidgetLayoutDirection = 'ltr'
+  let locale = 'en-US'
+  let timeZone: string | undefined
+  let uses24HourClock: boolean | undefined
+  if (json.trim() !== '') {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(json)
+    } catch {
+      parsed = undefined
+    }
+    if (typeof parsed === 'object' && parsed !== null) {
+      const rawMode: unknown = Reflect.get(parsed, 'renderingMode')
+      if (rawMode === 'fullColor' || rawMode === 'accented' || rawMode === 'vibrant') {
+        renderingMode = rawMode
+      }
+      const rawBg: unknown = Reflect.get(parsed, 'showsContainerBackground')
+      if (typeof rawBg === 'boolean') showsContainerBackground = rawBg
+      const rawDir: unknown = Reflect.get(parsed, 'layoutDirection')
+      if (rawDir === 'ltr' || rawDir === 'rtl') layoutDirection = rawDir
+      const rawLocale: unknown = Reflect.get(parsed, 'locale')
+      if (typeof rawLocale === 'string' && rawLocale.length > 0) locale = rawLocale
+      const rawTz: unknown = Reflect.get(parsed, 'timeZone')
+      if (typeof rawTz === 'string' && rawTz.length > 0) timeZone = rawTz
+      const raw24: unknown = Reflect.get(parsed, 'uses24HourClock')
+      if (typeof raw24 === 'boolean') uses24HourClock = raw24
+    }
+  }
+  return {
+    renderingMode: renderingMode,
+    showsContainerBackground: showsContainerBackground,
+    layoutDirection: layoutDirection,
+    locale: locale,
+    timeZone: timeZone,
+    uses24HourClock: uses24HourClock,
+  }
+}
+
 let registeredWidgets = new Map<string, Widget>()
 let orderedWidgets: ReadonlyArray<Widget> = []
 
@@ -152,15 +209,22 @@ function buildContext(
   family: WidgetFamily,
   colorScheme: WidgetColorScheme,
   configurationJson: string,
+  environmentJson: string,
   platform: 'ios' | 'android',
 ): WidgetContext {
   const sizes = platform === 'ios' ? iosSizes : androidSizes
+  const environment = parseEnvironment(environmentJson)
   return {
     family: family,
     size: sizes[family],
     isPreview: true,
     colorScheme: colorScheme,
-    locale: 'en_US',
+    renderingMode: environment.renderingMode,
+    showsContainerBackground: environment.showsContainerBackground,
+    layoutDirection: environment.layoutDirection,
+    locale: environment.locale,
+    timeZone: environment.timeZone,
+    uses24HourClock: environment.uses24HourClock,
     configuration: parseConfiguration(configurationJson),
   }
 }
@@ -172,12 +236,13 @@ async function renderIOSWidget(
   colorScheme: WidgetColorScheme,
   entryIndex: number,
   configurationJson: string,
+  environmentJson: string,
 ): Promise<IOSWidgetPreviewRenderResult> {
   const widget = registeredWidgets.get(kind)
   if (widget === undefined) {
     return { redacted: true, entryCount: 0, error: `Unknown widget "${kind}".` }
   }
-  const context = buildContext(family, colorScheme, configurationJson, 'ios')
+  const context = buildContext(family, colorScheme, configurationJson, environmentJson, 'ios')
   if (mode === 'placeholder') {
     try {
       return { tree: widget.placeholder(context), redacted: true, entryCount: 1 }
@@ -221,6 +286,7 @@ async function renderAndroidWidget(
   rawColorScheme: string,
   entryIndex: number,
   configurationJson: string,
+  environmentJson: string,
 ): Promise<AndroidWidgetPreviewRenderResult> {
   const widget = registeredWidgets.get(kind)
   if (widget === undefined) {
@@ -229,7 +295,7 @@ async function renderAndroidWidget(
   const family: WidgetFamily = isWidgetFamily(rawFamily) ? rawFamily : widget.families[0] ?? 'small'
   const mode: WidgetPreviewMode = isPreviewMode(rawMode) ? rawMode : 'timeline'
   const colorScheme: WidgetColorScheme = isColorScheme(rawColorScheme) ? rawColorScheme : 'light'
-  const context = buildContext(family, colorScheme, configurationJson, 'android')
+  const context = buildContext(family, colorScheme, configurationJson, environmentJson, 'android')
   if (mode === 'placeholder') {
     try {
       const element = widget.describePlaceholder(context)

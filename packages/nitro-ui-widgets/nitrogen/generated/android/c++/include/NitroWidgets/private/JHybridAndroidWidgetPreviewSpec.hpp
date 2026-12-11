@@ -16,7 +16,7 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWidgets/private/JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string.hpp>
+#include <NitroWidgets/private/JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string_std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroWidgets/private/JAndroidWidgetPreviewRenderResult.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
@@ -79,7 +79,7 @@ namespace margelo::nitro::widgets {
 
   public:
     // Constructor and static members
-    static void open(const jni::local_ref<jni::JString>& widgetsJson, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string::JavaPart>>& render, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::JavaPart>>& performAction, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void::JavaPart>>& onClose);
+    static void open(const jni::local_ref<jni::JString>& widgetsJson, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string_std__string::JavaPart>>& render, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::JavaPart>>& performAction, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void::JavaPart>>& onClose);
     static void update(const jni::local_ref<jni::JString>& widgetsJson);
     static void close();
     static jboolean isOpen();

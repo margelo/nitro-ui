@@ -10,7 +10,7 @@
 #include <NitroModules/JSIConverter+JNIPrimitives.hpp>
 #include <NitroModules/JNIConverter+String.hpp>
 #include <NitroModules/JSIConverter+JString.hpp>
-#include <NitroWidgets/private/JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string.hpp>
+#include <NitroWidgets/private/JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string_std__string.hpp>
 #include <NitroModules/JNIConverter+Callback.hpp>
 #include <NitroWidgets/private/JAndroidWidgetPreviewRenderResult.hpp>
 #include <NitroModules/JNIConverter+Promise.hpp>
@@ -24,8 +24,8 @@ namespace margelo::nitro::widgets {
 
   JHybridAndroidWidgetPreviewSpec::~JHybridAndroidWidgetPreviewSpec() = default;
 
-  void JHybridAndroidWidgetPreviewSpec::open(const jni::local_ref<jni::JString>& widgetsJson, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string::JavaPart>>& render, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::JavaPart>>& performAction, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void::JavaPart>>& onClose) {
-    static const auto __method = JHybridAndroidWidgetPreviewSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* widgetsJson */, jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string::JavaPart>> /* render */, jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::JavaPart>> /* performAction */, jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_void::JavaPart>> /* onClose */)>("open_cxx");
+  void JHybridAndroidWidgetPreviewSpec::open(const jni::local_ref<jni::JString>& widgetsJson, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string_std__string::JavaPart>>& render, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::JavaPart>>& performAction, const jni::local_ref<JCallback<margelo::nitro::widgets::JCallback_void::JavaPart>>& onClose) {
+    static const auto __method = JHybridAndroidWidgetPreviewSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<jni::JString> /* widgetsJson */, jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string_std__string::JavaPart>> /* render */, jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::JavaPart>> /* performAction */, jni::alias_ref<JCallback<margelo::nitro::widgets::JCallback_void::JavaPart>> /* onClose */)>("open_cxx");
     __method(JHybridAndroidWidgetPreviewSpec::JavaPart::javaClassStatic(), widgetsJson, render, performAction, onClose);
   }
 

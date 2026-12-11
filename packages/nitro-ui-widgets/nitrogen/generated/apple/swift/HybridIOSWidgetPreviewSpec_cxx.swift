@@ -133,7 +133,7 @@ public final class HybridIOSWidgetPreviewSpec_cxx {
 
   public class func open(widgetsJson: String, render: UnsafeRawPointer, performAction: UnsafeRawPointer, onClose: UnsafeRawPointer) -> bridge.Result_void {
     do {
-      try HybridIOSWidgetPreview.open(widgetsJson: widgetsJson, render: render.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String.self), performAction: performAction.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_.self), onClose: onClose.load(as: margelo.nitro.widgets.swift_bridge.Callback_void.self))
+      try HybridIOSWidgetPreview.open(widgetsJson: widgetsJson, render: render.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String_swift__String.self), performAction: performAction.load(as: margelo.nitro.widgets.swift_bridge.Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_.self), onClose: onClose.load(as: margelo.nitro.widgets.swift_bridge.Callback_void.self))
       return bridge.Result_void.withValue()
     } catch {
       return bridge.Result_void.withError(error.toCpp())

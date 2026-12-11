@@ -34,6 +34,7 @@ export declare class IOSWidgetPreview extends HybridObject {
       colorScheme: WidgetColorScheme,
       entryIndex: number,
       configurationJson: string,
+      environmentJson: string,
     ) => Promise<IOSWidgetPreviewRenderResult>,
     performAction: (kind: string, encodedAction: string, value: boolean | undefined) => Promise<string>,
     onClose: () => void,
