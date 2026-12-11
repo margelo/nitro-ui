@@ -83,3 +83,7 @@ Every launch runs all workloads in a fresh process and posts one report. The dri
 Typing is paced by the display link. Keep the Mac's display on and the Mac otherwise idle during a run. A typing window much longer than 29 frames means the simulator did not get its frames, and the CPU times of such a run are not comparable.
 
 A local M2 Pro run compared `main` at `242177f76` with native layout requests ([#1268](https://github.com/margelo/nitro-ui/pull/1268)) for 64 pairs, in 7m05s of measured launches on an iPhone 17 simulator with iOS 27.0. The typing window's main-thread CPU time was 127.6 ms against 127.8 ms, a change of +1.71% [−3.70%, +14.82%]. That is no detectable difference, and 64 pairs do not resolve a change of a few percent in this workload. Neither build drew an edit at the input's old size in 1856 frames.
+
+## Large-title header collapse
+
+The [header fixture](header/README.md) runs the real Release renderer in a UIKit large-title navigation controller. It measures 384 native scroll frames with a React safe-area subscriber and includes 250 ms of settling. It uses the same pinned `ThreadBenchmark` implementation as the layout fixture and reports main-thread CPU, elapsed time and the rendered inset. Run the identical workload against baseline and candidate; one sample per build is descriptive, not a regression estimate.
