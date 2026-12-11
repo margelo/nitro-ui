@@ -58,8 +58,14 @@ final class HybridPanGestureRecognizer : HybridPanGestureRecognizerSpec, HybridG
     return Point(velocity)
   }
   
-  @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) throws {
+  // UIKit calls the action with only the recognizer. A throwing @objc method also takes an error
+  // pointer, which UIKit never passes, so report the error instead of throwing it.
+  @objc private func handlePan(_ recognizer: UIPanGestureRecognizer) {
     guard let owner else { return }
-    try onPan?.callSync((self, owner))
+    do {
+      try onPan?.callSync((self, owner))
+    } catch {
+      UIErrorHandler.report(error)
+    }
   }
 }
