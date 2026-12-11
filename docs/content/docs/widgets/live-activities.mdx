@@ -1,0 +1,176 @@
+---
+title: Live Activities and Live Updates
+description: Show real-time progress on the iOS Lock Screen, Dynamic Island, Watch, CarPlay, and Android Live Updates notifications.
+---
+
+Declare a `*.activity.tsx` file inside `widgets/` to render live ongoing sessions across both platforms from one definition:
+
+- **iOS (16.2+):** ActivityKit Lock Screen banner, Dynamic Island (`compact`, `minimal`, and `expanded` regions), plus Apple Watch (`small` supplemental family) and CarPlay support.
+- **Android:** Ongoing Live Updates progress notifications (`Notification.ProgressStyle` promoted ongoing updates on Android 16 / API 36+, falling back to ongoing `Notification.Builder` progress notifications on Android 8 to 15) with inline notification action buttons.
+
+## Defining a Live Activity
+
+```tsx title="widgets/Focus.activity.tsx"
+import { Button, Column, DateText, defineLiveActivity, Icon, ProgressBar, Row, Spacer, Text } from 'nitro-ui-widgets'
+import { z } from 'zod'
+
+const attributesSchema = z.object({ task: z.string() })
+const stateSchema = z.object({
+  start: z.number(),
+  end: z.number(),
+  step: z.number(),
+  totalSteps: z.number(),
+  paused: z.boolean(),
+})
+
+export default defineLiveActivity({
+  kind: 'example-focus',
+  parse: ({ attributes, state }) => ({
+    attributes: attributesSchema.parse(attributes),
+    state: stateSchema.parse(state),
+  }),
+  actions: {
+    toggleFocusNote({ payload }) {
+      console.log('Focus note action:', payload)
+    },
+  },
+  render(attrs, state, context) {
+    const end = new Date(state.end)
+    if (context.family === 'small') {
+      // Compact layout for Apple Watch / CarPlay supplemental families
+      return {
+        lockScreen: (
+          <Row alignment="center" spacing={6} padding={8}>
+            <Text variant="caption" weight="bold">{attrs.task}</Text>
+            <Spacer />
+            <Text variant="caption" monospaced>{state.step}/{state.totalSteps}</Text>
+          </Row>
+        ),
+        compact: { leading: <Icon image={{ sfSymbol: 'timer' }} />, trailing: <Text>{state.step}</Text> },
+        minimal: <Icon image={{ sfSymbol: 'timer' }} />,
+        expanded: { center: <Text>{attrs.task}</Text> },
+      }
+    }
+
+    return {
+      url: '/widgets/activity',
+      background: '#0F172A',
+      keylineTint: '#38BDF8',
+      systemActionForegroundColor: '#38BDF8',
+      lockScreen: (
+        <Column alignment="start" spacing={8} padding={14} fillWidth>
+          <Row alignment="center" fillWidth>
+            <Text variant="headline" color="#F8FAFC">{attrs.task}</Text>
+            <Spacer />
+            <DateText date={end} format="timer" color="#38BDF8" />
+          </Row>
+          <Row alignment="center" spacing={8} fillWidth>
+            <Text variant="caption" color="#CBD5E1">
+              Step {state.step} of {state.totalSteps}
+            </Text>
+            <Spacer />
+            <Button action="toggleFocusNote" payload={{ step: state.step }} padding={6} background="#1E293B" cornerRadius={8}>
+              <Text variant="caption" weight="semibold" color="#38BDF8">Log</Text>
+            </Button>
+          </Row>
+          <ProgressBar value={state.step} total={state.totalSteps} color="#38BDF8" />
+        </Column>
+      ),
+      compact: {
+        leading: <Icon image={{ sfSymbol: 'bolt.fill' }} size={13} color="#38BDF8" />,
+        trailing: <DateText date={end} format="timer" width={42} color="#38BDF8" />,
+      },
+      minimal: <Icon image={{ sfSymbol: 'bolt.fill' }} size={13} color="#38BDF8" />,
+      expanded: {
+        leading: <Icon image={{ sfSymbol: 'bolt.fill' }} size={18} color="#38BDF8" />,
+        center: <Text variant="headline" color="#F8FAFC">{attrs.task}</Text>,
+        trailing: <Text variant="caption" color="#94A3B8">{state.step}/{state.totalSteps}</Text>,
+        bottom: <ProgressBar value={state.step} total={state.totalSteps} color="#38BDF8" />,
+      },
+    }
+  },
+})
+```
+
+### Render context and visual options
+
+- `context.isStale`: `true` once the activity's `staleDate` has passed.
+- `context.family`: `'medium'` on iOS Lock Screen, or `'small'` on Apple Watch / CarPlay supplemental families.
+- `context.isLuminanceReduced`: `true` when the display is in Always-On / reduced luminance mode.
+- `systemActionForegroundColor`: Sets the foreground color of iOS system action buttons on the Lock Screen banner (such as the dismiss/more affordance).
+- `background` and `keylineTint`: Customize the Lock Screen banner background and Dynamic Island keyline accent color (and the Android notification accent color).
+
+### Interactive actions on both iOS and Android
+
+`<Button>` and `<Toggle>` controls inside `lockScreen` or `expanded` run your activity's `actions` handlers and notify `Widgets.addActionListener`:
+
+- On **iOS 17+**, tapping a button directly on the Lock Screen or expanded Dynamic Island runs the action inside the widget extension without opening the app.
+- On **Android**, `nitro-ui-widgets` extracts up to 3 `<Button>` nodes from `lockScreen` and attaches them as native inline `Notification.Action` buttons via `NitroLiveUpdateActionReceiver`. Button labels are kept out of the notification subtitle text, and taps run your `actions` handler even after process death via `NitroWidgetWorker`.
+
+## Starting, updating, and ending activities
+
+Register your activities on Android via `Widgets.register(widgets, { activities: [focusActivity] })`, then control the lifecycle from your app using `LiveActivities`:
+
+```ts
+import { LiveActivities } from 'nitro-ui-widgets'
+
+if (LiveActivities.enabled) {
+  const id = LiveActivities.start(
+    'example-focus',
+    { task: 'Deep work' },
+    { start: Date.now(), end: Date.now() + 25 * 60_000, step: 1, totalSteps: 5, paused: false },
+    { push: true, relevanceScore: 80 },
+  )
+
+  await LiveActivities.update(
+    id,
+    { start: Date.now(), end: Date.now() + 20 * 60_000, step: 2, totalSteps: 5, paused: false },
+    { alert: { title: 'Step 2', body: 'Halfway through setup' } },
+  )
+
+  await LiveActivities.end(id, {
+    state: { start: Date.now(), end: Date.now(), step: 5, totalSteps: 5, paused: false },
+    dismissal: 'immediate', // or 'default' | Date
+  })
+}
+```
+
+Use `LiveActivities.list()` to read all active and recently ended activities. Attributes and state are serialized as JSON and must stay under ~3.5 KB (ActivityKit enforces a 4 KB combined payload limit).
+
+## APNs push updates (iOS)
+
+Pass `{ push: true }` to `LiveActivities.start(...)` and subscribe to push tokens:
+
+```ts
+const stopToken = LiveActivities.addPushTokenListener((id, token) => {
+  // Send token to your server to update this activity via APNs
+})
+
+// iOS 17.2+: receive the token to start new Live Activities remotely via APNs
+const stopStart = LiveActivities.addPushToStartTokenListener((token) => {
+  // Attributes type: NitroActivityAttributes ({ kind, json })
+})
+
+const stopStatus = LiveActivities.addStatusListener((id, status) => {
+  console.log(`Activity ${id} is now ${status}`)
+})
+```
+
+When sending APNs Live Activity updates from a server, pass the serialized JSON string inside `"content-state"`:
+
+```json
+{
+  "aps": {
+    "timestamp": 1733750000,
+    "event": "update",
+    "content-state": {
+      "json": "{\"start\":1733749000000,\"end\":1733750500000,\"step\":3,\"totalSteps\":5,\"paused\":false}"
+    }
+  }
+}
+```
+
+## Platform setup notes
+
+- **iOS:** `nitro-ui prepare` automatically adds `NSSupportsLiveActivities = true` to your app's `Info.plist` when `*.activity.tsx` files exist. `render()` runs synchronously inside the extension, so do not perform async network calls inside `render()`.
+- **Android:** `nitro-ui prepare` automatically adds `POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`, and `NitroLiveUpdateActionReceiver` to `AndroidManifest.xml` when `*.activity.tsx` files exist. On Android 13+ (API 33+), make sure the user has granted the runtime notification permission so `LiveActivities.enabled` is `true` and notifications appear in the shade.

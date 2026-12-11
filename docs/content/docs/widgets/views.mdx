@@ -1,0 +1,115 @@
+---
+title: Views, theming, and assets
+description: Cross-platform widget views, Material You dynamic colors, Lock Screen modes, images, icons, and custom fonts.
+---
+
+`nitro-ui-widgets` provides a compact set of declarative views that translate to SwiftUI on iOS and Jetpack Glance on Android.
+
+## Views reference
+
+| View | Key props | iOS (SwiftUI) | Android (Glance) |
+| --- | --- | --- | --- |
+| `Column` | `alignment` (`start`, `center`, `end`), `justify` (`top`, `center`, `bottom`), `spacing` | `VStack` | `Column` |
+| `Row` | `alignment` (`top`, `center`, `bottom`), `justify` (`start`, `center`, `end`), `spacing` | `HStack` | `Row` |
+| `Box` | `alignment` (`topStart`, `top`, `topEnd`, `start`, `center`, `end`, `bottomStart`, `bottom`, `bottomEnd`) | `ZStack` | `Box` |
+| `List` | `alignment`, `spacing`, scrollable item children | `VStack` | `LazyColumn` (scrollable on Home Screen) |
+| `Text` | `variant`, `size`, `weight`, `monospaced`, `fontFamily`, `color`, `gradient`, `maxLines`, `strikethrough`, `numericTransition` | `Text` | `Text` |
+| `DateText` | `date`, `format` (`relative`, `timer`, `time`, `date`, `offset`), plus `Text` props | `Text(date, style:)` | Native `Chronometer` (`timer` / `relative`) or formatted `Text` |
+| `Icon` | `image` (`{ sfSymbol }` on iOS, `{ materialSymbol }` on Android), `size`, `color` | `Image(systemName:)` | Material Symbol vector drawable |
+| `Spacer` | `size` (minimum spacing) | `Spacer` | `Spacer` |
+| `Link` | `url` | `Link` | `actionStartActivity` |
+| `Button` | `action`, `payload` | `Button(intent:)` | `actionRunCallback` |
+| `Toggle` | `action`, `payload`, `isOn`, `style` (`switch` or `checkbox`) | `Toggle(isOn:intent:)` | `Switch` or `CheckBox` |
+| `Image` | `source` (`{ asset }` or `{ key }`), `contentMode` (`fit` or `fill`), `tint` | `Image(uiImage:)` | `Image` |
+| `Rectangle`, `Circle`, `Capsule` | `fill`, `fillGradient`, `stroke`, `lineWidth`; `radius` on `Rectangle` | SwiftUI Shapes | `Box` / gradient bitmap |
+| `Divider` | `color` | `Divider` | `Box` |
+| `ProgressBar`, `ProgressRing` | `value` + `total`, or `start` + `end` for automatic time progress; `color`, `label` | `ProgressView` | `LinearProgressIndicator` / ring bitmap |
+| `Gauge` | `value`, `total`, `style` (`linear`, `circular`, `capacity`), `color`, `label` | `Gauge` | Ring / linear bitmap |
+| `Chart` | `kind` (`bar`, `line`, `area`, `point`), `points` (`{ label, value, series? }`), `color`, `showAxes` | Swift Charts | Rendered bitmap |
+
+### Layout and style props
+
+Every view except `Spacer` accepts:
+
+- **Sizing and spacing:** `padding`, `width`, `height`, `fillWidth`, `fillHeight`
+- **Appearance:** `background`, `backgroundGradient`, `border` (`{ color, width }`), `cornerRadius`, `shadow` (`{ color?, radius, x?, y? }`), `opacity`, `rotation`, `offset` (`{ x, y }`)
+- **Widget modes (iOS):** `accentable`, `privacySensitive`, `renderingModes`
+
+`Text` and `DateText` also support `variant` (`largeTitle`, `title`, `headline`, `subheadline`, `body`, `callout`, `footnote`, `caption`) which scales with system text size, fixed `size`, `weight`, `monospaced`, `fontFamily`, `gradient`, and `numericTransition` (animating digit changes between timeline entries on iOS).
+
+## Semantic and Material You dynamic colors
+
+Every color prop (`color`, `background`, `fill`, `stroke`, `tint`, and `backgroundGradient.colors`) accepts `#RRGGBB`, `#RRGGBBAA`, standard palette names (`red`, `orange`, `yellow`, `green`, `mint`, `teal`, `blue`, `indigo`, `purple`, `pink`, `gray`, `white`, `black`, `clear`), or semantic / Material You dynamic tokens:
+
+| Token | Android (Material You `GlanceTheme.colors`) | iOS (Adaptive system color) |
+| --- | --- | --- |
+| `primary`, `onSurface`, `onBackground` | `onSurface` / `onBackground` | `.primary` |
+| `onPrimary`, `onSecondary`, `onError` | `onPrimary`, `onSecondary`, `onError` | `.white` |
+| `secondary`, `onSurfaceVariant` | `onSurfaceVariant` | `.secondary` |
+| `tertiary` | `tertiary` | `UIColor.tertiaryLabel` |
+| `accent` | `primary` | `.accentColor` |
+| `background` | `widgetBackground` | `UIColor.systemBackground` |
+| `surface`, `surfaceVariant` | `surface`, `surfaceVariant` | `secondarySystemBackground`, `tertiarySystemBackground` |
+| `primaryContainer`, `onPrimaryContainer` | `primaryContainer`, `onPrimaryContainer` | Accent tint container / `.accentColor` |
+| `secondaryContainer`, `onSecondaryContainer` | `secondaryContainer`, `onSecondaryContainer` | `secondarySystemFill` / `.primary` |
+| `tertiaryContainer`, `onTertiaryContainer` | `tertiaryContainer`, `onTertiaryContainer` | `tertiarySystemFill` / `.primary` |
+| `outline` | `outline` | `UIColor.separator` |
+| `inverseSurface`, `inverseOnSurface` | `inverseSurface`, `inverseOnSurface` | `UIColor.label` / `systemBackground` |
+| `error` | `error` | `.red` |
+
+On Android 12+, Glance wraps every widget in `GlanceTheme`, so these tokens automatically adapt to the user's Material You wallpaper palette across text, containers, and gradient backgrounds.
+
+## Lock Screen, StandBy, and tinted modes (iOS)
+
+WidgetKit renders widgets in three rendering modes: `fullColor` on the Home Screen, `accented` when the user tints their icons and widgets, and `vibrant` on the Lock Screen and in StandBy.
+
+- Add `accentable` to views that should adopt the user's accent tint.
+- Use `renderingModes={['fullColor']}` to hide photos or saturated backgrounds when accented or vibrant.
+- Add `privacySensitive` to redact sensitive values (such as balances or PINs) while the device is locked.
+- Include `'accessoryCircular'`, `'accessoryRectangular'`, and `'accessoryInline'` in `families` to support the Lock Screen, where `Gauge` and `ProgressRing` fit naturally.
+
+## Icons, images, and custom fonts
+
+### Cross-platform icons
+
+Use `Platform.select` to pair SF Symbols on iOS with Material Symbols on Android (requires `"nitro-ui-material-symbols/bundler"` in `bundler.plugins` in `app.json`):
+
+```tsx
+import { Platform } from 'nitro-ui-core'
+import { Icon, type IconProps } from 'nitro-ui-widgets'
+
+const starIcon: IconProps['image'] = Platform.select({
+  ios: { sfSymbol: 'star.fill' },
+  android: { materialSymbol: 'star' },
+})
+
+<Icon image={starIcon} size={16} color="#FBBF24" />
+```
+
+### Bundled and preloaded images
+
+Place local widget images in `widgets/assets/` and render them with `{ asset }`:
+
+```tsx
+<Image source={{ asset: 'badge.png' }} contentMode="fill" width={48} height={48} cornerRadius={10} />
+```
+
+Widgets cannot wait for image downloads while rendering. Download remote images from your app into shared storage first with `Widgets.preloadImages` (default limit 500 KB per image, configurable via `maxBytes`):
+
+```ts
+await Widgets.preloadImages([{ key: 'avatar', url: user.avatarURL }])
+Widgets.reloadTimelines('profile')
+
+// Remove when no longer needed
+Widgets.removeImage('avatar')
+```
+
+Then display the preloaded image in your widget:
+
+```tsx
+<Image source={{ key: 'avatar' }} contentMode="fill" width={48} height={48} cornerRadius={24} />
+```
+
+### Custom fonts
+
+List font files under `"fonts"` in `app.json` (for example `["src/assets/fonts/Abel-Regular.ttf"]`). `nitro-ui prepare` bundles them into the iOS widget extension and registers them in its `Info.plist`, so `<Text fontFamily="Abel" />` renders with your custom font.
