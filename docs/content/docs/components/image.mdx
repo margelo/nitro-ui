@@ -43,7 +43,7 @@ Set `tintColor` in `style` to paint every visible pixel of the image in one colo
 
 ## Load images in a recycled cell
 
-The `image` prop accepts a native image or an `ImageLoader`. Passing a loader lets the native view request the image when it becomes visible and drop it when it goes offscreen. Passing an already loaded image keeps it in memory while the view references it. A bundled asset import gives you a loader you can pass directly to each cell.
+The `image` prop accepts a native image or an `ImageLoader`. Passing a loader lets the native view request the image when it becomes visible and drop it when it goes offscreen. On iOS, a view on a screen that is covered or on another tab keeps its image, so it is there when the screen returns. Passing an already loaded image keeps it in memory while the view references it. A bundled asset import gives you a loader you can pass directly to each cell.
 
 When a cell is reused for a different photo, pass the photo's identity as `recyclingKey`. Changing the key clears the previous image while the next one loads. [List](/docs/components/list)
 
