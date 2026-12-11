@@ -74,6 +74,13 @@ private constructor(
       }
       true
     }
+    // The bar does not call the selected listener again for the tab that is already selected.
+    bar.setOnItemReselectedListener { item ->
+      if (!selectingFromCode) {
+        val current = listeners.toList()
+        for (listener in current) listener.callOnUI(item.itemId.toDouble())
+      }
+    }
   }
 
   override fun attachTo(parent: HybridViewControllerSpec) {

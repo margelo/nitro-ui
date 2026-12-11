@@ -13,17 +13,17 @@ import { StackScreen } from './StackScreen'
 import type { TabBarImage } from './specs/NavigationScreen.nitro'
 import { NavigationTabs } from './specs/NavigationTabs.nitro'
 import type { TabNavigationOptions } from './TabNavigationOptions'
-import type { TabNavigationProp } from './TabNavigationProp'
+import type { TabNavigationEventMap, TabNavigationProp } from './TabNavigationProp'
 
 type NavigatorProps = DefaultNavigatorOptions<
   ParamListBase, undefined, TabNavigationState<ParamListBase>,
-  TabNavigationOptions, {}, TabNavigationProp<ParamListBase>
+  TabNavigationOptions, TabNavigationEventMap, TabNavigationProp<ParamListBase>
 > & TabRouterOptions
 
 function BottomTabNavigator(props: NavigatorProps) {
   const { state, navigation, descriptors, render } = useNavigationBuilder<
     TabNavigationState<ParamListBase>, TabRouterOptions,
-    TabActionHelpers<ParamListBase>, TabNavigationOptions, {}
+    TabActionHelpers<ParamListBase>, TabNavigationOptions, TabNavigationEventMap
   >(TabRouter, props)
   const parent = useRootContext()
   const [tabs] = useState(() => new NavigationTabs())
@@ -31,6 +31,11 @@ function BottomTabNavigator(props: NavigatorProps) {
   useLayoutEffect(() => {
     tabs.attachTo(parent)
     const subscription = tabs.addOnTabSelectedListener((index) => {
+      const pressed = navigation.getState().routes[index]
+      if (pressed === undefined) {
+        throw new Error(`Missing route for tab ${index}`)
+      }
+      navigation.emit({ type: 'tabPress', target: pressed.key })
       navigation.dispatch((current) => {
         const route = current.routes[index]
         if (route === undefined) {
@@ -83,7 +88,7 @@ type TabTypeBag<ParamList extends ParamListBase> = {
   NavigatorID: undefined
   State: TabNavigationState<ParamList>
   ScreenOptions: TabNavigationOptions
-  EventMap: {}
+  EventMap: TabNavigationEventMap
   NavigationList: { [RouteName in keyof ParamList]: TabNavigationProp<ParamList, RouteName> }
   Navigator: typeof BottomTabNavigator
 }
