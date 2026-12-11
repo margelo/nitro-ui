@@ -18,7 +18,10 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   // Each presented modal sits in its own navigation controller, which shows its title bar.
   private var presentedModals: [(screen: HybridNavigationScreen, controller: UINavigationController)] = []
   private var isClosingModals = false
-  private var expectedCount = 0
+  // The card controllers last given to UIKit. The ones UIKit drops from the top were popped by the user.
+  private var shownControllers: [UIViewController] = []
+  private var updatesControllersSoon = false
+  private var waitsForTransition = false
   private var listeners: [UUID: any Callback<Double, Void>] = [:]
 
   override init() throws {
@@ -58,7 +61,7 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     screens.removeAll { $0 === screen }
     screens.append(screen)
     screen.parentReference = self
-    updateControllers()
+    updateControllersSoon()
   }
 
   func insertBefore(child: any HybridViewSpec, beforeChild: any HybridViewSpec) throws {
@@ -72,13 +75,13 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     }
     screens.insert(screen, at: index)
     screen.parentReference = self
-    updateControllers()
+    updateControllersSoon()
   }
 
   func removeChild(child: any HybridViewSpec) throws {
     screens.removeAll { $0 === child }
     child.parentReference = nil
-    updateControllers()
+    updateControllersSoon()
   }
 
   func addOnPopListener(listener: any Callback<Double, Void>) throws -> ListenerSubscription {
@@ -110,13 +113,42 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
     navigationController.applyHeaderTint(tint, for: controller)
   }
 
-  private func updateControllers() {
+  // React changes the screens one at a time, removing the old ones before it adds the new ones. UIKit only animates
+  // to the last of several stacks set in one turn, or keeps showing the first, so the stack changes once for where the
+  // commit ends.
+  private func updateControllersSoon() {
+    // Nothing shows before the stack is in a window, so there it changes at once.
+    guard navigationController.view.window != nil else {
+      updateControllers(animated: false)
+      return
+    }
+    if updatesControllersSoon || waitsForTransition { return }
+    updatesControllersSoon = true
+    DispatchQueue.main.async { [weak self] in
+      guard let self else { return }
+      updatesControllersSoon = false
+      updateControllers(animated: navigationController.view.window != nil)
+    }
+  }
+
+  private func updateControllers(animated: Bool) {
+    // UIKit drops a stack set while a push, pop or back swipe is still moving, so it changes once that one is done.
+    if animated, let coordinator = navigationController.transitionCoordinator {
+      waitsForTransition = true
+      coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+        guard let self else { return }
+        waitsForTransition = false
+        updateControllersSoon()
+      }
+      return
+    }
     // The first screen is always pushed, so a modal always has a screen to cover.
     let cards = screens.filter { $0 === screens.first || $0.presentation == .card }
     let controllers = cards.map { $0.viewController.viewController }
-    expectedCount = controllers.count
-    let animated = navigationController.view.window != nil
-    navigationController.setViewControllers(controllers, animated: animated)
+    shownControllers = controllers
+    if navigationController.viewControllers != controllers {
+      navigationController.setViewControllers(controllers, animated: animated)
+    }
     updateModals(animated: animated)
   }
 
@@ -169,10 +201,11 @@ final class HybridNavigationStack: HybridNavigationStackSpec {
   }
 
   private func didShow() {
-    let count = navigationController.viewControllers.count
-    let removedCount = expectedCount - count
-    expectedCount = count
-    guard removedCount > 0 else { return }
+    let controllers = navigationController.viewControllers
+    // Only the back button and the back swipe take screens off the top without React asking for it.
+    let removedCount = shownControllers.count - controllers.count
+    guard removedCount > 0, zip(controllers, shownControllers).allSatisfy({ $0 === $1 }) else { return }
+    shownControllers = controllers
     notifyPop(removedCount)
   }
 
