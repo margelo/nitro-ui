@@ -230,6 +230,7 @@ const server = serve<Client>({
       await engine.ensureLatestBuildOutput()
       const code = bundle.code
       if (typeof code !== 'string') return Response.json(await code, { status: 500 })
+      sourceMaps.retain(platform, code)
       return new Response(code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
       })
