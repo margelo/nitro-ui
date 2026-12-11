@@ -1,12 +1,18 @@
 import { createNitroRenderer } from "./NitroRendererHostConfig";
 import type { ViewController } from "./specs/ViewController.nitro";
+import type { Window } from "./specs/Window.nitro";
 import type { ReactRoot } from "./types/ReactRoot";
 import { createElement } from "react";
 import { RootProviders } from "./RootProviders";
 
+/**
+ * Mounts {@linkcode reactElement} into {@linkcode rootViewController} inside {@linkcode window},
+ * enabling window-scoped hooks such as {@linkcode useWindowSize} and {@linkcode useBreakpoint}.
+ */
 export function renderRoot(
   reactElement: React.ReactElement,
   rootViewController: ViewController,
+  window: Window,
 ) {
   const reactRootView: ReactRoot = {
     rootView: rootViewController.view,
@@ -41,6 +47,7 @@ export function renderRoot(
   const rootElement = createElement(RootProviders, {
     renderer: renderer,
     viewController: rootViewController,
+    window: window,
     children: reactElement,
   });
   NitroUIRenderer.updateContainer(rootElement, reactContainer);

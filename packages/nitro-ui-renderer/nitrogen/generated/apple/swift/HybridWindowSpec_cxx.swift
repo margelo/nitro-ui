@@ -7,6 +7,7 @@
 internal import NitroModules
 internal import CxxStdlib
 internal import NitroUIRendererAppleCxx
+internal import NitroModulesAppleCxx
 
 /**
  * A class implementation that bridges HybridWindowSpec over to C++.
@@ -132,7 +133,24 @@ public final class HybridWindowSpec_cxx {
     return value.getCxxWrapper()
   }
 
+  public final func getSize() -> Size {
+    let value = __implementation.size
+    return value
+  }
+
   // Methods
+
+  public final func addOnSizeChangedListener(listener: UnsafeRawPointer, __onResult: UnsafeRawPointer) -> bridge.Result_void {
+    do {
+      let value = try __implementation.addOnSizeChangedListener(listener: listener.load(as: margelo.nitro.renderer.swift_bridge.Callback_void___NitroUIRenderer__Size.self))
+      withUnsafePointer(to: value) { pointer in
+        margelo.nitro.SwiftResultConsumer.consume(__onResult, UnsafeRawPointer(pointer))
+      }
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 
   public final func makeKeyAndVisible() -> bridge.Result_void {
     do {
