@@ -7,6 +7,7 @@ import { isMissingFile, linkPath, writeChanged } from './files'
 import { nativePackages } from './nativePackages'
 import { packageDirectory, readPackageManifest } from './packageDirectory'
 import { run } from './run'
+import { writeSwiftBridgeUnity } from './swiftBridgeUnity'
 
 const identifier = z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/)
 const versionSchema = z.object({ version: z.string() })
@@ -167,6 +168,7 @@ export async function generateModules(options: {
       await run([process.execPath, generator, '.', '--out', generated], module.directory)
       await writeChanged(marker, fingerprint)
     }
+    await writeSwiftBridgeUnity(module.directory)
   }
 }
 
