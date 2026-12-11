@@ -3,6 +3,10 @@ title: Home screen widgets
 description: Build iOS WidgetKit and Android Jetpack Glance widgets in TypeScript and JSX.
 ---
 
+import { HomeScreenWidgetFigure } from '@/components/figures/widget-examples'
+
+<HomeScreenWidgetFigure />
+
 `nitro-ui-widgets` lets you write Home Screen and Lock Screen widgets, Live Activities, and system controls in TypeScript and JSX from a single codebase.
 
 Widget files use JSX, not React. There is no component state or `useEffect`: each timeline entry renders once into a lightweight view tree. On iOS, widgets render natively through SwiftUI (`nitro-ui-swiftui`) inside a headless Hermes widget extension. On Android, widgets render through Jetpack Glance with automatic headless WorkManager refreshes after process death.

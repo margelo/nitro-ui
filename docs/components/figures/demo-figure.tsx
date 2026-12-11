@@ -6,13 +6,14 @@ import styles from './demo-figure.module.css'
 interface FigureProps extends Pick<ComponentPropsWithRef<'figure'>, 'ref' | 'onFocusCapture' | 'onPointerDownCapture'> {
   label: string
   caption: string
+  file?: string
   code: ReactNode
   duo?: DuoPosture
   controls?: ReactNode
   children: ReactNode
 }
 
-export function DemoFigure({ label, caption, code, duo, controls, children, ...events }: FigureProps) {
+export function DemoFigure({ label, caption, file = 'App.tsx', code, duo, controls, children, ...events }: FigureProps) {
   let device: ReactNode
   if (duo === undefined) {
     device = (
@@ -29,7 +30,7 @@ export function DemoFigure({ label, caption, code, duo, controls, children, ...e
     <figure {...events} aria-label={label} className={`not-prose ${styles.figure}`}>
       <div className={styles.stage} data-duo={duo}>
         <div className={styles.editor}>
-          <div className={styles.file}>App.tsx</div>
+          <div className={styles.file}>{file}</div>
           <pre className={styles.code}><code>{code}</code></pre>
         </div>
         {device}

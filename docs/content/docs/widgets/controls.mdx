@@ -3,6 +3,10 @@ title: Controls and Quick Settings Tiles
 description: Build interactive iOS Control Center controls and Android Quick Settings Tiles from a single definition.
 ---
 
+import { ControlsTileFigure } from '@/components/figures/widget-examples'
+
+<ControlsTileFigure />
+
 Declare each system control in a `*.control.ts` file inside `widgets/` using `defineControl`. The same definition powers both platforms:
 
 - **iOS 18+:** Control Center controls, Lock Screen controls, and Action button shortcuts via WidgetKit `ControlWidget`.
