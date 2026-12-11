@@ -84,6 +84,12 @@ namespace margelo::nitro::widgets {
     return __result;
   }
 
+  jni::local_ref<jni::JString> JHybridAndroidWidgetsSpec::getEnvironmentJson() {
+    static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<jni::JString>()>("getEnvironmentJson_cxx");
+    auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic());
+    return __result;
+  }
+
   jni::local_ref<JTypedPromise<void>> JHybridAndroidWidgetsSpec::preloadImage(const jni::local_ref<jni::JString>& key, const jni::local_ref<jni::JString>& url, jdouble maxBytes) {
     static const auto __method = JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic()->getStaticMethod<jni::local_ref<JTypedPromise<void>>(jni::alias_ref<jni::JString> /* key */, jni::alias_ref<jni::JString> /* url */, jdouble /* maxBytes */)>("preloadImage_cxx");
     auto __result = __method(JHybridAndroidWidgetsSpec::JavaPart::javaClassStatic(), key, url, maxBytes);
@@ -181,6 +187,7 @@ namespace margelo::nitro::widgets {
       clazz.registerStaticHybridMethod("removeData", &JHybridAndroidWidgetsSpec::removeData);
       clazz.registerStaticHybridMethod("getImagesDirectory", &JHybridAndroidWidgetsSpec::getImagesDirectory);
       clazz.registerStaticHybridMethod("getURLScheme", &JHybridAndroidWidgetsSpec::getURLScheme);
+      clazz.registerStaticHybridMethod("getEnvironmentJson", &JHybridAndroidWidgetsSpec::getEnvironmentJson);
       clazz.registerStaticHybridMethod("preloadImage", &JHybridAndroidWidgetsSpec::preloadImage);
       clazz.registerStaticHybridMethod("removeImage", &JHybridAndroidWidgetsSpec::removeImage);
       clazz.registerStaticHybridMethod("getPlacedWidgets", &JHybridAndroidWidgetsSpec::getPlacedWidgets);

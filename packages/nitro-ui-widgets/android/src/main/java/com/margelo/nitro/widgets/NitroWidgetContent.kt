@@ -74,6 +74,7 @@ internal fun NitroWidgetContent(
   contentMarginsDisabled: Boolean = false,
 ) {
   val context = LocalContext.current
+  val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
   var modifier = GlanceModifier.fillMaxSize()
   if (backgroundGradient == null) {
     modifier = modifier.background(background?.let { color(it) } ?: GlanceTheme.colors.widgetBackground)
@@ -90,13 +91,13 @@ internal fun NitroWidgetContent(
         contentScale = ContentScale.FillBounds,
       )
       Box(modifier = GlanceModifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
-        if (entry != null) Node(Tree(kind, entry.nodes), entry.root, null, Axis.Layered, null)
+        if (entry != null) Node(Tree(kind, entry.nodesFor(isDark)), entry.rootFor(isDark), null, Axis.Layered, null)
       }
     }
     return
   }
   Box(modifier = modifier.padding(contentPadding), contentAlignment = Alignment.Center) {
-    if (entry != null) Node(Tree(kind, entry.nodes), entry.root, null, Axis.Layered, null)
+    if (entry != null) Node(Tree(kind, entry.nodesFor(isDark)), entry.rootFor(isDark), null, Axis.Layered, null)
   }
 }
 
