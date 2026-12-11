@@ -66,8 +66,9 @@ try {
     const destinationIgnore = join(directory, '.gitignore')
     await writeFile(destinationIgnore, ignoreContents)
     await unlink(ignorePath)
-    await initializeIOS({ root: directory, bundleIdentifier: `com.example.${packageName}`, displayName: name })
-    await initializeAndroid({ root: directory, applicationId: `com.example.${packageName}`, name: name })
+    const identifier = `com.${packageName}`
+    await initializeIOS({ root: directory, bundleIdentifier: identifier, displayName: name })
+    await initializeAndroid({ root: directory, applicationId: identifier, name: name })
     if (values['no-install'] === false) {
       const child = Bun.spawn(['bun', 'install'], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
       const status = await child.exited
