@@ -374,6 +374,77 @@ const [name, setName] = useState("");
 to transform it. Omitting the callback accepts native edits. `onTextChanged`
 observes the actual result; calling `setState` there does not decide the edit.
 
+The edit also carries `range`, the UTF-16 range it replaces, `insertedText`, and
+`selection`, the selection before the edit. To place the caret, return
+`{ text, selection }`. Without a selection the caret follows the edit, shifted by
+however much the returned text grew or shrank, so a formatter that adds a group
+separator before the caret moves the caret past it. Selection offsets must be
+integers and are clamped to the accepted text.
+
+`inputType` says what caused the edit, using the HTML `InputEvent.inputType`
+names: `insertText`, `insertLineBreak`, `insertFromPaste`, `insertCompositionText`,
+`insertReplacementText`, `deleteContentBackward`, `deleteContentForward` or
+`deleteByCut`. A formatter can use it to skip a separator in the direction of a
+delete. iOS reports a forward delete only from a hardware keyboard and does not
+report `insertReplacementText`.
+
+```tsx
+<TextInput
+  inputMode="decimal"
+  onBeforeTextChange={(edit) => {
+    const text = formatAmount(edit.proposedText);
+    const caret = text.length - " EUR".length;
+    return { text: text, selection: { start: caret, end: caret } };
+  }}
+/>;
+```
+
+`maxLength` limits the text in UTF-16 code units. It cuts inserted text before
+`onBeforeTextChange` sees the edit and never splits a surrogate pair; text that a
+callback or `setText` supplies is not limited.
+
+### Keyboard, autofill and submit
+
+The keyboard props follow the HTML attribute names:
+
+| Prop | Values | iOS | Android |
+| --- | --- | --- | --- |
+| `inputMode` | `text`, `decimal`, `numeric`, `tel`, `search`, `email`, `url`, `none` | keyboard type | input type class |
+| `enterKeyHint` | `enter`, `done`, `go`, `next`, `previous`, `search`, `send` | return key | IME action |
+| `autoCapitalize` | `none`, `sentences`, `words`, `characters` | defaults to `sentences` | text flags |
+| `autoCorrect`, `spellCheck` | boolean | separate switches | one shared switch: either `false` turns suggestions off |
+| `autoComplete` | `email`, `tel`, `username`, `current-password`, `new-password`, `one-time-code`, address, name, card and birthday tokens, `off` | text content type | autofill hints |
+| `secureTextEntry` | boolean | single-line only | single-line only |
+
+`inputMode="none"` and `readOnly` keep the keyboard hidden. A read-only input can
+still take focus and select text, and rejects every edit. iOS 16 ignores the
+`cc-exp`, `cc-csc` and `bday` tokens, which need iOS 17. `previous` and `enter`
+show the default return key on iOS.
+
+`onSubmitEditing` runs when the return key is pressed and receives the current
+snapshot. `submitBehavior` decides what happens next: `submit` keeps focus,
+`blurAndSubmit` submits and then blurs, and `newline` inserts a newline in a
+multiline input without submitting. Single-line inputs default to submitting and
+keeping focus. Multiline inputs default to `newline`. `onFocus` and `onBlur`
+report focus changes. `autoFocus` focuses the input once it is in a window, and
+`selectTextOnFocus` selects all text whenever the input gains focus.
+
+```tsx
+const password = useRef<TextInputRef>(null);
+
+<TextInput inputMode="email" autoComplete="email" autoCapitalize="none" enterKeyHint="next"
+  submitBehavior="submit" onSubmitEditing={() => password.current?.focus()} />;
+<TextInput ref={password} secureTextEntry autoComplete="current-password"
+  enterKeyHint="go" submitBehavior="blurAndSubmit" onSubmitEditing={signIn} />;
+```
+
+### Appearance
+
+`color`, `placeholderColor` and `selectionColor` take the same colors as `Text`.
+`selectionColor` tints the caret and selection. `fontSize`, `fontWeight`, `font`
+and `textAlign` match `Text`; the default is the 17 point system font. `caretHidden`
+hides the caret while keeping selection.
+
 ```tsx
 <TextInput
   defaultValue="locked"
@@ -384,7 +455,8 @@ observes the actual result; calling `setState` there does not decide the edit.
 ```
 
 `defaultValue` sets the initial text; later changes are ignored. Use
-`ref.setText(text)` for programmatic changes. These calls bypass the decision
+`ref.setText(text, selection?)` for programmatic changes and
+`ref.setSelection(start, end)` to move the selection. These calls bypass the decision
 callback and do not emit edit events. Keep decision callbacks synchronous and do
 not mutate the input inside them. A thrown error rejects the edit.
 
@@ -420,11 +492,14 @@ Native text and placeholder changes request a batched layout pass, including
 programmatic updates. Resizing does not require React state updates.
 
 A ref exposes `TextInputRef`, with `text`, `selectedTextRange`, `markedTextRange`,
-`isFocused`, `setText(text)`, `focus()` and `blur()`. Focus methods return whether
-the requested state was reached; focus requires an active window.
+`isFocused`, `setText(text, selection?)`, `setSelection(start, end)`, `focus()` and
+`blur()`. Focus methods return whether the requested state was reached. Focusing an
+input that is not yet in a window returns `false` and focuses it once it is.
 `addOnTextChangedListener` and `addOnSelectionChangedListener` return subscriptions
 whose `remove()` method ends observation. `setOnBeforeTextChange(callback)`
-replaces the single edit decision callback; passing `undefined` removes it.
+replaces the single edit decision callback; passing `undefined` removes it. The
+native callback returns a `TextInputEditResult` object, so wrap a plain string as
+`{ text: text }`. The `onBeforeTextChange` prop does this for you.
 
 
 `multiline` selects the UIKit backing view at construction. Use a new React `key`
