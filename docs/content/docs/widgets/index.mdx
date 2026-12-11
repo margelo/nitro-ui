@@ -183,13 +183,18 @@ Push updates recorded while the app was closed are queued in the App Group and d
 
 ## Previewing and hot reload
 
-Render any widget live inside your app during development using `WidgetPreview` from `nitro-ui-widget-preview`:
+NitroUI includes a fullscreen interactive **Widget Preview** sheet built into the dev menu layer on both iOS and Android. No extra component imports or wrapper JSX are required.
 
-```tsx
-import { WidgetPreview } from 'nitro-ui-widget-preview'
-import nextEvent from '../widgets/NextEvent.widget'
+Open it in any of three ways while running `nitro-ui start`:
 
-<WidgetPreview widget={nextEvent} family="medium" />
-```
+- Press **`w`** in the `nitro-ui start` terminal.
+- Press **`⌘⇧W`** in the iOS Simulator.
+- Open the Dev Menu (**`m`** in the terminal or **`⌘M`** in Simulator) and tap **Open Widget Preview**.
 
-While `nitro-ui start` is running, editing a widget file rebuilds the widget bundle and pushes it into the App Group so debug builds of the iOS extension reload live. Restart `nitro-ui start` when adding or removing widget files, and re-run `nitro-ui prepare` whenever you change literal metadata such as `families`, `parameters`, or `kind`.
+The preview sheet automatically discovers every `*.widget.tsx` file in your `widgets/` folder and presents them like the native iOS Add Widget gallery:
+
+- **Horizontal family carousel**: swipe left and right across every declared family (`small`, `medium`, `large`, `extraLarge`, and Lock Screen families) at native proportions, or open the **All** gallery grid to jump between widgets.
+- **Live interactivity**: tap `Button` and `Toggle` controls right inside the preview to execute their real `actions` handlers, update shared state, and re-render immediately. Tapping a `Link` or widget entry `url` displays the resolved deep link banner and logs the event.
+- **Modes, appearance, and parameters**: switch between `timeline` and redacted `placeholder` views, toggle System, Light, and Dark color schemes, scrub multi-entry timelines, apply Smart Stack recommendations, and edit declared `parameters` live.
+
+While `nitro-ui start` is running, saving any file in `widgets/` live-reloads the open Widget Preview sheet and rebuilds the debug iOS extension bundle in the App Group so Home Screen widgets refresh too. Re-run `nitro-ui prepare` whenever you change build-time metadata such as `families`, `parameters`, or `kind`.
