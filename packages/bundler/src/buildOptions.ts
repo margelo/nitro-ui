@@ -30,7 +30,11 @@ export const devServerDefine = {
 
 export function buildOptions(entry: string, options: BundleOptions): InputOptions {
   const mode = options.mode ?? 'development'
-  const assets = nativeAssets(entry, { assetCatalog: options.assetCatalog, androidAssetsDirectory: options.androidAssetsDirectory })
+  const assets = nativeAssets(entry, {
+    assetCatalog: options.assetCatalog,
+    androidAssetsDirectory: options.androidAssetsDirectory,
+    devServer: options.devServerAssets,
+  })
   const plugins = options.platform === undefined ? [assets, optimizeNitroReexports()] : [inlinePlatform(options.platform), assets, optimizeNitroReexports()]
   const compiler = options.reactCompiler === false ? [] : [reactCompiler()]
   const widgets = options.target === 'widget' ? [] : [widgetSources()]
@@ -38,9 +42,10 @@ export function buildOptions(entry: string, options: BundleOptions): InputOption
   if (options.jsxImportSource !== undefined) {
     jsx = { runtime: 'automatic', importSource: options.jsxImportSource }
   }
+  const extra = options.extraPlugins ?? []
   return {
     input: entry,
-    plugins: [appPlugins(options.appPlugins, options.platform, mode, options.target), ...widgets, ...plugins, ...compiler, removeRuntimeImports()],
+    plugins: [...extra, appPlugins(options.appPlugins, options.platform, mode, options.target), ...widgets, ...plugins, ...compiler, removeRuntimeImports()],
     platform: 'neutral',
     resolve: {
       conditionNames: ['nitro-ui'],

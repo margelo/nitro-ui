@@ -15,6 +15,14 @@ final class HybridDevMenu: HybridDevMenuSpec {
     }
   }
 
+  static func setOnOpenWidgetPreview(onOpenWidgetPreview: (any Callback<(), Void>)?) throws {
+    MainActor.assumeIsolated {
+      #if DEBUG
+      DevMenu.shared.onOpenWidgetPreview = onOpenWidgetPreview.map { callback in { callback.callAndForget(()) } }
+      #endif
+    }
+  }
+
   static func setConnected(isConnected: Bool) throws {
     MainActor.assumeIsolated {
       #if DEBUG

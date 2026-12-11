@@ -29,12 +29,13 @@ function logo() {
 export function startTerminal(
   entry: string,
   ios: IOSProject,
-  actions: { reload(): void; toggleDevMenu(): void; close(): Promise<void> },
+  actions: { reload(): void; toggleDevMenu(): void; openWidgetPreview?: () => void; close(): Promise<void> },
 ) {
   const controller = new AbortController()
   let building = false
 
   function help() {
+    const widgetPreviewLine = actions.openWidgetPreview === undefined ? '' : '\n  w        Open widget preview'
     console.log(`
 ${logo()}
 
@@ -45,7 +46,7 @@ ${logo()}
   a        Build and open Android
   shift+a  Open Android without building
   r        Reload apps
-  m        Toggle dev menu
+  m        Toggle dev menu${widgetPreviewLine}
   c        Clear terminal
   ?        Show help
   q        Quit (or Ctrl+C)
@@ -72,6 +73,7 @@ ${logo()}
       console.log('Reload requested.')
     }
     if (text === 'm' || text === 'M') return actions.toggleDevMenu()
+    if ((text === 'w' || text === 'W') && actions.openWidgetPreview !== undefined) return actions.openWidgetPreview()
     if (['i', 'I', 'a', 'A'].includes(text) === false || building === true) return
     building = true
     try {

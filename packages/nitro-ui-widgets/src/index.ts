@@ -282,7 +282,9 @@ export const Widgets = {
    * its timelines. Edit Widget (iOS) and the widget configuration screen (Android) list them in this order.
    */
   setParameterOptions(kind: string, parameter: string, options: ReadonlyArray<{ value: string; title: string }>): void {
-    const json = JSON.stringify(options.map((option) => ({ value: option.value, title: option.title })))
+    const entries = options.map((option) => ({ value: option.value, title: option.title }))
+    if (__DEV__) recordDevParameterOptions(kind, parameter, entries)
+    const json = JSON.stringify(entries)
     if (Platform.OS === 'android') {
       AndroidWidgets.setParameterOptions(kind, parameter, json)
       renderAndroidWidget(kind).catch(logRenderError)
@@ -296,16 +298,25 @@ export const Widgets = {
    * image, and custom fields) and reloads its timelines.
    */
   setEntityOptions(kind: string, parameter: string, options: ReadonlyArray<WidgetEntityOption>): void {
-    const json = JSON.stringify(
-      options.map((option) => ({
-        value: option.id,
-        id: option.id,
-        title: option.title,
-        subtitle: option.subtitle,
-        image: option.image,
-        fields: option.fields,
-      }))
-    )
+    const entries = options.map((option) => ({
+      value: option.id,
+      id: option.id,
+      title: option.title,
+      subtitle: option.subtitle,
+      image: option.image,
+      fields: option.fields,
+    }))
+    if (__DEV__) {
+      recordDevParameterOptions(
+        kind,
+        parameter,
+        entries.map((entry) => ({
+          value: JSON.stringify(entry),
+          title: entry.subtitle === undefined ? entry.title : `${entry.title} · ${entry.subtitle}`,
+        })),
+      )
+    }
+    const json = JSON.stringify(entries)
     if (Platform.OS === 'android') {
       AndroidWidgets.setParameterOptions(kind, parameter, json)
       renderAndroidWidget(kind).catch(logRenderError)
@@ -565,6 +576,24 @@ declare global {
   /** The latest widgets bundle on the dev server, which the dev client sets. */
   var __nitroUIWidgetsDevBundle: string | undefined
   var __nitroUIWidgetsInstallDevBundle: ((url: string) => void) | undefined
+  /** Parameter options recorded by `Widgets.setParameterOptions` / `setEntityOptions` in dev mode. */
+  var __nitroUIWidgetParameterOptions: Record<string, Record<string, ReadonlyArray<{ value: string; title: string }>>> | undefined
+  /** Dispatches preview action events to in-app `Widgets.addActionListener` subscribers in dev mode. */
+  var __nitroUIWidgetDispatchAction: ((event: WidgetActionEvent) => void) | undefined
+}
+
+function recordDevParameterOptions(kind: string, parameter: string, options: ReadonlyArray<{ value: string; title: string }>): void {
+  const store = globalThis.__nitroUIWidgetParameterOptions ?? {}
+  const byKind = store[kind] ?? {}
+  byKind[parameter] = options
+  store[kind] = byKind
+  globalThis.__nitroUIWidgetParameterOptions = store
+}
+
+if (__DEV__) {
+  globalThis.__nitroUIWidgetDispatchAction = (event) => {
+    for (const each of actionListeners) each(event)
+  }
 }
 
 // Hot reload: `nitro-ui start` rebuilds the widgets when they change, and the dev client hands the

@@ -22,6 +22,11 @@ namespace margelo::nitro::dev {
     __method(JHybridDevMenuSpec::JavaPart::javaClassStatic(), onSwitchServer);
   }
 
+  void JHybridDevMenuSpec::setOnOpenWidgetPreview(const jni::local_ref<JOptional<JCallback<margelo::nitro::dev::JCallback_void::JavaPart>>>& onOpenWidgetPreview) {
+    static const auto __method = JHybridDevMenuSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jni::alias_ref<JOptional<JCallback<margelo::nitro::dev::JCallback_void::JavaPart>>> /* onOpenWidgetPreview */)>("setOnOpenWidgetPreview_cxx");
+    __method(JHybridDevMenuSpec::JavaPart::javaClassStatic(), onOpenWidgetPreview);
+  }
+
   void JHybridDevMenuSpec::setConnected(jboolean isConnected) {
     static const auto __method = JHybridDevMenuSpec::JavaPart::javaClassStatic()->getStaticMethod<void(jboolean /* isConnected */)>("setConnected_cxx");
     __method(JHybridDevMenuSpec::JavaPart::javaClassStatic(), isConnected);
@@ -40,6 +45,7 @@ namespace margelo::nitro::dev {
   const std::shared_ptr<const HybridClass>& JHybridDevMenuSpec::Class::get() {
     static const auto hybridClass = HybridClass::create<Class>([](HybridClass& clazz) {
       clazz.registerStaticHybridMethod("setOnSwitchServer", &JHybridDevMenuSpec::setOnSwitchServer);
+      clazz.registerStaticHybridMethod("setOnOpenWidgetPreview", &JHybridDevMenuSpec::setOnOpenWidgetPreview);
       clazz.registerStaticHybridMethod("setConnected", &JHybridDevMenuSpec::setConnected);
       clazz.registerStaticHybridMethod("toggle", &JHybridDevMenuSpec::toggle);
       clazz.registerStaticHybridMethod("hide", &JHybridDevMenuSpec::hide);

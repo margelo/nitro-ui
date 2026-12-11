@@ -22,6 +22,7 @@ import com.margelo.nitro.renderer.AndroidHost
 /** The Debug menu that `m` in the terminal opens. */
 internal object DevMenu : ActivityAttachment {
   var onSwitchServer: (() -> Unit)? = null
+  var onOpenWidgetPreview: (() -> Unit)? = null
   var isConnected = false
     set(value) {
       field = value
@@ -68,15 +69,37 @@ internal object DevMenu : ActivityAttachment {
       val clipboard = activity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
       clipboard.setPrimaryClip(ClipData.newPlainText("Server URL", serverURL))
     }
+    val widgetPreviewHandler = onOpenWidgetPreview
+    val widgetPreview = widgetPreviewHandler?.let { handler ->
+      DevMenuRow(activity, style, "Open Widget Preview", DevIcon.WIDGETS) {
+        hide()
+        handler()
+      }
+    }
     val footer = TextView(activity)
-    footer.text = "Press M in the terminal to toggle this menu."
+    footer.text = if (widgetPreview != null) {
+      "Press M for this menu · W for widget preview in the terminal."
+    } else {
+      "Press M in the terminal to toggle this menu."
+    }
     style.text(footer, DevStyle.FOOTNOTE, style.secondaryLabel)
     footer.gravity = Gravity.CENTER
 
     val content = LinearLayout(activity)
     content.orientation = LinearLayout.VERTICAL
     content.setPadding(style.px(20f), style.px(24f), style.px(20f), style.px(24f))
-    val views = listOf(header to 0f, connection to 24f, actions to 12f, copy to 24f, footer to 12f)
+    val views = buildList {
+      add(header to 0f)
+      add(connection to 24f)
+      add(actions to 12f)
+      if (widgetPreview != null) {
+        add(widgetPreview to 24f)
+        add(copy to 12f)
+      } else {
+        add(copy to 24f)
+      }
+      add(footer to 12f)
+    }
     for ((view, spacing) in views) {
       val params = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
       params.topMargin = style.px(spacing)

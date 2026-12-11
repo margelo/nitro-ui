@@ -15,9 +15,14 @@
 #include <NitroWidgets/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
-#include <NitroWidgets/private/HybridLiveActivityProviderSpecSwift.hpp>
+#include <NitroWidgets/private/HybridIOSWidgetPreviewSpecSwift.hpp>
 #include <NitroUISwiftUIAppleCxx/NitroUISwiftUIAppleCxx.h>
 #include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/IOSWidgetPreviewRenderResult-Swift.hpp>
+#include <NitroWidgets/private/WidgetFamily-Swift.hpp>
+#include <NitroWidgets/private/WidgetPreviewMode-Swift.hpp>
+#include <NitroWidgets/private/WidgetColorScheme-Swift.hpp>
+#include <NitroWidgets/private/HybridLiveActivityProviderSpecSwift.hpp>
 #include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
 #include <NitroWidgets/private/LiveActivityFamily-Swift.hpp>
 #include <NitroWidgets/private/HybridLiveActivitiesSpecSwift.hpp>
@@ -28,9 +33,7 @@
 #include <NitroModules/JSIConverter+SwiftArray.hpp>
 #include <NitroWidgets/private/WidgetReloadPolicy-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimeline-Swift.hpp>
-#include <NitroWidgets/private/WidgetFamily-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
-#include <NitroWidgets/private/WidgetColorScheme-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpecSwift.hpp>
 #include <NitroWidgets/private/PlacedWidget-Swift.hpp>
@@ -123,13 +126,13 @@ namespace margelo::nitro::widgets::swift_bridge {
     });
   }
 
-  std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_(void* NON_NULL pointer) {
-    return std::make_shared<margelo::nitro::widgets::HybridLiveActivityProviderSpecSwift>(::NitroWidgets::HybridLiveActivityProviderSpec_cxx::fromUnsafe(pointer));
+  std__shared_ptr_margelo__nitro__widgets__HybridIOSWidgetPreviewSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridIOSWidgetPreviewSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::widgets::HybridIOSWidgetPreviewSpecSwift>(::NitroWidgets::HybridIOSWidgetPreviewSpec_cxx::fromUnsafe(pointer));
   }
 
-  void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_(const std::shared_ptr<HybridObject>& value) {
-    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::widgets::HybridLiveActivityProviderSpecSwift>(value);
-    if (!wrapper) throw std::runtime_error("HybridLiveActivityProviderSpec is not implemented in Swift");
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridIOSWidgetPreviewSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::widgets::HybridIOSWidgetPreviewSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridIOSWidgetPreviewSpec is not implemented in Swift");
     return wrapper->getSwiftPart().toUnsafe();
   }
 
@@ -139,6 +142,138 @@ namespace margelo::nitro::widgets::swift_bridge {
 
   void* NON_NULL get_std__shared_ptr_margelo__nitro__swiftui__HybridSwiftUITreeSpec_(const std::shared_ptr<HybridObject>& value) {
     return margelo::nitro::swiftui::swift_bridge::get_std__shared_ptr_margelo__nitro__swiftui__HybridSwiftUITreeSpec_(value);
+  }
+
+  Promise___NitroWidgets__IOSWidgetPreviewRenderResult create_Promise___NitroWidgets__IOSWidgetPreviewRenderResult() { return Promise___NitroWidgets__IOSWidgetPreviewRenderResult::pending(); }
+
+  void reject_Promise___NitroWidgets__IOSWidgetPreviewRenderResult(const Promise___NitroWidgets__IOSWidgetPreviewRenderResult& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroWidgets__IOSWidgetPreviewRenderResult(const Promise___NitroWidgets__IOSWidgetPreviewRenderResult& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroWidgets__IOSWidgetPreviewRenderResult(const Promise___NitroWidgets__IOSWidgetPreviewRenderResult& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroWidgets::IOSWidgetPreviewRenderResult>(value));
+  }
+
+  void listen_Promise___NitroWidgets__IOSWidgetPreviewRenderResult(const Promise___NitroWidgets__IOSWidgetPreviewRenderResult& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroWidgets::IOSWidgetPreviewRenderResult& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String(const Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2, const void* NON_NULL param3, double param4, const void* NON_NULL param5) noexcept {
+    try {
+      return Result<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>, margelo::nitro::widgets::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<::NitroWidgets::WidgetFamily>(param1), NitroModules::copySwiftValue<::NitroWidgets::WidgetPreviewMode>(param2), NitroModules::copySwiftValue<::NitroWidgets::WidgetColorScheme>(param3), param4, NitroModules::copySwiftValue<swift::String>(param5)));
+    } catch (...) {
+      return Result<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>, margelo::nitro::widgets::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>> callAsync_Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String(const Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2, const void* NON_NULL param3, double param4, const void* NON_NULL param5) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<::NitroWidgets::WidgetFamily>(param1), NitroModules::copySwiftValue<::NitroWidgets::WidgetPreviewMode>(param2), NitroModules::copySwiftValue<::NitroWidgets::WidgetColorScheme>(param3), param4, NitroModules::copySwiftValue<swift::String>(param5));
+  }
+
+  void callAndForget_Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String(const Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2, const void* NON_NULL param3, double param4, const void* NON_NULL param5) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<::NitroWidgets::WidgetFamily>(param1), NitroModules::copySwiftValue<::NitroWidgets::WidgetPreviewMode>(param2), NitroModules::copySwiftValue<::NitroWidgets::WidgetColorScheme>(param3), param4, NitroModules::copySwiftValue<swift::String>(param5));
+  }
+
+  Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String create_Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String(std::function<Result<Promise<::NitroWidgets::IOSWidgetPreviewRenderResult>, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2, const void* NON_NULL param3, double param4, const void* NON_NULL param5)> closure) {
+    return Callback_Promise___NitroWidgets__IOSWidgetPreviewRenderResult__swift__String___NitroWidgets__WidgetFamily___NitroWidgets__WidgetPreviewMode___NitroWidgets__WidgetColorScheme_double_swift__String::make([closure = std::move(closure)](const swift::String& param0, ::NitroWidgets::WidgetFamily param1, ::NitroWidgets::WidgetPreviewMode param2, ::NitroWidgets::WidgetColorScheme param3, double param4, const swift::String& param5) -> Promise<::NitroWidgets::IOSWidgetPreviewRenderResult> {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return borrowSwiftValue(param2, [&](const void* param2) {
+            return borrowSwiftValue(param3, [&](const void* param3) {
+              return borrowSwiftValue(param5, [&](const void* param5) {
+                return closure(param0, param1, param2, param3, param4, param5);
+              });
+            });
+          });
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Promise_swift__String create_Promise_swift__String() { return Promise_swift__String::pending(); }
+
+  void reject_Promise_swift__String(const Promise_swift__String& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise_swift__String(const Promise_swift__String& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<swift::String>(value));
+  }
+
+  void listen_Promise_swift__String(const Promise_swift__String& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const swift::String& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<Promise<swift::String>, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_(const Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) noexcept {
+    try {
+      return Result<Promise<swift::String>, margelo::nitro::widgets::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<swift::String>(param1), NitroModules::copySwiftValue<swift::Optional<bool>>(param2)));
+    } catch (...) {
+      return Result<Promise<swift::String>, margelo::nitro::widgets::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<swift::String>> callAsync_Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_(const Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<swift::String>(param1), NitroModules::copySwiftValue<swift::Optional<bool>>(param2));
+  }
+
+  void callAndForget_Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_(const Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_& callback, const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::String>(param0), NitroModules::copySwiftValue<swift::String>(param1), NitroModules::copySwiftValue<swift::Optional<bool>>(param2));
+  }
+
+  Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_ create_Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_(std::function<Result<Promise<swift::String>, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0, const void* NON_NULL param1, const void* NON_NULL param2)> closure) {
+    return Callback_Promise_swift__String__swift__String_swift__String_swift__Optional_bool_::make([closure = std::move(closure)](const swift::String& param0, const swift::String& param1, const swift::Optional<bool>& param2) -> Promise<swift::String> {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return borrowSwiftValue(param1, [&](const void* param1) {
+          return borrowSwiftValue(param2, [&](const void* param2) {
+            return closure(param0, param1, param2);
+          });
+        });
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Result<void, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_void(const Callback_void& callback) noexcept {
+    try {
+      callback.callSync();
+      return Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>::withValue();
+    } catch (...) {
+      return Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Callback_void create_Callback_void(std::function<Result<void, margelo::nitro::widgets::swift_bridge::ResultTag>()> closure) {
+    return Callback_void::make([closure = std::move(closure)]() -> void {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+    });
+  }
+
+  std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::widgets::HybridLiveActivityProviderSpecSwift>(::NitroWidgets::HybridLiveActivityProviderSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::widgets::HybridLiveActivityProviderSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridLiveActivityProviderSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
   }
 
   Promise___NitroWidgets__LiveActivityTrees create_Promise___NitroWidgets__LiveActivityTrees() { return Promise___NitroWidgets__LiveActivityTrees::pending(); }

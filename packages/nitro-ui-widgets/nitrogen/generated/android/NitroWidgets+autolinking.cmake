@@ -16,7 +16,12 @@ target_sources(NitroWidgets PRIVATE
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidLiveActivityRecord.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidLiveActivityStatus.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidPlacedWidget.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JAndroidWidgetPreviewRenderResult.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_Promise_std__string__std__string_std__string_std__optional_bool_.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JCallback_void_std__string.cpp"
+  "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAndroidWidgetPreviewSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../android/c++/JHybridAndroidWidgetsSpec.cpp"
   "${CMAKE_CURRENT_LIST_DIR}/../shared/c++/NitroWidgetsCxxModule.cpp"
 )

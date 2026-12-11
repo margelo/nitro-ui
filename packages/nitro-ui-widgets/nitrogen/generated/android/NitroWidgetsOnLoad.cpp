@@ -7,14 +7,23 @@
 
 #include <NitroWidgets/private/NitroWidgetsOnLoad.hpp>
 #include <NitroModules/HybridClassRegistry.hpp>
+#include <NitroWidgets/private/JHybridAndroidWidgetPreviewSpec.hpp>
+#include <NitroWidgets/private/JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string.hpp>
+#include <NitroWidgets/private/JCallback_Promise_std__string__std__string_std__string_std__optional_bool_.hpp>
+#include <NitroWidgets/private/JCallback_void.hpp>
 #include <NitroWidgets/private/JHybridAndroidWidgetsSpec.hpp>
 #include <NitroWidgets/private/JCallback_void_std__string.hpp>
 
 namespace margelo::nitro::widgets {
   void registerAllNatives() {
+    margelo::nitro::widgets::JHybridAndroidWidgetPreviewSpec::CxxPart::registerNatives();
+    margelo::nitro::widgets::JCallback_Promise_AndroidWidgetPreviewRenderResult__std__string_std__string_std__string_std__string_double_std__string::registerNatives();
+    margelo::nitro::widgets::JCallback_Promise_std__string__std__string_std__string_std__optional_bool_::registerNatives();
+    margelo::nitro::widgets::JCallback_void::registerNatives();
     margelo::nitro::widgets::JHybridAndroidWidgetsSpec::CxxPart::registerNatives();
     margelo::nitro::widgets::JCallback_void_std__string::registerNatives();
 
+    HybridClassRegistry::registerHybridClass("widgets.AndroidWidgetPreview", JHybridAndroidWidgetPreviewSpec::Class::get());
     HybridClassRegistry::registerHybridClass("widgets.AndroidWidgets", JHybridAndroidWidgetsSpec::Class::get());
   }
 }

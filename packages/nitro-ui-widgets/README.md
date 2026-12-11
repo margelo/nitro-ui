@@ -302,9 +302,11 @@ Widgets.reloadTimelines('next-event')
 
 ## Previewing and hot reload
 
-`WidgetPreview` from `nitro-ui-widget-preview` draws a widget inside the app. See its README.
+Press `w` in the `nitro-ui start` terminal, press `⌘⇧W` in the iOS Simulator, or tap **Open Widget Preview** in the dev menu (`m`) to open the fullscreen Widget Preview sheet on iOS and Android.
 
-While `nitro-ui start` runs, saving a widget file rebuilds the widget extension's bundle. The app, connected to the dev server, copies it into the App Group and reloads every widget, and debug builds of the extension load that copy instead of their own. This needs `ios.appGroup`. Restart `nitro-ui start` after adding or removing a widget file, and run `nitro-ui prepare` after changing what a widget declares, such as its families or parameters, since those are compiled into the extension.
+The sheet automatically discovers every `*.widget.tsx` file in your `widgets/` folder. Swipe horizontally across all declared families, tap `Button` and `Toggle` controls to run their real `actions` handlers and re-render live, inspect `Link` deep links, switch between `timeline` and redacted `placeholder` modes, toggle Light and Dark appearance, and edit `parameters` or Smart Stack recommendations.
+
+While `nitro-ui start` runs, saving any file in `widgets/` live-reloads the open Widget Preview sheet and also rebuilds the widget extension's bundle. On iOS with `ios.appGroup`, the app copies the updated bundle into the App Group and reloads every widget so debug builds of the extension load it without rebuilding Xcode. Run `nitro-ui prepare` after changing static widget declarations such as `families` or `parameters`.
 
 ## Android
 

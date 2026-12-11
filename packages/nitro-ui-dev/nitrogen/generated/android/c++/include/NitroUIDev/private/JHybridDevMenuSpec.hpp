@@ -73,6 +73,7 @@ namespace margelo::nitro::dev {
   public:
     // Constructor and static members
     static void setOnSwitchServer(const jni::local_ref<JOptional<JCallback<margelo::nitro::dev::JCallback_void::JavaPart>>>& onSwitchServer);
+    static void setOnOpenWidgetPreview(const jni::local_ref<JOptional<JCallback<margelo::nitro::dev::JCallback_void::JavaPart>>>& onOpenWidgetPreview);
     static void setConnected(jboolean isConnected);
     static void toggle();
     static void hide();

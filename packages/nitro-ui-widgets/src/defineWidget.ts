@@ -173,6 +173,7 @@ export interface Widget {
   contentMarginsDisabled: boolean
   containerBackgroundRemovable: boolean
   parameters: ReadonlyArray<WidgetParameter>
+  recommendations: ReadonlyArray<WidgetRecommendation>
   placeholder(context: WidgetContext): SwiftUITree
   timeline(context: WidgetContext): Promise<WidgetTimeline>
   /** The timeline as elements, before a platform turns them into native views. Android renders these. */
@@ -413,6 +414,7 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
     contentMarginsDisabled: definition.contentMarginsDisabled ?? false,
     containerBackgroundRemovable: definition.containerBackgroundRemovable ?? true,
     parameters: definition.parameters ?? [],
+    recommendations: definition.recommendations ?? [],
     async perform(json, value) {
       const action = decodeAction(json)
       const handler = definition.actions?.[action.name]

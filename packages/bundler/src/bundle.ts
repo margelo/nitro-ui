@@ -1,7 +1,8 @@
 import { resolve } from 'node:path'
-import { build } from 'rolldown'
+import { build, type Plugin } from 'rolldown'
 import type { BundlePlatform } from './inlinePlatform'
 import { buildOptions } from './buildOptions'
+import type { DevServerAssets } from './nativeAssets'
 import type { AppPlugins } from './plugins'
 
 export type { AppPlugins, BundlerPluginContext, BundlerPluginFactory, PluginEntry } from './plugins'
@@ -27,6 +28,10 @@ export interface BundleOptions {
   appPlugins?: AppPlugins
   /** Compiles JSX with this package's automatic runtime instead of React's, for example `nitro-ui-widgets`. */
   jsxImportSource?: string
+  /** Additional Rolldown plugins prepended to the bundle pipeline. */
+  extraPlugins?: Plugin[]
+  /** When set, native asset imports register with the dev server instead of writing a native catalog. */
+  devServerAssets?: DevServerAssets
 }
 
 // The dev server sends this before the app bundle.

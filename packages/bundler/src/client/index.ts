@@ -3,7 +3,7 @@ import { Platform } from 'nitro-ui-core'
 import { DevBundles, DevErrors, DevLoadingView, DevMenu, DevToast } from 'nitro-ui-dev'
 import { WebSocket } from 'nitro-networking'
 import { Application } from 'nitro-ui-renderer/hybrids'
-import type { Connected, DevMenuCommand, Update, WidgetsUpdated } from '../protocol'
+import type { Connected, DevMenuCommand, Update, WidgetPreviewCommand, WidgetsUpdated } from '../protocol'
 import { installErrors } from './errors'
 import { createHMR } from './hmr'
 
@@ -25,14 +25,19 @@ let switchingServer = false
 let resumeServer: () => void
 let disconnectServer: (() => void) | undefined
 let reconnectTimer: ReturnType<typeof setTimeout> | undefined
+let latestWidgetsVersion: number | undefined
+let loadedWidgetsPreviewVersion: number | undefined
+let loadingWidgetPreview: Promise<boolean> | undefined
 const disposeErrors = installErrors(serverURL)
 
 function cleanup() {
   disposeErrors()
   errors.setOnReload(undefined)
   menu.setOnSwitchServer(undefined)
+  menu.setOnOpenWidgetPreview(undefined)
   menu.setConnected(false)
   menu.hide()
+  globalThis.__nitroUIWidgetPreviewClose?.()
   hideLauncher()
   toast.hide()
   disconnectServer?.()
@@ -91,6 +96,61 @@ function installWidgets(url: string) {
   globalThis.__nitroUIWidgetsInstallDevBundle?.(url)
 }
 
+async function loadWidgetPreviewBundle(version: number): Promise<boolean> {
+  if (loadingWidgetPreview !== undefined) return await loadingWidgetPreview
+  const run = (async (): Promise<boolean> => {
+    try {
+      const response = await fetch(`${serverURL}/widgets-preview.js?platform=${Platform.OS}&version=${version}`)
+      if (response.ok === false) {
+        const text = await response.text()
+        let detail = text
+        try {
+          const parsed: unknown = JSON.parse(text)
+          if (typeof parsed === 'object' && parsed !== null && 'error' in parsed && typeof parsed.error === 'string') {
+            detail = parsed.error
+          }
+        } catch {
+          // Plain text response.
+        }
+        console.error('Widget preview failed to load:', detail)
+        toast.show('Widget preview failed to build', 'wifi.slash')
+        return false
+      }
+      const code = await response.text()
+      globalThis.eval(code)
+      loadedWidgetsPreviewVersion = version
+      return true
+    } catch (error) {
+      console.error('Widget preview failed to load:', error)
+      toast.show('Could not load widget preview', 'wifi.slash')
+      return false
+    } finally {
+      loadingWidgetPreview = undefined
+    }
+  })()
+  loadingWidgetPreview = run
+  return await run
+}
+
+async function openWidgetPreview(): Promise<void> {
+  if (reloading || launcherOpen) return
+  menu.hide()
+  const version = latestWidgetsVersion ?? 0
+  if (loadedWidgetsPreviewVersion !== version || globalThis.__nitroUIWidgetPreviewOpen === undefined) {
+    const loaded = await loadWidgetPreviewBundle(version)
+    if (loaded === false) return
+  }
+  globalThis.__nitroUIWidgetPreviewOpen?.()
+}
+
+async function toggleWidgetPreview(): Promise<void> {
+  if (globalThis.__nitroUIWidgetPreviewIsOpen?.() === true) {
+    globalThis.__nitroUIWidgetPreviewClose?.()
+    return
+  }
+  await openWidgetPreview()
+}
+
 function connect(reconnecting = false) {
   reconnectTimer = undefined
   const socket = new WebSocket(`${serverURL.replace(/^http/, 'ws')}/hmr?platform=${Platform.OS}`)
@@ -128,9 +188,18 @@ function connect(reconnecting = false) {
   function receive(data: string | ArrayBuffer) {
     if (active === false || reloading) return
     if (typeof data !== 'string') throw new Error('Expected a text dev server update.')
-    const update: Update | Connected | DevMenuCommand | WidgetsUpdated = JSON.parse(data)
+    const update: Update | Connected | DevMenuCommand | WidgetPreviewCommand | WidgetsUpdated = JSON.parse(data)
     if (update.type === 'ToggleDevMenu') return menu.toggle()
-    if (update.type === 'WidgetsUpdated') return installWidgets(`${serverURL}/widgets.js?version=${update.version}`)
+    if (update.type === 'OpenWidgetPreview') return void toggleWidgetPreview()
+    if (update.type === 'WidgetsUpdated') {
+      latestWidgetsVersion = update.version
+      menu.setOnOpenWidgetPreview(() => { void openWidgetPreview() })
+      installWidgets(`${serverURL}/widgets.js?version=${update.version}`)
+      if (globalThis.__nitroUIWidgetPreviewIsOpen?.() === true) {
+        void loadWidgetPreviewBundle(update.version)
+      }
+      return
+    }
     if (switchingServer) return void held.push(update)
     deliver(update)
   }

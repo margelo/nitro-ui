@@ -26,5 +26,9 @@ declare global {
   var __nitroUIWidgetsDevBundle: string | undefined
   /** Installed by nitro-ui-widgets in development. */
   var __nitroUIWidgetsInstallDevBundle: ((url: string) => void) | undefined
+  /** Installed by nitro-ui-widgets/preview when the dev menu opens Widget Preview. */
+  var __nitroUIWidgetPreviewOpen: (() => void) | undefined
+  var __nitroUIWidgetPreviewClose: (() => void) | undefined
+  var __nitroUIWidgetPreviewIsOpen: (() => boolean) | undefined
   var __REACT_DEVTOOLS_GLOBAL_HOOK__: { onCommitFiberRoot(...args: unknown[]): void }
 }

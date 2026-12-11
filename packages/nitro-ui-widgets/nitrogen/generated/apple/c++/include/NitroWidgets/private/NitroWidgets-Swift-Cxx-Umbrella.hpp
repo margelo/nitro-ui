@@ -43,8 +43,13 @@
 #include <NitroWidgets/private/Record_swift__String_swift__String-Swift.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/Result.hpp>
-#include <NitroWidgets/private/HybridLiveActivityProviderSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/HybridIOSWidgetPreviewSpec_cxx-Swift.hpp>
 #include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/IOSWidgetPreviewRenderResult-Swift.hpp>
+#include <NitroWidgets/private/WidgetFamily-Swift.hpp>
+#include <NitroWidgets/private/WidgetPreviewMode-Swift.hpp>
+#include <NitroWidgets/private/WidgetColorScheme-Swift.hpp>
+#include <NitroWidgets/private/HybridLiveActivityProviderSpec_cxx-Swift.hpp>
 #include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
 #include <NitroWidgets/private/LiveActivityFamily-Swift.hpp>
 #include <NitroWidgets/private/HybridLiveActivitiesSpec_cxx-Swift.hpp>
@@ -58,9 +63,7 @@
 #include <NitroWidgets/private/WidgetTimelineEntry-Swift.hpp>
 #include <NitroWidgets/private/WidgetReloadPolicy-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimeline-Swift.hpp>
-#include <NitroWidgets/private/WidgetFamily-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
-#include <NitroWidgets/private/WidgetColorScheme-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpec_cxx-Swift.hpp>
 #include <NitroWidgets/private/PlacedWidget-Swift.hpp>

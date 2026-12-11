@@ -10,11 +10,11 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
-import type { BuildError, Connected, DevMenuCommand, Update, WidgetsUpdated } from './protocol'
+import type { BuildError, Connected, DevMenuCommand, Update, WidgetPreviewCommand, WidgetsUpdated } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { watch } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 import { widgetSources } from './widgetSources'
@@ -29,6 +29,7 @@ const { values, positionals } = parseArgs({
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
     root: { type: 'string' }, plugins: { type: 'string' },
     'widgets-entry': { type: 'string' }, 'widgets-directory': { type: 'string' }, 'widgets-options': { type: 'string' },
+    'widgets-scheme': { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -164,11 +165,15 @@ function requestPlatform(url: URL) {
 
 // Widgets hot reload: the server rebuilds the extension's bundle when a widget file changes, and tells the
 // app, which downloads it into the App Group. Debug builds of the extension prefer that copy.
+// The dev menu's fullscreen Widget Preview sheet also loads all `*.widget.tsx` files on demand from `/widgets-preview.js`.
 const widgetsEntry = values['widgets-entry']
 const widgetsDirectory = values['widgets-directory']
 const widgetsOptionsSetting = values['widgets-options']
+const widgetsScheme = values['widgets-scheme']
 let widgetsVersion = 0
 let widgetsCode: Promise<string | undefined> = Promise.resolve(undefined)
+type WidgetPreviewBundleResult = { code: string } | { error: string }
+const widgetPreviewBundles = new Map<BundlePlatform, Promise<WidgetPreviewBundleResult>>()
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && Array.isArray(value) === false
@@ -209,6 +214,70 @@ async function buildWidgets(): Promise<string | undefined> {
   }
 }
 
+async function findPreviewWidgetFiles(directory: string): Promise<string[]> {
+  const glob = new Bun.Glob('**/*.widget.tsx')
+  const files: string[] = []
+  for await (const path of glob.scan({ cwd: directory, absolute: true })) files.push(path)
+  return files.sort()
+}
+
+async function buildWidgetsPreview(platform: BundlePlatform): Promise<WidgetPreviewBundleResult> {
+  if (widgetsDirectory === undefined || widgetsEntry === undefined) {
+    return { error: 'This app has no widgets directory configured.' }
+  }
+  try {
+    const files = await findPreviewWidgetFiles(widgetsDirectory)
+    const entryId = join(dirname(widgetsEntry), `preview.${platform}.virtual.ts`)
+    const imports = files.map((file, index) => `import widget${index} from ${JSON.stringify(file)}`)
+    const list = files.map((_, index) => `widget${index}`).join(', ')
+    const schemeOption = widgetsScheme === undefined ? '{}' : `{ scheme: ${JSON.stringify(widgetsScheme)} }`
+    const entrySource = [
+      `import { registerWidgetPreview } from 'nitro-ui-widgets/preview'`,
+      ...imports,
+      `registerWidgetPreview([${list}], ${schemeOption})`,
+    ].join('\n')
+    const previewPlugin: Plugin = {
+      name: 'nitro-widget-preview-entry',
+      resolveId(source) {
+        if (source === entryId) return entryId
+        // The main app runtime already installs fetch/networking globals.
+        if (source === 'nitro-ui-widgets/fetch') return '\0preview-fetch-noop'
+        return null
+      },
+      load(id) {
+        if (id === entryId) return entrySource
+        if (id === '\0preview-fetch-noop') return ''
+        return null
+      },
+    }
+    const baseOptions = widgetsOptions()
+    const output = await bundleOnce(entryId, undefined, {
+      ...baseOptions,
+      target: 'widget',
+      mode: 'development',
+      platform: platform,
+      reactCompiler: false,
+      jsxImportSource: 'nitro-ui-widgets',
+      extraPlugins: [previewPlugin],
+      devServerAssets: assets,
+    })
+    const code = output.output[0]?.code
+    if (code === undefined) return { error: 'Widget preview bundle produced no output.' }
+    return { code: code }
+  } catch (error) {
+    console.error('Widget preview failed to build:', error)
+    return { error: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+function getWidgetsPreviewBundle(platform: BundlePlatform): Promise<WidgetPreviewBundleResult> {
+  const cached = widgetPreviewBundles.get(platform)
+  if (cached !== undefined) return cached
+  const build = buildWidgetsPreview(platform)
+  widgetPreviewBundles.set(platform, build)
+  return build
+}
+
 function widgetsUpdated(): WidgetsUpdated {
   return { type: 'WidgetsUpdated', version: widgetsVersion }
 }
@@ -220,12 +289,13 @@ if (widgetsEntry !== undefined && widgetsDirectory !== undefined) {
     if (pending !== undefined) clearTimeout(pending)
     pending = setTimeout(() => {
       pending = undefined
+      widgetPreviewBundles.clear()
       const build = buildWidgets()
       widgetsCode = build
       void build.then((code) => {
-        if (widgetsCode !== build || code === undefined) return
+        if (widgetsCode !== build) return
         widgetsVersion += 1
-        console.log('Widgets updated.')
+        if (code !== undefined) console.log('Widgets updated.')
         const payload = JSON.stringify(widgetsUpdated())
         for (const bundle of bundles.values()) {
           for (const socket of bundle.clients.values()) socket.send(payload)
@@ -284,6 +354,17 @@ const server = serve<Client>({
       const code = await widgetsCode
       if (code === undefined) return new Response('The app has no widgets, or they failed to build.', { status: 404 })
       return new Response(code, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      })
+    }
+
+    if (url.pathname === '/widgets-preview.js') {
+      if (widgetsDirectory === undefined) return new Response('The app has no widgets.', { status: 404 })
+      const platform = requestPlatform(url)
+      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      const result = await getWidgetsPreviewBundle(platform)
+      if ('error' in result) return Response.json({ error: result.error }, { status: 500 })
+      return new Response(result.code, {
         headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
       })
     }
@@ -370,6 +451,13 @@ startTerminal(entry, { project: iosProject, scheme: iosScheme }, {
     const command: DevMenuCommand = { type: 'ToggleDevMenu' }
     const payload = JSON.stringify(command)
     // Menu commands do not wait for the first app bundle or advance HMR.
+    for (const bundle of bundles.values()) {
+      for (const socket of bundle.clients.values()) socket.send(payload)
+    }
+  },
+  openWidgetPreview: widgetsDirectory === undefined ? undefined : () => {
+    const command: WidgetPreviewCommand = { type: 'OpenWidgetPreview' }
+    const payload = JSON.stringify(command)
     for (const bundle of bundles.values()) {
       for (const socket of bundle.clients.values()) socket.send(payload)
     }

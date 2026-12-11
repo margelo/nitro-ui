@@ -140,6 +140,15 @@ public final class HybridDevMenuSpec_cxx {
     }
   }
 
+  public class func setOnOpenWidgetPreview(onOpenWidgetPreview: (margelo.nitro.dev.swift_bridge.Callback_void)?) -> bridge.Result_void {
+    do {
+      try HybridDevMenu.setOnOpenWidgetPreview(onOpenWidgetPreview: onOpenWidgetPreview.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func setConnected(isConnected: Bool) -> bridge.Result_void {
     do {
       try HybridDevMenu.setConnected(isConnected: isConnected)

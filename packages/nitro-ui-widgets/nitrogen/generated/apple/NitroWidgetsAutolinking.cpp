@@ -9,6 +9,7 @@
 #include <NitroModules/HybridClassRegistry.hpp>
 
 #include <NitroWidgets/private/HybridControlProviderSpecSwift.hpp>
+#include <NitroWidgets/private/HybridIOSWidgetPreviewSpecSwift.hpp>
 #include <NitroWidgets/private/HybridLiveActivityProviderSpecSwift.hpp>
 #include <NitroWidgets/private/HybridLiveActivitiesSpecSwift.hpp>
 #include <NitroWidgets/private/HybridWidgetProviderSpecSwift.hpp>
@@ -20,6 +21,7 @@ namespace margelo::nitro::widgets {
     using namespace margelo::nitro::widgets;
 
     HybridClassRegistry::registerHybridClass("widgets.ControlProvider", HybridControlProviderSpecSwift::Class::get());
+    HybridClassRegistry::registerHybridClass("widgets.IOSWidgetPreview", HybridIOSWidgetPreviewSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("widgets.LiveActivityProvider", HybridLiveActivityProviderSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("widgets.LiveActivities", HybridLiveActivitiesSpecSwift::Class::get());
     HybridClassRegistry::registerHybridClass("widgets.WidgetProvider", HybridWidgetProviderSpecSwift::Class::get());
