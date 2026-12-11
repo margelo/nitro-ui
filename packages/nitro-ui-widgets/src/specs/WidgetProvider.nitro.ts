@@ -6,6 +6,8 @@ export * from '#nitro/Widgets'
 
 export type WidgetFamily = 'small' | 'medium' | 'large' | 'extraLarge' | 'accessoryCircular' | 'accessoryRectangular' | 'accessoryInline'
 
+export type WidgetColorScheme = 'light' | 'dark'
+
 /** A widget's size in points. */
 export interface WidgetSize {
   width: number
@@ -20,6 +22,17 @@ export interface WidgetContext {
   isPreview: boolean
   /** The values the user chose in Edit Widget, by parameter name, as strings. Empty for widgets without parameters. */
   configuration: Record<string, string>
+  /** Preferred color scheme reported by WidgetKit's environment variants, if available. */
+  colorScheme?: WidgetColorScheme
+  /** Current system locale identifier, such as `en_US`. */
+  locale?: string
+}
+
+/** Hints to Smart Stacks how relevant a timeline entry is and for how long. */
+export interface WidgetEntryRelevance {
+  score: number
+  /** Duration in seconds for which the score applies. Defaults to 0. */
+  duration?: number
 }
 
 export interface WidgetTimelineEntry {
@@ -28,6 +41,8 @@ export interface WidgetTimelineEntry {
   view: SwiftUITree
   /** An absolute URL the app opens when the widget is tapped while this entry shows. */
   url?: string
+  /** Smart Stack relevance score for this entry. */
+  relevance?: WidgetEntryRelevance
 }
 
 export type WidgetReloadPolicy = 'atEnd' | 'never' | 'after'
@@ -112,4 +127,11 @@ export declare class Widgets extends HybridObject {
   static installDevBundle(url: string): Promise<void>
   /** The widgets the user placed, on the home screen, the Lock Screen or in StandBy. */
   static getPlacedWidgets(): Promise<PlacedWidget[]>
+  /** Invalidates iOS 17+ Smart Stack widget recommendations so WidgetKit asks for fresh suggestions. */
+  static invalidateRecommendations(): void
+  /**
+   * Calls `listener` with WidgetKit push token updates on iOS 26+ as JSON
+   * `{ token, widgets: [{ kind, family }] }`, including ones recorded while the app wasn't running.
+   */
+  static setOnPushToken(listener: ((json: string) => void) | undefined): void
 }

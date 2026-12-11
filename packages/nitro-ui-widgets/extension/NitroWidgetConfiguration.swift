@@ -1,12 +1,15 @@
 public import SwiftUI
 public import WidgetKit
 public import AppIntents
+public import CoreLocation
 internal import NitroUISwiftUI
 internal import NitroWidgets
+internal import UniformTypeIdentifiers
 internal import os
 
 public struct NitroWidgetEntry: TimelineEntry {
   public let date: Date
+  public let relevance: TimelineEntryRelevance?
   let content: Content
   /// Opened when the widget is tapped. Without one, a tap opens the app.
   let url: URL?
@@ -20,10 +23,26 @@ public struct NitroWidgetEntry: TimelineEntry {
     case error(String)
   }
 
-  init(date: Date, content: Content, url: URL? = nil) {
+  init(date: Date, content: Content, url: URL? = nil, relevance: TimelineEntryRelevance? = nil) {
     self.date = date
     self.content = content
     self.url = url
+    self.relevance = relevance
+  }
+}
+
+/// Gradient container background for a widget, mirroring `WidgetGradient`.
+public struct NitroWidgetBackgroundGradient: Sendable {
+  public let colors: [String]
+  public let stops: [Double]?
+  public let kind: String
+  public let direction: String
+
+  public init(colors: [String], stops: [Double]? = nil, kind: String = "linear", direction: String = "vertical") {
+    self.colors = colors
+    self.stops = stops
+    self.kind = kind
+    self.direction = direction
   }
 }
 
@@ -36,16 +55,19 @@ public enum NitroWidgetConfiguration {
     description: String,
     families: [WidgetKit.WidgetFamily],
     background: String? = nil,
+    backgroundGradient: NitroWidgetBackgroundGradient? = nil,
+    containerBackgroundRemovable: Bool = true,
     registerModules: @escaping () -> Void
   ) -> some WidgetConfiguration {
     WidgetHost.shared.configure(registerModules: registerModules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return StaticConfiguration(kind: kind, provider: NitroTimelineProvider(kind: kind)) { entry in
-      NitroWidgetEntryView(entry: entry, background: color, kind: kind)
+      NitroWidgetEntryView(entry: entry, background: color, backgroundGradient: backgroundGradient, kind: kind)
     }
     .configurationDisplayName(displayName)
     .description(description)
     .supportedFamilies(families)
+    .containerBackgroundRemovable(containerBackgroundRemovable)
   }
 }
 
@@ -61,12 +83,101 @@ enum TimelineDeadline {
 public protocol NitroWidgetIntent: WidgetConfigurationIntent {
   /// The chosen values by parameter name, as strings, which JavaScript converts to the declared types.
   var nitroConfiguration: [String: String] { get }
+  /// Pre-configured suggestions shown by Smart Stacks on iOS 17+.
+  static var nitroRecommendations: [AppIntentRecommendation<Self>] { get }
 }
 
-/// Reads the choices the app set for `dynamic` parameters. Generated entity queries call this.
+@available(iOS 17.0, *)
+public extension NitroWidgetIntent {
+  static var nitroRecommendations: [AppIntentRecommendation<Self>] { [] }
+}
+
+/// Structured entity record read from `Widgets.setEntityOptions`.
+public struct NitroWidgetEntityOption: Sendable {
+  public let id: String
+  public let title: String
+  public let subtitle: String?
+  public let image: String?
+  public let rawJson: String
+
+  public init(id: String, title: String, subtitle: String?, image: String?, rawJson: String) {
+    self.id = id
+    self.title = title
+    self.subtitle = subtitle
+    self.image = image
+    self.rawJson = rawJson
+  }
+}
+
+/// Reads the choices the app set for `dynamic` and `entity` parameters. Generated entity queries call this.
 public enum NitroWidgetParameterOptions {
   public static func options(kind: String, parameter: String) -> [(value: String, title: String)] {
     return AppGroup.parameterOptions(kind: kind, parameter: parameter)
+  }
+
+  public static func entities(kind: String, parameter: String) -> [NitroWidgetEntityOption] {
+    return AppGroup.entityOptions(kind: kind, parameter: parameter).map {
+      NitroWidgetEntityOption(id: $0.id, title: $0.title, subtitle: $0.subtitle, image: $0.image, rawJson: $0.rawJson)
+    }
+  }
+}
+
+/// Encodes native AppIntents system picker values (`IntentPerson`, `CLPlacemark`, `IntentFile`) to JSON for JavaScript.
+public enum NitroWidgetSystemParameterEncoding {
+  @available(iOS 16.0, *)
+  public static func encodeContact(_ person: IntentPerson?) -> String? {
+    guard let person else { return nil }
+    let displayName: String
+    switch person.name {
+    case .displayName(let value):
+      displayName = value
+    case .components(let components):
+      displayName = PersonNameComponentsFormatter().string(from: components)
+    case .unknown:
+      displayName = ""
+    }
+    var payload: [String: Any] = ["displayName": displayName]
+    if let handle = person.handle {
+      switch handle.value {
+      case .phoneNumber(let value), .emailAddress(let value), .applicationDefined(let value):
+        payload["handle"] = value
+      }
+    }
+    switch person.identifier {
+    case .contact(let id), .applicationDefined(let id):
+      payload["contactIdentifier"] = id
+    case .unknown:
+      break
+    }
+    return encodeJson(payload)
+  }
+
+  public static func encodeLocation(_ placemark: CLPlacemark?) -> String? {
+    guard let placemark else { return nil }
+    var payload: [String: Any] = [:]
+    if let name = placemark.name { payload["name"] = name }
+    if let locality = placemark.locality { payload["locality"] = locality }
+    if let country = placemark.country { payload["country"] = country }
+    if let coordinate = placemark.location?.coordinate {
+      payload["latitude"] = coordinate.latitude
+      payload["longitude"] = coordinate.longitude
+    }
+    return encodeJson(payload)
+  }
+
+  @available(iOS 16.0, *)
+  public static func encodeFile(_ file: IntentFile?) -> String? {
+    guard let file else { return nil }
+    var payload: [String: Any] = ["filename": file.filename]
+    if let url = file.fileURL?.absoluteString { payload["url"] = url }
+    if let mimeType = file.type?.preferredMIMEType { payload["mimeType"] = mimeType }
+    if let uti = file.type?.identifier { payload["uti"] = uti }
+    return encodeJson(payload)
+  }
+
+  private static func encodeJson(_ object: [String: Any]) -> String? {
+    guard let data = try? JSONSerialization.data(withJSONObject: object) else { return nil }
+    return String(data: data, encoding: .utf8)
   }
 }
 
@@ -80,17 +191,20 @@ extension NitroWidgetConfiguration {
     description: String,
     families: [WidgetKit.WidgetFamily],
     background: String? = nil,
+    backgroundGradient: NitroWidgetBackgroundGradient? = nil,
+    containerBackgroundRemovable: Bool = true,
     intent: Intent.Type,
     registerModules: @escaping () -> Void
   ) -> some WidgetConfiguration {
     WidgetHost.shared.configure(registerModules: registerModules)
     let color = background.map { Color(nitroColor: $0) } ?? Color(uiColor: .systemBackground)
     return AppIntentConfiguration(kind: kind, intent: intent, provider: NitroIntentTimelineProvider<Intent>(kind: kind)) { entry in
-      NitroWidgetEntryView(entry: entry, background: color, kind: kind)
+      NitroWidgetEntryView(entry: entry, background: color, backgroundGradient: backgroundGradient, kind: kind)
     }
     .configurationDisplayName(displayName)
     .description(description)
     .supportedFamilies(families)
+    .containerBackgroundRemovable(containerBackgroundRemovable)
   }
 }
 
@@ -110,6 +224,10 @@ struct NitroIntentTimelineProvider<Intent: NitroWidgetIntent>: AppIntentTimeline
   func timeline(for configuration: Intent, in context: Context) async -> Timeline<NitroWidgetEntry> {
     let widgetContext = WidgetContext(context, configuration: configuration.nitroConfiguration)
     return await timelineEntries(kind: kind, context: widgetContext)
+  }
+
+  func recommendations() -> [AppIntentRecommendation<Intent>] {
+    return Intent.nitroRecommendations
   }
 }
 
@@ -328,7 +446,10 @@ extension NitroWidgetEntry {
     if let text = entry.url, url == nil {
       widgetLogger.error("Ignoring the entry URL \(text, privacy: .public), which is not a valid URL.")
     }
-    self.init(date: date, content: .tree(entry.view), url: url)
+    let relevance: TimelineEntryRelevance? = entry.relevance.map {
+      TimelineEntryRelevance(score: Float($0.score), duration: $0.duration ?? 0)
+    }
+    self.init(date: date, content: .tree(entry.view), url: url, relevance: relevance)
   }
 }
 
@@ -357,11 +478,19 @@ extension TimelineReloadPolicy {
 
 extension WidgetContext {
   init(_ context: TimelineProviderContext, configuration: [String: String]) {
+    let scheme: WidgetColorScheme?
+    if let firstScheme = context.environmentVariants.colorScheme?.first {
+      scheme = firstScheme == .dark ? .dark : .light
+    } else {
+      scheme = nil
+    }
     self.init(
       family: NitroWidgets.WidgetFamily(context.family),
       size: WidgetSize(width: context.displaySize.width, height: context.displaySize.height),
       isPreview: context.isPreview,
-      configuration: configuration
+      configuration: configuration,
+      colorScheme: scheme,
+      locale: Locale.current.identifier
     )
   }
 }
@@ -369,6 +498,7 @@ extension WidgetContext {
 struct NitroWidgetEntryView: View {
   let entry: NitroWidgetEntry
   let background: Color
+  let backgroundGradient: NitroWidgetBackgroundGradient?
   let kind: String
 
   var body: some View {
@@ -394,17 +524,89 @@ struct NitroWidgetEntryView: View {
     }
     .environment(\.nitroControlActions, NitroWidgetActions.controls(kind: kind))
     .widgetURL(entry.url)
-    .widgetBackground(background)
+    .widgetBackground(background, gradient: backgroundGradient)
   }
 }
 
 extension View {
   @ViewBuilder
-  func widgetBackground(_ color: Color) -> some View {
+  func widgetBackground(_ color: Color, gradient: NitroWidgetBackgroundGradient?) -> some View {
     if #available(iOS 17.0, *) {
-      self.containerBackground(color, for: .widget)
+      self.containerBackground(for: .widget) {
+        NitroWidgetBackgroundView(color: color, gradient: gradient)
+      }
     } else {
-      self.padding().background(color)
+      self.padding().background(NitroWidgetBackgroundView(color: color, gradient: gradient))
     }
   }
 }
+
+private struct NitroWidgetBackgroundView: View {
+  let color: Color
+  let gradient: NitroWidgetBackgroundGradient?
+
+  private var gradientStops: [Gradient.Stop] {
+    guard let gradient else { return [] }
+    let resolved = gradient.colors.map { Color(nitroColor: $0) }
+    if let stops = gradient.stops, stops.count == resolved.count {
+      return zip(resolved, stops).map { Gradient.Stop(color: $0.0, location: $0.1) }
+    }
+    guard resolved.count > 1 else {
+      return resolved.map { Gradient.Stop(color: $0, location: 0) }
+    }
+    let lastIndex = Double(resolved.count - 1)
+    return resolved.enumerated().map { index, item in
+      Gradient.Stop(color: item, location: Double(index) / lastIndex)
+    }
+  }
+
+  private func linearPoints(_ direction: String?) -> (UnitPoint, UnitPoint) {
+    switch direction {
+    case "horizontal": return (.leading, .trailing)
+    case "diagonal": return (.topLeading, .bottomTrailing)
+    default: return (.top, .bottom)
+    }
+  }
+
+  var body: some View {
+    if let gradient, !gradient.colors.isEmpty {
+      let swiftGradient = Gradient(stops: gradientStops)
+      switch gradient.kind {
+      case "radial":
+        RadialGradient(gradient: swiftGradient, center: .center, startRadius: 0, endRadius: 240)
+      case "angular":
+        AngularGradient(gradient: swiftGradient, center: .center)
+      default:
+        let (start, end) = linearPoints(gradient.direction)
+        LinearGradient(gradient: swiftGradient, startPoint: start, endPoint: end)
+      }
+    } else {
+      color
+    }
+  }
+}
+
+public extension WidgetConfiguration {
+  @MainActor
+  func nitroWidgetPushHandler() -> some WidgetConfiguration {
+    #if compiler(>=6.2)
+    if #available(iOS 26.0, *) {
+      return self.pushHandler(NitroWidgetPushHandler.self)
+    }
+    #endif
+    return self
+  }
+}
+
+#if compiler(>=6.2)
+@available(iOS 26.0, *)
+struct NitroWidgetPushHandler: WidgetPushHandler {
+  init() {}
+
+  func pushTokenDidChange(_ pushInfo: WidgetPushInfo, widgets: [WidgetInfo]) {
+    let hex = pushInfo.token.map { String(format: "%02x", $0) }.joined()
+    let mapped = widgets.map { (kind: $0.kind, family: NitroWidgets.WidgetFamily($0.family)) }
+    WidgetPushEvents.record(tokenHex: hex, widgets: mapped)
+  }
+}
+#endif

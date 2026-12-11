@@ -52,12 +52,14 @@
 #include <NitroWidgets/private/LiveActivityStartOptions-Swift.hpp>
 #include <NitroWidgets/private/LiveActivityDismissal-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetProviderSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/WidgetEntryRelevance-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimelineEntry-Swift.hpp>
 #include <NitroWidgets/private/WidgetReloadPolicy-Swift.hpp>
 #include <NitroWidgets/private/WidgetTimeline-Swift.hpp>
 #include <NitroWidgets/private/WidgetFamily-Swift.hpp>
 #include <NitroWidgets/private/WidgetSize-Swift.hpp>
 #include <NitroWidgets/private/Record_swift__String_swift__String-Swift.hpp>
+#include <NitroWidgets/private/WidgetColorScheme-Swift.hpp>
 #include <NitroWidgets/private/WidgetContext-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetsSpec_cxx-Swift.hpp>
 #include <NitroWidgets/private/PlacedWidget-Swift.hpp>

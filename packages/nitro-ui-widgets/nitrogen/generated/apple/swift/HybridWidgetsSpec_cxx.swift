@@ -278,4 +278,22 @@ public final class HybridWidgetsSpec_cxx {
       return bridge.Result_void.withError(error.toCpp())
     }
   }
+
+  public class func invalidateRecommendations() -> bridge.Result_void {
+    do {
+      try HybridWidgets.invalidateRecommendations()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func setOnPushToken(listener: (margelo.nitro.widgets.swift_bridge.Callback_void_swift__String)?) -> bridge.Result_void {
+    do {
+      try HybridWidgets.setOnPushToken(listener: listener.map { $0 })
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
 }

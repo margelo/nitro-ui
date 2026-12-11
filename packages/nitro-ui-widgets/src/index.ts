@@ -41,16 +41,63 @@ export type { LiveActivity, LiveActivityDefinition, LiveActivityViews } from './
 export { defineWidget } from './defineWidget'
 export { configureURLScheme, configuredURLScheme } from './urls'
 export type { WidgetActionEvent } from './actions'
-export type { LocalizedString, Timeline, TimelineEntry, Widget, WidgetActionHandler, WidgetConfiguration, WidgetDefinition, WidgetParameter, WidgetRenderContext } from './defineWidget'
+export type {
+  LocalizedString,
+  Timeline,
+  TimelineEntry,
+  Widget,
+  WidgetActionHandler,
+  WidgetConfiguration,
+  WidgetContactValue,
+  WidgetDefinition,
+  WidgetEntityOption,
+  WidgetFileValue,
+  WidgetLocationValue,
+  WidgetParameter,
+  WidgetRecommendation,
+  WidgetRenderContext,
+} from './defineWidget'
 export type { LiveActivityStatus } from './specs/LiveActivities.nitro'
-export type { PlacedWidget, WidgetContext, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
+export type { PlacedWidget, WidgetColorScheme, WidgetContext, WidgetEntryRelevance, WidgetFamily, WidgetSize } from './specs/WidgetProvider.nitro'
 import { Platform } from 'nitro-ui-core'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import { LiveActivities as NativeLiveActivities, type LiveActivityStatus } from './specs/LiveActivities.nitro'
-import { Widgets as NativeWidgets, type PlacedWidget } from './specs/WidgetProvider.nitro'
+import { Widgets as NativeWidgets, type PlacedWidget, type WidgetFamily } from './specs/WidgetProvider.nitro'
 import { addAndroidActionListener, androidFamily, registerAndroidWidgets, renderAllAndroidWidgets, renderAndroidWidget } from './android'
-import type { Widget } from './defineWidget'
+import type { Widget, WidgetEntityOption } from './defineWidget'
 import { AndroidWidgets } from './specs/AndroidWidgets.nitro'
+
+export interface WidgetPushEvent {
+  token: string
+  widgets: Array<{ kind: string; family: WidgetFamily }>
+}
+
+const validFamilies = new Set<string>(['small', 'medium', 'large', 'extraLarge', 'accessoryCircular', 'accessoryRectangular', 'accessoryInline'])
+
+function isWidgetFamily(value: unknown): value is WidgetFamily {
+  return typeof value === 'string' && validFamilies.has(value)
+}
+
+function decodePushEvent(json: string): WidgetPushEvent | undefined {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(json)
+  } catch {
+    return undefined
+  }
+  if (typeof parsed !== 'object' || parsed === null) return undefined
+  if (!('token' in parsed) || typeof parsed.token !== 'string') return undefined
+  const widgets: Array<{ kind: string; family: WidgetFamily }> = []
+  if ('widgets' in parsed && Array.isArray(parsed.widgets)) {
+    for (const item of parsed.widgets) {
+      if (typeof item !== 'object' || item === null) continue
+      if ('kind' in item && typeof item.kind === 'string' && 'family' in item && isWidgetFamily(item.family)) {
+        widgets.push({ kind: item.kind, family: item.family })
+      }
+    }
+  }
+  return { token: parsed.token, widgets: widgets }
+}
 
 function logRenderError(error: unknown): void {
   console.error('A widget failed to render:', error)
@@ -58,6 +105,8 @@ function logRenderError(error: unknown): void {
 
 const actionListeners = new Set<(event: WidgetActionEvent) => void>()
 let listeningForActions = false
+const pushTokenListeners = new Set<(event: WidgetPushEvent) => void>()
+let listeningForPushTokens = false
 
 /**
  * Shares data between the app and its widgets, and asks WidgetKit for new timelines.
@@ -177,6 +226,22 @@ export const Widgets = {
     NativeWidgets.setParameterOptions(kind, parameter, json)
   },
   /**
+   * Sets structured choices for a widget's `entity` parameter (with title, optional subtitle, SF Symbol
+   * image, and custom fields) and reloads its timelines.
+   */
+  setEntityOptions(kind: string, parameter: string, options: ReadonlyArray<WidgetEntityOption>): void {
+    if (Platform.OS !== 'ios') return
+    const payload = options.map((option) => ({
+      value: option.id,
+      id: option.id,
+      title: option.title,
+      subtitle: option.subtitle,
+      image: option.image,
+      fields: option.fields,
+    }))
+    NativeWidgets.setParameterOptions(kind, parameter, JSON.stringify(payload))
+  },
+  /**
    * Calls `listener` with each action a widget `Button` or `Toggle` ran, after the widget's own handler.
    * Actions that ran while the app wasn't running arrive when it next listens or becomes active.
    * Returns a function that removes the listener.
@@ -208,6 +273,34 @@ export const Widgets = {
     }
     if (Platform.OS !== 'ios') return []
     return await NativeWidgets.getPlacedWidgets()
+  },
+  /** Invalidates iOS 17+ Smart Stack widget recommendations so WidgetKit queries fresh suggestions. */
+  invalidateRecommendations(): void {
+    if (Platform.OS !== 'ios') return
+    NativeWidgets.invalidateRecommendations()
+  },
+  /**
+   * Calls `listener` when iOS 26+ WidgetKit reports a widget push token change (for widgets with `push: true`).
+   * Updates recorded while the app wasn't running are delivered when a listener attaches or the app becomes active.
+   */
+  addPushTokenListener(listener: (event: WidgetPushEvent) => void): () => void {
+    if (Platform.OS !== 'ios') return () => {}
+    pushTokenListeners.add(listener)
+    if (listeningForPushTokens === false) {
+      listeningForPushTokens = true
+      NativeWidgets.setOnPushToken((json) => {
+        const event = decodePushEvent(json)
+        if (event === undefined) return
+        for (const each of pushTokenListeners) each(event)
+      })
+    }
+    return () => {
+      pushTokenListeners.delete(listener)
+      if (pushTokenListeners.size === 0 && listeningForPushTokens) {
+        listeningForPushTokens = false
+        NativeWidgets.setOnPushToken(undefined)
+      }
+    }
   },
 }
 

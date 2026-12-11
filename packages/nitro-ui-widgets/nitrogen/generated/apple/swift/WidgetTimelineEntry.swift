@@ -14,16 +14,18 @@ public struct WidgetTimelineEntry {
   public let date: Double
   public let view: (any HybridSwiftUITreeSpec)
   public let url: String?
+  public let relevance: WidgetEntryRelevance?
 
-  public init(date: Double, view: (any HybridSwiftUITreeSpec), url: String?) {
+  public init(date: Double, view: (any HybridSwiftUITreeSpec), url: String?, relevance: WidgetEntryRelevance?) {
     self.date = date
     self.view = view
     self.url = url
+    self.relevance = relevance
   }
 
   @_spi(NitroCxx)
-  public static func init_cxx(_ date: Double, _ view: HybridSwiftUITreeSpec_cxx, _ url: String?) -> Self {
-    return Self(date: date, view: view.getHybridSwiftUITreeSpec(), url: url)
+  public static func init_cxx(_ date: Double, _ view: HybridSwiftUITreeSpec_cxx, _ url: String?, _ relevance: WidgetEntryRelevance?) -> Self {
+    return Self(date: date, view: view.getHybridSwiftUITreeSpec(), url: url, relevance: relevance)
   }
 
   @_spi(NitroCxx)
@@ -39,5 +41,10 @@ public struct WidgetTimelineEntry {
   @_spi(NitroCxx)
   public borrowing func getUrl_cxx() -> String? {
     return self.url
+  }
+
+  @_spi(NitroCxx)
+  public borrowing func getRelevance_cxx() -> WidgetEntryRelevance? {
+    return self.relevance
   }
 }

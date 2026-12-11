@@ -174,6 +174,105 @@ final class HybridWidgets: HybridWidgetsSpec {
     }
     return promise
   }
+
+  static func invalidateRecommendations() throws {
+    if #available(iOS 17.0, *) {
+      WidgetCenter.shared.invalidateConfigurationRecommendations()
+    }
+  }
+
+  static func setOnPushToken(listener: (any Callback<(String), Void>)?) throws {
+    if let listener {
+      WidgetPushEvents.listen { json in listener.callAndForget(json) }
+    } else {
+      WidgetPushEvents.listen(nil)
+    }
+  }
+}
+
+/// Hands iOS 26+ WidgetKit push token updates from the extension to the app via the App Group.
+package enum WidgetPushEvents {
+  private static var notification: String {
+    "\(AppGroup.identifier ?? "com.margelo.nitro-ui").widgets.push"
+  }
+  private static let maxQueued = 20
+  private static let lock = NSLock()
+  nonisolated(unsafe) private static var listener: ((String) -> Void)?
+  nonisolated(unsafe) private static var observing = false
+
+  private static func directory() throws -> URL {
+    let dir = try AppGroup.containerURL().appendingPathComponent("NitroWidgetPushEvents", isDirectory: true)
+    try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    return dir
+  }
+
+  package static func record(tokenHex: String, widgets: [(kind: String, family: WidgetFamily)]) {
+    let widgetItems: [[String: String]] = widgets.map { ["kind": $0.kind, "family": $0.family.stringValue] }
+    let payload: [String: Any] = ["token": tokenHex, "widgets": widgetItems]
+    guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return }
+    guard let dir = try? directory() else { return }
+    let stamp = String(format: "%020llu", UInt64(max(Date().timeIntervalSince1970 * 1_000_000, 0)))
+    let file = dir.appendingPathComponent("\(stamp)-\(UUID().uuidString).json")
+    try? data.write(to: file, options: .atomic)
+    prune(in: dir)
+    CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(notification as CFString), nil, nil, true)
+  }
+
+  private static func prune(in dir: URL) {
+    let manager = FileManager.default
+    guard let files = try? manager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+    let sorted = files.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    let excess = sorted.count - maxQueued
+    guard excess > 0 else { return }
+    for old in sorted.prefix(excess) {
+      _ = try? manager.removeItem(at: old)
+    }
+  }
+
+  static func listen(_ newListener: ((String) -> Void)?) {
+    var shouldObserve = false
+    lock.lock()
+    listener = newListener
+    if newListener != nil && observing == false {
+      observing = true
+      shouldObserve = true
+    }
+    lock.unlock()
+    if shouldObserve {
+      CFNotificationCenterAddObserver(
+        CFNotificationCenterGetDarwinNotifyCenter(), nil,
+        { _, _, _, _, _ in DispatchQueue.main.async { WidgetPushEvents.drain() } },
+        notification as CFString, nil, .deliverImmediately
+      )
+      NotificationCenter.default.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+        WidgetPushEvents.drain()
+      }
+    }
+    if newListener != nil {
+      drain()
+    }
+  }
+
+  private static func drain() {
+    lock.lock()
+    let currentListener = listener
+    lock.unlock()
+    guard let currentListener, let dir = try? directory() else { return }
+    let manager = FileManager.default
+    guard let files = try? manager.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
+    let sorted = files.filter { $0.pathExtension == "json" }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    var events: [String] = []
+    for file in sorted {
+      guard let data = try? Data(contentsOf: file), let json = String(data: data, encoding: .utf8) else {
+        _ = try? manager.removeItem(at: file)
+        continue
+      }
+      if (try? manager.removeItem(at: file)) != nil {
+        events.append(json)
+      }
+    }
+    for json in events { currentListener(json) }
+  }
 }
 
 /// Hands actions that widget buttons and toggles performed in the extension to the app. The extension
@@ -323,8 +422,26 @@ package enum AppGroup {
     guard let json = try? defaults().string(forKey: optionsKey(kind, parameter)), let data = json.data(using: .utf8) else { return [] }
     guard let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
     return items.compactMap { item in
-      guard let value = item["value"] as? String, let title = item["title"] as? String else { return nil }
+      guard let value = (item["value"] as? String) ?? (item["id"] as? String), let title = item["title"] as? String else { return nil }
       return (value: value, title: title)
+    }
+  }
+
+  /// Structured choices set via `Widgets.setEntityOptions`, preserving subtitle, SF Symbol, and custom fields JSON.
+  package static func entityOptions(kind: String, parameter: String) -> [(id: String, title: String, subtitle: String?, image: String?, rawJson: String)] {
+    guard let json = try? defaults().string(forKey: optionsKey(kind, parameter)), let data = json.data(using: .utf8) else { return [] }
+    guard let items = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
+    return items.compactMap { item in
+      guard let id = (item["id"] as? String) ?? (item["value"] as? String), let title = item["title"] as? String else { return nil }
+      let subtitle = item["subtitle"] as? String
+      let image = item["image"] as? String
+      var normalized: [String: Any] = ["id": id, "title": title]
+      if let subtitle { normalized["subtitle"] = subtitle }
+      if let image { normalized["image"] = image }
+      if let fields = item["fields"] as? [String: Any] { normalized["fields"] = fields }
+      guard let encoded = try? JSONSerialization.data(withJSONObject: normalized),
+            let rawJson = String(data: encoded, encoding: .utf8) else { return nil }
+      return (id: id, title: title, subtitle: subtitle, image: image, rawJson: rawJson)
     }
   }
 

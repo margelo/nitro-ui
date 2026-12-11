@@ -1,10 +1,10 @@
 import { createSwiftUITree, type SwiftUITree } from 'nitro-ui-swiftui'
-import type { WidgetColor } from './components'
+import type { WidgetColor, WidgetGradient } from './components'
 import type {} from 'nitro-ui-runtime/headless'
 import type { JSXElement } from './jsx-runtime'
 import { decodeAction } from './actions'
 import { absoluteURL } from './urls'
-import type { WidgetContext, WidgetFamily, WidgetTimeline } from './specs/WidgetProvider.nitro'
+import type { WidgetContext, WidgetEntryRelevance, WidgetFamily, WidgetTimeline } from './specs/WidgetProvider.nitro'
 
 export interface TimelineEntry<T> {
   date: Date
@@ -14,6 +14,8 @@ export interface TimelineEntry<T> {
    * or a path such as `/events/42` when app.json sets `scheme`. Without one, a tap opens the app.
    */
   url?: string
+  /** Hints to Smart Stacks how relevant this entry is and for how long (in seconds). */
+  relevance?: WidgetEntryRelevance
 }
 
 export interface Timeline<T> {
@@ -31,6 +33,41 @@ interface ParameterBase<Name extends string> {
   title: LocalizedString
 }
 
+/** A structured multi-field entity option set with `Widgets.setEntityOptions`. */
+export interface WidgetEntityOption {
+  id: string
+  title: string
+  subtitle?: string
+  /** Optional SF Symbol name shown alongside the option in iOS Edit Widget. */
+  image?: string
+  /** Additional structured fields passed back to the widget in `context.configuration`. */
+  fields?: Readonly<Record<string, string | number | boolean>>
+}
+
+/** A contact chosen with an iOS system contact (`IntentPerson`) parameter picker. */
+export interface WidgetContactValue {
+  displayName: string
+  handle?: string
+  contactIdentifier?: string
+}
+
+/** A location chosen with an iOS system location (`CLPlacemark`) parameter picker. */
+export interface WidgetLocationValue {
+  name?: string
+  locality?: string
+  country?: string
+  latitude?: number
+  longitude?: number
+}
+
+/** A file chosen with an iOS system file (`IntentFile`) parameter picker. */
+export interface WidgetFileValue {
+  filename: string
+  url?: string
+  mimeType?: string
+  uti?: string
+}
+
 /**
  * A setting the user edits with Edit Widget, on iOS 17 and later. `nitro-ui prepare` reads parameters
  * from the source, so write them as a literal array in `defineWidget`.
@@ -39,21 +76,52 @@ export type WidgetParameter<Name extends string = string> =
   | (ParameterBase<Name> & { type: 'string'; default?: string })
   | (ParameterBase<Name> & { type: 'number'; default?: number })
   | (ParameterBase<Name> & { type: 'boolean'; default?: boolean })
+  | (ParameterBase<Name> & { type: 'date'; default?: string })
+  | (ParameterBase<Name> & { type: 'url'; default?: string })
   | (ParameterBase<Name> & { type: 'enum'; options: ReadonlyArray<{ value: string; title: LocalizedString }>; default?: string })
+  | (ParameterBase<Name> & { type: 'enumArray'; options: ReadonlyArray<{ value: string; title: LocalizedString }>; default?: ReadonlyArray<string> })
   /** Choices the app sets at run time with `Widgets.setParameterOptions`. */
   | (ParameterBase<Name> & { type: 'dynamic' })
+  /** Structured multi-field choices set with `Widgets.setEntityOptions` (title, subtitle, icon, and custom fields). */
+  | (ParameterBase<Name> & { type: 'entity' })
+  /** System contact picker (`IntentPerson` on iOS). */
+  | (ParameterBase<Name> & { type: 'contact' })
+  /** System location picker (`CLPlacemark` on iOS). */
+  | (ParameterBase<Name> & { type: 'location' })
+  /** System file picker (`IntentFile` on iOS). */
+  | (ParameterBase<Name> & { type: 'file' })
 
 type ParameterValue<P> = P extends { type: 'number' }
   ? number
   : P extends { type: 'boolean' }
     ? boolean
-    : P extends { type: 'enum'; options: ReadonlyArray<{ value: infer V }> }
-      ? V
-      : string
+    : P extends { type: 'date' }
+      ? Date
+      : P extends { type: 'entity' }
+        ? WidgetEntityOption
+        : P extends { type: 'contact' }
+          ? WidgetContactValue
+          : P extends { type: 'location' }
+            ? WidgetLocationValue
+            : P extends { type: 'file' }
+              ? WidgetFileValue
+              : P extends { type: 'enum'; options: ReadonlyArray<{ value: infer V }> }
+                ? V
+                : P extends { type: 'enumArray'; options: ReadonlyArray<{ value: infer V }> }
+                  ? ReadonlyArray<V>
+                  : string
 
 /** The values of a widget's parameters. A parameter without a default may be unset. */
 export type WidgetConfiguration<P extends ReadonlyArray<WidgetParameter>> = {
-  [Parameter in P[number] as Parameter['name']]: Parameter extends { default: string | number | boolean } ? ParameterValue<Parameter> : ParameterValue<Parameter> | undefined
+  [Parameter in P[number] as Parameter['name']]: Parameter extends { default: string | number | boolean | ReadonlyArray<string> }
+    ? ParameterValue<Parameter>
+    : ParameterValue<Parameter> | undefined
+}
+
+/** A suggested configuration shown in the iOS 17+ Smart Stack recommendation picker. */
+export interface WidgetRecommendation {
+  description: LocalizedString
+  configuration: Readonly<Record<string, string | number | boolean | ReadonlyArray<string>>>
 }
 
 /** The context a widget renders in, with its configuration typed from its parameters. */
@@ -68,8 +136,18 @@ export interface WidgetDefinition<T, P extends ReadonlyArray<WidgetParameter> = 
   description: LocalizedString
   families: ReadonlyArray<WidgetFamily>
   background?: WidgetColor
+  /** Gradient container background rendered behind the widget content. */
+  backgroundGradient?: WidgetGradient
+  /** Opts out of default WidgetKit content margins on iOS 17+ for full-bleed layouts. */
+  contentMarginsDisabled?: boolean
+  /** Set `false` to keep the container background in StandBy and tinted/vibrant contexts (iOS 17+). */
+  containerBackgroundRemovable?: boolean
+  /** Enables iOS 26+ WidgetKit push token updates for this widget. */
+  push?: boolean
   /** Settings the user edits with Edit Widget, on iOS 17 and later. Earlier versions use the defaults. */
   parameters?: P
+  /** Pre-configured suggestions shown by iOS 17+ Smart Stacks. */
+  recommendations?: ReadonlyArray<WidgetRecommendation>
   /** Data for the redacted placeholder and the gallery. Must not need I/O. */
   placeholder: T
   timeline(context: WidgetRenderContext<P>): Timeline<T> | Promise<Timeline<T>>
@@ -91,6 +169,10 @@ export interface Widget {
   description: LocalizedString
   families: ReadonlyArray<WidgetFamily>
   background: WidgetColor | undefined
+  backgroundGradient: WidgetGradient | undefined
+  contentMarginsDisabled: boolean
+  containerBackgroundRemovable: boolean
+  parameters: ReadonlyArray<WidgetParameter>
   placeholder(context: WidgetContext): SwiftUITree
   timeline(context: WidgetContext): Promise<WidgetTimeline>
   /** The timeline as elements, before a platform turns them into native views. Android renders these. */
@@ -103,7 +185,7 @@ export interface Widget {
 
 /** A timeline whose entries are still elements. */
 export interface DescribedTimeline {
-  entries: Array<{ date: number; element: JSXElement; url: string | undefined }>
+  entries: Array<{ date: number; element: JSXElement; url: string | undefined; relevance: WidgetEntryRelevance | undefined }>
   reloadPolicy: WidgetTimeline['reloadPolicy']
   reloadDate: number | undefined
 }
@@ -114,8 +196,130 @@ function render(element: JSXElement): SwiftUITree {
 
 const maxRecommendedEntries = 30
 
-function parameterValue(parameter: WidgetParameter, raw: string | undefined): string | number | boolean | undefined {
+function parseDateValue(raw: string | undefined): Date | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined
+  const parsed = new Date(raw)
+  if (Number.isNaN(parsed.getTime())) return undefined
+  return parsed
+}
+
+function parseEnumArray(raw: string | undefined, valid: ReadonlyArray<{ value: string }>): ReadonlyArray<string> | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+  if (Array.isArray(parsed) === false) return undefined
+  const allowed = new Set(valid.map((option) => option.value))
+  const items: string[] = []
+  for (const item of parsed) {
+    if (typeof item === 'string' && allowed.has(item)) items.push(item)
+  }
+  return items
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && Array.isArray(value) === false
+}
+
+function parseJsonObject(raw: string | undefined): Record<string, unknown> | undefined {
+  if (raw === undefined || raw.trim() === '') return undefined
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return undefined
+  }
+  if (isPlainObject(parsed)) return parsed
+  return undefined
+}
+
+function parseEntityValue(raw: string | undefined): WidgetEntityOption | undefined {
+  const object = parseJsonObject(raw)
+  if (object === undefined) return undefined
+  const id = typeof object.id === 'string' ? object.id : typeof object.value === 'string' ? object.value : undefined
+  const title = typeof object.title === 'string' ? object.title : undefined
+  if (id === undefined || title === undefined) return undefined
+  const result: WidgetEntityOption = { id: id, title: title }
+  if (typeof object.subtitle === 'string') result.subtitle = object.subtitle
+  if (typeof object.image === 'string') result.image = object.image
+  if (isPlainObject(object.fields)) {
+    const fields: Record<string, string | number | boolean> = {}
+    for (const [key, entry] of Object.entries(object.fields)) {
+      if (typeof entry === 'string' || typeof entry === 'boolean' || (typeof entry === 'number' && Number.isFinite(entry))) {
+        fields[key] = entry
+      }
+    }
+    result.fields = fields
+  }
+  return result
+}
+
+function parseContactValue(raw: string | undefined): WidgetContactValue | undefined {
+  const object = parseJsonObject(raw)
+  if (object === undefined) return undefined
+  const displayName = typeof object.displayName === 'string' ? object.displayName : undefined
+  if (displayName === undefined) return undefined
+  const result: WidgetContactValue = { displayName: displayName }
+  if (typeof object.handle === 'string') result.handle = object.handle
+  if (typeof object.contactIdentifier === 'string') result.contactIdentifier = object.contactIdentifier
+  return result
+}
+
+function parseLocationValue(raw: string | undefined): WidgetLocationValue | undefined {
+  const object = parseJsonObject(raw)
+  if (object === undefined) return undefined
+  const result: WidgetLocationValue = {}
+  if (typeof object.name === 'string') result.name = object.name
+  if (typeof object.locality === 'string') result.locality = object.locality
+  if (typeof object.country === 'string') result.country = object.country
+  if (typeof object.latitude === 'number' && Number.isFinite(object.latitude)) result.latitude = object.latitude
+  if (typeof object.longitude === 'number' && Number.isFinite(object.longitude)) result.longitude = object.longitude
+  return result
+}
+
+function parseFileValue(raw: string | undefined): WidgetFileValue | undefined {
+  const object = parseJsonObject(raw)
+  if (object === undefined) return undefined
+  const filename = typeof object.filename === 'string' ? object.filename : undefined
+  if (filename === undefined) return undefined
+  const result: WidgetFileValue = { filename: filename }
+  if (typeof object.url === 'string') result.url = object.url
+  if (typeof object.mimeType === 'string') result.mimeType = object.mimeType
+  if (typeof object.uti === 'string') result.uti = object.uti
+  return result
+}
+
+type ParsedParameterValue =
+  | string
+  | number
+  | boolean
+  | Date
+  | ReadonlyArray<string>
+  | WidgetEntityOption
+  | WidgetContactValue
+  | WidgetLocationValue
+  | WidgetFileValue
+  | undefined
+
+function parameterValue(parameter: WidgetParameter, raw: string | undefined): ParsedParameterValue {
   if (parameter.type === 'dynamic') return raw
+  if (parameter.type === 'entity') return parseEntityValue(raw)
+  if (parameter.type === 'contact') return parseContactValue(raw)
+  if (parameter.type === 'location') return parseLocationValue(raw)
+  if (parameter.type === 'file') return parseFileValue(raw)
+  if (parameter.type === 'date') {
+    const parsed = parseDateValue(raw)
+    if (parsed !== undefined) return parsed
+    return parseDateValue(parameter.default)
+  }
+  if (parameter.type === 'enumArray') {
+    const parsed = parseEnumArray(raw, parameter.options)
+    if (parsed !== undefined) return parsed
+    return parameter.default
+  }
   if (raw === undefined) return parameter.default
   if (parameter.type === 'number') {
     if (raw.trim() === '') return parameter.default
@@ -130,11 +334,18 @@ function parameterValue(parameter: WidgetParameter, raw: string | undefined): st
 
 /** Converts the strings WidgetKit passes into the declared types, filling in defaults. */
 function configure<P extends ReadonlyArray<WidgetParameter>>(parameters: P | undefined, context: WidgetContext): WidgetRenderContext<P> {
-  const configuration: Record<string, string | number | boolean | undefined> = {}
+  const configuration: Record<string, ParsedParameterValue> = {}
   for (const parameter of parameters ?? []) {
     configuration[parameter.name] = parameterValue(parameter, context.configuration[parameter.name])
   }
-  return { family: context.family, size: context.size, isPreview: context.isPreview, configuration: toConfiguration<P>(configuration, parameters) }
+  return {
+    family: context.family,
+    size: context.size,
+    isPreview: context.isPreview,
+    colorScheme: context.colorScheme,
+    locale: context.locale,
+    configuration: toConfiguration<P>(configuration, parameters),
+  }
 }
 
 // Validates every declared parameter against its schema before narrowing to the mapped configuration type.
@@ -149,8 +360,24 @@ function isConfiguration<P extends ReadonlyArray<WidgetParameter>>(
       if (typeof entry !== 'number' || Number.isFinite(entry) === false) return false
     } else if (parameter.type === 'boolean') {
       if (typeof entry !== 'boolean') return false
+    } else if (parameter.type === 'date') {
+      if ((entry instanceof Date) === false || Number.isNaN(entry.getTime())) return false
+    } else if (parameter.type === 'entity') {
+      if (isPlainObject(entry) === false || typeof entry.id !== 'string' || typeof entry.title !== 'string') return false
+    } else if (parameter.type === 'contact') {
+      if (isPlainObject(entry) === false || typeof entry.displayName !== 'string') return false
+    } else if (parameter.type === 'location') {
+      if (isPlainObject(entry) === false) return false
+    } else if (parameter.type === 'file') {
+      if (isPlainObject(entry) === false || typeof entry.filename !== 'string') return false
     } else if (parameter.type === 'enum') {
       if (typeof entry !== 'string' || parameter.options.some((option) => option.value === entry) === false) return false
+    } else if (parameter.type === 'enumArray') {
+      if (Array.isArray(entry) === false) return false
+      const allowed = new Set(parameter.options.map((option) => option.value))
+      for (const item of entry) {
+        if (typeof item !== 'string' || allowed.has(item) === false) return false
+      }
     } else {
       if (typeof entry !== 'string') return false
     }
@@ -174,6 +401,10 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
     description: definition.description,
     families: definition.families,
     background: definition.background,
+    backgroundGradient: definition.backgroundGradient,
+    contentMarginsDisabled: definition.contentMarginsDisabled ?? false,
+    containerBackgroundRemovable: definition.containerBackgroundRemovable ?? true,
+    parameters: definition.parameters ?? [],
     async perform(json, value) {
       const action = decodeAction(json)
       const handler = definition.actions?.[action.name]
@@ -203,6 +434,7 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
           date: entry.date.getTime(),
           element: definition.render(entry.data, context),
           url: url,
+          relevance: entry.relevance,
         }
       })
       if (timeline.refresh instanceof Date) {
@@ -212,7 +444,12 @@ export function defineWidget<T, const P extends ReadonlyArray<WidgetParameter> =
     },
     async timeline(widgetContext) {
       const described = await this.describe(widgetContext)
-      const entries = described.entries.map((entry) => ({ date: entry.date, view: render(entry.element), url: entry.url }))
+      const entries = described.entries.map((entry) => ({
+        date: entry.date,
+        view: render(entry.element),
+        url: entry.url,
+        relevance: entry.relevance,
+      }))
       return { entries: entries, reloadPolicy: described.reloadPolicy, reloadDate: described.reloadDate }
     },
   }

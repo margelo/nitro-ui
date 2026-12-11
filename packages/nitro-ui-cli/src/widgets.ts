@@ -40,26 +40,50 @@ function swiftIdentifier(name: string): string {
   return name
 }
 
+const gradientSchema = z.object({
+  colors: z.array(z.string().min(1)).min(1),
+  stops: z.array(z.number()).optional(),
+  kind: z.enum(['linear', 'radial', 'angular']).optional(),
+  direction: z.enum(['vertical', 'horizontal', 'diagonal']).optional(),
+})
+
+const recommendationSchema = z.object({
+  description: localizedSchema,
+  configuration: z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])),
+})
+
 const parameterSchema = z.object({
   name: z.string()
     .regex(/^[a-z][A-Za-z0-9]*$/, 'Parameter names must be lowerCamelCase identifiers.')
     .refine((name) => reservedParameterNames.has(name) === false, 'Parameter name is reserved by the generated widget intent.'),
   title: localizedSchema,
-  type: z.enum(['string', 'number', 'boolean', 'enum', 'dynamic']),
-  default: z.union([z.string(), z.number(), z.boolean()]).optional(),
+  type: z.enum(['string', 'number', 'boolean', 'date', 'url', 'enum', 'enumArray', 'dynamic', 'entity', 'contact', 'location', 'file']),
+  default: z.union([z.string(), z.number(), z.boolean(), z.array(z.string())]).optional(),
   options: z.array(z.object({ value: z.string().min(1), title: localizedSchema })).min(1).optional(),
 }).superRefine((parameter, context) => {
   const issue = (message: string) => context.addIssue({ code: 'custom', message: `Parameter ${parameter.name}: ${message}` })
-  if (parameter.type === 'enum') {
-    if (parameter.options === undefined) return issue('an enum needs options.')
+  if (parameter.type === 'enum' || parameter.type === 'enumArray') {
+    if (parameter.options === undefined) return issue(`an ${parameter.type} needs options.`)
     const values = parameter.options.map((option) => option.value)
     if (new Set(values).size !== values.length) issue('option values must be unique.')
-    if (parameter.default !== undefined && values.includes(String(parameter.default)) === false) issue('default must be one of the option values.')
+    if (parameter.default === undefined) return
+    if (parameter.type === 'enum') {
+      if (typeof parameter.default !== 'string' || values.includes(parameter.default) === false) issue('default must be one of the option values.')
+    } else {
+      if (Array.isArray(parameter.default) === false || parameter.default.some((item) => values.includes(item) === false)) {
+        issue('default must be an array of option values.')
+      }
+    }
     return
   }
-  if (parameter.options !== undefined) issue('only enum parameters take options.')
-  if (parameter.type === 'dynamic' && parameter.default !== undefined) issue('the first option the app sets is the default of a dynamic parameter.')
-  if (parameter.default === undefined || parameter.type === 'dynamic') return
+  if (parameter.options !== undefined) issue('only enum and enumArray parameters take options.')
+  const runtimeManaged = parameter.type === 'dynamic' || parameter.type === 'entity' || parameter.type === 'contact' || parameter.type === 'location' || parameter.type === 'file'
+  if (runtimeManaged && parameter.default !== undefined) issue(`defaults are not supported for ${parameter.type} parameters.`)
+  if (parameter.default === undefined || runtimeManaged) return
+  if (parameter.type === 'date' || parameter.type === 'url') {
+    if (typeof parameter.default !== 'string') issue(`default must be a string for ${parameter.type}.`)
+    return
+  }
   if (typeof parameter.default !== parameter.type) issue(`default must be a ${parameter.type}.`)
 })
 export type WidgetParameter = z.infer<typeof parameterSchema>
@@ -70,8 +94,13 @@ const declarationSchema = z.object({
   description: localizedSchema,
   families: z.array(familySchema).min(1),
   background: z.string().optional(),
+  backgroundGradient: gradientSchema.optional(),
+  contentMarginsDisabled: z.boolean().optional(),
+  containerBackgroundRemovable: z.boolean().optional(),
+  push: z.boolean().optional(),
   /** Settings the user edits with Edit Widget, on iOS 17 and later. */
   parameters: z.array(parameterSchema).optional(),
+  recommendations: z.array(recommendationSchema).optional(),
 }).superRefine((declaration, context) => {
   const names = (declaration.parameters ?? []).map((parameter) => parameter.name)
   if (new Set(names).size !== names.length) context.addIssue({ code: 'custom', message: 'Parameter names must be unique.' })
@@ -137,7 +166,19 @@ const objectExpressionSchema = z.object({
 const spreadElementSchema = z.object({ type: z.literal('SpreadElement') })
 const computedPropertySchema = z.object({ type: z.literal('Property'), computed: z.literal(true) })
 const programSchema = z.object({ body: z.array(z.unknown()) })
-const metadataKeys = new Set(['kind', 'displayName', 'description', 'families', 'background', 'parameters'])
+const metadataKeys = new Set([
+  'kind',
+  'displayName',
+  'description',
+  'families',
+  'background',
+  'backgroundGradient',
+  'contentMarginsDisabled',
+  'containerBackgroundRemovable',
+  'push',
+  'parameters',
+  'recommendations',
+])
 const controlMetadataKeys = new Set(['kind', 'displayName', 'description', 'type', 'icon', 'tint'])
 const objectSchema = z.object({ type: z.literal('ObjectExpression'), properties: z.array(z.unknown()) })
 
@@ -619,7 +660,7 @@ function parameterSwift(typeName: string, kind: string, parameter: WidgetParamet
   const title = swiftString(baseText(parameter.title))
   const name = parameter.name
   const ident = swiftIdentifier(name)
-  if (parameter.type === 'enum') {
+  if (parameter.type === 'enum' || parameter.type === 'enumArray') {
     const enumName = `${typeName}${upperFirst(name)}Option`
     const options = parameter.options ?? []
     const cases = options.map((option, index) => `  case option${index} = ${swiftString(option.value)}`)
@@ -633,6 +674,20 @@ ${cases.join('\n')}
 ${representations.join(',\n')}
   ]
 }`
+    if (parameter.type === 'enumArray') {
+      const defaults = Array.isArray(parameter.default) ? parameter.default : []
+      const defaultCases = defaults
+        .map((val) => options.findIndex((option) => option.value === val))
+        .filter((index) => index >= 0)
+        .map((index) => `.option${index}`)
+      const defaultExpr = defaultCases.length > 0 ? `, default: [${defaultCases.join(', ')}]` : ', default: []'
+      return {
+        name: name,
+        property: `  @Parameter(title: ${title}${defaultExpr})\n  public var ${ident}: [${enumName}]`,
+        value: `(try? String(data: JSONEncoder().encode(${ident}.map { $0.rawValue }), encoding: .utf8))`,
+        types: types,
+      }
+    }
     if (parameter.default === undefined) {
       return {
         name: name,
@@ -647,6 +702,97 @@ ${representations.join(',\n')}
       property: `  @Parameter(title: ${title}, default: .option${defaultIndex})\n  public var ${ident}: ${enumName}`,
       value: `${ident}.rawValue`,
       types: types,
+    }
+  }
+  if (parameter.type === 'date') {
+    return {
+      name: name,
+      property: `  @Parameter(title: ${title})\n  public var ${ident}: Date?`,
+      value: `${ident}.map { ISO8601DateFormatter().string(from: $0) }`,
+      types: '',
+    }
+  }
+  if (parameter.type === 'url') {
+    return {
+      name: name,
+      property: `  @Parameter(title: ${title})\n  public var ${ident}: URL?`,
+      value: `${ident}?.absoluteString`,
+      types: '',
+    }
+  }
+  if (parameter.type === 'entity') {
+    const entityName = `${typeName}${upperFirst(name)}Entity`
+    const types = `@available(iOS 17.0, *)
+public struct ${entityName}: AppEntity {
+  public static let typeDisplayRepresentation: TypeDisplayRepresentation = ${title}
+  public static let defaultQuery = ${entityName}Query()
+
+  public let id: String
+  public let title: String
+  public let subtitle: String?
+  public let image: String?
+  public let rawJson: String
+
+  public init(id: String, title: String, subtitle: String?, image: String?, rawJson: String) {
+    self.id = id
+    self.title = title
+    self.subtitle = subtitle
+    self.image = image
+    self.rawJson = rawJson
+  }
+
+  public var displayRepresentation: DisplayRepresentation {
+    DisplayRepresentation(
+      title: "\\(title)",
+      subtitle: subtitle.map { "\\($0)" },
+      image: image.map { .init(systemName: $0) }
+    )
+  }
+}
+
+/// Lists the structured choices the app set with \`Widgets.setEntityOptions\`.
+@available(iOS 17.0, *)
+public struct ${entityName}Query: EntityQuery {
+  public init() {}
+
+  public func entities(for identifiers: [String]) async throws -> [${entityName}] {
+    return try await suggestedEntities().filter { identifiers.contains($0.id) }
+  }
+
+  public func suggestedEntities() async throws -> [${entityName}] {
+    return NitroWidgetParameterOptions.entities(kind: ${swiftString(kind)}, parameter: ${swiftString(name)}).map {
+      ${entityName}(id: $0.id, title: $0.title, subtitle: $0.subtitle, image: $0.image, rawJson: $0.rawJson)
+    }
+  }
+
+  public func defaultResult() async -> ${entityName}? {
+    return try? await suggestedEntities().first
+  }
+}`
+    return { name: name, property: `  @Parameter(title: ${title})\n  public var ${ident}: ${entityName}?`, value: `${ident}?.rawJson`, types: types }
+  }
+  if (parameter.type === 'contact') {
+    return {
+      name: name,
+      property: `  @Parameter(title: ${title})\n  public var ${ident}: IntentPerson?`,
+      value: `NitroWidgetSystemParameterEncoding.encodeContact(${ident})`,
+      types: '',
+    }
+  }
+  if (parameter.type === 'location') {
+    return {
+      name: name,
+      property: `  @Parameter(title: ${title})\n  public var ${ident}: CLPlacemark?`,
+      value: `NitroWidgetSystemParameterEncoding.encodeLocation(${ident})`,
+      types: '',
+    }
+  }
+  if (parameter.type === 'file') {
+    return {
+      name: name,
+      property: `  @Parameter(title: ${title})\n  public var ${ident}: IntentFile?`,
+      value: `NitroWidgetSystemParameterEncoding.encodeFile(${ident})`,
+      types: '',
     }
   }
   if (parameter.type === 'dynamic') {
@@ -702,12 +848,52 @@ public struct ${entityName}Query: EntityQuery {
   return { name: name, property: `  @Parameter(title: ${title}, default: ${defaultValue})\n  public var ${ident}: ${swiftType}`, value: `String(describing: ${ident})`, types: '' }
 }
 
+function recommendationAssignmentSwift(parameter: WidgetParameter, raw: string | number | boolean | string[]): string | undefined {
+  const ident = swiftIdentifier(parameter.name)
+  if (parameter.type === 'string' && typeof raw === 'string') return `      intent.${ident} = ${swiftString(raw)}`
+  if (parameter.type === 'number' && typeof raw === 'number') return `      intent.${ident} = ${raw}`
+  if (parameter.type === 'boolean' && typeof raw === 'boolean') return `      intent.${ident} = ${raw}`
+  if (parameter.type === 'url' && typeof raw === 'string') return `      intent.${ident} = URL(string: ${swiftString(raw)})`
+  if (parameter.type === 'date' && typeof raw === 'string') return `      intent.${ident} = ISO8601DateFormatter().date(from: ${swiftString(raw)})`
+  if (parameter.type === 'enum' && typeof raw === 'string') {
+    const index = (parameter.options ?? []).findIndex((option) => option.value === raw)
+    if (index >= 0) return `      intent.${ident} = .option${index}`
+  }
+  if (parameter.type === 'enumArray' && Array.isArray(raw)) {
+    const cases = raw
+      .map((val) => (parameter.options ?? []).findIndex((option) => option.value === val))
+      .filter((index) => index >= 0)
+      .map((index) => `.option${index}`)
+    return `      intent.${ident} = [${cases.join(', ')}]`
+  }
+  return undefined
+}
+
 function intentSwift(declaration: WidgetDeclaration, typeName: string): GeneratedIntent | undefined {
   const parameters = declaration.parameters ?? []
   if (parameters.length === 0) return undefined
   const name = `${typeName}Intent`
   const generated = parameters.map((parameter) => parameterSwift(typeName, declaration.kind, parameter))
   const values = generated.map((item) => `      ${swiftString(item.name)}: ${item.value},`)
+  const recommendations = declaration.recommendations ?? []
+  let recommendationsBody = ''
+  if (recommendations.length > 0) {
+    const items = recommendations.map((rec) => {
+      const assignments: string[] = []
+      for (const parameter of parameters) {
+        const raw = rec.configuration[parameter.name]
+        if (raw === undefined) continue
+        const line = recommendationAssignmentSwift(parameter, raw)
+        if (line !== undefined) assignments.push(line)
+      }
+      return `    {
+      let intent = ${name}()
+${assignments.join('\n')}
+      return AppIntentRecommendation(intent: intent, description: ${localizedExpression(rec.description)})
+    }()`
+    })
+    recommendationsBody = `\n\n  public static var nitroRecommendations: [AppIntentRecommendation<Self>] {\n    return [\n${items.join(',\n')}\n    ]\n  }`
+  }
   const source = `@available(iOS 17.0, *)
 public struct ${name}: NitroWidgetIntent {
   public static let title: LocalizedStringResource = ${swiftString(baseText(declaration.displayName))}
@@ -722,7 +908,7 @@ ${generated.map((item) => item.property).join('\n\n')}
 ${values.join('\n')}
     ]
     return values.compactMapValues { $0 }
-  }
+  }${recommendationsBody}
 }
 ${generated.map((item) => item.types).filter((types) => types !== '').join('\n\n')}`
   return { name: name, source: source }
@@ -757,15 +943,32 @@ export function widgetsSwiftSource(declarations: WidgetDeclaration[], hasActivit
     } else {
       background = `,\n      background: ${swiftString(declaration.background)}`
     }
+    let backgroundGradient = ''
+    if (declaration.backgroundGradient !== undefined) {
+      const grad = declaration.backgroundGradient
+      const colors = grad.colors.map((color) => swiftString(color)).join(', ')
+      const stopsArg = grad.stops === undefined ? '' : `, stops: [${grad.stops.join(', ')}]`
+      const kindArg = grad.kind === undefined ? '' : `, kind: ${swiftString(grad.kind)}`
+      const dirArg = grad.direction === undefined ? '' : `, direction: ${swiftString(grad.direction)}`
+      backgroundGradient = `,\n      backgroundGradient: NitroWidgetBackgroundGradient(colors: [${colors}]${stopsArg}${kindArg}${dirArg})`
+    }
+    let removableArg = ''
+    if (declaration.containerBackgroundRemovable === false) {
+      removableArg = ',\n      containerBackgroundRemovable: false'
+    }
+    const modifiers: string[] = []
+    if (declaration.contentMarginsDisabled === true) modifiers.push('\n    .contentMarginsDisabled()')
+    if (declaration.push === true) modifiers.push('\n    .nitroWidgetPushHandler()')
+    const modifierChain = modifiers.join('')
     const widgetStruct = (name: string, header: string, intentArgument: string) => `${header}struct ${name}: Widget {
   var body: some WidgetConfiguration {
     NitroWidgetConfiguration.make(
       kind: ${swiftString(declaration.kind)},
       displayName: ${localizedExpression(declaration.displayName)},
       description: ${localizedExpression(declaration.description)},
-      families: [${families}]${background}${intentArgument},
+      families: [${families}]${background}${backgroundGradient}${removableArg}${intentArgument},
       registerModules: NitroUIAppWidgets.registerModules
-    )
+    )${modifierChain}
   }
 }`
     const intent = intentSwift(declaration, typeName)
@@ -912,9 +1115,11 @@ ${controlStructs.join('\n\n')}
   } else {
     intentSection = `\n${intents.join('\n\n')}\n`
   }
+  const needsCoreLocation = declarations.some((declaration) => (declaration.parameters ?? []).some((parameter) => parameter.type === 'location'))
+  const locationImport = needsCoreLocation ? 'import CoreLocation\n' : ''
   return `// Generated by nitro-ui prepare from the app's *.widget.tsx and *.control.ts files. Do not edit.
 import AppIntents
-import NitroUIAppWidgets
+${locationImport}import NitroUIAppWidgets
 import SwiftUI
 import WidgetKit
 

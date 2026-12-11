@@ -37,6 +37,8 @@ public protocol HybridWidgetsSpec_protocol: HybridWidgetsSpec_base, HybridObject
   static func setOnAction(listener: (any Callback<(/* json */ String), Void>)?) throws -> Void
   static func installDevBundle(url: String) throws -> any Promise<Void>
   static func getPlacedWidgets() throws -> any Promise<[PlacedWidget]>
+  static func invalidateRecommendations() throws -> Void
+  static func setOnPushToken(listener: (any Callback<(/* json */ String), Void>)?) throws -> Void
 }
 
 public extension HybridWidgetsSpec_protocol {

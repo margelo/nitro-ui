@@ -42,6 +42,8 @@ namespace NitroWidgets { class LiveActivityStartOptions; }
 namespace NitroWidgets { class LiveActivityDismissal; }
 // Forward declaration of `HybridWidgetProviderSpec_cxx` to properly resolve imports.
 namespace NitroWidgets { class HybridWidgetProviderSpec_cxx; }
+// Forward declaration of `WidgetEntryRelevance` to properly resolve imports.
+namespace NitroWidgets { class WidgetEntryRelevance; }
 // Forward declaration of `WidgetTimelineEntry` to properly resolve imports.
 namespace NitroWidgets { class WidgetTimelineEntry; }
 // Forward declaration of `WidgetReloadPolicy` to properly resolve imports.
@@ -54,6 +56,8 @@ namespace NitroWidgets { class WidgetFamily; }
 namespace NitroWidgets { class WidgetSize; }
 // Forward declaration of `Record_swift__String_swift__String` to properly resolve imports.
 namespace NitroWidgets { class Record_swift__String_swift__String; }
+// Forward declaration of `WidgetColorScheme` to properly resolve imports.
+namespace NitroWidgets { class WidgetColorScheme; }
 // Forward declaration of `WidgetContext` to properly resolve imports.
 namespace NitroWidgets { class WidgetContext; }
 // Forward declaration of `HybridWidgetsSpec_cxx` to properly resolve imports.
