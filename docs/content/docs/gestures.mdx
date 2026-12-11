@@ -36,6 +36,19 @@ Use `useMemo` to keep the recognizer attached across renders. The array can be i
 
 For a press effect that returns to its starting scale on both release and cancellation, see [Animations](/docs/animations#animate-a-press).
 
+## Read where the touch is
+
+Every recognizer has `location(view)`, which returns the touch position in that view's coordinates. With several touches, it returns their centroid. A long press keeps reporting changes as the finger moves after it begins, so it can pick up an item and drag it in the same touch.
+
+```ts
+const press = new LongPressGestureRecognizer()
+press.onLongPress = (recognizer, view) => {
+  if (recognizer.state !== GestureRecognizerState.Changed) return
+  const { x, y } = recognizer.location(view)
+  moveItem(x, y)
+}
+```
+
 ## Decide whether to recognize a gesture
 
 Set `gestureRecognizerShouldBegin` on a tap, pan, or long press to decide whether to recognize it. It runs synchronously once the recognizer meets its requirements: on the final tap, when a drag crosses the movement threshold, or when a press reaches its minimum duration. Returning `false` fails that attempt and skips the gesture's event callback. Omit the predicate to accept gestures normally.
