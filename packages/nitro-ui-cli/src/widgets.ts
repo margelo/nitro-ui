@@ -78,6 +78,18 @@ const declarationSchema = z.object({
 })
 
 export type WidgetDeclaration = z.infer<typeof declarationSchema>
+
+const controlDeclarationSchema = z.object({
+  kind: z.string().regex(/^[A-Za-z0-9._-]+$/).regex(/[A-Za-z0-9]/, 'Control kind must contain a letter or digit.'),
+  displayName: localizedSchema,
+  description: localizedSchema.optional(),
+  type: z.enum(['button', 'toggle']),
+  /** The SF Symbol the control shows until its JavaScript runs, and in the controls gallery. */
+  icon: z.string().min(1),
+  tint: z.string().optional(),
+})
+
+export type ControlDeclaration = z.infer<typeof controlDeclarationSchema>
 export type WidgetFamilyName = z.infer<typeof familySchema>
 
 /** The app's `*.widget.tsx` files, sorted so generated code is stable. */
@@ -113,9 +125,9 @@ const exportDefaultSchema = z.object({
   type: z.literal('ExportDefaultDeclaration'),
   declaration: z.unknown(),
 })
-const defineWidgetCallSchema = z.object({
+const defineCallSchema = z.object({
   type: z.literal('CallExpression'),
-  callee: z.object({ type: z.literal('Identifier'), name: z.literal('defineWidget') }),
+  callee: z.object({ type: z.literal('Identifier'), name: z.string() }),
   arguments: z.tuple([z.unknown()]),
 })
 const objectExpressionSchema = z.object({
@@ -126,6 +138,7 @@ const spreadElementSchema = z.object({ type: z.literal('SpreadElement') })
 const computedPropertySchema = z.object({ type: z.literal('Property'), computed: z.literal(true) })
 const programSchema = z.object({ body: z.array(z.unknown()) })
 const metadataKeys = new Set(['kind', 'displayName', 'description', 'families', 'background', 'parameters'])
+const controlMetadataKeys = new Set(['kind', 'displayName', 'description', 'type', 'icon', 'tint'])
 const objectSchema = z.object({ type: z.literal('ObjectExpression'), properties: z.array(z.unknown()) })
 
 function unwrap(node: unknown): unknown {
@@ -173,15 +186,17 @@ function literalValue(node: unknown): unknown {
   return undefined
 }
 
-async function readDeclaration(file: string): Promise<WidgetDeclaration> {
+/** Reads the literal metadata of the file's `export default <callee>({ ... })`. */
+async function readMetadata(file: string, callee: string, keys: Set<string>): Promise<Record<string, unknown>> {
   const source = await Bun.file(file).text()
-  const program = programSchema.parse(parseAst(source, { lang: 'tsx' }, file))
+  const lang = file.endsWith('.tsx') ? 'tsx' : 'ts'
+  const program = programSchema.parse(parseAst(source, { lang: lang }, file))
   let options: z.infer<typeof objectExpressionSchema> | undefined
   for (const statement of program.body) {
     const exported = exportDefaultSchema.safeParse(statement)
     if (exported.success === false) continue
-    const call = defineWidgetCallSchema.safeParse(unwrap(exported.data.declaration))
-    if (call.success === false) continue
+    const call = defineCallSchema.safeParse(unwrap(exported.data.declaration))
+    if (call.success === false || call.data.callee.name !== callee) continue
     const parsedOptions = objectExpressionSchema.safeParse(unwrap(call.data.arguments[0]))
     if (parsedOptions.success) {
       options = parsedOptions.data
@@ -189,7 +204,7 @@ async function readDeclaration(file: string): Promise<WidgetDeclaration> {
     }
   }
   if (options === undefined) {
-    throw new Error(`${file} must use \`export default defineWidget({ ... })\`.`)
+    throw new Error(`${file} must use \`export default ${callee}({ ... })\`.`)
   }
   const metadata: Record<string, unknown> = {}
   for (const node of options.properties) {
@@ -207,11 +222,16 @@ async function readDeclaration(file: string): Promise<WidgetDeclaration> {
     } else {
       key = property.data.key.value
     }
-    if (metadataKeys.has(key) === false) continue
+    if (keys.has(key) === false) continue
     const value = literalValue(property.data.value)
-    if (value === undefined) throw new Error(`${file}: write \`${key}\` as a literal, so nitro-ui prepare can read it without running the widget.`)
+    if (value === undefined) throw new Error(`${file}: write \`${key}\` as a literal, so nitro-ui prepare can read it without running the file.`)
     metadata[key] = value
   }
+  return metadata
+}
+
+async function readDeclaration(file: string): Promise<WidgetDeclaration> {
+  const metadata = await readMetadata(file, 'defineWidget', metadataKeys)
   const parsed = declarationSchema.safeParse(metadata)
   if (parsed.success === false) throw new Error(`${file}: ${parsed.error.message}`)
   return parsed.data
@@ -249,15 +269,49 @@ export async function findActivityFiles(root: string, directory: string): Promis
   return files.sort()
 }
 
-/** Writes the widget bundle's entry, which registers every widget and Live Activity with the native host. */
-async function writeWidgetsEntry(root: string, files: string[], activityFiles: string[]): Promise<string> {
+/** The app's `*.control.ts` files, which declare Control Center controls, sorted so generated code is stable. */
+export async function findControlFiles(root: string, directory: string): Promise<string[]> {
+  const glob = new Bun.Glob('**/*.control.{ts,tsx}')
+  const files: string[] = []
+  try {
+    for await (const path of glob.scan({ cwd: resolve(root, directory), absolute: true })) files.push(path)
+  } catch (error) {
+    if (isMissingFile(error)) return []
+    throw error
+  }
+  return files.sort()
+}
+
+/** Reads each control's `defineControl` metadata, which iOS needs at build time. */
+export async function readControlDeclarations(files: string[], widgets: WidgetDeclaration[]): Promise<ControlDeclaration[]> {
+  const declarations: ControlDeclaration[] = []
+  const kinds = new Set(widgets.map((widget) => widget.kind))
+  const typeNames = new Set(widgets.map((widget) => swiftTypeName(widget.kind)))
+  for (const file of files) {
+    const parsed = controlDeclarationSchema.safeParse(await readMetadata(file, 'defineControl', controlMetadataKeys))
+    if (parsed.success === false) throw new Error(`${file}: ${parsed.error.message}`)
+    const declaration = parsed.data
+    if (kinds.has(declaration.kind)) throw new Error(`Two widgets or controls use the kind "${declaration.kind}". Each kind must be unique.`)
+    kinds.add(declaration.kind)
+    const typeName = swiftControlTypeName(declaration.kind)
+    if (typeNames.has(typeName)) throw new Error(`Control kind "${declaration.kind}" conflicts with another generated Swift type "${typeName}".`)
+    typeNames.add(typeName)
+    declarations.push(declaration)
+  }
+  return declarations
+}
+
+/** Writes the widget bundle's entry, which registers every widget, Live Activity and control with the native host. */
+async function writeWidgetsEntry(root: string, files: string[], activityFiles: string[], controlFiles: string[]): Promise<string> {
   const config = await readAppConfig(root)
   const options: string[] = []
   if (config.scheme !== undefined) options.push(`scheme: ${JSON.stringify(config.scheme)}`)
   if (activityFiles.length > 0) options.push(`activities: [${activityFiles.map((_, index) => `activity${index}`).join(', ')}]`)
+  if (controlFiles.length > 0) options.push(`controls: [${controlFiles.map((_, index) => `control${index}`).join(', ')}]`)
   const imports = [
     ...files.map((file, index) => `import widget${index} from ${JSON.stringify(file)}`),
     ...activityFiles.map((file, index) => `import activity${index} from ${JSON.stringify(file)}`),
+    ...controlFiles.map((file, index) => `import control${index} from ${JSON.stringify(file)}`),
   ]
   const list = files.map((_, index) => `widget${index}`).join(', ')
   let optionsArg: string
@@ -282,8 +336,9 @@ export async function widgetsDevServerArguments(root: string): Promise<string[]>
   const config = await readAppConfig(root)
   const files = await findWidgetFiles(root, config.widgets)
   const activityFiles = await findActivityFiles(root, config.widgets)
-  if (files.length === 0 && activityFiles.length === 0) return []
-  const entry = await writeWidgetsEntry(root, files, activityFiles)
+  const controlFiles = await findControlFiles(root, config.widgets)
+  if (files.length === 0 && activityFiles.length === 0 && controlFiles.length === 0) return []
+  const entry = await writeWidgetsEntry(root, files, activityFiles, controlFiles)
   return [
     '--widgets-entry', entry,
     '--widgets-directory', resolve(root, config.widgets),
@@ -345,9 +400,10 @@ export async function findWidgetNativeDependencies(options: {
   frameworkDirectory: string
   files: string[]
   activityFiles: string[]
+  controlFiles: string[]
   modules: NativeModule[]
 }): Promise<WidgetNativeDependencies> {
-  const entry = await writeWidgetsEntry(options.root, options.files, options.activityFiles)
+  const entry = await writeWidgetsEntry(options.root, options.files, options.activityFiles, options.controlFiles)
   const output = await bundle(entry, undefined, await widgetBundleOptions(options.root))
   const moduleIds = output.output.flatMap((item) => {
     if (item.type === 'chunk') return item.moduleIds
@@ -408,7 +464,7 @@ export async function writeLinkedWidgetModules(root: string, dependencies: Widge
 }
 
 // prepare decides what the extension links, but widget imports can change before the next build.
-async function checkLinkedWidgetModules(root: string, files: string[], activityFiles: string[]): Promise<void> {
+async function checkLinkedWidgetModules(root: string, files: string[], activityFiles: string[], controlFiles: string[]): Promise<void> {
   let linked: string[]
   try {
     const contents: unknown = await Bun.file(join(root, linkedModulesPath)).json()
@@ -423,7 +479,7 @@ async function checkLinkedWidgetModules(root: string, files: string[], activityF
     const header = join(module.directory, 'nitrogen/generated/apple/c++/include', module.name, `${module.name}Autolinking.hpp`)
     if (await Bun.file(header).exists()) modules.push(module)
   }
-  const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: files, activityFiles: activityFiles, modules: modules })
+  const dependencies = await findWidgetNativeDependencies({ root: root, frameworkDirectory: frameworkDirectory, files: files, activityFiles: activityFiles, controlFiles: controlFiles, modules: modules })
   const missing = linkedModuleNames(dependencies).filter((name) => linked.includes(name) === false)
   if (missing.length > 0) {
     const labels: string[] = []
@@ -446,9 +502,12 @@ export async function bundleWidgets(options: { root: string; xcode: boolean; rel
   const config = await readAppConfig(root)
   const files = await findWidgetFiles(root, config.widgets)
   const activityFiles = await findActivityFiles(root, config.widgets)
-  if (files.length === 0 && activityFiles.length === 0) throw new Error(`No *.widget.tsx or *.activity.tsx files in ${join(root, config.widgets)}.`)
-  await checkLinkedWidgetModules(root, files, activityFiles)
-  const entry = await writeWidgetsEntry(root, files, activityFiles)
+  const controlFiles = await findControlFiles(root, config.widgets)
+  if (files.length === 0 && activityFiles.length === 0 && controlFiles.length === 0) {
+    throw new Error(`No *.widget.tsx, *.activity.tsx or *.control.ts files in ${join(root, config.widgets)}.`)
+  }
+  await checkLinkedWidgetModules(root, files, activityFiles, controlFiles)
+  const entry = await writeWidgetsEntry(root, files, activityFiles, controlFiles)
   let release: boolean
   let destination: string
   if (options.xcode) {
@@ -511,11 +570,21 @@ function swiftStringLiteral(value: string): string {
   return `${result}"`
 }
 
-function swiftTypeName(kind: string): string {
+function pascalCase(kind: string): string {
   const words = kind.split(/[^A-Za-z0-9]+/).filter((word) => word.length > 0)
-  const name = words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('')
+  return words.map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join('')
+}
+
+function swiftTypeName(kind: string): string {
+  const name = pascalCase(kind)
   if (/^[A-Za-z]/.test(name)) return `${name}Widget`
   return `Widget${name}`
+}
+
+function swiftControlTypeName(kind: string): string {
+  const name = pascalCase(kind)
+  if (/^[A-Za-z]/.test(name)) return `${name}Control`
+  return `Control${name}`
 }
 
 function swiftString(value: string): string {
@@ -660,13 +729,13 @@ ${generated.map((item) => item.types).filter((types) => types !== '').join('\n\n
 }
 
 /** Writes the widget extension's entry point into its target folder. */
-export async function writeWidgetBundle(root: string, config: AppConfig, declarations: WidgetDeclaration[], hasActivities: boolean): Promise<void> {
+export async function writeWidgetBundle(root: string, config: AppConfig, declarations: WidgetDeclaration[], hasActivities: boolean, controls: ControlDeclaration[] = []): Promise<void> {
   const directory = join(dirname(resolve(root, config.ios.project)), config.ios.widgetExtension)
   if (await directoryExists(directory) === false) {
     console.warn(`The app has widgets, but ${directory} doesn't exist. Run nitro-ui add-widgets, or set ios.widgetExtension in app.json to the widget extension's folder.`)
     return
   }
-  await writeChanged(join(directory, 'NitroUIWidgetBundle.swift'), widgetsSwiftSource(declarations, hasActivities))
+  await writeChanged(join(directory, 'NitroUIWidgetBundle.swift'), widgetsSwiftSource(declarations, hasActivities, controls))
 }
 
 /**
@@ -674,7 +743,7 @@ export async function writeWidgetBundle(root: string, config: AppConfig, declara
  * extension target's folder rather than the NitroUIAppWidgets package, because Xcode extracts App Intent
  * metadata, which Edit Widget needs, only from the extension's own sources.
  */
-export function widgetsSwiftSource(declarations: WidgetDeclaration[], hasActivities = false): string {
+export function widgetsSwiftSource(declarations: WidgetDeclaration[], hasActivities = false, controls: ControlDeclaration[] = []): string {
   const intents: string[] = []
   const structs: string[] = []
   const modern: string[] = []
@@ -715,16 +784,21 @@ export function widgetsSwiftSource(declarations: WidgetDeclaration[], hasActivit
   }
   // Live Activities need iOS 16.2. The bundle that only runs on iOS 17 includes them directly.
   const activity = 'NitroLiveActivityWidget()'
+  // Controls need iOS 18, so every bundle guards them.
+  const controlLines: string[] = []
+  if (controls.length > 0) {
+    controlLines.push(`    if #available(iOS 18.0, *) {\n${controls.map((control) => `      ${swiftControlTypeName(control.kind)}()`).join('\n')}\n    }`)
+  }
   const withActivities = (widgets: string[], guarded: boolean) => {
     const entries = widgets.map((widget) => `    ${widget}()`)
-    if (hasActivities === false) return entries
-    let line: string
-    if (guarded) {
-      line = `    if #available(iOS 16.2, *) {\n      ${activity}\n    }`
-    } else {
-      line = `    ${activity}`
+    if (hasActivities) {
+      if (guarded) {
+        entries.push(`    if #available(iOS 16.2, *) {\n      ${activity}\n    }`)
+      } else {
+        entries.push(`    ${activity}`)
+      }
     }
-    return [...entries, line]
+    return [...entries, ...controlLines]
   }
   const bundle = (name: string, widgets: string[], header: string, guarded = true) => `${header}struct ${name}: WidgetBundle {
   init() {
@@ -757,13 +831,88 @@ ${bundle('NitroUIConfigurableWidgetBundle', modern, '@available(iOS 17.0, *)\n',
 
 ${bundle('NitroUIStaticWidgetBundle', legacy, '')}`
   }
+  const controlStructs = controls.map((control) => {
+    const type = control.type === 'toggle' ? 'toggle' : 'button'
+    const intent = control.type === 'toggle' ? 'NitroControlToggleIntent' : 'NitroControlButtonIntent'
+    let tint = ''
+    if (control.tint !== undefined) {
+      tint = `, tint: ${swiftString(control.tint)}`
+    }
+    let descriptionLine = ''
+    if (control.description !== undefined) {
+      descriptionLine = `\n    .nitroDescription(${localizedExpression(control.description)})`
+    }
+    return `@available(iOS 18.0, *)
+struct ${swiftControlTypeName(control.kind)}: ControlWidget {
+  var body: some ControlWidgetConfiguration {
+    NitroControlConfiguration.${type}(
+      kind: ${swiftString(control.kind)},
+      displayName: ${localizedExpression(control.displayName)},
+      fallback: NitroControlValue(title: ${localizedExpression(control.displayName)}, icon: ${swiftString(control.icon)}${tint}),
+      action: ${intent}(kind: ${swiftString(control.kind)}),
+      registerModules: NitroUIAppWidgets.registerModules
+    )${descriptionLine}
+  }
+}`
+  })
+  let controlIntents = ''
+  if (controls.length > 0) {
+    controlIntents = `
+/// Runs a Control Center button's \`perform\` in the extension.
+@available(iOS 18.0, *)
+struct NitroControlButtonIntent: AppIntent {
+  static let title: LocalizedStringResource = "Control button"
+  static let isDiscoverable = false
+
+  @Parameter(title: "Control")
+  var kind: String
+
+  init() {}
+
+  init(kind: String) {
+    self.kind = kind
+  }
+
+  func perform() async throws -> some IntentResult {
+    try await NitroControls.perform(kind: kind, value: nil)
+    return .result()
+  }
+}
+
+/// Runs a Control Center toggle's \`perform\` in the extension, with its new value.
+@available(iOS 18.0, *)
+struct NitroControlToggleIntent: SetValueIntent {
+  static let title: LocalizedStringResource = "Control toggle"
+  static let isDiscoverable = false
+
+  @Parameter(title: "Control")
+  var kind: String
+
+  @Parameter(title: "On")
+  var value: Bool
+
+  init() {}
+
+  init(kind: String) {
+    self.kind = kind
+  }
+
+  func perform() async throws -> some IntentResult {
+    try await NitroControls.perform(kind: kind, value: value)
+    return .result()
+  }
+}
+
+${controlStructs.join('\n\n')}
+`
+  }
   let intentSection: string
   if (intents.length === 0) {
     intentSection = ''
   } else {
     intentSection = `\n${intents.join('\n\n')}\n`
   }
-  return `// Generated by nitro-ui prepare from the app's *.widget.tsx files. Do not edit.
+  return `// Generated by nitro-ui prepare from the app's *.widget.tsx and *.control.ts files. Do not edit.
 import AppIntents
 import NitroUIAppWidgets
 import SwiftUI
@@ -860,5 +1009,5 @@ private func nitroLocalized(_ translations: [(locale: String, text: String)], fa
 }
 
 ${structs.join('\n\n')}
-${intentSection}`
+${intentSection}${controlIntents}`
 }

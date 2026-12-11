@@ -1,8 +1,10 @@
 // Console, timers and URL. Networking globals are not installed: widgets that fetch import
 // `nitro-ui-widgets/fetch`, so the extension links nitro-networking only when a widget uses it.
 import 'nitro-ui-runtime/headless'
+import type { Control } from './defineControl'
 import type { LiveActivity } from './defineLiveActivity'
 import type { Widget } from './defineWidget'
+import { ControlProvider } from './specs/Controls.nitro'
 import { LiveActivityProvider } from './specs/LiveActivities.nitro'
 import { WidgetProvider } from './specs/WidgetProvider.nitro'
 import { configureURLScheme } from './urls'
@@ -19,10 +21,10 @@ if (typeof Reflect.get(globalThis, 'fetch') !== 'function') {
 }
 
 // Native code keeps each provider, and this keeps the JavaScript callbacks it calls.
-const providers: Array<WidgetProvider | LiveActivityProvider> = []
+const providers: Array<WidgetProvider | LiveActivityProvider | ControlProvider> = []
 
 /** Serves widgets to WidgetKit. The widget bundle that `nitro-ui bundle` generates calls this. */
-export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { scheme?: string; activities?: ReadonlyArray<LiveActivity> } = {}): void {
+export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { scheme?: string; activities?: ReadonlyArray<LiveActivity>; controls?: ReadonlyArray<Control> } = {}): void {
   configureURLScheme(options.scheme)
   for (const widget of widgets) {
     const provider = new WidgetProvider(
@@ -35,5 +37,8 @@ export function registerWidgets(widgets: ReadonlyArray<Widget>, options: { schem
   }
   for (const activity of options.activities ?? []) {
     providers.push(new LiveActivityProvider(activity.kind, (attributes, state, isStale) => activity.render(attributes, state, isStale)))
+  }
+  for (const control of options.controls ?? []) {
+    providers.push(new ControlProvider(control.kind, () => control.state(), (value) => control.perform(value)))
   }
 }

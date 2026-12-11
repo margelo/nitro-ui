@@ -224,10 +224,37 @@ With `push: true`, `LiveActivities.addPushTokenListener((id, token) => ...)` han
 
 `nitro-ui prepare` adds `NSSupportsLiveActivities` to the app's Info.plist when the app has activities.
 
+## Control Center controls
+
+On iOS 18 and later, users can add controls to Control Center, the Lock Screen and the Action button. Declare each in a `*.control.ts` file next to the widgets:
+
+```ts
+import { defineControl, Widgets } from 'nitro-ui-widgets'
+
+export default defineControl({
+  kind: 'focus-mode',
+  type: 'toggle',
+  displayName: { en: 'Focus mode', de: 'Fokusmodus' },
+  icon: 'moon.fill',
+  tint: '#5E5CE6',
+  state() {
+    const on = Widgets.getData('focus-mode') === true
+    return { isOn: on, status: on ? 'Focusing' : 'Off' }
+  },
+  perform(isOn) {
+    Widgets.setData('focus-mode', isOn)
+  },
+})
+```
+
+`kind`, `displayName`, `description`, `type`, `icon` and `tint` must be literals, because `nitro-ui prepare` compiles them into the widget extension. The control shows them until `state` runs, and in the controls gallery. `state` and `perform` run in the extension's JavaScript, like widget actions, and the app hears each tap through `Widgets.addActionListener` with the name `perform`. A `button` runs `perform()`, and a `toggle` runs `perform(isOn)` with its new value.
+
+After the app changes what a control shows, call `Widgets.reloadControls(kind)`. `Widgets.setData` and `Widgets.removeData` reload the control with the same kind. Run `nitro-ui prepare` after adding a control. Controls are iOS only.
+
 ## Views
 
-| View | Props | iOS | Android (planned) |
-|------|-------|-----|-------------------|
+| View | Props | iOS | Android |
+|------|-------|-----|---------|
 | `Column` | `alignment` start, center or end; `justify` top, center or bottom; `spacing` | `VStack` | `Column` |
 | `Row` | `alignment` top, center or bottom; `justify` start, center or end; `spacing` | `HStack` | `Row` |
 | `Box` | `alignment` such as `topStart` or `bottomEnd` | `ZStack` | `Box` |
@@ -301,5 +328,6 @@ Most views work on both platforms. On Android, `Icon` draws Material Symbols pac
 
 ## Limits
 
+- Controls can't open the app yet.
 - The extension links only the Nitro modules your widgets import. Widgets get `console`, timers, `URL`, `TextEncoder` and `TextDecoder`. Add `import 'nitro-ui-widgets/fetch'` to a widget file to get `fetch`, `Headers` and `AbortController`, and the extension links networking only then. Packages that can't run in an app extension, such as `nitro-links` or the renderer, set `"nitroUIAppExtension": false` in package.json, and bundling fails when a widget imports one. `nitro-ui bundle --widgets` also fails when widgets import a native package that `nitro-ui prepare` didn't link, so run prepare after adding one.
 - Widget extensions have a memory limit of about 30 MB. Every timeline entry is rendered ahead of time, so debug builds warn above 30 entries. Under memory pressure the extension collects garbage, and under critical pressure it unloads the runtime between requests.

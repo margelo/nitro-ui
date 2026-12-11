@@ -34,6 +34,8 @@ export type {
   WidgetColor,
   WidgetElement,
 } from './components'
+export { defineControl } from './defineControl'
+export type { ButtonControlDefinition, Control, ControlAppearance, ControlDefinition, ToggleControlDefinition } from './defineControl'
 export { defineLiveActivity } from './defineLiveActivity'
 export type { LiveActivity, LiveActivityDefinition, LiveActivityViews } from './defineLiveActivity'
 export { defineWidget } from './defineWidget'
@@ -87,6 +89,18 @@ export const Widgets = {
     }
     if (Platform.OS !== 'ios') return
     NativeWidgets.reloadAllTimelines()
+  },
+  /**
+   * Asks iOS to read a Control Center control's state again, after the app changed what it shows.
+   * `setData` and `removeData` do this for the same kind. Does nothing before iOS 18 and on Android.
+   */
+  reloadControls(kind: string): void {
+    if (Platform.OS !== 'ios') return
+    NativeWidgets.reloadControls(kind)
+  },
+  reloadAllControls(): void {
+    if (Platform.OS !== 'ios') return
+    NativeWidgets.reloadAllControls()
   },
   /** The App Group the app and its widgets share, or `undefined` when app.json sets none. */
   get appGroup(): string | undefined {

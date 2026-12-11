@@ -9,6 +9,14 @@
         "language": "kotlin"
       }
     },
+    "ControlProvider": {
+      "apple": {
+        "implementation": {
+          "className": "HybridControlProvider"
+        },
+        "language": "swift"
+      }
+    },
     "LiveActivities": {
       "apple": {
         "implementation": {

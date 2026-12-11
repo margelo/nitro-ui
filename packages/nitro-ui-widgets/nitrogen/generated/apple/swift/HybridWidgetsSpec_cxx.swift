@@ -150,6 +150,24 @@ public final class HybridWidgetsSpec_cxx {
     }
   }
 
+  public class func reloadControls(kind: String) -> bridge.Result_void {
+    do {
+      try HybridWidgets.reloadControls(kind: kind)
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
+  public class func reloadAllControls() -> bridge.Result_void {
+    do {
+      try HybridWidgets.reloadAllControls()
+      return bridge.Result_void.withValue()
+    } catch {
+      return bridge.Result_void.withError(error.toCpp())
+    }
+  }
+
   public class func getAppGroup(__onResult: UnsafeRawPointer) -> bridge.Result_void {
     do {
       let value = try HybridWidgets.getAppGroup()

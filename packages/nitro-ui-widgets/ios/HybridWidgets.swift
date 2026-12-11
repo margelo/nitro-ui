@@ -12,6 +12,18 @@ final class HybridWidgets: HybridWidgetsSpec {
     WidgetCenter.shared.reloadAllTimelines()
   }
 
+  static func reloadControls(kind: String) throws {
+    if #available(iOS 18.0, *) {
+      ControlCenter.shared.reloadControls(ofKind: kind)
+    }
+  }
+
+  static func reloadAllControls() throws {
+    if #available(iOS 18.0, *) {
+      ControlCenter.shared.reloadAllControls()
+    }
+  }
+
   static func getAppGroup() throws -> String? {
     return AppGroup.identifier
   }
@@ -19,6 +31,8 @@ final class HybridWidgets: HybridWidgetsSpec {
   static func setData(kind: String, json: String) throws {
     try AppGroup.defaults().set(json, forKey: AppGroup.dataKey(kind))
     WidgetCenter.shared.reloadTimelines(ofKind: kind)
+    // A control can read the same data, so it redraws too.
+    try reloadControls(kind: kind)
   }
 
   static func getData(kind: String) throws -> String? {
@@ -28,6 +42,8 @@ final class HybridWidgets: HybridWidgetsSpec {
   static func removeData(kind: String) throws {
     try AppGroup.defaults().removeObject(forKey: AppGroup.dataKey(kind))
     WidgetCenter.shared.reloadTimelines(ofKind: kind)
+    // A control can read the same data, so it redraws too.
+    try reloadControls(kind: kind)
   }
 
   static func getAppGroupPath() throws -> String? {
@@ -121,6 +137,9 @@ final class HybridWidgets: HybridWidgetsSpec {
         try manager.moveItem(at: location, to: tempURL)
         _ = try manager.replaceItemAt(destination, withItemAt: tempURL)
         WidgetCenter.shared.reloadAllTimelines()
+        if #available(iOS 18.0, *) {
+          ControlCenter.shared.reloadAllControls()
+        }
         promise.resolve()
       } catch {
         _ = try? manager.removeItem(at: tempURL)

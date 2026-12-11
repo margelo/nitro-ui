@@ -24,6 +24,8 @@ public protocol HybridWidgetsSpec_protocol: HybridWidgetsSpec_base, HybridObject
   // Static Methods
   static func reloadTimelines(kind: String) throws -> Void
   static func reloadAllTimelines() throws -> Void
+  static func reloadControls(kind: String) throws -> Void
+  static func reloadAllControls() throws -> Void
   static func getAppGroup() throws -> String?
   static func setData(kind: String, json: String) throws -> Void
   static func getData(kind: String) throws -> String?

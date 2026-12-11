@@ -5,17 +5,19 @@
 /// Copyright © Marc Rousavy @ Margelo
 ///
 #include <NitroWidgets/private/NitroWidgets-Swift-Cxx-Umbrella.hpp>
-#include <NitroWidgets/private/HybridLiveActivityProviderSpecSwift.hpp>
-#include <NitroUISwiftUIAppleCxx/NitroUISwiftUIAppleCxx.h>
-
-#include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/HybridControlProviderSpecSwift.hpp>
 #include <NitroModules/JSIConverter+SwiftOptional.hpp>
 #include <NitroModules/NitroModules-Swift-Cxx-Umbrella.hpp>
 #include <NitroModules/JSIConverter+SwiftString.hpp>
-#include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
+
+#include <NitroWidgets/private/ControlState-Swift.hpp>
 #include <NitroModules/Promise.hpp>
 #include <NitroModules/Callback.hpp>
 #include <NitroModules/SwiftResult.hpp>
+#include <NitroWidgets/private/HybridLiveActivityProviderSpecSwift.hpp>
+#include <NitroUISwiftUIAppleCxx/NitroUISwiftUIAppleCxx.h>
+#include <NitroUISwiftUI/private/HybridSwiftUITreeSpec_cxx-Swift.hpp>
+#include <NitroWidgets/private/LiveActivityTrees-Swift.hpp>
 #include <NitroWidgets/private/HybridLiveActivitiesSpecSwift.hpp>
 #include <NitroWidgets/private/LiveActivityStatus-Swift.hpp>
 #include <NitroWidgets/private/HybridWidgetProviderSpecSwift.hpp>
@@ -32,6 +34,88 @@
 #include <NitroWidgets/private/SwiftContainer_swift__Array___NitroWidgets__PlacedWidget_-Swift.hpp>
 
 namespace margelo::nitro::widgets::swift_bridge {
+  std__shared_ptr_margelo__nitro__widgets__HybridControlProviderSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridControlProviderSpec_(void* NON_NULL pointer) {
+    return std::make_shared<margelo::nitro::widgets::HybridControlProviderSpecSwift>(::NitroWidgets::HybridControlProviderSpec_cxx::fromUnsafe(pointer));
+  }
+
+  void* NON_NULL get_std__shared_ptr_margelo__nitro__widgets__HybridControlProviderSpec_(const std::shared_ptr<HybridObject>& value) {
+    auto wrapper = std::dynamic_pointer_cast<margelo::nitro::widgets::HybridControlProviderSpecSwift>(value);
+    if (!wrapper) throw std::runtime_error("HybridControlProviderSpec is not implemented in Swift");
+    return wrapper->getSwiftPart().toUnsafe();
+  }
+
+  Promise___NitroWidgets__ControlState create_Promise___NitroWidgets__ControlState() { return Promise___NitroWidgets__ControlState::pending(); }
+
+  void reject_Promise___NitroWidgets__ControlState(const Promise___NitroWidgets__ControlState& promise, std::exception_ptr error) { promise.reject(std::move(error)); }
+
+  void listenRejected_Promise___NitroWidgets__ControlState(const Promise___NitroWidgets__ControlState& promise, std::function<void(const std::exception_ptr&)> listener) { promise.addOnRejectedListener(std::move(listener)); }
+
+  void resolve_Promise___NitroWidgets__ControlState(const Promise___NitroWidgets__ControlState& promise, const void* NON_NULL value) {
+    promise.resolve(NitroModules::copySwiftValue<::NitroWidgets::ControlState>(value));
+  }
+
+  void listen_Promise___NitroWidgets__ControlState(const Promise___NitroWidgets__ControlState& promise, std::function<void(const void* NON_NULL)> listener) {
+    promise.addOnResolvedListener([listener = std::move(listener)](const ::NitroWidgets::ControlState& value) {
+      NitroModules::withSwiftValue(value, [&](const void* pointer) {
+        listener(pointer);
+      });
+    });
+  }
+
+  Result<Promise<::NitroWidgets::ControlState>, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_Promise___NitroWidgets__ControlState_(const Callback_Promise___NitroWidgets__ControlState_& callback) noexcept {
+    try {
+      return Result<Promise<::NitroWidgets::ControlState>, margelo::nitro::widgets::swift_bridge::ResultTag>::withValue(callback.callSync());
+    } catch (...) {
+      return Result<Promise<::NitroWidgets::ControlState>, margelo::nitro::widgets::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<::NitroWidgets::ControlState>> callAsync_Callback_Promise___NitroWidgets__ControlState_(const Callback_Promise___NitroWidgets__ControlState_& callback) {
+    return callback.callAsync();
+  }
+
+  void callAndForget_Callback_Promise___NitroWidgets__ControlState_(const Callback_Promise___NitroWidgets__ControlState_& callback) {
+    callback.callAndForget();
+  }
+
+  Callback_Promise___NitroWidgets__ControlState_ create_Callback_Promise___NitroWidgets__ControlState_(std::function<Result<Promise<::NitroWidgets::ControlState>, margelo::nitro::widgets::swift_bridge::ResultTag>()> closure) {
+    return Callback_Promise___NitroWidgets__ControlState_::make([closure = std::move(closure)]() -> Promise<::NitroWidgets::ControlState> {
+      auto __result = closure();
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
+  Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag> callSync_Callback_Promise_void__swift__Optional_bool_(const Callback_Promise_void__swift__Optional_bool_& callback, const void* NON_NULL param0) noexcept {
+    try {
+      return Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag>::withValue(callback.callSync(NitroModules::copySwiftValue<swift::Optional<bool>>(param0)));
+    } catch (...) {
+      return Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag>::withError(std::current_exception());
+    }
+  }
+
+  Promise<Promise<void>> callAsync_Callback_Promise_void__swift__Optional_bool_(const Callback_Promise_void__swift__Optional_bool_& callback, const void* NON_NULL param0) {
+    return callback.callAsync(NitroModules::copySwiftValue<swift::Optional<bool>>(param0));
+  }
+
+  void callAndForget_Callback_Promise_void__swift__Optional_bool_(const Callback_Promise_void__swift__Optional_bool_& callback, const void* NON_NULL param0) {
+    callback.callAndForget(NitroModules::copySwiftValue<swift::Optional<bool>>(param0));
+  }
+
+  Callback_Promise_void__swift__Optional_bool_ create_Callback_Promise_void__swift__Optional_bool_(std::function<Result<Promise<void>, margelo::nitro::widgets::swift_bridge::ResultTag>(const void* NON_NULL param0)> closure) {
+    return Callback_Promise_void__swift__Optional_bool_::make([closure = std::move(closure)](const swift::Optional<bool>& param0) -> Promise<void> {
+      auto __result = borrowSwiftValue(param0, [&](const void* param0) {
+        return closure(param0);
+      });
+      if (__result.hasError()) [[unlikely]] {
+        std::rethrow_exception(__result.error());
+      }
+      return std::move(__result.value());
+    });
+  }
+
   std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_ create_std__shared_ptr_margelo__nitro__widgets__HybridLiveActivityProviderSpec_(void* NON_NULL pointer) {
     return std::make_shared<margelo::nitro::widgets::HybridLiveActivityProviderSpecSwift>(::NitroWidgets::HybridLiveActivityProviderSpec_cxx::fromUnsafe(pointer));
   }

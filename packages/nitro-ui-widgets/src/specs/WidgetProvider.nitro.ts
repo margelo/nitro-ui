@@ -72,6 +72,10 @@ export interface PlacedWidget {
 export declare class Widgets extends HybridObject {
   static reloadTimelines(kind: string): void
   static reloadAllTimelines(): void
+  /** Asks iOS 18 and later to read the control kind's state again. Does nothing before iOS 18. */
+  static reloadControls(kind: string): void
+  /** Asks iOS 18 and later to read every control's state again. */
+  static reloadAllControls(): void
   /** The App Group that `ios.appGroup` in app.json configures, or `undefined` without one. */
   static getAppGroup(): string | undefined
   /** Stores a JSON string for the widget kind in the App Group, then reloads that kind's timelines. */
