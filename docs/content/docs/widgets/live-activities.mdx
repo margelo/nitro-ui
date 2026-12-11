@@ -3,6 +3,10 @@ title: Live Activities and Live Updates
 description: Show real-time progress on the iOS Lock Screen, Dynamic Island, Watch, CarPlay, and Android Live Updates notifications.
 ---
 
+import { LiveActivityFigure } from '@/components/figures/widget-examples'
+
+<LiveActivityFigure />
+
 Declare a `*.activity.tsx` file inside `widgets/` to render live ongoing sessions across both platforms from one definition:
 
 - **iOS (16.2+):** ActivityKit Lock Screen banner, Dynamic Island (`compact`, `minimal`, and `expanded` regions), plus Apple Watch (`small` supplemental family) and CarPlay support.

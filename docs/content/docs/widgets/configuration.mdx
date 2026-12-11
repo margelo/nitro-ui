@@ -3,6 +3,10 @@ title: Widget configuration
 description: Let users customize widgets with typed parameters, dynamic entities, and system pickers on iOS and Android.
 ---
 
+import { WidgetConfigurationFigure } from '@/components/figures/widget-examples'
+
+<WidgetConfigurationFigure />
+
 Declare a literal `parameters` array in `defineWidget` to let users configure each placed widget instance.
 
 - On **iOS 17+**, `nitro-ui prepare` generates a native `AppIntent` and `AppEnum` / `AppEntity` types in `NitroUIWidgetBundle.swift`, powering the system **Edit Widget** sheet. On iOS 16, widgets render with their default values.
