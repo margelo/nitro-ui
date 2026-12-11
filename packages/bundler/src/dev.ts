@@ -1,4 +1,5 @@
 import { serve, type ServerWebSocket } from 'bun'
+import { createHash } from 'node:crypto'
 import type { BundleError, Plugin } from 'rolldown'
 import { dev, type DevEngine } from 'rolldown/experimental'
 import launchEditor from 'launch-editor'
@@ -10,14 +11,16 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
-import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
+import type { BuildError, Connected, DevMenuCommand, Manifest, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
 import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
-type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
+// The latest full build: the app bundle with its ID, or the error that stopped it. Missing before the first build.
+type BuildOutput = { code: string; id: string } | Promise<BuildError>
+type BundleState = { output: BuildOutput | undefined; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
 type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
 
@@ -118,14 +121,16 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
       if (result instanceof Error) {
         // Rolldown doesn't wait for this callback, so /app.js must see the failure before it is formatted.
         const failure = buildFailure(result)
-        bundle.code = failure
+        bundle.output = failure
         broadcast(bundle, await failure)
         return console.error(result)
       }
-      const recovering = typeof bundle.code !== 'string'
+      const recovering = bundle.output instanceof Promise
       const chunk = result.output[0]
       if (chunk?.map == null) throw new Error('App bundle has no source map.')
-      bundle.code = sourceMaps.add(chunk.code, chunk.map)
+      // The bundle ID, as protocol.ts describes for Manifest.
+      const id = createHash('sha256').update(clientID).update('\0').update(chunk.code).digest('hex')
+      bundle.output = { code: sourceMaps.add(chunk.code, chunk.map), id: id }
       // A failed first build needs a full bundle before HMR can work.
       if (recovering === true) broadcast(bundle, fullReload)
     },
@@ -156,7 +161,7 @@ const startEngine = async (platform: BundlePlatform, bundle: BundleState) => {
 function platformBundle(platform: BundlePlatform) {
   const existing = bundles.get(platform)
   if (existing !== undefined) return existing
-  const state: BundleState = { code: '', clients: new Map() }
+  const state: BundleState = { output: undefined, clients: new Map() }
   const bundle = Object.assign(state, { engine: startEngine(platform, state) })
   bundles.set(platform, bundle)
   return bundle
@@ -171,6 +176,31 @@ function requestPlatform(url: URL) {
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
+const clientID = createHash('sha256').update(clientCode).digest('hex')
+
+function entityTag(version: string) {
+  return `"${version}"`
+}
+
+function builtBundle(bundle: BundleState) {
+  return bundle.output instanceof Promise ? undefined : bundle.output
+}
+
+// The ID of the bundle /app.js would send now, if that is known without building.
+async function currentBundleID(bundle: PlatformBundle) {
+  const built = builtBundle(bundle)
+  if (built === undefined) return undefined
+  const state = await (await bundle.engine).getBundleState()
+  if (state.hasStaleOutput || state.lastErrorStage !== undefined) return undefined
+  return built.id
+}
+
+// HMR can leave the last full bundle stale, and a failed hot update keeps the last good one.
+async function buildLatestBundle(engine: DevEngine) {
+  const state = await engine.getBundleState()
+  if (state.lastErrorStage === 'Hmr') engine.triggerFullBuild()
+  await engine.ensureLatestBuildOutput()
+}
 
 const server = serve<Client>({
   port: devServerPort,
@@ -196,6 +226,8 @@ const server = serve<Client>({
       if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
       const bundle = platformBundle(platform)
       const engine = await bundle.engine
+      // Builds first, so Connected can usually report a current bundle ID.
+      await buildLatestBundle(engine)
       const id = crypto.randomUUID()
       await engine.registerClient(id)
       if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
@@ -215,33 +247,55 @@ const server = serve<Client>({
 
     if (url.pathname === '/client.js') {
       return new Response(clientCode, {
-        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript', ETag: entityTag(clientID) },
       })
     }
     if (url.pathname === '/app.js') {
       const platform = requestPlatform(url)
       if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
       const bundle = platformBundle(platform)
-      const engine = await bundle.engine
-      // A failed hot update keeps the last good bundle, so build again to report the error.
-      const state = await engine.getBundleState()
-      if (state.lastErrorStage === 'Hmr') engine.triggerFullBuild()
-      // Generate the latest full bundle if HMR left the last output stale.
-      await engine.ensureLatestBuildOutput()
-      const code = bundle.code
-      if (typeof code !== 'string') return Response.json(await code, { status: 500 })
-      return new Response(code, {
-        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript' },
+      await buildLatestBundle(await bundle.engine)
+      const output = bundle.output
+      if (output instanceof Promise) return Response.json(await output, { status: 500 })
+      if (output === undefined) return new Response('The app bundle has not been built.', { status: 503 })
+      // The app stores the bundle under this ID, which can be newer than the manifest it asked for first.
+      return new Response(output.code, {
+        headers: { 'Cache-Control': 'no-store', 'Content-Type': 'application/javascript', ETag: entityTag(output.id) },
       })
+    }
+    // A cold start asks for this first. It runs its stored bundle without downloading when the server answers 304,
+    // and otherwise downloads only the files whose versions changed.
+    if (url.pathname === '/manifest') {
+      const platform = requestPlatform(url)
+      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+      // This starts the platform's engine on the first request, so its first build runs while the app downloads.
+      const bundle = platformBundle(platform)
+      const headers: Record<string, string> = { 'Cache-Control': 'no-store' }
+      // The answer never waits for a build, so the app can wait for it with a short timeout. Without a current,
+      // successful build the server can't vouch for app.js and leaves it out, so the app downloads it, which builds
+      // and reports errors. The client doesn't depend on the build, so it is always listed.
+      const manifest: Manifest = { versions: { 'client.js': clientID } }
+      const id = await currentBundleID(bundle)
+      if (id !== undefined) {
+        manifest.versions['app.js'] = id
+        headers.ETag = entityTag(id)
+        if (request.headers.get('If-None-Match') === headers.ETag) return new Response(null, { status: 304, headers: headers })
+      }
+      return Response.json(manifest, { headers: headers })
     }
 
     return new Response('Not found', { status: 404 })
   },
   websocket: {
     idleTimeout: 0,
-    open(socket) {
+    async open(socket) {
       socket.data.bundle.clients.set(socket.data.id, socket)
-      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
+      // Patches reach this socket only once it is listed. An earlier edit leaves the build stale, so the ID is left
+      // out and the client reloads instead of keeping code that misses the edit.
+      const bundleID = await currentBundleID(socket.data.bundle)
+      const connected: Connected = bundleID === undefined
+        ? { type: 'Connected', clientId: socket.data.id }
+        : { type: 'Connected', clientId: socket.data.id, bundleID: bundleID }
       const payload = JSON.stringify(connected)
       socket.send(payload)
     },
@@ -249,7 +303,7 @@ const server = serve<Client>({
       const bundle = socket.data.bundle
       const engine = await bundle.engine
       if (message === 'ready:app' || message === 'ready:empty') {
-        if (message === 'ready:app' && typeof bundle.code === 'string') await engine.notifyPayloadDelivered('app.js')
+        if (message === 'ready:app' && builtBundle(bundle) !== undefined) await engine.notifyPayloadDelivered('app.js')
         socket.data.ready = true
         for (const update of socket.data.updates) {
           const payload = JSON.stringify(update)
