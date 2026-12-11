@@ -40,8 +40,22 @@ function swiftIdentifier(name: string): string {
   return name
 }
 
+const colorSchema = z.union([
+  z.string().min(1),
+  z.object({
+    light: z.string().min(1),
+    dark: z.string().min(1),
+  }),
+])
+export type WidgetColorLiteral = z.infer<typeof colorSchema>
+
+function serializeColorLiteral(color: WidgetColorLiteral): string {
+  if (typeof color === 'string') return color
+  return `dynamic:${color.light}|${color.dark}`
+}
+
 const gradientSchema = z.object({
-  colors: z.array(z.string().min(1)).min(1),
+  colors: z.array(colorSchema).min(1),
   stops: z.array(z.number()).optional(),
   kind: z.enum(['linear', 'radial', 'angular']).optional(),
   direction: z.enum(['vertical', 'horizontal', 'diagonal']).optional(),
@@ -93,7 +107,7 @@ const declarationSchema = z.object({
   displayName: localizedSchema,
   description: localizedSchema,
   families: z.array(familySchema).min(1),
-  background: z.string().optional(),
+  background: colorSchema.optional(),
   backgroundGradient: gradientSchema.optional(),
   contentMarginsDisabled: z.boolean().optional(),
   containerBackgroundRemovable: z.boolean().optional(),
@@ -115,7 +129,7 @@ const controlDeclarationSchema = z.object({
   type: z.enum(['button', 'toggle']),
   /** The SF Symbol the control shows until its JavaScript runs, and in the controls gallery. */
   icon: z.string().min(1),
-  tint: z.string().optional(),
+  tint: colorSchema.optional(),
   parameters: z.array(parameterSchema).optional(),
   promptsForUserConfiguration: z.boolean().optional(),
   push: z.boolean().optional(),
@@ -949,12 +963,12 @@ export function widgetsSwiftSource(declarations: WidgetDeclaration[], hasActivit
     if (declaration.background === undefined) {
       background = ''
     } else {
-      background = `,\n      background: ${swiftString(declaration.background)}`
+      background = `,\n      background: ${swiftString(serializeColorLiteral(declaration.background))}`
     }
     let backgroundGradient = ''
     if (declaration.backgroundGradient !== undefined) {
       const grad = declaration.backgroundGradient
-      const colors = grad.colors.map((color) => swiftString(color)).join(', ')
+      const colors = grad.colors.map((color) => swiftString(serializeColorLiteral(color))).join(', ')
       const stopsArg = grad.stops === undefined ? '' : `, stops: [${grad.stops.join(', ')}]`
       const kindArg = grad.kind === undefined ? '' : `, kind: ${swiftString(grad.kind)}`
       const dirArg = grad.direction === undefined ? '' : `, direction: ${swiftString(grad.direction)}`
@@ -1048,7 +1062,7 @@ ${bundle('NitroUIStaticWidgetBundle', legacy, '')}`
     const intent = control.type === 'toggle' ? 'NitroControlToggleIntent' : 'NitroControlButtonIntent'
     let tint = ''
     if (control.tint !== undefined) {
-      tint = `, tint: ${swiftString(control.tint)}`
+      tint = `, tint: ${swiftString(serializeColorLiteral(control.tint))}`
     }
     const modifiers: string[] = []
     if (control.description !== undefined) {

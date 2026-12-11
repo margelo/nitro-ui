@@ -1,4 +1,4 @@
-import { flattenTree } from 'nitro-ui-swiftui'
+import { flattenTree, serializeSwiftUIColor } from 'nitro-ui-swiftui'
 import { decodeActionEvent, type WidgetActionEvent } from './actions'
 import type { Control } from './defineControl'
 import type { LiveActivity } from './defineLiveActivity'
@@ -200,12 +200,13 @@ function summarizeLiveActivity(kind: string, attributesJson: string, stateJson: 
           }
         }
       }
+      const rawAccent = views.keylineTint ?? views.background
       return {
         title: texts[0] ?? kind,
         subtitle: texts.slice(1, 3).join(' · '),
         progress: progress,
         maxProgress: maxProgress,
-        accentColor: views.keylineTint ?? views.background,
+        accentColor: rawAccent === undefined ? undefined : serializeSwiftUIColor(rawAccent),
         url: views.url === undefined ? undefined : absoluteURL(views.url, `The ${kind} Live Activity`),
         actionsJson: actionButtons.length > 0 ? JSON.stringify(actionButtons) : undefined,
       }
@@ -377,13 +378,13 @@ async function serializeTimelines(widget: Widget, configuration: Record<string, 
     ? null
     : {
         kind: widget.backgroundGradient.kind ?? 'linear',
-        colors: [...widget.backgroundGradient.colors],
+        colors: widget.backgroundGradient.colors.map(serializeSwiftUIColor),
         stops: widget.backgroundGradient.stops !== undefined ? [...widget.backgroundGradient.stops] : undefined,
         startPoint: startPoint,
         endPoint: endPoint,
       }
   return JSON.stringify({
-    background: widget.background ?? null,
+    background: widget.background === undefined ? null : serializeSwiftUIColor(widget.background),
     backgroundGradient: backgroundGradient,
     contentMarginsDisabled: widget.contentMarginsDisabled === true,
     families: families,

@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import org.json.JSONArray
@@ -229,7 +230,10 @@ internal object NitroLiveUpdateManager {
       .setAutoCancel(!ongoing)
 
     accentColor?.let { raw ->
-      val parsed = NitroColors.parse(raw) ?: NitroColors.named(raw)
+      val isDark = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+      val resolved = NitroColors.splitDynamic(raw)?.let { (light, dark) -> if (isDark) dark else light } ?: raw
+      val parsed = NitroColors.parse(resolved) ?: NitroColors.named(resolved)
       if (parsed != 0) builder.setColor(parsed)
     }
 

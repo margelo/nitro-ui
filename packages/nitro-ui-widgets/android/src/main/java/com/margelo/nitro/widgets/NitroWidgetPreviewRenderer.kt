@@ -682,6 +682,13 @@ internal object NitroWidgetPreviewRenderer {
   }
 
   private fun resolveColor(name: String, darkTheme: Boolean): Int {
+    NitroColors.splitDynamic(name)?.let { (light, dark) ->
+      return resolveStaticColor(if (darkTheme) dark else light, darkTheme)
+    }
+    return resolveStaticColor(name, darkTheme)
+  }
+
+  private fun resolveStaticColor(name: String, darkTheme: Boolean): Int {
     NitroColors.parse(name)?.let { return it }
     return when (name) {
       "primary", "onBackground", "onSurface", "onSecondaryContainer", "onTertiaryContainer" ->
