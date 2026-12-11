@@ -17,6 +17,7 @@ final class CustomImageView: UIImageView, ShadowContentHost {
       return super.image
     }
     set {
+      contentIsStale = false
       guard source !== newValue else { return }
       source = newValue
       showImage()
@@ -100,19 +101,21 @@ final class CustomImageView: UIImageView, ShadowContentHost {
   /// Set once the view is disposed while on screen: its bitmap goes when it leaves the window.
   var releasesContentWhenHidden = false
 
-  /// The kept bitmap no longer matches what the view should show, so the view asks again when it returns.
+  /// The bitmap no longer matches what the view should show, so the view asks again when it returns.
   func invalidateKeptContent() {
-    keptContentWhileHidden = false
+    contentIsStale = true
   }
+  private var contentIsStale = false
 
   override func didMoveToWindow() {
     super.didMoveToWindow()
     updateShadowRasterizationScale()
     do {
       if window != nil {
-        let isCurrent = keptContentWhileHidden && image != nil
+        let isCurrent = keptContentWhileHidden && !contentIsStale && image != nil
           && bounds.size == attachedSize && traitCollection == attachedTraits
         keptContentWhileHidden = false
+        contentIsStale = false
         attachedSize = bounds.size
         attachedTraits = traitCollection
         if !isCurrent { try delegate?.willShow() }

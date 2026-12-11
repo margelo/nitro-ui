@@ -146,7 +146,7 @@ export function createNitroRenderer(rootView: View) {
     },
 
     detachDeletedInstance(instance) {
-      if (disposedViews.has(instance)) return;
+      if (disposesImageViews && disposedViews.has(instance)) return;
       // Break native gesture callback cycles, including callbacks that capture this view.
       instance.setGestureRecognizers(undefined);
       const layoutNode = getViewLayoutNode(instance);
