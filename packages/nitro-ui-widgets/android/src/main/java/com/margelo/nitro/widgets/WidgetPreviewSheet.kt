@@ -11,17 +11,22 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.text.Editable
+import android.text.InputType
 import android.text.TextUtils
 import android.text.TextWatcher
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.KeyEvent
+import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
@@ -43,6 +48,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private typealias AndroidPreviewRenderFn = (
   kind: String,
@@ -56,8 +62,14 @@ private typealias AndroidPreviewRenderFn = (
 
 private typealias AndroidPreviewActionFn = (kind: String, encodedAction: String, value: Boolean?) -> Promise<String>
 
-/** Fullscreen interactive Android widget preview sheet opened from the dev menu or CLI (`w`). */
+/**
+ * Fullscreen interactive Android widget preview sheet opened from the dev menu or CLI (`w`).
+ * Mirrors NitroUI's `DevStyle` / `ErrorSheet` aesthetic with a Gallery -> Quiet Stage -> Parameters flow.
+ */
 internal object AndroidWidgetPreviewSheet : ActivityAttachment {
+  private enum class Screen { GALLERY, STAGE, LOG }
+  private enum class StatusTone { NEUTRAL, SUCCESS, ERROR }
+
   private data class ParameterOption(val value: String, val title: String)
   private data class ParameterSpec(
     val name: String,
@@ -78,7 +90,47 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
     val parameters: List<ParameterSpec>,
     val recommendations: List<RecommendationSpec>,
   )
-  private data class EventEntry(val timestamp: String, val title: String, val detail: String?, val isError: Boolean)
+  private data class EventEntry(
+    val timestamp: String,
+    val title: String,
+    val detail: String?,
+    val url: String?,
+    val isError: Boolean,
+  )
+  private data class StatusFlash(val id: Int, val text: String, val tone: StatusTone, val url: String?)
+
+  /** Monochrome dev-tooling tokens matching `packages/nitro-ui-dev`'s `DevStyle`. */
+  private class Palette(activity: FragmentActivity) {
+    private val metrics = activity.resources.displayMetrics
+    val isDark =
+      (activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    val background = if (isDark) Color.BLACK else Color.WHITE
+    val canvas = if (isDark) Color.BLACK else Color.rgb(242, 242, 247)
+    val groupBg = if (isDark) Color.rgb(41, 41, 41) else Color.WHITE
+    val lockMat = if (isDark) Color.rgb(44, 44, 46) else Color.rgb(229, 229, 234)
+    val text = if (isDark) Color.rgb(230, 230, 230) else Color.rgb(46, 46, 46)
+    val secondary = if (isDark) Color.argb(153, 235, 235, 245) else Color.argb(153, 60, 60, 67)
+    val tertiary = if (isDark) Color.argb(76, 235, 235, 245) else Color.argb(76, 60, 60, 67)
+    val separator = if (isDark) Color.argb(128, 84, 84, 88) else Color.argb(31, 60, 60, 67)
+    val fill = if (isDark) Color.argb(61, 118, 118, 128) else Color.argb(31, 118, 118, 128)
+    val glass = if (isDark) Color.argb(46, 255, 255, 255) else Color.argb(204, 255, 255, 255)
+    val glassBorder = if (isDark) Color.argb(36, 255, 255, 255) else Color.argb(18, 0, 0, 0)
+    val cardStroke = if (isDark) Color.argb(24, 255, 255, 255) else Color.argb(18, 0, 0, 0)
+    val green = if (isDark) Color.rgb(48, 209, 88) else Color.rgb(52, 199, 89)
+    val pink = if (isDark) Color.rgb(255, 55, 95) else Color.rgb(255, 45, 85)
+
+    fun dp(value: Float): Float = value * metrics.density
+    fun px(value: Float): Int = dp(value).roundToInt()
+    val hairline: Int get() = maxOf(1, px(0.5f))
+
+    fun rounded(color: Int, radiusDp: Float, border: Int? = null): GradientDrawable =
+      GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radiusDp)
+        if (border != null) setStroke(hairline, border)
+      }
+  }
 
   private val mainHandler = Handler(Looper.getMainLooper())
   private var dialog: BottomSheetDialog? = null
@@ -88,32 +140,40 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
   private var onCloseFn: (() -> Unit)? = null
 
   private var widgets: List<WidgetSpec> = emptyList()
+  private var screen: Screen = Screen.GALLERY
+  private var showParameters: Boolean = false
   private var selectedKind: String = ""
   private var selectedFamilyIndex: Int = 0
-  private var showGallery: Boolean = false
   private var mode: String = "timeline"
   private var appearance: String = "system"
   private var layoutDirection: String = "ltr"
   private var entryIndex: Int = 0
   private val configurations = mutableMapOf<String, MutableMap<String, String>>()
+  private val expandedArrays = mutableSetOf<String>()
   private val rendered = mutableMapOf<String, AndroidWidgetPreviewRenderResult>()
   private val renderTokens = mutableMapOf<String, Int>()
   private val events = mutableListOf<EventEntry>()
-  private var latestLink: Pair<String, String>? = null
+  private var statusFlash: StatusFlash? = null
+  private var statusFlashSeq = 0
   private var hotReloadBadge = false
 
   // Live view references inside the open sheet
-  private var bodyContainer: FrameLayout? = null
-  private var titleLabel: TextView? = null
-  private var subtitleLabel: TextView? = null
-  private var galleryToggleButton: TextView? = null
+  private var rootContainer: LinearLayout? = null
+  private var screenContainer: FrameLayout? = null
+  private var stagePageContainer: LinearLayout? = null
+  private var stageOptionsButton: TextView? = null
+  private var stageToolbarContainer: LinearLayout? = null
+  private var paramsDrawerContainer: LinearLayout? = null
   private var carouselAdapter: FamilyCarouselAdapter? = null
-  private var pageDotsContainer: LinearLayout? = null
-  private var familyMetaLabel: TextView? = null
-  private var urlPillLabel: TextView? = null
-  private var errorBannerLabel: TextView? = null
-  private var linkBannerContainer: LinearLayout? = null
-  private var eventLogContainer: LinearLayout? = null
+  private var carouselRecycler: RecyclerView? = null
+  private var statusRowContainer: LinearLayout? = null
+  private var prevSizeButton: TextView? = null
+  private var nextSizeButton: TextView? = null
+  private var appearToolbarButton: TextView? = null
+  private var placeholderToolbarButton: TextView? = null
+  private var paramResetButton: TextView? = null
+  private val galleryTileSlots = mutableMapOf<String, FrameLayout>()
+  private var galleryTileSideDp: Float = 156f
 
   val isOpen: Boolean get() = dialog?.isShowing == true
 
@@ -137,6 +197,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
       AndroidHost.register(this)
       currentActivity = activity
       widgets = parsed
+      screen = if (parsed.size > 1) Screen.GALLERY else Screen.STAGE
       if (widgets.none { it.kind == selectedKind }) {
         selectedKind = widgets.firstOrNull()?.kind ?: ""
         selectedFamilyIndex = 0
@@ -144,7 +205,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
       }
       rendered.clear()
       showDialog(activity)
-      refreshSelectedWidget()
+      refreshVisible()
     }
   }
 
@@ -176,17 +237,22 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
     val cb = onCloseFn
     onCloseFn = null
     currentActivity = null
-    bodyContainer = null
-    titleLabel = null
-    subtitleLabel = null
-    galleryToggleButton = null
+    rootContainer = null
+    screenContainer = null
+    stagePageContainer = null
+    stageOptionsButton = null
+    stageToolbarContainer = null
+    paramsDrawerContainer = null
     carouselAdapter = null
-    pageDotsContainer = null
-    familyMetaLabel = null
-    urlPillLabel = null
-    errorBannerLabel = null
-    linkBannerContainer = null
-    eventLogContainer = null
+    carouselRecycler = null
+    statusRowContainer = null
+    prevSizeButton = null
+    nextSizeButton = null
+    appearToolbarButton = null
+    placeholderToolbarButton = null
+    paramResetButton = null
+    showParameters = false
+    galleryTileSlots.clear()
     cb?.invoke()
   }
 
@@ -202,18 +268,20 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
         selectedFamilyIndex = 0
       }
     }
+    if (widgets.size <= 1 && screen == Screen.GALLERY) {
+      screen = Screen.STAGE
+    }
     rendered.clear()
     if (isHotReload) {
       hotReloadBadge = true
-      updateHeader()
+      flashStatus("Hot Reloaded", StatusTone.SUCCESS, null, 2000L)
       mainHandler.postDelayed({
         hotReloadBadge = false
-        updateHeader()
-      }, 2000)
+        if (screen == Screen.GALLERY) rebuildScreen()
+      }, 2000L)
     }
-    rebuildBody()
-    refreshSelectedWidget()
-    if (showGallery) refreshGallery()
+    rebuildScreen()
+    refreshVisible()
   }
 
   private fun selectedWidget(): WidgetSpec? =
@@ -231,112 +299,68 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
   private fun effectiveColorScheme(activity: FragmentActivity): String =
     if (effectiveDark(activity)) "dark" else "light"
 
-  private fun dp(activity: FragmentActivity, value: Float): Int =
-    (value * activity.resources.displayMetrics.density + 0.5f).toInt()
-
-  private fun rounded(color: Int, radiusPx: Float, strokeColor: Int? = null, strokePx: Int = 0): GradientDrawable =
-    GradientDrawable().apply {
-      setColor(color)
-      cornerRadius = radiusPx
-      if (strokeColor != null && strokePx > 0) setStroke(strokePx, strokeColor)
+  private fun toggleLightDark(activity: FragmentActivity) {
+    appearance = if (effectiveDark(activity)) "light" else "dark"
+    refreshVisible()
+    if (screen == Screen.GALLERY) {
+      rebuildScreen()
+    } else if (screen == Screen.STAGE) {
+      updateStageControls(activity)
     }
+  }
+
+  private fun togglePlaceholder(activity: FragmentActivity) {
+    mode = if (mode == "timeline") "placeholder" else "timeline"
+    refreshSelectedWidget()
+    updateStageControls(activity)
+  }
+
+  private fun navigateBack(): Boolean = when (screen) {
+    Screen.LOG -> {
+      screen = Screen.STAGE
+      rebuildScreen()
+      true
+    }
+    Screen.STAGE -> {
+      if (showParameters) {
+        currentActivity?.let { setParametersOpen(it, false) }
+        true
+      } else if (widgets.size > 1) {
+        screen = Screen.GALLERY
+        rebuildScreen()
+        refreshGallery()
+        true
+      } else {
+        false
+      }
+    }
+    Screen.GALLERY -> false
+  }
 
   private fun showDialog(activity: FragmentActivity) {
-    val isDarkUi = isSystemDark(activity)
-    val sheetBg = if (isDarkUi) Color.parseColor("#111318") else Color.parseColor("#F2F4F8")
-    val secondaryBg = if (isDarkUi) Color.parseColor("#1E2128") else Color.WHITE
-    val labelPrimary = if (isDarkUi) Color.WHITE else Color.parseColor("#111827")
-    val labelSecondary = if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280")
-
+    val p = Palette(activity)
     val root = LinearLayout(activity).apply {
       orientation = LinearLayout.VERTICAL
-      setBackgroundColor(sheetBg)
+      setBackgroundColor(if (screen == Screen.GALLERY) p.background else p.canvas)
     }
+    rootContainer = root
 
-    // Grabber handle
     val grabber = View(activity).apply {
-      background = rounded(if (isDarkUi) Color.parseColor("#4B5563") else Color.parseColor("#CBD5E1"), dp(activity, 2.5f).toFloat())
+      background = p.rounded(p.tertiary, 2.5f)
     }
     root.addView(
       grabber,
-      LinearLayout.LayoutParams(dp(activity, 36f), dp(activity, 5f)).apply {
+      LinearLayout.LayoutParams(p.px(36f), p.px(5f)).apply {
         gravity = Gravity.CENTER_HORIZONTAL
-        topMargin = dp(activity, 8f)
+        topMargin = p.px(6f)
       },
     )
 
-    // Header
-    val header = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-      setPadding(dp(activity, 16f), dp(activity, 12f), dp(activity, 16f), dp(activity, 12f))
-    }
+    val container = FrameLayout(activity)
+    screenContainer = container
+    root.addView(container, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
 
-    val toggleBtn = TextView(activity).apply {
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-      setTextColor(labelPrimary)
-      typeface = Typeface.DEFAULT_BOLD
-      setPadding(dp(activity, 12f), dp(activity, 7f), dp(activity, 12f), dp(activity, 7f))
-      background = rounded(secondaryBg, dp(activity, 18f).toFloat())
-      setOnClickListener {
-        showGallery = !showGallery
-        updateHeader()
-        rebuildBody()
-        if (showGallery) refreshGallery() else refreshSelectedWidget()
-      }
-    }
-    galleryToggleButton = toggleBtn
-    header.addView(toggleBtn)
-
-    val titleStack = LinearLayout(activity).apply {
-      orientation = LinearLayout.VERTICAL
-      gravity = Gravity.CENTER_HORIZONTAL
-      setPadding(dp(activity, 8f), 0, dp(activity, 8f), 0)
-    }
-    val title = TextView(activity).apply {
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-      setTextColor(labelPrimary)
-      typeface = Typeface.DEFAULT_BOLD
-      maxLines = 1
-      ellipsize = TextUtils.TruncateAt.END
-    }
-    val subtitle = TextView(activity).apply {
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-      setTextColor(labelSecondary)
-      typeface = Typeface.MONOSPACE
-      maxLines = 1
-      ellipsize = TextUtils.TruncateAt.END
-    }
-    titleLabel = title
-    subtitleLabel = subtitle
-    titleStack.addView(title)
-    titleStack.addView(subtitle)
-    header.addView(titleStack, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-    val closeBtn = TextView(activity).apply {
-      text = "✕"
-      gravity = Gravity.CENTER
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-      setTextColor(labelSecondary)
-      typeface = Typeface.DEFAULT_BOLD
-      background = rounded(secondaryBg, dp(activity, 16f).toFloat())
-      contentDescription = "Close widget preview"
-      setOnClickListener { close() }
-    }
-    header.addView(closeBtn, LinearLayout.LayoutParams(dp(activity, 32f), dp(activity, 32f)))
-    root.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-
-    val divider = View(activity).apply {
-      setBackgroundColor(if (isDarkUi) Color.argb(40, 255, 255, 255) else Color.argb(24, 0, 0, 0))
-    }
-    root.addView(divider, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
-
-    val body = FrameLayout(activity)
-    bodyContainer = body
-    root.addView(body, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-
-    updateHeader()
-    rebuildBody()
+    rebuildScreen()
 
     val sheetDialog = BottomSheetDialog(activity)
     sheetDialog.setContentView(root)
@@ -350,803 +374,1173 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
         cleanup()
       }
     }
+    sheetDialog.setOnKeyListener { _, keyCode, event ->
+      if (keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {
+        navigateBack()
+      } else {
+        false
+      }
+    }
+    sheetDialog.window?.setDimAmount(0.2f)
+
     val bottomSheet = sheetDialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
     if (bottomSheet != null) {
       bottomSheet.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
       sheetDialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
       sheetDialog.behavior.skipCollapsed = true
       sheetDialog.behavior.isDraggable = true
-      val cornerRadius = dp(activity, 24f).toFloat()
+      val cornerRadius = p.dp(24f)
       bottomSheet.post {
-        (bottomSheet.background as? MaterialShapeDrawable)?.let { shape ->
-          shape.fillColor = ColorStateList.valueOf(sheetBg)
-          shape.shapeAppearanceModel = shape.shapeAppearanceModel.toBuilder()
+        (bottomSheet.background as? MaterialShapeDrawable)?.let { drawable ->
+          drawable.fillColor = ColorStateList.valueOf(if (screen == Screen.GALLERY) p.background else p.canvas)
+          drawable.shapeAppearanceModel = drawable.shapeAppearanceModel.toBuilder()
             .setTopLeftCorner(CornerFamily.ROUNDED, cornerRadius)
             .setTopRightCorner(CornerFamily.ROUNDED, cornerRadius)
             .build()
         }
       }
     }
+
     dialog = sheetDialog
     sheetDialog.show()
   }
 
-  private fun updateHeader() {
-    val activity = currentActivity ?: return
-    val isDarkUi = isSystemDark(activity)
-    val labelSecondary = if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280")
-    galleryToggleButton?.text = if (showGallery) "Inspector" else "All (${widgets.size})"
-    titleLabel?.text = if (showGallery) "Widget Gallery" else (selectedWidget()?.displayName ?: "Widget Preview")
-    if (hotReloadBadge) {
-      subtitleLabel?.text = "Hot Reloaded"
-      subtitleLabel?.setTextColor(Color.parseColor("#22C55E"))
-    } else {
-      subtitleLabel?.text = if (showGallery) "${widgets.size} widgets" else (selectedWidget()?.kind ?: "")
-      subtitleLabel?.setTextColor(labelSecondary)
-    }
+  private fun syncSheetSurfaceColor(activity: FragmentActivity, color: Int) {
+    rootContainer?.setBackgroundColor(color)
+    val sheet = dialog?.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+    (sheet?.background as? MaterialShapeDrawable)?.fillColor = ColorStateList.valueOf(color)
   }
 
-  private fun rebuildBody() {
+  private fun rebuildScreen() {
     val activity = currentActivity ?: return
-    val body = bodyContainer ?: return
-    body.removeAllViews()
+    val container = screenContainer ?: return
+    val p = Palette(activity)
+    container.removeAllViews()
+    stagePageContainer = null
+    stageOptionsButton = null
+    stageToolbarContainer = null
+    paramsDrawerContainer = null
     carouselAdapter = null
-    pageDotsContainer = null
-    familyMetaLabel = null
-    urlPillLabel = null
-    errorBannerLabel = null
-    linkBannerContainer = null
-    eventLogContainer = null
+    carouselRecycler = null
+    statusRowContainer = null
+    prevSizeButton = null
+    nextSizeButton = null
+    appearToolbarButton = null
+    placeholderToolbarButton = null
+    paramResetButton = null
+    galleryTileSlots.clear()
 
     if (widgets.isEmpty()) {
-      body.addView(buildEmptyState(activity))
+      syncSheetSurfaceColor(activity, p.background)
+      container.addView(buildEmptyView(activity, p))
       return
     }
-    if (showGallery) {
-      body.addView(buildGalleryView(activity))
-    } else {
-      body.addView(buildInspectorView(activity))
+
+    when (screen) {
+      Screen.GALLERY -> {
+        showParameters = false
+        syncSheetSurfaceColor(activity, p.background)
+        container.addView(buildGalleryScreen(activity, p))
+      }
+      Screen.STAGE -> {
+        syncSheetSurfaceColor(activity, p.canvas)
+        container.addView(buildQuietStageScreen(activity, p))
+      }
+      Screen.LOG -> {
+        syncSheetSurfaceColor(activity, p.canvas)
+        container.addView(buildLogScreen(activity, p))
+      }
     }
   }
 
-  private fun buildEmptyState(activity: FragmentActivity): View {
-    val isDarkUi = isSystemDark(activity)
-    return LinearLayout(activity).apply {
+  // MARK: - Shared 44dp Circle Button Helpers
+
+  private fun circleButton(
+    activity: FragmentActivity,
+    p: Palette,
+    symbol: String,
+    description: String,
+    useGlass: Boolean,
+    textColor: Int = p.secondary,
+    textSizeSp: Float = 16f,
+    onClick: () -> Unit,
+  ): TextView = TextView(activity).apply {
+    text = symbol
+    gravity = Gravity.CENTER
+    setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
+    setTextColor(textColor)
+    background = if (useGlass) p.rounded(p.glass, 22f, p.glassBorder) else p.rounded(p.fill, 22f)
+    contentDescription = description
+    setOnClickListener { onClick() }
+    layoutParams = LinearLayout.LayoutParams(p.px(44f), p.px(44f))
+  }
+
+  // MARK: - Empty State
+
+  private fun buildEmptyView(activity: FragmentActivity, p: Palette): View = LinearLayout(activity).apply {
+    orientation = LinearLayout.VERTICAL
+    val top = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.END
+      setPadding(p.px(20f), p.px(16f), p.px(20f), 0)
+    }
+    top.addView(circleButton(activity, p, "✕", "Close widget preview", useGlass = false, textSizeSp = 15f) { close() })
+    addView(top, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    val center = LinearLayout(activity).apply {
       orientation = LinearLayout.VERTICAL
       gravity = Gravity.CENTER
-      setPadding(dp(activity, 32f), dp(activity, 48f), dp(activity, 32f), dp(activity, 48f))
-      addView(TextView(activity).apply {
-        text = "No Widgets Found"
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(if (isDarkUi) Color.WHITE else Color.parseColor("#111827"))
-      })
-      addView(TextView(activity).apply {
-        text = "Add a *.widget.tsx file to your widgets/ folder and save to preview it here automatically."
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-        gravity = Gravity.CENTER
-        setTextColor(if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280"))
-        setPadding(0, dp(activity, 8f), 0, 0)
-      })
+      setPadding(p.px(36f), 0, p.px(36f), 0)
     }
+    center.addView(TextView(activity).apply {
+      text = "No Widgets Found"
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+      typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+      setTextColor(p.text)
+    })
+    center.addView(TextView(activity).apply {
+      text = "Add a *.widget.tsx file to your widgets/ folder and save to preview it here."
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+      setTextColor(p.secondary)
+      gravity = Gravity.CENTER
+      setPadding(0, p.px(8f), 0, 0)
+    })
+    addView(center, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
   }
 
-  private fun buildGalleryView(activity: FragmentActivity): View {
-    val isDarkUi = isSystemDark(activity)
-    val cardBg = if (isDarkUi) Color.parseColor("#1E2128") else Color.WHITE
-    val stageBg = if (isDarkUi) Color.parseColor("#161925") else Color.parseColor("#E5E9F3")
-    val labelPrimary = if (isDarkUi) Color.WHITE else Color.parseColor("#111827")
-    val labelSecondary = if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280")
-    val accent = Color.parseColor("#4F46E5")
+  // MARK: - Screen 1: 04 Gallery
 
-    val scroll = ScrollView(activity).apply { isNestedScrollingEnabled = true }
+  private fun buildGalleryScreen(activity: FragmentActivity, p: Palette): View {
+    val page = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+
+    // DevMenuHeaderView-matched header
+    val header = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      setPadding(p.px(20f), p.px(16f), p.px(20f), p.px(14f))
+    }
+    val titleCol = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    titleCol.addView(TextView(activity).apply {
+      text = "Widgets"
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+      typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+      setTextColor(p.text)
+    })
+    titleCol.addView(TextView(activity).apply {
+      text = if (hotReloadBadge) "Hot Reloaded" else "${widgets.size} widgets · ${effectiveColorScheme(activity)}"
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+      setTextColor(if (hotReloadBadge) p.green else p.secondary)
+      setPadding(0, p.px(2f), 0, 0)
+    })
+    header.addView(titleCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+    val appearBtn = circleButton(
+      activity,
+      p,
+      "◐",
+      "Toggle appearance",
+      useGlass = true,
+      textColor = if (appearance != "system") p.text else p.secondary,
+      textSizeSp = 18f,
+    ) { toggleLightDark(activity) }
+    (appearBtn.layoutParams as LinearLayout.LayoutParams).marginEnd = p.px(10f)
+    header.addView(appearBtn)
+    header.addView(circleButton(activity, p, "✕", "Close widget preview", useGlass = true, textSizeSp = 15f) { close() })
+    page.addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    val scroll = ScrollView(activity)
     val grid = LinearLayout(activity).apply {
       orientation = LinearLayout.VERTICAL
-      setPadding(dp(activity, 14f), dp(activity, 14f), dp(activity, 14f), dp(activity, 28f))
+      setPadding(p.px(20f), p.px(4f), p.px(20f), p.px(28f))
     }
 
-    var index = 0
-    while (index < widgets.size) {
-      val row = LinearLayout(activity).apply { orientation = LinearLayout.HORIZONTAL }
-      for (col in 0 until 2) {
-        val spec = widgets.getOrNull(index + col)
-        if (spec == null) {
+    val screenWidthDp = activity.resources.displayMetrics.widthPixels / activity.resources.displayMetrics.density
+    val tileSideDp = ((screenWidthDp - 56f) / 2f).coerceIn(136f, 168f)
+    galleryTileSideDp = tileSideDp
+    val tileSidePx = p.px(tileSideDp)
+
+    var i = 0
+    while (i < widgets.size) {
+      val row = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        setPadding(0, 0, 0, p.px(18f))
+      }
+      for (col in 0..1) {
+        val idx = i + col
+        if (idx >= widgets.size) {
           row.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
           continue
         }
+        val spec = widgets[idx]
         val firstFamily = spec.families.firstOrNull() ?: "small"
         val result = rendered[cacheKey(spec.kind, firstFamily)]
-        val card = LinearLayout(activity).apply {
+        val isLock = firstFamily.startsWith("accessory")
+
+        val tile = LinearLayout(activity).apply {
           orientation = LinearLayout.VERTICAL
-          gravity = Gravity.CENTER_HORIZONTAL
-          setPadding(dp(activity, 10f), dp(activity, 10f), dp(activity, 10f), dp(activity, 12f))
-          val selected = spec.kind == selectedKind
-          background = rounded(cardBg, dp(activity, 20f).toFloat(), if (selected) accent else null, dp(activity, 2f))
           setOnClickListener {
             selectedKind = spec.kind
             selectedFamilyIndex = 0
             entryIndex = 0
-            showGallery = false
-            updateHeader()
-            rebuildBody()
+            screen = Screen.STAGE
+            rebuildScreen()
             refreshSelectedWidget()
           }
         }
-        val thumbStage = FrameLayout(activity).apply {
-          background = rounded(stageBg, dp(activity, 16f).toFloat())
+        val stage = FrameLayout(activity).apply {
+          if (isLock) background = p.rounded(p.lockMat, 22f)
         }
-        thumbStage.addView(
-          buildWidgetCardView(activity, spec, firstFamily, result, maxWidthDp = 128f, maxHeightDp = 112f, interactive = false),
+        galleryTileSlots[spec.kind] = stage
+        stage.addView(
+          buildWidgetCardView(
+            activity = activity,
+            p = p,
+            widget = spec,
+            family = firstFamily,
+            result = result,
+            maxWidthDp = tileSideDp,
+            maxHeightDp = tileSideDp,
+            interactive = false,
+            showShadow = false,
+            fillAvailable = !isLock,
+          ),
         )
-        card.addView(thumbStage, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 132f)))
-        card.addView(TextView(activity).apply {
+        tile.addView(stage, LinearLayout.LayoutParams(tileSidePx, tileSidePx).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        tile.addView(TextView(activity).apply {
           text = spec.displayName
           setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-          typeface = Typeface.DEFAULT_BOLD
-          setTextColor(labelPrimary)
+          setTextColor(p.text)
           maxLines = 1
           ellipsize = TextUtils.TruncateAt.END
-          setPadding(0, dp(activity, 8f), 0, 0)
-        })
-        card.addView(TextView(activity).apply {
-          val count = spec.families.size
-          text = "$count ${if (count == 1) "size" else "sizes"}"
-          setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-          setTextColor(labelSecondary)
-        })
-        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-          if (col == 0) marginEnd = dp(activity, 6f) else marginStart = dp(activity, 6f)
-          bottomMargin = dp(activity, 12f)
-        }
-        row.addView(card, lp)
+          setPadding(0, p.px(8f), 0, 0)
+        }, LinearLayout.LayoutParams(tileSidePx, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER_HORIZONTAL })
+
+        val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        if (col == 0) lp.marginEnd = p.px(16f)
+        row.addView(tile, lp)
       }
-      grid.addView(row)
-      index += 2
+      grid.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+      i += 2
     }
 
     scroll.addView(grid)
-    return scroll
+    page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    return page
   }
 
-  private fun buildInspectorView(activity: FragmentActivity): View {
-    val widget = selectedWidget() ?: return buildEmptyState(activity)
-    val isDarkUi = isSystemDark(activity)
-    val cardBg = if (isDarkUi) Color.parseColor("#1E2128") else Color.WHITE
-    val stageBg = if (effectiveDark(activity)) Color.parseColor("#161925") else Color.parseColor("#E5E9F3")
-    val labelPrimary = if (isDarkUi) Color.WHITE else Color.parseColor("#111827")
-    val labelSecondary = if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280")
-    val accent = Color.parseColor("#4F46E5")
+  // MARK: - Screen 2: 01 Quiet Stage
 
-    val scroll = ScrollView(activity).apply { isNestedScrollingEnabled = true }
-    val column = LinearLayout(activity).apply {
-      orientation = LinearLayout.VERTICAL
-      setPadding(0, dp(activity, 10f), 0, dp(activity, 28f))
+  private fun buildQuietStageScreen(activity: FragmentActivity, p: Palette): View {
+    val widget = selectedWidget() ?: return buildEmptyView(activity, p)
+    val families = widget.families.ifEmpty { listOf("small") }
+    val safeIndex = selectedFamilyIndex.coerceIn(0, families.lastIndex)
+    selectedFamilyIndex = safeIndex
+
+    val page = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    stagePageContainer = page
+    if (widget.parameters.isEmpty()) showParameters = false
+
+    // Top bar: Back/Close | Widget pull-down | Sliders menu (or Done checkmark when editing parameters)
+    val nav = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      setPadding(p.px(16f), p.px(12f), p.px(16f), p.px(8f))
     }
 
-    // Horizontal widget switcher strip
-    if (widgets.size > 1) {
-      val stripScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false }
-      val strip = LinearLayout(activity).apply {
-        orientation = LinearLayout.HORIZONTAL
-        setPadding(dp(activity, 16f), 0, dp(activity, 16f), dp(activity, 10f))
+    val leadingBtn = if (widgets.size > 1) {
+      circleButton(activity, p, "‹", "Back to widgets", useGlass = true, textSizeSp = 22f) { navigateBack() }
+    } else {
+      circleButton(activity, p, "✕", "Close widget preview", useGlass = true, textSizeSp = 15f) { close() }
+    }
+    nav.addView(leadingBtn)
+
+    val titleBtn = TextView(activity).apply {
+      text = if (widgets.size > 1) "${widget.displayName} ▾" else widget.displayName
+      gravity = Gravity.CENTER
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+      typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+      setTextColor(p.text)
+      maxLines = 1
+      ellipsize = TextUtils.TruncateAt.END
+      setPadding(p.px(12f), 0, p.px(12f), 0)
+      if (widgets.size > 1) {
+        setOnClickListener { anchor -> showWidgetPickerMenu(activity, anchor) }
       }
-      for (spec in widgets) {
-        val active = spec.kind == widget.kind
-        val pill = TextView(activity).apply {
-          text = spec.displayName
-          setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-          typeface = if (active) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-          setTextColor(if (active) Color.WHITE else labelPrimary)
-          setPadding(dp(activity, 13f), dp(activity, 7f), dp(activity, 13f), dp(activity, 7f))
-          background = rounded(if (active) accent else cardBg, dp(activity, 18f).toFloat())
-          setOnClickListener {
-            selectedKind = spec.kind
-            selectedFamilyIndex = 0
-            entryIndex = 0
-            updateHeader()
-            rebuildBody()
-            refreshSelectedWidget()
+    }
+    nav.addView(titleBtn, LinearLayout.LayoutParams(0, p.px(44f), 1f))
+
+    val optionsBtn = circleButton(
+      activity,
+      p,
+      if (showParameters) "✓" else "≡",
+      if (showParameters) "Done editing parameters" else "Widget options",
+      useGlass = true,
+      textSizeSp = 18f,
+    ) {}
+    optionsBtn.setOnClickListener { anchor ->
+      if (showParameters) {
+        setParametersOpen(activity, false)
+      } else {
+        showOptionsMenu(activity, anchor, widget)
+      }
+    }
+    stageOptionsButton = optionsBtn
+    nav.addView(optionsBtn)
+    page.addView(nav, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    // Center quiet stage carousel (shrinks smoothly when Parameters drawer opens)
+    val recycler = RecyclerView(activity).apply {
+      layoutManager = LinearLayoutManager(activity, RecyclerView.HORIZONTAL, false)
+      overScrollMode = View.OVER_SCROLL_NEVER
+    }
+    val adapter = FamilyCarouselAdapter(activity, p, widget, families)
+    recycler.adapter = adapter
+    carouselAdapter = adapter
+    carouselRecycler = recycler
+    val snapHelper = PagerSnapHelper()
+    snapHelper.attachToRecyclerView(recycler)
+    recycler.scrollToPosition(safeIndex)
+    recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+      override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
+        if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+          val lm = rv.layoutManager as? LinearLayoutManager ?: return
+          val snap = snapHelper.findSnapView(lm) ?: return
+          val pos = lm.getPosition(snap)
+          if (pos != RecyclerView.NO_POSITION && pos != selectedFamilyIndex) {
+            selectedFamilyIndex = pos
+            updateStageControls(activity)
           }
         }
-        strip.addView(pill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-          marginEnd = dp(activity, 8f)
-        })
       }
-      stripScroll.addView(strip)
-      column.addView(stripScroll)
+    })
+    val stageLp = if (showParameters) {
+      LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, p.px(184f))
+    } else {
+      LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+    }
+    page.addView(recycler, stageLp)
+
+    // Quiet status / dots row
+    val statusRow = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER
+      setPadding(p.px(20f), p.px(4f), p.px(20f), p.px(if (showParameters) 6f else 10f))
+    }
+    statusRowContainer = statusRow
+    page.addView(statusRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    // Bottom 44dp glass toolbar (visible when Parameters drawer is closed)
+    val toolbar = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      setPadding(p.px(16f), 0, p.px(16f), p.px(16f))
+      visibility = if (showParameters) View.GONE else View.VISIBLE
+    }
+    stageToolbarContainer = toolbar
+
+    val prevBtn = circleButton(activity, p, "‹", "Previous size", useGlass = true, textSizeSp = 22f) {
+      if (selectedFamilyIndex > 0) {
+        selectedFamilyIndex -= 1
+        carouselRecycler?.smoothScrollToPosition(selectedFamilyIndex)
+        updateStageControls(activity)
+      }
+    }
+    prevSizeButton = prevBtn
+    toolbar.addView(prevBtn)
+
+    toolbar.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
+
+    val actionPill = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      background = p.rounded(p.glass, 22f, p.glassBorder)
+      setPadding(p.px(8f), 0, p.px(8f), 0)
+    }
+    val appearBtn = TextView(activity).apply {
+      text = "◐"
+      gravity = Gravity.CENTER
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+      contentDescription = "Toggle appearance"
+      setOnClickListener { toggleLightDark(activity) }
+    }
+    appearToolbarButton = appearBtn
+    actionPill.addView(appearBtn, LinearLayout.LayoutParams(p.px(42f), p.px(44f)))
+
+    val placeholderBtn = TextView(activity).apply {
+      text = "▢"
+      gravity = Gravity.CENTER
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+      contentDescription = "Toggle placeholder"
+      setOnClickListener { togglePlaceholder(activity) }
+    }
+    placeholderToolbarButton = placeholderBtn
+    actionPill.addView(placeholderBtn, LinearLayout.LayoutParams(p.px(42f), p.px(44f)))
+
+    val reloadBtn = TextView(activity).apply {
+      text = "↻"
+      gravity = Gravity.CENTER
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+      setTextColor(p.secondary)
+      contentDescription = "Reload widget"
+      setOnClickListener { refreshSelectedWidget() }
+    }
+    actionPill.addView(reloadBtn, LinearLayout.LayoutParams(p.px(42f), p.px(44f)))
+
+    toolbar.addView(actionPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, p.px(44f)))
+
+    toolbar.addView(View(activity), LinearLayout.LayoutParams(0, 1, 1f))
+
+    val nextBtn = circleButton(activity, p, "›", "Next size", useGlass = true, textSizeSp = 22f) {
+      if (selectedFamilyIndex < families.lastIndex) {
+        selectedFamilyIndex += 1
+        carouselRecycler?.smoothScrollToPosition(selectedFamilyIndex)
+        updateStageControls(activity)
+      }
+    }
+    nextSizeButton = nextBtn
+    toolbar.addView(nextBtn)
+
+    page.addView(toolbar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    // Inline Parameters bottom drawer (animates up on the same screen)
+    val drawer = buildParametersDrawer(activity, p, widget).apply {
+      visibility = if (showParameters) View.VISIBLE else View.GONE
+    }
+    paramsDrawerContainer = drawer
+    page.addView(drawer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+
+    updateStageControls(activity)
+    return page
+  }
+
+  private fun setParametersOpen(activity: FragmentActivity, open: Boolean) {
+    if (showParameters == open) return
+    val page = stagePageContainer ?: return
+    val p = Palette(activity)
+    showParameters = open
+    TransitionManager.beginDelayedTransition(page, AutoTransition().setDuration(260))
+    carouselRecycler?.layoutParams = if (open) {
+      LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, p.px(184f))
+    } else {
+      LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+    }
+    statusRowContainer?.setPadding(p.px(20f), p.px(4f), p.px(20f), p.px(if (open) 6f else 10f))
+    stageToolbarContainer?.visibility = if (open) View.GONE else View.VISIBLE
+    paramsDrawerContainer?.visibility = if (open) View.VISIBLE else View.GONE
+    stageOptionsButton?.apply {
+      text = if (open) "✓" else "≡"
+      contentDescription = if (open) "Done editing parameters" else "Widget options"
+    }
+    carouselAdapter?.notifyDataSetChanged()
+  }
+
+  private fun updateStageControls(activity: FragmentActivity) {
+    val widget = selectedWidget() ?: return
+    val p = Palette(activity)
+    val families = widget.families.ifEmpty { listOf("small") }
+    val safeIndex = selectedFamilyIndex.coerceIn(0, families.lastIndex)
+    val family = families[safeIndex]
+    val result = rendered[cacheKey(widget.kind, family)]
+
+    // Paging arrows
+    val showPaging = families.size > 1
+    prevSizeButton?.apply {
+      visibility = if (showPaging) View.VISIBLE else View.INVISIBLE
+      isEnabled = safeIndex > 0
+      alpha = if (safeIndex > 0) 1f else 0.35f
+    }
+    nextSizeButton?.apply {
+      visibility = if (showPaging) View.VISIBLE else View.INVISIBLE
+      isEnabled = safeIndex < families.lastIndex
+      alpha = if (safeIndex < families.lastIndex) 1f else 0.35f
     }
 
-    // Hero stage (iOS Add Widget style horizontal carousel)
-    val stage = LinearLayout(activity).apply {
-      orientation = LinearLayout.VERTICAL
-      gravity = Gravity.CENTER_HORIZONTAL
-      background = rounded(stageBg, dp(activity, 24f).toFloat())
-      setPadding(0, dp(activity, 16f), 0, dp(activity, 16f))
+    // Center toolbar active states
+    appearToolbarButton?.setTextColor(if (appearance != "system") p.text else p.secondary)
+    placeholderToolbarButton?.setTextColor(if (mode == "placeholder") p.text else p.secondary)
+
+    // Quiet footnote line
+    val statusRow = statusRowContainer ?: return
+    statusRow.removeAllViews()
+    val error = result?.error
+    val flash = statusFlash
+    when {
+      error != null && error.isNotEmpty() -> {
+        statusRow.addView(TextView(activity).apply {
+          text = error
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+          setTextColor(p.pink)
+          gravity = Gravity.CENTER
+          maxLines = 2
+        })
+      }
+      flash != null -> {
+        statusRow.addView(TextView(activity).apply {
+          text = flash.text
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, if (flash.url != null) 12f else 13f)
+          if (flash.url != null) typeface = Typeface.MONOSPACE
+          setTextColor(when (flash.tone) {
+            StatusTone.SUCCESS -> p.green
+            StatusTone.ERROR -> p.pink
+            StatusTone.NEUTRAL -> p.secondary
+          })
+          maxLines = 1
+          ellipsize = TextUtils.TruncateAt.MIDDLE
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+          weight = 0f
+        })
+        if (flash.url != null) {
+          statusRow.addView(TextView(activity).apply {
+            text = "Open"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(p.text)
+            background = p.rounded(p.fill, 12f)
+            setPadding(p.px(10f), p.px(3f), p.px(10f), p.px(3f))
+            setOnClickListener {
+              runCatching {
+                activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(flash.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+              }
+            }
+          }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            marginStart = p.px(8f)
+          })
+        }
+      }
+      else -> {
+        if (families.size > 1) {
+          for (idx in families.indices) {
+            val dotWrap = FrameLayout(activity).apply {
+              setPadding(p.px(4f), p.px(6f), p.px(4f), p.px(6f))
+              setOnClickListener {
+                selectedFamilyIndex = idx
+                carouselRecycler?.smoothScrollToPosition(idx)
+                updateStageControls(activity)
+              }
+            }
+            val dot = View(activity).apply {
+              background = p.rounded(if (idx == safeIndex) p.text else p.tertiary, 3.5f)
+            }
+            dotWrap.addView(dot, FrameLayout.LayoutParams(p.px(7f), p.px(7f), Gravity.CENTER))
+            statusRow.addView(dotWrap)
+          }
+        } else {
+          statusRow.addView(View(activity), LinearLayout.LayoutParams(1, p.px(19f)))
+        }
+      }
     }
-    stage.addView(TextView(activity).apply {
-      text = widget.displayName
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(if (effectiveDark(activity)) Color.WHITE else Color.parseColor("#111827"))
-      gravity = Gravity.CENTER
-    })
-    if (widget.description.isNotEmpty()) {
-      stage.addView(TextView(activity).apply {
-        text = widget.description
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setTextColor(if (effectiveDark(activity)) Color.parseColor("#A1A1AA") else Color.parseColor("#4B5563"))
-        gravity = Gravity.CENTER
-        maxLines = 2
-        ellipsize = TextUtils.TruncateAt.END
-        setPadding(dp(activity, 20f), dp(activity, 4f), dp(activity, 20f), dp(activity, 12f))
+  }
+
+  private fun showWidgetPickerMenu(activity: FragmentActivity, anchor: View) {
+    val menu = PopupMenu(activity, anchor)
+    widgets.forEachIndexed { idx, spec ->
+      val prefix = if (spec.kind == selectedKind) "✓ " else "   "
+      menu.menu.add(0, idx, idx, "$prefix${spec.displayName}")
+    }
+    menu.setOnMenuItemClickListener { item ->
+      val chosen = widgets.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
+      selectedKind = chosen.kind
+      selectedFamilyIndex = 0
+      entryIndex = 0
+      rebuildScreen()
+      refreshSelectedWidget()
+      true
+    }
+    menu.show()
+  }
+
+  private fun showOptionsMenu(activity: FragmentActivity, anchor: View, widget: WidgetSpec) {
+    val menu = PopupMenu(activity, anchor)
+    val families = widget.families.ifEmpty { listOf("small") }
+    val activeFamily = families[selectedFamilyIndex.coerceIn(0, families.lastIndex)]
+    val activeResult = rendered[cacheKey(widget.kind, activeFamily)]
+    val entryCount = activeResult?.entryCount?.toInt() ?: 0
+    val (wDp, hDp) = familyDimensionsDp(activeFamily)
+    val relText = activeResult?.relevanceScore?.let { " · Relevance ${it.toInt()}" } ?: ""
+    menu.menu.add(Menu.NONE, 0, 0, "${familyDisplayLabel(activeFamily)} · ${wDp.toInt()}×${hDp.toInt()}dp$relText").isEnabled = false
+
+    var id = 1
+    val idParams = if (widget.parameters.isNotEmpty()) id++ else -1
+    if (idParams > 0) menu.menu.add(0, idParams, 0, "Edit Parameters")
+
+    if (widget.recommendations.isNotEmpty()) {
+      val sub = menu.menu.addSubMenu(0, id++, 1, "Presets")
+      widget.recommendations.forEachIndexed { idx, rec ->
+        sub.add(10, idx, idx, rec.description)
+      }
+    }
+
+    val appearSub = menu.menu.addSubMenu(1, id++, 2, "Appearance (${appearance.replaceFirstChar { it.uppercase() }})")
+    val appearOptions = listOf("system" to "System", "light" to "Light", "dark" to "Dark")
+    appearOptions.forEachIndexed { idx, (value, label) ->
+      appearSub.add(20, idx, idx, if (appearance == value) "✓ $label" else "   $label")
+    }
+
+    val idRtl = id++
+    menu.menu.add(1, idRtl, 3, if (layoutDirection == "rtl") "✓ Right to Left" else "   Right to Left")
+
+    if (mode == "timeline" && entryCount > 1) {
+      val entrySub = menu.menu.addSubMenu(1, id++, 4, "Timeline Entry (${(entryIndex + 1).coerceAtMost(entryCount)}/$entryCount)")
+      for (i in 0 until entryCount) {
+        entrySub.add(30, i, i, if (entryIndex == i) "✓ Entry ${i + 1}" else "   Entry ${i + 1}")
+      }
+    }
+
+    val idLog = id++
+    menu.menu.add(2, idLog, 5, if (events.isEmpty()) "Interaction Log" else "Interaction Log (${events.size})")
+
+    val idClose = if (widgets.size > 1) id++ else -1
+    if (idClose > 0) menu.menu.add(2, idClose, 6, "Close Preview")
+
+    menu.setOnMenuItemClickListener { item ->
+      when (item.groupId) {
+        10 -> {
+          val rec = widget.recommendations.getOrNull(item.itemId) ?: return@setOnMenuItemClickListener false
+          configurations[widget.kind] = rec.configuration.toMutableMap()
+          refreshWidget(widget.kind)
+          flashStatus(rec.description, StatusTone.NEUTRAL, null, 2200L)
+          true
+        }
+        20 -> {
+          val chosen = appearOptions.getOrNull(item.itemId)?.first ?: return@setOnMenuItemClickListener false
+          appearance = chosen
+          refreshSelectedWidget()
+          updateStageControls(activity)
+          true
+        }
+        30 -> {
+          entryIndex = item.itemId
+          refreshSelectedWidget()
+          true
+        }
+        else -> when (item.itemId) {
+          idParams -> {
+            setParametersOpen(activity, true)
+            true
+          }
+          idRtl -> {
+            layoutDirection = if (layoutDirection == "rtl") "ltr" else "rtl"
+            refreshSelectedWidget()
+            true
+          }
+          idLog -> {
+            screen = Screen.LOG
+            rebuildScreen()
+            true
+          }
+          idClose -> {
+            close()
+            true
+          }
+          else -> false
+        }
+      }
+    }
+    menu.show()
+  }
+
+  // MARK: - Inline Parameters Drawer (animates from bottom on Quiet Stage)
+
+  private fun buildParametersDrawer(activity: FragmentActivity, p: Palette, widget: WidgetSpec): LinearLayout {
+    val drawer = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+    drawer.addView(View(activity).apply { setBackgroundColor(p.separator) }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, p.hairline))
+
+    val scroll = ScrollView(activity)
+    val form = LinearLayout(activity).apply {
+      orientation = LinearLayout.VERTICAL
+      setPadding(p.px(20f), p.px(16f), p.px(20f), p.px(32f))
+    }
+
+    if (widget.recommendations.isNotEmpty()) {
+      form.addView(TextView(activity).apply {
+        text = "PRESETS"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        setTextColor(p.secondary)
+        setPadding(p.px(16f), 0, p.px(16f), p.px(8f))
+      })
+      val presetGroup = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        background = p.rounded(p.groupBg, 16f)
+      }
+      widget.recommendations.forEachIndexed { idx, rec ->
+        if (idx > 0) addHairline(activity, p, presetGroup)
+        val row = LinearLayout(activity).apply {
+          orientation = LinearLayout.HORIZONTAL
+          gravity = Gravity.CENTER_VERTICAL
+          minimumHeight = p.px(52f)
+          setPadding(p.px(16f), p.px(12f), p.px(16f), p.px(12f))
+          setOnClickListener {
+            configurations[widget.kind] = rec.configuration.toMutableMap()
+            refreshWidget(widget.kind)
+            rebuildScreen()
+          }
+        }
+        row.addView(TextView(activity).apply {
+          text = "✦"
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+          setTextColor(p.secondary)
+          setPadding(0, 0, p.px(12f), 0)
+        })
+        row.addView(TextView(activity).apply {
+          text = rec.description
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+          setTextColor(p.text)
+        })
+        presetGroup.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+      }
+      form.addView(presetGroup, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = p.px(22f)
       })
     }
 
-    val families = widget.families.ifEmpty { listOf("small") }
-    val hasLarge = families.any { it == "large" || it == "extraLarge" }
-    val carouselHeight = dp(activity, if (hasLarge) 348f else 192f)
+    val paramsHeader = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      setPadding(p.px(16f), 0, p.px(16f), p.px(8f))
+    }
+    paramsHeader.addView(TextView(activity).apply {
+      text = "PARAMETERS"
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+      setTextColor(p.secondary)
+    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+    val hasOverrides = configurations[widget.kind]?.isNotEmpty() == true
+    val resetBtn = TextView(activity).apply {
+      text = "Reset"
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+      typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+      setTextColor(p.text)
+      visibility = if (hasOverrides) View.VISIBLE else View.GONE
+      setOnClickListener {
+        configurations.remove(widget.kind)
+        refreshWidget(widget.kind)
+        rebuildScreen()
+      }
+    }
+    paramResetButton = resetBtn
+    paramsHeader.addView(resetBtn)
+    form.addView(paramsHeader, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
 
-    val recycler = RecyclerView(activity).apply {
-      val layoutManager = LinearLayoutManager(activity, LinearLayoutManager.HORIZONTAL, false)
-      this.layoutManager = layoutManager
-      val snapHelper = PagerSnapHelper()
-      snapHelper.attachToRecyclerView(this)
-      val adapter = FamilyCarouselAdapter(activity, widget, families)
-      carouselAdapter = adapter
-      this.adapter = adapter
-      addOnScrollListener(object : RecyclerView.OnScrollListener() {
-        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-          if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-            val snapped = snapHelper.findSnapView(layoutManager) ?: return
-            val pos = layoutManager.getPosition(snapped)
-            if (pos in families.indices && pos != selectedFamilyIndex) {
-              selectedFamilyIndex = pos
-              updateCarouselMeta(activity, widget, families)
+    val paramsGroup = LinearLayout(activity).apply {
+      orientation = LinearLayout.VERTICAL
+      background = p.rounded(p.groupBg, 16f)
+    }
+    val cfg = configurations.getOrPut(widget.kind) { mutableMapOf() }
+    widget.parameters.forEachIndexed { idx, param ->
+      if (idx > 0) addHairline(activity, p, paramsGroup)
+      paramsGroup.addView(
+        buildParameterRow(activity, p, widget, param, cfg[param.name] ?: param.defaultValue) { next ->
+          if (next == null) cfg.remove(param.name) else cfg[param.name] = next
+          updateParamResetState(p, widget)
+          refreshWidget(widget.kind)
+        },
+      )
+    }
+    form.addView(paramsGroup, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    scroll.addView(form)
+    drawer.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    return drawer
+  }
+
+  private fun updateParamResetState(p: Palette, widget: WidgetSpec) {
+    val hasOverrides = configurations[widget.kind]?.isNotEmpty() == true
+    paramResetButton?.visibility = if (hasOverrides) View.VISIBLE else View.GONE
+  }
+
+  private fun addHairline(activity: FragmentActivity, p: Palette, parent: LinearLayout, insetDp: Float = 16f) {
+    parent.addView(
+      View(activity).apply { setBackgroundColor(p.separator) },
+      LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, p.hairline).apply {
+        marginStart = p.px(insetDp)
+      },
+    )
+  }
+
+  private fun buildParameterRow(
+    activity: FragmentActivity,
+    p: Palette,
+    widget: WidgetSpec,
+    param: ParameterSpec,
+    value: String?,
+    onChange: (String?) -> Unit,
+  ): View {
+    fun baseRow(): LinearLayout = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      minimumHeight = p.px(52f)
+      setPadding(p.px(16f), p.px(8f), p.px(16f), p.px(8f))
+    }
+
+    fun titleView(): TextView = TextView(activity).apply {
+      text = param.title
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+      setTextColor(p.text)
+    }
+
+    return when (param.type) {
+      "boolean" -> baseRow().apply {
+        addView(titleView(), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        addView(MaterialSwitch(activity).apply {
+          isChecked = value == "true"
+          setOnCheckedChangeListener { _, checked -> onChange(if (checked) "true" else "false") }
+        })
+      }
+
+      "enum", "dynamic", "entity" -> if (param.options.isNotEmpty()) {
+        val currentTitle = param.options.firstOrNull { it.value == value }?.title ?: "Unset"
+        baseRow().apply {
+          addView(titleView(), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+          val picker = TextView(activity).apply {
+            text = "$currentTitle ▾"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            setTextColor(p.secondary)
+          }
+          addView(picker)
+          setOnClickListener { anchor ->
+            val menu = PopupMenu(activity, anchor)
+            menu.menu.add(Menu.NONE, 0, 0, if (value.isNullOrEmpty()) "✓ Unset" else "   Unset")
+            param.options.forEachIndexed { idx, opt ->
+              menu.menu.add(Menu.NONE, idx + 1, idx + 1, if (opt.value == value) "✓ ${opt.title}" else "   ${opt.title}")
+            }
+            menu.setOnMenuItemClickListener { item ->
+              if (item.itemId == 0) {
+                picker.text = "Unset ▾"
+                onChange(null)
+              } else {
+                val opt = param.options.getOrNull(item.itemId - 1) ?: return@setOnMenuItemClickListener false
+                picker.text = "${opt.title} ▾"
+                onChange(opt.value)
+              }
+              true
+            }
+            menu.show()
+          }
+        }
+      } else {
+        textInputRow(activity, p, param, value, numeric = false, onChange = onChange)
+      }
+
+      "enumArray" -> {
+        val selected = decodeStringArray(value).toMutableList()
+        val arrayKey = "${widget.kind}::${param.name}"
+        val expanded = expandedArrays.contains(arrayKey)
+        val summary = if (selected.isEmpty()) "None"
+        else param.options.filter { selected.contains(it.value) }.joinToString(", ") { it.title }
+
+        LinearLayout(activity).apply {
+          orientation = LinearLayout.VERTICAL
+          val header = baseRow().apply {
+            addView(titleView(), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            addView(TextView(activity).apply {
+              text = "$summary ${if (expanded) "▴" else "▾"}"
+              setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+              setTextColor(p.secondary)
+              maxLines = 1
+              ellipsize = TextUtils.TruncateAt.END
+            })
+            setOnClickListener {
+              if (expanded) expandedArrays.remove(arrayKey) else expandedArrays.add(arrayKey)
+              rebuildScreen()
+            }
+          }
+          addView(header)
+          if (expanded) {
+            for (opt in param.options) {
+              addHairline(activity, p, this, insetDp = 32f)
+              val isSelected = selected.contains(opt.value)
+              val optRow = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                minimumHeight = p.px(44f)
+                setPadding(p.px(32f), p.px(8f), p.px(16f), p.px(8f))
+                setOnClickListener {
+                  if (isSelected) selected.remove(opt.value) else selected.add(opt.value)
+                  onChange(JSONArray(selected).toString())
+                  rebuildScreen()
+                }
+              }
+              optRow.addView(TextView(activity).apply {
+                text = opt.title
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                setTextColor(p.text)
+              }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+              if (isSelected) {
+                optRow.addView(TextView(activity).apply {
+                  text = "✓"
+                  setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                  setTextColor(p.text)
+                })
+              }
+              addView(optRow)
             }
           }
         }
-      })
-      scrollToPosition(selectedFamilyIndex.coerceIn(0, families.lastIndex))
-    }
-    stage.addView(recycler, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, carouselHeight))
-
-    val meta = TextView(activity).apply {
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(if (effectiveDark(activity)) Color.WHITE else Color.parseColor("#111827"))
-      setPadding(dp(activity, 12f), dp(activity, 5f), dp(activity, 12f), dp(activity, 5f))
-      background = rounded(if (effectiveDark(activity)) Color.argb(64, 255, 255, 255) else Color.argb(26, 0, 0, 0), dp(activity, 14f).toFloat())
-    }
-    familyMetaLabel = meta
-    stage.addView(meta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 8f)
-    })
-
-    val dots = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER
-    }
-    pageDotsContainer = dots
-    stage.addView(dots, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 8f)
-    })
-
-    val urlPill = TextView(activity).apply {
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-      typeface = Typeface.MONOSPACE
-      setTextColor(labelSecondary)
-      maxLines = 1
-      ellipsize = TextUtils.TruncateAt.MIDDLE
-      setPadding(dp(activity, 10f), dp(activity, 4f), dp(activity, 10f), dp(activity, 4f))
-      background = rounded(if (effectiveDark(activity)) Color.argb(40, 255, 255, 255) else Color.argb(20, 0, 0, 0), dp(activity, 12f).toFloat())
-      visibility = View.GONE
-    }
-    urlPillLabel = urlPill
-    stage.addView(urlPill, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 6f)
-      marginStart = dp(activity, 16f)
-      marginEnd = dp(activity, 16f)
-    })
-
-    val errorBanner = TextView(activity).apply {
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      setTextColor(Color.WHITE)
-      setPadding(dp(activity, 12f), dp(activity, 8f), dp(activity, 12f), dp(activity, 8f))
-      background = rounded(Color.parseColor("#DC2626"), dp(activity, 12f).toFloat())
-      visibility = View.GONE
-    }
-    errorBannerLabel = errorBanner
-    stage.addView(errorBanner, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 8f)
-      marginStart = dp(activity, 16f)
-      marginEnd = dp(activity, 16f)
-    })
-
-    column.addView(stage, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      marginStart = dp(activity, 16f)
-      marginEnd = dp(activity, 16f)
-    })
-
-    // Link banner container
-    val linkBox = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-      background = rounded(cardBg, dp(activity, 16f).toFloat())
-      setPadding(dp(activity, 12f), dp(activity, 10f), dp(activity, 12f), dp(activity, 10f))
-      visibility = View.GONE
-    }
-    linkBannerContainer = linkBox
-    column.addView(linkBox, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 12f)
-      marginStart = dp(activity, 16f)
-      marginEnd = dp(activity, 16f)
-    })
-    updateLinkBanner(activity)
-
-    // Preview controls card
-    column.addView(buildControlsCard(activity, widget, cardBg, labelPrimary, accent), cardParams(activity))
-
-    // Parameters card
-    if (widget.parameters.isNotEmpty()) {
-      column.addView(buildParametersCard(activity, widget, cardBg, labelPrimary, labelSecondary, accent), cardParams(activity))
-    }
-
-    // Event log card
-    val logCard = LinearLayout(activity).apply {
-      orientation = LinearLayout.VERTICAL
-      background = rounded(cardBg, dp(activity, 18f).toFloat())
-      setPadding(dp(activity, 14f), dp(activity, 14f), dp(activity, 14f), dp(activity, 14f))
-    }
-    eventLogContainer = logCard
-    column.addView(logCard, cardParams(activity))
-    updateEventLog(activity)
-
-    updateCarouselMeta(activity, widget, families)
-    scroll.addView(column)
-    return scroll
-  }
-
-  private fun cardParams(activity: FragmentActivity) =
-    LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 12f)
-      marginStart = dp(activity, 16f)
-      marginEnd = dp(activity, 16f)
-    }
-
-  private fun buildControlsCard(
-    activity: FragmentActivity,
-    widget: WidgetSpec,
-    cardBg: Int,
-    labelPrimary: Int,
-    accent: Int,
-  ): View {
-    val isDarkUi = isSystemDark(activity)
-    val pillBg = if (isDarkUi) Color.parseColor("#2B2F3A") else Color.parseColor("#E5E7EB")
-
-    val card = LinearLayout(activity).apply {
-      orientation = LinearLayout.VERTICAL
-      background = rounded(cardBg, dp(activity, 18f).toFloat())
-      setPadding(dp(activity, 14f), dp(activity, 14f), dp(activity, 14f), dp(activity, 14f))
-    }
-
-    val headerRow = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-    }
-    headerRow.addView(TextView(activity).apply {
-      text = "Preview Controls"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(labelPrimary)
-    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    headerRow.addView(TextView(activity).apply {
-      text = "Refresh"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(labelPrimary)
-      setPadding(dp(activity, 10f), dp(activity, 5f), dp(activity, 10f), dp(activity, 5f))
-      background = rounded(pillBg, dp(activity, 14f).toFloat())
-      setOnClickListener { refreshWidget(widget.kind) }
-    })
-    card.addView(headerRow)
-
-    // Mode pills
-    card.addView(segmentedRow(activity, listOf("timeline" to "Timeline", "placeholder" to "Placeholder"), mode, pillBg, accent, labelPrimary) { next ->
-      mode = next
-      rebuildBody()
-      refreshWidget(widget.kind)
-    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 10f)
-    })
-
-    // Appearance pills
-    card.addView(segmentedRow(activity, listOf("system" to "System", "light" to "Light", "dark" to "Dark"), appearance, pillBg, accent, labelPrimary) { next ->
-      appearance = next
-      rebuildBody()
-      refreshWidget(widget.kind)
-    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 8f)
-    })
-
-    // Layout direction pills
-    card.addView(segmentedRow(activity, listOf("ltr" to "LTR", "rtl" to "RTL"), layoutDirection, pillBg, accent, labelPrimary) { next ->
-      layoutDirection = next
-      rebuildBody()
-      refreshWidget(widget.kind)
-    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(activity, 8f)
-    })
-
-    return card
-  }
-
-  private fun segmentedRow(
-    activity: FragmentActivity,
-    items: List<Pair<String, String>>,
-    selected: String,
-    pillBg: Int,
-    accent: Int,
-    labelPrimary: Int,
-    onSelect: (String) -> Unit,
-  ): View {
-    val row = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      background = rounded(pillBg, dp(activity, 12f).toFloat())
-      setPadding(dp(activity, 3f), dp(activity, 3f), dp(activity, 3f), dp(activity, 3f))
-    }
-    for ((value, label) in items) {
-      val active = value == selected
-      val btn = TextView(activity).apply {
-        text = label
-        gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        typeface = if (active) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        setTextColor(if (active) Color.WHITE else labelPrimary)
-        setPadding(dp(activity, 8f), dp(activity, 6f), dp(activity, 8f), dp(activity, 6f))
-        if (active) background = rounded(accent, dp(activity, 9f).toFloat())
-        setOnClickListener { onSelect(value) }
       }
-      row.addView(btn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    }
-    return row
-  }
 
-  private fun buildParametersCard(
-    activity: FragmentActivity,
-    widget: WidgetSpec,
-    cardBg: Int,
-    labelPrimary: Int,
-    labelSecondary: Int,
-    accent: Int,
-  ): View {
-    val isDarkUi = isSystemDark(activity)
-    val pillBg = if (isDarkUi) Color.parseColor("#2B2F3A") else Color.parseColor("#E5E7EB")
-    val config = configurations.getOrPut(widget.kind) { mutableMapOf() }
-
-    val card = LinearLayout(activity).apply {
-      orientation = LinearLayout.VERTICAL
-      background = rounded(cardBg, dp(activity, 18f).toFloat())
-      setPadding(dp(activity, 14f), dp(activity, 14f), dp(activity, 14f), dp(activity, 14f))
-    }
-    val header = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-    }
-    header.addView(TextView(activity).apply {
-      text = "Parameters"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(labelPrimary)
-    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    header.addView(TextView(activity).apply {
-      text = "Reset"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(accent)
-      setOnClickListener {
-        configurations.remove(widget.kind)
-        rebuildBody()
-        refreshWidget(widget.kind)
-      }
-    })
-    card.addView(header)
-
-    if (widget.recommendations.isNotEmpty()) {
-      val recScroll = HorizontalScrollView(activity).apply { isHorizontalScrollBarEnabled = false }
-      val recRow = LinearLayout(activity).apply {
-        orientation = LinearLayout.HORIZONTAL
-        setPadding(0, dp(activity, 8f), 0, dp(activity, 4f))
-      }
-      for (rec in widget.recommendations) {
-        recRow.addView(TextView(activity).apply {
-          text = "✦ ${rec.description}"
-          setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-          setTextColor(accent)
-          setPadding(dp(activity, 10f), dp(activity, 6f), dp(activity, 10f), dp(activity, 6f))
-          background = rounded(Color.argb(36, 79, 70, 229), dp(activity, 14f).toFloat())
-          setOnClickListener {
-            configurations[widget.kind] = rec.configuration.toMutableMap()
-            rebuildBody()
-            refreshWidget(widget.kind)
+      "number" -> {
+        var num = value?.toDoubleOrNull() ?: 0.0
+        baseRow().apply {
+          addView(titleView(), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+          val valueLabel = TextView(activity).apply {
+            text = formatNumber(num)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            typeface = Typeface.MONOSPACE
+            setTextColor(p.text)
+            gravity = Gravity.CENTER
           }
-        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-          marginEnd = dp(activity, 8f)
-        })
+          val stepper = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = p.rounded(p.fill, 16f)
+          }
+          val minus = TextView(activity).apply {
+            text = "−"
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextColor(p.text)
+            setOnClickListener {
+              num -= 1.0
+              val formatted = formatNumber(num)
+              valueLabel.text = formatted
+              onChange(formatted)
+            }
+          }
+          val plus = TextView(activity).apply {
+            text = "+"
+            gravity = Gravity.CENTER
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+            setTextColor(p.text)
+            setOnClickListener {
+              num += 1.0
+              val formatted = formatNumber(num)
+              valueLabel.text = formatted
+              onChange(formatted)
+            }
+          }
+          stepper.addView(minus, LinearLayout.LayoutParams(p.px(38f), p.px(32f)))
+          stepper.addView(View(activity).apply { setBackgroundColor(p.separator) }, LinearLayout.LayoutParams(p.hairline, p.px(18f)))
+          stepper.addView(valueLabel, LinearLayout.LayoutParams(p.px(44f), p.px(32f)))
+          stepper.addView(View(activity).apply { setBackgroundColor(p.separator) }, LinearLayout.LayoutParams(p.hairline, p.px(18f)))
+          stepper.addView(plus, LinearLayout.LayoutParams(p.px(38f), p.px(32f)))
+          addView(stepper)
+        }
       }
-      recScroll.addView(recRow)
-      card.addView(recScroll)
+
+      "contact", "location", "file" -> baseRow().apply {
+        addView(titleView(), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val btn = TextView(activity).apply {
+          text = if (value == null) "Set Sample" else "Clear"
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+          setTextColor(p.secondary)
+          setOnClickListener {
+            if (value != null) {
+              onChange(null)
+            } else {
+              onChange(sampleJson(param.type))
+            }
+            rebuildScreen()
+          }
+        }
+        addView(btn)
+      }
+
+      else -> textInputRow(activity, p, param, value, numeric = false, onChange = onChange)
+    }
+  }
+
+  private fun textInputRow(
+    activity: FragmentActivity,
+    p: Palette,
+    param: ParameterSpec,
+    value: String?,
+    numeric: Boolean,
+    onChange: (String?) -> Unit,
+  ): View = LinearLayout(activity).apply {
+    orientation = LinearLayout.HORIZONTAL
+    gravity = Gravity.CENTER_VERTICAL
+    minimumHeight = p.px(52f)
+    setPadding(p.px(16f), p.px(8f), p.px(16f), p.px(8f))
+    addView(TextView(activity).apply {
+      text = param.title
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+      setTextColor(p.text)
+    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+    addView(EditText(activity).apply {
+      setText(value ?: "")
+      hint = param.defaultValue ?: "Unset"
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+      setTextColor(p.secondary)
+      setHintTextColor(p.tertiary)
+      background = null
+      gravity = Gravity.END or Gravity.CENTER_VERTICAL
+      isSingleLine = true
+      if (numeric) {
+        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_SIGNED or InputType.TYPE_NUMBER_FLAG_DECIMAL
+      }
+      addTextChangedListener(object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+        override fun afterTextChanged(s: Editable?) {
+          val next = s?.toString()
+          onChange(if (next.isNullOrEmpty()) null else next)
+        }
+      })
+    }, LinearLayout.LayoutParams(p.px(176f), ViewGroup.LayoutParams.WRAP_CONTENT))
+  }
+
+  // MARK: - Screen 4: Interaction Log
+
+  private fun buildLogScreen(activity: FragmentActivity, p: Palette): View {
+    val page = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+
+    val nav = LinearLayout(activity).apply {
+      orientation = LinearLayout.HORIZONTAL
+      gravity = Gravity.CENTER_VERTICAL
+      setPadding(p.px(16f), p.px(12f), p.px(16f), p.px(8f))
+    }
+    nav.addView(circleButton(activity, p, "‹", "Back", useGlass = true, textSizeSp = 22f) { navigateBack() })
+    nav.addView(TextView(activity).apply {
+      text = "Interaction Log"
+      gravity = Gravity.CENTER
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
+      typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+      setTextColor(p.text)
+    }, LinearLayout.LayoutParams(0, p.px(44f), 1f))
+    val clearBtn = TextView(activity).apply {
+      text = "Clear"
+      gravity = Gravity.CENTER
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+      setTextColor(if (events.isNotEmpty()) p.text else p.tertiary)
+      isEnabled = events.isNotEmpty()
+      setPadding(p.px(10f), 0, p.px(10f), 0)
+      setOnClickListener {
+        events.clear()
+        statusFlash = null
+        rebuildScreen()
+      }
+    }
+    nav.addView(clearBtn, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, p.px(44f)))
+    page.addView(nav, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+    if (events.isEmpty()) {
+      val empty = LinearLayout(activity).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(p.px(36f), 0, p.px(36f), 0)
+      }
+      empty.addView(TextView(activity).apply {
+        text = "No interactions yet"
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setTextColor(p.text)
+      })
+      empty.addView(TextView(activity).apply {
+        text = "Tap buttons, toggles, or links inside a widget to record events here."
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        setTextColor(p.secondary)
+        gravity = Gravity.CENTER
+        setPadding(0, p.px(6f), 0, 0)
+      })
+      page.addView(empty, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+      return page
     }
 
-    for (param in widget.parameters) {
-      val value = config[param.name] ?: param.defaultValue
+    val scroll = ScrollView(activity)
+    val wrap = LinearLayout(activity).apply {
+      orientation = LinearLayout.VERTICAL
+      setPadding(p.px(20f), p.px(14f), p.px(20f), p.px(28f))
+    }
+    val group = LinearLayout(activity).apply {
+      orientation = LinearLayout.VERTICAL
+      background = p.rounded(p.groupBg, 16f)
+    }
+    events.forEachIndexed { idx, entry ->
+      if (idx > 0) addHairline(activity, p, group)
       val row = LinearLayout(activity).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(0, dp(activity, 8f), 0, dp(activity, 2f))
+        minimumHeight = p.px(52f)
+        setPadding(p.px(16f), p.px(12f), p.px(16f), p.px(12f))
       }
-      row.addView(TextView(activity).apply {
-        text = param.title
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-        setTextColor(labelPrimary)
+      val textCol = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+      val topLine = LinearLayout(activity).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+      }
+      topLine.addView(TextView(activity).apply {
+        text = entry.title
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        setTextColor(if (entry.isError) p.pink else p.text)
       }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-
-      when (param.type) {
-        "boolean" -> {
-          row.addView(MaterialSwitch(activity).apply {
-            isChecked = value == "true"
-            setOnCheckedChangeListener { _, checked ->
-              config[param.name] = if (checked) "true" else "false"
-              refreshWidget(widget.kind)
-            }
-          })
-        }
-        "enum", "dynamic", "entity" -> {
-          if (param.options.isNotEmpty()) {
-            val currentIdx = param.options.indexOfFirst { it.value == value }
-            val display = if (currentIdx >= 0) param.options[currentIdx].title else "Unset"
-            row.addView(TextView(activity).apply {
-              text = "$display ▾"
-              setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-              setTextColor(labelPrimary)
-              setPadding(dp(activity, 10f), dp(activity, 6f), dp(activity, 10f), dp(activity, 6f))
-              background = rounded(pillBg, dp(activity, 12f).toFloat())
-              setOnClickListener {
-                val nextIdx = currentIdx + 1
-                if (nextIdx >= param.options.size) {
-                  config.remove(param.name)
-                } else {
-                  config[param.name] = param.options[nextIdx].value
-                }
-                rebuildBody()
-                refreshWidget(widget.kind)
-              }
-            })
-          } else {
-            row.addView(parameterEditText(activity, value, param.defaultValue, labelPrimary, labelSecondary, pillBg) { next ->
-              if (next.isEmpty()) config.remove(param.name) else config[param.name] = next
-              refreshWidget(widget.kind)
-            })
-          }
-        }
-        else -> {
-          row.addView(parameterEditText(activity, value, param.defaultValue, labelPrimary, labelSecondary, pillBg) { next ->
-            if (next.isEmpty()) config.remove(param.name) else config[param.name] = next
-            refreshWidget(widget.kind)
-          })
-        }
-      }
-      card.addView(row)
-    }
-
-    return card
-  }
-
-  private fun parameterEditText(
-    activity: FragmentActivity,
-    value: String?,
-    placeholder: String?,
-    textColor: Int,
-    hintColor: Int,
-    bgColor: Int,
-    onChange: (String) -> Unit,
-  ): EditText = EditText(activity).apply {
-    setText(value ?: "")
-    hint = placeholder ?: "Unset"
-    setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-    setTextColor(textColor)
-    setHintTextColor(hintColor)
-    gravity = Gravity.END
-    setSingleLine(true)
-    background = rounded(bgColor, dp(activity, 10f).toFloat())
-    setPadding(dp(activity, 10f), dp(activity, 6f), dp(activity, 10f), dp(activity, 6f))
-    layoutParams = LinearLayout.LayoutParams(dp(activity, 150f), ViewGroup.LayoutParams.WRAP_CONTENT)
-    addTextChangedListener(object : TextWatcher {
-      override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-      override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-      override fun afterTextChanged(s: Editable?) {
-        onChange(s?.toString() ?: "")
-      }
-    })
-  }
-
-  private fun updateCarouselMeta(activity: FragmentActivity, widget: WidgetSpec, families: List<String>) {
-    val safeIndex = selectedFamilyIndex.coerceIn(0, families.lastIndex)
-    val family = families[safeIndex]
-    val (w, h) = familyDimensionsDp(family)
-    val result = rendered[cacheKey(widget.kind, family)]
-    val label = familyDisplayLabel(family)
-    val relevance = result?.relevanceScore?.let { " · Relevance ${it.toInt()}" } ?: ""
-    familyMetaLabel?.text = "$label · ${w.toInt()}×${h.toInt()}dp$relevance"
-
-    val dots = pageDotsContainer
-    if (dots != null) {
-      dots.removeAllViews()
-      if (families.size > 1) {
-        val activeColor = if (effectiveDark(activity)) Color.WHITE else Color.parseColor("#111827")
-        val inactiveColor = Color.argb(60, Color.red(activeColor), Color.green(activeColor), Color.blue(activeColor))
-        for (i in families.indices) {
-          val size = dp(activity, if (i == safeIndex) 8f else 6.5f)
-          val dot = View(activity).apply {
-            background = rounded(if (i == safeIndex) activeColor else inactiveColor, size / 2f)
-          }
-          dots.addView(dot, LinearLayout.LayoutParams(size, size).apply {
-            marginStart = dp(activity, 3.5f)
-            marginEnd = dp(activity, 3.5f)
-          })
-        }
-      }
-    }
-
-    val url = result?.url
-    val urlPill = urlPillLabel
-    if (urlPill != null) {
-      if (url != null) {
-        urlPill.visibility = View.VISIBLE
-        urlPill.text = "🔗 $url"
-        urlPill.setOnClickListener { recordLink(url, widget.kind) }
-      } else {
-        urlPill.visibility = View.GONE
-      }
-    }
-
-    val err = result?.error
-    val errorView = errorBannerLabel
-    if (errorView != null) {
-      if (!err.isNullOrEmpty()) {
-        errorView.visibility = View.VISIBLE
-        errorView.text = err
-      } else {
-        errorView.visibility = View.GONE
-      }
-    }
-  }
-
-  private fun updateLinkBanner(activity: FragmentActivity) {
-    val container = linkBannerContainer ?: return
-    val link = latestLink
-    container.removeAllViews()
-    if (link == null) {
-      container.visibility = View.GONE
-      return
-    }
-    val isDarkUi = isSystemDark(activity)
-    container.visibility = View.VISIBLE
-    val textCol = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
-    textCol.addView(TextView(activity).apply {
-      text = "Widget Link (${link.second})"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(if (isDarkUi) Color.WHITE else Color.parseColor("#111827"))
-    })
-    textCol.addView(TextView(activity).apply {
-      text = link.first
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-      typeface = Typeface.MONOSPACE
-      setTextColor(if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280"))
-      maxLines = 1
-      ellipsize = TextUtils.TruncateAt.MIDDLE
-    })
-    container.addView(textCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    container.addView(TextView(activity).apply {
-      text = "Open"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(Color.WHITE)
-      setPadding(dp(activity, 12f), dp(activity, 6f), dp(activity, 12f), dp(activity, 6f))
-      background = rounded(Color.parseColor("#4F46E5"), dp(activity, 14f).toFloat())
-      setOnClickListener {
-        runCatching {
-          val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link.first)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-          activity.startActivity(intent)
-        }
-      }
-    })
-  }
-
-  private fun updateEventLog(activity: FragmentActivity) {
-    val container = eventLogContainer ?: return
-    val isDarkUi = isSystemDark(activity)
-    val labelPrimary = if (isDarkUi) Color.WHITE else Color.parseColor("#111827")
-    val labelSecondary = if (isDarkUi) Color.parseColor("#9CA3AF") else Color.parseColor("#6B7280")
-    container.removeAllViews()
-
-    val header = LinearLayout(activity).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-    }
-    header.addView(TextView(activity).apply {
-      text = "Interaction Log"
-      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-      typeface = Typeface.DEFAULT_BOLD
-      setTextColor(labelPrimary)
-    }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-    if (events.isNotEmpty()) {
-      header.addView(TextView(activity).apply {
-        text = "Clear"
+      topLine.addView(TextView(activity).apply {
+        text = entry.timestamp
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        setTextColor(labelSecondary)
-        setOnClickListener {
-          events.clear()
-          latestLink = null
-          updateLinkBanner(activity)
-          updateEventLog(activity)
-        }
+        typeface = Typeface.MONOSPACE
+        setTextColor(p.tertiary)
       })
-    }
-    container.addView(header)
-
-    if (events.isEmpty()) {
-      container.addView(TextView(activity).apply {
-        text = "Tap buttons, toggles, or links inside the widget above to test interactive actions live."
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        setTextColor(labelSecondary)
-        setPadding(0, dp(activity, 6f), 0, 0)
-      })
-      return
-    }
-
-    for (entry in events.take(10)) {
-      val row = LinearLayout(activity).apply {
-        orientation = LinearLayout.VERTICAL
-        setPadding(0, dp(activity, 6f), 0, 0)
-      }
-      row.addView(TextView(activity).apply {
-        text = "${entry.timestamp}  ${entry.title}"
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(if (entry.isError) Color.parseColor("#EF4444") else labelPrimary)
-      })
+      textCol.addView(topLine)
       if (entry.detail != null) {
-        row.addView(TextView(activity).apply {
+        textCol.addView(TextView(activity).apply {
           text = entry.detail
-          setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
           typeface = Typeface.MONOSPACE
-          setTextColor(labelSecondary)
+          setTextColor(p.secondary)
+          maxLines = 2
+          setPadding(0, p.px(2f), 0, 0)
         })
       }
-      container.addView(row)
+      row.addView(textCol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+      if (entry.url != null) {
+        row.addView(TextView(activity).apply {
+          text = "Open"
+          setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+          typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+          setTextColor(p.text)
+          background = p.rounded(p.fill, 14f)
+          setPadding(p.px(12f), p.px(5f), p.px(12f), p.px(5f))
+          setOnClickListener {
+            runCatching {
+              activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(entry.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+          }
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+          marginStart = p.px(10f)
+        })
+      }
+      group.addView(row)
     }
+    wrap.addView(group)
+    scroll.addView(wrap)
+    page.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    return page
   }
+
+  // MARK: - Widget Card Surface
 
   private fun buildWidgetCardView(
     activity: FragmentActivity,
+    p: Palette,
     widget: WidgetSpec,
     family: String,
     result: AndroidWidgetPreviewRenderResult?,
     maxWidthDp: Float,
     maxHeightDp: Float,
     interactive: Boolean,
+    showShadow: Boolean,
+    fillAvailable: Boolean,
   ): View {
     val (nativeW, nativeH) = familyDimensionsDp(family)
-    val scale = minOf(1f, minOf(maxWidthDp / nativeW, maxHeightDp / nativeH))
-    val widthPx = dp(activity, nativeW * scale)
-    val heightPx = dp(activity, nativeH * scale)
+    val fitScale = minOf(maxWidthDp / nativeW, maxHeightDp / nativeH)
+    val scale = if (fillAvailable) fitScale else minOf(1f, fitScale)
+    val widthPx = p.px(nativeW * scale)
+    val heightPx = p.px(nativeH * scale)
     val isLock = family.startsWith("accessory")
-    val radiusPx = dp(activity, if (family == "accessoryCircular") nativeW * scale / 2f else if (isLock) 12f else 22f).toFloat()
+    val radiusPx = p.dp(if (family == "accessoryCircular") nativeW * scale / 2f else if (isLock) 12f else 22f)
 
     val card = FrameLayout(activity).apply {
       layoutParams = FrameLayout.LayoutParams(widthPx, heightPx, Gravity.CENTER)
-      elevation = dp(activity, if (isLock) 2f else 8f).toFloat()
+      elevation = if (showShadow) p.dp(if (isLock) 2f else 6f) else 0f
       clipToOutline = true
       outlineProvider = object : ViewOutlineProvider() {
         override fun getOutline(view: View, outline: Outline) {
@@ -1170,24 +1564,33 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
           interactive = interactive,
           onButton = { encodedAction -> performAction(widget.kind, encodedAction, null) },
           onToggle = { encodedAction, nextValue -> performAction(widget.kind, encodedAction, nextValue) },
-          onLink = { url -> recordLink(url, widget.kind) },
+          onLink = { url -> recordLink(url) },
         ),
       )
       renderedView.layoutDirection = if (layoutDirection == "rtl") View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
       card.addView(renderedView, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
     } else {
-      card.setBackgroundColor(if (effectiveDark(activity)) Color.parseColor("#27272A") else Color.WHITE)
+      card.setBackgroundColor(if (effectiveDark(activity)) Color.rgb(39, 39, 42) else Color.WHITE)
       card.addView(
         ProgressBar(activity),
-        FrameLayout.LayoutParams(dp(activity, 28f), dp(activity, 28f), Gravity.CENTER),
+        FrameLayout.LayoutParams(p.px(24f), p.px(24f), Gravity.CENTER),
       )
+    }
+
+    // Subtle hairline border so light cards stand out cleanly on light canvas
+    if (!isLock) {
+      card.foreground = GradientDrawable().apply {
+        setColor(Color.TRANSPARENT)
+        cornerRadius = radiusPx
+        setStroke(p.hairline, p.cardStroke)
+      }
     }
 
     if (isLock) {
       val backdrop = FrameLayout(activity).apply {
         layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
-        background = rounded(Color.argb(176, 0, 0, 0), dp(activity, 18f).toFloat())
-        setPadding(dp(activity, 16f), dp(activity, 12f), dp(activity, 16f), dp(activity, 12f))
+        background = p.rounded(Color.argb(184, 0, 0, 0), 18f)
+        setPadding(p.px(16f), p.px(12f), p.px(16f), p.px(12f))
       }
       backdrop.addView(card)
       return backdrop
@@ -1197,6 +1600,7 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
 
   private class FamilyCarouselAdapter(
     private val activity: FragmentActivity,
+    private val p: Palette,
     private val widget: WidgetSpec,
     private val families: List<String>,
   ) : RecyclerView.Adapter<FamilyCarouselAdapter.Holder>() {
@@ -1218,11 +1622,34 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
       holder.container.removeAllViews()
       val family = families[position]
       val result = rendered[cacheKey(widget.kind, family)]
-      val screenWidthDp = activity.resources.displayMetrics.widthPixels / activity.resources.displayMetrics.density
-      val maxWidthDp = (screenWidthDp - 64f).coerceAtLeast(150f)
-      val maxHeightDp = if (families.any { it == "large" || it == "extraLarge" }) 328f else 172f
-      val card = buildWidgetCardView(activity, widget, family, result, maxWidthDp, maxHeightDp, interactive = true)
+      val metrics = activity.resources.displayMetrics
+      val screenWidthDp = metrics.widthPixels / metrics.density
+      val screenHeightDp = metrics.heightPixels / metrics.density
+      val maxWidthDp = (screenWidthDp - 48f).coerceAtLeast(150f)
+      val maxHeightDp = if (showParameters) 166f else (screenHeightDp - 220f).coerceIn(160f, 360f)
+      val card = buildWidgetCardView(
+        activity = activity,
+        p = p,
+        widget = widget,
+        family = family,
+        result = result,
+        maxWidthDp = maxWidthDp,
+        maxHeightDp = maxHeightDp,
+        interactive = true,
+        showShadow = true,
+        fillAvailable = false,
+      )
       holder.container.addView(card)
+    }
+  }
+
+  // MARK: - Rendering & Actions
+
+  private fun refreshVisible() {
+    if (screen == Screen.GALLERY) {
+      refreshGallery()
+    } else {
+      refreshSelectedWidget()
     }
   }
 
@@ -1291,14 +1718,36 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
 
   private fun onRenderCompleted(kind: String) {
     val activity = currentActivity ?: return
-    if (showGallery) {
-      rebuildBody()
-      return
+    when (screen) {
+      Screen.GALLERY -> {
+        val spec = widgets.firstOrNull { it.kind == kind } ?: return
+        val slot = galleryTileSlots[kind] ?: return
+        val firstFamily = spec.families.firstOrNull() ?: "small"
+        val isLock = firstFamily.startsWith("accessory")
+        slot.removeAllViews()
+        slot.addView(
+          buildWidgetCardView(
+            activity = activity,
+            p = Palette(activity),
+            widget = spec,
+            family = firstFamily,
+            result = rendered[cacheKey(spec.kind, firstFamily)],
+            maxWidthDp = galleryTileSideDp,
+            maxHeightDp = galleryTileSideDp,
+            interactive = false,
+            showShadow = false,
+            fillAvailable = !isLock,
+          ),
+        )
+      }
+      Screen.STAGE -> {
+        val widget = selectedWidget() ?: return
+        if (widget.kind != kind) return
+        carouselAdapter?.notifyDataSetChanged()
+        updateStageControls(activity)
+      }
+      Screen.LOG -> Unit
     }
-    val widget = selectedWidget() ?: return
-    if (widget.kind != kind) return
-    carouselAdapter?.notifyDataSetChanged()
-    updateCarouselMeta(activity, widget, widget.families.ifEmpty { listOf("small") })
   }
 
   private fun performAction(kind: String, encodedAction: String, value: Boolean?) {
@@ -1315,7 +1764,9 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
         .catch { error ->
           mainHandler.post {
             if (!isOpen) return@post
-            appendEvent("Action failed", error.message ?: error.toString(), isError = true)
+            val message = error.message ?: error.toString()
+            appendEvent("Action failed", message, url = null, isError = true)
+            flashStatus(message, StatusTone.ERROR, null, 3500L)
           }
         }
     }
@@ -1329,26 +1780,57 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
     parsed?.optStringOrNull("error")?.let { parts.add(it) }
     if (value != null) parts.add("value=$value")
     if (parsed != null && parsed.has("payload") && !parsed.isNull("payload")) {
-      parts.add("payload=${parsed.get("payload")}")
+      parts.add("${parsed.get("payload")}")
     }
-    appendEvent(name, parts.takeIf { it.isNotEmpty() }?.joinToString(" · "), isError = !ok)
+    val detail = parts.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    appendEvent(name, detail, url = null, isError = !ok)
+    val summary = if (detail != null) "$name · $detail" else name
+    flashStatus(summary, if (ok) StatusTone.NEUTRAL else StatusTone.ERROR, null, 2800L)
   }
 
-  private fun recordLink(url: String, kind: String) {
-    val activity = currentActivity ?: return
-    latestLink = url to kind
-    appendEvent("Link tapped", url, isError = false)
-    updateLinkBanner(activity)
+  private fun recordLink(url: String) {
+    appendEvent("Link tapped", url, url = url, isError = false)
+    flashStatus(url, StatusTone.NEUTRAL, url, 5000L)
   }
 
-  private fun appendEvent(title: String, detail: String?, isError: Boolean) {
+  private fun appendEvent(title: String, detail: String?, url: String?, isError: Boolean) {
     val time = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date())
-    events.add(0, EventEntry(time, title, detail, isError))
+    events.add(0, EventEntry(time, title, detail, url, isError))
     while (events.size > 25) events.removeAt(events.lastIndex)
-    currentActivity?.let { updateEventLog(it) }
+    if (screen == Screen.LOG) rebuildScreen()
   }
+
+  private fun flashStatus(text: String, tone: StatusTone, url: String?, durationMs: Long) {
+    val id = ++statusFlashSeq
+    statusFlash = StatusFlash(id, text, tone, url)
+    currentActivity?.let { if (screen == Screen.STAGE) updateStageControls(it) }
+    mainHandler.postDelayed({
+      if (statusFlash?.id == id) {
+        statusFlash = null
+        currentActivity?.let { if (screen == Screen.STAGE) updateStageControls(it) }
+      }
+    }, durationMs)
+  }
+
+  // MARK: - Helpers & Decoding
 
   private fun cacheKey(kind: String, family: String) = "$kind::$family"
+
+  private fun formatNumber(value: Double): String =
+    if (value % 1.0 == 0.0) value.toLong().toString() else value.toString()
+
+  private fun decodeStringArray(raw: String?): List<String> {
+    if (raw.isNullOrEmpty()) return emptyList()
+    val array = runCatching { JSONArray(raw) }.getOrNull() ?: return emptyList()
+    return List(array.length()) { array.optString(it) }
+  }
+
+  private fun sampleJson(type: String): String = when (type) {
+    "contact" -> "{\"displayName\":\"Jane Appleseed\",\"handle\":\"jane@example.com\"}"
+    "location" -> "{\"name\":\"Apple Park\",\"locality\":\"Cupertino\",\"country\":\"US\",\"latitude\":37.3346,\"longitude\":-122.009}"
+    "file" -> "{\"filename\":\"report.pdf\",\"mimeType\":\"application/pdf\"}"
+    else -> "{}"
+  }
 
   private fun familyDimensionsDp(family: String): Pair<Float, Float> = when (family) {
     "small" -> 150f to 150f
@@ -1366,9 +1848,9 @@ internal object AndroidWidgetPreviewSheet : ActivityAttachment {
     "medium" -> "Medium"
     "large" -> "Large"
     "extraLarge" -> "Extra Large"
-    "accessoryCircular" -> "Lock Screen Circular"
-    "accessoryRectangular" -> "Lock Screen Rectangular"
-    "accessoryInline" -> "Lock Screen Inline"
+    "accessoryCircular" -> "Circular"
+    "accessoryRectangular" -> "Rectangular"
+    "accessoryInline" -> "Inline"
     else -> family
   }
 
