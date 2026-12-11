@@ -2,7 +2,7 @@
 
 Use `nitro-ui-widgets` to write Home Screen and Lock Screen widgets, Live Activities, and system controls in TypeScript and JSX for both iOS and Android.
 
-Widget files use JSX, not React: there is no state or effects, and each timeline entry renders once. On iOS, views render natively through `nitro-ui-swiftui` inside a headless Hermes widget extension. On Android, views draw through Jetpack Glance with headless WorkManager refreshes after process death, Quick Settings Tiles for controls, and ongoing Live Updates notifications for Live Activities.
+Widget files use JSX, not React: there is no state or effects. `timeline()` fetches data once, and `render(data, context)` produces a lightweight view tree per active environment variant (`colorScheme`, `renderingMode`, `showsContainerBackground`, `layoutDirection`, BCP-47 `locale`, `timeZone`, `uses24HourClock`). On iOS, views render synchronously inside SwiftUI `View.body` in a headless Hermes widget extension so WidgetKit archives every appearance and rendering mode variant. On Android, views draw through Jetpack Glance with dual light/dark timeline trees, headless WorkManager refreshes after process death, Quick Settings Tiles for controls, and ongoing Live Updates notifications for Live Activities.
 
 ## Setup
 
@@ -160,8 +160,8 @@ Declare a `*.control.ts` file with `defineControl` (`type: 'button' | 'toggle'`)
 | `ProgressBar`, `ProgressRing`, `Gauge` | `value`/`total` or `start`/`end`, `style`, `color`, `label` | `ProgressView`, `Gauge` | `LinearProgressIndicator` / bitmap |
 | `Chart` | `kind` (`bar`, `line`, `area`, `point`), `points`, `color`, `showAxes` | Swift Charts | Rendered bitmap |
 
-- **Material You dynamic colors:** Semantic tokens (`primary`, `onPrimary`, `secondary`, `onSecondary`, `tertiary`, `accent`, `background`, `onBackground`, `surface`, `onSurface`, `surfaceVariant`, `onSurfaceVariant`, `primaryContainer`, `onPrimaryContainer`, `secondaryContainer`, `onSecondaryContainer`, `tertiaryContainer`, `onTertiaryContainer`, `outline`, `inverseSurface`, `inverseOnSurface`, `error`, `onError`) bind to `GlanceTheme.colors` on Android 12+ and adaptive system colors on iOS.
-- **Lock Screen & tinted modes (iOS):** `accentable`, `privacySensitive`, `renderingModes`, and accessory families (`accessoryCircular`, `accessoryRectangular`, `accessoryInline`).
+- **Adaptive & Material You dynamic colors:** Every color prop (including `background`, `backgroundGradient`, `border`, `shadow`, Live Activities, and controls) accepts hex strings, `{ light, dark }` adaptive color pairs (`UIColor(dynamicProvider:)` on iOS and Glance `ColorProvider(day, night)` on Android), or semantic tokens (`primary`, `onPrimary`, `secondary`, `onSecondary`, `tertiary`, `accent`, `background`, `onBackground`, `surface`, `onSurface`, `surfaceVariant`, `onSurfaceVariant`, `primaryContainer`, `onPrimaryContainer`, `secondaryContainer`, `onSecondaryContainer`, `tertiaryContainer`, `onTertiaryContainer`, `outline`, `inverseSurface`, `inverseOnSurface`, `error`, `onError`).
+- **Live environment & Lock Screen modes:** `render(data, context)` receives live `colorScheme`, `renderingMode` (`fullColor` / `accented` / `vibrant`), `showsContainerBackground`, `layoutDirection`, BCP-47 `locale`, `timeZone`, and `uses24HourClock`, alongside declarative `accentable`, `privacySensitive`, `renderingModes`, and accessory families (`accessoryCircular`, `accessoryRectangular`, `accessoryInline`).
 - **Images & fonts:** Put bundled images in `widgets/assets/`, preload remote images via `Widgets.preloadImages`, and list custom fonts in `app.json`'s `fonts` array.
 
 ## Android registration, pinning, and headless refresh
@@ -185,7 +185,7 @@ Ensure your root `android/build.gradle.kts` declares `id("org.jetbrains.kotlin.p
 
 ## Previewing, hot reload, and limits
 
-- Press `w` in the `nitro-ui start` terminal, press `⌘⇧W` in the iOS Simulator, or tap **Open Widget Preview** in the dev menu (`m`) to open the fullscreen interactive Widget Preview sheet on iOS and Android. It automatically discovers every `*.widget.tsx` file in `widgets/`, lets you swipe horizontally across families, run real `Button` and `Toggle` actions, inspect `Link` URLs, test Light/Dark/placeholder modes, and edit `parameters`.
+- Press `w` in the `nitro-ui start` terminal, press `⌘⇧W` in the iOS Simulator, or tap **Open Widget Preview** in the dev menu (`m`) to open the fullscreen interactive Widget Preview sheet on iOS and Android. It automatically discovers every `*.widget.tsx` file in `widgets/`, lets you swipe horizontally across families, run real `Button` and `Toggle` actions, inspect `Link` URLs, test Light/Dark/placeholder, Rendering Modes (`Full Color` / `Accented` / `Vibrant`), StandBy Container Background, `LTR` / `RTL` layout direction, and edit `parameters`.
 - While `nitro-ui start` runs, saving a widget file hot-reloads the open Widget Preview sheet and rebuilds the debug iOS extension bundle via the App Group.
 - Import `'nitro-ui-widgets/fetch'` in a widget file to enable `fetch`, `Headers`, and `AbortController` inside widget extensions.
 - iOS widget extensions have a ~30 MB memory limit (debug builds warn above 30 timeline entries). Controls cannot directly foreground the app yet.

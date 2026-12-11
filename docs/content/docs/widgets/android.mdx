@@ -43,9 +43,9 @@ Run `bun run nitro-ui prepare`. For every Android-compatible widget (`small`, `m
 - A lightweight headless JS bundle (`assets/NitroWidgetBundle/widgets.js`) with Material Symbols resolved.
 - Manifest entries for widget receivers, `NitroWidgetConfigActivity` (`APPWIDGET_CONFIGURE` and `QS_TILE_PREFERENCES`), `NitroLiveUpdateActionReceiver`, and notification permissions (`POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`).
 
-## Sizing and timelines
+## Sizing, timelines, and dark mode
 
-`Widgets.register` renders `small` (150x150 dp), `medium` (320x150 dp), and `large` (320x320 dp) timelines and stores them atomically in app-private storage. Each placed widget picks the rendered family closest to its actual launcher cell size (`SizeMode.Exact`) and advances through future timeline entries automatically via inexact alarms.
+`Widgets.register` runs `timeline()` once per Android family (`small` 150x150 dp, `medium` 320x150 dp, and `large` 320x320 dp) and renders both `light` and `dark` views for each entry (storing the dark tree only when it differs from the light tree). Each placed widget picks the rendered family closest to its actual launcher cell size (`SizeMode.Exact`), picks the light or dark tree matching `Configuration.UI_MODE_NIGHT_MASK`, and advances through future timeline entries automatically via inexact alarms.
 
 ## Headless background refreshes and actions
 
@@ -80,9 +80,9 @@ const updated = await Widgets.updatePreview('example-visuals')
 
 `updatePreview` returns `true` on Android 15+ when the preview updates, and `false` on iOS or Android 14 and earlier (which fall back to the generated `previewLayout` XML card).
 
-## Material You dynamic colors
+## Material You dynamic and adaptive colors
 
-Every Android widget renders inside `GlanceTheme`, which binds Android 12+ `DynamicThemeColorProviders` to the user's wallpaper colors. Using semantic tokens such as `primaryContainer`, `onPrimaryContainer`, `tertiaryContainer`, `onTertiaryContainer`, `surface`, `onSurface`, and `outline` styles text, containers, dividers, and gradients with Material You dynamic colors automatically. See [Views, theming, and assets](/docs/widgets/views#semantic-and-material-you-dynamic-colors) for the full token table.
+Every Android widget renders inside `GlanceTheme`, which binds Android 12+ `DynamicThemeColorProviders` to the user's wallpaper colors. Using semantic tokens such as `primaryContainer`, `onPrimaryContainer`, `tertiaryContainer`, `onTertiaryContainer`, `surface`, `onSurface`, and `outline` styles text, containers, dividers, and gradients with Material You dynamic colors automatically. Adaptive `{ light, dark }` color pairs map directly to Glance's `ColorProvider(day, night)` so custom brand palettes adapt cleanly to system Dark Mode too. See [Views, theming, and assets](/docs/widgets/views#semantic-adaptive-and-material-you-dynamic-colors) for the full token table.
 
 ## Platform behavior summary
 
