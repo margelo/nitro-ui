@@ -5,8 +5,13 @@ import type { AnimationFrameScheduler, Performance } from 'nitro-ui-core'
 export type {
   AbortController,
   AbortSignal,
+  Blob,
+  BlobPart,
+  BlobPropertyBag,
   FetchAbortSignal,
   FetchResponse,
+  File,
+  FilePropertyBag,
   Headers,
   HeadersInit,
   TextDecoderStream,

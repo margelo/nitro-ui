@@ -6,11 +6,13 @@ import type {
   WritableStream as StreamWritable,
 } from 'web-streams-polyfill'
 import type { AbortController as RuntimeAbortController, AbortSignal as RuntimeAbortSignal } from './AbortController'
+import type { Blob as RuntimeBlob, File as RuntimeFile } from './Blob'
 import type { fetch as runtimeFetch } from './fetch'
 import type { Headers as RuntimeHeaders, HeadersInit as RuntimeHeadersInit } from './Headers'
 import type { TextDecoderStream as RuntimeTextDecoderStream, TextEncoderStream as RuntimeTextEncoderStream } from './TextStreams'
 
 export type { AbortController, AbortSignal, FetchAbortSignal } from './AbortController'
+export type { Blob, BlobPart, BlobPropertyBag, File, FilePropertyBag } from './Blob'
 export type { FetchResponse } from './fetch'
 export type { Headers, HeadersInit } from './Headers'
 export type { TextDecoderStream, TextEncoderStream } from './TextStreams'
@@ -37,6 +39,13 @@ declare global {
   var AbortController: typeof RuntimeAbortController
   type AbortSignal = RuntimeAbortSignal
   var AbortSignal: typeof RuntimeAbortSignal
+
+  // @types/react declares an empty Blob interface for apps without DOM types. A type alias of the same name clashes
+  // with it, and with skipLibCheck TypeScript then drops the global silently, so this merges with it instead.
+  interface Blob extends RuntimeBlob {}
+  var Blob: typeof RuntimeBlob
+  type File = RuntimeFile
+  var File: typeof RuntimeFile
 
   type Headers = RuntimeHeaders
   type HeadersInit = RuntimeHeadersInit

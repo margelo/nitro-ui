@@ -1,4 +1,5 @@
 import type { JsPerformanceArea } from '../case'
+import blob from './blob'
 import list from './list'
 
 /**
@@ -6,5 +7,6 @@ import list from './list'
  * export and register it here under the same name.
  */
 export const areas: Record<string, JsPerformanceArea<never>> = {
+  blob: blob,
   list: list,
 }
