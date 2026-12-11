@@ -4,7 +4,7 @@ import { basename, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { z } from 'zod'
 import { initializeIOS } from 'nitro-ui-cli/init-ios'
-import { initializeAndroid } from 'nitro-ui-cli/init-android'
+import { initializeAndroid, validateApplicationId } from 'nitro-ui-cli/init-android'
 import manifest from '../package.json'
 
 try {
@@ -24,12 +24,15 @@ try {
     const name = basename(directory)
     const nameSchema = z.string().regex(/^[A-Za-z][A-Za-z0-9]*$/, 'Use an app name containing letters and numbers, starting with a letter.')
     nameSchema.parse(name)
+    const packageName = name.toLowerCase()
+    const applicationId = `com.example.${packageName}`
+    // Check before writing anything, so a rejected name leaves no partial project behind.
+    validateApplicationId(applicationId)
     await mkdir(directory, { recursive: true })
     const files = await readdir(directory)
     if (files.length !== 0) throw new Error(`${directory} must be empty.`)
     const template = resolve(import.meta.dir, '../template')
     await cp(template, directory, { recursive: true })
-    const packageName = name.toLowerCase()
     const dependencies = {
       'nitro-ui-core': manifest.version,
       'nitro-ui-renderer': manifest.version,
@@ -66,8 +69,8 @@ try {
     const destinationIgnore = join(directory, '.gitignore')
     await writeFile(destinationIgnore, ignoreContents)
     await unlink(ignorePath)
-    await initializeIOS({ root: directory, bundleIdentifier: `com.example.${packageName}`, displayName: name })
-    await initializeAndroid({ root: directory, applicationId: `com.example.${packageName}`, name: name })
+    await initializeIOS({ root: directory, bundleIdentifier: applicationId, displayName: name })
+    await initializeAndroid({ root: directory, applicationId: applicationId, name: name })
     if (values['no-install'] === false) {
       const child = Bun.spawn(['bun', 'install'], { cwd: directory, stdout: 'inherit', stderr: 'inherit' })
       const status = await child.exited
