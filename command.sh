@@ -1,0 +1,1 @@
+E="${EVIDENCE_DIR:-/tmp/evidence}"; mkdir -p "$E"; cd packages/nitro-ui-css && bun test --isolate test/styling-scenarios.test.tsx > "$E/styling-scenarios.log" 2>&1; code=$?; tail -n 60 "$E/styling-scenarios.log"; echo "exit=$code"; exit $code
