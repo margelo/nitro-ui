@@ -1,0 +1,10 @@
+module NitroUIDebugger {
+  header "NitroUIDebugger/Debugger.hpp"
+  explicit module Startup {
+    requires objc
+    header "NitroUIDebugger/DebuggerStartup.h"
+    header "NitroUIDebugger/DebuggerAPI.h"
+    export *
+  }
+  export *
+}

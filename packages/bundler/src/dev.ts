@@ -10,22 +10,27 @@ import { optimizeNitroReexports } from './optimizeNitroReexports'
 import { appPlugins, parsePluginEntries, type AppPlugins } from './plugins'
 import { reactCompiler } from './reactCompiler'
 import { devServerPort } from './config'
+import { DEVICE_PATH, TOOL_PATH } from './debugger/constants'
+import { DebuggerHub } from './debugger/hub'
+import type { DebuggerSocket } from './debugger/peer'
 import type { BuildError, Connected, DevMenuCommand, Update } from './protocol'
 import { startTerminal } from './terminal'
 import { refreshPlugin } from './refreshPlugin'
+import { routeWebSockets, type WebSocketRoute } from './webSocketRoutes'
 import { basename, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { SourceMaps } from './sourceMaps'
 
 type BundleState = { code: string | Promise<BuildError>; clients: Map<string, ServerWebSocket<Client>> }
 type PlatformBundle = BundleState & { engine: Promise<DevEngine> }
-type Client = { id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
+type Client = { route: 'hmr'; id: string; bundle: PlatformBundle; ready: boolean; updates: Update[] }
+type SocketData = Client | DebuggerSocket
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     'ios-project': { type: 'string' }, 'ios-scheme': { type: 'string' }, 'react-compiler': { type: 'string' },
-    root: { type: 'string' }, plugins: { type: 'string' },
+    root: { type: 'string' }, plugins: { type: 'string' }, debugger: { type: 'string' },
   },
 })
 const [entry] = positionals
@@ -34,7 +39,8 @@ const iosScheme = values['ios-scheme']
 const reactCompilerSetting = values['react-compiler']
 const root = values.root
 const pluginsSetting = values.plugins
-if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined) {
+const debuggerSetting = values.debugger
+if (entry === undefined || iosProject === undefined || iosScheme === undefined || reactCompilerSetting === undefined || root === undefined || pluginsSetting === undefined || debuggerSetting === undefined) {
   throw new Error('Start the dev server with nitro-ui start.')
 }
 let reactTransform: Plugin
@@ -168,11 +174,57 @@ function requestPlatform(url: URL) {
   return undefined
 }
 
+const hmrRoute: WebSocketRoute<Client> = {
+  async upgrade(request, server) {
+    const platform = requestPlatform(new URL(request.url))
+    if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
+    const bundle = platformBundle(platform)
+    const engine = await bundle.engine
+    const id = crypto.randomUUID()
+    await engine.registerClient(id)
+    if (server.upgrade(request, { data: { route: 'hmr', id, bundle, ready: false, updates: [] } }) === true) return undefined
+    await engine.removeClient(id)
+    return new Response('WebSocket upgrade failed', { status: 400 })
+  },
+  websocket: {
+    open(socket) {
+      socket.data.bundle.clients.set(socket.data.id, socket)
+      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
+      const payload = JSON.stringify(connected)
+      socket.send(payload)
+    },
+    async message(socket, message) {
+      const bundle = socket.data.bundle
+      const engine = await bundle.engine
+      if (message === 'ready:app' || message === 'ready:empty') {
+        if (message === 'ready:app' && typeof bundle.code === 'string') await engine.notifyPayloadDelivered('app.js')
+        socket.data.ready = true
+        for (const update of socket.data.updates) {
+          const payload = JSON.stringify(update)
+          socket.send(payload)
+        }
+        socket.data.updates = []
+      } else {
+        await engine.notifyPayloadDelivered(message.toString())
+      }
+    },
+    async close(socket) {
+      const bundle = socket.data.bundle
+      bundle.clients.delete(socket.data.id)
+      const engine = await bundle.engine
+      await engine.removeClient(socket.data.id)
+    },
+  },
+}
+
 const clientBundle = await bundleDevClient()
 const clientCode = clientBundle.output[0]?.code
 if (clientCode === undefined) throw new Error('Dev client bundle is empty.')
 
-const server = serve<Client>({
+// Starts with the server, so apps can connect before any bundle is built.
+const debuggerHub = debuggerSetting === 'true' ? new DebuggerHub() : undefined
+
+const server = serve<SocketData>({
   port: devServerPort,
   async fetch(request, server) {
     const url = new URL(request.url)
@@ -191,17 +243,12 @@ const server = serve<Client>({
       return new Response(null, { status: 204 })
     }
 
-    if (url.pathname === '/hmr') {
-      const platform = requestPlatform(url)
-      if (platform === undefined) return new Response('Expected ?platform=ios or ?platform=android', { status: 400 })
-      const bundle = platformBundle(platform)
-      const engine = await bundle.engine
-      const id = crypto.randomUUID()
-      await engine.registerClient(id)
-      if (server.upgrade(request, { data: { id, bundle, ready: false, updates: [] } }) === true) return
-      await engine.removeClient(id)
-      return new Response('WebSocket upgrade failed', { status: 400 })
+    if (url.pathname === '/hmr') return hmrRoute.upgrade(request, server)
+
+    if (debuggerHub !== undefined && (url.pathname === DEVICE_PATH || url.pathname === TOOL_PATH)) {
+      return debuggerHub.upgrade(request, server)
     }
+
     if (url.pathname.startsWith('/assets/')) {
       const name = url.pathname.slice('/assets/'.length)
       const image = assets.images.get(name)
@@ -239,33 +286,9 @@ const server = serve<Client>({
   },
   websocket: {
     idleTimeout: 0,
-    open(socket) {
-      socket.data.bundle.clients.set(socket.data.id, socket)
-      const connected: Connected = { type: 'Connected', clientId: socket.data.id }
-      const payload = JSON.stringify(connected)
-      socket.send(payload)
-    },
-    async message(socket, message) {
-      const bundle = socket.data.bundle
-      const engine = await bundle.engine
-      if (message === 'ready:app' || message === 'ready:empty') {
-        if (message === 'ready:app' && typeof bundle.code === 'string') await engine.notifyPayloadDelivered('app.js')
-        socket.data.ready = true
-        for (const update of socket.data.updates) {
-          const payload = JSON.stringify(update)
-          socket.send(payload)
-        }
-        socket.data.updates = []
-      } else {
-        await engine.notifyPayloadDelivered(message.toString())
-      }
-    },
-    async close(socket) {
-      const bundle = socket.data.bundle
-      bundle.clients.delete(socket.data.id)
-      const engine = await bundle.engine
-      await engine.removeClient(socket.data.id)
-    },
+    // The hub's limits apply without it too, so HMR behaves the same either way.
+    ...DebuggerHub.serverOptions,
+    ...routeWebSockets<SocketData>({ hmr: hmrRoute, debugger: debuggerHub }),
   },
 })
 
@@ -299,6 +322,7 @@ startTerminal(project, { project: iosProject, scheme: iosScheme }, {
   },
   async close() {
     advertisement?.kill()
+    debuggerHub?.stop()
     await server.stop(true)
     for (const bundle of bundles.values()) {
       const engine = await bundle.engine

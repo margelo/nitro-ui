@@ -18,6 +18,7 @@ let package = Package(
   products: [.library(name: name, targets: [name])],
   dependencies: [
     .package(path: "../nitro-core"),
+    .package(path: "../nitro-ui-core"),
     .package(url: "https://github.com/Tencent/MMKV.git", exact: "2.4.2")
   ],
   targets: [
@@ -25,21 +26,25 @@ let package = Package(
       name: name,
       dependencies: [
         .product(name: "NitroModules", package: "nitro-core"),
+        .product(name: "NitroUIDebuggerSupport", package: "nitro-ui-core"),
         .product(name: "MMKV", package: "MMKV"),
       ],
       path: ".",
       exclude: excludes(keeping: sources) + ["\(publicHeaders)/module.modulemap"],
       sources: sources,
       publicHeadersPath: publicHeaders,
+      cSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))],
       cxxSettings: [
         .define("DEBUG", .when(configuration: .debug)),
+        .define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug)),
         .define("NDEBUG", .when(configuration: .release)),
         .disableWarning("nullability-extension"),
         .headerSearchPath("cpp/include"),
         .headerSearchPath("\(generated)/shared/c++/include"),
         // MMKVCore compiles its Apple API as Objective-C++, including the key overloads.
         .unsafeFlags(["-x", "objective-c++"]),
-      ]
+      ],
+      swiftSettings: [.define("NITRO_UI_DEV_TOOLS", .when(configuration: .debug))]
     ),
   ],
   cxxLanguageStandard: .cxx20

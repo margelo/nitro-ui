@@ -1,11 +1,19 @@
 #if DEBUG
 import Foundation
+@_spi(Debugger) import NitroUIDebug
+import NitroUIDebugger.Startup
 import NitroUIRuntime
 
 /// Owns the Debug runtime and the selected server across reloads.
 @MainActor
 public final class DevSession {
-  public static let shared = DevSession()
+  public static let shared: DevSession = {
+    // The debugger hears only about runtimes created after it starts, and a session creates one right away.
+    NitroUIDebuggerStartup.start()
+    NitroDebug.install(DebuggerBackend())
+    PlatformDebugDomain.start()
+    return DevSession()
+  }()
 
   private var runtime = JSRuntime()
   private var loadTask: Task<Void, Never>?
@@ -33,6 +41,7 @@ public final class DevSession {
   }
 
   private func load(from serverURL: String, useSavedBundle: Bool) {
+    NitroUIDebuggerStartup.connect(toDevServer: serverURL)
     loadTask?.cancel()
     loadGeneration += 1
     let generation = loadGeneration

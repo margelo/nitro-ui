@@ -25,7 +25,7 @@ The package includes the [guides](https://nitro-ui.com/docs) as Markdown in `doc
 - `ios/` is your permanent Xcode project. Check it into Git. Edit delegates, signing, capabilities, bundle identifiers, versions and targets here. Ordinary app-native Swift code can live alongside `AppDelegate.swift`.
 - `android/` is your permanent Gradle project. Its Activity, manifest, application ID, signing, variants and dependencies belong to the app. It applies the SDK-owned `com.margelo.nitroui` Gradle plugin.
 - `Modules/` contains local Nitro modules with TypeScript specs, Swift implementations and Kotlin implementations.
-- `app.json` selects the JavaScript entry, native build target, module locations and optional native layout provider. Set `layoutEngine` to an installed provider’s package name and rebuild to switch engines. [Layout provider contract](../nitro-ui-layout/README.md) The [React Compiler](https://react.dev/learn/react-compiler) runs on the app's own code in every build and in `nitro-ui test`. Set `reactCompiler` to `false` to turn it off.
+- `app.json` selects the JavaScript entry, native build target, module locations and optional native layout provider. Set `layoutEngine` to an installed provider’s package name and rebuild to switch engines. [Layout provider contract](../nitro-ui-layout/README.md) The [React Compiler](https://react.dev/learn/react-compiler) runs on the app's own code in every build and in `nitro-ui test`. Set `reactCompiler` to `false` to turn it off. The dev server serves the debugger hub on its port, at `/debugger/device` for apps and `/debugger/tool` for tools. Set `"debugger": { "enabled": false }` to turn it off.
 - `tsconfig.json` extends this package's application configuration.
 
 The CLI creates the initial native projects once through the starter. Preparation never rewrites `ios/`, `android/` or your module implementations. `.nitro/` contains disposable build settings, Swift package wrapper manifests, registration glue and directory links. Keep it out of version control.
@@ -65,6 +65,8 @@ For Android, optional `Modules/Greeter/android/build.gradle` dependencies are ap
 To run code when a `NitroActivity` is created, implement `com.margelo.nitroui.runtime.NitroActivityInitializer` on a Kotlin `object`. Set `nitroUI.android.activityInitializer` in the module's `package.json` to its fully qualified name, for example `com.margelo.nitro.storage.StorageModule`. The runtime calls `onCreate(activity: NitroActivity)` on the main thread for each Activity instance, before starting JavaScript or reattaching a retained session. Activity recreation can call the initializer again in the same process.
 
 On iOS, the scaffolded `Package.swift` compiles `cpp/` with the generated C++ when the folder exists.
+
+To serve a [debugger domain](https://nitro-ui.com/docs/debugging/domains), set `nitroUI.debugger` in the module's `package.json`. `cpp` names an `extern "C" void name(void)` function, `swift` a public type that conforms to `NitroDebugIntegration`, such as `Greeter.GreeterDebugger`, and `kotlin` an `object` in `android/src/debug/java` that implements it. All three are optional. Preparation generates the code that calls them when the debugger starts, and Release builds leave it out. Mark the module's other debugger code with `#if NITRO_UI_DEV_TOOLS`, or `if (NitroDebug.ENABLED)` in Kotlin and Java. The scaffolded `Package.swift` defines `NITRO_UI_DEV_TOOLS` in Debug builds, and preparation warns about a module that declares entry points without it.
 
 Swift module manifests are evaluated from `.nitro/native/app-<module-name>`. Their source paths are relative to the module root; SDK dependencies use sibling paths such as `../nitro-core`. Keep native sources and resources inside directories, as in the scaffold. Other local module dependencies can reference the sibling wrapper name. If you move a workspace dependency, update the app's workspace pattern and run `bun install`. To include local modules by path, set `modules` in `app.json`. Keep module Swift sources outside the app target's synchronized source folder to avoid compiling them twice.
 
@@ -145,3 +147,16 @@ bun run nitro-ui test --platform android -t 'Storage'
 ```
 
 `nitro-ui test` builds and installs the Debug app, then runs `*.harness.ts(x)` files inside it on a simulator or emulator. See [nitro-ui-harness](../nitro-ui-harness/README.md).
+
+## Debugger
+
+`nitro-ui debug` queries the apps connected to the dev server's debugger hub:
+
+```sh
+bun run nitro-ui debug devices
+bun run nitro-ui debug domains
+bun run nitro-ui debug call Device.state
+bun run nitro-ui debug watch
+```
+
+`call` sends one request to an app and prints the result. `watch` prints events as JSON lines until you press Ctrl-C. With several apps connected, pick one with `--device <simulator-UDID | AVD name | start of a device key>`. Output is JSON when stdout isn't a terminal, and `bun run nitro-ui debug --help` lists the options and exit codes. Agents can follow the [nitro-ui-debug skill](skills/nitro-ui-debug/SKILL.md).
