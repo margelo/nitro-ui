@@ -89,7 +89,7 @@ internal class ErrorSheetView(
     for (label in listOf(titleLabel, subtitleLabel)) {
       label.isSingleLine = true
       label.ellipsize = TextUtils.TruncateAt.END
-      titles.addView(label)
+      titles.addView(label, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
     }
     val titleParams = FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
     titleParams.marginStart = style.px(60f)
